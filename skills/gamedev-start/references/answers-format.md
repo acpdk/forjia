@@ -25,7 +25,8 @@ validates them against `schemas/game.schema.json`. Required: `game.name` (lowerc
   },
   "conventions": {"units": "meters", "up_axis": "y", "exchange_3d": "gltf", "exchange_audio": "ogg"},
   "budgets": {"triangles_hero_character": 30000, "texture_memory_mb": 1024, "build_size_mb": 2000},
-  "milestone": "concept"
+  "milestone": "concept",
+  "collaboration": {"questions": "normal"}
 }
 ```
 

@@ -28,28 +28,49 @@ make me any game now" with no interest in setup (`game-loop`).
 ## Inputs
 
 - `forjia env detect` output (OS, RAM, GPUs, installed tools, package managers, agents).
-- The person's answers to [the interview](assets/interview.md). Ask only what changes the game:
-  vision, scope, style, platforms, money. Never ask them to choose an engine version, a file
-  format or a folder layout.
+- The person's answers to [the interview](assets/interview.md), asked as decision cards. Never
+  ask them to choose an engine version, a file format or a folder layout.
 - An existing folder: if it already holds `project.godot`, `Assets/` + `ProjectSettings/`,
   `*.uproject` or an O3DE `project.json`, keep that engine and skip the engine choice.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option. The full wording and examples are in [the interview](assets/interview.md).
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How involved do you want to be? | normal: a card at each creative choice / many: also details and visible trade-offs / few: only the big choices | *Always*, first; store in `game.yaml` `collaboration.questions` |
+| 2D, 3D or 2.5D? | 2D (cheapest for a first game) / 3D / 2.5D (3D seen from a fixed angle) | *Always* |
+| Genre | 3 genres closest to their pitch, each with an example game | *Always* |
+| Look | 3 styles that fit the pitch and 2D/3D, each with an example game | *Always* |
+| Size of the project | indie / jam / aa / aaa, using the size table | *Always* |
+| Where people will play | their own OS + Windows / web browser / phones / consoles later | *Always* |
+| Playing together | single-player / local co-op / online | *Always* |
+| Paid tools | only free and open / free to start, pay if it earns | When the engine choice depends on it |
+| Engine | first and second from `recommend_engine.py`, each with one reason | *Always*, after the interview |
+| Tools to install | install all now / only the essentials now / show me each one | *Always*, before any install |
 
 ## Workflow
 
 1. **Detect.** Run `forjia env detect > .forjia/env.json` (create `.forjia/` first). Read OS,
    `ram_gb`, `gpus` (empty list means no dedicated GPU found), installed tools and package managers.
-2. **Interview.** Follow [the interview](assets/interview.md): one topic at a time, plain words,
-   an example for each choice, at most 10 questions. Accept "you decide" and pick the default.
-   Explain scope tiers with the table in the script, then confirm the tier back to them.
+2. **Interview.** Follow [the interview](assets/interview.md): one decision card per topic, plain
+   words, an example game for each option, the recommended option first and always a free
+   "Other" option. The pitch is the only open question. Accept "you decide" and take the
+   recommended option. Explain scope tiers with the table in the script, then confirm the tier.
+   Record each answer in `.forjia/decisions.json` (`decision-cards`).
 3. **Recommend the engine.** Run
    `python scripts/recommend_engine.py --env .forjia/env.json --dims 3d --scope indie --targets windows,linux --paid-ok yes`
    (fill in their answers; add `--prefer ENGINE` when they named one). It applies the criteria in
    [the engine matrix](assets/engine-matrix.md) and returns a ranked list with reasons and
-   blockers. Present the first choice and one alternative with one sentence each. Their named
-   engine wins unless it is blocked on their OS; then say why and offer the best alternative.
+   blockers. Ask the engine card: the first choice (recommended) and one or two alternatives, one
+   sentence each, plus "Other". Their named engine wins unless it is blocked on their OS; then
+   say why and offer the best alternative.
 4. **Propose the tool chain.** Pick only the tools the game needs (see Defaults). Write a draft
    `game.yaml` with them, then run `forjia setup plan` to list missing tools with the exact
-   install command for their OS and package manager (from `env/tools.yaml`). Show the list.
+   install command for their OS and package manager (from `env/tools.yaml`). Show the list
+   and ask the tools card (install all / only the essentials / show me each, plus "Other").
    **Install nothing until the person says yes.** On yes: `forjia setup apply --dry-run`, then
    `forjia setup apply --yes`. Steps marked for the user go to them as a numbered list.
 5. **Write `game.yaml`.** Fill an answers file as in [answers format](references/answers-format.md),
@@ -89,7 +110,7 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
 
 | Scope | What changes |
 |---|---|
-| jam | Interview in 5 questions (idea, 2D/3D, style, platform, deadline). Engine the person already has, else Godot. Hand to `game-jam` after step 6. |
+| jam | Interview in 5 cards (idea, 2D/3D, style, platform, deadline). Engine the person already has, else Godot. Hand to `game-jam` after step 6. |
 | indie | Full interview. Game sheet and asset list. Tests set up with the project. |
 | aa | Full interview plus team size and roles. Reference hardware written down. CI planned at start. Engine version pinned in its own commit. |
 | aaa | As aa, plus platform holders' developer programs named early, milestone plan agreed before any content work, external review of the engine choice. |
@@ -108,6 +129,8 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
 
 - **Asking the person which engine version, renderer or file format** → they cannot judge →
   decide with Defaults and say what you chose.
+- **Open questions like "what style do you want?"** → a non-expert stalls → ask a card with three
+  concrete styles and example games, plus "Other" for their own idea.
 - **Recommending Unreal on a laptop with integrated graphics** → editor unusable → read `gpus` and
   `ram_gb` from `env detect`; the script applies the rule.
 - **Installing tools as soon as they are found missing** → the person did not agree → show the plan,
@@ -142,6 +165,7 @@ The empty project opens without errors; next we make the first playable piece."
 
 - `gamedev-router`: everything after the project exists.
 - `tool-setup`: plugins, settings, MCP servers, Git LFS.
+- `decision-cards`: the card format every question here uses.
 - `game-sheet-template`, `gamedev-method`: the sheet and working method.
 - `scope-and-milestones`: tiers and the milestone plan.
 - `asset-conventions`: units, axes, naming before the first asset.

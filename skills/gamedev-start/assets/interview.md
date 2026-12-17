@@ -1,14 +1,29 @@
 # New game interview
 
-Contents: rules, questions 1–10, closing summary.
+Contents: rules, questions 0–10, closing summary.
 
 ## Rules
 
-- One question per message, in the person's language, with a short example for every option.
-- Offer a default with every question ("If you are not sure, I suggest X because Y").
-- "You decide" is a valid answer: take the default and say so.
+- Ask each topic as a decision card (`decision-cards`): one question in the person's language,
+  two to four options with an example game for each, the recommended option first with its
+  reason ("(recommended): cheapest to make alone"), and always a last free option ("Other:
+  describe what you want in your own words"). Use the AI tool's built-in choice prompt when it
+  has one; otherwise print the text card.
+- One card per message (up to three related cards when the tool shows several at once).
+- Build the options from the person's pitch: three genres or styles that fit *their* idea, not
+  a fixed list.
+- "You decide" is a valid answer: take the recommended option and say so.
+- A free answer is restated as a concrete choice in one sentence and confirmed.
 - Never ask about engine versions, file formats, folders, renderers or programming languages.
-- Write each answer into `.forjia/answers.json` as you go (see `references/answers-format.md`).
+- Write each answer into `.forjia/answers.json` (see `references/answers-format.md`) and the
+  decision log `.forjia/decisions.json` as you go.
+
+## 0. How involved to be (collaboration.questions)
+
+Card: "How often should I ask you to choose?" Options: "At each creative choice
+(recommended): you shape how the game looks, sounds and plays" / "Also the details: colours,
+timings, names and visible trade-offs" / "Only the big choices: I decide the rest and tell you" /
+Other. Store as `normal`, `many` or `few`.
 
 ## 1. The idea (game.pitch, game.name)
 
@@ -79,4 +94,5 @@ week can you spend?" Use it to size milestones in `scope-and-milestones`.
 ## Closing summary
 
 Read back the answers as a short paragraph, the recommended engine with one reason, and the
-tools to install. Ask for one "yes" covering all of it, or corrections.
+tools to install. Close with a card: "Start with this plan (recommended)" / "Change an answer" /
+"Other: tell me what to adjust". Nothing is installed before that yes.

@@ -44,24 +44,30 @@ Use these sections in this order. Omit a section only when it cannot apply.
 
 1. **Title and outcome**: one paragraph saying what the skill delivers.
 2. `## When to use`: bullets, then one `**Not this skill:**` line handing off nearby work.
-3. `## Inputs`: what to read first (`game.yaml`, project files, earlier outputs) and what to ask
-   the user only if missing. Ask at most what changes the game (vision, scope, style, platforms);
-   decide technical matters yourself with the defaults below and say what you chose.
-4. `## Workflow`: numbered steps. Each step is an action, not an essay. Give the `forjia` command or
+3. `## Inputs`: what to read first (`game.yaml`, project files, earlier outputs, the decision log
+   `.forjia/decisions.json`). Decide technical matters the person never sees yourself with the
+   defaults below and say what you chose.
+4. `## Decision points`: the choices that belong to the person, as a table
+   `| Question | Options (recommended first) | Ask when |`. Every row is asked as a decision card
+   (`decision-cards`): one question, two to four options with plain consequences, the recommended
+   one first, and always a free "Other" option so the person can say exactly what they want.
+   Mark a row *Always* when it is asked even with `collaboration.questions: few`. List what
+   changes what the player sees, hears or feels, or the project's size, time or money.
+5. `## Workflow`: numbered steps. Each step is an action, not an essay. Give the `forjia` command or
    the script path wherever one exists.
-5. `## Defaults`: concrete numbers and choices a professional would start from (timings, budgets,
+6. `## Defaults`: concrete numbers and choices a professional would start from (timings, budgets,
    ratios, sizes, loudness targets), each with its source when it comes from a published
    reference.
-6. `## Depth by scope`: a short table for `jam`, `indie`, `aa`, `aaa` saying what changes.
-7. `## Review gate`: the checks that must pass before the work is called done, each verified by an
+7. `## Depth by scope`: a short table for `jam`, `indie`, `aa`, `aaa` saying what changes.
+8. `## Review gate`: the checks that must pass before the work is called done, each verified by an
    artifact (a render, a report, a compiled graph, a log), never by the model's own opinion.
    Give the command that produces the artifact and what a pass looks like.
-8. `## Gotchas`: symptom → cause → fix. This is where the mistakes a model makes by default go.
-9. `## Explain to the user`: two or three sentences of plain language the agent can adapt to tell
+9. `## Gotchas`: symptom → cause → fix. This is where the mistakes a model makes by default go.
+10. `## Explain to the user`: two or three sentences of plain language the agent can adapt to tell
    a non-expert what was done and why it matters.
-10. `## Resources`: each reference and script, with when to read or run it.
-11. `## Related skills`: each neighbour and what it owns.
-12. `## Sources`: the published references the defaults and rules come from.
+11. `## Resources`: each reference and script, with when to read or run it.
+12. `## Related skills`: each neighbour and what it owns.
+13. `## Sources`: the published references the defaults and rules come from.
 
 ## Writing rules
 

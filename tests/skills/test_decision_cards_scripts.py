@@ -1,0 +1,103 @@
+"""Tests for skills/decision-cards/scripts/check_card.py and check_decisions.py."""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+SKILL = Path(__file__).resolve().parents[2] / "skills/decision-cards"
+CARD = SKILL / "scripts/check_card.py"
+LOG = SKILL / "scripts/check_decisions.py"
+
+GOOD_CARD = """**Decision: Which look should the game have?**
+
+1. Pixel art (recommended): small pixels, like *Celeste*. Cheapest alone.
+2. Hand-drawn: painted sprites, like *Hollow Knight*.
+3. Other: describe what you want in your own words.
+
+Reply with a number, or write what you want.
+"""
+
+
+def run(script, path, *extra):
+    result = subprocess.run([sys.executable, str(script), str(path), *extra],
+                            capture_output=True, text=True, encoding="utf-8")
+    return result.returncode, result.stdout
+
+
+def write(tmp_path, name, text):
+    path = tmp_path / name
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_template_card_passes(tmp_path):
+    template = (SKILL / "assets/card-template.md").read_text(encoding="utf-8")
+    block = template.split("```text", 1)[1].split("```", 1)[0]
+    assert run(CARD, write(tmp_path, "t.md", block))[0] == 0
+
+
+def test_good_card_passes(tmp_path):
+    assert run(CARD, write(tmp_path, "c.md", GOOD_CARD)) == (0, "card ok\n")
+
+
+def test_translated_free_option_passes(tmp_path):
+    card = GOOD_CARD.replace("Other:", "Otra cosa:")
+    assert run(CARD, write(tmp_path, "c.md", card))[0] == 0
+
+
+def test_missing_free_option_fails(tmp_path):
+    card = GOOD_CARD.replace("3. Other: describe what you want in your own words.\n", "")
+    code, out = run(CARD, write(tmp_path, "c.md", card))
+    assert code == 1 and "free answer" in out
+
+
+def test_recommended_must_be_first_and_unique(tmp_path):
+    second = GOOD_CARD.replace("Pixel art (recommended)", "Pixel art").replace(
+        "Hand-drawn:", "Hand-drawn (recommended):")
+    assert "listed first" in run(CARD, write(tmp_path, "a.md", second))[1]
+    none = GOOD_CARD.replace(" (recommended)", "")
+    assert "exactly one" in run(CARD, write(tmp_path, "b.md", none))[1]
+
+
+def test_too_many_options_fail(tmp_path):
+    extra = "".join(f"{n}. Choice {n}: text.\n" for n in range(3, 7))
+    card = GOOD_CARD.replace("3. Other:", extra + "7. Other:")
+    assert "found 6" in run(CARD, write(tmp_path, "c.md", card))[1]
+
+
+def test_card_without_question_fails(tmp_path):
+    code, out = run(CARD, write(tmp_path, "c.md", GOOD_CARD.replace("**Decision:", "**")))
+    assert code == 1 and "Decision" in out
+
+
+def test_unreadable_card_is_bad_input(tmp_path):
+    assert run(CARD, tmp_path / "missing.md")[0] == 2
+
+
+ENTRY = {"date": "2026-12-17", "skill": "art-2d", "question": "Which look?",
+         "choice": "Pixel art", "recommended": "Pixel art", "free_text": False}
+
+
+def test_good_log_passes(tmp_path):
+    path = write(tmp_path, "d.json", json.dumps([ENTRY]))
+    assert run(LOG, path) == (0, "1 decision(s) ok\n")
+
+
+def test_repeat_needs_reopen(tmp_path):
+    path = write(tmp_path, "d.json", json.dumps([ENTRY, ENTRY]))
+    assert "asked again" in run(LOG, path)[1]
+    reopened = dict(ENTRY, reopen=True)
+    assert run(LOG, write(tmp_path, "e.json", json.dumps([ENTRY, reopened])))[0] == 0
+
+
+def test_bad_fields_are_reported(tmp_path):
+    bad = dict(ENTRY, date="17/12/2026", choice="", free_text="no")
+    code, out = run(LOG, write(tmp_path, "d.json", json.dumps([bad, "x"])), "--json")
+    result = json.loads(out)
+    assert code == 1 and len(result["problems"]) == 4
+
+
+def test_log_must_be_list_and_json(tmp_path):
+    assert run(LOG, write(tmp_path, "d.json", "{}"))[0] == 1
+    assert run(LOG, write(tmp_path, "e.json", "not json"))[0] == 2

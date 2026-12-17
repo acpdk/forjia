@@ -37,6 +37,14 @@ def test_enums_required_and_types_are_enforced():
     assert "missing required 'milestone'" in errors
 
 
+def test_collaboration_questions_level_is_checked():
+    chosen = json.loads(json.dumps(GAME))
+    chosen["collaboration"] = {"questions": "many"}
+    assert validate(chosen, schema()) == []
+    chosen["collaboration"]["questions"] = "lots"
+    assert "$.collaboration.questions" in "\n".join(validate(chosen, schema()))
+
+
 def test_init_then_validate(tmp_path, forjia):
     answers = tmp_path / "answers.json"
     answers.write_text(json.dumps(GAME), encoding="utf-8")
