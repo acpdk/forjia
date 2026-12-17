@@ -56,13 +56,19 @@ class GodotBackend(GodotRuntime, EngineBackend):
         config.set("application", "run/main_scene", cfg.quote("res://main.tscn"))
         config.set("application", "config/features", f'PackedStringArray("{version}")')
         cfg.save(target / PROJECT_FILE, config)
-        (target / "main.tscn").write_text(scenes.new_scene("Main", kind), encoding="utf-8")
-        (target / ".gitignore").write_text(".godot/\n.forjia/\n/android/\n", encoding="utf-8")
+        kept = []
+        for file, text in (("main.tscn", scenes.new_scene("Main", kind)),
+                           (".gitignore", ".godot/\n.forjia/\n/android/\n")):
+            if (target / file).exists():
+                kept.append(file)
+            else:
+                (target / file).write_text(text, encoding="utf-8")
         self.project = target
         verify = self._verify_opens(target)
         return checked(verify["errors"], f"Created Godot project '{name}' in {target}.",
                        "Project created but Godot reported errors when opening it.",
                        {"project": str(target), "main_scene": "res://main.tscn", **verify},
+                       [f"Kept the existing {f}; it was not overwritten." for f in kept],
                        next="forjia engine run --seconds 2")
 
     def _verify_opens(self, project: Path) -> dict:
@@ -128,7 +134,8 @@ class GodotBackend(GodotRuntime, EngineBackend):
         if not p.get("dry_run"):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(text, encoding="utf-8")
-        return ok(f"Created scene {to_res(project, target)}.", {"scene": to_res(project, target)},
+        verb = "Would create" if p.get("dry_run") else "Created"
+        return ok(f"{verb} scene {to_res(project, target)}.", {"scene": to_res(project, target)},
                   next=f"forjia engine scene.add --scene {to_res(project, target)} --primitive box")
 
     def op_scene_add(self, p: dict) -> Envelope:
@@ -139,7 +146,8 @@ class GodotBackend(GodotRuntime, EngineBackend):
         if not p.get("dry_run"):
             scene_path.write_text(text, encoding="utf-8")
         node = text.split("[node name=\"")[-1].split("\"")[0]
-        return ok(f"Added {node} to {to_res(project, scene_path)}.",
+        verb = "Would add" if p.get("dry_run") else "Added"
+        return ok(f"{verb} {node} to {to_res(project, scene_path)}.",
                   {"scene": to_res(project, scene_path), "node": node},
                   next="forjia engine run --seconds 2")
 
@@ -175,7 +183,8 @@ class GodotBackend(GodotRuntime, EngineBackend):
         if not isinstance(actions, dict) or not actions:
             raise BadInput('--actions must be JSON like {"jump": ["space", "joy:a"]}.')
         for action, bindings in actions.items():
-            config.set("input", action, inputs.action_value(list(bindings)))
+            keys = [bindings] if isinstance(bindings, str) else list(bindings)
+            config.set("input", action, inputs.action_value(keys))
         if not p.get("dry_run"):
             cfg.save(project / PROJECT_FILE, config)
         return ok(f"Mapped {len(actions)} input action(s).",

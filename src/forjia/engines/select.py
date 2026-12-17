@@ -47,5 +47,11 @@ def run_operation(op: str, params: dict, engine: str | None = None, project: str
             return routed
     if op == "project.create" and not params.get("version") and engine_cfg.get("version"):
         params = {**params, "version": str(engine_cfg["version"])}
-    backend = BACKENDS[name](_project_dir(project, engine_cfg))
+    if op == "project.create":
+        # A new project goes to --path, --project or game.yaml engine.path, else a folder named
+        # after --name: never into the current folder by default.
+        folder = _project_dir(project, engine_cfg) if project or engine_cfg.get("path") else None
+    else:
+        folder = _project_dir(project, engine_cfg)
+    backend = BACKENDS[name](folder)
     return backend.dispatch(op, params)

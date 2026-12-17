@@ -35,8 +35,12 @@ def read_file(name: str, relative: str = SKILL_FILE, path: str | None = None) ->
         raise BadInput(f"'{relative}' is not a file inside skill '{name}'.")
     if target.stat().st_size > MAX_READ_BYTES:
         raise BadInput(f"'{relative}' is larger than {MAX_READ_BYTES} bytes.")
+    try:
+        content = target.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        raise BadInput(f"'{relative}' is not a text file.") from exc
     files = sorted(str(p.relative_to(folder)).replace("\\", "/")
-                   for p in folder.rglob("*") if p.is_file())
+                   for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
     return ok(f"Read {name}/{relative}.",
-              {"skill": name, "file": relative, "content": target.read_text(encoding="utf-8"),
+              {"skill": name, "file": relative, "content": content,
                "files": files})

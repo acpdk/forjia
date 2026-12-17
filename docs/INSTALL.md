@@ -44,7 +44,8 @@ forjia install --agents claude-code,codex   # only these agents
 forjia install --scope project              # into the current project instead of your user folder
 forjia install --copy                       # copy instead of symlink (Windows without developer mode)
 forjia install --no-mcp                     # skills only
-forjia uninstall                            # remove exactly what install added
+forjia uninstall                            # remove exactly what install added (copied skill
+                                            # folders go too, including any edits in them)
 ```
 
 ## Other routes

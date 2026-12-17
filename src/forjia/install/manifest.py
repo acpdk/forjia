@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from forjia.envelope import BadInput
 from forjia.locations import forjia_home
 
 MANIFEST_NAME = "install-manifest.json"
@@ -24,7 +25,11 @@ def read() -> list[dict]:
     path = manifest_path()
     if not path.is_file():
         return []
-    data = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise BadInput(f"{path} is damaged ({exc}); fix or delete it, then run the command "
+                       "again. Without it forjia cannot tell what it installed.") from exc
     return list(data.get("entries", []))
 
 

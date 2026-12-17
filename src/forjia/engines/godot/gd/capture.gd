@@ -1,5 +1,6 @@
 # Renders a scene for a number of frames and saves the viewport to a PNG.
-# Usage: godot --path PROJECT -s capture.gd -- res://scene.tscn /abs/out.png WIDTH HEIGHT FRAMES
+# Usage: godot --path PROJECT -s capture.gd -- res://scene.tscn /abs/out.png WIDTH HEIGHT FRAMES [CAMERA]
+# CAMERA is a node path inside the scene (for example "Rig/Camera3D"); empty keeps the current camera.
 extends SceneTree
 
 var _frames_left := 0
@@ -15,9 +16,17 @@ func _initialize() -> void:
 	if packed == null:
 		_finish(false, "cannot load scene " + args[0])
 		return
-	_out = args[1]
 	root.size = Vector2i(int(args[2]), int(args[3]))
-	root.add_child(packed.instantiate())
+	var scene := packed.instantiate()
+	root.add_child(scene)
+	if args.size() > 5 and args[5] != "":
+		var camera := scene.get_node_or_null(NodePath(args[5]))
+		if camera is Camera3D or camera is Camera2D:
+			camera.make_current()
+		else:
+			_finish(false, "no Camera3D or Camera2D at " + args[5])
+			return
+	_out = args[1]
 	_frames_left = max(int(args[4]), 2)
 
 
@@ -34,5 +43,7 @@ func _process(_delta: float) -> bool:
 
 
 func _finish(ok: bool, message: String) -> void:
-	print("FORJIA_RESULT " + JSON.stringify({"ok": ok, "message": message, "png": _out}))
+	var png := _out
+	_out = ""  # stop _process from saving again after quit is requested
+	print("FORJIA_RESULT " + JSON.stringify({"ok": ok, "message": message, "png": png}))
 	quit(0 if ok else 1)

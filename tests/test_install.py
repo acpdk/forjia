@@ -103,3 +103,34 @@ def test_unknown_agent_is_bad_input(forjia):
     code, envelope = forjia("install", "--agents", "notepad", "--dry-run")
     assert code == 2
     assert "known" in envelope["data"]
+
+
+def test_project_uninstall_keeps_user_scope_mcp(agents_home, forjia):
+    home, source = agents_home
+    code, _ = forjia("install", "--agents", "codex", "--source", source)
+    assert code == 0
+    code, envelope = forjia("uninstall", "--scope", "project")
+    assert code == 0, envelope
+    assert envelope["data"]["removed"] == []
+    assert "[mcp_servers.forjia]" in (home / ".codex" / "config.toml").read_text()
+
+
+def test_preexisting_link_is_not_owned(agents_home, forjia):
+    home, source = agents_home
+    dest = home / ".agents" / "skills"
+    dest.mkdir(parents=True)
+    os.symlink(source / "alpha", dest / "alpha", target_is_directory=True)
+    code, _ = forjia("install", "--agents", "codex", "--source", source, "--no-mcp")
+    assert code == 0
+    forjia("uninstall")
+    assert (dest / "alpha").is_symlink()
+    assert not (dest / "beta").exists()
+
+
+def test_damaged_manifest_is_bad_input(forjia):
+    path = manifest.manifest_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("{not json")
+    code, envelope = forjia("uninstall")
+    assert code == 2
+    assert "damaged" in envelope["summary"]

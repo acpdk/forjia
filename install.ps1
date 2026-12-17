@@ -45,6 +45,7 @@ $InstallArgs = @('install')
 # Windows symlinks need Developer Mode or admin rights; forjia copies the folders when they fail.
 if ($Local) { $InstallArgs += @('--source', $PSScriptRoot) }
 & $ForjiaBin @($InstallArgs + $Rest)
+if ($LASTEXITCODE -ne 0) { Say 'forjia install failed; see the JSON above'; exit $LASTEXITCODE }
 & $ForjiaBin doctor
 if ($LASTEXITCODE -ne 0) { Say 'doctor reported problems; see the JSON above' }
 Say 'done. Restart your AI agent so it loads the skills and the forjia MCP server.'

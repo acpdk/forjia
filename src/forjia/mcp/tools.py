@@ -9,7 +9,7 @@ def register_tools(server) -> None:
     from forjia.assets.check import check
     from forjia.audio.loudness import report
     from forjia.blender.export import export
-    from forjia.blender.runner import run_script
+    from forjia.blender.runner import run_script, trusted_script
     from forjia.engines.select import run_operation
     from forjia.env.detect import detect
     from forjia.env.doctor import doctor
@@ -77,8 +77,9 @@ def register_tools(server) -> None:
     def blender_run(script: str, blend: str | None = None,
                     args: list[str] | None = None) -> dict:
         """Run a bundled (mesh_report, silhouettes, export_for_engine) or custom Blender
-        script headless and return its JSON result."""
-        return call(run_script, script, blend, args or [])
+        script, or one shipped in a skill's scripts/ folder, headless and return its JSON
+        result. Other scripts run only from the CLI (`forjia blender run`)."""
+        return call(lambda: run_script(trusted_script(script), blend, args or []))
 
     @server.tool()
     def export_asset(asset: str, engine: str, out: str | None = None,

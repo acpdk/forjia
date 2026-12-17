@@ -37,7 +37,7 @@ ensure_uv() {
 install_forjia() {
     if [ "$MODE" = "local" ]; then
         say "installing forjia from the checkout at $HERE (editable)"
-        uv tool install --force --editable "forjia[$EXTRAS] @ file://$HERE"
+        uv tool install --force --editable "forjia[$EXTRAS] @ file://$(printf '%s' "$HERE" | sed 's/ /%20/g')"
     else
         say "installing forjia from $REPO_URL"
         uv tool install --force "forjia[$EXTRAS] @ git+$REPO_URL"
@@ -46,22 +46,21 @@ install_forjia() {
 }
 
 main() {
-    PASS=""
     for arg in "$@"; do
+        shift
         case "$arg" in
             --local) MODE="local" ;;
             -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
-            *) PASS="$PASS $arg" ;;
+            *) set -- "$@" "$arg" ;;
         esac
     done
     ensure_uv
     install_forjia
     FORJIA_BIN="$(uv tool dir --bin)/forjia"
     if [ "$MODE" = "local" ]; then
-        PASS="--source $HERE $PASS"
+        set -- --source "$HERE" "$@"
     fi
-    # shellcheck disable=SC2086  # PASS holds separate arguments on purpose
-    "$FORJIA_BIN" install $PASS
+    "$FORJIA_BIN" install "$@"
     "$FORJIA_BIN" doctor || say "doctor reported problems; see the JSON above"
     say "done. Restart your AI agent so it loads the skills and the forjia MCP server."
 }

@@ -35,9 +35,16 @@ def run(args: list[str], timeout: float = DEFAULT_TIMEOUT_S, cwd: Path | str | N
     """Run a command, never raising on non-zero exit or timeout."""
     log.info("run: %s", " ".join(str(a) for a in args))
     full_env = {**os.environ, **env} if env else None
+    argv = [str(a) for a in args]
+    # Windows: CreateProcess does not resolve .cmd/.bat shims (npm's claude.cmd, scoop.cmd).
+    resolved = shutil.which(argv[0]) if argv else None
+    if resolved:
+        argv[0] = resolved
+    # Never let a child read our stdin: under `forjia mcp` it is the JSON-RPC stream.
+    stdin = None if input_text is not None else subprocess.DEVNULL
     try:
         done = subprocess.run(
-            [str(a) for a in args], cwd=cwd, env=full_env, input=input_text,
+            argv, cwd=cwd, env=full_env, input=input_text, stdin=stdin,
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=timeout, check=False,
         )

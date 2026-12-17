@@ -36,6 +36,11 @@ print("FORJIA_RESULT " + json.dumps({{"ok": bool(paths), "assets": paths}}))
 '''
 
 
+# The contract's portable names (release, debug) map to Unreal's build configurations.
+UNREAL_CONFIGS = {"release": "Shipping", "shipping": "Shipping", "development": "Development",
+                  "debug": "DebugGame", "debuggame": "DebugGame", "test": "Test"}
+
+
 class UnrealBackend(EngineBackend):
     name = "unreal"
     tool = "unreal"
@@ -125,7 +130,10 @@ class UnrealBackend(EngineBackend):
         uat = root / "Engine" / "Build" / "BatchFiles" / UAT[os_name()]
         platform = PLATFORMS.get(p.get("platform") or os_name(), p.get("platform"))
         out = Path(p.get("out") or self._uproject().parent / "Build")
-        config = (p.get("configuration") or "Shipping").capitalize()
+        config = UNREAL_CONFIGS.get((p.get("configuration") or "shipping").lower())
+        if not config:
+            raise BadInput(f"Unknown configuration '{p.get('configuration')}'.",
+                           {"configurations": sorted(UNREAL_CONFIGS)})
         args = [str(uat), "BuildCookRun", f"-project={self._uproject()}", "-noP4",
                 f"-platform={platform}", f"-clientconfig={config}", "-build", "-cook", "-stage",
                 "-pak", "-archive", f"-archivedirectory={out}", "-unattended", "-utf8output"]

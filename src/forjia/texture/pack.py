@@ -24,7 +24,10 @@ def _channel(image_module, source: str | None, size, default: int):
     path = Path(source)
     if not path.is_file():
         raise BadInput(f"Not found: {source}")
-    return image_module.open(path).convert("L")
+    try:
+        return image_module.open(path).convert("L")
+    except (OSError, ValueError) as exc:  # Pillow's UnidentifiedImageError is an OSError
+        raise BadInput(f"{source} is not an image Pillow can read: {exc}") from exc
 
 
 def pack(r: str, g: str, b: str, a: str | None, out: str, dry_run: bool = False) -> Envelope:

@@ -34,8 +34,9 @@ def measure(path: Path) -> dict:
     ffmpeg = require("ffmpeg", "measure loudness")
 
     def compute(target: Path) -> dict:
-        result = run([ffmpeg, "-nostats", "-hide_banner", "-i", str(target), "-filter_complex",
-                      "ebur128=peak=true", "-f", "null", "-"], timeout=MEASURE_TIMEOUT_S)
+        result = run([ffmpeg, "-nostdin", "-nostats", "-hide_banner", "-i", str(target),
+                      "-filter_complex", "ebur128=peak=true", "-f", "null", "-"],
+                     timeout=MEASURE_TIMEOUT_S)
         if not result.ok:
             raise BadInput(f"ffmpeg could not read {target.name}: {result.stderr[-300:]}")
         return parse_summary(result.stderr)

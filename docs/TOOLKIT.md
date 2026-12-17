@@ -55,7 +55,9 @@ never reaches the model.
 `forjia_doctor`, `skills_list`, `skill_read`, `project_init`, `project_validate`, `setup_plan`,
 `asset_check`, `audio_report`, `texture_pack`, `blender_run`, `export_asset`, `engine_op`,
 `budget` and `review`. Each skill is also a resource at `skill://<name>`. Commands that change
-the computer (`install`, `setup apply`) are CLI only, so an agent asks before running them.
+the computer (`install`, `setup apply`) are CLI only, so an agent asks before running them, and
+`blender_run` over MCP runs only bundled scripts and scripts inside a skill's `scripts/` folder;
+any other Blender script goes through `forjia blender run` in a terminal.
 
 It does not mirror the engines' own MCP servers: `engine_op` routes to them, or to the CLI,
 according to `game.yaml`. An operation forjia cannot perform returns `ok: false` with numbered

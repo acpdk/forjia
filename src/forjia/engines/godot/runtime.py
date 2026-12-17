@@ -57,7 +57,8 @@ class GodotRuntime:
         binary = self.require_binary("capture a screenshot")
         args = ["-s", str(GD_DIR / "capture.gd"), "--rendering-driver", "opengl3",
                 "--resolution", f"{width}x{height}",
-                "--", scene, str(out), str(width), str(height), str(CAPTURE_FRAMES)]
+                "--", scene, str(out), str(width), str(height), str(CAPTURE_FRAMES),
+                p.get("camera") or ""]
         result = run([*_display_prefix(), binary, "--path", str(project), *args],
                      timeout=RUN_GRACE_S)
         issues, log = log_issues(result.output), write_log("godot-capture", result.output)

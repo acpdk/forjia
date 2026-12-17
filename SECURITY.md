@@ -10,7 +10,8 @@ Do not open a public issue. Expect a first answer within 7 days.
 - `forjia install` creates symlinks (or copies with `--copy`) in each agent's skill folder and adds
   one MCP server entry named `forjia`. `forjia uninstall` removes only what it added, using the
   manifest it wrote.
-- `forjia mcp` runs on stdio only. It never opens a network port.
+- `forjia mcp` runs on stdio only. It never opens a network port. Over MCP, `blender_run` runs only
+  scripts that ship with forjia or its skills; child processes never read the MCP stream.
 - Commands touch the network only when they say so (`install`, `setup apply`). Everything else is
   local and supports `--dry-run` when it writes.
 - `forjia setup apply` performs only the actions marked safe in `forjia setup plan`; the rest are

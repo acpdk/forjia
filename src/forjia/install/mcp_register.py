@@ -47,6 +47,8 @@ def register(agent: Agent, scope: str, project: Path, forjia: str,
         "lists the forjia server."]
     handler = {"json": _register_json, "toml": _register_toml, "command": _register_command}
     entry, more = handler[spec["format"]](agent, spec, project, _fill(spec, forjia), dry_run)
+    if entry:
+        entry["scope"] = scope
     return entry, warnings + more
 
 
@@ -74,7 +76,11 @@ def _register_json(agent, spec, project, filled, dry_run):
 
 def _register_toml(agent, spec, project, filled, dry_run):
     path = expand(spec["file"], project)
-    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    try:
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+    except UnicodeDecodeError:
+        return None, [f"{agent.id}: {path} is not UTF-8; add [{spec['table']}] with "
+                      f"{filled['entry']} by hand."]
     lines = text.splitlines()
     span = cf.table_span(lines, spec["table"])
     previous = "\n".join(lines[span[0]:span[1]]) if span else None
@@ -97,7 +103,11 @@ def _register_command(agent, spec, project, filled, dry_run):
         return None, [f"{agent.id}: '{command[0]}' is not on PATH; run this later: {printable}"]
     entry = {"kind": "mcp-command", "agent": agent.id, "file": f"command:{agent.id}",
              "remove": filled["remove"]}
-    if dry_run or _already_listed(spec, project):
+    if _already_listed(spec, project):
+        # Registered before this install (by the user or an earlier run that is not ours to
+        # undo): leave it, and do not record it so uninstall will not remove it.
+        return None, [f"{agent.id}: a forjia MCP server is already registered; left as it is."]
+    if dry_run:
         return entry, []
     result = run(command, timeout=CLI_TIMEOUT_S)
     if not result.ok:

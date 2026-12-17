@@ -27,6 +27,25 @@ def resolve_script(script: str) -> Path:
     raise BadInput(f"Script not found: {script}", {"bundled": names})
 
 
+def trusted_script(script: str) -> str:
+    """For the MCP server: only bundled scripts and scripts shipped inside a skill.
+
+    An MCP tool call can be auto-approved by a client where a shell command is not, so running
+    any file with Blender's unrestricted Python stays a CLI-only action.
+    """
+    from forjia.skills.discovery import skills_dir
+
+    path = resolve_script(script).resolve()
+    roots = [SCRIPTS_DIR.resolve()]
+    found = skills_dir()
+    if found:
+        roots.append(found.resolve())
+    if not any(path.is_relative_to(root) for root in roots):
+        raise BadInput(f"Over MCP, blender_run runs only bundled or skill scripts; run {script} "
+                       "with `forjia blender run` in a terminal instead.")
+    return str(path)
+
+
 def parse_result(output: str) -> dict | None:
     for line in reversed(output.splitlines()):
         if line.startswith(RESULT_PREFIX):

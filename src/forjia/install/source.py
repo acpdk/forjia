@@ -33,7 +33,8 @@ def _stable_copy(bundled: Path, dry_run: bool) -> Path:
     """Copy the bundled skills to ~/.forjia/skills so links survive package upgrades."""
     target = forjia_home() / MANAGED_SKILLS
     if dry_run:
-        return target
+        # Nothing is copied in a dry run; report from the bundle so the counts are real.
+        return bundled
     if target.exists():
         shutil.rmtree(target)
     shutil.copytree(bundled, target)

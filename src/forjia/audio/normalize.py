@@ -25,7 +25,7 @@ def _filters(trim: bool, loudnorm: str) -> str:
 
 def _first_pass(ffmpeg: str, src: Path, target: float, peak: float, trim: bool) -> dict:
     loudnorm = f"loudnorm=I={target}:TP={peak}:LRA={DEFAULT_LRA}:print_format=json"
-    result = run([ffmpeg, "-hide_banner", "-nostats", "-i", str(src), "-af",
+    result = run([ffmpeg, "-nostdin", "-hide_banner", "-nostats", "-i", str(src), "-af",
                   _filters(trim, loudnorm), "-f", "null", "-"], timeout=PASS_TIMEOUT_S)
     match = JSON_BLOCK_RE.search(result.stderr)
     if not result.ok or not match:
@@ -45,7 +45,7 @@ def normalize(source: str, target: float, peak: float, out: str, trim: bool = Tr
                 f":measured_LRA={measured['input_lra']}"
                 f":measured_thresh={measured['input_thresh']}"
                 f":offset={measured['target_offset']}:linear=true")
-    command = [ffmpeg, "-hide_banner", "-nostats", "-y", "-i", str(src), "-af",
+    command = [ffmpeg, "-nostdin", "-hide_banner", "-nostats", "-y", "-i", str(src), "-af",
                _filters(trim, loudnorm), "-ar", str(OUTPUT_RATE), out]
     data = {"input": str(src), "out": out, "measured": measured, "command": command,
             "dry_run": dry_run}

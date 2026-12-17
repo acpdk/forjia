@@ -5,8 +5,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from forjia.envelope import BadInput, Envelope, ToolMissing, failed
+from forjia.envelope import BadInput, Envelope, ToolMissing, failed, ok
 
+# Operations that start the engine or game; a dry run stops before launching anything.
+LAUNCHING_OPERATIONS = ("run", "test", "capture")
 OPERATIONS = ("project.create", "project.info", "asset.import", "scene.create", "scene.add",
               "script.add", "input.map", "run", "capture", "logs", "test", "build")
 ERROR_RE = re.compile(r"^\s*(?:SCRIPT ERROR|USER ERROR|ERROR|Error|Parse Error|"
@@ -61,6 +63,9 @@ class EngineBackend:
         handler = getattr(self, "op_" + op.replace(".", "_"), None)
         if handler is None:
             return self.manual_steps(op, params)
+        if params.get("dry_run") and op in LAUNCHING_OPERATIONS:
+            return ok(f"Would {op} the {self.name} project at {self.project}; nothing was run.",
+                      {"operation": op, "params": params, "dry_run": True})
         return handler(params)
 
     def manual_steps(self, op: str, params: dict) -> Envelope:

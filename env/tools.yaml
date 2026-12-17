@@ -15,7 +15,7 @@ tools:
     download: https://godotengine.org/download
     install:
       windows:
-        winget: ["winget install -e --id GodotEngine.GodotEngine"]
+        winget: ["winget install -e --id GodotEngine.GodotEngine --accept-source-agreements --accept-package-agreements --disable-interactivity"]
         scoop: ["scoop bucket add extras", "scoop install extras/godot"]
       macos:
         brew: ["brew install --cask godot"]
@@ -46,7 +46,7 @@ tools:
     download: https://godotengine.org/download
     install:
       windows:
-        winget: ["winget install -e --id GodotEngine.GodotEngine.Mono"]
+        winget: ["winget install -e --id GodotEngine.GodotEngine.Mono --accept-source-agreements --accept-package-agreements --disable-interactivity"]
       macos:
         brew: ["brew install --cask godot-mono"]
     requires: [dotnet]
@@ -56,7 +56,7 @@ tools:
     download: https://www.blender.org/download/
     install:
       windows:
-        winget: ["winget install -e --id BlenderFoundation.Blender"]
+        winget: ["winget install -e --id BlenderFoundation.Blender --accept-source-agreements --accept-package-agreements --disable-interactivity"]
         scoop: ["scoop bucket add extras", "scoop install extras/blender"]
       macos:
         brew: ["brew install --cask blender"]
@@ -82,7 +82,7 @@ tools:
     download: https://unity.com/download
     install:
       windows:
-        winget: ["winget install -e --id Unity.UnityHub"]
+        winget: ["winget install -e --id Unity.UnityHub --accept-source-agreements --accept-package-agreements --disable-interactivity"]
       macos:
         brew: ["brew install --cask unity-hub"]
       linux: manual
@@ -106,7 +106,7 @@ tools:
     download: https://www.unrealengine.com/download
     install:
       windows:
-        winget: ["winget install -e --id EpicGames.EpicGamesLauncher"]
+        winget: ["winget install -e --id EpicGames.EpicGamesLauncher --accept-source-agreements --accept-package-agreements --disable-interactivity"]
       macos: manual
       linux: manual
     plugins:
@@ -143,7 +143,7 @@ tools:
     download: https://krita.org/en/download/
     install:
       windows:
-        winget: ["winget install -e --id KDE.Krita"]
+        winget: ["winget install -e --id KDE.Krita --accept-source-agreements --accept-package-agreements --disable-interactivity"]
       macos:
         brew: ["brew install --cask krita"]
       linux:
@@ -181,7 +181,7 @@ tools:
     download: https://inkscape.org/release/
     install:
       windows:
-        winget: ["winget install -e --id Inkscape.Inkscape"]
+        winget: ["winget install -e --id Inkscape.Inkscape --accept-source-agreements --accept-package-agreements --disable-interactivity"]
       macos:
         brew: ["brew install --cask inkscape"]
       linux:
@@ -203,7 +203,7 @@ tools:
     download: https://www.audacityteam.org/download/
     install:
       windows:
-        winget: ["winget install -e --id Audacity.Audacity"]
+        winget: ["winget install -e --id Audacity.Audacity --accept-source-agreements --accept-package-agreements --disable-interactivity"]
       macos:
         brew: ["brew install --cask audacity"]
       linux:
@@ -236,7 +236,7 @@ tools:
     download: https://ffmpeg.org/download.html
     install:
       windows:
-        winget: ["winget install -e --id Gyan.FFmpeg"]
+        winget: ["winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements --disable-interactivity"]
         scoop: ["scoop install ffmpeg"]
         choco: ["choco install -y ffmpeg"]
       macos:
@@ -262,7 +262,7 @@ tools:
     download: https://git-scm.com/downloads
     install:
       windows:
-        winget: ["winget install -e --id Git.Git"]
+        winget: ["winget install -e --id Git.Git --accept-source-agreements --accept-package-agreements --disable-interactivity"]
       macos:
         brew: ["brew install git"]
       linux:
@@ -275,7 +275,7 @@ tools:
     download: https://git-lfs.com
     install:
       windows:
-        winget: ["winget install -e --id GitHub.GitLFS"]
+        winget: ["winget install -e --id GitHub.GitLFS --accept-source-agreements --accept-package-agreements --disable-interactivity"]
       macos:
         brew: ["brew install git-lfs"]
       linux:
@@ -313,7 +313,7 @@ tools:
     download: https://dotnet.microsoft.com/download
     install:
       windows:
-        winget: ["winget install -e --id Microsoft.DotNet.SDK.8"]
+        winget: ["winget install -e --id Microsoft.DotNet.SDK.8 --accept-source-agreements --accept-package-agreements --disable-interactivity"]
       macos:
         brew: ["brew install --cask dotnet-sdk"]
       linux: manual
@@ -323,7 +323,7 @@ tools:
     download: https://docs.astral.sh/uv/getting-started/installation/
     install:
       windows:
-        winget: ["winget install -e --id astral-sh.uv"]
+        winget: ["winget install -e --id astral-sh.uv --accept-source-agreements --accept-package-agreements --disable-interactivity"]
       macos:
         brew: ["brew install uv"]
       linux: manual

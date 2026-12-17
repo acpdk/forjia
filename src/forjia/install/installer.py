@@ -67,7 +67,8 @@ def _place_all(agent_id, scope, skills_src, dest_root, copy, existing, dry_run):
         counts[result.action] = counts.get(result.action, 0) + 1
         if result.warning:
             warnings.append(result.warning)
-        if result.action in SKILL_ACTIONS:
+        # A link that was already there before forjia ever ran is the user's: never record it.
+        if result.action in SKILL_ACTIONS and (result.action != "present" or owned):
             entries.append({"kind": "skill", "agent": agent_id, "scope": scope,
                             "path": str(dest), "source": str(folder), "mode": result.mode})
     return counts, entries, warnings
@@ -80,7 +81,7 @@ def uninstall(agents: str | None = None, scope: str | None = None,
     keep, removed, warnings = [], [], []
     for entry in entries:
         selected = (wanted is None or entry.get("agent") in wanted) and (
-            scope is None or entry.get("scope", scope) == scope)
+            scope is None or entry.get("scope") == scope)
         if not selected:
             keep.append(entry)
             continue

@@ -70,3 +70,48 @@ def test_o3de_info_reports_engine_name_apart_from_version(tmp_path, forjia, monk
     assert code == 0
     assert envelope["data"]["engine_name"] == "o3de"
     assert envelope["data"]["version"] is None
+
+
+def test_project_create_uses_name_not_current_folder(tmp_path, forjia, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".gitignore").write_text("mine\n")
+    monkeypatch.setenv("PATH", str(tmp_path / "empty"))
+    code, envelope = forjia("engine", "project.create", "--engine", "godot", "--name", "mygame")
+    assert code == 0, envelope
+    assert (tmp_path / "mygame" / "project.godot").is_file()
+    assert (tmp_path / ".gitignore").read_text() == "mine\n"
+
+
+def test_godot_create_keeps_existing_files(tmp_path, forjia, monkeypatch):
+    target = tmp_path / "g"
+    target.mkdir()
+    (target / ".gitignore").write_text("mine\n")
+    monkeypatch.setenv("PATH", str(tmp_path / "empty"))
+    code, envelope = forjia("engine", "project.create", "--engine", "godot", "--path", target)
+    assert code == 0
+    assert (target / ".gitignore").read_text() == "mine\n"
+    assert any(".gitignore" in w for w in envelope["warnings"])
+
+
+def test_godot_input_map_accepts_a_single_key(tmp_path, forjia, monkeypatch):
+    monkeypatch.setenv("PATH", str(tmp_path / "empty"))
+    forjia("engine", "project.create", "--engine", "godot", "--path", tmp_path / "g")
+    code, _ = forjia("engine", "input.map", "--engine", "godot", "--project", tmp_path / "g",
+                     "--actions", '{"jump": "space"}')
+    assert code == 0
+    text = (tmp_path / "g" / "project.godot").read_text()
+    assert text.count("InputEventKey") == 1
+
+
+def test_dry_run_does_not_launch(tmp_path, forjia):
+    code, envelope = forjia("engine", "run", "--engine", "godot", "--project", tmp_path,
+                            "--dry-run")
+    assert code == 0
+    assert envelope["data"]["dry_run"] is True
+
+
+def test_unreal_release_maps_to_shipping():
+    from forjia.engines.unreal import UNREAL_CONFIGS
+
+    assert UNREAL_CONFIGS["release"] == "Shipping"
+    assert UNREAL_CONFIGS["debug"] == "DebugGame"
