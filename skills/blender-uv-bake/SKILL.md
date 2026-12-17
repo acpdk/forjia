@@ -31,12 +31,23 @@ materials (`texture-painting`, `materials-procedural`), channel packing and comp
 - `game.yaml`: `game.scope`, `game.dims`, camera from the design (first person, third person,
   top-down), `budgets.texture_memory_mb`, `engine.name`.
 - The `.blend` with the low-poly (and high-poly, if baking) mesh, transforms applied.
-- Decide resolution and texel density yourself from Defaults; tell the user the choice in one line.
+- `.forjia/decisions.json`: choices already made. Ask the cards in Decision points that are still
+  open; decide padding, seams and bake settings yourself and say what you chose in one line.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How sharp should textures be up close? | 512 px per metre (third-person view, balanced size) / 1024 px per metre (first person or close-ups, sharper, four times the pixels) / 128–256 px per metre (top-down, mobile or background, smallest download) | *Always*, before step 1, when not already set for the project |
+| Should the model get baked detail from a high-detail version? | Yes, normal and AO maps (looks detailed, stays cheap to draw) / No bakes, flat colours or trim sheets (fastest, fine for a jam) | Before step 5, when a high-poly version exists or could be made |
 
 ## Workflow
 
-1. **Pick texel density and resolution** from the Defaults table and the object's size: a
-   2 m crate at 512 px/m needs about 1024 px for its unwrapped surface. Write both in the asset plan.
+1. **Pick texel density and resolution**: ask the sharpness card, then size by the object: a 2 m
+   crate at 512 px/m needs about 1024 px for its unwrapped surface. Write both in the asset plan.
 2. **Mark hard edges as seams** (for organic meshes, mark seams where they are hidden). Every
    hard (split-normal) edge must be a UV seam, or the normal bake shows a gradient there.
 3. **Unwrap.**
@@ -46,10 +57,10 @@ materials (`texture-painting`, `materials-procedural`), channel packing and comp
 4. **Check overlap and density.** `forjia review mesh FILE.blend` (fails on UV overlap above
    2 %), and `forjia blender run mesh_report --blend FILE.blend -- --texture-size 2048` for
    `texel_density_px_per_m` per mesh. Values across a set should be within ±20 % of the target.
-5. **Prepare the bake.** High and low share the same position; the high mesh covers the low one
-   completely. Start with extrusion ≈ 1–2 % of the object size; use a cage object (a copy of the
-   low mesh, pushed out along normals until it encloses the high mesh) when extrusion causes
-   wavy or missing areas. Details: [baking guide](references/baking-guide.md).
+5. **Prepare the bake** if the baked-detail card says yes. High and low share the same position; the
+   high mesh covers the low one completely. Start with extrusion ≈ 1–2 % of the object size; use a
+   cage object (a copy of the low mesh, pushed out along normals until it encloses the high mesh)
+   when extrusion causes wavy or missing areas. Details: [baking guide](references/baking-guide.md).
 6. **Bake.**
    `forjia blender run skills/blender-uv-bake/scripts/bake_maps.py --blend FILE.blend -- --high Rock_high --low Rock_low --out-dir art/textures/rock --resolution 2048 --margin-px 16`
 7. **Inspect.** Open each PNG. Normal map: mostly lavender (128,128,255), no hard colour
@@ -111,6 +122,8 @@ materials (`texture-painting`, `materials-procedural`), channel packing and comp
   `--atlas` unwrap the set together or scale its islands to the target density.
 - **`smart_project` poll failed** → not in edit mode or no active object → `uv_unwrap.py`
   sets both; reuse its pattern in custom scripts.
+- **Asking "what texel density?"** → a non-expert cannot judge → ask the sharpness card in plain
+  words (sharp up close vs small download), plus "Other".
 - **AO is pitch black** → the low mesh itself occludes, or the high mesh is inside out →
   recalculate normals on the high mesh; bake AO from the high mesh only (selected to active).
 
@@ -134,6 +147,7 @@ staying cheap to draw."
 - `texture-painting`, `materials-procedural`: colour, roughness, metal on top of the bakes.
 - `textures-to-engine`: packing, normal map convention per engine, compression.
 - `verify`: final in-engine capture.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

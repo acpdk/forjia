@@ -33,12 +33,25 @@ upstream engine coding skills), frame budgets per platform (`performance-budgets
 - `game.yaml` (`engine.name`, `engine.language`) and the game sheet's zones.
 - The files the change touches and their neighbours; the project's existing patterns win over
   this skill when they are consistent and documented.
-- Ask the person nothing; these are technical decisions.
+- `.forjia/decisions.json`: choices already taken. Decide code structure yourself; ask only the
+  cards in Decision points.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| A maintained plugin already does this: add it or write our own? | Add the plugin (recommended: less code to maintain, already tested by others) / write our own (full control, more work and more tests) | At step 1 when a plugin fits; nothing is installed before a yes |
+| The existing code has very large files: when do we clean them up? | Little by little: old files may only shrink as we touch them (recommended: no time lost) / spend the next change splitting the worst file / leave them as they are and record them as debt | At step 6 on the first run in an existing project |
+| This change makes a file break the size rule: split it now or accept it as known debt? | Split it now (recommended: cheapest while the code is fresh) / accept it with a `TODO(D-NNN)` debt row and the phase that fixes it | At step 6 when `check_code_size.py` fails |
 
 ## Workflow
 
 1. **Look before writing.** Does the engine, the project or a maintained plugin already do this?
-   Reuse it. Find the zone the code belongs to.
+   Reuse it; if that means adding a plugin, ask the plugin card first. Find the zone the code
+   belongs to.
 2. **Split logic from the engine.** Rules, maths, state machines, inventory, damage, save
    encoding: plain classes or functions with no scene, node or actor dependency, so they run in
    headless unit tests. Engine scripts only connect input, rendering, audio and physics to them.
@@ -50,7 +63,9 @@ upstream engine coding skills), frame budgets per platform (`performance-budgets
 5. **Write the tests** with the change (see `gamedev-method`), including limits: empty, one,
    maximum, maximum + 1.
 6. **Run the size check:** `python scripts/check_code_size.py SRC_DIRS --baseline .forjia/code-size-baseline.json`.
-   First run on an existing project: add `--write-baseline` once, so old large files may only shrink.
+   First run on an existing project: ask the old-code card; on the recommended option add
+   `--write-baseline` once, so old large files may only shrink. If the change itself fails the
+   check, ask the size-failure card.
 7. **Walk the [audit checklist](assets/audit-checklist.md)** before handing to the audit.
 8. **Verify** with `verify` (run, logs, tests).
 
@@ -141,6 +156,7 @@ clear names mean any person or AI can pick the project up later without breaking
 - `performance-budgets`: budgets per platform and profiling.
 - `multiplayer-design`: authority and netcode architecture.
 - Engine skills: API details for each engine.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

@@ -32,7 +32,19 @@ audio scripting (engine skills).
 - `game.yaml`: `engine.name`, `targets` (mobile and web are memory- and CPU-sensitive).
 - The audio folders and naming from `audio-sfx` (`sfx_`, `amb_`, `ui_`, `vo_`, `mus_` prefixes)
   and the cue sheet (loop points, BPM) from `music-production` / `adaptive-music`.
-- Decide settings from Defaults; ask the user nothing technical.
+- Decide formats and settings from Defaults; never ask about them.
+- `.forjia/decisions.json`: choices already taken. Ask only the cards in Decision points.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Will you listen to the 3D sounds in the game yourself? | Yes, now (recommended: only ears can judge direction and distance) / later: the report marks panning unchecked | *Always*, at step 5 |
+| On phones and web, less memory or cleanest sound for effects? | The defaults per class (recommended: balanced) / compress more: less memory, slight noise on short sounds / compress less: cleanest sound, more memory | At step 3 when `targets` includes mobile or web |
+| Should repeated sounds like footsteps and hits vary each time? | Yes, a random pick with a slight pitch change (recommended: less repetitive) / no, the same sound every time (a retro feel) | At step 6 |
 
 ## Workflow
 
@@ -41,7 +53,8 @@ audio scripting (engine skills).
    usually by rerunning `sfx_batch.py` or `ffmpeg -ac 1`, then plan again until exit 0.
 2. **Import.** `forjia engine asset.import --file audio/sfx/... --dest <engine audio folder>`
    per folder or file.
-3. **Apply settings** from the plan per class (short, medium, long). Engine specifics:
+3. **Apply settings** from the plan per class (short, medium, long); for mobile or web targets ask
+   the sound-memory card. Engine specifics:
    [engine settings](references/engine-settings.md). Prefer engine-side defaults/presets
    (Unity Presets, Unreal Sound Classes, Godot `.import` defaults) over per-file clicks.
 4. **Loops.** Music and ambience loops: loop flag on; set the loop start when an intro precedes
@@ -49,9 +62,9 @@ audio scripting (engine skills).
    playback; Unreal: Looping on the Sound Wave or Sound Cue). Use the sample counts from
    `loop_check.py`.
 5. **3D sources.** Mono files on 3D players/emitters with an attenuation (distance) curve; 2D
-   for UI and music. Check the panning by running the game (`forjia engine run`) and listening,
-   or ask the user to listen.
-6. **Variation containers.** Footsteps, impacts: engine random containers (Godot
+   for UI and music. Check the panning by running the game (`forjia engine run`); ask the
+   listen card.
+6. **Variation containers.** Ask the variation card. Footsteps, impacts: engine random containers (Godot
    AudioStreamRandomizer, Unity a script picking clips with random pitch, Unreal Sound Cue with
    Random and Modulator nodes or MetaSounds).
 7. **Check.** `forjia engine logs --since 10m` (no import warnings), `forjia engine run` with a
@@ -129,6 +142,7 @@ the ones that would have imported badly."
 - `adaptive-music`: how cues switch and layer.
 - `audio-mix`: buses, ducking, loudness targets.
 - Engine skills: audio nodes/components and scripting.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

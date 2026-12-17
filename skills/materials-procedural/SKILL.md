@@ -32,23 +32,38 @@ consistent.
 - `game.yaml`: `game.art_style`, `engine.name` (picks the export profile), `game.scope`,
   `budgets.texture_memory_mb`, `tools.materials`.
 - The material list in the asset plan (surface, real-world tile size, variants).
-- Ask the user only about the look when the art style does not decide it ("weathered or new?").
+- `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that the
+  art style and the log do not answer.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| What should the surfaces look like? | Follow the game's art style (keeps everything consistent) / Realistic, from free CC0 scans (Poly Haven, ambientCG) / Stylised, made in Material Maker | *Always*, before step 2, when the art style does not decide it |
+| New or weathered? | Lightly weathered (lived-in) / Clean and new / Heavily aged, with rust, cracks and dirt | Before step 3; show a tiled preview of each when cheap |
+| How sharp should surface textures be? | 2048 px for hero surfaces, 1024 common, 512 small or distant (balanced) / 1024 px for everything (smaller download, softer up close) / 2048 px for everything (sharpest, more memory) | Before step 5, when the asset plan gives no size |
+| How many versions of each material? | One per material, plus variants only where repeats show / Several variants per material (hides repetition, more files to review) | Before step 4 |
 
 ## Workflow
 
 1. **List surfaces** and the real size one tile covers (a brick wall tile: 2 × 2 m; a floor
    plank tile: 1 × 1 m). Write them in the asset plan.
-2. **Library first.** For realistic or semi-realistic styles, look for a CC0 match on Poly Haven
-   or ambientCG before authoring. Steps and checks: [sources and licences](references/sources-and-licences.md).
-   Record source URL and licence in the asset plan.
-3. **Author what the library lacks** in Material Maker (stylised styles, trim sheets, specific
-   variants). One `.ptex` graph per material family; expose parameters (colour, wear, scale,
-   seed) on a Remote node so variants differ only by parameters. Graph patterns:
-   [Material Maker guide](references/material-maker-guide.md).
-4. **Variants.** Save each variant as its own `.ptex` (a copy with different Remote values),
-   named `<material>_<variant>.ptex`. Never fork the graph structure for a variant.
+2. **Library first.** Ask the surface-look card. For realistic or semi-realistic styles, look for a
+   CC0 match on Poly Haven or ambientCG before authoring. Steps and checks:
+   [sources and licences](references/sources-and-licences.md). Record source URL and licence in the
+   asset plan.
+3. **Author what the library lacks** (wear level from the new-or-weathered card) in Material Maker
+   (stylised styles, trim sheets, specific variants). One `.ptex` graph per material family; expose
+   parameters (colour, wear, scale, seed) on a Remote node so variants differ only by parameters.
+   Graph patterns: [Material Maker guide](references/material-maker-guide.md).
+4. **Variants.** Ask the versions card. Save each variant as its own `.ptex` (a copy with different
+   Remote values), named `<material>_<variant>.ptex`. Never fork the graph structure for a variant.
 5. **Batch export.**
-   `python skills/materials-procedural/scripts/mm_export.py art/materials/src/*.ptex --engine godot --out art/materials/godot --size 2048`.
+   `python skills/materials-procedural/scripts/mm_export.py art/materials/src/*.ptex --engine godot --out art/materials/godot --size 2048`
+   (size from the sharpness card).
    Engines: `godot`, `godot-orm`, `unity`, `unity-urp`, `unity-hdrp`, `unreal`, `gltf`, `blender`.
    Exit 1 lists graphs with missing maps; exit 3 means Material Maker is missing (`tool-setup`).
 6. **Check values.** `forjia review texture art/materials/godot` (size, power of two, memory).
@@ -107,6 +122,8 @@ consistent.
   per map in `textures-to-engine`.
 - **CLI export produces nothing on a headless Linux machine** → Material Maker renders with the
   GPU and needs a display → run on the user's desktop, or try `xvfb-run` (not verified).
+- **Open question "weathered or new?"** → a non-expert stalls → ask the card with concrete options
+  and a tiled preview, plus "Other".
 - **Variants drift apart** → copied and edited graph structure → keep one graph, variants as
   parameter sets only.
 
@@ -133,6 +150,7 @@ metal do."
 - `textures-to-engine`: channel packing, colour space, compression per engine.
 - `lighting-and-mood`: how the materials are lit.
 - `asset-conventions`: file names and folders.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

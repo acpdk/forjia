@@ -33,8 +33,20 @@ the full accessibility checklist (`accessibility`).
 - `game.yaml` (`targets`, `dims`, `art_style`), `docs/design.md` (pillars: Fantasy-first games
   favour diegetic UI).
 - The list of information the player needs, and how often (always, in combat, on demand).
-- Ask the user only for the visual style (minimal, ornate, in-world) and references. Decide layout,
-  sizes, scaling and navigation yourself.
+- `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
+  there. Decide sizes, scaling and navigation yourself.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| What should the menus and HUD look like? | minimal: clean, out of the way / ornate: framed and decorated to match the world / in-world: shown on objects in the game, like *Dead Space* | *Always*, before step 2 |
+| How much should stay on screen during play? | only what matters right now, the rest appears when it changes / everything always visible (busier screen) / almost nothing, the world tells you (fits in-world style) | *Always*, before step 3 |
+| How should the player see danger or low health? | a bar or number plus an edge-of-screen effect / only on-screen bars and numbers / only in the world (character limps, ammo on the gun) | before step 2 |
+| Where is the map or objective shown? | a corner of the screen / on demand from a button / nowhere, landmarks guide the player | before step 3, when the game has a map or objectives |
 
 ## Workflow
 
@@ -42,11 +54,13 @@ the full accessibility checklist (`accessibility`).
    it. Rank each as critical (miss it and you fail: health, timer, incoming danger), secondary
    (helps decisions: ammo, map, objective) or ambient (nice to know: score, collectibles).
    See [HUD hierarchy](references/hud-hierarchy.md).
-2. **Choose the presentation per item**: non-diegetic (overlay), diegetic (in the world: ammo on the
-   gun), spatial (world-anchored marker) or meta (screen-edge effects like a red vignette). Keep a
-   non-diegetic fallback for critical items.
+2. **Choose the presentation per item** from the style and danger cards (Decision points):
+   non-diegetic (overlay), diegetic (in the world: ammo on the gun), spatial (world-anchored
+   marker) or meta (screen-edge effects like a red vignette). Keep a non-diegetic fallback for
+   critical items.
 3. **Place by priority**: critical near the centre of attention or in a fixed corner the eye learns;
-   secondary in corners; ambient hidden until it changes. Hide what is not needed (contextual HUD).
+   secondary in corners; ambient hidden until it changes. How much stays visible follows the
+   on-screen card; place the map where the map card chose.
 4. **Size and colour for distance**: text ≥ 26 px at 1080p for console/TV, ≥ 18 px for PC, scalable
    to 200 %; contrast ≥ 4.5:1 for text and ≥ 3:1 for icons and bars; never colour alone.
 5. **Set one scaling policy**: reference resolution 1920×1080, scale to fit, aspect `expand`,
@@ -110,6 +124,8 @@ the full accessibility checklist (`accessibility`).
 - **Pausing freezes the pause menu** → menu animations on scaled time → run the menu while paused
   (Godot `PROCESS_MODE_ALWAYS`; Unity unscaled time).
 - **HUD polls game state each frame** → coupling and wasted work → events with an initial value.
+- **"What style do you want for the UI?" as an open question** → a non-expert stalls → ask a card
+  with concrete styles and example games, plus "Other".
 - **Everything on screen all the time** → critical items lost in noise → contextual HUD.
 
 ## Explain to the user
@@ -135,6 +151,7 @@ layout at several screen sizes."
 - `localization`: string tables and text expansion inside the layout.
 - `game-feel`: UI pops and transitions.
 - `godot-ui-control` (upstream) and the engine skills: widget and focus APIs.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

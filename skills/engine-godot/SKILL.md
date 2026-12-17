@@ -33,7 +33,19 @@ default engine for jam and indie scope: free, small, text-based scenes, and a fu
 - `project.godot`: `config/features` holds the real version (`PackedStringArray("4.8", ...)`);
   it wins over memory. Read it with `forjia engine project.info`.
 - `export_presets.cfg` before any build; `addons/` to know which plugins exist.
-- Ask the user nothing technical. Ask only for missing vision: 2D or 3D, target platforms.
+- `.forjia/decisions.json`: choices already taken (2D or 3D and target platforms usually come
+  from `gamedev-start`). Ask nothing technical; ask only the cards in Decision points.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Install Godot's export templates now (needed to make a playable build)? | Yes, for your exact Godot version (recommended: builds work right away) / later, when we make the first build | *Always*, at step 8 when the build reports no export template |
+| Best look on desktop, or run everywhere including the web and weak computers? | Match the main target: Forward+ for desktop 3D, Compatibility for web and low-end 2D (recommended) / Forward+ everywhere: richer lighting, no web build / Compatibility everywhere: runs on more devices, simpler lighting | At step 2 when `targets` mixes desktop with web or low-end devices |
+| Let the AI see your open Godot editor (godot-ai plugin)? | No: files and commands only (recommended: reproducible, nothing extra installed) / yes, add the plugin so the AI can inspect the running scene live | Before step 1 when the person works in the open editor and no access choice is recorded |
 
 ## Workflow
 
@@ -56,7 +68,7 @@ Map the user's request to contract operations; every command prints one JSON env
 
 1. **Read state.** `forjia engine project.info`. If `version` differs from `game.yaml`, stop and
    report it; never upgrade silently.
-2. **Create** only when no `project.godot` exists. Always pass `--version` from `game.yaml`
+2. **Create** only when no `project.godot` exists. Ask the look-or-reach card when it applies. Always pass `--version` from `game.yaml`
    (the toolkit default is older than the 4.8 baseline). Then copy `.gitattributes` and
    `.gitignore` from `env/` (see [project structure](references/project-structure.md)).
 3. **Import** each file with `asset.import`; name 3D nodes with import suffixes in Blender
@@ -71,10 +83,11 @@ Map the user's request to contract operations; every command prints one JSON env
    `Input.is_action_pressed`.
 7. **Verify** every change: `run` → `capture` (open the PNG) → `logs` → `test`. Hand off to
    `verify` for the full loop.
-8. **Build** with an export preset; on "No export template" install templates (see
-   [setup](references/setup.md)) and rerun.
+8. **Build** with an export preset; on "No export template" ask the export-templates card,
+   then install templates (see [setup](references/setup.md)) and rerun.
 
-With `mcp` in `engine.access` and the godot-ai plugin connected, use its tools for live editor
+Ask the editor-link card before adding the godot-ai plugin. With `mcp` in `engine.access` and
+the godot-ai plugin connected, use its tools for live editor
 inspection (selected node, running scene); keep using `forjia engine` for anything that must
 be reproducible or run in CI.
 
@@ -165,6 +178,7 @@ and read the error log, so you only see work that actually runs."
 - `godot-gdscript-headless-testing`: a test runner without addons, CI jobs.
 - `verify`: the full check loop; `blender-to-engine`: exports into this project;
   `build-and-ship`: release builds and stores; `game-code-quality`: code structure rules.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

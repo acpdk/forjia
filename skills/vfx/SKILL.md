@@ -35,12 +35,25 @@ by the engine skills.
 2. Frame data from `animation` (telegraph and impact timings effects must match).
 3. The colour language from `character-design` and `lighting-and-mood` (team colours, reserved
    accents).
-4. Ask the user only: the style (realistic, stylised, painterly, pixel) and one reference game.
+4. `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that are
+   still open, plus one reference game.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| What style should the effects have? | Match the game's art style (consistent) / Stylised, bold shapes and colours / Realistic smoke, sparks and fire / Pixel-art flipbooks | *Always*, before step 1; ask for one reference game and show one sample effect when cheap |
+| How big and flashy should effects be? | Clear: gameplay effects stand out, decoration stays quiet (easiest to read) / Big spectacle (more exciting, harder to read, costs performance) / Minimal (calm, cheapest) | Before step 5 |
+| Which colours mark player and enemy effects? | Use the colours from the character and lighting design / One cool colour for the player, one warm for enemies | Before step 5, when no colour language exists |
+| Offer a reduce-flashes option? | Yes, in settings (safer for photosensitive players) / No, keep only the three-flashes-per-second cap | Before step 10 |
 
 ## Workflow
 
-1. **List effects** in `assets/vfx-sheet.csv` with role (telegraph, hit, projectile, pickup,
-   ambient, ui, environment) and owner (player, enemy, ally, world).
+1. **List effects** (style from its card) in `assets/vfx-sheet.csv` with role (telegraph, hit,
+   projectile, pickup, ambient, ui, environment) and owner (player, enemy, ally, world).
 2. **Readability first.** For each gameplay effect write what the player must learn from it in
    one line (danger zone, damage dealt, item available). If the effect does not answer it, change
    the shape before the detail.
@@ -49,10 +62,10 @@ by the engine skills.
    impact with its active frames.
 4. **Shape and silhouette**: effects read by shape first (rings for areas, lines for projectiles,
    bursts for hits); make the danger area's edge visible.
-5. **Colour and value hierarchy**: gameplay effects own the highest value and saturation in the
-   scene; enemy and player effects use distinct colour keys; ambient and environment effects stay
-   lower in value and never reuse a gameplay colour key. Back colour with shape and value for
-   colour-blind players.
+5. **Colour and value hierarchy**: ask the flashiness and colours cards; gameplay effects own the
+   highest value and saturation in the scene; enemy and player effects use distinct colour keys;
+   ambient and environment effects stay lower in value and never reuse a gameplay colour key. Back
+   colour with shape and value for colour-blind players.
 6. **Budget**: set the worst-case count (`max_particles × max_instances`) against the budget for
    the weakest target; prefer fewer, larger particles and flipbooks over many tiny ones; watch
    overdraw from large transparent quads.
@@ -62,7 +75,8 @@ by the engine skills.
 9. **Build** in the engine through the engine skill (`unreal-niagara`, Godot particle nodes via
    `engine-godot`, Unity VFX Graph or Shuriken via `engine-unity`), then capture in context with
    `forjia engine capture` and review readability with the user.
-10. **Flash safety**: no effect flashes more than three times in any one second.
+10. **Flash safety**: no effect flashes more than three times in any one second; ask the
+    reduce-flashes card.
 
 ## Defaults
 
@@ -106,6 +120,8 @@ by the engine skills.
   particles and flipbooks.
 - Large transparent quads stacked on screen → overdraw spikes → reduce size and layers, use
   opaque or masked where possible.
+- "What style of effects?" asked openly → a non-expert stalls → ask the style card with concrete
+  options and a sample, plus "Other".
 - Rapid white flashes on big hits → photosensitivity risk → cap flashes at three per second, offer
   a reduce-flashes option.
 
@@ -132,6 +148,7 @@ mean danger. I also checked that the number of particles fits what your target h
 - `unreal-niagara`, `engine-godot`, `engine-unity`: building the effects.
 - `performance-budgets`: budgets and profiling.
 - `accessibility`: reduce-flashes and reduce-effects options.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

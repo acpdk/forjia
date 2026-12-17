@@ -30,11 +30,23 @@ scope (`scope-and-milestones`), Git LFS installation (`tool-setup`).
 
 - `game.yaml`: `engine.name`, `conventions`, `game.dims`, `game.art_style`, `game.scope`.
 - Existing asset folders, if any: run the naming check before changing anything.
-- Ask the user nothing; these are technical decisions. Report what you set.
+- `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that are
+  still open; everything else is technical: decide it and report what you set.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How sharp should 3D textures be across the game? | 512 px per metre (third-person PC, balanced size) / 1024 px per metre (first person or close-ups, sharper, more memory and download) / 128–256 px per metre (mobile or stylised, smallest download) | *Always*, before step 1, for 3D games |
+| How detailed should the pixel art be? | 16 px per tile (chunky, quicker to draw) / 32 px per tile (more detail, more drawing work) | Before step 1, for pixel-art games, when `art-2d` has not recorded it |
 
 ## Workflow
 
-1. **Set `conventions` in `game.yaml`** from the axis table below: `units`, `up_axis`,
+1. **Set `conventions` in `game.yaml`** from the axis table below and the cards in Decision points
+   (texel density or pixels per tile): `units`, `up_axis`,
    `exchange_3d`, `exchange_audio`. Validate with `forjia project validate`.
 2. **Create the folder layout** from [folder layout](references/folder-layout.md) for the engine.
    Source files (`.blend`, `.kra`, `.psd`, `.spp`) live in `art-source/`, outside the engine
@@ -113,6 +125,8 @@ importers convert meters to centimeters.
   keep sources in `art-source/` outside the engine project.
 - **Case-only renames break on Linux or exported packs** → mixed case in Godot paths → Godot names are
   lowercase snake_case.
+- **Asking "what texel density?"** → a non-expert cannot judge → ask the sharpness card in plain
+  words (sharp up close vs small download), plus "Other".
 - **"final_v3.png"** → versions in names → Git keeps history; names never contain versions or dates.
 - **Non-power-of-two UI art blurs or wastes memory** → mipmaps or compression on odd sizes → use powers of two
   or atlases; disable mipmaps for UI.
@@ -136,6 +150,7 @@ so the project history stays fast."
 - `blender-to-engine`, `textures-to-engine`, `audio-to-engine`: exports and imports.
 - `asset-production-plan`: which assets exist, their state and licences.
 - `verify`: capture and asset checks.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

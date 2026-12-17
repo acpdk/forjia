@@ -38,8 +38,19 @@ store uploads (`build-and-ship`).
   picks the installed editor that matches it.
 - `Packages/manifest.json`: render pipeline (URP/HDRP), Input System, Test Framework, MCP
   packages. Read with `forjia engine project.info`.
-- Ask the user only for vision items and for account steps forjia cannot do (Unity ID sign-in,
-  licence activation, Unity Cloud project link for the official MCP).
+- `.forjia/decisions.json`: choices already taken. Ask only the cards in Decision points.
+  Account steps forjia cannot do (Unity ID sign-in, licence activation, Unity Cloud project link
+  for the official MCP) go to the person as numbered steps.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Work inside your open Unity editor, or with Unity closed? | Connect the official Unity MCP package (recommended when you keep the editor open: you see changes live; needs a Unity Cloud link) / batch mode: close Unity while the AI works | *Always*, at step 3 when no access choice is recorded |
+| Which lighting quality fits the game? | URP (recommended: runs on most devices, phones and web included) / HDRP (richer lighting, high-end PC and consoles only) | At step 2 on a new aa or aaa project that targets only PC or consoles |
 
 ## Workflow
 
@@ -60,11 +71,12 @@ store uploads (`build-and-ship`).
 
 1. **Read state.** `forjia engine project.info`. Mismatch between `ProjectVersion.txt` and
    `game.yaml` → stop and report.
-2. **Configure version control before the first asset** (see
+2. **Configure version control before the first asset** (ask the render-pipeline card first on a
+   new aa or aaa project) (see
    [project structure](references/project-structure.md)): Force Text, Visible Meta Files,
    `.gitattributes`, `.gitignore`, Smart Merge, LFS.
-3. **Choose the access level** once per session: MCP if connected and approved (see
-   [setup](references/setup.md)), else batch mode. Batch mode cannot open the project while the
+3. **Choose the access level** once per session: ask the editor-link card, then MCP if
+   connected and approved (see [setup](references/setup.md)), else batch mode. Batch mode cannot open the project while the
    editor has it open; with the editor open, use MCP or ask the user to close it.
 4. **Import** with `asset.import`; enforce import settings with an `AssetPostprocessor` or
    Presets instead of per-file clicks (contract reference).
@@ -158,6 +170,7 @@ is checked by a compile, a test or a screenshot."
 - `unity-build-pipeline`: Build Profiles, IL2CPP, scripted builds, Addressables, CI.
 - `unity-build-size`: shrinking builds.
 - `verify`, `blender-to-engine`, `build-and-ship`, `game-code-quality`.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

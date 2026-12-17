@@ -36,7 +36,18 @@ fewer tutorials and plugins), game design (craft skills), Blender exports (`blen
   so confirm with `o3de.sh` / the Project Manager.
 - `host`: O3DE needs a strong machine and a C++ toolchain for any project with code (VS 2026 or
   Clang 17–20 in 26.05, CMake, Ninja).
-- Ask the user only for vision and for installs that need admin rights.
+- `.forjia/decisions.json`: choices already taken. Ask only the cards in Decision points;
+  installs that need admin rights always get a card first.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| O3DE needs a C++ compiler for game code: install it or stay script-only? | Install the compiler and build tools (recommended: every feature works; large install with admin rights) / script-only project: Lua or Script Canvas, nothing to install | *Always*, at step 2 when no C++ toolchain is found |
+| Do you want to read and tweak the game logic yourself? | Script Canvas: visual blocks you can open in the Editor (recommended if you want to tweak) / Lua: short text files the AI writes / C++ components: fastest, needs the compiler and a build | At step 2 for jam or indie when `engine.language` is not set |
 
 ## Workflow
 
@@ -57,7 +68,8 @@ fewer tutorials and plugins), game design (craft skills), Blender exports (`blen
 
 1. **Read state.** `forjia engine project.info`; confirm the engine version (Project Manager or
    `engine.json`). Mismatch → stop.
-2. **Create and register** the project; enable gems with `o3de.sh enable-gem` (contract
+2. **Create and register** the project (ask the compiler card and, for jam or indie, the
+   logic card first); enable gems with `o3de.sh enable-gem` (contract
    reference). Keep `EditorPythonBindings` enabled (it is in `DefaultProject`).
 3. **Configure and build once** (`cmake -B build/<os> -S . -G "Ninja Multi-Config"` then
    `forjia engine build`); the Editor and AssetProcessorBatch come from that build or the SDK.
@@ -135,6 +147,7 @@ test run. If you want the smoothest path for a small team, Godot or Unreal are s
 - `gamedev-start`: engine choice and the experimental warning.
 - `game-code-quality`: C++ and Lua structure rules (no O3DE-specific coding skills are vendored).
 - `verify`, `blender-to-engine`, `build-and-ship`, `performance-budgets`.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

@@ -30,20 +30,34 @@ reads the map (engine skills, `godot-tilemap`, `unity-tilemap-2d` upstream).
 
 - `game.yaml`: `game.dims` (2d), `engine.name`, `game.scope`, base resolution in the style guide.
 - The tileset PNG(s) from `art-2d`, checked with `sprite_check.py --tileset`.
-- The level layout from `level-design` (paper map, beats, gates). Ask the user nothing
-  technical; pick the editor and settings from the Defaults.
+- The level layout from `level-design` (paper map, beats, gates). Pick the editor and settings
+  from the Defaults; ask nothing technical.
+- `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that are
+  still open.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How should the world be split? | Rooms of one to a few screens, with a transition between them (like *Celeste*) / One connected world loaded in chunks, scrolling freely (like *Hollow Knight*) / One small single map (fine for a jam) | *Always*, before step 3, when `level-design` has not decided it |
+| What kinds of ground does the game need? | Solid ground and walls only (simplest) / Plus one-way platforms and slopes / Plus special surfaces such as ice or damaging tiles | Before step 2 |
+| How many maps in this pass? | One test room to check the tiles and collision / The rooms of the first area / Every room on the layout | Before step 3 |
 
 ## Workflow
 
 1. **Pick the editor.** Tiled by default (scriptable, CLI export, Godot 4 exporter built in).
    LDtk when the user prefers its auto-layer rules or a world view of linked rooms; see
    [editors](references/editors.md).
-2. **Set up the tileset** once in a `.tsx` file next to its PNG: tile size, spacing/margin to
-   match the PNG (`sprite_check.py TILESET.png --frame 16x16 --tileset --spacing N --margin N`
-   passes), terrain sets for autotiling, collision shapes per tile in the Tile Collision Editor,
-   tile properties the game needs (`damage`, `surface: ice`).
-3. **Create maps** per room or area (`levels/<area>_<room>.tmx`), fixed size, with the layer
-   stack from Defaults. Draw ground with the terrain brush, not tile by tile.
+2. **Set up the tileset** once in a `.tsx` file next to its PNG: tile size, spacing/margin to match
+   the PNG (`sprite_check.py TILESET.png --frame 16x16 --tileset --spacing N --margin N` passes),
+   terrain sets for autotiling, collision shapes per tile in the Tile Collision Editor, tile
+   properties the game needs (`damage`, `surface: ice`) from the kinds-of-ground card.
+3. **Create maps** per room or area as the split and count cards say
+   (`levels/<area>_<room>.tmx`), fixed size, with the layer stack from Defaults. Draw ground with
+   the terrain brush, not tile by tile.
 4. **Place entities** (player start, enemies, pickups, doors, triggers) as objects in an object
    layer with a `type`/class and properties, never as tiles.
 5. **Check the map.** `python skills/tilemaps/scripts/tmx_check.py levels/*.tmx` (tile sizes,
@@ -107,6 +121,8 @@ reads the map (engine skills, `godot-tilemap`, `unity-tilemap-2d` upstream).
 - **Flipped or rotated tiles wrong in Godot 4.0/4.1** → those versions need alternates → use
   Godot 4.2+, or set `exportAlternates` on the tileset (deprecated since Tiled 1.11).
 - **Enemies drawn as tiles** → no data, cannot be scripted → objects with a type in an object layer.
+- **Open question "how should levels be built?"** → a non-expert stalls → ask the split card with
+  concrete options and example games, plus "Other".
 - **Huge single map loads slowly** → everything in one file → split into rooms; `tmx_check.py` warns.
 - **Tile ids belong to no tileset** → a tileset was removed or reordered → re-add it or use
   Map > Replace Tileset; `tmx_check.py` lists the ids.
@@ -131,6 +147,7 @@ is a screenshot from the game."
 - `art-2d`: tilesets and their checks.
 - Engine skills: TileMap/Tilemap nodes, loading rooms, physics layers.
 - `verify`: captures and runs.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

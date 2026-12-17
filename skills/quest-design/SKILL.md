@@ -30,22 +30,35 @@ player a reason (story), a task (play) and a change (reward or world state).
 
 1. The story bible (themes, factions, characters) and `game.yaml` (`genre`, `scope`).
 2. The core loop and the verbs the player has at each point in the game.
-3. Ask the user only: how much optional content they want (none, a few, many), and whether the
-   world should change visibly when quests finish.
+3. `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
+   there.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How much optional content do you want? | a few side quests that each show the story's theme from another side / none, only the main story (smallest scope) / many side quests (more writing, art and testing) | *Always*, before step 2 |
+| Should the world change visibly when quests finish? | yes, something the player can see changes (a rebuilt bridge, a person who stays) / only items and rewards / only story and relationships | *Always*, before step 5 |
+| How does the player know where to go? | map markers on main quests, side quests read the journal and the world / markers on everything / no markers, directions only in words and landmarks, like *Morrowind* | before step 4 |
+| What kind of quests should there be most? | a mix, never the same kind twice in a row / mostly investigation and choice (story-heavy) / mostly fights and defence (action-heavy) | before step 2 |
 
 ## Workflow
 
 1. **List the verbs** the player has at that point; a quest only asks for verbs the player owns.
-2. **Pick a structure** per quest from `references/quest-structures.md` (fetch, kill, escort,
-   investigate, defend, deliver, choice, chain). Vary structures between consecutive quests.
+2. **Pick a structure** per quest (ask the quest-kinds and optional-content cards first) from
+   `references/quest-structures.md` (fetch, kill, escort, investigate, defend, deliver, choice,
+   chain). Vary structures between consecutive quests.
 3. **Write the hook in one line**: who asks, what they want, why now. If the "why" is missing,
    the quest is a chore.
 4. **Write objectives** as verb + target + place ("Find the ferryman at the docks"), at most 80
-   characters so they fit one HUD line (common practice). Decide for each objective whether it has
-   a map marker.
-5. **Choose the reward** to match the time spent and the economy owned by `rpg`. Story rewards
-   (a new area, a character's trust, a changed world) count; write `none: reason` only when the
-   lack of reward is the point.
+   characters so they fit one HUD line (common practice). Give each objective a map marker or
+   not, as the markers card chose.
+5. **Choose the reward** (ask the world-change card) to match the time spent and the economy owned
+   by `rpg`. Story rewards (a new area, a character's trust, a changed world) count; write `none:
+   reason` only when the lack of reward is the point.
 6. **Tie side quests to themes.** Each side quest explores one theme from the bible from a new
    angle, ideally a mirror of the main story at a smaller scale.
 7. **Set prerequisites** so chains unlock in order; never make a main quest require an optional
@@ -99,6 +112,8 @@ player a reason (story), a task (play) and a change (reward or world state).
 - Reward that breaks the economy → late-game balance collapses → check values with `rpg`.
 - Side quests that repeat the main plot → theme felt as repetition → show the theme from another
   side (the villain's view, a small-scale version).
+- "How many side quests do you want?" asked as an open question → a non-expert stalls → ask a
+  card with concrete amounts and what each costs, plus "Other".
 - Journal written as a designer note ("Trigger flag ferry_03") → unreadable → write it as the
   protagonist.
 
@@ -123,6 +138,7 @@ can never unlock."
 - `rpg`: rewards, XP and loot values.
 - `dialogue-writing`: quest-giver lines and barks.
 - `save-systems`: persisting quest state.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

@@ -32,14 +32,26 @@ checks the delivered files. Playback code is handed to `audio-design` and the en
 1. `game.yaml`: `genre`, `scope`, engine and audio middleware (FMOD, Wwise or engine-native).
 2. The game states that should change the music (from the design document): exploration,
    tension, combat, boss, victory, defeat, menus.
-3. Ask the user only: the musical style and two reference soundtracks, and whether music comes
-   from them, a composer or a generator.
+3. `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that are
+   still open, plus two reference soundtracks.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| What style of music? | Match the art style and genre (consistent) / Chiptune / Orchestral / Synth and electronic | *Always*, before step 1; ask for two reference soundtracks |
+| Who makes the music? | Composed here in LMMS with `music-production` (free, you steer by listening) / A composer you hire (most polish, costs money) / You make it yourself / A music generator (check its licence) | *Always*, before step 5 |
+| How should the music react to play? | Switch to a new piece on the beat when the situation changes, e.g. exploring → fighting / Add instruments as action grows, same piece / One piece per area with short stingers for events (simplest) | Before step 2 |
+| How much variety? | Several pieces per situation in random order (players cannot predict it, more music to make) / One loop per situation (fastest, repeats sooner) | Before step 3 |
 
 ## Workflow
 
 1. **Map states to music** in the cue sheet: one row per segment with state, technique, length in
    bars, tempo and meter, exit points, possible next segments and intensity layers.
-2. **Pick the technique per state**:
+2. **Pick the technique per state** from the react card's answer:
    - **horizontal re-sequencing** when the state changes the musical material (exploration →
      combat): segments switch at exit markers, on a beat or at the start of a bar;
    - **vertical layering** when intensity changes within a state (combat getting harder): stems of
@@ -47,13 +59,13 @@ checks the delivered files. Playback code is handed to `audio-design` and the en
    - **stingers** for one-off events (discovery, kill, level-up), played on the next beat over
      the current music;
    - **transition segments** (in/out pieces) when the change must feel composed rather than cut.
-3. **Plan variety**: several interchangeable segments per state with randomised order, so
-   players cannot predict the music. Winifred Phillips' Spyder score used over thirty music
-   segments per level, randomised.
+3. **Plan variety** per the variety card: several interchangeable segments per state with randomised
+   order, so players cannot predict the music. Winifred Phillips' Spyder score used over thirty
+   music segments per level, randomised.
 4. **Set markers** at each segment's allowed exits: every beat for fast reactions, every bar for
    most cases, phrase ends for big changes.
-5. **Write the brief** for whoever composes: tempo, meter, key, segment lengths in bars, stems
-   per layer, exits, tails, file format, using the cue sheet.
+5. **Write the brief** for whoever composes (the who-makes card): tempo, meter, key, segment lengths
+   in bars, stems per layer, exits, tails, file format, using the cue sheet.
 6. **Check every loopable segment**: `python scripts/check_loop.py segment.wav --bpm 90
    --beats-per-bar 4 [--tail-ms N]`. It checks the loop is a whole number of bars and that its
    edges sit on zero crossings with no jump at the seam.
@@ -107,6 +119,8 @@ checks the delivered files. Playback code is handed to `audio-design` and the en
   session with identical start and length.
 - Intensity flips on every enemy → music flickers → hysteresis and minimum durations.
 - One long track for the whole game → fatigue → several segments per state, randomised.
+- "What music do you want?" asked openly → a non-expert stalls → ask the style card with
+  concrete options and reference soundtracks, plus "Other".
 - Mobile game with many simultaneous stems → memory and CPU → fewer layers; stream long files.
 
 ## Explain to the user
@@ -129,6 +143,7 @@ repeats without a click and keeps the rhythm."
 - `audio-mix`: music level, ducking and overall loudness.
 - `audio-to-engine`: formats and import settings for music.
 - `endings` and `cinematics-and-camera`: music for finales and scenes.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

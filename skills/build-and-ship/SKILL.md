@@ -34,12 +34,25 @@ build's gameplay (`verify`, `playtesting`).
   `game.scope`, `milestone`.
 - The engine project: `export_presets.cfg` (Godot), the Build Profiles scene list (Unity),
   `.uproject` (Unreal), `project.json` (O3DE).
-- Ask the user only which platforms to ship if `targets` is empty, and for any signing account
-  or certificate (never ask for passwords in chat; they go into the engine's credential store).
+- `.forjia/decisions.json`: choices already taken. Ask the cards in Decision points that are not
+  recorded there. Ask for any signing account or certificate separately (never ask for passwords
+  in chat; they go into the engine's credential store).
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Which platforms do we build for now? | Every platform in `targets` (recommended once each dry run passes) / only your own computer's system first (fastest to test) / web browser first (easiest to share; itch.io file limits apply) | *Always*, at step 1 when `targets` is empty or lists more than one platform |
+| The build is bigger than its size budget: what gives? | Compress textures and audio (recommended: players rarely notice) / raise the budget (longer download) / cut content | At step 4 when over budget |
+| Who starts the build on a computer without the engine? | A tester or friend (recommended: closest to a real player) / you, on a second PC or a clean virtual machine / a hidden itch.io page (web builds) | At step 5 |
+| Sign the Windows or macOS build? | Sign it with your certificate (recommended for a public release: no security warning) / ship unsigned to testers only (Windows warns; macOS refuses web downloads) | At step 6 for Windows or macOS builds |
 
 ## Workflow
 
-1. **Dry run per platform.** `forjia engine build --platform <p> --configuration release --out
+1. **Dry run per platform.** Ask the platforms card first. `forjia engine build --platform <p> --configuration release --out
    builds/<p>/<file> --dry-run`. Godot: if it says there is no `export_presets.cfg` or asks for a
    preset, add presets first ([platform builds](references/platform-builds.md), Godot section;
    GUI steps with checks). Use the output names from `assets/build-matrix.md`.
@@ -53,15 +66,15 @@ build's gameplay (`verify`, `playtesting`).
    Fix every problem at its source, never by deleting files from the folder. Exclude source
    files with export filters (Godot Resources tab, Unity: keep them outside `Assets/` or in an
    `Editor` folder, Unreal: outside `Content/`). Then rebuild.
-4. **Budget.** `forjia budget --build builds/<p>`. Over budget: `performance-budgets` finds the
+4. **Budget.** `forjia budget --build builds/<p>`. Over budget: ask the build-size card;
+   `performance-budgets` finds the
    heaviest assets (usually textures without compression, so run `textures-to-engine`; or
    uncompressed audio, so run `audio-to-engine`). Rebuild, then re-check.
 5. **Smoke test.** `forjia engine run` tests the editor, not the build. Start the built launcher
-   on a machine without the engine installed: a clean VM, a second PC or a tester. Ask the user,
-   and record who launched it, where, and that the game reached the main menu. Web: serve the
+   on a machine without the engine installed: ask the clean-machine card, and record who launched it, where, and that the game reached the main menu. Web: serve the
    folder (`python -m http.server -d builds/web`) and open it in a browser, or upload to a
    hidden itch.io page.
-6. **Sign** where the platform needs it (reference, Signing). The user runs the signing
+6. **Sign** where the platform needs it (reference, Signing); ask the signing card first. The user runs the signing
    commands with their certificate; then re-run `ship_check.py` and keep the new manifest.
 7. **Hand over.** Give the folders, manifests and version string to `itch-publish` or
    `steam-publish`. Record the build in the filled build matrix.
@@ -149,6 +162,7 @@ installed and confirm it reaches the menu."
 - Engine skills (`engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`): presets, build
   scripts and engine settings.
 - Upstream `itch-publish`, `steam-publish`: uploads, channels, depots and branches.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

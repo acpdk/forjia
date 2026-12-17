@@ -34,6 +34,8 @@ verification of one change (`verify`), design documents (`game-docs`).
   propose one with what you know and ask the person to confirm it before code is written.
 - `docs/debt.md` (known debt), `docs/guarantees.md` (guarantees and their tests) when they exist.
 - The current milestone and its exit criteria (`scope-and-milestones`).
+- `.forjia/decisions.json`: choices already taken. Ask only the cards in Decision points that are
+  not recorded there.
 
 ## Precedence
 
@@ -51,6 +53,17 @@ fit the game, do not ignore it silently: say which, why, and record it in the ga
 - **Fresh agent**: a new session that did not take part and sees only the repository. Reviewing
   your own work in the same session is not an audit. Working alone, open a new session (or ask
   the person to) for audits and attacks.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How carefully should each change be checked? | The level for your project size in Depth by scope (recommended: matches the risk) / lighter: no separate audit, faster but more bugs slip through / stricter: audit and attacker review on every change, slower | Before the first change in a project |
+| A check still fails after two tries: stop or move on? | Record it as known debt with the phase that fixes it and keep going (recommended when players do not notice it) / block the change until it is fixed / drop the change | Before step 9 when a failure resists two attempts (see Defaults) |
+| This change alters something players notice (a pillar, saves, controls): merge it? | Merge: tests and audit passed and old saves still load (recommended) / hold it until a playtest confirms it / drop it and keep the current behaviour | *Always*, at step 11 when the PR changes a pillar, a save or network format, a public interface, controls, or something irreversible |
 
 ## Workflow
 
@@ -78,12 +91,13 @@ Every change, from a one-line fix to a new system, follows these steps.
    parses files or network data, writes saves or settings, touches threads, netcode, mods or
    user-generated content. A finding counts only with a failing reproducer.
 9. **Debt.** Debt added by the PR is fixed in it or recorded in `docs/debt.md` (what, reason,
-   severity, phase that removes it); no entry, no merge. Check with
+   severity, phase that removes it); no entry, no merge. When a failing check would block a
+   change the person is waiting for, ask the block-or-debt card. Check with
    `python scripts/check_debt.py docs/debt.md`. Cheap debt the PR touches is fixed on the way.
 10. **Docs in the same PR.** README and `docs/` say only what exists and is tested.
 11. **Verify** with `verify`, then merge: squash, main integrated first, fast and full CI green,
-    clean audit. Ask the person only if the PR changes a pillar, a save or network format, a
-    public interface, controls, or something irreversible.
+    clean audit. Ask the merge card (Decision points) only if the PR changes a pillar, a save or
+    network format, a public interface, controls, or something irreversible.
 12. **After merge**: delete the branch, close duplicates. If main breaks: revert first, fix after.
 
 ## Fix the class, not the case
@@ -190,6 +204,7 @@ not finish is written in a list with the reason and when it will be done, so not
 - `verify`: the evidence loop at the end of each change.
 - `tool-setup`: Git LFS and CI tools.
 - Upstream `game-docs`: design documents kept true to the code.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

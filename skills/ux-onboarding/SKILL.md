@@ -31,21 +31,36 @@ running the test sessions themselves (`playtesting`).
 
 - `docs/design.md` (pillars, core loop), the level briefs, the list of mechanics and systems.
 - `game.yaml` (`genre`, `scope`, `targets`: touch, pad and keyboard need different prompts).
-- Ask the user only: who the player is (new to games, genre fan, expert) and whether the game
-  should ever stop to explain. Decide the teaching plan yourself.
+- `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
+  there. Decide the teaching plan yourself.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Who is your player? | fan of this kind of game (knows the basics) / new to games (teach everything, slowly) / expert (teach only what is new) | *Always*, before step 1 |
+| Should the game ever stop play to explain? | never: teach by doing, short prompts while playing / only for complex systems (menus, crafting) / a separate tutorial level | *Always*, before step 3 |
+| Can returning players skip the teaching? | yes, a skip option for the tutorial parts / no, teaching is woven into the levels | before step 3 |
+| Where can players look up controls and goals later? | in the pause menu at any time / a codex or help screen / nowhere (smallest scope only) | before step 5 |
 
 ## Workflow
 
 1. **List what must be learned**: every mechanic, system and UI the player needs, marked core (needed
    to finish) or optional.
-2. **Order it**: one new mechanic per segment, each built on known ones. Front-loading the first
-   minutes overflows working memory. See [the gamer's brain](references/gamers-brain.md).
-3. **Teach by doing**: for each core mechanic, design a moment where the player must use it, where
-   failure is safe, before any test (with `level-design`). Text and videos only support.
+2. **Order it** for the player the player card describes: one new mechanic per segment, each built
+   on known ones. Front-loading the first minutes overflows working memory. See [the gamer's
+   brain](references/gamers-brain.md).
+3. **Teach by doing**: ask the stop-to-explain and skip cards. For each core mechanic, design a
+   moment where the player must use it, where failure is safe, before any test (with
+   `level-design`). Text and videos only support.
 4. **Plan reinforcement**: every core mechanic returns in a later segment, then in a new context, so
    it moves to long-term memory.
 5. **Write prompts that fit memory**: short, verb first, shown when needed, with the bound input
-   glyph (`{jump}`), dismissed by doing the action, and recallable later from a menu.
+   glyph (`{jump}`), dismissed by doing the action, and recallable later where the look-up card
+   chose.
 6. **Design for motivation**: competence (clear feedback, early wins, mastery headroom), autonomy
    (meaningful choices, optional depth), relatedness (characters, other players, a world that reacts).
 7. **Write the plan** from [the template](assets/onboarding-plan.csv) to `docs/onboarding-plan.csv` and
@@ -97,6 +112,8 @@ running the test sessions themselves (`playtesting`).
   but real; let returning players skip.
 - **Testing with the developer or friends who saw it** → they already know → new players only.
 - **Helping testers** → hides the problem → observe, note, ask afterwards.
+- **"Who is your audience?" as an open question** → a non-expert stalls → ask a card with
+  concrete kinds of player, plus "Other".
 - **Fixing confusion with more text** → more load → change the space, the feedback or the order.
 
 ## Explain to the user
@@ -122,6 +139,7 @@ first minutes, without helping them, and fix what confuses them."
 - `accessibility`: interactive tutorials, recall of controls and objectives, text speed.
 - `playtesting`: running the first-session tests.
 - `game-feel`: feedback that tells the player an action worked.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

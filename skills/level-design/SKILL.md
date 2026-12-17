@@ -35,32 +35,47 @@ space (`ai-behavior-design`); encounter numbers (`combat-design`); light colour 
   `design-pillars`.
 - The player controller script or scene: movement speed, jump velocity, gravity, capsule size.
 - The list of mechanics the player has at this point of the game and which ones this level adds.
-- Ask the user only: what happens in this level for the story or the player (one sentence), and
-  the mood. Decide layout, metrics, pacing and gating yourself and say what you chose.
+- `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
+  there. Decide metrics and gating yourself and say what you chose.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| What is this level for? | teach the new mechanic safely, then test it / a story moment the player remembers / a hard test of what they already know | *Always*, before step 1 |
+| What mood should this level have? | the mood that fits the game's pillars and story here, plus two contrasting ones (e.g. calm and wondrous / tense and dark / frantic) | *Always*, before step 1 |
+| How free is the player to roam? | one main path with optional side branches and shortcuts / a straight path (fastest to build and test) / an open area with several ways to the goal (more building and testing) | before step 3 |
+| How much should the level guide the player? | subtle hints (light, landmarks, leading lines), more only where testers get lost / clear signs and markers everywhere / almost none, finding the way is the challenge | before step 8 |
+| How intense should the level get? | rising in waves with rests before each peak / calm all the way (exploration or story) / constant pressure (short challenge levels) | before step 5 |
 
 ## Workflow
 
-1. **Write the brief** with [the level brief](assets/level-brief.md): purpose, new mechanic (at
+1. **Write the brief** with [the level brief](assets/level-brief.md), after the purpose and mood
+   cards (Decision points): purpose, new mechanic (at
    most one), beats, landmark, mood, and the one thing the player should remember.
 2. **Measure the controller, never assume.** Run a measurement scene through the engine
    (`forjia engine script.add` with a script that holds run + jump and prints apex and reach, then
    `forjia engine run --scene ... --seconds 10` and read the printed line from `forjia engine logs`).
    Record `jump_reach`, `jump_height`, capsule width and height in the spec's `metrics` and set
    `measured: true`. See [pacing, gating and blockout](references/pacing-gating-blockout.md).
-3. **Plan the structure.** Write the room graph (exits, `needs`, `grants`), the critical path, the
-   golden path most players will take, optional branches and shortcuts.
+3. **Plan the structure.** Ask the roaming card. Write the room graph (exits, `needs`, `grants`),
+   the critical path, the golden path most players will take, optional branches and shortcuts.
 4. **Plan the teaching** with the four-beat structure common in Nintendo's design practice
    (kishōtenketsu): introduce the mechanic safely, develop it, twist it, conclude with a test.
    One new mechanic at a time. See [guidance and teaching](references/guidance-and-teaching.md).
-5. **Plan the pacing**: an intensity value 0–1 per beat, rising in a sawtooth, with a rest before
-   each spike and before the climax.
+5. **Plan the pacing** from the intensity card: an intensity value 0–1 per beat, rising in a
+   sawtooth, with a rest before each spike and before the climax.
 6. **Write the spec** from [the level spec template](assets/level-spec.json) and run
    `python scripts/check_level.py docs/levels/LEVEL.json`. Fix the plan until it passes.
 7. **Greybox at true scale** with primitives only (`forjia engine scene.create`,
    `forjia engine scene.add --primitive box --position x,y,z`), one material colour per meaning
    (walkable, climbable, hazard, interactive).
-8. **Place guidance** in the greybox: starting orientation toward the goal, light on exits,
-   leading lines, a landmark, breadcrumbs where a jump is not obvious.
+8. **Place guidance** in the greybox, as much as the guidance card chose: starting orientation
+   toward the goal, light on exits, leading lines, a landmark, breadcrumbs where a jump is not
+   obvious.
 9. **Capture the key views** (`forjia engine capture --scene ... --camera ...`): the start view,
    each fork, each landmark reveal. Look at each PNG and write one line: where does the eye go?
 10. **Playtest the greybox** (`playtesting`), fix, re-run step 6 after every geometry change, and
@@ -116,6 +131,8 @@ space (`ai-behavior-design`); encounter numbers (`combat-design`); light colour 
 - **Flat pacing** → numbness or boredom → sawtooth with rests.
 - **Unsignposted one-way drops** → players feel cheated → telegraph irreversible moves and make
   sure the landing can still reach the goal.
+- **"What do you want in this level?" as an open question** → a non-expert stalls → ask a card
+  with concrete purposes and moods, plus "Other".
 - **Inconsistent visual language** (a climbable ledge colour used on decoration) → broken trust →
   one meaning per colour, everywhere.
 
@@ -147,6 +164,7 @@ the end and can't get stuck."
 - `narrative-structure`, `quest-design`: story beats and objectives placed in the level.
 - `playtesting`: the observation sessions that validate guidance.
 - Upstream `platformer`, `camera-systems`: jump tuning and what the camera shows.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

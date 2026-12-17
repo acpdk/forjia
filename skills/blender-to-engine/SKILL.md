@@ -30,11 +30,24 @@ packing and compressing textures (`textures-to-engine`), engine-side scene setup
 
 - `game.yaml`: `engine.name` and `version`, `conventions.exchange_3d`, `budgets`.
 - The `.blend` that passed `blender-modeling`'s gate (applied transforms, review mesh clean).
-- Decide format and settings with the table in Defaults; do not ask the user.
+- Decide format and settings with the table in Defaults; never ask about them.
+- `.forjia/decisions.json`: choices already taken. Ask only the cards in Decision points.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How should the player bump into this object? | Simple shapes like boxes and capsules (recommended: smooth movement, cheap) / an exact shape that follows the model (precise, but the player can snag on details) | At step 1 when the asset has no collision mesh yet |
+| Add simpler versions of the model for when it is far away? | Yes (recommended for big scenes or objects repeated many times: steadier frame rate) / no, one model (less work; fine for small scenes) | At step 1 for a hero asset or one repeated many times |
+| It looks the wrong size next to the player: which size is right? | The size in the Blender file, measured against the 1 m cube (recommended) / a size you name, like "as tall as a door" | *Always*, at step 6 when the capture shows a size mismatch |
 
 ## Workflow
 
-1. **Name for the importer.** Rename objects per [naming cheat sheet](assets/naming-cheatsheet.md):
+1. **Name for the importer.** Ask the collision and distance-detail cards (Decision points) when
+   they apply. Rename objects per [naming cheat sheet](assets/naming-cheatsheet.md):
    collision meshes, LODs, sockets. Then check:
    `forjia blender run skills/blender-to-engine/scripts/naming_report.py --blend FILE.blend -- --engine unreal`.
 2. **Group per exported file.** One collection per asset (`Crate`), holding the render mesh, its
@@ -52,7 +65,7 @@ packing and compressing textures (`textures-to-engine`), engine-side scene setup
 6. **Verify in the engine.** `forjia engine logs --since 10m` (no import warnings), then
    `forjia engine capture` of a test scene with the asset next to a 1 m reference cube and the
    player capsule: right size, facing forward, standing on the floor, collision visible in the
-   debug view.
+   debug view. If the size looks wrong next to the player, ask the size card.
 7. **Re-export on every change** with the same command; never fix scale or rotation inside the
    engine.
 
@@ -134,6 +147,7 @@ cube to prove the scale."
 - `asset-conventions`: names and folders across the project.
 - Engine skills (`engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`): import operation and logs.
 - `verify`: capture and logs.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

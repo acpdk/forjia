@@ -37,17 +37,30 @@ environments (`blender-modeling`), rigging (`blender-rigging-anim`), motion (`an
 3. `game.yaml`: `budgets` (for example `triangles_hero_character`, `texture_memory_mb`),
    `targets`, `scope`, `conventions` (units, up axis).
 4. Animation needs: which parts deform (body, face, fingers, cloth) and which stay rigid.
-5. Ask the user only about the look; decide topology and budgets with the defaults below.
+5. `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that are
+   still open; decide topology and budgets with the defaults below.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Where do the reference images come from? | You give me front, side and back images (matches your idea exactly) / I make concept art for you to approve (`create-game-assets`) / Start from a generated or kitbashed base mesh you approve | *Always*, before step 1, when no approved reference exists |
+| How detailed should the character look? | Low-poly with clean shapes (cheap, reads well at a distance) / Medium detail with normal-mapped surface detail (indie third person) / High detail from a sculpt (close cameras, much more work) | Before step 2, when `budgets` does not settle it; show the blockout next to the concept |
+| How much of the character will animate? | Body only, rigid face (fastest) / Body plus fingers / Body, fingers and talking face (extra face loops, more work) | Before step 3 |
+| Should the outfit be one piece or swappable? | One fixed outfit (simplest) / Swappable parts such as helmets and armour (more modeling and testing) | Before step 4, at aa and aaa or when the design asks for gear |
 
 ## Workflow
 
-1. **Set up reference**: orthographic images aligned in the modeling tool at the real height in
-   metres (`conventions.units`).
-2. **Block out** primitive volumes for proportions; compare the silhouette with the concept at
-   gameplay camera distance before adding detail.
-3. **Plan deformation** with `assets/model-brief.md`: list deforming areas and the loops each
-   needs. Default: three edge loops around elbows, knees and finger joints; concentric loops
-   around eyes and mouth when the face animates (common practice).
+1. **Set up reference**: ask the reference card if no approved images exist. Orthographic images
+   aligned in the modeling tool at the real height in metres (`conventions.units`).
+2. **Block out** primitive volumes for proportions; ask the detail card; compare the silhouette with
+   the concept at gameplay camera distance before adding detail.
+3. **Plan deformation** with `assets/model-brief.md`: ask the animate card, list deforming areas and
+   the loops each needs. Default: three edge loops around elbows, knees and finger joints;
+   concentric loops around eyes and mouth when the face animates (common practice).
 4. **Model or retopologise** in quads where the mesh deforms, with edge flow along muscles and
    folds. Rigid parts (armour plates, buckles, weapons) can use triangles and separate pieces.
 5. **Spend density where it shows**: on the silhouette edge and at joints. Flat interior areas
@@ -110,6 +123,8 @@ environments (`blender-modeling`), rigging (`blender-rigging-anim`), motion (`an
   mirrored shells out of 0–1 or unmirror those parts.
 - Texel density varies between head and hands → mismatch is obvious up close → measure and
   unify.
+- Open question "how should it look?" → a non-expert stalls → ask the detail card with concrete
+  levels and example renders, plus "Other".
 - Scale not applied → rig and physics break in the engine → the gate reports it; apply scale.
 
 ## Explain to the user
@@ -136,6 +151,7 @@ within the polygon and texture budget your game can afford."
 - `blender-to-engine`: export presets and naming.
 - `asset-conventions`: names, units and folders.
 - `scope-and-milestones` and `asset-production-plan`: where budgets in `game.yaml` come from.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

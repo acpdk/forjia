@@ -32,9 +32,21 @@ personality and arc (`worldbuilding-and-story`), voice (`dialogue-writing`).
 2. The story bible cast entry: role, want, three voice words.
 3. The gameplay role: what the player must know about this character in the first second (friend
    or foe, what it does, what it is about to do).
-4. Ask the user only: style references (two or three games or artists they like) and whether they
-   have concept art. If they have none, generate or request reference images before designing
-   (see `create-game-assets`).
+4. `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
+   there. Games or artists the person names go into the style card's options.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Do you have concept art or reference images? | no, generate references for you to pick from (`create-game-assets`) / yes, I will share mine / no references, design from the story bible alone | *Always*, before step 1 |
+| What style should the characters have? | the `game.yaml` art style first, plus two that fit the pitch, each with an example game (e.g. stylised like *Team Fortress 2*, cute and round like *Kirby*, realistic) | *Always*, before step 2, unless recorded |
+| How should this character feel at first sight? | friendly and soft (round shapes) / strong and steady (square shapes) / dangerous or fast (pointed shapes) | before step 2 |
+| How do players tell teams or factions apart? | by colour over large areas / by shape and outfit / they do not need to (one side only) | before step 7, when the game has teams or factions |
+| Which silhouette do you like best? | the 2–3 thumbnails that read best at play size, each with one line on what it says | at step 3, after the thumbnails |
 
 ## Workflow
 
@@ -42,11 +54,12 @@ personality and arc (`worldbuilding-and-story`), voice (`dialogue-writing`).
    3) current action or weapon. Assign carriers: TF2 used colour for team, silhouette and
    proportions for class, and highest contrast at chest level, where the weapon is held, for the
    weapon read.
-2. **Pick shape language**: a dominant shape and a secondary one. Common practice: circles read
-   friendly or soft, squares stable or strong, triangles dangerous or dynamic. Push proportions
-   (head size, shoulder width, leg length) to separate roles.
+2. **Pick shape language** from the style and first-sight cards: a dominant shape and a secondary
+   one. Common practice: circles read friendly or soft, squares stable or strong, triangles
+   dangerous or dynamic. Push proportions (head size, shoulder width, leg length) to separate
+   roles.
 3. **Thumbnail silhouettes** in solid black, many variations, at the size the character appears
-   in play. Pick by readability, not detail.
+   in play. Keep the most readable ones, not the most detailed, and ask the silhouette card.
 4. **Compare the roster** in silhouette: render or export one black-on-transparent PNG per
    character into a folder, or keep them as objects in one `.blend` collection, then run
    `forjia review silhouettes FOLDER_OR_BLEND [--collection NAME]`. Change shapes until it passes.
@@ -55,8 +68,9 @@ personality and arc (`worldbuilding-and-story`), voice (`dialogue-writing`).
    iconic; work it out in a three-quarter pose.
 6. **Value gradient**: dark feet to light chest and head is TF2's default, which pulls the eye to
    the upper body and the weapon. Squint at a grayscale version; the read hierarchy must survive.
-7. **Colour**: team or faction colour over large areas; one accent at the action area. Shadows go
-   cool, not black, and saturation rises at the light-shadow edge (TF2, after Leyendecker).
+7. **Colour**: ask the teams card if the game has sides. Team or faction colour over large areas;
+   one accent at the action area. Shadows go cool, not black, and saturation rises at the
+   light-shadow edge (TF2, after Leyendecker).
 8. **Rim light**: plan a rim highlight instead of dark outlines to separate the character from
    the background (TF2). Note it for `lighting-and-mood` and the shader.
 9. **Fill the character sheet** and attach the silhouette sheet image from the review.
@@ -104,6 +118,8 @@ personality and arc (`worldbuilding-and-story`), voice (`dialogue-writing`).
   silhouette-breaking element (weapon, hat, hump).
 - Silhouette test from the front only → side view collapses → render front and three-quarter
   silhouettes; at the gameplay camera angle if it is fixed.
+- "What should your character look like?" asked as an open question → a non-expert stalls →
+  ask a card with concrete styles and example games, plus "Other".
 - Detail at the feet steals focus → the eye goes down → push contrast to the chest and head.
 
 ## Explain to the user
@@ -127,6 +143,7 @@ alike."
 - `animation`: poses and motion that sell the role.
 - `lighting-and-mood`: rim light and scene value structure.
 - `worldbuilding-and-story`: personality and history the design expresses.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

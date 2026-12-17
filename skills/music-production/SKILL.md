@@ -29,14 +29,27 @@ import and streaming (`audio-to-engine`).
 ## Inputs
 
 - The music brief or cue sheet from `adaptive-music` (cues, mood, tempo, length, layers,
-  transitions). Without one, ask the user for mood and reference tracks, then decide the rest.
+  transitions). Without one, read `.forjia/decisions.json`, ask the open cards in Decision points
+  plus one or two reference tracks, then decide the rest.
 - `game.yaml`: `game.genre`, `game.art_style` (chiptune, orchestral, synth), `targets`.
 - LMMS on the machine (`forjia env detect`); exit 3 → `tool-setup`.
 
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| What style of music? | Match the art style: chiptune for pixel art, orchestral or synth for others (consistent) / Chiptune (like *Shovel Knight*) / Orchestral / Synth and electronic | *Always*, before step 1, when the brief does not say; render a short sketch in LMMS to play with the card |
+| What energy should this piece have? | Steady, mid tempo (fits exploration) / Calm and slow / Fast and driving (combat, chases) | Before step 1, for each cue the brief leaves open |
+| How long before the music repeats? | About 1–2 minutes (less to compose) / About 2–3 minutes (repeats less often, more composing) | Before step 1, when the brief gives no length |
+
 ## Workflow
 
-1. **Fix tempo, metre and length per cue** before writing: e.g. 120 BPM, 4/4, 16 bars =
-   32 s. Lengths in whole bars make loops and transitions land on the beat.
+1. **Fix tempo, metre and length per cue** before writing, from the style, energy and length cards:
+   e.g. 120 BPM, 4/4, 16 bars = 32 s. Lengths in whole bars make loops and transitions land on the
+   beat.
 2. **Compose in LMMS** (`music/src/<cue>.mmp`): one track per instrument; name tracks for
    their stem group (`drums`, `bass`, `harmony`, `melody`, `fx`). The agent can write and edit
    the `.mmp` XML for patterns and notes; the user listens and steers. Guidance:
@@ -104,6 +117,8 @@ import and streaming (`audio-to-engine`).
 - **Stems drift apart** → rendered with different lengths or start offsets → render all stems
   with `rendertracks` in one run.
 - **Trimming silence from a loop** breaks the timing → always `--no-trim` on music.
+- **Open question "what music do you want?"** → a non-expert stalls → ask the style card with a
+  short sketch and example games, plus "Other".
 - **Renders differ between machines** → missing samples, SoundFonts or VST plug-ins → use LMMS's
   built-in instruments and project-relative sample paths; keep samples in the repository.
 
@@ -126,6 +141,7 @@ rendered separate layers so the game can add drums or melody as things get tense
 - `audio-mix`: music level against dialogue and effects, ducking.
 - `audio-to-engine`: streaming, loop points and formats in each engine.
 - `audio-sfx`: ambience loops use the same check.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

@@ -31,7 +31,8 @@ recorded by pillar, and `game.yaml` `milestone` moved forward only when the curr
 - `game.yaml`: `scope`, `milestone`, `targets`, `budgets`, `multiplayer`.
 - The game sheet (pillars order, phases) and `docs/debt.md`.
 - The person's available time and team (interview question 10 in `gamedev-start`).
-- Ask the person: which features matter most to them, and their deadline if any. Decide the rest.
+- `.forjia/decisions.json`: choices already taken. Ask the cards in Decision points that are not
+  recorded there; decide the rest.
 
 ## Scope tiers
 
@@ -47,9 +48,23 @@ milestone by milestone, with the person making the vision decisions. Explain the
 words and confirm it: most first games are jam or indie, and a small team that wants online
 multiplayer or an open world should plan one tier up.
 
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How big should this game be? | The tier that fits your time and team from the table (recommended) / one tier smaller: finish sooner, fewer features / one tier larger: more content, months longer | *Always*, at step 1 |
+| Is there a date the game must be ready by? | No fixed date: move on when each milestone's checks pass (recommended for a first game) / a fixed date: we cut features to fit / an event date, like a festival or a store sale | At step 1 |
+| Which features must be in the first release? | The core action and features of your top pillar only (recommended: finishable) / those plus one or two favourites / everything on the list (longer, more risk) | At step 5 |
+| A milestone check failed: what now? | Fix it before moving on (recommended) / move on and record the gap as debt with the milestone that fixes it / drop the check if it no longer matters to the game | At step 8 when a criterion fails |
+| We are behind: what gives? | Cut the features that serve no top pillar (recommended: quality stays) / move the date / drop to a smaller tier | *Always*, at step 9 |
+
 ## Workflow
 
-1. **Confirm the tier** with the table above and the person's time and team.
+1. **Confirm the tier**: ask the size card (Decision points) with the table above and the
+   person's time and team. Then ask the deadline card.
 2. **Write the plan.** Copy [milestone plan](assets/milestone-plan.md) to `docs/milestones.md`.
    Fill each milestone's exit criteria from [milestones](references/milestones.md), adapted to the
    game. Criteria are checks with an artifact (a build, a capture, a test, a playtest result).
@@ -58,18 +73,18 @@ multiplayer or an open world should plan one tier up.
    The prototype answers the biggest design risk; the vertical slice the biggest production risk.
 4. **Budgets.** Set starting `budgets` in `game.yaml` (see Defaults), then refine with
    `performance-budgets` once the vertical slice is measured.
-5. **Feature list by pillar.** Every feature names the pillar it serves. Features that serve no
+5. **Feature list by pillar.** Ask the first-release features card. Every feature names the pillar it serves. Features that serve no
    pillar are cut first. See [cutting](references/cutting.md).
 6. **Run the milestone.** Work proceeds through `gamedev-method`. Keep `docs/status.md` current.
 7. **Review at the end.** Check each exit criterion with its artifact; run
    `python <skills>/gamedev-method/scripts/check_debt.py docs/debt.md --closing CURRENT`;
    play the build (or ask the person to) with a concrete task; from vertical slice on, run
    `playtesting` with people outside the project.
-8. **Move on.** Only when the review passes:
+8. **Move on.** Only when the review passes (if a criterion fails, ask the failed-review card):
    `python scripts/set_milestone.py --to NEXT --dry-run`, then without `--dry-run`, then
    `forjia project validate`. Write the next milestone's exit criteria before starting it.
-9. **Late or over scope?** Cut by pillar (step 5) before moving dates; tell the person the
-   options with consequences and a recommendation.
+9. **Late or over scope?** Ask the behind-schedule card: cutting by pillar (step 5) first, with
+   the features it would cut named, before moving dates.
 
 ## Defaults
 
@@ -136,6 +151,7 @@ features that matter least to your game's core qualities instead of making every
 - `release-checklist`: the release milestone's gate.
 - `playtesting`, `design-pillars`, `performance-budgets`: inputs to reviews.
 - Upstream `game-jam`, `prototype-fast`, `game-docs`.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

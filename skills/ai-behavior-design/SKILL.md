@@ -33,15 +33,28 @@ attack numbers and encounter composition (`combat-design`); dialogue content of 
 
 - `docs/design.md` (pillars, aesthetics), combat tables from `combat-design`, the level brief.
 - `game.yaml` (`genre`, `scope`, `multiplayer`).
-- Ask the user only: should enemies feel overwhelming, fair duellists, or prey; and for companions,
-  how much they should help. Decide perception values, states and group rules yourself.
+- `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
+  there. Decide perception values, states and group rules yourself.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How should enemies feel to the player? | fair duellists: readable, they announce what they do / overwhelming: many and relentless, survival is the win / prey: the player is the hunter | *Always*, before step 1 |
+| Can the player sneak past enemies? | yes, enemies notice gradually and the player sees it coming / no, enemies always know where the player is (pure action) / sneaking is the main way to play, like *Mark of the Ninja* | before step 2 |
+| How do enemies fight as a group? | a few attack at a time while others flank or wait / each fights alone (simplest) / coordinated squads that call out plans ("flanking left!") | before step 6 |
+| How much should a companion help? | supports: helps a little, never steals the win or blocks the way / fights alongside as an equal / no companions | before step 1, when the game has companions |
 
 ## Workflow
 
-1. **Write the archetype brief** with [the template](assets/archetype-brief.md): role in the
-   encounter, what the player should learn about it, its weakness, its personality in one line.
-2. **Design the awareness ladder**: unaware → suspicious (investigate) → combat → search → return.
-   Never jump from unaware to combat without a visible step. See
+1. **Write the archetype brief** (ask the enemy-feel and companion cards first) with [the
+   template](assets/archetype-brief.md): role in the encounter, what the player should learn about
+   it, its weakness, its personality in one line.
+2. **Design the awareness ladder** to fit the sneaking card: unaware → suspicious (investigate) →
+   combat → search → return. Never jump from unaware to combat without a visible step. See
    [readability and fairness](references/readability-and-fairness.md).
 3. **Give every state a cue** the player can perceive: pose, animation, bark, sound, icon, light.
    Entering combat always has a sound cue (bark, sting or music).
@@ -50,9 +63,9 @@ attack numbers and encounter composition (`combat-design`); dialogue content of 
    like cheating.
 5. **Telegraph every attack** with the windups from `combat-design`; the spec repeats them so the
    checker can enforce them for AI-driven attacks.
-6. **Design the group**: roles (melee, ranged, support, leader), attack tokens (how many may attack
-   at once), what the others do while waiting (flank, reposition, taunt, cover), and barks that
-   announce group intent ("flanking left!").
+6. **Design the group** from the group card: roles (melee, ranged, support, leader), attack tokens
+   (how many may attack at once), what the others do while waiting (flank, reposition, taunt,
+   cover), and barks that announce group intent ("flanking left!").
 7. **Write the spec** from [the template](assets/ai-spec.json) to `docs/ai/ai-spec.json` (all
    archetypes of the game, plus the group rules) and run
    `python scripts/check_ai_spec.py docs/ai/ai-spec.json`.
@@ -106,6 +119,8 @@ attack numbers and encounter composition (`combat-design`); dialogue content of 
   have been the wind" bark.
 - **Companion steals kills or blocks doorways** → resentment → companions support and stay out of
   the player's path.
+- **"How smart should enemies be?" as an open question** → a non-expert stalls → ask a card with
+  concrete feels and example games, plus "Other".
 - **Designing the tree first** → visible behaviour is accidental → write the player-side spec first.
 
 ## Explain to the user
@@ -129,6 +144,7 @@ Only two enemies attack at once, while the others move around to keep pressure."
 - `level-design`: cover, sightlines and patrol routes in the space.
 - `dialogue-writing`: barks; `audio-mix`: making barks audible over combat.
 - `animation`: state poses and telegraph animations.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

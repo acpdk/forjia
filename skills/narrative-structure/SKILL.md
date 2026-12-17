@@ -29,31 +29,44 @@ delivered (`endings`), writing lines (`dialogue-writing`), quest chains in an op
 ## Inputs
 
 1. `game.yaml` (`scope`, `genre`, `milestone`) and the story bible from `worldbuilding-and-story`.
-2. Ask the user only:
-   - how much the player's choices should change the story: "flavour", "the route" or "the
-     world and the ending";
-   - whether players should replay to see other branches.
-3. Decide the pattern yourself from the table below and say why in one sentence.
+2. `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
+   there.
+3. Decide the pattern yourself from the answers and the table below, and say why in one sentence.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How much should the player's choices change the story? | the route: paths split and meet again at key moments (branch and bottleneck; affordable for a first game) / flavour: one story, choices colour lines and the hero's character (gauntlet; cheapest) / the world and the ending: big lasting changes (quest or open map; needs a lot of content) | *Always*, before step 2 |
+| Should players replay to see other branches? | no, one playthrough shows most of the story / yes, replaying to find what they missed is part of the fun (more scenes go unseen per run) | *Always*, before step 2 |
+| In what order does the player meet the story? | in order, chapter by chapter / one big early choice sets their route, like *Katawa Shoujo* (sorting hat) / in repeating loops that open new options each lap (loop and grow) / in any order as they explore (floating modules; highest writing cost) | before step 2, when the genre is roguelike, open world, sandbox or route-based |
+| How often should the player choose? | at most scenes, 2–3 options each / only at a few key moments (cheaper to write) / almost every line (costly; most must be flavour) | before step 3 |
+| The story needs more scenes than the budget. What do we do? | make branches meet sooner (keeps every choice, fewer scenes) / cut one branch / give the story more time or budget | at step 4, when the node count is over the budget |
 
 ## Workflow
 
 1. **Estimate the budget.** Count scenes the team can write and implement: a scene is one node
    with its lines, art and logic. Use the scope table; if the user gave a word or time budget,
    convert it with their pace.
-2. **Pick a pattern** from the table in `references/patterns.md`. Default by ambition and scope:
+2. **Pick a pattern** from the table in `references/patterns.md`, using the choices, replay and
+   order cards (Decision points). Default by ambition and scope:
    - flavour choices, small budget → **gauntlet** or **branch and bottleneck**;
    - route choices, medium budget → **branch and bottleneck** with state, or **sorting hat**;
    - world-changing choices, large budget → **quest** or **open map** with heavy state;
    - systemic or sandbox games → **floating modules** (quality-based narrative);
    - time loops, roguelikes, daily routines → **loop and grow**;
    - short, replayable, surreal → **time cave**.
-3. **Sketch the graph** from `assets/story-graph.json`: nodes with `id`, `ending: true` on
+3. **Sketch the graph** from `assets/story-graph.json`, with as many choices as the
+   how-often card says: nodes with `id`, `ending: true` on
    endings, `sets` for flags a node records and `requires` for flags needed to enter it. Edges
    are `[from, to]`. Name nodes `act_scene_purpose` (common practice) so the graph reads as an
    outline.
 4. **Count cost.** Total nodes, nodes per playthrough, and the ratio. A ratio below about one
    half means most content is seen only on replays; keep it only if replay is a goal (common
-   practice).
+   practice). If the count is over the budget, ask the budget card.
 5. **Run the gate**: `forjia review narrative-graph story-graph.json`. Fix every unreachable node,
    dead end and loop with no way out.
 6. **Track state deliberately.** Every flag that a later node reads must be set by an earlier
@@ -103,6 +116,8 @@ delivered (`endings`), writing lines (`dialogue-writing`), quest chains in an op
 - One giant graph file edited by several writers → merge conflicts → split by act or chapter and
   check each file.
 - Ink graph checked from source → the gate needs compiled JSON → compile with inklecate first.
+- "How should the story branch?" asked as an open question → a non-expert stalls → ask a card
+  with concrete shapes and their cost, plus "Other".
 - Open map without state → the player can wander forever → give the map a goal and an ending
   node; the gate reports loops with no way out.
 
@@ -126,6 +141,7 @@ path, so no player can get stuck or miss an ending by accident."
 - `dialogue-writing`: the lines inside each node.
 - `dialogue-systems`: Ink, Yarn or JSON runtime for the graph.
 - `visual-novel`: reader features for choice-driven stories.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

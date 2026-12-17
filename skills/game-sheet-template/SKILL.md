@@ -33,8 +33,21 @@ milestone planning and cutting (`scope-and-milestones`).
 - `game.yaml`: name, pitch, scope, targets, engine, milestone, budgets.
 - The interview answers from `gamedev-start`, especially the references the person loves.
 - The engine project layout (for zones and shared files) and `docs/debt.md` if it exists.
-- Ask the person only for: pillars and their order, what must never happen to players, and
-  their real machines. Propose answers first; they confirm or correct.
+- `.forjia/decisions.json`: choices already taken. Ask the cards in Decision points that are not
+  recorded there; propose answers first so the person confirms or corrects.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Which qualities must the game never sacrifice, in order? | 2–3 ordered sets of 2–4 pillars built from their pitch and references, the closest fit first | *Always*, at step 3 |
+| What must never happen to a player? | Losing progress (recommended for any game that saves) / a crash or freeze mid-session / stutter in the busiest moment | At step 4 |
+| Which computer must the game run well on? | Your own computer (recommended for indie) / your computer plus an older, cheaper one (minimum spec, from aa up) / a device you name, like a handheld or a phone | At step 6 |
+| Which decisions stay yours only? | The default list in the template (recommended) / the defaults plus story, art or prices / fewer: let the AI decide more | At step 9 |
+| Add a small project skill so every AI tool reads this sheet automatically? | Yes (agents follow your rules without being told) / no, the sheet in `docs/` is enough | At step 11 |
 
 ## Workflow
 
@@ -42,22 +55,23 @@ milestone planning and cutting (`scope-and-milestones`).
 2. **What and for whom**: two lines from `game.pitch` and the audience the person described.
 3. **Pillars**: propose 2–4 qualities no decision may lower, ordered (common game pillars:
    smoothness, safe saves, fun of the core verb, portability, accessibility, a specific feeling
-   from their references). Use `design-pillars` for the experiential pillars. The person
-   confirms the order; earlier wins when two clash.
+   from their references). Use `design-pillars` for the experiential pillars. Ask the pillars
+   card (Decision points); earlier wins when two clash.
 4. **Guarantees**: turn "must never happen" into testable sentences
-   (see [guarantee catalogue](references/guarantees.md)). Each row links test files or says
+   (see [guarantee catalogue](references/guarantees.md)); ask the never-happen card first. Each row links test files or says
    `Planned: D-NNN` / `Not tested: D-NNN` with a row in `docs/debt.md`.
 5. **Zones and shared files** from the engine project's folders. A zone is a part that can move
    forward without touching others; shared files are those every zone edits.
-6. **Reference hardware**: the person's machines and, from aa up, a minimum-spec machine. Add
+6. **Reference hardware**: ask the hardware card, then write the person's machines and, from aa
+   up, a minimum-spec machine. Add
    reference seeds and a benchmark scene with a camera path for captures and performance.
 7. **Phases**: one row per milestone from `scope-and-milestones`, with exit criteria for at
    least the current one, written as checks someone can verify.
 8. **Metrics**: 3–5 numbers that never change meaning (worst 1 % frame time, critical debt rows,
    guarantees without tests, PR lead time).
-9. **Documents and reserved decisions**: keep the defaults unless the person wants otherwise.
+9. **Documents and reserved decisions**: ask the reserved-decisions card.
 10. **Check**: `python scripts/check_sheet.py docs/game-sheet.md --scope SCOPE --repo . --debt docs/debt.md`.
-11. **Optional project skill**: copy `assets/method-skill.md` to the agent's project skills
+11. **Optional project skill**: ask the project-skill card; on yes, copy `assets/method-skill.md` to the agent's project skills
     folder as `GAMENAME-method/SKILL.md` (for example `.agents/skills/lantern-keeper-method/`),
     replacing `GAME` with the game's name, so agents load the sheet automatically.
 12. **Show the person** the pillars, guarantees and reserved decisions in plain words; record
@@ -128,6 +142,7 @@ consistent with what you want."
 - `scope-and-milestones`: phases and exit criteria.
 - `gamedev-start`: the answers this sheet starts from.
 - Upstream `game-docs`: the GDD and feature notes.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

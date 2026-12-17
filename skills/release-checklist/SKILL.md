@@ -29,13 +29,26 @@ and store configuration (upstream `steam-publish`, `itch-publish`), accessibilit
 
 - `game.yaml`: `scope`, `targets`, `budgets`, `milestone` (should be `beta` or `release`).
 - `docs/assets.csv`, `THIRD_PARTY_NOTICES.md`, `docs/debt.md`, the game sheet's guarantees.
-- Ask the person only for: the store(s), release date, price model, and whether the game
-  collects any data. Legal questions (rating, trademarks, privacy) are theirs to confirm.
+- `.forjia/decisions.json`: choices already taken. Ask the cards in Decision points that are not
+  recorded there. Legal questions (rating, trademarks, privacy) are theirs to confirm.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Where will the game be released first? | itch.io (recommended for a first game: free and quick to upload) / Steam (bigger audience; an entry fee and a store review) / both | *Always*, at step 1 |
+| How will players get it? | Free or pay what you want (recommended for a first game: more people try it) / a fixed price / a free demo and a paid full game | At step 1 |
+| When should it go out? | As soon as every check passes (recommended) / on a fixed date you choose (we cut to fit) / after one more round of outside playtests | At step 1 |
+| Does the game collect any data about players? | No data at all (recommended: nothing to disclose) / crash reports only, with the player's consent / gameplay statistics (needs a privacy notice) | At step 7 |
+| A release check fails: hold the release or ship with a known issue? | Hold and fix it (recommended) / ship and list it as a known issue (only if players are not harmed and no store or licence rule is broken) | *Always*, at step 9 when `check_release.py` fails |
 
 ## Workflow
 
 1. **Copy** [the checklist](assets/release-checklist.md) to `docs/release-checklist.md`; fill
-   name, version and targets.
+   name, version and targets. Ask the store, price and release-date cards (Decision points).
 2. **Builds.** For each target in `game.yaml`: `forjia engine build --platform P --configuration release`
    (hand to `build-and-ship` for presets, signing and packaging). Launch each on a clean machine or
    account; record paths and sizes in the Artifacts table.
@@ -48,12 +61,13 @@ and store configuration (upstream `steam-publish`, `itch-publish`), accessibilit
 6. **Licences and notices.** `python <skills>/asset-production-plan/scripts/check_asset_list.py docs/assets.csv --commercial --notices THIRD_PARTY_NOTICES.md`.
    Add the engine's licence notice (see [legal](references/legal.md)), font licences, and list
    AI-generated rows for store disclosure.
-7. **Store.** Hand to upstream `steam-publish` or `itch-publish` with the build folders, the
+7. **Store.** Ask the player-data card if not answered. Hand to upstream `steam-publish` or `itch-publish` with the build folders, the
    notices, the AI-content rows, the accessibility list and the specs from the game sheet's
    reference hardware. Other stores: follow their official documentation; never guess fields.
 8. **Platform certification (aa/aaa, consoles).** Follow [certification](references/certification.md):
    requirements come only from each platform holder's developer program; this skill invents none.
 9. **Check:** `python scripts/check_release.py docs/release-checklist.md --scope SCOPE --require BUILD_PATH ... --require THIRD_PARTY_NOTICES.md`.
+   On a failed item, ask the hold-or-ship card.
 10. **Person's sign-off.** They play the release build on their own hardware and approve it.
     Then `python <skills>/scope-and-milestones/scripts/set_milestone.py --to release` if not already.
 
@@ -121,6 +135,7 @@ is left needs you: playing the final build and approving it."
 - `accessibility`, `localization`, `performance-budgets`, `playtesting`.
 - `asset-production-plan`: licences and credits; `scope-and-milestones`: the release milestone.
 - `verify`: the evidence for each build.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

@@ -33,19 +33,32 @@ characters (`character-design`), Ink/Yarn implementation (`dialogue-systems`).
    present: the story must serve the pillars, not compete with them.
 2. Read the core loop from the design document: the verbs the player repeats most are what the
    story is really about, whatever the cutscenes say.
-3. Ask the user only what changes the game, and offer two or three concrete options for each:
-   - the feeling they want the player to leave with;
-   - tone (for example hopeful, bleak, comic) and two works they like;
-   - how much story they want: "in the background", "alongside play" or "drives play".
+3. `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
+   there. Two works the person likes go into the tone card's options.
 4. Decide everything else (structure, rule set, cast size) with the defaults below and say what
    you chose.
 
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How much story should the game have? | alongside play: story beats between and inside play / in the background: told by places and objects, play comes first / drives play: the story is the main reason to keep going | *Always*, before step 1 |
+| What tone should the story have? | the tone closest to the pitch first, from: hopeful / bleak / comic / eerie, each with an example work | *Always*, before step 1 |
+| What feeling should the player leave with? | the feeling from `design-pillars` if recorded, else: hope / loss with meaning / wonder / unease | before step 2 |
+| Who is the hero? | a person with a personal goal they could fail at / a hero the player shapes (name, look, choices) / a silent stand-in for the player, like *Link* | before step 5 |
+| Should the world have groups to side with? | no factions, one clear conflict (cheapest) / two or three factions with goals the player can agree with / many factions with reputation (aa scope and up) | before step 6 |
+
 ## Workflow
 
-1. **Premise.** Write one sentence: "When [inciting event], [protagonist] must [goal] or else
-   [stakes]." If the stakes are not personal, rewrite until they are.
-2. **Theme.** Turn each theme into a question the game asks ("Is safety worth freedom?"). Keep one
-   to three. A theme that no mechanic touches is decoration; drop it or give it a mechanic.
+1. **Premise.** Ask the story-amount and tone cards (Decision points). Write one sentence: "When
+   [inciting event], [protagonist] must [goal] or else [stakes]." If the stakes are not personal,
+   rewrite until they are.
+2. **Theme.** Ask the feeling card if no feeling is recorded. Turn each theme into a question the
+   game asks ("Is safety worth freedom?"). Keep one to three. A theme that no mechanic touches is
+   decoration; drop it or give it a mechanic.
 3. **Ludonarrative map.** For each theme and each major story claim, name the mechanic that
    expresses it, the way play could contradict it, and the fix. Typical fixes: change the
    mechanic (non-lethal takedowns for a pacifist), change the claim, or make the contradiction
@@ -53,11 +66,12 @@ characters (`character-design`), Ink/Yarn implementation (`dialogue-systems`).
 4. **World rules.** Write three to seven hard rules, each with what it allows, what it costs and
    who controls it. Every rule the plot depends on must hold in gameplay too: if magic costs life
    in a cutscene, it costs health in play.
-5. **Protagonist and cast.** Give the protagonist a want (external goal), a need (inner lack) and a
-   flaw; the arc is the move from want to need. Give each other character a want that collides
-   with the protagonist's. Keep the cast to what the scope table allows.
-6. **Factions** (indie and up when the world has groups): name, goal, method, what they offer the
-   player and what siding with them costs. Two factions with the same goal and method are one.
+5. **Protagonist and cast.** Ask the hero card. Give the protagonist a want (external goal), a need
+   (inner lack) and a flaw; the arc is the move from want to need. Give each other character a want
+   that collides with the protagonist's. Keep the cast to what the scope table allows.
+6. **Factions** (indie and up): ask the factions card; for each faction write name, goal, method,
+   what they offer the player and what siding with them costs. Two factions with the same goal and
+   method are one.
 7. **Structure.** Lay out acts and turning points. Attach a gameplay beat to every turning point
    (a new verb, a lost ability, a changed map, a boss). A turning point that only happens in a
    cutscene is a candidate to make playable.
@@ -109,6 +123,8 @@ characters (`character-design`), Ink/Yarn implementation (`dialogue-systems`).
   agree with and a method the player may not.
 - World rules quietly broken for a cutscene → players notice and trust drops → if the plot needs
   an exception, make the exception a story event.
+- "What tone do you want?" asked as an open question → a non-expert stalls → ask a card with
+  concrete tones and example works, plus "Other".
 - Model invents canon in later tasks → contradictions → every narrative skill reads the bible
   first and logs changes in the continuity log (aa/aaa).
 
@@ -134,6 +150,7 @@ because players believe what they do more than what they are told."
 - `dialogue-writing`: character voice and lines.
 - `character-design`: turns cast entries into readable characters.
 - `level-design`: environmental storytelling in spaces.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 
