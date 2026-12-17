@@ -204,7 +204,7 @@ technical checks plus an in-engine or native-scale visual inspection.
 - `game-feel`, `shader-programming`, and `audio-design` for presentation after the source art fits.
 - Engine import/rendering skills such as `godot-tilemap`, `unity-tilemap-2d`,
   `pixijs-rendering`, and `threejs-gltf-loading`.
-- Forjia companions: `asset-production-plan` (asset list, licences, credits), `asset-conventions` (names and folders), `art-2d`, `blender-modeling`, `materials-procedural`.
+- ForjIA companions: `asset-production-plan` (asset list, licences, credits), `asset-conventions` (names and folders), `art-2d`, `blender-modeling`, `materials-procedural`.
 
 ## Version notes
 

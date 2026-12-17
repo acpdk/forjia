@@ -113,7 +113,7 @@ Say which of these you ran and quote the lines that prove it.
 - `steam-publish` / `itch-publish`: uploading the archived build.
 - `unreal-cpp-gameplay`: compile errors and automation tests.
 - `performance-optimization`: profiling the packaged build.
-- Forjia companions: `build-and-ship`, `release-checklist`.
+- ForjIA companions: `build-and-ship`, `release-checklist`.
 
 ## Version notes
 

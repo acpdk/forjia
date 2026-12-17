@@ -129,7 +129,7 @@ Related: `camera-systems`, `game-feel`, `input-systems` (rebinding, aim assist i
 
 ## Related skills
 
-- Forjia companions: `combat-design`, `level-design`, `multiplayer-design`.
+- ForjIA companions: `combat-design`, `level-design`, `multiplayer-design`.
 
 ## Version notes
 

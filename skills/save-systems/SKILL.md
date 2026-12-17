@@ -223,7 +223,7 @@ Point `res://save.gd` at the game's own save script. The truncated file makes Go
 - `procedural-gen`: saving the seed and generator version instead of the world.
 - `rpg`, `survival-crafting`, `visual-novel`: what each genre puts in the save.
 - `steam-publish`: the Steamworks app admin pages where Steam Cloud is configured.
-- Forjia companions: `gamedev-method` (saves and guarantees: tests that old saves still load).
+- ForjIA companions: `gamedev-method` (saves and guarantees: tests that old saves still load).
 
 ## Version notes
 

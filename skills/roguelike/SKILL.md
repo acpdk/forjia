@@ -115,7 +115,7 @@ rendering), `game-feel` (impact feedback).
 
 ## Related skills
 
-- Forjia companions: `economy-and-balancing`, `combat-design`.
+- ForjIA companions: `economy-and-balancing`, `combat-design`.
 
 ## Version notes
 

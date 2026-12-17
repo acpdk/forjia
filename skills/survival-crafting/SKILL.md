@@ -113,7 +113,7 @@ Related: `rpg` (gear stats and loot rarity), `procedural-gen` (biomes, resource 
 
 ## Related skills
 
-- Forjia companions: `economy-and-balancing`.
+- ForjIA companions: `economy-and-balancing`.
 
 ## Version notes
 

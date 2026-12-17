@@ -1,0 +1,24 @@
+name: Skill content
+description: A skill gives wrong, outdated or missing guidance.
+labels: [skills]
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: Skill
+      description: Folder name, for example level-design or engine-unity.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or missing
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: A link to official documentation or a published reference that supports the change.
+    validations:
+      required: true

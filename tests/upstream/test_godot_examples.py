@@ -97,7 +97,7 @@ class GodotExamplesTests(unittest.TestCase):
 
     def run_asset(self, relative, files, *args, code=0):
         """Exercise the published runner in the project as a user would copy it."""
-        script = ROOT / "skills/godot" / relative
+        script = ROOT / "skills" / relative
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory)
             (project / "project.godot").write_text('config_version=5\n', encoding="utf-8")

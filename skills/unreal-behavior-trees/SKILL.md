@@ -169,7 +169,7 @@ Say which of these you actually ran; reading the assets is not a test.
 - `game-ai`: choosing FSM, BT, steering or pathfinding.
 - `unreal-cpp-gameplay`: the AIController and pawn classes, module setup.
 - `fps-shooter`, `tower-defense`: genres that compose enemy AI.
-- Forjia companions: `ai-behavior-design`.
+- ForjIA companions: `ai-behavior-design`.
 
 ## Version notes
 

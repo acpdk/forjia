@@ -109,7 +109,7 @@ Related: `level-design` (teaching order), `procedural-gen` (seeded generators), 
 
 ## Related skills
 
-- Forjia companions: `level-design`, `ux-onboarding`.
+- ForjIA companions: `level-design`, `ux-onboarding`.
 
 ## Version notes
 

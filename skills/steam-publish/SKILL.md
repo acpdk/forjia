@@ -223,7 +223,7 @@ Run these yourself and report the result:
 
 - `itch-publish`: the same game on itch.io with butler, often shipped alongside Steam.
 - `game-jam` / `prototype-fast`: earlier stages of the same project.
-- Forjia companions: `build-and-ship` (build check and manifest), `release-checklist`.
+- ForjIA companions: `build-and-ship` (build check and manifest), `release-checklist`.
 
 ## Version notes
 

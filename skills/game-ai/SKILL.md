@@ -120,7 +120,7 @@ Start with the FSM; promote a state to a BT when its transitions stop fitting on
 - `unity-navmesh`, `unreal-behavior-trees`: engine navigation and AI assets.
 - `physics-tuning`: agent radius, movement and collision response.
 - `procedural-gen`: the level graph the AI navigates.
-- Forjia companions: `ai-behavior-design` (what the player must be able to read and counter), `combat-design`.
+- ForjIA companions: `ai-behavior-design` (what the player must be able to read and counter), `combat-design`.
 
 ## Version notes
 

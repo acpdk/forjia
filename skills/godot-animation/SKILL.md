@@ -133,7 +133,7 @@ func pop_in(node: Control) -> void:
 - `godot-ui-control`: the UI that tweens animate.
 - `godot-3d-essentials`: 3D character scenes driven by AnimationTree.
 - `godot-gdscript-headless-testing`: running the animation test in CI.
-- Forjia companions: `animation` (principles and frame data), `blender-rigging-anim` (clips from Blender).
+- ForjIA companions: `animation` (principles and frame data), `blender-rigging-anim` (clips from Blender).
 
 ## Version notes
 

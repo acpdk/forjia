@@ -1,7 +1,7 @@
 ---
 name: engine-godot
 description: >
-  Operates Godot 4 projects through the Forjia engine contract: create, import, scenes, scripts,
+  Operates Godot 4 projects through the ForjIA engine contract: create, import, scenes, scripts,
   input, headless run, capture, logs, GUT or gdUnit4 tests and exports, plus safe edits of text
   .tscn and .tres files, @tool and post-import scripts, import suffixes and version-control
   setup. Use when game.yaml names Godot, or the user says "open it in Godot", "export the game",

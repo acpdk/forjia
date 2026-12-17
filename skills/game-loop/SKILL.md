@@ -110,7 +110,7 @@ Stay within permission for costs, publishing and external actions.
 
 ## Related skills
 
-- Forjia companions: `gamedev-start` (a full project with game.yaml), `gamedev-router`, `verify`.
+- ForjIA companions: `gamedev-start` (a full project with game.yaml), `gamedev-router`, `verify`.
 
 ## Version notes
 

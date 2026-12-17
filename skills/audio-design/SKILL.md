@@ -202,7 +202,7 @@ for sample-accurate starts.
 - `godot-audio`: Godot players, buses, effects and import settings.
 - `game-feel`: the feedback bundles that trigger impact sounds.
 - `ui-hud-design`: the settings screen that holds the volume sliders.
-- Forjia companions: `audio-sfx` (making the files), `audio-mix` (buses and loudness targets), `adaptive-music`, `audio-to-engine` (import settings).
+- ForjIA companions: `audio-sfx` (making the files), `audio-mix` (buses and loudness targets), `adaptive-music`, `audio-to-engine` (import settings).
 
 ## Version notes
 

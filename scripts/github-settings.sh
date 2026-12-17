@@ -1,0 +1,80 @@
+#!/usr/bin/env sh
+# Apply the repository settings this project expects (docs/FOUNDATIONS.md, "Repository").
+# Run once by a repository admin, with the GitHub CLI signed in:  sh scripts/github-settings.sh
+# Safe to run again: every call sets a value or replaces the ruleset of the same name.
+set -eu
+
+REPO="${FORJIA_GITHUB_REPO:-acpdk/forjia}"
+RULESET="main"
+
+say() { printf 'github-settings: %s\n' "$*" >&2; }
+
+say "merge options, features and description"
+gh api -X PATCH "repos/$REPO" --silent \
+    -f description="ForjIA: skills and tools so anyone can make games with any AI agent, from idea to release. Godot, Unity, Unreal, O3DE, CRYENGINE, Blender and open-source content tools." \
+    -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
+    -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=COMMIT_MESSAGES \
+    -F delete_branch_on_merge=true -F allow_auto_merge=true -F allow_update_branch=true \
+    -F has_wiki=false -F has_projects=false -F has_discussions=true
+
+say "topics"
+gh api -X PUT "repos/$REPO/topics" --silent \
+    -f "names[]=gamedev" -f "names[]=game-development" -f "names[]=agent-skills" \
+    -f "names[]=ai-agents" -f "names[]=mcp" -f "names[]=llm" -f "names[]=godot" \
+    -f "names[]=unity" -f "names[]=unreal-engine" -f "names[]=o3de" -f "names[]=blender" \
+    -f "names[]=claude-code"
+
+say "security: Dependabot alerts and fixes, private reporting, secret scanning, CodeQL"
+gh api -X PUT "repos/$REPO/vulnerability-alerts" --silent
+gh api -X PUT "repos/$REPO/automated-security-fixes" --silent
+gh api -X PUT "repos/$REPO/private-vulnerability-reporting" --silent
+gh api -X PATCH "repos/$REPO" --silent \
+    -f "security_and_analysis[secret_scanning][status]=enabled" \
+    -f "security_and_analysis[secret_scanning_push_protection][status]=enabled"
+gh api -X PATCH "repos/$REPO/code-scanning/default-setup" --silent \
+    -f state=configured -f query_suite=default \
+    -f "languages[]=python" -f "languages[]=actions"
+
+say "labels"
+for label in "skills:0e8a16:Skill content" "toolkit:1d76db:The forjia command and MCP server" \
+             "engines:5319e7:Engine contract and engine skills" "debt:fbca04:Recorded in docs/debt.md"; do
+    name=${label%%:*}; rest=${label#*:}; color=${rest%%:*}; text=${rest#*:}
+    gh api -X POST "repos/$REPO/labels" --silent -f name="$name" -f color="$color" \
+        -f description="$text" 2>/dev/null \
+        || gh api -X PATCH "repos/$REPO/labels/$name" --silent -f color="$color" -f description="$text"
+done
+
+say "ruleset for main: pull requests only, linear history, ci-fast and ci-full required"
+ruleset_json=$(cat <<'JSON'
+{
+  "name": "main",
+  "target": "branch",
+  "enforcement": "active",
+  "bypass_actors": [],
+  "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+  "rules": [
+    {"type": "deletion"},
+    {"type": "non_fast_forward"},
+    {"type": "required_linear_history"},
+    {"type": "pull_request", "parameters": {
+      "required_approving_review_count": 0,
+      "dismiss_stale_reviews_on_push": false,
+      "require_code_owner_review": false,
+      "require_last_push_approval": false,
+      "required_review_thread_resolution": true,
+      "allowed_merge_methods": ["squash"]}},
+    {"type": "required_status_checks", "parameters": {
+      "strict_required_status_checks_policy": true,
+      "required_status_checks": [{"context": "ci-fast"}, {"context": "ci-full"}]}}
+  ]
+}
+JSON
+)
+existing=$(gh api "repos/$REPO/rulesets" --jq ".[] | select(.name == \"$RULESET\") | .id")
+if [ -n "$existing" ]; then
+    printf '%s' "$ruleset_json" | gh api -X PUT "repos/$REPO/rulesets/$existing" --silent --input -
+else
+    printf '%s' "$ruleset_json" | gh api -X POST "repos/$REPO/rulesets" --silent --input -
+fi
+
+say "done. Check Settings > Rules and Settings > Code security on GitHub."

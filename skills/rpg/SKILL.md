@@ -118,7 +118,7 @@ Related: `dialogue-systems` (conversations gated on quest state), `save-systems`
 
 ## Related skills
 
-- Forjia companions: `quest-design`, `economy-and-balancing`, `worldbuilding-and-story`, `endings`.
+- ForjIA companions: `quest-design`, `economy-and-balancing`, `worldbuilding-and-story`, `endings`.
 
 ## Version notes
 

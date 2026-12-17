@@ -166,7 +166,7 @@ aborts its action; a cooldown still blocks after its branch is aborted; utility 
 - `game-ai`: decision-model choice, FSMs, steering, pathfinding, perception.
 - `unreal-behavior-trees`: Unreal's asset-based BT, Blackboard, EQS and StateTree.
 - `unity-navmesh`: the `NavMeshAgent` that carries out "move to" intents.
-- Forjia companions: `ai-behavior-design` (awareness states, telegraphs and fairness before the tree).
+- ForjIA companions: `ai-behavior-design` (awareness states, telegraphs and fairness before the tree).
 
 ## Version notes
 

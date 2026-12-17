@@ -100,7 +100,7 @@ interaction. Stop only the local servers you started.
 
 ## Related skills
 
-- Forjia companions: `playtesting`, `verify`.
+- ForjIA companions: `playtesting`, `verify`.
 
 ## Version notes
 

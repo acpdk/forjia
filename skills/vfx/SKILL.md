@@ -72,7 +72,7 @@ by the engine skills.
 | Enemy telegraph | Starts with the animation's startup and lasts until impact | Common practice; timings from `animation` |
 | Hierarchy | Gameplay effects brightest and most saturated; decoration lower | Common practice |
 | Colour keys | One per owner (player, enemy, ally) reserved for gameplay | Common practice; enforced by the script |
-| Particle budget | From `game.yaml` or the weakest target's profile; worst case on screen | Forjia convention; set with `performance-budgets` |
+| Particle budget | From `game.yaml` or the weakest target's profile; worst case on screen | ForjIA convention; set with `performance-budgets` |
 | Flipbook atlas | Power-of-two square atlas, frames left to right, top to bottom | Common practice |
 | Flashing | At most three flashes in any one-second period | WCAG 2.x success criterion 2.3.1 |
 

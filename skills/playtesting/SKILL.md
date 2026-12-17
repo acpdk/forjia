@@ -70,7 +70,7 @@ tracking process and audits (`gamedev-method`).
 | Severity | 4 blocker, 3 major, 2 moderate, 1 minor | common practice |
 | Priority | severity × share of participants affected | common practice |
 | Evidence | every issue has a timestamp, capture, log or quote | common practice |
-| AI smoke pass | run, capture, logs on every scene in the test before humans play | Forjia `verify` loop |
+| AI smoke pass | run, capture, logs on every scene in the test before humans play | ForjIA `verify` loop |
 
 ## Depth by scope
 

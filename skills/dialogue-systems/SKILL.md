@@ -195,7 +195,7 @@ Yarn Spinner 2.x.
 - `godot-resources`, `unity-scriptableobjects`: store dialogue as engine data.
 - `godot-ui-control`, `ui-hud-design`: text boxes, portraits and choice buttons.
 - `visual-novel`, `rpg`: genres that compose this skill.
-- Forjia companions: `dialogue-writing` (the lines themselves), `narrative-structure` (the story graph), `localization`.
+- ForjIA companions: `dialogue-writing` (the lines themselves), `narrative-structure` (the story graph), `localization`.
 
 ## Version notes
 

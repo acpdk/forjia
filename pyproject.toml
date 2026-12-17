@@ -19,7 +19,7 @@ classifiers = [
 [project.optional-dependencies]
 images = ["Pillow>=13.0.0"]  # earlier versions have critical CVEs (GHSA-8g5g-8vmr-9782)
 mcp = ["mcp"]
-dev = ["pytest", "ruff"]
+dev = ["pytest", "ruff", "pip-audit>=2.10.1"]
 
 [project.scripts]
 forjia = "forjia.cli:main"

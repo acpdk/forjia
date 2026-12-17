@@ -185,7 +185,7 @@ container) when the menu scrolls.
 - `godot-signals-groups` for wiring UI events to game logic.
 - `input-systems` for rebindable input and multi-device focus.
 - `card-game` / `visual-novel` for UI-heavy genre templates.
-- Forjia companions: `ui-hud-design`, `ux-onboarding`.
+- ForjIA companions: `ui-hud-design`, `ux-onboarding`.
 
 ## Version notes
 

@@ -119,7 +119,7 @@ Related: `dialogue-systems` (Ink and Yarn runtimes), `save-systems` (slots, vers
 
 ## Related skills
 
-- Forjia companions: `narrative-structure`, `endings`, `dialogue-writing`, `character-design`.
+- ForjIA companions: `narrative-structure`, `endings`, `dialogue-writing`, `character-design`.
 
 ## Version notes
 

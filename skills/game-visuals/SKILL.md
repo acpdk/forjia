@@ -74,7 +74,7 @@ Report what was seen, the target tested and any missing device or renderer check
 
 ## Related skills
 
-- Forjia companions: `lighting-and-mood` (key, fill, value checks), `vfx` (readable effects).
+- ForjIA companions: `lighting-and-mood` (key, fill, value checks), `vfx` (readable effects).
 
 ## Version notes
 

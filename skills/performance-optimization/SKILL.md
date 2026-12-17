@@ -190,7 +190,7 @@ void Update() {
 - `godot-export`, `unity-build-pipeline`, `unreal-packaging`: building the release build you
   should profile.
 - `procedural-gen`, `game-ai`: common CPU hotspots (generation, pathfinding) to defer or slice.
-- Forjia companions: `performance-budgets` (set and measure the budget before optimising).
+- ForjIA companions: `performance-budgets` (set and measure the budget before optimising).
 
 ## Version notes
 

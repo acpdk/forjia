@@ -248,7 +248,7 @@ share a key; list such pairs instead of deleting the check.
 - `unity-input-system`, `unreal-enhanced-input`: engine input assets and APIs.
 - `save-systems`: persisting bindings and input settings.
 - `ui-hud-design`: menu focus and navigation; `camera-systems`: look sensitivity and invert.
-- Forjia companions: `accessibility` (remapping and hold/toggle), `ui-hud-design` (button prompts).
+- ForjIA companions: `accessibility` (remapping and hold/toggle), `ui-hud-design` (button prompts).
 
 ## Version notes
 

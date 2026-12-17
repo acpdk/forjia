@@ -46,7 +46,7 @@ to source and exported files in every engine.
 | `FNT_` | Font | common practice |
 | `MAP_` / `LVL_` | Level or scene (Unreal maps, exported level data) | common practice |
 
-Some teams use `A_` for animation sequences (community style guides). Forjia uses Epic's `AS_`;
+Some teams use `A_` for animation sequences (community style guides). ForjIA uses Epic's `AS_`;
 an existing project keeps its own choice, recorded in the game sheet.
 
 Engine-native scenes and scripts follow the engine's code style instead of prefixes:

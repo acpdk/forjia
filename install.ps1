@@ -25,7 +25,7 @@ function Ensure-Uv {
     $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
 }
 
-function Install-Forjia {
+function Install-ForjIA {
     if ($Local) {
         $uri = ([System.Uri]$PSScriptRoot).AbsoluteUri
         Say "installing forjia from the checkout at $PSScriptRoot (editable)"
@@ -39,7 +39,7 @@ function Install-Forjia {
 }
 
 Ensure-Uv
-Install-Forjia
+Install-ForjIA
 $ForjiaBin = Join-Path (uv tool dir --bin) 'forjia.exe'
 $InstallArgs = @('install')
 # Windows symlinks need Developer Mode or admin rights; forjia copies the folders when they fail.

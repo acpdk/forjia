@@ -1,6 +1,6 @@
-# Installing Forjia
+# Installing ForjIA
 
-Forjia has two parts: the skills (Markdown folders the agent reads) and the `forjia` toolkit
+ForjIA has two parts: the skills (Markdown folders the agent reads) and the `forjia` toolkit
 (a Python command and MCP server the skills call). The installer sets up both.
 
 ## One command
@@ -58,7 +58,7 @@ forjia uninstall                            # remove exactly what install added 
 
 ## Engines and tools
 
-Forjia does not install engines on its own. In a game project, `forjia setup plan` lists what the
+ForjIA does not install engines on its own. In a game project, `forjia setup plan` lists what the
 game needs (engine, Blender, texture and audio tools, editor plugins) with the install command for
 your system, and `forjia setup apply` runs the safe steps after you agree. The `tool-setup` skill
 walks the agent through it.

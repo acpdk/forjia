@@ -173,7 +173,7 @@ public static class BuildLocomotionController
 - `unity-csharp-scripting`: the MonoBehaviour and coroutine timing used above, and tests.
 - `unity-physics`: moving the body that the animation shows.
 - `game-ai`: deciding when to play which state.
-- Forjia companions: `animation` (principles and frame data), `blender-rigging-anim` (clips from Blender).
+- ForjIA companions: `animation` (principles and frame data), `blender-rigging-anim` (clips from Blender).
 
 ## Version notes
 

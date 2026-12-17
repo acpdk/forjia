@@ -135,7 +135,7 @@ Say which of these you ran.
 - `game-feel`: shake, hit-stop and timing around the effect.
 - `unreal-cpp-gameplay`: module setup and the actors that spawn effects.
 - `unreal-blueprints`: triggering effects from graphs.
-- Forjia companions: `vfx` (readability, colour and particle budgets).
+- ForjIA companions: `vfx` (readability, colour and particle budgets).
 
 ## Version notes
 

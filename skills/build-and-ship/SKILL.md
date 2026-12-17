@@ -71,7 +71,7 @@ build's gameplay (`verify`, `playtesting`).
 | Item | Default | Source |
 |---|---|---|
 | Configuration | Release (Godot), Shipping (Unreal), release (O3DE); never ship debug or Development builds | engine docs |
-| Output layout | `builds/<platform>/`, one folder per platform, plus `builds/<platform>-manifest.json` | Forjia convention |
+| Output layout | `builds/<platform>/`, one folder per platform, plus `builds/<platform>-manifest.json` | ForjIA convention |
 | Version string | `MAJOR.MINOR.PATCH`, the same in the engine, the store upload and the manifest name | common practice |
 | `build_size_mb` budget | jam 200, indie 2,000, aa 20,000, aaa per platform | `performance-budgets` starting table (common practice) |
 | itch.io HTML5 | ≤ 1,000 files, ≤ 500 MB extracted, ≤ 200 MB per file, path ≤ 240 chars | itch.io HTML5 docs |
@@ -87,7 +87,7 @@ build's gameplay (`verify`, `playtesting`).
 | jam | One platform (usually web or Windows); `ship_check.py` and a launch on another machine; no signing. |
 | indie | Every platform in `targets`; manifests kept per version; build matrix filled; Windows signing if the budget allows, macOS notarised if shipping on Mac. |
 | aa | Builds from CI on every milestone (engine command in the pipeline, `ship_check.py` as a failing step); symbol archives; per-platform budgets. |
-| aaa | Build farm, platform holders' certification (TRC/XR/lotcheck) handled under NDA outside Forjia; patch size budgets; reproducible builds tracked by manifest hash. |
+| aaa | Build farm, platform holders' certification (TRC/XR/lotcheck) handled under NDA outside ForjIA; patch size budgets; reproducible builds tracked by manifest hash. |
 
 ## Review gate
 

@@ -181,4 +181,4 @@ public static class ProfileBuild
 - `steam-publish` / `itch-publish` — distributing the player you just built.
 - `unity-csharp-scripting` — editor scripting conventions used by build scripts.
 - `unity-build-size` — finding and shrinking what makes a build, APK or Web build large.
-- Forjia companions: `build-and-ship`, `release-checklist`.
+- ForjIA companions: `build-and-ship`, `release-checklist`.

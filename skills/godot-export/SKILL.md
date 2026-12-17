@@ -115,7 +115,7 @@ func _ready() -> void:
 - `godot-multiplayer`: the dedicated-server code you export.
 - `godot-csharp`: .NET export limits.
 - `steam-publish` / `itch-publish`: getting the build to players.
-- Forjia companions: `build-and-ship`, `release-checklist`.
+- ForjIA companions: `build-and-ship`, `release-checklist`.
 
 ## Version notes
 

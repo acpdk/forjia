@@ -174,7 +174,7 @@ func _initialize() -> void:
 - `procedural-gen` for generating the cell layout.
 - `create-game-assets` for drawing the tile sheet.
 - `level-design` / `roguelike` for design practice and grid-based genres.
-- Forjia companions: `tilemaps` (authoring in Tiled or LDtk and exporting to Godot).
+- ForjIA companions: `tilemaps` (authoring in Tiled or LDtk and exporting to Godot).
 
 ## Version notes
 

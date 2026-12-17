@@ -1,7 +1,7 @@
 ---
 name: engine-cryengine
 description: >
-  Guides CRYENGINE 5.7 LTS projects through the Forjia engine contract where almost every
+  Guides CRYENGINE 5.7 LTS projects through the ForjIA engine contract where almost every
   operation is manual: Windows-only Sandbox Editor, Launcher projects, Lua and C++ code, log
   checks the agent can run, and the warning that public engine updates have stalled. Marked
   experimental. Use when game.yaml names CRYENGINE or the user insists on it or has an existing
@@ -13,8 +13,8 @@ description: >
 
 Support an existing or explicitly requested CRYENGINE 5.7 LTS project with numbered manual steps
 for the user and checks the agent can run (project file, logs, files on disk). Maturity in
-Forjia: **experimental**. CRYENGINE has no MCP server and no supported headless command line in
-Forjia, and the last public SDK, 5.7.1 LTS, dates from May 2022. Recommend Unreal Engine (closest
+ForjIA: **experimental**. CRYENGINE has no MCP server and no supported headless command line in
+ForjIA, and the last public SDK, 5.7.1 LTS, dates from May 2022. Recommend Unreal Engine (closest
 feature set) or O3DE (open source, CryEngine heritage) unless the user insists.
 
 ## When to use

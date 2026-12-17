@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check asset file names against the Forjia naming conventions.
+"""Check asset file names against the ForjIA naming conventions.
 
 Rules (see references/naming.md): ASCII letters, digits and underscores; a known type prefix
 for meshes, textures and audio; a known map suffix for textures; no versions or dates in names;

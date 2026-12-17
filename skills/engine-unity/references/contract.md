@@ -38,7 +38,7 @@ Unity -batchmode -nographics -quit -projectPath "$PROJECT" -logFile - [-executeM
 | project.create | `project.create --path Game` | `Unity -batchmode -nographics -quit -createProject Game -logFile -` | exit 0; `ProjectSettings/ProjectVersion.txt` exists |
 | project.info | `project.info` | reads `ProjectVersion.txt`, `EditorBuildSettings.asset`, `Packages/manifest.json` | — |
 | asset.import | `asset.import --file F` | copy into `Assets/<Models/Textures/Audio/Scripts/Imported>/`, open in batch mode | `.meta` written, no errors |
-| scene.create | MCP, or `run --method Forjia.EditorTools.CreateScene` | `EditorSceneManager.NewScene` + `SaveScene` | `.unity` file exists and opens |
+| scene.create | MCP, or `run --method ForjIA.EditorTools.CreateScene` | `EditorSceneManager.NewScene` + `SaveScene` | `.unity` file exists and opens |
 | scene.add | MCP, or an editor method | `PrefabUtility.InstantiatePrefab` / `GameObject.CreatePrimitive` + `SaveScene` | object in hierarchy (MCP read or log line) |
 | script.add | `script.add --name N --code-file F` | write `Assets/Scripts/N.cs`, open in batch | no `error CS` lines |
 | input.map | manual in forjia; write `.inputactions` | Input System actions asset (JSON) | asset imports, `InputActionAsset` loads in a test |
@@ -65,7 +65,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-namespace Forjia
+namespace ForjIA
 {
     public static class EditorTools
     {
@@ -132,9 +132,9 @@ namespace Forjia
 Run them:
 
 ```bash
-forjia engine run --method Forjia.EditorTools.Smoke
-Unity -batchmode -nographics -quit -projectPath P -logFile - -executeMethod Forjia.EditorTools.CreateScene -forjiaScene Assets/Scenes/Level02.unity
-Unity -batchmode -quit -projectPath P -logFile - -executeMethod Forjia.EditorTools.Capture -forjiaOut Captures/level02.png   # no -nographics
+forjia engine run --method ForjIA.EditorTools.Smoke
+Unity -batchmode -nographics -quit -projectPath P -logFile - -executeMethod ForjIA.EditorTools.CreateScene -forjiaScene Assets/Scenes/Level02.unity
+Unity -batchmode -quit -projectPath P -logFile - -executeMethod ForjIA.EditorTools.Capture -forjiaOut Captures/level02.png   # no -nographics
 ```
 
 `Camera.Render` from an editor script works for the built-in and URP pipelines in common use;

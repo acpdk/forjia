@@ -163,7 +163,7 @@ func _apply(final_focus: Vector2) -> void:
 - `godot-2d-movement`, `godot-3d-essentials`: the player and world the camera frames.
 - `physics-tuning`: timestep and interpolation for the bodies being followed.
 - `input-systems`: look sensitivity, invert and stick response curves.
-- Forjia companions: `cinematics-and-camera` (shot grammar, cutscenes, control hand-off).
+- ForjIA companions: `cinematics-and-camera` (shot grammar, cutscenes, control hand-off).
 
 ## Version notes
 

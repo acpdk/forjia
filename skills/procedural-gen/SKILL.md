@@ -197,7 +197,7 @@ lines.
 - `level-design`: authored pacing that generation complements, and the key-order check.
 - `godot-tilemap`, `unity-tilemap-2d`: painting the grid; `game-ai`: pathfinding over it.
 - `save-systems`: storing the seed and generator version, or the generated result.
-- Forjia companions: `level-design` (pacing and guidance in generated layouts).
+- ForjIA companions: `level-design` (pacing and guidance in generated layouts).
 
 ## Version notes
 

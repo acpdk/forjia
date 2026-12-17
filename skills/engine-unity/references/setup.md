@@ -73,7 +73,7 @@ Supports Unity 2021.3 LTS to 6.x and needs Python 3.10+ with `uv`.
   expose their port through firewall rules, tunnels or container port mappings.
 - Accept only connections you started. Revoke clients you no longer use in the settings page.
 - The community server documents a remote-hosted mode with authentication; do not use remote mode
-  for Forjia work.
+  for ForjIA work.
 - Stop the bridge when no agent is working.
 
 ## Project settings for AI work
@@ -100,4 +100,4 @@ Supports Unity 2021.3 LTS to 6.x and needs Python 3.10+ with `uv`.
 
 - `forjia env detect` lists the editor and version.
 - `forjia engine project.info` shows `mcp_package: true` when `com.unity.ai*` is installed.
-- `forjia engine run --method Forjia.EditorTools.Smoke` exits 0.
+- `forjia engine run --method ForjIA.EditorTools.Smoke` exits 0.

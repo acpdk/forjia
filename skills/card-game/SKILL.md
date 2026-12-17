@@ -148,7 +148,7 @@ saves), `game-ai` (opponent choice), `game-feel` (card hover, play and hit feedb
 
 ## Related skills
 
-- Forjia companions: `economy-and-balancing`.
+- ForjIA companions: `economy-and-balancing`.
 
 ## Version notes
 

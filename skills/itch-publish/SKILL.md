@@ -145,7 +145,7 @@ Run these yourself and report the result:
 - `steam-publish`: the same game on Steam via SteamPipe.
 - `game-jam`: most jams run on itch.io; this skill handles the upload.
 - `prototype-fast`: share an early prototype on a Draft or Restricted page.
-- Forjia companions: `build-and-ship` (build check and manifest), `release-checklist`.
+- ForjIA companions: `build-and-ship` (build check and manifest), `release-checklist`.
 
 ## Version notes
 

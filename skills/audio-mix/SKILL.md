@@ -75,7 +75,7 @@ barks and lines (`dialogue-writing`).
 | Mix anchor | Dialogue | Common practice |
 | Ducking start | Music -6 dB, ambience -3 dB under dialogue; attack ≈ 100 ms, release ≈ 400 ms | Common practice; tune by ear |
 | Variations for repeated sounds | 4 or more takes plus pitch/volume randomisation, no immediate repeat | Common practice |
-| Per-file working level | One target per category with `forjia audio normalize` | Forjia toolkit |
+| Per-file working level | One target per category with `forjia audio normalize` | ForjIA toolkit |
 
 ## Depth by scope
 

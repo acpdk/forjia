@@ -171,7 +171,7 @@ deadzone and look-ahead), `game-feel` (landing dust, squash, hit-stop), `input-s
 
 ## Related skills
 
-- Forjia companions: `level-design`, `game-feel`.
+- ForjIA companions: `level-design`, `game-feel`.
 
 ## Version notes
 

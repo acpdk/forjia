@@ -1,7 +1,7 @@
 ---
 name: gamedev-router
 description: >
-  Routes any game-development request to the right Forjia skills: reads game.yaml (engine,
+  Routes any game-development request to the right ForjIA skills: reads game.yaml (engine,
   scope, milestone), detects the engine from project files when there is no game.yaml, works
   out which stage the request belongs to (start, design, story, art, audio, engine work, test,
   ship) and loads the one or two skills that own it. Use when unsure which skill fits, for
@@ -11,7 +11,7 @@ description: >
 
 # Game development router
 
-Pick the skill that owns the next piece of work, load it, and start. A person using Forjia
+Pick the skill that owns the next piece of work, load it, and start. A person using ForjIA
 usually does not know the tools, so they describe results ("the jump feels floaty", "add a
 boss", "make it sound better"). Translate the result into a stage and a skill, say in one
 sentence which skill you are using and why, and do the work.
@@ -157,4 +157,4 @@ done I'll run the game and show you a screenshot."
 ## Sources
 
 - Upstream `router` skill, awesome-gamedev-agent-skills (Apache-2.0): engine detection, custom
-  engines and the routing table, adapted for a flat layout and the Forjia skills.
+  engines and the routing table, adapted for a flat layout and the ForjIA skills.

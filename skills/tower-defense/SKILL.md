@@ -109,7 +109,7 @@ wave data), `ui-hud-design` (build menu, wave preview, HUD), `game-feel` and `au
 
 ## Related skills
 
-- Forjia companions: `economy-and-balancing`.
+- ForjIA companions: `economy-and-balancing`.
 
 ## Version notes
 

@@ -169,7 +169,7 @@ sub-assets.
 - `procedural-gen`: generating the tile data you feed to `SetTilesBlock`.
 - `unity-physics`: `Rigidbody2D` movement and 2D queries against the merged collider.
 - `platformer`, `roguelike`, `puzzle`: genres that combine this with movement and generation.
-- Forjia companions: `tilemaps` (authoring in Tiled or LDtk).
+- ForjIA companions: `tilemaps` (authoring in Tiled or LDtk).
 
 ## Version notes
 

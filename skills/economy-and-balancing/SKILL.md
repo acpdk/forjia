@@ -24,7 +24,7 @@ prints, then confirmed in playtests.
 
 **Not this skill:** attack timings, HP and damage (`combat-design`); the stat and modifier code
 of an RPG (`rpg` upstream); crafting recipes as gameplay (`survival-crafting` upstream); tower
-defense gold per wave (`tower-defense` upstream); real-money monetisation, which Forjia does not
+defense gold per wave (`tower-defense` upstream); real-money monetisation, which ForjIA does not
 design.
 
 ## Inputs

@@ -139,7 +139,7 @@ Compare `song_time()` against beat times; `audio-design` covers quantizing and p
 - `godot-ui-control`: the sliders and toggles that call Pattern 2.
 - `godot-animation`: tweens for fades.
 - `godot-gdscript-headless-testing`: running playback tests in CI.
-- Forjia companions: `audio-mix`, `audio-to-engine`.
+- ForjIA companions: `audio-mix`, `audio-to-engine`.
 
 ## Version notes
 

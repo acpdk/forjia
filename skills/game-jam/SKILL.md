@@ -147,7 +147,7 @@ Run these before submitting, on the exported build, not the editor:
 
 - Engine cores (`phaser-core`, `love2d-core`, `godot-gdscript`, ...) and genre skills
   (`platformer`, `roguelike`, ...) build the loop the jam scopes around.
-- Forjia companions: `scope-and-milestones` (scope tiers and cuts).
+- ForjIA companions: `scope-and-milestones` (scope tiers and cuts).
 
 ## Version notes
 

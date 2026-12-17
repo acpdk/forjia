@@ -1,0 +1,18 @@
+name: Feature or dependency
+description: Propose a new skill, a toolkit command, an engine or tool, or a new dependency.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What a game maker needs
+      description: The problem in their words, before the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: For a dependency, include its home page, licence, maintainers, age and why the standard library is not enough.
+    validations:
+      required: true

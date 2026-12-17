@@ -1,7 +1,7 @@
 ---
 name: engine-unreal
 description: >
-  Operates Unreal Engine 5 projects through the Forjia engine contract: the built-in Unreal MCP
+  Operates Unreal Engine 5 projects through the ForjIA engine contract: the built-in Unreal MCP
   server for actors, Blueprints, materials, Niagara, PCG and Sequencer, Python editor scripts,
   UnrealEditor-Cmd commandlets, automation tests and RunUAT BuildCookRun, plus Interchange
   import and Git LFS locking for binary .uasset files. Use when game.yaml names Unreal, or the

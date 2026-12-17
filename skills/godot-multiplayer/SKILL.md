@@ -215,7 +215,7 @@ func _ready() -> void:
 - `godot-signals-groups` for connection signals and event flow.
 - `godot-export` for a headless dedicated-server build.
 - `godot-gdscript-headless-testing` to keep server-logic tests in CI.
-- Forjia companions: `multiplayer-design` (authority, latency hiding, cheating surface).
+- ForjIA companions: `multiplayer-design` (authority, latency hiding, cheating surface).
 
 ## Version notes
 
