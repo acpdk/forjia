@@ -116,6 +116,10 @@ skills:
     layer: core
     source: forjia
     review: forjia
+  design-lessons:
+    layer: craft
+    source: forjia
+    review: forjia
   design-pillars:
     layer: craft
     source: forjia
@@ -164,6 +168,10 @@ skills:
     review: forjia
   engine-unreal:
     layer: engines
+    source: forjia
+    review: forjia
+  find-the-fun:
+    layer: method
     source: forjia
     review: forjia
   fps-shooter:
@@ -336,6 +344,10 @@ skills:
     review: adopted
   materials-procedural:
     layer: tools
+    source: forjia
+    review: forjia
+  mechanics-design:
+    layer: craft
     source: forjia
     review: forjia
   menu-system:

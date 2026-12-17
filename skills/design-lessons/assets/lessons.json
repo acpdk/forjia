@@ -1,0 +1,1939 @@
+{
+  "version": 1,
+  "last_verified": "2026-12-17",
+  "lessons": [
+    {
+      "id": "teach-through-the-first-level",
+      "kind": "pattern",
+      "area": "onboarding",
+      "title": "Teach through the first level, not a manual",
+      "summary": "Miyamoto described World 1-1 as a tutorial level built so players gradually and naturally understand what to do, after which they play freely.",
+      "when_to_use": "Every game with a first level; most valuable when the audience has never played the genre.",
+      "how_to_apply": "Build the first level so each new verb is needed once in a safe spot before it is tested. Let the level layout ask the question and the player's action answer it; add text only where testers still fail.",
+      "examples": [
+        {
+          "title": "Super Mario Bros.",
+          "year": 1985
+        }
+      ],
+      "source": {
+        "citation": "Kerr, C. \"How Miyamoto built Super Mario Bros.' legendary World 1-1\", Game Developer, 2015-09-08 (reporting a Eurogamer video interview)",
+        "url": "https://www.gamedeveloper.com/design/how-miyamoto-built-i-super-mario-bros-i-legendary-world-1-1"
+      },
+      "verified": true,
+      "genres": [
+        "platformer",
+        "action",
+        "any"
+      ],
+      "skill": "ux-onboarding"
+    },
+    {
+      "id": "four-step-mechanic-arc",
+      "kind": "pattern",
+      "area": "onboarding",
+      "title": "Introduce, develop, twist, conclude",
+      "summary": "Hayashida compared Super Mario 3D Land levels to four-panel comics: teach a mechanic, make it harder, twist it so it is used differently, then let the player show mastery.",
+      "when_to_use": "Levels or chapters built around one mechanic; puzzle and platformer stages.",
+      "how_to_apply": "Write the four beats for each new mechanic before greyboxing. Keep the twist about the same mechanic, not a new one, and end on a beat the player can clear with confidence.",
+      "examples": [
+        {
+          "title": "Super Mario 3D Land",
+          "year": 2011
+        }
+      ],
+      "source": {
+        "citation": "Whitehead, T. \"Super Mario 3D Land director shares level design inspirations\", Nintendo Life, 2012-04-13 (reporting a Gamasutra interview with Koichi Hayashida)",
+        "url": "https://www.nintendolife.com/news/2012/04/super_mario_3d_land_director_shares_level_design_inspirations"
+      },
+      "verified": true,
+      "genres": [
+        "platformer",
+        "puzzle",
+        "action"
+      ],
+      "skill": "level-design"
+    },
+    {
+      "id": "safe-room-then-twist",
+      "kind": "pattern",
+      "area": "onboarding",
+      "title": "Show the rule in a safe room, then turn it on its head",
+      "summary": "Valve built each Portal test chamber around one goal; a mechanic is first shown in a clean, safe room and later challenges reuse the rule in a way that demands lateral thinking.",
+      "when_to_use": "Puzzle games and any mechanic with a non-obvious rule.",
+      "how_to_apply": "Give each room one teaching goal. First room: the rule with no way to fail. Later rooms: the same rule in a new context. When testers miss a cue, add emphasis rather than text.",
+      "examples": [
+        {
+          "title": "Portal",
+          "year": 2007
+        },
+        {
+          "title": "Portal 2",
+          "year": 2011
+        }
+      ],
+      "source": {
+        "citation": "Reeves, B. \"Thinking With Portals: Making A Test Chamber\", Game Informer, 2010-03-17",
+        "url": "https://www.gameinformer.com/b/features/archive/2010/03/17/thinking-with-portals-making-a-test-chamber"
+      },
+      "verified": true,
+      "genres": [
+        "puzzle",
+        "fps-shooter",
+        "any"
+      ],
+      "skill": "level-design"
+    },
+    {
+      "id": "interactive-tutorials",
+      "kind": "pattern",
+      "area": "onboarding",
+      "title": "Teach by doing, with practice that cannot fail",
+      "summary": "Accessibility guidelines ask for interactive tutorials and a way to practise without failure, because people learn controls by using them, not by reading about them.",
+      "when_to_use": "Any game with more than a couple of inputs; games for players new to the genre.",
+      "how_to_apply": "Replace control screens with a short task that needs the input. Add a practice space or sandbox. Keep controls and objectives available on demand during play.",
+      "examples": [
+        {
+          "title": "Portal",
+          "year": 2007,
+          "note": "safe first chambers (see safe-room-then-twist)"
+        }
+      ],
+      "source": {
+        "citation": "Game Accessibility Guidelines, basic tier",
+        "url": "https://gameaccessibilityguidelines.com/basic/",
+        "also": [
+          "Game Accessibility Guidelines, intermediate tier https://gameaccessibilityguidelines.com/intermediate/"
+        ]
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "ux-onboarding"
+    },
+    {
+      "id": "unskippable-tutorial",
+      "kind": "anti-pattern",
+      "area": "onboarding",
+      "title": "Unskippable or repeated tutorials",
+      "summary": "Forcing every player, including returning and expert players, through the same tutorial on every new save wastes their time.",
+      "why_it_fails": "Experienced players resent re-learning what they know and quit or rush; people who need the tutorial get no more from it being mandatory. Guidelines ask that non-core elements can be bypassed and text read at the player's own pace.",
+      "how_to_avoid": "Offer a skip on later saves and a 'I know this genre' choice at the start. Make tutorials replayable from a menu. Keep each prompt advanced by the player, not by a timer.",
+      "examples": [
+        {
+          "title": "The Last of Us Part II",
+          "year": 2020,
+          "note": "the fix: puzzles can be skipped from the pause menu"
+        }
+      ],
+      "source": {
+        "citation": "Game Accessibility Guidelines, intermediate tier",
+        "url": "https://gameaccessibilityguidelines.com/intermediate/",
+        "also": [
+          "Game Accessibility Guidelines, basic tier https://gameaccessibilityguidelines.com/basic/",
+          "Gallant, M. \"The Last of Us Part II: Accessibility features detailed\", PlayStation Blog, 2020-06-09 https://blog.playstation.com/2020/06/09/the-last-of-us-part-ii-accessibility-features-detailed/"
+        ]
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "unskippable-tutorial",
+        "forced-tutorial-every-save",
+        "timed-text-prompts"
+      ],
+      "skill": "ux-onboarding"
+    },
+    {
+      "id": "text-wall-tutorial",
+      "kind": "anti-pattern",
+      "area": "onboarding",
+      "title": "Front-loaded text tutorials",
+      "summary": "Explaining every system in text before the player has used any of them overloads working memory, so most of it is forgotten.",
+      "why_it_fails": "Attention and working memory are limited; information given before it is needed is not retained, and players skim or skip long text.",
+      "how_to_avoid": "Teach each system just before it is needed, through play; keep one new idea per step; space reminders over the first hours.",
+      "examples": [
+        {
+          "title": "Portal",
+          "year": 2007,
+          "note": "the fix: one idea per chamber"
+        }
+      ],
+      "source": {
+        "citation": "Hodent, C. The Gamer's Brain: How Neuroscience and UX Can Impact Video Game Design. CRC Press, 2017"
+      },
+      "verified": false,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "text-heavy-tutorial",
+        "front-loaded-tutorial",
+        "all-systems-at-start"
+      ],
+      "skill": "ux-onboarding"
+    },
+    {
+      "id": "landmarks-for-orientation",
+      "kind": "pattern",
+      "area": "level-design",
+      "title": "Landmarks give direction and a long-term goal",
+      "summary": "A large, distinctive feature visible from far away tells players where they are and where they are going; showing it, hiding it and revealing it again up close builds anticipation.",
+      "when_to_use": "Any level larger than one screen; open areas and hubs.",
+      "how_to_apply": "Place one unique landmark per area, visible from the start. Hide it behind cover mid-route and reveal it again near the goal. Never reuse the landmark's shape elsewhere.",
+      "examples": [
+        {
+          "title": "Half-Life 2",
+          "year": 2004,
+          "verified": false,
+          "note": "the Citadel seen across City 17"
+        }
+      ],
+      "source": {
+        "citation": "Unity Technologies, \"Level design basics: Guiding players without telling them\", 2026-10-22",
+        "url": "https://unity.com/blog/level-design-basics",
+        "also": [
+          "Rogers, S. Level Up! The Guide to Great Video Game Design, 2nd ed. Wiley, 2014"
+        ]
+      },
+      "verified": true,
+      "genres": [
+        "fps-shooter",
+        "action",
+        "platformer",
+        "rpg",
+        "survival",
+        "any"
+      ],
+      "skill": "level-design"
+    },
+    {
+      "id": "start-facing-the-path",
+      "kind": "pattern",
+      "area": "level-design",
+      "title": "Start the player facing the way forward",
+      "summary": "Players usually look where they move and rarely look up, so the opening view should show the path ahead.",
+      "when_to_use": "Every level start, respawn and checkpoint.",
+      "how_to_apply": "Point the camera and character at the route on spawn and after every respawn. Put the first objective or exit in that first view.",
+      "examples": [
+        {
+          "title": "Super Mario Bros.",
+          "year": 1985,
+          "verified": false,
+          "note": "every level starts facing right"
+        }
+      ],
+      "source": {
+        "citation": "Unity Technologies, \"Level design basics: Guiding players without telling them\", 2026-10-22",
+        "url": "https://unity.com/blog/level-design-basics"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "level-design"
+    },
+    {
+      "id": "light-and-lines-guide-the-eye",
+      "kind": "pattern",
+      "area": "level-design",
+      "title": "Light, colour and leading lines guide the eye",
+      "summary": "Lit exits, a consistent guidance colour and lines such as pipes or floor changes steer the player without text; Mirror's Edge Catalyst highlights the route in red and lets the player turn the guidance off.",
+      "when_to_use": "Fast movement, 3D spaces and any place where testers get lost.",
+      "how_to_apply": "Light exits and key paths. Reserve one colour for 'go here'. Use leading lines only where there is a real choice. Offer a guidance setting (off, light, full).",
+      "examples": [
+        {
+          "title": "Mirror's Edge Catalyst",
+          "year": 2016
+        }
+      ],
+      "source": {
+        "citation": "Electronic Arts, \"Follow the Red: Runner's Vision in Mirror's Edge Catalyst\", 2016",
+        "url": "https://www.ea.com/news/runners-vision-in-mirrors-edge-catalyst",
+        "also": [
+          "Unity Technologies, \"Level design basics: Guiding players without telling them\", 2026-10-22 https://unity.com/blog/level-design-basics"
+        ]
+      },
+      "verified": true,
+      "genres": [
+        "action",
+        "fps-shooter",
+        "platformer",
+        "adventure"
+      ],
+      "skill": "level-design"
+    },
+    {
+      "id": "breadcrumb-trails",
+      "kind": "pattern",
+      "area": "level-design",
+      "title": "Breadcrumbs mark the intended route",
+      "summary": "A line of similar pickups such as coins traces the path or the jump the designer intends.",
+      "when_to_use": "Platformers, jumps whose landing is off-screen, optional routes.",
+      "how_to_apply": "Lay collectibles along the jump arc or route. Use them to hint at secrets, then reward the player who follows.",
+      "examples": [
+        {
+          "title": "Super Mario Bros.",
+          "year": 1985,
+          "verified": false,
+          "note": "coin arcs over gaps"
+        }
+      ],
+      "source": {
+        "citation": "Unity Technologies, \"Level design basics: Guiding players without telling them\", 2026-10-22",
+        "url": "https://unity.com/blog/level-design-basics"
+      },
+      "verified": true,
+      "genres": [
+        "platformer",
+        "action",
+        "any"
+      ],
+      "skill": "level-design"
+    },
+    {
+      "id": "ability-gating",
+      "kind": "pattern",
+      "area": "level-design",
+      "title": "Gate areas with abilities the player has learned",
+      "summary": "A gate that can only be passed by using a new ability makes the player use it at least once and turns old spaces into new ones later.",
+      "when_to_use": "Metroidvanias, adventure and action games with unlockable abilities.",
+      "how_to_apply": "Show the blocked path before the ability exists. After the ability is gained, route the player past at least one old gate. Make the gate's look match the ability.",
+      "examples": [
+        {
+          "title": "Super Metroid",
+          "year": 1994,
+          "verified": false
+        }
+      ],
+      "source": {
+        "citation": "Unity Technologies, \"Level design basics: Guiding players without telling them\", 2026-10-22",
+        "url": "https://unity.com/blog/level-design-basics",
+        "also": [
+          "Rogers, S. Level Up! The Guide to Great Video Game Design, 2nd ed. Wiley, 2014"
+        ]
+      },
+      "verified": true,
+      "genres": [
+        "platformer",
+        "action",
+        "adventure",
+        "rpg"
+      ],
+      "skill": "level-design"
+    },
+    {
+      "id": "loop-back-shortcuts",
+      "kind": "pattern",
+      "area": "level-design",
+      "title": "Interconnected spaces and loop-back shortcuts",
+      "summary": "Miyazaki called the connections between maps and hidden routes a highlight of Dark Souls' seamless world; opening a shortcut back to a safe point rewards exploration.",
+      "when_to_use": "Levels the player crosses more than once; games with checkpoints far apart.",
+      "how_to_apply": "End long routes with a one-way door or lift back to the last safe point. Show the locked side of the shortcut early so the opening is a recognisable reward.",
+      "examples": [
+        {
+          "title": "Dark Souls",
+          "year": 2011
+        }
+      ],
+      "source": {
+        "citation": "Kollar, P. \"Afterwords: Dark Souls\", Game Informer, 2011-11-12 (interview with Hidetaka Miyazaki)",
+        "url": "https://www.gameinformer.com/b/features/archive/2011/11/12/afterwords-dark-souls"
+      },
+      "verified": true,
+      "genres": [
+        "action",
+        "rpg",
+        "adventure",
+        "survival"
+      ],
+      "skill": "level-design"
+    },
+    {
+      "id": "backtracking-without-new-abilities",
+      "kind": "anti-pattern",
+      "area": "level-design",
+      "title": "Backtracking with nothing new",
+      "summary": "Sending the player back through cleared areas with no new ability, route or content turns the level into travel time.",
+      "why_it_fails": "The player has already seen everything on the way back, so the walk is pure cost; it reads as padding and drains pacing.",
+      "how_to_avoid": "Give the return trip a shortcut, a new ability that changes the space, new enemies or a new view. Otherwise add fast travel or end the level at the goal.",
+      "examples": [
+        {
+          "title": "Dark Souls",
+          "year": 2011,
+          "note": "the fix: shortcuts open on the way back"
+        }
+      ],
+      "source": {
+        "citation": "Rogers, S. Level Up! The Guide to Great Video Game Design, 2nd ed. Wiley, 2014",
+        "also": [
+          "Kollar, P. \"Afterwords: Dark Souls\", Game Informer, 2011-11-12 (interview with Hidetaka Miyazaki) https://www.gameinformer.com/b/features/archive/2011/11/12/afterwords-dark-souls"
+        ]
+      },
+      "verified": false,
+      "genres": [
+        "platformer",
+        "action",
+        "adventure",
+        "rpg"
+      ],
+      "triggers": [
+        "backtracking-no-new-ability",
+        "empty-backtrack",
+        "padding-travel"
+      ],
+      "skill": "level-design"
+    },
+    {
+      "id": "invisible-walls-without-cues",
+      "kind": "anti-pattern",
+      "area": "level-design",
+      "title": "Invisible walls with no visible reason",
+      "summary": "A boundary the player cannot see makes an open-looking space refuse movement without explanation.",
+      "why_it_fails": "It breaks the player's trust in what the level shows them; they stop exploring because any path might be fake.",
+      "how_to_avoid": "Make every boundary readable: cliffs, fences, water, foliage or a clear art change. Do not dress an area as reachable unless it is.",
+      "examples": [
+        {
+          "title": "Half-Life 2",
+          "year": 2004,
+          "verified": false,
+          "note": "the fix: physical barriers dressed into the scene"
+        }
+      ],
+      "source": {
+        "citation": "Rogers, S. Level Up! The Guide to Great Video Game Design, 2nd ed. Wiley, 2014"
+      },
+      "verified": false,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "invisible-wall",
+        "uncued-boundary"
+      ],
+      "skill": "level-design"
+    },
+    {
+      "id": "weekly-silent-playtests",
+      "kind": "pattern",
+      "area": "level-design",
+      "title": "Playtest every week and never help the tester",
+      "summary": "Valve built about 15 minutes of rough play, tested it with outside players and set the next week's work from what testers did, giving no hints and answering no questions.",
+      "when_to_use": "From the first playable greybox to release.",
+      "how_to_apply": "Run a test every 1-2 weeks. Designers watch silently. Record where players stall or miss things; fix the worst first. Stop adding big new elements at alpha.",
+      "examples": [
+        {
+          "title": "Half-Life 2",
+          "year": 2004
+        }
+      ],
+      "source": {
+        "citation": "Speyrer, D., Jacobson, B. \"Valve's Design Process for Creating Half-Life 2\", GDC talk slides, Valve, 2006",
+        "url": "https://cdn.fastly.steamstatic.com/apps/valve/2006/GDC2006_HL2DesignProcess.pdf"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "playtesting"
+    },
+    {
+      "id": "study-developer-commentary",
+      "kind": "pattern",
+      "area": "level-design",
+      "title": "Learn from developer commentary tracks",
+      "summary": "Valve's in-game commentary explains, in the level itself, why each space, cue and encounter was built that way.",
+      "when_to_use": "When choosing reference games and studying how a published level guides players.",
+      "how_to_apply": "Play a commentary track of a game in your genre and note each guidance trick with its location. Turn the notes into level checklist items.",
+      "examples": [
+        {
+          "title": "Half-Life 2: Lost Coast",
+          "year": 2005,
+          "verified": false
+        },
+        {
+          "title": "Portal",
+          "year": 2007,
+          "verified": false
+        }
+      ],
+      "source": {
+        "citation": "Valve developer commentary tracks (Half-Life 2: Lost Coast, Portal and later Valve games), transcribed at Combine OverWiki",
+        "url": "https://combineoverwiki.net/wiki/Developer_commentary/Half-Life_2"
+      },
+      "verified": false,
+      "genres": [
+        "fps-shooter",
+        "puzzle",
+        "action",
+        "any"
+      ],
+      "skill": "level-design"
+    },
+    {
+      "id": "escort-with-weak-ai",
+      "kind": "anti-pattern",
+      "area": "level-design",
+      "title": "Escort missions with weak AI",
+      "summary": "Tim Cain lists the usual escort failures: the NPC cannot keep pace, the player must backtrack to find them, and the mission fails when they stray too far.",
+      "why_it_fails": "Success depends on an AI the player cannot control, so failure feels like someone else's fault; speed mismatch turns the mission into waiting.",
+      "how_to_avoid": "Match the escort's speed to the player or let the player set it. Make the escort survive on their own, or drop the escort entirely; Cain advises skipping escorts that cannot be done well.",
+      "examples": [
+        {
+          "title": "Fallout",
+          "year": 1997,
+          "note": "Cain discusses the Tandi escort"
+        }
+      ],
+      "source": {
+        "citation": "Yarwood, J. \"Fallout's creator comments on why escort missions are rarely done well\", Time Extension, 2025-12-19 (Tim Cain videos)",
+        "url": "https://www.timeextension.com/news/2025/12/ive-never-seen-a-review-asking-for-more-escort-quests-fallouts-creator-comments-on-why-escort-missions-are-rarely-done-well"
+      },
+      "verified": true,
+      "genres": [
+        "rpg",
+        "action",
+        "adventure",
+        "fps-shooter"
+      ],
+      "triggers": [
+        "escort-mission",
+        "weak-companion-ai",
+        "fail-if-npc-dies",
+        "npc-speed-mismatch"
+      ],
+      "skill": "ai-behavior-design"
+    },
+    {
+      "id": "self-sufficient-companion",
+      "kind": "pattern",
+      "area": "level-design",
+      "title": "Companions who never get in the way",
+      "summary": "Levine said Elizabeth had to be curious and alive yet could never get in the player's way.",
+      "when_to_use": "Story companions who travel with the player through combat.",
+      "how_to_apply": "Keep companions out of the line of fire and the path; never make the mission fail through the companion's mistakes; give them small helpful actions instead of needs.",
+      "examples": [
+        {
+          "title": "BioShock Infinite",
+          "year": 2013
+        }
+      ],
+      "source": {
+        "citation": "PC Gamer, \"Ken Levine: BioShock Infinite team repeatedly wanted to cut Elizabeth\", 2013-03-08",
+        "url": "https://www.pcgamer.com/bioshock-infinite-elizabeth/"
+      },
+      "verified": true,
+      "genres": [
+        "action",
+        "fps-shooter",
+        "adventure",
+        "rpg"
+      ],
+      "skill": "ai-behavior-design"
+    },
+    {
+      "id": "telegraph-attacks",
+      "kind": "pattern",
+      "area": "combat",
+      "title": "Telegraph every attack the player must avoid",
+      "summary": "A short, readable wind-up with animation, sound or effects tells the player damage is coming so a hit feels fair rather than arbitrary.",
+      "when_to_use": "Any avoidance-based combat: action, platformer bosses, shooters with dodgeable projectiles.",
+      "how_to_apply": "Give each avoidable attack a wind-up pose and sound; for ranged attacks add a charge effect. Bigger damage gets a longer, louder tell.",
+      "examples": [
+        {
+          "title": "Psychonauts",
+          "year": 2005,
+          "note": "a boss announces its attacks while animating them"
+        }
+      ],
+      "source": {
+        "citation": "Stout, M. \"Enemy Attacks and Telegraphing\", Game Developer featured blog, 2015-09-02",
+        "url": "https://www.gamedeveloper.com/design/enemy-attacks-and-telegraphing"
+      },
+      "verified": true,
+      "genres": [
+        "action",
+        "platformer",
+        "fps-shooter",
+        "rpg"
+      ],
+      "skill": "combat-design"
+    },
+    {
+      "id": "readable-attack-phases",
+      "kind": "pattern",
+      "area": "combat",
+      "title": "Anticipation, attack and recovery phases",
+      "summary": "Attacks read well when split into a telegraphed anticipation, a short active window and a recovery that is the player's chance to punish.",
+      "when_to_use": "Melee combat and bosses.",
+      "how_to_apply": "Author each attack as data with anticipation, active and recovery times. Keep recovery the longest phase for big attacks; keep silhouettes distinct per attack.",
+      "examples": [
+        {
+          "title": "Dark Souls III",
+          "year": 2016
+        }
+      ],
+      "source": {
+        "citation": "Zhang, J. \"Anatomy of an Enemy Attack in Dark Souls 3\", Game Developer blog, 2022-05-31",
+        "url": "https://www.gamedeveloper.com/game-platforms/anatomy-of-an-enemy-attack-in-dark-souls-3"
+      },
+      "verified": true,
+      "genres": [
+        "action",
+        "rpg"
+      ],
+      "skill": "combat-design"
+    },
+    {
+      "id": "untelegraphed-damage",
+      "kind": "anti-pattern",
+      "area": "combat",
+      "title": "Damage with no warning",
+      "summary": "Attacks, traps or off-screen shots that hit before the player could see or hear them coming.",
+      "why_it_fails": "Without a tell the player cannot avoid the hit, so the loss teaches nothing and reads as cheating.",
+      "how_to_avoid": "Add a tell to every avoidable attack; keep threats on screen or announce them with sound and a visual indicator; give the first instance of a trap a harmless preview.",
+      "examples": [
+        {
+          "title": "Dark Souls III",
+          "year": 2016,
+          "note": "the fix: clear opening poses and attack signals"
+        }
+      ],
+      "source": {
+        "citation": "Stout, M. \"Enemy Attacks and Telegraphing\", Game Developer featured blog, 2015-09-02",
+        "url": "https://www.gamedeveloper.com/design/enemy-attacks-and-telegraphing",
+        "also": [
+          "Zhang, J. \"Anatomy of an Enemy Attack in Dark Souls 3\", Game Developer blog, 2022-05-31 https://www.gamedeveloper.com/game-platforms/anatomy-of-an-enemy-attack-in-dark-souls-3"
+        ]
+      },
+      "verified": true,
+      "genres": [
+        "action",
+        "platformer",
+        "fps-shooter",
+        "rpg"
+      ],
+      "triggers": [
+        "no-telegraph",
+        "instant-unavoidable-attack",
+        "offscreen-damage"
+      ],
+      "skill": "combat-design"
+    },
+    {
+      "id": "push-forward-combat",
+      "kind": "pattern",
+      "area": "combat",
+      "title": "Reward aggression instead of hiding",
+      "summary": "id Software dropped regenerating health, reloads and cover in DOOM so players take the resources they need from enemies, which pushes them forward into the fight.",
+      "when_to_use": "Fast action games where cover-and-wait play would kill the intended pace.",
+      "how_to_apply": "Make health and ammo come from engaging enemies. Remove the safest waiting strategy and keep the pressure readable.",
+      "examples": [
+        {
+          "title": "DOOM",
+          "year": 2016
+        }
+      ],
+      "source": {
+        "citation": "Loudy, K., Campbell, J. \"Embracing Push Forward Combat in DOOM\", GDC 2018, GDC Vault",
+        "url": "https://gdcvault.com/play/1024940/Embracing-Push-Forward-Combat-in"
+      },
+      "verified": true,
+      "genres": [
+        "fps-shooter",
+        "action"
+      ],
+      "skill": "combat-design"
+    },
+    {
+      "id": "invisible-forgiveness",
+      "kind": "pattern",
+      "area": "difficulty-fairness",
+      "title": "Forgive near-misses the player cannot see",
+      "summary": "Celeste quietly helps the player: coyote time, jump buffering, corner correction and a wall jump that works a couple of pixels from the wall.",
+      "when_to_use": "Precision platformers and any game where inputs are frame-tight.",
+      "how_to_apply": "Add coyote time, input buffering and corner correction; make the player's hurtbox smaller than the sprite; tune the windows in playtests.",
+      "examples": [
+        {
+          "title": "Celeste",
+          "year": 2018
+        }
+      ],
+      "source": {
+        "citation": "Thorson, M. \"Celeste & Forgiveness\", Maddy Makes Games (undated article, first a Twitter thread)",
+        "url": "https://maddymakesgames.com/articles/celeste_and_forgiveness/"
+      },
+      "verified": true,
+      "genres": [
+        "platformer",
+        "action"
+      ],
+      "skill": "game-feel"
+    },
+    {
+      "id": "unfair-hitboxes",
+      "kind": "anti-pattern",
+      "area": "difficulty-fairness",
+      "title": "Fake difficulty: hitboxes that lie",
+      "summary": "Damage areas larger than what is drawn, or player hurtboxes larger than the character, make the player die to things that visibly missed.",
+      "why_it_fails": "The player judges by what they see; when the hitbox disagrees, deaths feel cheap and the game seems to cheat.",
+      "how_to_avoid": "Keep enemy hitboxes close to the visible attack and the player's hurtbox smaller than the sprite; draw debug hitboxes and review them per attack.",
+      "examples": [
+        {
+          "title": "Celeste",
+          "year": 2018,
+          "note": "the fix: forgiving player-side windows"
+        }
+      ],
+      "source": {
+        "citation": "Zhang, J. \"Anatomy of an Enemy Attack in Dark Souls 3\", Game Developer blog, 2022-05-31",
+        "url": "https://www.gamedeveloper.com/game-platforms/anatomy-of-an-enemy-attack-in-dark-souls-3",
+        "also": [
+          "Thorson, M. \"Celeste & Forgiveness\", Maddy Makes Games (undated article, first a Twitter thread) https://maddymakesgames.com/articles/celeste_and_forgiveness/"
+        ]
+      },
+      "verified": true,
+      "genres": [
+        "platformer",
+        "action",
+        "fps-shooter",
+        "rpg"
+      ],
+      "triggers": [
+        "unfair-hitbox",
+        "hitbox-larger-than-sprite",
+        "pixel-perfect-required"
+      ],
+      "skill": "combat-design"
+    },
+    {
+      "id": "instant-retry",
+      "kind": "pattern",
+      "area": "difficulty-fairness",
+      "title": "Instant respawn, short levels, visible goal",
+      "summary": "Team Meat cut lives, reduced respawn time, kept levels short and the goal visible so a hard game stayed below the frustration that makes players quit.",
+      "when_to_use": "Hard games built on repeated attempts.",
+      "how_to_apply": "Respawn in under a second at the attempt's start; no lives or game over; keep each challenge short; show the goal from the start.",
+      "examples": [
+        {
+          "title": "Super Meat Boy",
+          "year": 2010
+        }
+      ],
+      "source": {
+        "citation": "Refenes, T., McMillen, E. \"Postmortem: Team Meat's Super Meat Boy\", Game Developer, 2011-04-14",
+        "url": "https://www.gamedeveloper.com/audio/postmortem-team-meat-s-i-super-meat-boy-i-"
+      },
+      "verified": true,
+      "genres": [
+        "platformer",
+        "action",
+        "roguelike"
+      ],
+      "skill": "platformer"
+    },
+    {
+      "id": "cheap-deaths-long-restarts",
+      "kind": "anti-pattern",
+      "area": "difficulty-fairness",
+      "title": "Cheap deaths followed by long restarts",
+      "summary": "Deaths the player could not foresee, punished by lives, long reloads or far checkpoints.",
+      "why_it_fails": "Repeating already-mastered content after a death the player did not earn is pure cost; Team Meat removed lives and cut respawn time to keep frustration down.",
+      "how_to_avoid": "Put checkpoints before every new challenge; make retry instant; remove lives unless the genre needs them; warn about every hazard before it kills.",
+      "examples": [
+        {
+          "title": "Super Meat Boy",
+          "year": 2010,
+          "note": "the fix"
+        }
+      ],
+      "source": {
+        "citation": "Refenes, T., McMillen, E. \"Postmortem: Team Meat's Super Meat Boy\", Game Developer, 2011-04-14",
+        "url": "https://www.gamedeveloper.com/audio/postmortem-team-meat-s-i-super-meat-boy-i-"
+      },
+      "verified": true,
+      "genres": [
+        "platformer",
+        "action",
+        "fps-shooter",
+        "rpg"
+      ],
+      "triggers": [
+        "long-respawn",
+        "lives-game-over",
+        "far-checkpoint",
+        "cheap-death"
+      ],
+      "skill": "platformer"
+    },
+    {
+      "id": "respectful-assist-mode",
+      "kind": "pattern",
+      "area": "difficulty-fairness",
+      "title": "Assist options offered without shame",
+      "summary": "Celeste's Assist Mode lets players change game speed, stamina, dashes and invincibility, introduced with a respectful, non-patronising screen.",
+      "when_to_use": "Hard games that still want everyone to see the ending.",
+      "how_to_apply": "Expose the variables that cause difficulty (speed, damage, timing windows) as separate options; word the screen without judgement; never lock content or mock the player for using them.",
+      "examples": [
+        {
+          "title": "Celeste",
+          "year": 2018
+        }
+      ],
+      "source": {
+        "citation": "Game Accessibility Guidelines, example \"Celeste assist mode\"",
+        "url": "https://gameaccessibilityguidelines.com/celeste-assist-mode"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "accessibility"
+    },
+    {
+      "id": "player-chosen-challenge",
+      "kind": "pattern",
+      "area": "difficulty-fairness",
+      "title": "Let players choose their challenge in play",
+      "summary": "Chen argues players stay in flow only when challenge matches skill, and since players differ, designs should offer choices embedded in the core activity.",
+      "when_to_use": "Games with a broad audience; any game where one difficulty cannot fit everyone.",
+      "how_to_apply": "Offer optional harder routes, goals or modifiers inside play rather than only a menu setting; keep the default path clearable by the target player.",
+      "examples": [
+        {
+          "title": "flOw",
+          "year": 2006,
+          "verified": false
+        }
+      ],
+      "source": {
+        "citation": "Chen, J. \"Flow in Games (and Everything Else)\", Communications of the ACM 50(4), 2007, pp. 31-34",
+        "url": "https://doi.org/10.1145/1232743.1232769"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "combat-design"
+    },
+    {
+      "id": "playtest-then-ease",
+      "kind": "pattern",
+      "area": "difficulty-fairness",
+      "title": "Designers overrate how easy their game is",
+      "summary": "Miyazaki said playtesting on Dark Souls usually showed the game was too hard, so the team made it easier; the goal was accomplishment, not suffering.",
+      "when_to_use": "Every game, most of all hard ones.",
+      "how_to_apply": "Set difficulty from first-time testers, never the team; expect to ease the curve after each test round.",
+      "examples": [
+        {
+          "title": "Dark Souls",
+          "year": 2011
+        }
+      ],
+      "source": {
+        "citation": "Kollar, P. \"Afterwords: Dark Souls\", Game Informer, 2011-11-12 (interview with Hidetaka Miyazaki)",
+        "url": "https://www.gameinformer.com/b/features/archive/2011/11/12/afterwords-dark-souls"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "playtesting"
+    },
+    {
+      "id": "input-randomness",
+      "kind": "pattern",
+      "area": "randomness",
+      "title": "Randomise the options, not the outcome",
+      "summary": "Input randomness deals random options that the player then chooses from, so luck shapes the decision instead of overriding it.",
+      "when_to_use": "Card games, roguelikes, strategy, drafts and shops.",
+      "how_to_apply": "Randomise what is offered (cards, tiles, rooms, rewards) and let the player's choice decide the result; show the options before commitment.",
+      "examples": [
+        {
+          "title": "Azul",
+          "year": 2017
+        },
+        {
+          "title": "Splendor",
+          "year": 2014
+        }
+      ],
+      "source": {
+        "citation": "Slack, J. \"The 2 types of randomness and how to apply them to your board game\", Game Developer blog, 2022-07-06",
+        "url": "https://www.gamedeveloper.com/game-platforms/the-2-types-of-randomness-and-how-to-apply-them-to-your-board-game"
+      },
+      "verified": true,
+      "genres": [
+        "card-game",
+        "roguelike",
+        "strategy",
+        "tower-defense",
+        "puzzle"
+      ],
+      "skill": "card-game"
+    },
+    {
+      "id": "punishing-output-randomness",
+      "kind": "anti-pattern",
+      "area": "randomness",
+      "title": "High-stakes dice rolls after the decision",
+      "summary": "Output randomness decides the result after the player has committed, so a good decision can still fail; players also misjudge odds, as Meier found when testers rejected losing at displayed odds they thought favourable.",
+      "why_it_fails": "When a big loss follows a correct choice, the player learns nothing and blames the game; people do not perceive probabilities the way the maths does.",
+      "how_to_avoid": "Move randomness to the options (input randomness); cap streaks; make misses partial rather than all-or-nothing; show odds the player can trust.",
+      "examples": [
+        {
+          "title": "Civilization Revolution",
+          "year": 2008
+        },
+        {
+          "title": "XCOM: Enemy Unknown",
+          "year": 2012
+        }
+      ],
+      "source": {
+        "citation": "Slack, J. \"The 2 types of randomness and how to apply them to your board game\", Game Developer blog, 2022-07-06",
+        "url": "https://www.gamedeveloper.com/game-platforms/the-2-types-of-randomness-and-how-to-apply-them-to-your-board-game",
+        "also": [
+          "Game Informer, \"Sid Meier: Gamers Aren't Logical\", 2010-03-12 (report of Meier's GDC 2010 keynote \"The Psychology of Game Design\") https://www.gameinformer.com/b/news/archive/2010/03/12/sid-meier-gamers-arent-logical"
+        ]
+      },
+      "verified": true,
+      "genres": [
+        "strategy",
+        "rpg",
+        "roguelike",
+        "card-game",
+        "tower-defense"
+      ],
+      "triggers": [
+        "output-randomness-punishing",
+        "high-stakes-dice-roll",
+        "all-or-nothing-hit-chance"
+      ],
+      "skill": "economy-and-balancing"
+    },
+    {
+      "id": "bias-luck-toward-perceived-fairness",
+      "kind": "pattern",
+      "area": "randomness",
+      "title": "Tune luck to how players perceive it",
+      "summary": "Meier's team found players' sense of fair odds differs from the maths; XCOM's lower difficulties use a hidden streak breaker after repeated misses.",
+      "when_to_use": "Any displayed percentage or random drop the player cares about.",
+      "how_to_apply": "Add bad-luck protection (pity timers, streak breakers) on standard difficulties; keep pure odds for expert modes and say so.",
+      "examples": [
+        {
+          "title": "Civilization Revolution",
+          "year": 2008
+        },
+        {
+          "title": "XCOM: Enemy Unknown",
+          "year": 2012
+        }
+      ],
+      "source": {
+        "citation": "Game Informer, \"Sid Meier: Gamers Aren't Logical\", 2010-03-12 (report of Meier's GDC 2010 keynote \"The Psychology of Game Design\")",
+        "url": "https://www.gameinformer.com/b/news/archive/2010/03/12/sid-meier-gamers-arent-logical",
+        "also": [
+          "PCGamesN, \"XCOM's secret dice rolls\" (Anand Gupta on the hidden streak breaker in XCOM: Enemy Unknown / Enemy Within), undated https://www.pcgamesn.com/secret-dice-rolls-xcom-enemy-within"
+        ]
+      },
+      "verified": true,
+      "genres": [
+        "strategy",
+        "rpg",
+        "roguelike",
+        "card-game"
+      ],
+      "skill": "economy-and-balancing"
+    },
+    {
+      "id": "sources-and-sinks",
+      "kind": "pattern",
+      "area": "progression-economy",
+      "title": "Balance every source with a sink",
+      "summary": "An economy stays healthy when each resource has clear sources and sinks whose rates are designed together.",
+      "when_to_use": "Any game with currency, items or crafting.",
+      "how_to_apply": "List sources, sinks and converters per resource; model rates per hour; check inflation for slow and fast players with the economy-and-balancing simulation.",
+      "examples": [
+        {
+          "title": "World of Warcraft",
+          "year": 2004,
+          "verified": false,
+          "note": "repair costs as a gold sink"
+        }
+      ],
+      "source": {
+        "citation": "Adams, E., Dormans, J. Game Mechanics: Advanced Game Design. New Riders, 2012"
+      },
+      "verified": false,
+      "genres": [
+        "rpg",
+        "survival",
+        "strategy",
+        "mmo",
+        "tower-defense"
+      ],
+      "skill": "economy-and-balancing"
+    },
+    {
+      "id": "grind-as-filler",
+      "kind": "anti-pattern",
+      "area": "progression-economy",
+      "title": "Grinding as filler",
+      "summary": "Zagal, Björk and Lewis list grinding, repeating simple actions to reach goals, as a dark pattern that makes players spend time needlessly.",
+      "why_it_fails": "It stretches play time without new decisions; players feel their time is taken, not used, and the grind often exists to sell a skip.",
+      "how_to_avoid": "Tie progress to new challenges; cap repeats needed for any goal; give catch-up for late players; never sell a skip for a grind you added.",
+      "examples": [
+        {
+          "title": "FarmVille 2",
+          "year": 2012
+        },
+        {
+          "title": "Clicker Heroes",
+          "year": 2014
+        }
+      ],
+      "source": {
+        "citation": "Zagal, J. P., Björk, S., Lewis, C. \"Dark Patterns in the Design of Games\", Foundations of Digital Games 2013 (summary checked at deceptive.design and in a chapter citing it; the paper PDF was not reachable)",
+        "url": "https://deceptive.design/articles/dark-patterns-in-the-design-of-games"
+      },
+      "verified": true,
+      "genres": [
+        "rpg",
+        "mmo",
+        "mobile",
+        "live-service",
+        "survival"
+      ],
+      "triggers": [
+        "grind-filler",
+        "xp-wall",
+        "repeat-to-progress",
+        "pay-to-skip-grind"
+      ],
+      "skill": "economy-and-balancing"
+    },
+    {
+      "id": "too-many-currencies",
+      "kind": "anti-pattern",
+      "area": "progression-economy",
+      "title": "Too many currencies",
+      "summary": "Several soft and premium currencies with conversion rates between them hide what things cost and confuse the economy.",
+      "why_it_fails": "Players cannot judge value or plan purchases; premium currencies also hide the real-money price of items.",
+      "how_to_avoid": "Keep one main currency and at most one special one; show real prices next to premium items; merge currencies that share sources and sinks.",
+      "examples": [
+        {
+          "title": "Path of Exile",
+          "year": 2013,
+          "verified": false,
+          "note": "the fix: items act as currency, no paid power"
+        }
+      ],
+      "source": {
+        "citation": "Adams, E., Dormans, J. Game Mechanics: Advanced Game Design. New Riders, 2012"
+      },
+      "verified": false,
+      "genres": [
+        "rpg",
+        "mmo",
+        "mobile",
+        "live-service"
+      ],
+      "triggers": [
+        "many-currencies",
+        "currency-conversion-obfuscation",
+        "premium-currency-pricing"
+      ],
+      "skill": "economy-and-balancing"
+    },
+    {
+      "id": "rest-bonus-not-penalty",
+      "kind": "pattern",
+      "area": "session-time",
+      "title": "Reward breaks instead of punishing long play",
+      "summary": "World of Warcraft's rested experience frames time away as a bonus to earn, reportedly after a fatigue penalty for long sessions felt bad (unverified).",
+      "when_to_use": "Games that want healthy session lengths without nagging players.",
+      "how_to_apply": "Give a bonus that builds while the player is away; never take something away for playing long or returning late.",
+      "examples": [
+        {
+          "title": "World of Warcraft",
+          "year": 2004
+        }
+      ],
+      "source": {
+        "citation": "Madigan, J. \"Framing and World of Warcraft's Rest System\", The Psychology of Video Games, 2010",
+        "url": "https://www.psychologyofgames.com/2010/03/framing-and-world-of-warcrafts-rest-system/"
+      },
+      "verified": false,
+      "genres": [
+        "rpg",
+        "mmo",
+        "live-service",
+        "mobile"
+      ],
+      "skill": "economy-and-balancing"
+    },
+    {
+      "id": "environmental-storytelling",
+      "kind": "pattern",
+      "area": "narrative",
+      "title": "Let the environment tell what happened here",
+      "summary": "Smith and Worch present the game space as a narrative device: props, scripted events, lighting and composition let players piece together events instead of being told.",
+      "when_to_use": "Any game with a world; exploration, horror and immersive sims most of all.",
+      "how_to_apply": "Stage scenes that imply a before and after; place clues on the critical path and deeper ones off it; let systems leave traces of what the player did.",
+      "examples": [
+        {
+          "title": "BioShock",
+          "year": 2007,
+          "verified": false
+        }
+      ],
+      "source": {
+        "citation": "Smith, H., Worch, M. \"What Happened Here? Environmental Storytelling\", GDC 2010 Level Design Workshop, GDC Vault",
+        "url": "https://www.gdcvault.com/play/1012647"
+      },
+      "verified": true,
+      "genres": [
+        "adventure",
+        "fps-shooter",
+        "horror",
+        "rpg",
+        "survival",
+        "any"
+      ],
+      "skill": "level-design"
+    },
+    {
+      "id": "overlong-unskippable-cutscenes",
+      "kind": "anti-pattern",
+      "area": "narrative",
+      "title": "Long cutscenes that cannot be skipped or paused",
+      "summary": "Cutscenes that cannot be skipped, paused or read at the player's pace, often replayed after every retry.",
+      "why_it_fails": "Players replaying a hard section rewatch the same scene; guidelines ask that non-core elements can be bypassed and text read at the player's own pace.",
+      "how_to_avoid": "Allow skip and pause on every cutscene; never place one between a checkpoint and a hard fight; keep story moments short and, where possible, playable.",
+      "examples": [
+        {
+          "title": "Half-Life 2",
+          "year": 2004,
+          "verified": false,
+          "note": "the fix: story scenes play while the player keeps control"
+        }
+      ],
+      "source": {
+        "citation": "Game Accessibility Guidelines, intermediate tier",
+        "url": "https://gameaccessibilityguidelines.com/intermediate/",
+        "also": [
+          "Game Accessibility Guidelines, basic tier https://gameaccessibilityguidelines.com/basic/"
+        ]
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "unskippable-cutscene",
+        "cutscene-before-boss-retry",
+        "cutscene-no-pause"
+      ],
+      "skill": "narrative-structure"
+    },
+    {
+      "id": "diegetic-ui",
+      "kind": "pattern",
+      "area": "ui-ux",
+      "title": "Put interface in the world when immersion is the goal",
+      "summary": "Dead Space shows health, inventory and locator on the character's suit and in-world projections to remove the 'wall of safety' a HUD creates.",
+      "when_to_use": "Horror and immersive games where breaking the fiction costs tension.",
+      "how_to_apply": "Move one or two vital readouts into the world, keep them readable at a glance, and keep a plain-HUD option for accessibility.",
+      "examples": [
+        {
+          "title": "Dead Space",
+          "year": 2008
+        }
+      ],
+      "source": {
+        "citation": "Game Developer, \"Video: Designing Dead Space's immersive user interface\", 2013-06-12 (Dino Ignacio, GDC 2013)",
+        "url": "https://www.gamedeveloper.com/design/video-designing-i-dead-space-i-s-immersive-user-interface"
+      },
+      "verified": true,
+      "genres": [
+        "horror",
+        "action",
+        "fps-shooter",
+        "adventure"
+      ],
+      "skill": "ui-hud-design"
+    },
+    {
+      "id": "colour-only-information",
+      "kind": "anti-pattern",
+      "area": "ui-ux",
+      "title": "Essential information by colour alone",
+      "summary": "Showing team, danger or item type only by colour hides it from colour-blind players.",
+      "why_it_fails": "A large share of players cannot separate some colour pairs; guidelines list this in the basic tier.",
+      "how_to_avoid": "Pair every colour code with a shape, icon, pattern or label; offer a high-contrast mode.",
+      "examples": [
+        {
+          "title": "The Last of Us Part II",
+          "year": 2020,
+          "note": "the fix: high-contrast display"
+        }
+      ],
+      "source": {
+        "citation": "Game Accessibility Guidelines, basic tier",
+        "url": "https://gameaccessibilityguidelines.com/basic/",
+        "also": [
+          "Gallant, M. \"The Last of Us Part II: Accessibility features detailed\", PlayStation Blog, 2020-06-09 https://blog.playstation.com/2020/06/09/the-last-of-us-part-ii-accessibility-features-detailed/"
+        ]
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "colour-only-information"
+      ],
+      "skill": "accessibility"
+    },
+    {
+      "id": "audio-only-cues",
+      "kind": "anti-pattern",
+      "area": "ui-ux",
+      "title": "Essential information by sound alone",
+      "summary": "Warnings or clues given only as sound are missed by deaf players and anyone playing muted.",
+      "why_it_fails": "Guidelines list this in the basic tier: the player cannot react to what they cannot perceive.",
+      "how_to_avoid": "Give every essential sound a visual indicator or caption; offer a mono option for directional cues.",
+      "examples": [
+        {
+          "title": "The Last of Us Part II",
+          "year": 2020,
+          "verified": false,
+          "note": "the fix: awareness indicators"
+        }
+      ],
+      "source": {
+        "citation": "Game Accessibility Guidelines, basic tier",
+        "url": "https://gameaccessibilityguidelines.com/basic/"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "audio-only-cue"
+      ],
+      "skill": "accessibility"
+    },
+    {
+      "id": "deceptive-purchase-buttons",
+      "kind": "anti-pattern",
+      "area": "ui-ux",
+      "title": "Purchase buttons that catch accidental presses",
+      "summary": "The FTC alleged Fortnite's button layout let a single press buy items, including while waking the game or previewing an item.",
+      "why_it_fails": "Accidental purchases destroy trust and, in the FTC case, led to $245 million in refunds.",
+      "how_to_avoid": "Never put purchase on a button used for common actions; confirm every real-money purchase; make refunds simple.",
+      "examples": [
+        {
+          "title": "Fortnite",
+          "year": 2017
+        }
+      ],
+      "source": {
+        "citation": "US Federal Trade Commission, press release on the Epic Games (Fortnite) settlements, 2022-12-19",
+        "url": "https://www.ftc.gov/node/80135"
+      },
+      "verified": true,
+      "genres": [
+        "live-service",
+        "mobile",
+        "any"
+      ],
+      "triggers": [
+        "one-press-purchase",
+        "purchase-on-common-button",
+        "no-purchase-confirmation"
+      ],
+      "skill": "menu-system"
+    },
+    {
+      "id": "reward-positive-behaviour",
+      "kind": "pattern",
+      "area": "multiplayer-social",
+      "title": "Reward good teammates",
+      "summary": "Blizzard reported that Overwatch's endorsement system cut matches with disruptive behaviour by 40 percent.",
+      "when_to_use": "Team-based online games.",
+      "how_to_apply": "Let players endorse each other after a match; make endorsements visible and give a small reward; pair with reporting, not instead of it.",
+      "examples": [
+        {
+          "title": "Overwatch",
+          "year": 2016
+        }
+      ],
+      "source": {
+        "citation": "PC Gamer, \"Overwatch's endorsement system has cut disruptive behavior by 40 percent\", 2019-03-22 (Natasha Miller, GDC 2019)",
+        "url": "https://www.pcgamer.com/overwatchs-endorsement-system-has-cut-disruptive-behavior-by-40-percent/"
+      },
+      "verified": true,
+      "genres": [
+        "multiplayer",
+        "fps-shooter",
+        "live-service"
+      ],
+      "skill": "multiplayer-design"
+    },
+    {
+      "id": "limited-communication-with-strangers",
+      "kind": "pattern",
+      "area": "multiplayer-social",
+      "title": "Limit communication between strangers to kind signals",
+      "summary": "Journey and Way did away with text chat entirely, so strangers cooperate through actions and simple signals.",
+      "when_to_use": "Co-op with strangers where the mood matters more than coordination.",
+      "how_to_apply": "Replace free chat with a small set of positive signals and shared actions; make harming each other impossible where it is not the point.",
+      "examples": [
+        {
+          "title": "Journey",
+          "year": 2012
+        }
+      ],
+      "source": {
+        "citation": "Game Developer, \"Video: Making friends in Journey and Way\", 2013-08-30 (Chris Bell, GDC 2012)",
+        "url": "https://www.gamedeveloper.com/design/video-making-friends-in-i-journey-i-and-i-way-i-"
+      },
+      "verified": true,
+      "genres": [
+        "multiplayer",
+        "adventure"
+      ],
+      "skill": "multiplayer-design"
+    },
+    {
+      "id": "social-obligation-pressure",
+      "kind": "anti-pattern",
+      "area": "multiplayer-social",
+      "title": "Progress that needs friends to be recruited",
+      "summary": "Dark social patterns make players feel obliged to play or recruit, such as FarmVille needing neighbours to progress.",
+      "why_it_fails": "Players feel used as advertising and pressured by obligation instead of enjoying shared play.",
+      "how_to_avoid": "Make social play a bonus, never a gate; never require invites, posts or gifts to progress.",
+      "examples": [
+        {
+          "title": "FarmVille",
+          "year": 2009
+        }
+      ],
+      "source": {
+        "citation": "Zagal, J. P., Björk, S., Lewis, C. \"Dark Patterns in the Design of Games\", Foundations of Digital Games 2013 (summary checked at deceptive.design and in a chapter citing it; the paper PDF was not reachable)",
+        "url": "https://deceptive.design/articles/dark-patterns-in-the-design-of-games"
+      },
+      "verified": true,
+      "genres": [
+        "mobile",
+        "live-service",
+        "mmo"
+      ],
+      "triggers": [
+        "forced-friend-invites",
+        "social-gating",
+        "neighbour-requirement"
+      ],
+      "skill": "multiplayer-design"
+    },
+    {
+      "id": "paid-loot-boxes",
+      "kind": "anti-pattern",
+      "area": "monetisation",
+      "title": "Paid loot boxes and other paid randomness",
+      "summary": "Belgium's Gaming Commission ruled in 2018 that paid loot boxes in Overwatch, FIFA 18 and CS:GO broke its gambling law; the UK in 2022 found an association with problem gambling and asked for protections.",
+      "why_it_fails": "Selling chance for money mixes play with gambling, exposes minors, and is illegal or restricted in some countries; app stores require odds disclosure.",
+      "how_to_avoid": "Sell items directly at a shown price. If any paid randomness remains, disclose odds before purchase, block minors without parental consent, and check each target country's law.",
+      "examples": [
+        {
+          "title": "Overwatch",
+          "year": 2016
+        },
+        {
+          "title": "FIFA 18",
+          "year": 2017
+        },
+        {
+          "title": "Counter-Strike: Global Offensive",
+          "year": 2012
+        }
+      ],
+      "source": {
+        "citation": "Chalk, A. \"Belgium's Gambling Commission rules against loot boxes in Overwatch, FIFA 18, and CS:GO\", PC Gamer, 2018-04-25 (Belgian Gaming Commission report)",
+        "url": "https://www.pcgamer.com/belgiums-gambling-commission-rules-against-loot-boxes-in-overwatch-fifa-18-and-csgo/",
+        "also": [
+          "UK DCMS, \"Government response to the call for evidence on loot boxes in video games\", 2022-07-17 https://www.gov.uk/government/consultations/loot-boxes-in-video-games-call-for-evidence/outcome/government-response-to-the-call-for-evidence-on-loot-boxes-in-video-games",
+          "PC Gamer, \"Apple now requires App Store games to disclose loot box odds\", 2017-12-21 (App Store Review Guideline 3.1.1) https://www.pcgamer.com/apple-now-requires-app-store-games-to-disclose-loot-box-odds/"
+        ]
+      },
+      "verified": true,
+      "genres": [
+        "live-service",
+        "mobile",
+        "card-game",
+        "fps-shooter",
+        "any"
+      ],
+      "triggers": [
+        "loot-box",
+        "paid-random-reward",
+        "gacha",
+        "undisclosed-odds"
+      ],
+      "skill": "economy-and-balancing"
+    },
+    {
+      "id": "pay-to-win",
+      "kind": "anti-pattern",
+      "area": "monetisation",
+      "title": "Selling power",
+      "summary": "Star Wars Battlefront II's paid progression drew such a backlash over pay-to-win that EA turned off all in-game purchases hours before launch.",
+      "why_it_fails": "Paid power makes competitive results depend on spending and tells non-payers their skill does not matter.",
+      "how_to_avoid": "Sell only cosmetics, convenience that gives no edge, or expansions; earn all power through play.",
+      "examples": [
+        {
+          "title": "Star Wars Battlefront II",
+          "year": 2017
+        }
+      ],
+      "source": {
+        "citation": "TechCrunch, \"Hours before launch, EA strips micro-transactions from Star Wars: Battlefront II\", 2017-11-16",
+        "url": "https://techcrunch.com/2017/11/16/hours-before-launch-ea-strips-micro-transactions-from-star-wars-battlefront-ii/"
+      },
+      "verified": true,
+      "genres": [
+        "multiplayer",
+        "live-service",
+        "mobile",
+        "fps-shooter",
+        "rpg"
+      ],
+      "triggers": [
+        "pay-to-win",
+        "paid-power",
+        "paid-stat-boost"
+      ],
+      "skill": "economy-and-balancing"
+    },
+    {
+      "id": "cosmetic-only-monetisation",
+      "kind": "pattern",
+      "area": "monetisation",
+      "title": "Monetise cosmetics, never mechanics",
+      "summary": "Grinding Gear Games deliberately separated game mechanics from monetisation in Path of Exile, selling only cosmetics and supporter packs.",
+      "when_to_use": "Free-to-play and live-service games.",
+      "how_to_apply": "Keep every paid item free of gameplay effect; sell supporter packs and cosmetics; watch for players spending beyond their means.",
+      "examples": [
+        {
+          "title": "Path of Exile",
+          "year": 2013
+        }
+      ],
+      "source": {
+        "citation": "Nutt, C. \"The mechanics and ethics of free-to-play in Path of Exile\", Gamasutra, 2014-03-03 (Chris Wilson, Grinding Gear Games)",
+        "url": "https://www.gamedeveloper.com/business/the-mechanics-and-ethics-of-free-to-play-in-i-path-of-exile-i-"
+      },
+      "verified": true,
+      "genres": [
+        "live-service",
+        "rpg",
+        "multiplayer",
+        "mobile"
+      ],
+      "skill": "economy-and-balancing"
+    },
+    {
+      "id": "purchases-by-minors-without-consent",
+      "kind": "anti-pattern",
+      "area": "monetisation",
+      "title": "Children can spend without a parent",
+      "summary": "The FTC alleged that until 2018 children could buy Fortnite currency without parental consent; the UK response asks that under-18s cannot buy loot boxes unless a parent enables it.",
+      "why_it_fails": "Unauthorised charges hurt families and invite regulator action.",
+      "how_to_avoid": "Require parental consent for purchases by minors; add spending limits and purchase history; follow platform parental controls.",
+      "examples": [
+        {
+          "title": "Fortnite",
+          "year": 2017
+        }
+      ],
+      "source": {
+        "citation": "US Federal Trade Commission, press release on the Epic Games (Fortnite) settlements, 2022-12-19",
+        "url": "https://www.ftc.gov/node/80135",
+        "also": [
+          "UK DCMS, \"Government response to the call for evidence on loot boxes in video games\", 2022-07-17 https://www.gov.uk/government/consultations/loot-boxes-in-video-games-call-for-evidence/outcome/government-response-to-the-call-for-evidence-on-loot-boxes-in-video-games"
+        ]
+      },
+      "verified": true,
+      "genres": [
+        "live-service",
+        "mobile",
+        "any"
+      ],
+      "triggers": [
+        "child-purchases-without-consent",
+        "no-spending-controls"
+      ],
+      "skill": "economy-and-balancing"
+    },
+    {
+      "id": "locking-accounts-over-disputes",
+      "kind": "anti-pattern",
+      "area": "monetisation",
+      "title": "Punishing players who dispute charges",
+      "summary": "The FTC alleged Epic locked the accounts of customers who disputed charges, cutting off content they had paid for.",
+      "why_it_fails": "Holding purchased content hostage to stop disputes is coercive and drew regulator action.",
+      "how_to_avoid": "Never remove access to paid content for a dispute; offer a clear refund path.",
+      "examples": [
+        {
+          "title": "Fortnite",
+          "year": 2017
+        }
+      ],
+      "source": {
+        "citation": "US Federal Trade Commission, press release on the Epic Games (Fortnite) settlements, 2022-12-19",
+        "url": "https://www.ftc.gov/node/80135"
+      },
+      "verified": true,
+      "genres": [
+        "live-service",
+        "mobile",
+        "any"
+      ],
+      "triggers": [
+        "lock-account-on-dispute"
+      ],
+      "skill": "economy-and-balancing"
+    },
+    {
+      "id": "manipulative-fomo",
+      "kind": "anti-pattern",
+      "area": "session-time",
+      "title": "Fear of missing out and play by appointment",
+      "summary": "Zagal and colleagues describe playing by appointment, where the game rather than the player sets when to play, as a dark pattern; crop timers and daily resets are examples.",
+      "why_it_fails": "It turns play into an obligation; players who miss a window lose progress or items and resent the game instead of choosing it.",
+      "how_to_avoid": "Let progress wait for the player; make limited-time content return or be earnable later; never punish a missed day.",
+      "examples": [
+        {
+          "title": "FarmVille 2",
+          "year": 2012
+        },
+        {
+          "title": "World of Warcraft",
+          "year": 2004,
+          "note": "daily quests and weekly resets"
+        }
+      ],
+      "source": {
+        "citation": "Zagal, J. P., Björk, S., Lewis, C. \"Dark Patterns in the Design of Games\", Foundations of Digital Games 2013 (summary checked at deceptive.design and in a chapter citing it; the paper PDF was not reachable)",
+        "url": "https://deceptive.design/articles/dark-patterns-in-the-design-of-games"
+      },
+      "verified": true,
+      "genres": [
+        "mobile",
+        "live-service",
+        "mmo",
+        "rpg"
+      ],
+      "triggers": [
+        "fomo-timer",
+        "limited-time-pressure",
+        "daily-streak-loss",
+        "play-by-appointment",
+        "crops-wither"
+      ],
+      "skill": "economy-and-balancing"
+    },
+    {
+      "id": "autosave-and-manual-save",
+      "kind": "pattern",
+      "area": "session-time",
+      "title": "Autosave often and allow manual saves",
+      "summary": "Guidelines ask for both an autosave feature and a manual save, plus thumbnails on saves.",
+      "when_to_use": "Every game longer than one sitting.",
+      "how_to_apply": "Autosave at every checkpoint and before every hard fight; offer manual save where the genre allows; keep several slots; save on suspend.",
+      "examples": [
+        {
+          "title": "The Last of Us Part II",
+          "year": 2020,
+          "verified": false
+        }
+      ],
+      "source": {
+        "citation": "Game Accessibility Guidelines, intermediate tier",
+        "url": "https://gameaccessibilityguidelines.com/intermediate/"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "save-systems"
+    },
+    {
+      "id": "saves-that-lose-progress",
+      "kind": "anti-pattern",
+      "area": "session-time",
+      "title": "Save systems that lose progress",
+      "summary": "Saving only at rare points or on a clean quit means a crash, a phone call or a dead battery erases a session.",
+      "why_it_fails": "Losing play the player already earned is the harshest punishment a game can give and the one they least deserve; guidelines ask for autosave and manual save.",
+      "how_to_avoid": "Autosave on progress, not on time alone; write saves atomically; keep a backup slot; never overwrite the only save.",
+      "examples": [
+        {
+          "title": "Celeste",
+          "year": 2018,
+          "verified": false,
+          "note": "the fix: progress saved per screen"
+        }
+      ],
+      "source": {
+        "citation": "Game Accessibility Guidelines, intermediate tier",
+        "url": "https://gameaccessibilityguidelines.com/intermediate/"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "no-autosave",
+        "rare-save-points",
+        "save-on-quit-only",
+        "single-save-slot"
+      ],
+      "skill": "save-systems"
+    },
+    {
+      "id": "accessibility-presets",
+      "kind": "pattern",
+      "area": "accessibility",
+      "title": "Many options plus one-step presets",
+      "summary": "The Last of Us Part II has over 60 accessibility settings and vision, hearing and motor presets that turn on recommended settings at once.",
+      "when_to_use": "Any game; essential at aa and aaa scope.",
+      "how_to_apply": "Build the options, then group them into presets offered at first launch; keep each option editable afterwards.",
+      "examples": [
+        {
+          "title": "The Last of Us Part II",
+          "year": 2020
+        }
+      ],
+      "source": {
+        "citation": "Gallant, M. \"The Last of Us Part II: Accessibility features detailed\", PlayStation Blog, 2020-06-09",
+        "url": "https://blog.playstation.com/2020/06/09/the-last-of-us-part-ii-accessibility-features-detailed/"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "accessibility"
+    },
+    {
+      "id": "skip-or-assist-sections",
+      "kind": "pattern",
+      "area": "accessibility",
+      "title": "Let players skip or assist a blocking section",
+      "summary": "The Last of Us Part II lets players skip a puzzle from the pause menu; guidelines ask for a way to bypass elements that are not the core mechanic.",
+      "when_to_use": "Puzzles, quick-time events, minigames and other one-off skills.",
+      "how_to_apply": "Offer a skip or assist for every non-core section; mark it in the pause menu; do not penalise its use.",
+      "examples": [
+        {
+          "title": "The Last of Us Part II",
+          "year": 2020
+        }
+      ],
+      "source": {
+        "citation": "Gallant, M. \"The Last of Us Part II: Accessibility features detailed\", PlayStation Blog, 2020-06-09",
+        "url": "https://blog.playstation.com/2020/06/09/the-last-of-us-part-ii-accessibility-features-detailed/",
+        "also": [
+          "Game Accessibility Guidelines, intermediate tier https://gameaccessibilityguidelines.com/intermediate/"
+        ]
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "accessibility"
+    },
+    {
+      "id": "navigation-assistance",
+      "kind": "pattern",
+      "area": "accessibility",
+      "title": "Navigation assistance on demand",
+      "summary": "In The Last of Us Part II a button turns the camera toward the story path and marks the way.",
+      "when_to_use": "3D games with exploration; players with low vision or low spatial confidence.",
+      "how_to_apply": "Add an optional 'point me forward' input that faces the camera to the next objective.",
+      "examples": [
+        {
+          "title": "The Last of Us Part II",
+          "year": 2020
+        }
+      ],
+      "source": {
+        "citation": "Gallant, M. \"The Last of Us Part II: Accessibility features detailed\", PlayStation Blog, 2020-06-09",
+        "url": "https://blog.playstation.com/2020/06/09/the-last-of-us-part-ii-accessibility-features-detailed/"
+      },
+      "verified": true,
+      "genres": [
+        "action",
+        "adventure",
+        "fps-shooter",
+        "rpg",
+        "horror"
+      ],
+      "skill": "accessibility"
+    },
+    {
+      "id": "fixed-controls",
+      "kind": "anti-pattern",
+      "area": "accessibility",
+      "title": "Controls that cannot be remapped",
+      "summary": "Fixed bindings shut out players who use one hand, adaptive controllers or other layouts.",
+      "why_it_fails": "Remapping is a basic-tier guideline; without it some players cannot play at all.",
+      "how_to_avoid": "Allow every action to be remapped on every input device, including menus; save the mapping.",
+      "examples": [
+        {
+          "title": "The Last of Us Part II",
+          "year": 2020,
+          "verified": false,
+          "note": "the fix: full remapping"
+        }
+      ],
+      "source": {
+        "citation": "Game Accessibility Guidelines, basic tier",
+        "url": "https://gameaccessibilityguidelines.com/basic/"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "no-remap",
+        "fixed-controls"
+      ],
+      "skill": "input-systems"
+    },
+    {
+      "id": "missing-or-unreadable-subtitles",
+      "kind": "anti-pattern",
+      "area": "accessibility",
+      "title": "Missing or unreadable subtitles",
+      "summary": "No subtitles for important speech, or subtitles too small or low-contrast to read.",
+      "why_it_fails": "Deaf and hard-of-hearing players, and players in noisy places, lose the story and the instructions; both are basic-tier guidelines.",
+      "how_to_avoid": "Subtitle all important speech; offer size and background options; show the speaker's name.",
+      "examples": [
+        {
+          "title": "The Last of Us Part II",
+          "year": 2020,
+          "verified": false,
+          "note": "the fix"
+        }
+      ],
+      "source": {
+        "citation": "Game Accessibility Guidelines, basic tier",
+        "url": "https://gameaccessibilityguidelines.com/basic/"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "no-subtitles",
+        "small-subtitles"
+      ],
+      "skill": "accessibility"
+    },
+    {
+      "id": "crunch-as-a-plan",
+      "kind": "anti-pattern",
+      "area": "production",
+      "title": "Crunch as the plan for finishing",
+      "summary": "Anthem's team relied on the belief that the game would come together at the end, which led to heavy crunch; Team Meat reported weeks of 10-12 hour days and a health breakdown.",
+      "why_it_fails": "Crunch hides planning failures, burns out the team, and late heroics cannot fix a design that was never settled.",
+      "how_to_avoid": "Plan to a sustainable week; cut scope at each milestone instead of adding hours; track overtime as a risk in scope-and-milestones.",
+      "examples": [
+        {
+          "title": "Anthem",
+          "year": 2019
+        },
+        {
+          "title": "Super Meat Boy",
+          "year": 2010
+        }
+      ],
+      "source": {
+        "citation": "Schreier, J. \"How BioWare's Anthem Went Wrong\", Kotaku, 2019-04-02",
+        "url": "https://kotaku.com/how-biowares-anthem-went-wrong-1833731964",
+        "also": [
+          "Refenes, T., McMillen, E. \"Postmortem: Team Meat's Super Meat Boy\", Game Developer, 2011-04-14 https://www.gamedeveloper.com/audio/postmortem-team-meat-s-i-super-meat-boy-i-"
+        ]
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "crunch",
+        "overtime-plan",
+        "built-in-final-months"
+      ],
+      "skill": "scope-and-milestones"
+    },
+    {
+      "id": "feature-creep",
+      "kind": "anti-pattern",
+      "area": "production",
+      "title": "Feature creep without cuts",
+      "summary": "Super Meat Boy's WiiWare version was planned at about 100 levels, then grew until it no longer fit the 50 MB limit and that release was dropped.",
+      "why_it_fails": "Each addition looks small; together they overrun time, budget or platform limits.",
+      "how_to_avoid": "Fix a scope budget per milestone; every new feature names what it replaces; check against the pillars and the platform limits.",
+      "examples": [
+        {
+          "title": "Super Meat Boy",
+          "year": 2010
+        }
+      ],
+      "source": {
+        "citation": "Refenes, T., McMillen, E. \"Postmortem: Team Meat's Super Meat Boy\", Game Developer, 2011-04-14",
+        "url": "https://www.gamedeveloper.com/audio/postmortem-team-meat-s-i-super-meat-boy-i-"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "feature-creep",
+        "scope-growth-without-cuts",
+        "unbounded-content"
+      ],
+      "skill": "scope-and-milestones"
+    },
+    {
+      "id": "undecided-core-until-late",
+      "kind": "anti-pattern",
+      "area": "production",
+      "title": "Core loop left undecided until late",
+      "summary": "Anthem's core systems such as flying, loot and missions stayed unsettled through a long pre-production; a developer said the game was basically built in its last six to nine months.",
+      "why_it_fails": "Without a proven core, all other work is rework; decisions stall and quality drops.",
+      "how_to_avoid": "Prototype and playtest the core loop first; set a date by which the core is frozen; have one person own final creative decisions.",
+      "examples": [
+        {
+          "title": "Anthem",
+          "year": 2019
+        }
+      ],
+      "source": {
+        "citation": "Schreier, J. \"How BioWare's Anthem Went Wrong\", Kotaku, 2019-04-02",
+        "url": "https://kotaku.com/how-biowares-anthem-went-wrong-1833731964"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "late-core-prototype",
+        "undecided-core-loop",
+        "no-creative-owner"
+      ],
+      "skill": "find-the-fun"
+    },
+    {
+      "id": "delay-over-shipping-broken",
+      "kind": "pattern",
+      "area": "production",
+      "title": "Delay rather than ship something that does not gel",
+      "summary": "Valve refused to ship Half-Life in 1997 when it was not working; Newell later said that late is temporary while bad is permanent.",
+      "when_to_use": "When playtests show the game is not fun close to a date.",
+      "how_to_apply": "Treat release dates as decisions to revisit at each milestone; show the cost of slipping and of shipping as two decision-card options.",
+      "examples": [
+        {
+          "title": "Half-Life",
+          "year": 1998
+        }
+      ],
+      "source": {
+        "citation": "PC Gamer, \"Gabe Newell on why game delays are OK\", 2023-11-17 (Half-Life 25th anniversary documentary)",
+        "url": "https://www.pcgamer.com/gabe-newell-on-why-game-delays-are-okay-late-is-just-for-a-little-while-suck-is-forever/"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "scope-and-milestones"
+    },
+    {
+      "id": "cut-at-alpha-add-density",
+      "kind": "pattern",
+      "area": "production",
+      "title": "At alpha, cut and densify instead of adding",
+      "summary": "Valve added no major new elements after alpha on Half-Life 2; they cut the worst problems and added density using existing elements.",
+      "when_to_use": "From the alpha milestone onward.",
+      "how_to_apply": "Freeze new systems at alpha; spend the rest of the time on the weakest playtest moments and on reusing proven elements.",
+      "examples": [
+        {
+          "title": "Half-Life 2",
+          "year": 2004
+        }
+      ],
+      "source": {
+        "citation": "Speyrer, D., Jacobson, B. \"Valve's Design Process for Creating Half-Life 2\", GDC talk slides, Valve, 2006",
+        "url": "https://cdn.fastly.steamstatic.com/apps/valve/2006/GDC2006_HL2DesignProcess.pdf"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "scope-and-milestones"
+    },
+    {
+      "id": "cut-what-tests-badly",
+      "kind": "pattern",
+      "area": "production",
+      "title": "Cut favourite features that test badly",
+      "summary": "Faliszek described Valve cutting a power-box repair scene from Half-Life 2: Episode One after playtests, despite recorded dialogue; the name became shorthand for such moments.",
+      "when_to_use": "When a feature the team loves keeps failing in playtests.",
+      "how_to_apply": "Name a feature's playtest goal before building it; cut or rework it after two failed rounds, however much work it holds.",
+      "examples": [
+        {
+          "title": "Half-Life 2: Episode One",
+          "year": 2006
+        }
+      ],
+      "source": {
+        "citation": "Remo, C. \"Valve's Faliszek: Playtesters Aren't Idiots - It's You\", Gamasutra, 2008-08-07",
+        "url": "https://www.gamedeveloper.com/pc/valve-s-faliszek-playtesters-aren-t-idiots-it-s-you"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "playtesting"
+    },
+    {
+      "id": "blaming-the-playtester",
+      "kind": "anti-pattern",
+      "area": "production",
+      "title": "Blaming playtesters for design problems",
+      "summary": "Faliszek described teams calling early testers idiots until the third or fourth group made it clear the design was the problem.",
+      "why_it_fails": "The team ignores the only evidence it has and ships the confusion to every player.",
+      "how_to_avoid": "Treat a mistake two testers make as a design bug; fix the cue, not the tester.",
+      "examples": [
+        {
+          "title": "Left 4 Dead",
+          "year": 2008
+        }
+      ],
+      "source": {
+        "citation": "Remo, C. \"Valve's Faliszek: Playtesters Aren't Idiots - It's You\", Gamasutra, 2008-08-07",
+        "url": "https://www.gamedeveloper.com/pc/valve-s-faliszek-playtesters-aren-t-idiots-it-s-you"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "ignore-playtest-results",
+        "blame-the-player"
+      ],
+      "skill": "playtesting"
+    }
+  ]
+}

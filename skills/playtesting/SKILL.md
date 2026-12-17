@@ -141,6 +141,7 @@ happened."
 
 ## Related skills
 
+- `find-the-fun`: early prototype fun tests and the keep, change or kill gate.
 - `verify`: the run/capture/logs loop the AI smoke pass reuses.
 - `design-pillars`, `level-design`, `combat-design`, `ux-onboarding`, `ai-behavior-design`: the
   questions each session answers.
