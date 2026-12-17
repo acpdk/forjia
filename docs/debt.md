@@ -16,3 +16,4 @@ Severity: critical (breaks a guarantee or pillar), high, medium, low.
 | D9 | `perf_summary.py` (gamedev-method) and `frame_stats.py` (performance-budgets) overlap | Written in parallel; one should call the other | low | 0.2 |
 | D10 | No merge queue on `main` | Merge queues need an organization-owned repository | low | when moved to an organization |
 | D11 | Vendored upstream skills have no `## Decision points` and keep their own question rules (`game-docs`: "ask at most one short round") | Upstream text is kept as is; `gamedev-router` tells agents to ask their questions as cards | low | next upstream sync |
+| D12 | Pull requests run `ci-full` tests on Linux and Windows only; macOS runs nightly, on `main` and by hand | Hosted macOS runners were repeatedly not acquired ("not acquired by Runner of type hosted", capacity notice), blocking every PR; a macOS break is caught within a day and reverted | low | when hosted macOS capacity is reliable |
