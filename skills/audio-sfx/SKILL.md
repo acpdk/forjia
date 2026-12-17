@@ -78,7 +78,7 @@ free "Other" option.
 | Working format | WAV 48 kHz 16-bit; OGG Vorbis q5 only as delivery when the engine wants it | `forjia audio normalize` writes 48 kHz; Unreal recommends 16-bit imports |
 | Channels | Mono for anything placed in the world (3D); stereo for UI, music, wide ambiences | engines spatialise mono sources |
 | One-shot peak | −1 dBFS after trimming | common practice; leaves headroom for codecs |
-| Longer sounds | −18 LUFS integrated, −1 dBTP | common practice for asset-level consistency; game mix targets live in `audio-mix` |
+| Longer sounds | −18 LUFS integrated, −1 dBTP | common practice for asset-level consistency; per-category working levels (dialogue included) and game mix targets live in `audio-mix` |
 | Silence | Trim leading silence completely (latency); trailing silence below −60 dB removed | `sfx_batch.py` |
 | Variations | Footsteps 4–8 per surface; impacts and hits 3–5; UI 1–2 | common practice |
 | Random pitch | ±100–200 cents per play or baked in variations | common practice |
@@ -140,6 +140,8 @@ versions so they don't feel repetitive. Everything is named so the game and you 
 
 ## Related skills
 
+- `spatial-audio`: how placed sounds behave in 3D space.
+- `voice-and-dialogue-audio`: recorded and synthetic voice lines.
 - `audio-mix`: buses, ducking, in-game loudness targets.
 - `audio-to-engine`: import settings, streaming, mono for 3D, random containers.
 - `music-production`, `adaptive-music`: music and its loops.

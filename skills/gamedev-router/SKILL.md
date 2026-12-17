@@ -107,6 +107,8 @@ free "Other" option.
 | Sound | sound effects, footsteps, hits | `audio-sfx`, `audio-design` |
 | Music | soundtrack, loops, adaptive music | `music-production`, `adaptive-music` |
 | Mix | "too loud", volume balance, loudness | `audio-mix` |
+| 3D sound | where sounds come from, walls muffling, room echo, headphones, too many sounds at once | `spatial-audio` |
+| Voices | voice acting, recording lines, AI or synthetic voices, lip sync, subtitle timing | `voice-and-dialogue-audio` |
 | Into the engine | import, export, "model looks wrong in engine" | `blender-to-engine`, `textures-to-engine`, `audio-to-engine`, `asset-conventions` |
 | Assets list | what assets we need, licences, credits | `asset-production-plan` |
 | Engine work | scenes, scripts, input, run, build | `engine-<engine>` plus coding skill |

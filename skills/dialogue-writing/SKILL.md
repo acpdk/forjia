@@ -141,6 +141,7 @@ and reads at a comfortable speed."
 
 ## Related skills
 
+- `voice-and-dialogue-audio`: recording or generating the written lines, lip sync and subtitle timing.
 - `dialogue-systems`: Ink, Yarn or JSON runtime, conditions, localisation ids in the engine.
 - `worldbuilding-and-story`: cast, themes and tone.
 - `narrative-structure`: where conversations branch.

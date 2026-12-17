@@ -137,6 +137,8 @@ the ones that would have imported badly."
 
 ## Related skills
 
+- `spatial-audio`: 3D emitter settings after import.
+- `voice-and-dialogue-audio`: voice files, subtitle cues and lip sync data.
 - `audio-sfx`: processing, naming, variations.
 - `music-production`: loops, stems, `loop_check.py`.
 - `adaptive-music`: how cues switch and layer.

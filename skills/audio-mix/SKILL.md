@@ -65,9 +65,9 @@ free "Other" option.
 5. **Variations** for repeated sounds (footsteps, impacts, weapon fire): several takes with small
    random pitch and volume offsets and no immediate repeats. Implementation through
    `audio-design`.
-6. **Prepare assets**: normalise single files to a consistent working level with
-   `forjia audio normalize IN --target -16 --out OUT` before mixing (the target is a per-file
-   working level, not the mix target; choose one per category and keep it).
+6. **Prepare assets**: normalise single files to their category's working level (Defaults)
+   with `forjia audio normalize IN --target -18 --peak -1 --out OUT` before mixing (a per-file
+   working level, not the mix target; one per category, kept for the whole project).
 7. **Capture the mix**: record at least 30 minutes of representative gameplay (combat,
    exploration, dialogue, menus) from the game's output.
 8. **Measure**: `forjia audio report capture.wav > report.json`, then
@@ -90,7 +90,8 @@ free "Other" option.
 | Mix anchor | Dialogue | Common practice |
 | Ducking start | Music -6 dB, ambience -3 dB under dialogue; attack ≈ 100 ms, release ≈ 400 ms | Common practice; tune by ear |
 | Variations for repeated sounds | 4 or more takes plus pitch/volume randomisation, no immediate repeat | Common practice |
-| Per-file working level | One target per category with `forjia audio normalize` | ForjIA toolkit |
+| Per-file working level | One target per category with `forjia audio normalize`; -18 LUFS integrated, -1 dBTP for longer sounds (`audio-sfx`) | Common practice; ForjIA toolkit |
+| Dialogue working level | -18 LUFS integrated per line, -1 dBTP, the same for every line and character; this skill owns it, `voice-and-dialogue-audio` applies it | Common practice |
 
 ## Depth by scope
 
@@ -145,6 +146,8 @@ PlayStation recommends, so your game sounds as loud as other games, not louder o
 
 ## Related skills
 
+- `spatial-audio`: attenuation, occlusion, reverb zones and voice limits.
+- `voice-and-dialogue-audio`: recording and cleaning the dialogue the mix anchors on.
 - `audio-design`: engine buses, slider mapping, sidechains, randomisers (implementation).
 - `godot-audio` and the engine skills: engine APIs.
 - `audio-sfx`: creating the sound effects and their variations.
