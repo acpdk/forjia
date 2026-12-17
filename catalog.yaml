@@ -154,6 +154,10 @@ skills:
     layer: engines
     source: forjia
     review: forjia
+  engine-optimization:
+    layer: craft
+    source: forjia
+    review: forjia
   engine-unity:
     layer: engines
     source: forjia
@@ -314,6 +318,10 @@ skills:
     replaces: upstream level-design
     review: forjia
   lighting-and-mood:
+    layer: craft
+    source: forjia
+    review: forjia
+  loading-and-streaming:
     layer: craft
     source: forjia
     review: forjia

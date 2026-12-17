@@ -6,7 +6,8 @@ description: >
   runs of a fixed route, and memory, texture, triangle, draw-call and build-size budgets per
   scope and platform, checked by script and by forjia budget. Use when starting a project, before
   milestones, for "will it run on Steam Deck/Switch/phones", stutter reports or when assets keep
-  growing. Not for finding and fixing bottlenecks (use performance-optimization).
+  growing. Not for finding and fixing bottlenecks (use engine-optimization) or load times (use
+  loading-and-streaming).
 ---
 
 # Performance budgets
@@ -23,8 +24,9 @@ regressions at the asset that causes them.
 - When artists add content (meshes, textures), so it is checked against budgets on arrival.
 - When a player reports stutter, low frame rate or crashes from memory.
 
-**Not this skill:** profiling and fixing the bottleneck, CPU vs GPU, draw-call batching, pooling
-(`performance-optimization` upstream, then the engine skill); asset optimisation in the tools
+**Not this skill:** profiling and fixing the bottleneck per engine (`engine-optimization`, with
+the generic loop in `performance-optimization` upstream); load times, shader stutter and
+streaming (`loading-and-streaming`); asset optimisation in the tools
 (`blender-modeling`, `textures-to-engine`); network bandwidth (`multiplayer-design`).
 
 ## Inputs
@@ -65,7 +67,8 @@ free "Other" option.
    `--target-fps 60`. Pass: median frame time and median worst 1 % within budget over ≥ 10 runs.
 8. **Check content**: `forjia budget` (triangles, texture memory, build size against `game.yaml`)
    and `forjia asset check PATH --budget KEY` for each new asset.
-9. **On failure**, ask the over-budget card, then hand the route, the numbers and the captures to `performance-optimization`;
+9. **On failure**, ask the over-budget card, then hand the route, the numbers and the captures to
+   `engine-optimization` (hitches at loads or first-time effects: `loading-and-streaming`);
    re-measure with the same protocol after each fix.
 
 ## Defaults
@@ -135,7 +138,9 @@ is what players notice. New models and textures are checked against the limits a
 
 ## Related skills
 
-- `performance-optimization` (upstream): profiling and fixes once a budget fails.
+- `engine-optimization`: profiling and fixing per engine when a budget fails.
+- `loading-and-streaming`: load times, streaming and shader stutter.
+- `performance-optimization` (upstream): the generic profile-and-fix loop.
 - `verify`: runs `forjia budget` on every change.
 - `asset-conventions`, `asset-production-plan`: budgets per asset type in the production plan.
 - `blender-modeling`, `textures-to-engine`: making assets that fit.

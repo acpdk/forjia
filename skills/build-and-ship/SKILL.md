@@ -155,6 +155,7 @@ installed and confirm it reaches the menu."
 
 ## Related skills
 
+- `loading-and-streaming`: shader caches and load times to test before shipping.
 - `release-checklist`: everything else a launch needs (accessibility, licences, store assets).
 - `performance-budgets`: setting `build_size_mb` and finding what makes a build heavy.
 - `textures-to-engine`, `audio-to-engine`: the usual fixes for build size.

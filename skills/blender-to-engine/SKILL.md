@@ -142,6 +142,7 @@ cube to prove the scale."
 
 ## Related skills
 
+- `engine-optimization`: when a frame-rate fix asks for LOD meshes or lighter geometry.
 - `blender-modeling`, `blender-rigging-anim`, `blender-uv-bake`: what gets exported.
 - `textures-to-engine`: the textures of the same asset.
 - `asset-conventions`: names and folders across the project.

@@ -137,6 +137,7 @@ the ones that would have imported badly."
 
 ## Related skills
 
+- `loading-and-streaming`: load times and hitches that audio load types affect.
 - `spatial-audio`: 3D emitter settings after import.
 - `voice-and-dialogue-audio`: voice files, subtitle cues and lip sync data.
 - `audio-sfx`: processing, naming, variations.

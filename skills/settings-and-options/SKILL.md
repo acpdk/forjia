@@ -175,6 +175,7 @@ like turning off camera shake are all there, and the settings survive game updat
 
 ## Related skills
 
+- `engine-optimization`: what each preset level costs and where to cut.
 - `performance-budgets`: frame rate targets, worst 1 % metric and the benchmark route the
   presets and auto-detect are measured with.
 - `menu-system`: screens, flow and navigation that hold these settings.
