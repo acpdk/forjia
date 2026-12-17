@@ -113,7 +113,8 @@ free "Other" option.
 | Assets list | what assets we need, licences, credits | `asset-production-plan` |
 | Engine work | scenes, scripts, input, run, build | `engine-<engine>` plus coding skill |
 | Code health | "messy code", refactor, big files | `game-code-quality` |
-| Speed | FPS drops, stutter, memory, size | `performance-budgets`, `performance-optimization` |
+| Speed | FPS drops, memory, size, "will it run on Steam Deck" | `performance-budgets`, then `engine-optimization` (with `performance-optimization`) |
+| Loading | long loads, hitches when entering areas or on first effects, shader stutter, streaming | `loading-and-streaming` |
 | Test | playtest, "is it fun", bug hunt | `playtesting`, `verify` |
 | Translate | languages, translation, fonts | `localization` |
 | Ship | build, export, sign, upload | `build-and-ship`, `release-checklist`, `itch-publish`, `steam-publish` |

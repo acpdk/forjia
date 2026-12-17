@@ -160,6 +160,7 @@ logos. A checker proves every screen can be reached and left."
 
 ## Related skills
 
+- `loading-and-streaming`: making loads shorter and hiding shader warm-up.
 - `ui-hud-design`: HUD, text size, contrast, scaling and safe areas used by every menu.
 - `settings-and-options`: what goes inside the settings screen and how options save.
 - `ui-art-direction`: the menus' visual style, fonts, colours, themes and screen transitions.

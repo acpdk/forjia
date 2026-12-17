@@ -135,6 +135,8 @@ is what players notice. New models and textures are checked against the limits a
 
 ## Related skills
 
+- `engine-optimization`: profiling and fixing per engine when a budget fails.
+- `loading-and-streaming`: load times, streaming and shader stutter.
 - `performance-optimization` (upstream): profiling and fixes once a budget fails.
 - `verify`: runs `forjia budget` on every change.
 - `asset-conventions`, `asset-production-plan`: budgets per asset type in the production plan.

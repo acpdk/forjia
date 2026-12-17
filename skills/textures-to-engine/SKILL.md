@@ -143,6 +143,7 @@ fit within the game's budget and look correct in this screenshot."
 
 ## Related skills
 
+- `loading-and-streaming`: texture streaming pools and budgets.
 - `texture-painting`, `materials-procedural`, `blender-uv-bake`: produce the maps;
   `map_set_check.py` lives in `texture-painting`.
 - `blender-to-engine`: the meshes that use these textures.
