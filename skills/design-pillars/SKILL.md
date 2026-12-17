@@ -141,6 +141,9 @@ feature now points to one of those rules, so when we're short on time we know wh
 
 ## Related skills
 
+- `mechanics-design`: the rules, verbs and systems that deliver the pillars.
+- `find-the-fun`: proving the core loop is fun before production.
+- `design-lessons`: proven patterns and anti-patterns to propose and avoid.
 - `gamedev-start`: writes `game.yaml` and runs this skill for new projects.
 - `scope-and-milestones`: turns the must list into milestones per scope tier.
 - `narrative-structure`, `worldbuilding-and-story`: story and world that serve the Narrative and

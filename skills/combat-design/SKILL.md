@@ -148,6 +148,7 @@ game's. A check confirms this every time we change a number."
 
 ## Related skills
 
+- `mechanics-design`: verbs, choices and dominant strategies across the whole game.
 - `game-feel`: hit-stop, shake, flash and buffers for the player's verbs.
 - `ai-behavior-design`: what each role does between attacks; who holds attack tokens.
 - `level-design`: arena space (combat rooms ≥ 3–4 × capsule width) and pacing.

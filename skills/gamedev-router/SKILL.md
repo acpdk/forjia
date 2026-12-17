@@ -49,6 +49,7 @@ free "Other" option.
 | What should we work on next? | 2–3 unchecked tasks from the current milestone in `docs/milestones.md`, the first one first (it is next in the plan) / the task that fixes the worst open bug in `docs/status.md` | *Always*, at step 2 when the person says "what next", "continue" or "keep going" |
 | The current milestone has nothing left: what now? | Check its exit criteria and plan the next milestone (`scope-and-milestones`) / playtest what exists first (`playtesting`) / fix the known debt before adding more | At step 2 when `docs/milestones.md` has no unchecked item |
 | This request is not in the current milestone: when do we do it? | Add it to the next milestone (keeps the current one on time) / swap it in for a current task of similar size / do it now and move the milestone date | At step 2 when the request adds a feature the milestone does not list |
+| This is a jam: test the fun first or build straight away? | Quick fun test with 3 people first (catches a dull core early) / build straight away and test at the end | At step 4, jam scope only, when production is requested, the gate has not passed and the log has no answer |
 
 ## Workflow
 
@@ -64,12 +65,26 @@ free "Other" option.
    (`forjia engine <op>`), then the coding skill for the API (`godot-*`, `unity-*`, `unreal-*`).
    O3DE and CRYENGINE have no coding skills; use `engine-o3de` / `engine-cryengine` with
    `game-code-quality`. Other engines: [upstream routing](references/upstream-routing.md).
-4. **Add a genre guide** when the game is of a known genre and the request is about its structure
+4. **Fun gate before production.** While `game.yaml` has `milestone: concept` or `prototype`,
+   content production (levels beyond a test level, final art, music, voice, story volume, more
+   features) waits until the core loop is proven fun. From the project root run
+   `python <skills>/find-the-fun/scripts/check_fun_gate.py .forjia/fun-gate.json --require-passed`,
+   where `<skills>` is the folder that holds this skill's folder (`find-the-fun` is installed
+   next to `gamedev-router`). Exit 0: go on. Exit 1 or 2 (failed or no file): route to
+   `find-the-fun` (and `mechanics-design` when the rules are not written yet), say why in one
+   sentence, and build only prototypes and greyboxes. Skip the gate when:
+   - scope is `jam` and `.forjia/decisions.json` records "build straight away" on the jam card
+     (Decision points; ask it if it is not recorded);
+   - the request is `prototype-fast` work (that is the test itself) or a `game-loop` "make me a
+     game" run, which has its own build, play and improve passes;
+   - the milestone is already `vertical-slice` or later; offer `find-the-fun` once if the
+     project has no `.forjia/fun-gate.json`.
+5. **Add a genre guide** when the game is of a known genre and the request is about its structure
    (`platformer`, `rpg`, `roguelike`, `fps-shooter`, `puzzle`, `tower-defense`, `card-game`,
    `survival-crafting`, `visual-novel`).
-5. **Apply the method.** Any change to code or assets in a repository follows `gamedev-method`
+6. **Apply the method.** Any change to code or assets in a repository follows `gamedev-method`
    (branch, small PR, audit, CI). Close every piece of work with `verify`.
-6. **Say what you picked.** One sentence: "I'm using level-design for the layout and engine-godot
+7. **Say what you picked.** One sentence: "I'm using level-design for the layout and engine-godot
    to build it." Then start.
 
 ## Route by stage
@@ -78,7 +93,9 @@ free "Other" option.
 |---|---|---|
 | Start | "new game", "which engine", "what tools do I need" | `gamedev-start`, `tool-setup` |
 | Plan | "how big", "milestones", "cut features", "what next" | `scope-and-milestones`, `game-sheet-template` |
-| Vision | "what is the game about", pillars, core loop, "it's not fun" | `design-pillars` |
+| Vision | "what is the game about", pillars, core loop | `design-pillars` |
+| Mechanics | rules, player actions, choices, difficulty, progression, rewards | `mechanics-design`, `design-lessons` |
+| Fun | "is it fun?", "it's not fun", prototype test, keep or drop an idea | `find-the-fun` |
 | Levels | layout, map, dungeon, "players get lost", "boring level" | `level-design`, `tilemaps` |
 | Feel | "floaty", "no impact", juice, screen shake, coyote time | `game-feel` |
 | Combat | enemies, bosses, damage, "too hard", "unfair hit" | `combat-design`, `ai-behavior-design` |
@@ -115,7 +132,7 @@ free "Other" option.
 | Code health | "messy code", refactor, big files | `game-code-quality` |
 | Speed | FPS drops, steady stutter, memory, size, "will it run on Steam Deck" | `performance-budgets`, then `engine-optimization` (with `performance-optimization`) |
 | Loading | long loads, hitches when entering areas or on first effects, shader stutter, streaming | `loading-and-streaming` |
-| Test | playtest, "is it fun", bug hunt | `playtesting`, `verify` |
+| Test | playtest of a later build, bug hunt | `playtesting`, `verify` |
 | Translate | languages, translation, fonts | `localization` |
 | Ship | build, export, sign, upload | `build-and-ship`, `release-checklist`, `itch-publish`, `steam-publish` |
 

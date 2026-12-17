@@ -2,7 +2,7 @@
 
 ## 0.1 (done)
 
-142 skills, the `forjia` toolkit and MCP server, one-command install for eight agents, Godot
+145 skills, the `forjia` toolkit and MCP server, one-command install for eight agents, Godot
 engine operations tested with Godot 4.8, CI on Linux, macOS and Windows.
 
 ## 0.2: proven on real projects

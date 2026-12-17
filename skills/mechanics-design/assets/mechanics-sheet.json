@@ -1,0 +1,88 @@
+{
+  "game": "Lantern Keeper",
+  "scope": "indie",
+  "status": "prototype",
+  "pillars": [
+    {"id": "light_is_life", "name": "Light is life: every choice spends or saves light"},
+    {"id": "read_the_dark", "name": "Read the dark: danger is always telegraphed"},
+    {"id": "small_and_deep", "name": "Small and deep: few rules, many combinations"}
+  ],
+  "verbs": [
+    {"verb": "walk", "core": false},
+    {"verb": "raise_lantern", "core": true},
+    {"verb": "throw_flare", "core": true},
+    {"verb": "refuel", "core": false}
+  ],
+  "mechanics": [
+    {
+      "id": "lantern_radius",
+      "verb": "raise_lantern",
+      "rule": "Holding the lantern high doubles its light radius and burns oil twice as fast.",
+      "feedback": "Light circle grows over 0.2 s, flame sound swells, oil bar drains faster.",
+      "pillars": ["light_is_life", "read_the_dark"],
+      "test": "greybox",
+      "core": true
+    },
+    {
+      "id": "flare_lure",
+      "verb": "throw_flare",
+      "rule": "A flare lights an area for 8 s; moths and shades move toward it.",
+      "feedback": "Arc preview while aiming, bright pop on landing, enemies turn their heads.",
+      "pillars": ["light_is_life", "small_and_deep"],
+      "test": "paper",
+      "core": true
+    },
+    {
+      "id": "oil_refuel",
+      "verb": "refuel",
+      "rule": "Standing at a lamp post refills oil but the lantern dims to zero while pouring.",
+      "feedback": "Pour sound, oil bar fills, screen edges darken while dimmed.",
+      "pillars": ["light_is_life"],
+      "test": "untested"
+    },
+    {
+      "id": "walk_noise",
+      "verb": "walk",
+      "rule": "Walking is silent; running makes noise shades hear within 6 m.",
+      "feedback": "Footstep ripples drawn on the floor show how far noise travels.",
+      "pillars": ["read_the_dark"],
+      "test": "untested"
+    }
+  ],
+  "interactions": [
+    {"a": "flare_lure", "b": "oil_refuel", "result": "A flare covers the dark moment while refuelling."},
+    {"a": "lantern_radius", "b": "walk_noise", "result": "Raised lantern reveals shades but they see you sooner."}
+  ],
+  "options": [
+    {
+      "id": "lantern_wicks",
+      "stats": {"radius_m": "higher", "burn_rate": "lower", "price": "lower"},
+      "choices": [
+        {"id": "cotton", "values": {"radius_m": 4, "burn_rate": 1.0, "price": 0},
+         "trade_off": "Cheap and steady, small circle."},
+        {"id": "beeswax", "values": {"radius_m": 6, "burn_rate": 1.5, "price": 20},
+         "trade_off": "Wider light, burns faster and costs coins."},
+        {"id": "whale_oil", "values": {"radius_m": 5, "burn_rate": 0.7, "price": 35},
+         "trade_off": "Long burn, mid radius, the most expensive."}
+      ]
+    }
+  ],
+  "randomness": [
+    {"id": "map_layout", "kind": "input", "notes": "Room order shuffled per night, shown on the map."},
+    {"id": "flare_dud", "kind": "output", "mitigation": "At most 1 dud in 10, never two in a row, shown by a crackle before it fails."}
+  ],
+  "progression": [
+    {"id": "new_rooms", "kind": "skill", "notes": "Later nights mix more enemy types."},
+    {"id": "wick_shop", "kind": "power", "notes": "Wicks bought with coins found in runs."}
+  ],
+  "rewards": [
+    {"id": "coins_per_night", "monetised": false, "random": false},
+    {"id": "lantern_skins", "monetised": true, "random": false, "pay_to_win": false}
+  ],
+  "difficulty": {
+    "modes": ["story", "keeper", "nightmare"],
+    "assists": ["slower game speed", "oil never runs out", "longer telegraphs"],
+    "options": ["shade aggression slider"]
+  },
+  "notes": "Fictional example. Copy to docs/mechanics.json and replace."
+}

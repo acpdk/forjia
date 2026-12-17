@@ -156,6 +156,7 @@ the end and can't get stuck."
 
 ## Related skills
 
+- `design-lessons`: level patterns and anti-patterns with sources.
 - `design-pillars`: what the level must serve.
 - `tilemaps`: painting 2D levels from the greybox.
 - `procedural-gen`: generated variety; author the beats that need intent.

@@ -146,6 +146,7 @@ features that matter least to your game's core qualities instead of making every
 
 ## Related skills
 
+- `find-the-fun`: the fun gate that must pass before the vertical slice.
 - `gamedev-method`, `game-sheet-template`: how work runs; phases in the sheet.
 - `asset-production-plan`: per-milestone asset targets.
 - `release-checklist`: the release milestone's gate.

@@ -141,6 +141,7 @@ them without touching code."
 
 ## Related skills
 
+- `mechanics-design`: progression and reward ethics, dominance checks.
 - `design-pillars`: the meta loop the economy feeds.
 - `scope-and-milestones`: the planned hours that prices anchor to.
 - `combat-design`: damage and HP growth that upgrades buy.
