@@ -139,6 +139,8 @@ until the list passes. This lets more people play, and several platforms and sto
 
 ## Related skills
 
+- `spatial-audio`: visual indicators for gameplay-critical sounds, mono audio.
+- `voice-and-dialogue-audio`: subtitle cues timed to the voice files.
 - `ui-hud-design`: contrast, text size and navigation checks.
 - `game-feel`: shake slider, reduce flashing, reduce motion.
 - `settings-and-options`: the settings screen, comfort toggles and their persistence.

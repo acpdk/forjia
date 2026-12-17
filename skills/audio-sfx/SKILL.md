@@ -140,6 +140,8 @@ versions so they don't feel repetitive. Everything is named so the game and you 
 
 ## Related skills
 
+- `spatial-audio`: how placed sounds behave in 3D space.
+- `voice-and-dialogue-audio`: recorded and synthetic voice lines.
 - `audio-mix`: buses, ducking, in-game loudness targets.
 - `audio-to-engine`: import settings, streaming, mono for 3D, random containers.
 - `music-production`, `adaptive-music`: music and its loops.

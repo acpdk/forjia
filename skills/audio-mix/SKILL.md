@@ -145,6 +145,8 @@ PlayStation recommends, so your game sounds as loud as other games, not louder o
 
 ## Related skills
 
+- `spatial-audio`: attenuation, occlusion, reverb zones and voice limits.
+- `voice-and-dialogue-audio`: recording and cleaning the dialogue the mix anchors on.
 - `audio-design`: engine buses, slider mapping, sidechains, randomisers (implementation).
 - `godot-audio` and the engine skills: engine APIs.
 - `audio-sfx`: creating the sound effects and their variations.
