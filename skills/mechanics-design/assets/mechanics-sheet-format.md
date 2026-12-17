@@ -42,7 +42,7 @@ Use one table per player choice that has numbers (weapons, wicks, classes, route
 |---|---|---|
 | `id` | string | table name |
 | `stats` | object | stat name → `"higher"` or `"lower"`: which way is better for the player |
-| `choices` | list | two or more `{"id", "values", "trade_off"}`; `values` holds a finite number per stat |
+| `choices` | list | 2–100 `{"id", "values", "trade_off"}`; `values` holds a finite number per stat |
 
 A choice is **strictly dominated** when another choice is as good or better on every listed stat
 and better on at least one; the checker fails it. Identical stats warn. List the stats the

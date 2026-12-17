@@ -81,7 +81,7 @@ solve different problems; most games need both.
 | Id | Idea | Example games |
 |---|---|---|
 | `input-randomness` | Randomise the options, not the outcome | *Azul* (2017), *Splendor* (2014) |
-| `bias-luck-toward-perceived-fairness` | Tune luck to how players perceive it | *Civilization Revolution* (2008), *XCOM: Enemy Unknown* (2012) |
+| `bias-luck-toward-perceived-fairness` | Tune luck to how players perceive it | *Civilization Revolution* (2008) |
 
 Prefer input randomness; when output randomness stays, add bad-luck
 protection on the default difficulty.

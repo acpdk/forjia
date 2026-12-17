@@ -50,18 +50,18 @@ a free "Other" option.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How hard should the game be? | fair challenge with assists: hard but readable, assists for anyone who wants them, like *Celeste* / relaxed: little failure, like cosy farming games / punishing: failure costs a lot and mastery is the reward, like *Dark Souls* (narrower audience) | *Always*, at step 6 |
+| How hard should the game be? | fair challenge with assists: hard but readable, assists for anyone who wants them, like *Celeste* / relaxed: little failure, like cosy farming games / punishing: failure costs a lot and mastery is the reward, like *Dark Souls* (narrower audience) | *Always*, at step 6, unless `combat-design` already recorded its difficulty card (then reuse that answer) |
 | How should players grow? | mostly skill: the player gets better, new challenges and techniques, like *Celeste* / both: skill plus some upgrades, like *Hades* / mostly power: levels and gear, like many RPGs (risk of grind) | *Always*, at step 6 |
 | How much should luck matter? | luck before decisions: random maps or hands you plan around, like *Slay the Spire* / almost none: same result every time, like chess or *Into the Breach* / luck on results too: hit rolls and drops, with protection against bad streaks | at step 5, when the game has any random element |
-| How long is one session? | 10–30 minutes, a natural stop after each room or run / under 5 minutes, quick bursts / an hour or more, long sittings | at step 2, if `design-pillars` did not record it |
 | Deep or quick to learn? | quick to learn, deep to master: few rules that combine / quick and light: few rules, short to master / deep and complex: many systems for players who want to study | at step 2, indie scope and above |
-| A paid random reward or pay-to-win item is proposed. What do we do? | remove it: sell directly with a known item, or not at all / keep it, recorded in `allowed_by_owner`, with shown odds | *Always*, at step 6, only when one is proposed |
+| A paid random reward (loot box) is proposed. What do we do? | remove it: sell a known item at a shown price, or nothing (no gambling-law risk) / keep it with shown odds, recorded in `allowed_by_owner` (some countries restrict or ban it; see `design-lessons`) | *Always*, at step 6, only when one is proposed and the `design-lessons` money card has not settled it. Pay-to-win and fake urgency are never offered: the checker always fails them |
 
 ## Workflow
 
 1. **Read pillars and the core loop** from `docs/design.md`. Copy pillar ids into the sheet. If
    there are none, run `design-pillars` first; mechanics without pillars drift.
-2. **List verbs.** Ask the session and depth cards. Write each loop step as a one-word verb; mark
+2. **List verbs.** Read the session length from `docs/design.md` (`design-pillars` asks it).
+   Ask the depth card. Write each loop step as a one-word verb; mark
    1–3 core. Keep the total within the scope cap (Defaults). Read
    [verbs and systems](references/verbs-and-systems.md).
 3. **Write the mechanics sheet.** Copy [the example](assets/mechanics-sheet.json) to
@@ -127,7 +127,7 @@ a free "Other" option.
 | Core mechanic tested | the paper test notes or a greybox capture (`forjia engine capture`) | every core mechanic at `paper` or beyond; `find-the-fun` verdict recorded |
 | Choices are real | playtest log from `playtesting` with pick counts per option | no option almost never or almost always picked without a reason recorded |
 | Difficulty is fair | playtest log of deaths, retries and quits per section | no unexplained spike; every failure cause was visible |
-| Decisions recorded | `python ../decision-cards/scripts/check_decisions.py .forjia/decisions.json` | exit 0; the *Always* cards are present |
+| Decisions recorded | `python <skills>/decision-cards/scripts/check_decisions.py .forjia/decisions.json` | exit 0; the *Always* cards are present |
 
 ## Gotchas
 

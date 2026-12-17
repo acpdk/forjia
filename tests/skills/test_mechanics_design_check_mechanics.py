@@ -209,6 +209,15 @@ def test_option_trade_off_and_values_required(tmp_path):
     assert "needs at least two 'choices'" in text
 
 
+def test_option_table_size_is_capped(tmp_path):
+    sheet = sheet_copy()
+    template = sheet["options"][0]["choices"][0]
+    sheet["options"][0]["choices"] = [dict(template, id=f"c{i}") for i in range(101)]
+    code, result = check(tmp_path, sheet)
+    assert code == 1
+    assert "101 choices; split it" in problems_of(result)
+
+
 def test_randomness_kind_and_mitigation(tmp_path):
     sheet = sheet_copy()
     del sheet["randomness"][1]["mitigation"]

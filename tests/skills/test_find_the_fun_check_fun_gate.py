@@ -113,6 +113,14 @@ def test_hypothesis_pillar_must_be_known_and_sentence_present(tmp_path):
     assert "needs a 'sentence'" in text
 
 
+def test_pillars_must_be_a_list(tmp_path):
+    gate = gate_copy()
+    gate["pillars"] = "P1-light-is-life"
+    code, result = check(tmp_path, gate)
+    assert code == 1
+    assert "pillars: must be a list" in problems_of(result)
+
+
 def test_rounds_numbered_in_order(tmp_path):
     gate = gate_copy()
     gate["rounds"][1]["round"] = 3

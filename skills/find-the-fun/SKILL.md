@@ -48,7 +48,7 @@ a free "Other" option.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| Who should play the test? | friends or family who have never seen it (easy to find; watch them in person) / strangers from an online community (more honest, harder to watch) / only me (discouraged: you know the game, so you cannot tell if a newcomer finds it fun) | *Always*, at step 4 |
+| Who should play the test? | friends or family who have never seen it (easy to find; watch them in person) / strangers from an online community (more honest, harder to watch) / players who match your audience, found through a club or forum (closest to real players, takes longer to arrange) | *Always*, at step 4. Testing alone is not an option: the gate needs first-time testers |
 | What counts as success? | people ask to play again or start another go on their own / they finish the test level / they can explain the goal back | At step 3 |
 | It is not fun yet. What now? | change one thing and test again (you learn what helped) / try a different core idea (a new hypothesis) / keep going anyway (warning: content on a dull core rarely saves it) | At step 8, after a round that does not meet the success signal |
 | When do we stop iterating? | after the planned rounds for this size, then decide (keeps the project moving) / as soon as one round meets the success signal / when it feels right (warning: easy to go round in circles) | At step 3; again at step 8 when the round limit is reached |

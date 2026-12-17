@@ -50,7 +50,7 @@ always a free "Other" option. Show one example game per option from the catalogu
 |---|---|---|
 | Which games should we learn from for this project? | three games proposed from the catalogue that match the genre, each with the lesson it teaches / your own favourite games, which I map to lessons / none: use the lessons without naming reference games | *Always*, at step 1 of a new project |
 | How strict should I be with known bad ideas? | block and propose an alternative each time (the person can still keep it with a reason) / warn and let you decide each time / note them only, no prompt | at step 1, before the first review |
-| How should the game make money? | no paid randomness: sell the game or items at a shown price / cosmetics only, nothing that changes play / your choice, shown with the regulations and the cases behind them | *Always*, before any store, currency or loot design (step 5) |
+| How should the game make money? | sell the game at a price, no in-game purchases / in-game purchases at shown prices, cosmetics only, nothing that changes play / paid random items (loot boxes): some countries restrict them; shown with the regulator cases, and recorded in the mechanics sheet's `allowed_by_owner` (`mechanics-design`) | *Always*, before any store, currency or loot design (step 5) |
 | What should the game do when the player fails? | retry fast with nothing lost (like *Super Meat Boy*) / checkpoint before each challenge with a short walk back / harsh loss on purpose, recorded as an accepted exception | at step 3 when the design has death or failure |
 
 ## Workflow
@@ -181,6 +181,6 @@ The catalogue cites each source per lesson; the main ones are:
 - Accessibility: Game Accessibility Guidelines (basic and intermediate tiers); Naughty Dog
   on *The Last of Us Part II* (PlayStation Blog, 2020).
 - Full list with URLs: [sources and further reading](references/sources-and-further-reading.md).
-- Last verified: 2026-12-17. Not verified: the Zagal et al. PDF itself (read through
-  summaries), the World of Warcraft rest-system article, and the book-based lessons
-  (Rogers, Adams and Dormans, Hodent), all marked `verified: false`.
+- Last verified: 2026-12-17. Not verified, and marked `verified: false`: the World of Warcraft
+  rest-system article, the book-based lessons (Rogers, Adams and Dormans, Hodent) and
+  `unfair-hitboxes` (common practice; only its *Celeste* fix is sourced).

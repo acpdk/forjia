@@ -124,7 +124,8 @@
         {
           "title": "The Last of Us Part II",
           "year": 2020,
-          "note": "the fix: puzzles can be skipped from the pause menu"
+          "verified": false,
+          "note": "a related fix: puzzles can be skipped from the pause menu (PlayStation Blog, 2020-06-09); not a tutorial skip"
         }
       ],
       "source": {
@@ -329,7 +330,7 @@
       "kind": "pattern",
       "area": "level-design",
       "title": "Interconnected spaces and loop-back shortcuts",
-      "summary": "Miyazaki called the connections between maps and hidden routes a highlight of Dark Souls' seamless world; opening a shortcut back to a safe point rewards exploration.",
+      "summary": "Miyazaki said building the connections between maps and the hidden routes of Dark Souls' seamless world was very fun to create; opening a shortcut back to a safe point rewards exploration.",
       "when_to_use": "Levels the player crosses more than once; games with checkpoints far apart.",
       "how_to_apply": "End long routes with a one-way door or lift back to the last safe point. Show the locked side of the shortcut early so the opening is a recognisable reward.",
       "examples": [
@@ -598,7 +599,8 @@
         {
           "title": "Dark Souls III",
           "year": 2016,
-          "note": "the fix: clear opening poses and attack signals"
+          "verified": false,
+          "note": "the fix: clear opening poses and attack signals (see readable-attack-phases)"
         }
       ],
       "source": {
@@ -677,24 +679,21 @@
       "kind": "anti-pattern",
       "area": "difficulty-fairness",
       "title": "Fake difficulty: hitboxes that lie",
-      "summary": "Damage areas larger than what is drawn, or player hurtboxes larger than the character, make the player die to things that visibly missed.",
+      "summary": "Damage areas larger than what is drawn, or player hurtboxes larger than the character, make the player die to things that visibly missed (common practice; no published source states it as a rule).",
       "why_it_fails": "The player judges by what they see; when the hitbox disagrees, deaths feel cheap and the game seems to cheat.",
       "how_to_avoid": "Keep enemy hitboxes close to the visible attack and the player's hurtbox smaller than the sprite; draw debug hitboxes and review them per attack.",
       "examples": [
         {
           "title": "Celeste",
           "year": 2018,
-          "note": "the fix: forgiving player-side windows"
+          "note": "the fix: forgiving player-side windows such as wall jumps from a few pixels away"
         }
       ],
       "source": {
-        "citation": "Zhang, J. \"Anatomy of an Enemy Attack in Dark Souls 3\", Game Developer blog, 2022-05-31",
-        "url": "https://www.gamedeveloper.com/game-platforms/anatomy-of-an-enemy-attack-in-dark-souls-3",
-        "also": [
-          "Thorson, M. \"Celeste & Forgiveness\", Maddy Makes Games (undated article, first a Twitter thread) https://maddymakesgames.com/articles/celeste_and_forgiveness/"
-        ]
+        "citation": "Thorson, M. \"Celeste & Forgiveness\", Maddy Makes Games (the forgiving player-side windows used as the fix; the rule itself is common practice)",
+        "url": "https://maddymakesgames.com/articles/celeste_and_forgiveness/"
       },
-      "verified": true,
+      "verified": false,
       "genres": [
         "platformer",
         "action",
@@ -878,17 +877,17 @@
       "kind": "anti-pattern",
       "area": "randomness",
       "title": "High-stakes dice rolls after the decision",
-      "summary": "Output randomness decides the result after the player has committed, so a good decision can still fail; players also misjudge odds, as Meier found when testers rejected losing at displayed odds they thought favourable.",
+      "summary": "Output randomness decides the result after the player has committed, as in a dice roll for an attack, so a good decision can still fail.",
       "why_it_fails": "When a big loss follows a correct choice, the player learns nothing and blames the game; people do not perceive probabilities the way the maths does.",
       "how_to_avoid": "Move randomness to the options (input randomness); cap streaks; make misses partial rather than all-or-nothing; show odds the player can trust.",
       "examples": [
         {
-          "title": "Civilization Revolution",
-          "year": 2008
+          "title": "Dungeons & Dragons",
+          "year": 1974
         },
         {
-          "title": "XCOM: Enemy Unknown",
-          "year": 2012
+          "title": "Monopoly",
+          "year": 1935
         }
       ],
       "source": {
@@ -918,17 +917,13 @@
       "kind": "pattern",
       "area": "randomness",
       "title": "Tune luck to how players perceive it",
-      "summary": "Meier's team found players' sense of fair odds differs from the maths; XCOM's lower difficulties use a hidden streak breaker after repeated misses.",
+      "summary": "Meier's testers accepted losing a battle at 2-to-1 odds but felt cheated losing at 20-to-10, so his team concluded combat odds could not be shown as pure maths.",
       "when_to_use": "Any displayed percentage or random drop the player cares about.",
       "how_to_apply": "Add bad-luck protection (pity timers, streak breakers) on standard difficulties; keep pure odds for expert modes and say so.",
       "examples": [
         {
           "title": "Civilization Revolution",
           "year": 2008
-        },
-        {
-          "title": "XCOM: Enemy Unknown",
-          "year": 2012
         }
       ],
       "source": {
@@ -986,17 +981,17 @@
       "how_to_avoid": "Tie progress to new challenges; cap repeats needed for any goal; give catch-up for late players; never sell a skip for a grind you added.",
       "examples": [
         {
-          "title": "FarmVille 2",
-          "year": 2012
+          "title": "World of Warcraft",
+          "year": 2004
         },
         {
-          "title": "Clicker Heroes",
-          "year": 2014
+          "title": "FarmVille",
+          "year": 2009
         }
       ],
       "source": {
-        "citation": "Zagal, J. P., Björk, S., Lewis, C. \"Dark Patterns in the Design of Games\", Foundations of Digital Games 2013 (summary checked at deceptive.design and in a chapter citing it; the paper PDF was not reachable)",
-        "url": "https://deceptive.design/articles/dark-patterns-in-the-design-of-games"
+        "citation": "Zagal, J. P., Björk, S., Lewis, C. \"Dark Patterns in the Design of Games\", Foundations of Digital Games 2013 (paper copy at the University of Gothenburg repository)",
+        "url": "https://gup.ub.gu.se/file/101018"
       },
       "verified": true,
       "genres": [
@@ -1177,7 +1172,7 @@
         {
           "title": "The Last of Us Part II",
           "year": 2020,
-          "note": "the fix: high-contrast display"
+          "note": "the fix: high-contrast display; The Last of Us Part II accessibility features (PlayStation Blog, 2020-06-09)"
         }
       ],
       "source": {
@@ -1208,8 +1203,7 @@
         {
           "title": "The Last of Us Part II",
           "year": 2020,
-          "verified": false,
-          "note": "the fix: awareness indicators"
+          "note": "the fix: awareness indicators; The Last of Us Part II accessibility features (PlayStation Blog, 2020-06-09)"
         }
       ],
       "source": {
@@ -1322,8 +1316,8 @@
         }
       ],
       "source": {
-        "citation": "Zagal, J. P., Björk, S., Lewis, C. \"Dark Patterns in the Design of Games\", Foundations of Digital Games 2013 (summary checked at deceptive.design and in a chapter citing it; the paper PDF was not reachable)",
-        "url": "https://deceptive.design/articles/dark-patterns-in-the-design-of-games"
+        "citation": "Zagal, J. P., Björk, S., Lewis, C. \"Dark Patterns in the Design of Games\", Foundations of Digital Games 2013 (paper copy at the University of Gothenburg repository)",
+        "url": "https://gup.ub.gu.se/file/101018"
       },
       "verified": true,
       "genres": [
@@ -1511,23 +1505,24 @@
       "kind": "anti-pattern",
       "area": "session-time",
       "title": "Fear of missing out and play by appointment",
-      "summary": "Zagal and colleagues describe playing by appointment, where the game rather than the player sets when to play, as a dark pattern; crop timers and daily resets are examples.",
+      "summary": "Zagal and colleagues describe playing by appointment, where the game rather than the player sets when to play, as a dark pattern; FarmVille crops that wither unless harvested in time are their example.",
       "why_it_fails": "It turns play into an obligation; players who miss a window lose progress or items and resent the game instead of choosing it.",
       "how_to_avoid": "Let progress wait for the player; make limited-time content return or be earnable later; never punish a missed day.",
       "examples": [
         {
-          "title": "FarmVille 2",
-          "year": 2012
+          "title": "FarmVille",
+          "year": 2009,
+          "note": "crops wither if not harvested in time"
         },
         {
           "title": "World of Warcraft",
           "year": 2004,
-          "note": "daily quests and weekly resets"
+          "note": "rare-enemy spawn timers, a milder case"
         }
       ],
       "source": {
-        "citation": "Zagal, J. P., Björk, S., Lewis, C. \"Dark Patterns in the Design of Games\", Foundations of Digital Games 2013 (summary checked at deceptive.design and in a chapter citing it; the paper PDF was not reachable)",
-        "url": "https://deceptive.design/articles/dark-patterns-in-the-design-of-games"
+        "citation": "Zagal, J. P., Björk, S., Lewis, C. \"Dark Patterns in the Design of Games\", Foundations of Digital Games 2013 (paper copy at the University of Gothenburg repository)",
+        "url": "https://gup.ub.gu.se/file/101018"
       },
       "verified": true,
       "genres": [
@@ -1693,8 +1688,7 @@
         {
           "title": "The Last of Us Part II",
           "year": 2020,
-          "verified": false,
-          "note": "the fix: full remapping"
+          "note": "the fix: full remapping; The Last of Us Part II accessibility features (PlayStation Blog, 2020-06-09)"
         }
       ],
       "source": {
@@ -1723,8 +1717,7 @@
         {
           "title": "The Last of Us Part II",
           "year": 2020,
-          "verified": false,
-          "note": "the fix"
+          "note": "the fix: subtitle size, background and speaker names; The Last of Us Part II accessibility features (PlayStation Blog, 2020-06-09)"
         }
       ],
       "source": {

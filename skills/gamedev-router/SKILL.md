@@ -49,7 +49,7 @@ free "Other" option.
 | What should we work on next? | 2–3 unchecked tasks from the current milestone in `docs/milestones.md`, the first one first (it is next in the plan) / the task that fixes the worst open bug in `docs/status.md` | *Always*, at step 2 when the person says "what next", "continue" or "keep going" |
 | The current milestone has nothing left: what now? | Check its exit criteria and plan the next milestone (`scope-and-milestones`) / playtest what exists first (`playtesting`) / fix the known debt before adding more | At step 2 when `docs/milestones.md` has no unchecked item |
 | This request is not in the current milestone: when do we do it? | Add it to the next milestone (keeps the current one on time) / swap it in for a current task of similar size / do it now and move the milestone date | At step 2 when the request adds a feature the milestone does not list |
-| This is a jam: test the fun first or build straight away? | Quick fun test with 3 people first (catches a dull core early) / build straight away and test at the end | At step 4, jam scope only, when production is requested and the gate has not passed |
+| This is a jam: test the fun first or build straight away? | Quick fun test with 3 people first (catches a dull core early) / build straight away and test at the end | At step 4, jam scope only, when production is requested, the gate has not passed and the log has no answer |
 
 ## Workflow
 
@@ -65,12 +65,20 @@ free "Other" option.
    (`forjia engine <op>`), then the coding skill for the API (`godot-*`, `unity-*`, `unreal-*`).
    O3DE and CRYENGINE have no coding skills; use `engine-o3de` / `engine-cryengine` with
    `game-code-quality`. Other engines: [upstream routing](references/upstream-routing.md).
-4. **Fun gate before production.** Content production (levels beyond a test level, final art,
-   music, voice, story volume, more features) needs the core loop proven fun. Run `scripts/check_fun_gate.py .forjia/fun-gate.json
-   --require-passed` from the `find-the-fun` skill.
-   If it fails or the file is missing, route to `find-the-fun` (and `mechanics-design` when the
-   rules are not written yet), say why in one sentence, and only build prototypes and greyboxes.
-   Jam scope may skip the gate only when the person picks that on the fun-gate card.
+4. **Fun gate before production.** While `game.yaml` has `milestone: concept` or `prototype`,
+   content production (levels beyond a test level, final art, music, voice, story volume, more
+   features) waits until the core loop is proven fun. From the project root run
+   `python <skills>/find-the-fun/scripts/check_fun_gate.py .forjia/fun-gate.json --require-passed`,
+   where `<skills>` is the folder that holds this skill's folder (`find-the-fun` is installed
+   next to `gamedev-router`). Exit 0: go on. Exit 1 or 2 (failed or no file): route to
+   `find-the-fun` (and `mechanics-design` when the rules are not written yet), say why in one
+   sentence, and build only prototypes and greyboxes. Skip the gate when:
+   - scope is `jam` and `.forjia/decisions.json` records "build straight away" on the jam card
+     (Decision points; ask it if it is not recorded);
+   - the request is `prototype-fast` work (that is the test itself) or a `game-loop` "make me a
+     game" run, which has its own build, play and improve passes;
+   - the milestone is already `vertical-slice` or later; offer `find-the-fun` once if the
+     project has no `.forjia/fun-gate.json`.
 5. **Add a genre guide** when the game is of a known genre and the request is about its structure
    (`platformer`, `rpg`, `roguelike`, `fps-shooter`, `puzzle`, `tower-defense`, `card-game`,
    `survival-crafting`, `visual-novel`).
@@ -124,7 +132,7 @@ free "Other" option.
 | Code health | "messy code", refactor, big files | `game-code-quality` |
 | Speed | FPS drops, steady stutter, memory, size, "will it run on Steam Deck" | `performance-budgets`, then `engine-optimization` (with `performance-optimization`) |
 | Loading | long loads, hitches when entering areas or on first effects, shader stutter, streaming | `loading-and-streaming` |
-| Test | playtest, "is it fun", bug hunt | `playtesting`, `verify` |
+| Test | playtest of a later build, bug hunt | `playtesting`, `verify` |
 | Translate | languages, translation, fonts | `localization` |
 | Ship | build, export, sign, upload | `build-and-ship`, `release-checklist`, `itch-publish`, `steam-publish` |
 

@@ -111,6 +111,8 @@ def check_hypotheses(gate: dict, problems: list[str], warnings: list[str]) -> in
     hypotheses = gate["hypotheses"]
     known = gate.get("pillars")
     known_ids = {p for p in known if isinstance(p, str)} if isinstance(known, list) else None
+    if known is not None and not isinstance(known, list):
+        problems.append("pillars: must be a list of pillar ids")
     if not hypotheses:
         problems.append("hypotheses: none written; state one fun hypothesis per core loop "
                         "(\"players enjoy X because Y\")")

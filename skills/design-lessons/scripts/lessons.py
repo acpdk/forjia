@@ -4,8 +4,8 @@
 Subcommands:
   find    list lessons by --area, --genre, --kind, --text and --verified-only
   check   validate the catalogue: unique kebab-case ids, required fields, kinds, areas and
-          genres from fixed lists, a source citation, example years 1950-2026, boolean
-          verified, and trigger tags on every anti-pattern
+          genres from fixed lists, a source citation, example years from 1900 to this year,
+          boolean verified, and trigger tags on every anti-pattern
   review  read a design description (feature tags) and report the anti-patterns it triggers
 
 The catalogue defaults to ../assets/lessons.json next to this script; --catalogue overrides it.
@@ -21,6 +21,7 @@ Python 3.10+, standard library only.
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import re
 import sys
@@ -41,7 +42,7 @@ GENRES = ("any", "action", "adventure", "card-game", "fighting", "fps-shooter", 
           "live-service", "mmo", "mobile", "multiplayer", "platformer", "puzzle", "racing",
           "roguelike", "rpg", "simulation", "sports", "strategy", "survival", "tower-defense",
           "visual-novel")
-YEARS = (1950, 2026)
+YEARS = (1900, datetime.date.today().year)  # board games count; no future releases
 KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 COMMON = ("title", "summary")
 BY_KIND = {"pattern": ("when_to_use", "how_to_apply"),

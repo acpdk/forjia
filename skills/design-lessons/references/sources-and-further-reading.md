@@ -23,7 +23,9 @@ They are cited as reports, and the summary only says what the report says.
 - Electronic Arts, "Follow the Red: Runner's Vision in Mirror's Edge Catalyst", 2016. https://www.ea.com/news/runners-vision-in-mirrors-edge-catalyst
   Lessons: `light-and-lines-guide-the-eye`.
 - Gallant, M. "The Last of Us Part II: Accessibility features detailed", PlayStation Blog, 2020-06-09. https://blog.playstation.com/2020/06/09/the-last-of-us-part-ii-accessibility-features-detailed/
-  Lessons: `accessibility-presets`, `skip-or-assist-sections`, `navigation-assistance`.
+  Lessons: `accessibility-presets`, `skip-or-assist-sections`, `navigation-assistance`; example
+  fixes in `colour-only-information`, `audio-only-cues`, `fixed-controls`,
+  `missing-or-unreadable-subtitles`.
 - Game Accessibility Guidelines, basic tier. https://gameaccessibilityguidelines.com/basic/
   Lessons: `interactive-tutorials`, `colour-only-information`, `audio-only-cues`, `fixed-controls`, `missing-or-unreadable-subtitles`.
 - Game Accessibility Guidelines, example "Celeste assist mode". https://gameaccessibilityguidelines.com/celeste-assist-mode
@@ -69,7 +71,7 @@ They are cited as reports, and the summary only says what the report says.
 - TechCrunch, "Hours before launch, EA strips micro-transactions from Star Wars: Battlefront II", 2017-11-16. https://techcrunch.com/2017/11/16/hours-before-launch-ea-strips-micro-transactions-from-star-wars-battlefront-ii/
   Lessons: `pay-to-win`.
 - Thorson, M. "Celeste & Forgiveness", Maddy Makes Games (undated article, first a Twitter thread). https://maddymakesgames.com/articles/celeste_and_forgiveness/
-  Lessons: `invisible-forgiveness`.
+  Lessons: `invisible-forgiveness`, `unfair-hitboxes` (the fix only; the rule is common practice).
 - US Federal Trade Commission, press release on the Epic Games (Fortnite) settlements, 2022-12-19. https://www.ftc.gov/node/80135
   Lessons: `deceptive-purchase-buttons`, `purchases-by-minors-without-consent`, `locking-accounts-over-disputes`.
 - Unity Technologies, "Level design basics: Guiding players without telling them", 2026-10-22. https://unity.com/blog/level-design-basics
@@ -78,10 +80,10 @@ They are cited as reports, and the summary only says what the report says.
   Lessons: `four-step-mechanic-arc`.
 - Yarwood, J. "Fallout's creator comments on why escort missions are rarely done well", Time Extension, 2025-12-19 (Tim Cain videos). https://www.timeextension.com/news/2025/12/ive-never-seen-a-review-asking-for-more-escort-quests-fallouts-creator-comments-on-why-escort-missions-are-rarely-done-well
   Lessons: `escort-with-weak-ai`.
-- Zagal, J. P., Björk, S., Lewis, C. "Dark Patterns in the Design of Games", Foundations of Digital Games 2013 (summary checked at deceptive.design and in a chapter citing it; the paper PDF was not reachable). https://deceptive.design/articles/dark-patterns-in-the-design-of-games
+- Zagal, J. P., Björk, S., Lewis, C. "Dark Patterns in the Design of Games", Foundations of Digital Games 2013 (paper copy at the University of Gothenburg repository). https://gup.ub.gu.se/file/101018
   Lessons: `grind-as-filler`, `social-obligation-pressure`, `manipulative-fomo`.
 - Zhang, J. "Anatomy of an Enemy Attack in Dark Souls 3", Game Developer blog, 2022-05-31. https://www.gamedeveloper.com/game-platforms/anatomy-of-an-enemy-attack-in-dark-souls-3
-  Lessons: `readable-attack-phases`, `unfair-hitboxes`.
+  Lessons: `readable-attack-phases`.
 
 ## Sources not opened
 
@@ -96,9 +98,8 @@ They are cited as reports, and the summary only says what the report says.
 - Valve developer commentary tracks (Half-Life 2: Lost Coast, Portal and later Valve games), transcribed at Combine OverWiki. https://combineoverwiki.net/wiki/Developer_commentary/Half-Life_2
   Lessons: `study-developer-commentary`.
 
-Pages that refused automated reading on the check date: the PDF of Zagal, Björk and
-Lewis (2013), read instead through its deceptive.design summary and a chapter citing it,
-and The Psychology of Video Games article on rested experience.
+Pages that refused automated reading on the check date: The Psychology of Video Games article
+on rested experience.
 
 ## Further reading
 

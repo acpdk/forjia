@@ -11,8 +11,8 @@ assets/mechanics-sheet.json) and checks that:
 - at least one mechanic is marked core, and before status "production" every core mechanic is
   tested beyond "untested";
 - interactions name mechanics that exist;
-- every option in an options table states a trade-off and no option is strictly dominated
-  (as good or better on every listed stat and better on at least one);
+- every options table has 2-100 choices, every option states a trade-off and no option is
+  strictly dominated (as good or better on every listed stat and better on at least one);
 - randomness entries say "input" or "output", and output randomness has a mitigation;
 - progression entries say "skill" or "power";
 - no reward is pay-to-win or fake urgency, and monetised random rewards (loot boxes) need an
@@ -37,6 +37,7 @@ for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
 
 MAX_BYTES = 2_000_000  # a mechanics sheet is a few kilobytes; refuse anything absurd
+MAX_CHOICES = 100  # per option table; keeps the pairwise dominance check fast
 SCOPES = ("jam", "indie", "aa", "aaa")
 VERB_CAP = {"jam": 5, "indie": 7, "aa": 10, "aaa": 12}  # common practice, not a published rule
 CORE_VERBS = (1, 3)
@@ -243,6 +244,10 @@ def check_options(sheet: dict, problems: list[str], warnings: list[str], data: d
         if not isinstance(choices, list) or len(choices) < 2:
             problems.append(f"{name}: needs at least two 'choices'; one option is not a choice")
             continue
+        if len(choices) > MAX_CHOICES:
+            problems.append(f"{name}: {len(choices)} choices; split it into tables of at most "
+                            f"{MAX_CHOICES} (one table per decision the player makes)")
+            continue
         valid: list[tuple[str, dict]] = []
         for c_index, choice in enumerate(choices):
             cname = label(choice, c_index, "choice")
@@ -387,8 +392,8 @@ def main(argv: list[str] | None = None) -> int:
         sheet = load(Path(args.path))
         problems, warnings, data = check(sheet)
     except InputError as exc:
-        print(json.dumps({"ok": False, "summary": str(exc), "data": {}, "warnings": []})
-              if args.json else f"error: {exc}")
+        print(json.dumps({"ok": False, "summary": str(exc), "data": {}, "warnings": [],
+                          "next": None}) if args.json else f"error: {exc}")
         return 2
     ok = not problems
     summary = (f"Mechanics sheet passes: {data['mechanics']} mechanics, {data['verbs']} verbs "
