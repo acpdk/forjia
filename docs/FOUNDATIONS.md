@@ -47,7 +47,7 @@ There has been no external security audit. Reports go through [SECURITY.md](../S
 | `forjia skills validate --strict` | `ci-fast` | Every skill follows [AUTHORING.md](AUTHORING.md) |
 | `scripts/check_catalog.py` | `ci-fast` | `catalog.yaml` matches the skill folders, no unknown layer |
 | `pytest` | `ci-fast`, `ci-full` | Toolkit, skill scripts and vendored upstream tests |
-| `pytest` on Linux, macOS, Windows | `ci-full` | Portability (pillar 3) |
+| `pytest` on Linux and Windows (every PR), macOS (nightly and on `main`, D12) | `ci-full` | Portability (pillar 3) |
 | `pytest` with Godot 4.8 | `ci-full` (Linux) | Engine operations and GDScript examples against a real engine |
 | `pip-audit` | `ci-full` | Known vulnerabilities in locked dependencies |
 | Audit by a fresh agent | Every pull request | Bugs, security, design, legibility ([CONTRIBUTING.md](../CONTRIBUTING.md)) |
