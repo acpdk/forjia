@@ -29,7 +29,7 @@ JSON
 say "security: Dependabot alerts and fixes, private reporting, secret scanning, CodeQL"
 gh api -X PUT "repos/$REPO/vulnerability-alerts" --silent
 gh api -X PUT "repos/$REPO/automated-security-fixes" --silent
-# These three need a public repository (or GitHub Advanced Security on a private one).
+# These and the approval rule below need a public repository (or GitHub Advanced Security on a private one).
 gh api -X PUT "repos/$REPO/private-vulnerability-reporting" --silent \
     || say "skipped private vulnerability reporting: needs a public repository"
 gh api -X PATCH "repos/$REPO" --silent --input - <<'JSON' \
@@ -45,7 +45,8 @@ JSON
 
 say "Actions: workflows from outside contributors wait for approval"
 gh api -X PUT "repos/$REPO/actions/permissions/fork-pr-contributor-approval" --silent \
-    -f approval_policy=all_external_contributors
+    -f approval_policy=all_external_contributors \
+    || say "skipped approval for outside contributors: needs a public repository"
 
 say "labels"
 for label in "skills:0e8a16:Skill content" "toolkit:1d76db:The forjia command and MCP server" \
