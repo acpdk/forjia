@@ -25,6 +25,10 @@ import sys
 import zlib
 from pathlib import Path
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 SYNONYMS = {
     "basecolor": ("basecolor", "base_color", "albedo", "base", "diffuse", "color", "col"),
     "normal": ("normal", "normal_gl", "nor", "nrm", "norm"),

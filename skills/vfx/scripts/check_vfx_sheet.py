@@ -29,6 +29,10 @@ import json
 import sys
 from pathlib import Path
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 COLUMNS = {"effect", "role", "owner", "anticipation_ms", "impact_ms", "dissipation_ms",
            "max_particles", "max_instances", "colour_key"}
 ROLES = {"telegraph", "hit", "projectile", "pickup", "ambient", "ui", "environment"}

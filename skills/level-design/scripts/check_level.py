@@ -19,6 +19,10 @@ import sys
 from collections import deque
 from pathlib import Path
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 BEAT_TYPES = {"teach", "develop", "twist", "test", "combat", "rest", "story", "explore",
               "climax"}
 PRESSURE = {"test", "combat", "climax"}

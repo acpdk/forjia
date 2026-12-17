@@ -28,6 +28,10 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 REQUIRED = ("mechanic", "core", "segment", "method")
 METHODS = {"doing", "prompt", "diegetic", "text", "video"}
 HARD_KEY_RE = re.compile(

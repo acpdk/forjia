@@ -19,6 +19,10 @@ import json
 import sys
 from pathlib import Path
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 KINDS = {"main", "side", "repeatable"}
 MAX_OBJECTIVE_CHARS = 80   # common practice: one HUD line
 MAX_JOURNAL_CHARS = 400    # common practice: readable without scrolling

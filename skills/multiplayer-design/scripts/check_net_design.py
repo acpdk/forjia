@@ -31,6 +31,10 @@ import json
 import sys
 from pathlib import Path
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 REQUIRED = ("system", "authority", "competitive", "latency_sensitive", "hiding")
 AUTHORITY = {"server", "host", "client", "lockstep", "rollback"}
 HIDING = {"prediction", "interpolation", "lag-compensation", "rollback", "input-delay",

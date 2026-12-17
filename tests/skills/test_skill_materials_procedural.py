@@ -28,6 +28,10 @@ def run(*args):
 def fake_binary(tmp_path, skip=""):
     script = tmp_path / "fake_mm.py"
     script.write_text(FAKE.format(skip=skip))
+    if sys.platform == "win32":
+        wrapper = tmp_path / "material_maker.cmd"
+        wrapper.write_text(f'@"{sys.executable}" "{script}" %*\r\n')
+        return wrapper
     wrapper = tmp_path / "material_maker"
     wrapper.write_text(f"#!/bin/sh\nexec {sys.executable} {script} \"$@\"\n")
     wrapper.chmod(0o755)

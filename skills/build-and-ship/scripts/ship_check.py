@@ -26,6 +26,10 @@ import stat
 import sys
 from pathlib import Path
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 SOURCE_SUFFIXES = {".blend", ".blend1", ".psd", ".kra", ".xcf", ".ptex", ".aup3", ".mmp",
                    ".mmpz", ".ase", ".aseprite", ".spp", ".arm", ".max", ".ma", ".mb", ".ztl"}
 SECRET_NAMES = {".env", "credentials.json", "id_rsa", "id_ed25519", "service-account.json"}

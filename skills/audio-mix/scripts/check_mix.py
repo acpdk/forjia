@@ -23,6 +23,10 @@ import sys
 import wave
 from pathlib import Path
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 TARGETS = {"console": -24.0, "pc": -24.0, "mobile": -18.0}
 TOLERANCE_LU = 2.0
 MAX_TRUE_PEAK = -1.0

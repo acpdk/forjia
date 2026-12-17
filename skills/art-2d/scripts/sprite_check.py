@@ -22,6 +22,10 @@ import struct
 import sys
 from pathlib import Path
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 ALPHA_TYPES = {4, 6}  # grayscale+alpha, RGBA
 
 

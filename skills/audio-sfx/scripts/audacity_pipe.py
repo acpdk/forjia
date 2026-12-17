@@ -24,7 +24,22 @@ import os
 import sys
 from pathlib import Path
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 END_MARKER = "BatchCommand finished:"
+
+
+def pipe_exists(name: str) -> bool:
+    """True when the pipe exists. On Windows the pipe folder is listed instead of opening the
+    pipe, because opening it would take Audacity's only client connection."""
+    if name.startswith("\\\\.\\pipe\\"):
+        try:
+            return name.rsplit("\\", 1)[-1] in os.listdir("\\\\.\\pipe\\")
+        except OSError:
+            return False
+    return os.path.exists(name)
 
 
 def pipe_names() -> tuple[str, str]:
@@ -66,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="override the pipe paths (non-default setups, tests)")
     args = parser.parse_args(argv)
     to_name, from_name = args.pipes or pipe_names()
-    present = sys.platform == "win32" or (os.path.exists(to_name) and os.path.exists(from_name))
+    present = pipe_exists(to_name) and pipe_exists(from_name)
     if args.check or not present:
         ok = present
         print(json.dumps({"ok": ok, "summary": "Audacity pipes found." if ok else

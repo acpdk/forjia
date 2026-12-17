@@ -19,6 +19,10 @@ import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 LOOPBACK = {"localhost", "127.0.0.1", "::1", "[::1]"}
 SECRET_NAME_RE = re.compile(r"(KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL)", re.IGNORECASE)
 SECRET_VALUE_RE = re.compile(r"^(sk-|ghp_|gho_|github_pat_|xox[bp]-|AKIA|AIza)[A-Za-z0-9_\-]{8,}")

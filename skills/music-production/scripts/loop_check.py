@@ -23,6 +23,10 @@ import tempfile
 import wave
 from pathlib import Path
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 SEAM_JUMP_LIMIT = 0.05     # fraction of full scale; bigger steps are audible clicks
 LENGTH_TOLERANCE_MS = 2.0
 TAIL_SILENCE_MS = 50.0

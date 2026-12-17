@@ -17,6 +17,10 @@ import re
 import sys
 from pathlib import Path
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 SCOPES = ("jam", "indie", "aa", "aaa")
 ITEM_RE = re.compile(r"^\s*[-*]\s+\[([ xX~])\]\s*(.*)$")
 TAG_RE = re.compile(r"\{(indie|aa|aaa)\}")

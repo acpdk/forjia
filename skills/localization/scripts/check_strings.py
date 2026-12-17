@@ -30,6 +30,10 @@ import re
 import sys
 from pathlib import Path
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 PLACEHOLDER_RE = re.compile(r"\{[A-Za-z0-9_]*\}|%(?:\d+\$)?[sdif]")
 JOINERS = {"and", "or", "of", "the", "a", "an", "to", "with", "for", "in", "on", "your", "de",
            "la", "el", "y"}

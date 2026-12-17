@@ -4,6 +4,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import textwrap
 import unittest
@@ -15,6 +16,9 @@ REFERENCE = (Path(__file__).resolve().parents[2]
 
 @unittest.skipUnless(shutil.which("bash") and shutil.which("sha256sum"),
                      "Bash and sha256sum required for the Linux install examples")
+@unittest.skipIf(sys.platform == "win32",
+                 "runs the Linux CI snippet with fake POSIX sh commands; Git Bash on Windows "
+                 "does not resolve them the same way")
 class ButlerInstallTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

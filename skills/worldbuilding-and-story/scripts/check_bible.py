@@ -21,6 +21,10 @@ import re
 import sys
 from pathlib import Path
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 SECTIONS = {
     "jam": ["Premise", "Theme", "Ludonarrative map"],
     "indie": ["Premise", "Theme", "Ludonarrative map", "Protagonist", "World rules",

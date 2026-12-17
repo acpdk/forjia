@@ -23,6 +23,10 @@ import sys
 from collections import deque
 from pathlib import Path
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 MAX_STATES = 200_000
 
 

@@ -125,5 +125,5 @@ Upstream's tests for the scripts and code examples of adopted skills run from `t
 with paths changed to the flat layout. Tests that extracted code from the replaced `game-feel`,
 `level-design` and `game-ui-ux` skills were removed; the Forjia skills have their own tests in
 `tests/skills/`. Tests that need an engine binary (Godot, .NET, Go) are skipped when it is not
-installed. Upstream's repository tooling (site generator, trigger evals, its own validator) was
+installed, and the butler installer test (a Linux CI snippet run with fake POSIX commands) is skipped on Windows. Upstream's repository tooling (site generator, trigger evals, its own validator) was
 not vendored. Vendored code keeps upstream's style and is excluded from ruff.

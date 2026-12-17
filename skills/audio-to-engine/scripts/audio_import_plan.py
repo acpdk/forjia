@@ -25,6 +25,10 @@ import sys
 import wave
 from pathlib import Path
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 SETTINGS = Path(__file__).resolve().parent.parent / "assets" / "audio-import-settings.json"
 AUDIO_SUFFIXES = (".wav", ".ogg", ".mp3", ".flac", ".aif", ".aiff", ".opus")
 SUPPORTED = {"godot": (".wav", ".ogg", ".mp3"),

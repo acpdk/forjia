@@ -20,6 +20,10 @@ import re
 import sys
 from pathlib import Path
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 EXTENSIONS = {".gd": "indent", ".py": "indent", ".cs": "brace", ".cpp": "brace", ".h": "brace",
               ".hpp": "brace", ".cc": "brace"}
 SKIP_DIRS = {"addons", "Library", "Intermediate", "Binaries", "DerivedDataCache", "ThirdParty",

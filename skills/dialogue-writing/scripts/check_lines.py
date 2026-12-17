@@ -27,6 +27,10 @@ import sys
 import textwrap
 from pathlib import Path
 
+# Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 MAX_CHARS_PER_LINE = 40
 MAX_LINES = 2
 EXCEPTIONAL_LINES = 3
