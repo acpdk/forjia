@@ -2,6 +2,8 @@
 # Apply the repository settings this project expects (docs/FOUNDATIONS.md, "Repository").
 # Run once by a repository admin, with the GitHub CLI signed in:  sh scripts/github-settings.sh
 # Safe to run again: every call sets a value or replaces the ruleset of the same name.
+# Lists and nested values go as JSON on stdin: older gh releases (2.4, still packaged by Ubuntu
+# 22.04) do not understand `-f "names[]=..."`.
 set -eu
 
 REPO="${FORJIA_GITHUB_REPO:-acpdk/forjia}"
@@ -15,14 +17,14 @@ gh api -X PATCH "repos/$REPO" --silent \
     -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
     -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=COMMIT_MESSAGES \
     -F delete_branch_on_merge=true -F allow_auto_merge=true -F allow_update_branch=true \
-    -F has_wiki=false -F has_projects=false -F has_discussions=true
+    -F has_wiki=false -F has_projects=false -F has_discussions=true \
+    -F web_commit_signoff_required=true
 
 say "topics"
-gh api -X PUT "repos/$REPO/topics" --silent \
-    -f "names[]=gamedev" -f "names[]=game-development" -f "names[]=agent-skills" \
-    -f "names[]=ai-agents" -f "names[]=mcp" -f "names[]=llm" -f "names[]=godot" \
-    -f "names[]=unity" -f "names[]=unreal-engine" -f "names[]=o3de" -f "names[]=blender" \
-    -f "names[]=claude-code"
+gh api -X PUT "repos/$REPO/topics" --silent --input - <<'JSON'
+{"names": ["gamedev", "game-development", "agent-skills", "ai-agents", "mcp", "llm", "godot",
+           "unity", "unreal-engine", "o3de", "blender", "claude-code"]}
+JSON
 
 say "security: Dependabot alerts and fixes, private reporting, secret scanning, CodeQL"
 gh api -X PUT "repos/$REPO/vulnerability-alerts" --silent
@@ -30,18 +32,26 @@ gh api -X PUT "repos/$REPO/automated-security-fixes" --silent
 # These three need a public repository (or GitHub Advanced Security on a private one).
 gh api -X PUT "repos/$REPO/private-vulnerability-reporting" --silent \
     || say "skipped private vulnerability reporting: needs a public repository"
-gh api -X PATCH "repos/$REPO" --silent \
-    -f "security_and_analysis[secret_scanning][status]=enabled" \
-    -f "security_and_analysis[secret_scanning_push_protection][status]=enabled" \
+gh api -X PATCH "repos/$REPO" --silent --input - <<'JSON' \
     || say "skipped secret scanning: needs a public repository or Advanced Security"
-gh api -X PATCH "repos/$REPO/code-scanning/default-setup" --silent \
-    -f state=configured -f query_suite=default \
-    -f "languages[]=python" -f "languages[]=actions" \
+{"security_and_analysis": {"secret_scanning": {"status": "enabled"},
+                           "secret_scanning_push_protection": {"status": "enabled"}}}
+JSON
+gh api -X PATCH "repos/$REPO/code-scanning/default-setup" --silent --input - <<'JSON' \
     || say "skipped CodeQL: needs a public repository or Advanced Security"
+{"state": "configured", "query_suite": "default",
+ "languages": ["python", "javascript-typescript", "actions"]}
+JSON
+
+say "Actions: workflows from outside contributors wait for approval"
+gh api -X PUT "repos/$REPO/actions/permissions/fork-pr-contributor-approval" --silent \
+    -f approval_policy=all_external_contributors
 
 say "labels"
 for label in "skills:0e8a16:Skill content" "toolkit:1d76db:The forjia command and MCP server" \
-             "engines:5319e7:Engine contract and engine skills" "debt:fbca04:Recorded in docs/debt.md"; do
+             "engines:5319e7:Engine contract and engine skills" "debt:fbca04:Recorded in docs/debt.md" \
+             "dependencies:0366d6:Pull requests that update a dependency file" \
+             "github_actions:000000:Pull requests that update GitHub Actions code"; do
     name=${label%%:*}; rest=${label#*:}; color=${rest%%:*}; text=${rest#*:}
     gh api -X POST "repos/$REPO/labels" --silent -f name="$name" -f color="$color" \
         -f description="$text" 2>/dev/null \

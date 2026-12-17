@@ -65,4 +65,6 @@ split above 500). The hard cap enforced in CI is 1,500 lines per code file.
 required checks `ci-fast` and `ci-full` pass on a branch that is up to date. Nobody can bypass
 the ruleset. Dependabot, secret scanning with push protection, private vulnerability reports and
 CodeQL are on (secret scanning, private reports and CodeQL need the repository to stay
-public). `scripts/github-settings.sh` applies all of this; an admin runs it once.
+public). Workflows from outside contributors wait for approval, and commits made on GitHub's
+website are signed off. `scripts/github-settings.sh` applies all of this; an admin runs it once,
+and again after changing it.
