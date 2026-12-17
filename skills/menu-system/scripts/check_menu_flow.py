@@ -53,6 +53,8 @@ def load(path: Path) -> dict:
         spec = json.loads(path.read_text(encoding="utf-8-sig"))
     except json.JSONDecodeError as exc:
         raise InputError(f"Invalid JSON in {path}: line {exc.lineno}: {exc.msg}") from exc
+    except (OSError, ValueError, RecursionError) as exc:  # not UTF-8, too deep, huge numbers
+        raise InputError(f"Cannot read {path} as UTF-8 JSON: {exc}") from exc
     if not isinstance(spec, dict):
         raise InputError("The spec must be a JSON object with a 'screens' list.")
     screens = spec.get("screens")
@@ -63,6 +65,8 @@ def load(path: Path) -> dict:
         if not isinstance(screen, dict) or not isinstance(screen.get("id"), str) \
                 or not screen["id"]:
             raise InputError(f"screens[{index}] needs a string 'id'.")
+        if screen["id"] == PREVIOUS:
+            raise InputError(f"screens[{index}]: '{PREVIOUS}' is reserved for popping the stack.")
         if screen["id"] in seen:
             raise InputError(f"Duplicate screen id '{screen['id']}'.")
         seen.add(screen["id"])
@@ -71,6 +75,8 @@ def load(path: Path) -> dict:
                 isinstance(i, dict) and isinstance(i.get("id"), str) for i in items):
             raise InputError(f"Screen '{screen['id']}': 'items' must be a list of objects "
                              "with a string 'id'.")
+    if not isinstance(spec.get("platforms", []), list):
+        raise InputError("'platforms' must be a list of strings.")
     return spec
 
 
@@ -148,6 +154,22 @@ def reachable(by_id: dict, edges, start: str, pop: bool = True) -> set[str]:
     return seen
 
 
+def can_reach(by_id: dict, edges, goals: list[str]) -> set[str]:
+    """Screens from which any goal can be reached (one backward search, "previous" included)."""
+    incoming: dict[str, set[str]] = {sid: set() for sid in by_id}
+    for sid in by_id:
+        for target, _, _ in edges(sid):
+            if target in incoming:
+                incoming[target].add(sid)
+    seen, queue = set(goals), deque(goals)
+    while queue:
+        for source in incoming[queue.popleft()]:
+            if source not in seen:
+                seen.add(source)
+                queue.append(source)
+    return seen
+
+
 def check(spec: dict, max_presses: int | None) -> tuple[list[str], list[str], dict]:
     problems: list[str] = []
     warnings: list[str] = []
@@ -180,6 +202,8 @@ def check(spec: dict, max_presses: int | None) -> tuple[list[str], list[str], di
         kind = kinds[sid]
         items = screen.get("items", [])
         item_ids = [i["id"] for i in items]
+        for dup in sorted({i for i in item_ids if item_ids.count(i) > 1}):
+            problems.append(f"screen '{sid}': item id '{dup}' is used twice")
         if kind not in ROOT_KINDS and not isinstance(screen.get("back"), str):
             problems.append(f"screen '{sid}' ({kind}) has no back target: Back/B/Escape must "
                             "go one level up")
@@ -230,10 +254,10 @@ def check(spec: dict, max_presses: int | None) -> tuple[list[str], list[str], di
         for sid in data["unreachable"]:
             problems.append(f"screen '{sid}' is not reachable from boot '{boot}'")
         if menus:
-            for sid in sorted(seen):
-                if not any(m in reachable(by_id, edges, sid) for m in menus):
-                    problems.append(f"screen '{sid}' cannot lead back to the main menu: the "
-                                    "player is trapped")
+            to_menu = can_reach(by_id, edges, menus)
+            for sid in sorted(seen - to_menu):
+                problems.append(f"screen '{sid}' cannot lead back to the main menu: the player "
+                                "is trapped")
         if gameplay in by_id:
             limit = max_presses if max_presses is not None else int(
                 spec.get("max_presses_to_gameplay", DEFAULT_MAX_PRESSES))

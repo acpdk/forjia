@@ -15,7 +15,8 @@ Reads the JSON written from assets/ui-theme.example.json and checks that:
 - motion durations sit within 50-1000 ms and a reduced-motion variant exists for every entry,
   no longer than the normal one and without slide, scale, spin or bounce movement.
 
-Optional: --mockup PATH writes an SVG sheet of every component state for a quick look.
+Optional: --mockup PATH.svg writes an SVG sheet of every component state for a quick look
+(only an .svg path, never the spec itself).
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """
 
@@ -76,6 +77,7 @@ class Theme:
         self.problems = problems
         palette = spec.get("colors")
         self.palette: dict[str, str] = {}
+        self.bad_names: set[str] = set()  # palette entries already reported as invalid
         if not isinstance(palette, dict) or not palette:
             problems.append("missing 'colors': name each colour (background, surface, text, "
                             "accent, error, focus ...)")
@@ -84,19 +86,21 @@ class Theme:
             if isinstance(value, str) and HEX_RE.match(value):
                 self.palette[name] = value
             else:
+                self.bad_names.add(name)
                 problems.append(f"colour '{name}' is not a hex value like #1A2B3C: {value!r}")
 
-    def resolve(self, ref, where: str) -> str | None:
+    def lookup(self, ref) -> str | None:
+        """The hex value of a hex string or palette name, or None. Reports nothing."""
         if not isinstance(ref, str):
-            self.problems.append(f"{where}: colour must be a hex value or palette name")
             return None
-        if HEX_RE.match(ref):
-            return ref
-        if ref in self.palette:
-            return self.palette[ref]
-        if ref not in self.spec.get("colors", {}):
-            self.problems.append(f"{where}: '{ref}' is neither a hex colour nor a palette name")
-        return None
+        return ref if HEX_RE.match(ref) else self.palette.get(ref)
+
+    def resolve(self, ref, where: str) -> str | None:
+        colour = self.lookup(ref)
+        already_reported = isinstance(ref, str) and ref in self.bad_names
+        if colour is None and not already_reported:
+            self.problems.append(f"{where}: {ref!r} is neither a hex colour nor a palette name")
+        return colour
 
 
 def check_pairs(theme: Theme, data: dict) -> None:
@@ -110,7 +114,7 @@ def check_pairs(theme: Theme, data: dict) -> None:
             theme.problems.append(f"pair {i} must be an object with fg, bg and use")
             continue
         use = pair.get("use", "body")
-        if use not in PAIR_MINIMUM:
+        if not isinstance(use, str) or use not in PAIR_MINIMUM:
             theme.problems.append(f"pair {i}: use '{use}' is not one of "
                                   f"{', '.join(PAIR_MINIMUM)}")
             continue
@@ -196,14 +200,15 @@ def check_fonts(theme: Theme, languages: list[str], data: dict, warnings: list[s
         return
     families = []
     for i, font in enumerate(fonts, 1):
-        if not isinstance(font, dict) or not font.get("family"):
+        if not isinstance(font, dict) or not isinstance(font.get("family"), str) \
+                or not font["family"].strip():
             theme.problems.append(f"font {i} needs a 'family'")
             continue
         family = font["family"]
         families.append(family)
         covered = set(_font_languages(theme, font, family))
         for fb in font.get("fallbacks", []) or []:
-            if not isinstance(fb, dict) or not fb.get("family"):
+            if not isinstance(fb, dict) or not isinstance(fb.get("family"), str):
                 theme.problems.append(f"font '{family}': each fallback needs a 'family'")
                 continue
             covered |= set(_font_languages(theme, fb, f"{family} fallback {fb['family']}"))
@@ -260,7 +265,8 @@ def check_motion(theme: Theme, data: dict, warnings: list[str]) -> None:
         return
     normal = motion["normal"]
     reduced = motion.get("reduced")
-    if not isinstance(reduced, dict):
+    has_reduced = isinstance(reduced, dict)
+    if not has_reduced:
         theme.problems.append("missing 'motion.reduced': a reduced-motion variant is required")
         reduced = {}
     low, high = DURATION_RANGE
@@ -277,7 +283,7 @@ def check_motion(theme: Theme, data: dict, warnings: list[str]) -> None:
                             "feels slow")
         if not entry.get("easing"):
             theme.problems.append(f"motion '{key}' has no easing")
-        if reduced and key not in reduced:
+        if has_reduced and key not in reduced:
             theme.problems.append(f"motion '{key}' has no reduced-motion variant")
             continue
         alt = reduced.get(key)
@@ -297,7 +303,11 @@ def check(spec: dict, languages: list[str] | None, min_px: float):
     warnings: list[str] = []
     data: dict = {"name": spec.get("name")}
     theme = Theme(spec, problems)
-    langs = languages if languages is not None else [str(x) for x in spec.get("languages", [])]
+    spec_langs = spec.get("languages", [])
+    if languages is None and not isinstance(spec_langs, list):
+        problems.append("'languages' must be a list of language codes")
+        spec_langs = []
+    langs = languages if languages is not None else [str(x) for x in spec_langs]
     data["languages"] = langs
     check_pairs(theme, data)
     check_components(theme, data)
@@ -309,9 +319,11 @@ def check(spec: dict, languages: list[str] | None, min_px: float):
 
 def mockup_svg(theme: Theme) -> str:
     """A plain sheet: one row per component, one swatch per state, with its text colour."""
-    comps = theme.spec.get("components", {})
-    fonts = theme.spec.get("fonts") or [{}]
-    family = escape(str(fonts[-1].get("family", "sans-serif")))
+    comps = theme.spec.get("components")
+    comps = comps if isinstance(comps, dict) else {}
+    fonts = theme.spec.get("fonts")
+    last = fonts[-1] if isinstance(fonts, list) and fonts and isinstance(fonts[-1], dict) else {}
+    family = escape(str(last.get("family", "sans-serif")))
     bg = theme.palette.get("background", "#000000")
     rows, y = [], 60
     for name, comp in comps.items():
@@ -323,10 +335,9 @@ def mockup_svg(theme: Theme) -> str:
         for state, body in comp["states"].items():
             if not isinstance(body, dict):
                 continue
-            fill = theme.resolve(body.get("bg", bg), "mockup") or bg
-            text = theme.resolve(body.get("fg", "#ffffff"), "mockup") or "#ffffff"
-            stroke = theme.resolve(body.get("outline_color", body.get("border_color", fill)),
-                                   "mockup") or fill
+            fill = theme.lookup(body.get("bg")) or bg
+            text = theme.lookup(body.get("fg")) or "#ffffff"
+            stroke = theme.lookup(body.get("outline_color", body.get("border_color"))) or fill
             width = _width(body)
             rows.append(f'<rect x="{x}" y="{y}" width="150" height="48" rx="6" fill="{fill}" '
                         f'stroke="{stroke}" stroke-width="{width:g}"/>')
@@ -357,12 +368,17 @@ def main(argv: list[str] | None = None) -> int:
             raise InputError(f"File not found: {path}")
         try:
             spec = json.loads(path.read_text(encoding="utf-8-sig"))
-        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        except (ValueError, RecursionError) as exc:  # bad UTF-8, bad JSON, too deep
             raise InputError(f"{path} is not valid UTF-8 JSON: {exc}") from exc
         if not isinstance(spec, dict):
             raise InputError(f"{path} must hold a JSON object")
-        if args.min_px <= 0:
+        if not args.min_px > 0:
             raise InputError("--min-px must be positive")
+        mockup = Path(args.mockup) if args.mockup else None
+        if mockup and mockup.suffix.lower() != ".svg":
+            raise InputError("--mockup must name an .svg file")
+        if mockup and mockup.resolve() == path.resolve():
+            raise InputError("--mockup must not overwrite the theme spec")
         langs = ([x.strip() for x in args.languages.split(",") if x.strip()]
                  if args.languages is not None else None)
         problems, warnings, data, theme = check(spec, langs, args.min_px)
@@ -370,9 +386,15 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"ok": False, "summary": str(exc), "data": {}, "warnings": [],
                           "next": None}) if args.json else f"error: {exc}")
         return 2
-    if args.mockup:
-        Path(args.mockup).write_text(mockup_svg(theme), encoding="utf-8")
-        data["mockup"] = args.mockup
+    if mockup:
+        try:
+            mockup.write_text(mockup_svg(theme), encoding="utf-8")
+        except OSError as exc:
+            message = f"cannot write the mock-up {mockup}: {exc}"
+            print(json.dumps({"ok": False, "summary": message, "data": {}, "warnings": [],
+                              "next": None}) if args.json else f"error: {message}")
+            return 2
+        data["mockup"] = str(mockup)
     ok = not problems
     summary = ("UI theme passes: colours, contrast, states, fonts, type and motion."
                if ok else f"{len(problems)} problem(s) in the UI theme.")

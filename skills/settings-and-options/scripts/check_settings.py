@@ -15,7 +15,7 @@ assets/settings-spec.example.json. The checker reports:
 - an entry of `motion_effects` without a setting with that role that can be turned off.
 
 Usage: check_settings.py SPEC.json [--json]
-Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.11+, standard library only.
+Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """
 
 from __future__ import annotations
@@ -93,7 +93,8 @@ def check_settings(spec: dict, problems: list[str], tab_ids: set[str]) -> dict[s
             problems.append(f"setting '{sid}': duplicate id")
         else:
             by_id[sid] = setting
-        if setting.get("tab") not in tab_ids:
+        tab = setting.get("tab")
+        if not isinstance(tab, str) or tab not in tab_ids:
             problems.append(f"setting '{name}': tab {setting.get('tab')!r} is not declared "
                             "in 'tabs'")
         if setting.get("type") not in TYPES:
@@ -136,6 +137,8 @@ def check_presets(spec: dict, by_id: dict[str, dict], problems: list[str]) -> li
         if not isinstance(preset, dict) or not isinstance(preset.get("id"), str):
             problems.append(f"presets[{index}]: needs an object with a string 'id'")
             continue
+        if preset["id"] in names:
+            problems.append(f"preset '{preset['id']}': duplicate id")
         names.append(preset["id"])
         if preset.get("custom") is True:
             has_custom = True
@@ -176,12 +179,14 @@ def check(spec: object) -> tuple[list[str], list[str], dict]:
         if not isinstance(tab, dict) or not isinstance(tab.get("id"), str):
             problems.append(f"tabs[{index}]: needs an object with a string 'id'")
             continue
+        if tab["id"] in tab_ids:
+            problems.append(f"tab '{tab['id']}': duplicate id")
         tab_ids.add(tab["id"])
         if tab.get("reset") is not True:
             problems.append(f"tab '{tab['id']}': no reset to defaults ('reset': true)")
 
     by_id = check_settings(spec, problems, tab_ids)
-    used_tabs = {s.get("tab") for s in by_id.values()}
+    used_tabs = {s.get("tab") for s in by_id.values() if isinstance(s.get("tab"), str)}
     warnings += [f"tab '{t}' has no settings" for t in sorted(tab_ids - used_tabs)]
     preset_names = check_presets(spec, by_id, problems)
 
@@ -194,6 +199,9 @@ def check(spec: object) -> tuple[list[str], list[str], dict]:
         problems.append("'motion_effects' must be a list")
         effects = []
     for effect in effects:
+        if not isinstance(effect, str):
+            problems.append(f"motion effect {effect!r} must be a role name (string)")
+            continue
         matches = [s for s in by_id.values() if s.get("role") == effect]
         if not matches:
             problems.append(f"motion effect '{effect}' has no setting with role '{effect}'")

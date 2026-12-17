@@ -50,7 +50,7 @@ values: the menu shows it whenever the current values match no preset.
    and an apply mode.
 3. Display mode, resolution and monitor settings use `apply: on-confirm` and `revert_seconds` > 0.
 4. Presets name only existing settings and valid values; a Custom preset exists.
-5. Every tab has `reset: true`.
+5. Every tab has `reset: true`; tab ids and preset ids are unique.
 6. At least one slider drives the master bus.
 7. Every entry of `motion_effects` has a setting with that role that can reach off: a toggle,
    a slider whose `min` is 0, or a choice containing `off`, `none` or `disabled`.

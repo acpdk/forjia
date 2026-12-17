@@ -19,7 +19,7 @@ run `python scripts/check_menu_flow.py docs/menu-flow.json`. One JSON object, UT
 
 | Key | Type | Meaning |
 |---|---|---|
-| `id` | string, unique | the screen's name |
+| `id` | string, unique | the screen's name; `previous` is reserved |
 | `kind` | string | `boot`, `splash`, `legal`, `title`, `main_menu`, `loading`, `gameplay`, `pause`, `settings`, `confirm`, `load`, `save`, `credits`, `extras`, `game_over`, `results`, `other` |
 | `items` | list | the focusable things on the screen, in focus order |
 | `default_focus` | string | id of the item focused when the screen opens |
@@ -39,6 +39,7 @@ run `python scripts/check_menu_flow.py docs/menu-flow.json`. One JSON object, UT
 
 ## Rules the checker applies
 
+- Screen ids are unique and never `previous`; item ids are unique within their screen.
 - Roots need no `back`: `boot`, `splash`, `legal`, `title`, `main_menu`, `gameplay`, `loading`.
   Every other screen needs one.
 - `boot`, `splash`, `legal` and `loading` need `auto_next`.

@@ -25,9 +25,9 @@ each screen with each input device.
 - Porting to a console, Steam Deck or mobile and the Quit, Back or glyph rules differ.
 
 **Not this skill:** HUD hierarchy, text size and contrast (`ui-hud-design`); the options inside
-the settings screen (`settings-and-options`); colours, fonts and the menu's visual style
-(`ui-art-direction`); button pops and transition easing (`game-feel`); save file format and
-cloud sync (`save-systems`); rebinding (`input-systems`).
+the settings screen (`settings-and-options`); colours, fonts, the menu's visual style and screen
+transitions (`ui-art-direction`); save file format and cloud sync (`save-systems`); rebinding
+(`input-systems`).
 
 ## Inputs
 
@@ -37,7 +37,7 @@ cloud sync (`save-systems`); rebinding (`input-systems`).
 - The save model from `save-systems` if decided (slots or single auto save).
 - `.forjia/decisions.json`: read it first; ask only the cards below not recorded there.
 - Decide yourself and say what you chose: engine UI system, stack implementation, input routing,
-  focus neighbours, transition length.
+  focus neighbours.
 
 ## Decision points
 
@@ -50,7 +50,6 @@ free "Other" option.
 | What is on the first menu? | Continue (when a save exists), New Game, Load, Settings, Extras, Quit / just Play and Settings (jam size) / a "press any button" title screen first, then the menu (console feel, one more press) | *Always*, before step 2 |
 | How do saves work for the player? | one auto save plus 3 slots / a single auto save, no slot screen / save anywhere, unlimited saves | before step 2, when `save-systems` has not decided |
 | What happens when the player pauses? | the world stops and the menu opens (single-player) / the menu opens but the game keeps running (required online) / no pause, only a quick menu (arcade and jam games) | *Always* when `multiplayer` is online or mixed, otherwise before step 4 |
-| How should screens change? | quick fade between screens / slide in from the side / instant cut, no animation (fastest, also the reduced-motion choice) | before step 6 |
 
 ## Workflow
 
@@ -71,8 +70,8 @@ free "Other" option.
    problem; it reports the presses from boot to gameplay (default limit 3).
 6. **Build the stack in the engine** with [engine mapping](references/engine-mapping.md): one
    stack owner, only the top screen takes input, focus set on open and on return, Back handled
-   once by the top screen. Ask the transitions card; get timings from `game-feel` and the look
-   from `ui-art-direction`.
+   once by the top screen. Take the look and the screen transitions from `ui-art-direction`
+   (its liveliness card and `docs/ui-theme.json`); without them, use a short fade.
 7. **Make input follow the player.** Mouse hover moves focus; the focus ring shows only after
    directional input; glyphs redraw when the last used device changes; touch targets meet the
    platform minimum.
@@ -93,13 +92,13 @@ free "Other" option.
 | Focus in a dialog | trapped inside until it closes | XAG 113 |
 | Wrap | linear lists wrap, grids do not | XAG 112 |
 | Confirm default | the safe choice (Cancel, Keep) | common practice |
-| Settings | reachable from the first menu and from pause | XAG 112 |
+| Settings | reachable from the first menu and from pause | XAG 112 (accessibility settings reachable from launch); pause: common practice |
 | Pause | world stops in single-player; never online | common practice |
 | Static screen | ≤ 20 s; loads > 2 min need progress, > 3 min fail | Xbox XR-001 |
 | Glyphs | match the active device; hide keyboard glyphs when unused | Steam Deck compatibility review |
 | Quit on iOS | none; the user closes the app | Apple QA1561 |
 | Touch target | ≥ 44×44 pt on iOS | Apple HIG |
-| Transition | short fade, same everywhere; none with reduced motion | common practice |
+| Transition | from `ui-art-direction`; else a short fade, same everywhere; none with reduced motion | common practice |
 
 ## Depth by scope
 
@@ -163,9 +162,9 @@ logos. A checker proves every screen can be reached and left."
 
 - `ui-hud-design`: HUD, text size, contrast, scaling and safe areas used by every menu.
 - `settings-and-options`: what goes inside the settings screen and how options save.
-- `ui-art-direction`: the menus' visual style, fonts, colours and themes.
+- `ui-art-direction`: the menus' visual style, fonts, colours, themes and screen transitions.
 - `accessibility`: menu narration, reduced motion, text scaling and the full checklist.
-- `game-feel`: button feedback, transitions and their timing.
+- `game-feel`: gameplay feedback; menu motion and transitions belong to `ui-art-direction`.
 - `save-systems` (upstream): save data, slots, auto save and cloud sync behind the slot UI.
 - `input-systems` (upstream): input actions, rebinding and device detection behind glyphs.
 - `localization`: every menu string, text expansion and pseudo-localised captures.

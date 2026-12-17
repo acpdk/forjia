@@ -70,8 +70,6 @@ def test_dead_end_and_trapped(tmp_path):
     credits = screen(spec, "credits")
     del credits["back"]
     credits["kind"] = "other"
-    spec["screens"][spec["screens"].index(credits)] = credits
-    screen(spec, "extras")["items"][0]["to"] = "credits"
     code, result = check(tmp_path, spec)
     text = problems_of(result)
     assert code == 1
@@ -182,3 +180,38 @@ def test_bad_structure(tmp_path):
     assert run(path)[0] == 2
     path.write_text(json.dumps([1, 2]), encoding="utf-8")
     assert run(path)[0] == 2
+
+
+def test_duplicate_item_id(tmp_path):
+    spec = spec_copy()
+    screen(spec, "pause")["items"][1]["id"] = "resume"
+    code, result = check(tmp_path, spec)
+    assert code == 1
+    assert "item id 'resume' is used twice" in problems_of(result)
+
+
+def test_previous_is_a_reserved_id(tmp_path):
+    spec = spec_copy()
+    spec["screens"].append({"id": "previous", "kind": "other", "back": "main_menu"})
+    path = tmp_path / "menu-flow.json"
+    path.write_text(json.dumps(spec), encoding="utf-8")
+    code, out = run(path, "--json")
+    assert code == 2
+    assert "reserved" in json.loads(out)["summary"]
+
+
+def test_trap_found_in_a_loop(tmp_path):
+    spec = spec_copy()
+    spec["screens"] += [
+        {"id": "loop_a", "kind": "other", "back": "loop_b", "default_focus": "next",
+         "items": [{"id": "next", "to": "loop_b"}]},
+        {"id": "loop_b", "kind": "other", "back": "loop_a", "default_focus": "next",
+         "items": [{"id": "next", "to": "loop_a"}]},
+    ]
+    screen(spec, "extras")["items"].append({"id": "loop", "label": "Loop", "to": "loop_a"})
+    code, result = check(tmp_path, spec)
+    text = problems_of(result)
+    assert code == 1
+    assert "'loop_a' cannot lead back to the main menu" in text
+    assert "'loop_b' cannot lead back to the main menu" in text
+    assert "'extras' cannot lead back" not in text

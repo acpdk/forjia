@@ -143,6 +143,9 @@ def test_reference_height_scales_minimum(tmp_path):
     spec["reference_height"] = 720
     spec["type_scale"] = {"caption": 12, "body": 16}
     assert check(tmp_path, spec)[0] == 0
+    spec["type_scale"]["caption"] = 11
+    code, problems, _ = check(tmp_path, spec)
+    assert code == 1 and "'caption' is 11 px; minimum is 12 px at 720p" in problems
 
 
 def test_duration_out_of_range(tmp_path):
@@ -165,6 +168,32 @@ def test_reduced_motion_missing_or_moving(tmp_path):
     code, problems, _ = check(tmp_path, spec)
     assert "reduced motion 'dialog_open' still uses 'scale'" in problems
     assert "'tooltip_show' has no reduced-motion variant" in problems
+    spec = base()
+    spec["motion"]["reduced"] = {}
+    code, problems, _ = check(tmp_path, spec)
+    assert code == 1 and "'tooltip_show' has no reduced-motion variant" in problems
+
+
+def test_mockup_only_writes_an_svg_that_is_not_the_spec(tmp_path):
+    spec_path = tmp_path / "theme.json"
+    spec_path.write_text(EXAMPLE.read_text(encoding="utf-8"), encoding="utf-8")
+    before = spec_path.read_text(encoding="utf-8")
+    assert run(spec_path, "--mockup", spec_path)[0] == 2
+    assert run(spec_path, "--mockup", tmp_path / "notes.txt")[0] == 2
+    assert run(spec_path, "--mockup", tmp_path / "missing" / "m.svg")[0] == 2
+    assert spec_path.read_text(encoding="utf-8") == before
+    assert not (tmp_path / "notes.txt").exists()
+
+
+def test_odd_values_are_problems_not_crashes(tmp_path):
+    spec = base()
+    spec["colors"] = 5
+    spec["pairs"].append({"fg": "text", "bg": "background", "use": ["body"]})
+    spec["languages"] = "en"
+    code, problems, _ = check(tmp_path, spec)
+    assert code == 1
+    assert "missing 'colors'" in problems
+    assert "'languages' must be a list" in problems
 
 
 def test_bad_input(tmp_path):

@@ -51,7 +51,7 @@ free "Other" option.
 | Which effects can players turn off? | every motion and screen effect: camera shake, motion blur, head bob, film grain, chromatic aberration, flashes / only camera shake and motion blur (the minimum) | *Always*, at step 2 |
 | Which quality does the game start with? | detected from the player's hardware with a short test (best first impression) / always Medium (simple, safe) / Low on handhelds, Medium elsewhere | at step 3 |
 | Should the game offer upscaling? | the engine's own upscaler plus vendor ones it supports (more frames on weak PCs) / engine upscaler only (less to test) / none, render at full resolution (2D or very light games) | at step 4, 3D games |
-| What frame rate limit is the default? | match the screen's refresh with V-Sync on (smooth, no tearing) / a 60 fps cap / a 30 or 40 fps cap on handhelds (longer battery) | at step 4 |
+| What frame rate limit is the default? | match the screen's refresh with V-Sync on (smooth, no tearing) / a 60 fps cap / a 30 or 40 fps cap on handhelds (longer battery) | at step 4; skip when the `performance-budgets` frame target already decides it |
 | How much can players rebind? | every action on keyboard, mouse and gamepad / keyboard and mouse only / pick from a few ready-made layouts | *Always*, at step 5 |
 
 ## Workflow
@@ -96,7 +96,8 @@ free "Other" option.
 | Unknown hardware | Medium | common practice |
 | Frame cap with V-Sync on | display refresh; caps of 30, 60, 120 and unlimited offered | common practice |
 | Volume sliders | 0–100 shown, mapped to decibels on the bus; master 100 | common practice |
-| Motion blur | off or low by default; camera shake has a 0 % option | XAG 117 |
+| Motion blur, shake, head bob | an option to turn each off | XAG 117 |
+| Motion blur default | off or low | common practice |
 | Field of view | adjustable in 3D games | Game Accessibility Guidelines |
 | Separate volumes | effects, speech, music at least | Game Accessibility Guidelines |
 | Steam Deck default | playable at 30 fps at 800p; 1280×800 preferred | Steamworks Deck compatibility |

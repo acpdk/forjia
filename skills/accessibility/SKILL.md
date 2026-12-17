@@ -141,6 +141,9 @@ until the list passes. This lets more people play, and several platforms and sto
 
 - `ui-hud-design`: contrast, text size and navigation checks.
 - `game-feel`: shake slider, reduce flashing, reduce motion.
+- `settings-and-options`: the settings screen, comfort toggles and their persistence.
+- `menu-system`: menu navigation, focus and Back; `ui-art-direction`: focus visibility, UI
+  contrast and reduced UI motion.
 - `combat-design`: difficulty multipliers and assists.
 - `ux-onboarding`: interactive tutorials, recall of controls and objectives.
 - `localization`: subtitles in every language.

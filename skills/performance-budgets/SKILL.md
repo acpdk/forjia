@@ -140,6 +140,7 @@ is what players notice. New models and textures are checked against the limits a
 - `asset-conventions`, `asset-production-plan`: budgets per asset type in the production plan.
 - `blender-modeling`, `textures-to-engine`: making assets that fit.
 - `release-checklist`: final measurement on each platform.
+- `settings-and-options`: graphics presets and the frame cap, each measured against these budgets.
 - `decision-cards`: how every question here is asked.
 
 ## Sources

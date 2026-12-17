@@ -110,8 +110,9 @@ Pick the starting preset once, on first launch, and save it; never re-detect ove
 - Default resolution 1280×800 (preferred) or 1280×720 (Steamworks recommendation).
 - Hardware-specific defaults are fine, but do not lock settings by hardware; save graphics
   settings per device and keep them out of Steam Cloud data (Steamworks hardware recommendations).
-- `ISteamUtils::IsSteamRunningOnSteamDeck` is deprecated as of Steamworks SDK 1.65; Valve says
-  newer hardware-detection APIs are coming. Detect by screen size and GPU until then.
+- `ISteamUtils::IsSteamRunningOnSteamDeck` is deprecated as of Steamworks SDK 1.65; the same
+  page documents `ISteamUtils::IsRunningOnSteamHardware`, which returns an `ESteamHardwareType`
+  naming the Steam device. Without Steamworks, detect by screen size and GPU.
 - Common practice on handhelds: Low or Medium preset, upscaler Balanced or Performance, a 30 or
   40 fps cap offered for battery life.
 

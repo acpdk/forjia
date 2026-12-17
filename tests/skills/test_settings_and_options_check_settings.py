@@ -124,6 +124,18 @@ def _no_version(s):
     s.pop("schema_version")
 
 
+def _list_as_tab(s):
+    setting(s, "vsync")["tab"] = ["display"]
+
+
+def _duplicate_tab(s):
+    s["tabs"].append(dict(s["tabs"][0]))
+
+
+def _duplicate_preset(s):
+    s["presets"].append(copy.deepcopy(s["presets"][0]))
+
+
 CASES = [
     (_missing_id, "'id' must be a non-empty string"),
     (_bad_tab, "is not declared in 'tabs'"),
@@ -144,6 +156,9 @@ CASES = [
     (_shake_not_off, "'camera_shake' cannot be turned off"),
     (_blur_missing, "'motion_blur' has no setting"),
     (_no_version, "'schema_version' must be an integer"),
+    (_list_as_tab, "tab ['display'] is not declared"),
+    (_duplicate_tab, "duplicate id"),
+    (_duplicate_preset, "duplicate id"),
 ]
 
 
