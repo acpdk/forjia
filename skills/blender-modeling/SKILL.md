@@ -43,6 +43,12 @@ clips (`blender-rigging-anim`), UV layout and baking (`blender-uv-bake`), materi
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | What shape style should the models have? | Follow the game's art style and references (keeps the set consistent) / Rounded and toy-like / Sharp and realistic | *Always*, before step 3, when no reference or concept exists; show a quick blockout of each |

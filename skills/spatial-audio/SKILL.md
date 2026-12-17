@@ -48,6 +48,12 @@ Ask each as a decision card (`decision-cards`): the options below, recommended f
 a free "Other" option. When it is cheap, attach a 10–20 s listening clip per option (an
 in-engine recording of the same corridor with each setting) so the person hears the difference.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Do players need to hear enemies to play well? | yes: key sounds are loud, clear and always shown on screen too (direction markers, captions) / partly: helpful but never required / no: sound is atmosphere only | *Always*, at step 2 |
@@ -86,7 +92,8 @@ in-engine recording of the same corridor with each setting) so the person hears 
    `audio-to-engine`.
 10. **Listen in the engine.** Build a test scene with one source per category, a wall and two
     reverb zones. `forjia engine run --scene <test scene> --seconds 60`, then play it yourself
-    or ask the person to: circle, walk-away, wall and turn tests from the attenuation
+    or ask the person to (in a one-shot run, the reviewer judges the recordings): circle,
+    walk-away, wall and turn tests from the attenuation
     reference. `forjia engine capture` records images only, so record sound with the engine's
     movie or recording tool, or an OS recorder.
 11. **Count voices.** Add a debug counter (or use the engine profiler) that logs peak real

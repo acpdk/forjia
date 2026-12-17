@@ -40,6 +40,12 @@ verified by a script and an in-engine capture.
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Textures use more memory than the budget: what gives? | Lower the resolution of distant and small assets (recommended: players rarely notice) / share textures with atlases or trim sheets (more art work) / raise the memory budget (higher minimum hardware) | At step 6 when over budget |

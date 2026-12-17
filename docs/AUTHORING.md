@@ -55,7 +55,10 @@ Use these sections in this order. Omit a section only when it cannot apply.
    changes what the player sees, hears or feels, or the project's size, time or money; never
    engine versions, file formats, folder layout or code structure. "Ask when" names a real
    Workflow step. The section names `decision-cards` and holds the table; the validator checks
-   both.
+   both. Under the paragraph that names `decision-cards`, say what happens in a one-shot run
+   (`collaboration.mode: oneshot`): nothing is asked after the kickoff, the recommended option
+   is taken and recorded with `"auto": true`, and steps that wait on the person go to a reviewer
+   agent or a bot run. The validator checks that the section mentions one-shot runs.
 5. `## Workflow`: numbered steps. Each step is an action, not an essay. Give the `forjia` command or
    the script path wherever one exists.
 6. `## Defaults`: concrete numbers and choices a professional would start from (timings, budgets,

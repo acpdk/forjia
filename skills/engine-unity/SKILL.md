@@ -47,6 +47,12 @@ store uploads (`build-and-ship`).
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Work inside your open Unity editor, or with Unity closed? | Connect the official Unity MCP package (recommended when you keep the editor open: you see changes live; needs a Unity Cloud link) / batch mode: close Unity while the AI works | *Always*, at step 3 when no access choice is recorded |

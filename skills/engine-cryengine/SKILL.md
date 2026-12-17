@@ -42,6 +42,12 @@ engine (plan it with `scope-and-milestones` and the target engine skill), generi
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | CRYENGINE has had no public update since 2022 and needs many manual steps: keep it? | Switch to Unreal Engine (recommended: high-end 3D with automation) / switch to O3DE (free and open source) / keep CRYENGINE and do the manual steps | *Always*, at step 1 |

@@ -5,7 +5,8 @@ GOOD_BODY = """## When to use
 - x
 
 ## Decision points
-Ask each as a decision card (`decision-cards`).
+Ask each as a decision card (`decision-cards`). In a one-shot run, ask none: take the
+recommended option.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -62,12 +63,16 @@ def test_decision_points_need_a_table_that_names_decision_cards(tmp_path, forjia
     write_skill(root, "short-separator", body=short_separator)
     unnamed = GOOD_BODY.replace("(`decision-cards`)", "")
     write_skill(root, "unnamed", body=unnamed)
+    no_one_shot = GOOD_BODY.replace("In a one-shot run, ask none: take the\nrecommended option.\n",
+                                    "")
+    write_skill(root, "no-one-shot", body=no_one_shot)
     code, envelope = forjia("skills", "validate", "--dir", root, "--strict")
     problems = "\n".join(envelope["data"]["problems"])
     assert code == 1
     assert "no-rows: '## Decision points' needs a table" in problems
     assert "short-separator: '## Decision points' needs a table" in problems
     assert "unnamed: '## Decision points' must say" in problems
+    assert "no-one-shot: '## Decision points' must say what happens in a one-shot run" in problems
 
 
 def test_catalog_preserves_fields_and_adds_new(tmp_path, forjia):

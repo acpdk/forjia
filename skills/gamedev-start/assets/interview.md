@@ -1,6 +1,6 @@
 # New game interview
 
-Contents: rules, questions 0–10, closing summary.
+Contents: rules, one-shot round, questions 0–10, closing summary.
 
 ## Rules
 
@@ -19,7 +19,42 @@ Contents: rules, questions 0–10, closing summary.
 - Write each answer into `.forjia/answers.json` (see `references/answers-format.md`) and the
   decision log `.forjia/decisions.json` as you go.
 
+## One-shot round
+
+Ask the mode card first: "How do you want to build it?" Options: "One shot (recommended): you
+answer everything now and I build the whole game, start to finish, without stopping to ask" /
+"Guided: we go step by step and I ask you at each creative choice" / Other. Store as
+`collaboration.mode: oneshot` or `guided`.
+
+In one shot, ask everything in this order, back to back, before building anything. Group up to
+three or four cards per prompt when the tool shows several at once. Skip question 0 and 10.
+
+1. The idea (question 1), then 2D or 3D, genre and look (2–4), references (5).
+2. Size (6), platforms (7), playing together (8), money (9).
+3. Engine card and tools card (gamedev-start steps 3–4). The tools answer becomes
+   `allowed.install_tools`; money becomes `allowed.paid_tools`.
+4. Content card: "What should the game have?" Build the options from the pitch and the size,
+   for example "5 levels, a short story, enemies, no shop (recommended)" / "fewer levels, no
+   story, done sooner" / "more levels and a full story, takes longer" / Other. Then
+   "Which languages?" only when targets suggest more than one market.
+5. Polish card: "How much polish?" The effort for the scope first (jam arcade, indie overdrive,
+   aa insane, aaa ultra), then one level less ("done sooner") and one level more ("takes
+   longer"). Say plainly that polish changes how long the run takes, not whether it finishes.
+6. Finished card: "When is it finished?" Propose three checks from the pitch, each measurable:
+   "plays from the title screen to the ending", "a first session lasts about N minutes",
+   "runs smoothly at 60 frames per second on this computer". Options: "These three
+   (recommended)" / "Add one of mine" / Other.
+7. Store card: "Should I prepare store pages?" "Yes, for itch.io (free, easiest)" / "Yes, for
+   Steam (you pay Valve's fee and upload yourself)" / "No, just the builds" / Other.
+8. Start card (closing summary): read back the answers in one short paragraph, then "Build the
+   whole game now (recommended): I won't ask anything else" / "Change an answer" / Other.
+
+After the start card nothing else is asked: every later choice is taken by `game-orchestrator`
+and listed in its final report.
+
 ## 0. How involved to be (collaboration.questions)
+
+Guided mode only.
 
 Card: "How often should I ask you to choose?" Options: "At each creative choice
 (recommended): you shape how the game looks, sounds and plays" / "Also the details: colours,
@@ -65,8 +100,9 @@ Explain with this table, then ask which row fits:
 | aa | A larger commercial game with several levels, story and polish | 5–50 people, 1–2 years |
 | aaa | A big-studio scale game; built milestone by milestone over years | 50+ people, years |
 
-Say clearly: "The AI does the technical work with you, but bigger sizes still mean more time and
-more decisions from you. We can always start small and grow." Default: indie, or jam for a first game.
+Say clearly: "The AI does the technical work. A bigger size means many more tasks, so it takes
+much longer, and some things only you can do (store accounts, voice actors, paid assets)."
+Default: indie, or jam for a first game.
 
 ## 7. Where people will play (game.targets)
 

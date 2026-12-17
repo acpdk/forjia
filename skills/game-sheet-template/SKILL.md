@@ -34,12 +34,19 @@ milestone planning and cutting (`scope-and-milestones`).
 - The interview answers from `gamedev-start`, especially the references the person loves.
 - The engine project layout (for zones and shared files) and `docs/debt.md` if it exists.
 - `.forjia/decisions.json`: choices already taken. Ask the cards in Decision points that are not
-  recorded there; propose answers first so the person confirms or corrects.
+  recorded there; propose answers first so the person confirms or corrects. In a one-shot run,
+  take the answers from `.forjia/brief.json` and confirm nothing.
 
 ## Decision points
 
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
+
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|

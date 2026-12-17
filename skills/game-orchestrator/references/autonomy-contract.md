@@ -1,0 +1,68 @@
+# Autonomy contract
+
+Contents: questions, decisions, gates that name the person, outside-world steps, blockers,
+milestones, scope, honesty.
+
+These rules apply to every skill while `game.yaml` has `collaboration.mode: oneshot`. They
+override a skill's own "ask", "wait" or "the person confirms" steps; everything else in the skill
+still applies.
+
+## Questions
+
+- All questions are asked in the kickoff round (`gamedev-start`). After `.forjia/brief.json`
+  exists, no skill, worker or orchestrator asks the person anything.
+- A message from the person during the run is new input, not an interruption: record it in the
+  brief's `notes`, add the tasks it needs with `orchestrate.py add`, and keep going.
+
+## Decisions
+
+- At a decision point: take the option the brief or the pillars already imply; otherwise the
+  recommended option. Append it to `.forjia/decisions.json` with `"auto": true` and the reason.
+- Never ask about a decision already in the log.
+- The final report lists every automatic decision so the person can change any of them later.
+
+## Gates that name the person
+
+| The skill says | In a one-shot run |
+|---|---|
+| The person confirms, approves or chooses a verdict | A fresh reviewer agent gives the verdict against the brief and pillars; record it with `"auto": true`. |
+| Watch people play, first-time testers | Bot playthroughs with the measures in `find-the-fun` (bot mode) and `playtesting`, plus the reviewer. The report says that no person has played it yet. |
+| A second reviewer, external review, milestone review | A fresh reviewer agent per task, and the `final-review` task. |
+| Show the person captures or a menu | Save the captures; the reviewer checks them; the report links them. |
+
+## Outside-world steps
+
+Never done by the run, because they need the person's own accounts, money or signature: store
+uploads and submissions, paid tools or assets, creating accounts, publishing anywhere public,
+sending messages. Prepare everything (build, store text, captures, the exact command) as a task
+with `"human": true`, set it to `handoff` with a note saying what the person does, and continue.
+Installing tools happens only when the brief's `allowed.install_tools` is true; otherwise use
+what is installed or a tool that needs no install, and record the choice.
+
+## Blockers
+
+1. A task fails review `max_attempts` times: split it into smaller tasks or simplify it
+   (`orchestrate.py add`), mark the original `skipped` with the reason, continue.
+2. A tool or engine operation fails: use the next option from the skill's defaults or
+   `recommend_engine.py`, record the switch as an automatic decision, continue.
+3. Something needs the person and has no workaround: make it a `handoff` task and continue with
+   everything that does not depend on it.
+4. Stop only when no task can make progress at all; then write the report with the exact blocker
+   and what the person can do about it.
+
+## Milestones
+
+Milestones are checkpoints, never pauses. When `orchestrate.py status` reports a new
+`milestone_reached`, run `scope-and-milestones/scripts/set_milestone.py` to move `game.yaml`,
+commit, and continue with the next phase in the same run.
+
+## Scope
+
+Every scope runs every phase from setup to release. A larger scope means more tasks (more
+levels, more content, more checks) and more improvement passes, so the run takes longer; it
+never means stopping after a milestone.
+
+## Honesty
+
+Report what the evidence shows. A check that was not run is not passed. A gate passed by bots is
+reported as passed by bots. A cut is reported as a cut.

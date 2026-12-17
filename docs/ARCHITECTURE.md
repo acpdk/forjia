@@ -14,7 +14,14 @@ from a game-jam prototype to a AAA production run by milestones. It has three pa
 user request
    │
    ▼
-gamedev-router ──► gamedev-start (new project: detect host, interview, pick engine, write game.yaml)
+gamedev-start (detect host, one kickoff round of questions, pick engine, write game.yaml)
+   │
+   ├─► one shot (default) ──► .forjia/brief.json ──► game-orchestrator ──► role agents
+   │                                                    (plan, batches,      (designer, programmer,
+   │                                                     review, checkpoints) artist, audio, ui, qa,
+   │                                                                          reviewer)
+   ▼
+gamedev-router (guided mode, request by request)
    │
    ├─► method      (how work is organised: sheet, PRs, audits, CI, code quality)
    ├─► production  (scope tier, milestones, asset plan, release)
@@ -45,6 +52,42 @@ Skills live flat in `skills/<name>/` so every agent and installer can discover t
 The layer, origin and review state of each skill are recorded in [`catalog.yaml`](../catalog.yaml).
 Skills vendored from awesome-gamedev-agent-skills carry `source: upstream@<commit>`; how each one
 was reviewed is in [UPSTREAM-REVIEW.md](UPSTREAM-REVIEW.md).
+
+## One-shot runs
+
+The default way to make a game. All questions are asked once, at kickoff; then the game is built
+from start to release without stopping. Modelled on long autonomous runs with a checkable goal
+(Codex persistent mode) and on orchestrators that give each worker a file-ownership contract and
+send its work to a fresh reviewer.
+
+1. **Kickoff** (`gamedev-start`): one round of decision cards: idea, look, size, platforms,
+   engine, tools, content, polish (`effort`), what "finished" means (acceptance criteria) and
+   store pages. The answers become `game.yaml` (`collaboration.mode: oneshot`) and
+   `.forjia/brief.json`. Nothing is asked after the start card.
+2. **Plan** (`game-orchestrator`, `orchestrate.py init`): the brief expands the
+   [plan template](../skills/game-orchestrator/assets/plan-template.json) into
+   `.forjia/plan.json`: eight phases (setup, design, prototype, fun gate, production, systems,
+   polish, release), each task with a role, the skills to load, the paths it owns, its
+   dependencies and acceptance checks. A bigger scope or effort adds tasks and passes; it never
+   adds a stop.
+3. **Batches**: `orchestrate.py next` returns ready tasks whose owned paths do not overlap, and
+   each goes to a role worker: the plugin agents in [`agents/`](../agents) for Claude Code,
+   generated from the role briefs by `scripts/sync_agents.py`; the same briefs as general
+   subagents or sequential steps in other hosts.
+4. **Verify and review**: the orchestrator checks that each worker changed only its paths and
+   runs its checks; a fresh `game-reviewer` accepts or returns a fix list. Three returns fail
+   the task, which is split or simplified, never left blocking.
+5. **Checkpoints**: after every batch the plan, `.forjia/progress.md` and a commit are saved;
+   milestones in `game.yaml` move as phases finish. A new session resumes from the plan.
+6. **Gates without people**: the fun gate runs in bot mode (bot playthroughs measured from
+   JSONL logs plus a reviewer verdict); every "the person confirms" step goes to a reviewer agent.
+   Steps that need the person's own accounts or money (store uploads) become handoffs.
+7. **Report**: `docs/one-shot-report.md` lists the acceptance evidence, every decision taken
+   without asking, the handoffs and the cuts.
+
+The rules every skill follows in a one-shot run are the
+[autonomy contract](../skills/game-orchestrator/references/autonomy-contract.md). Every skill's
+`## Decision points` says what happens in a one-shot run; the validator checks it.
 
 ## Project state: `game.yaml`
 
@@ -84,6 +127,8 @@ budgets:
   texture_memory_mb: 1024
   build_size_mb: 2000
 milestone: prototype       # concept | prototype | vertical-slice | alpha | beta | release
+collaboration:
+  mode: oneshot            # oneshot (default for new games) | guided
 ```
 
 ## Scope tiers
@@ -98,8 +143,10 @@ what changes per tier. Defaults:
 | aa | 5–50 people, 1–2 years | GDD per pillar, bibles for story and art | All gates, second reviewer for story and art | CI per engine, performance budgets enforced |
 | aaa | 50+ people, years | Full documentation set, milestone reviews | All gates, external reviewers | Full CI, soak tests, platform certification |
 
-An AI does not build a AAA game in one session. AAA scope means the skills apply in full depth,
-milestone by milestone, with the person making the vision decisions.
+Every scope runs every phase in a one-shot run. A larger scope means more tasks, more
+improvement passes and more review, so the run takes longer (hours for a jam game, days for the
+largest), and more steps become handoffs that only the person can do (platform accounts, voice
+actors, paid assets). In guided mode the same skills apply milestone by milestone.
 
 ## Engine contract
 

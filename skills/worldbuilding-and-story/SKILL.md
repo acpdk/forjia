@@ -43,6 +43,12 @@ characters (`character-design`), Ink/Yarn implementation (`dialogue-systems`).
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | How much story should the game have? | alongside play: story beats between and inside play / in the background: told by places and objects, play comes first / drives play: the story is the main reason to keep going | *Always*, before step 1 |

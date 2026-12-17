@@ -17,7 +17,9 @@ accepted), at most 2 MB.
 | `rounds` | list | yes (may be empty while open) | one entry per test round, numbered 1..n in order |
 | `verdict` | string | yes | `open` (still testing), `passed` (move to vertical slice) or `killed` (stop or pivot) |
 | `verdict_reason` | string | for `killed`; warns when missing on `passed` | what was learned and why |
-| `owner_confirmed` | boolean | yes | `true` only after the person chose the verdict on the verdict card |
+| `mode` | string | no | `people` (default) or `bot` (one-shot runs: bot playthroughs replace testers) |
+| `owner_confirmed` | boolean | yes in people mode | `true` only after the person chose the verdict on the verdict card |
+| `reviewer_confirmed` | boolean | bot mode | `true` only after a fresh reviewer agent gave the verdict |
 | `notes` | string | no | free text, ignored |
 
 ## Hypothesis
@@ -46,6 +48,8 @@ accepted), at most 2 MB.
 | `decision` | string | `keep`, `change` or `kill` |
 | `change` | string, or a list of exactly one string | change rounds only: the one change the next round tests; `;` or a line break means several changes and fails |
 | `reason` | string | why this decision, from the observations and measures |
+| `bot_runs` | whole number | bot mode, instead of the tester keys: playthroughs; at least jam 20, indie 50, aa 100, aaa 200 (common practice). `paper` builds are refused |
+| `bot_log` | string | bot mode: the JSONL file or folder the measures come from |
 
 ## Measures
 
@@ -64,10 +68,24 @@ reader.
 | `finished_test` | testers who finished the test level or task |
 | `return_next_day_rate` | longer tests only: share who came back the next day on their own |
 
+Bot mode measures, from `scripts/summarize_bot_runs.py` (keys with `seconds` must be ≥ 0):
+
+| Key | Meaning |
+|---|---|
+| `completion_rate` | share of runs that won; 0.2–0.95 for `passed` (required) |
+| `stuck_rate` | share of runs with a stuck event or a timeout; at most 0.1 for `passed` (required) |
+| `action_variety_rate` | mean share of available actions each run used; at least 0.5 for `passed` (required) |
+| `median_seconds_to_first_success` | median seconds to the first success event (required) |
+| `median_seconds_played` | median run length |
+
 ## Rules for the verdict
 
-- `passed`: last round decision `keep`; the three required measures in the last round; at least
-  one round not tested only by the author. `--require-passed` also needs `owner_confirmed: true`.
+- `passed` (people): last round decision `keep`; the three required measures in the last round;
+  at least one round not tested only by the author. `--require-passed` also needs
+  `owner_confirmed: true`.
+- `passed` (bot): last round decision `keep`; the four bot measures in the last round, inside
+  their bands. Always warns that no person has played. `--require-passed` also needs
+  `reviewer_confirmed: true`.
 - `killed`: last round decision `kill` and a `verdict_reason`.
 - `open`: any state; warns when the last round already decided keep or kill.
 - More rounds than the time-box (jam 2, indie 4, aa 6, aaa 6; common practice) warns: ask

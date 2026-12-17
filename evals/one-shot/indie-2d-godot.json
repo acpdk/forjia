@@ -1,0 +1,24 @@
+{
+  "game": "moss-and-key",
+  "date": "2026-12-17",
+  "pitch": "A small moss creature unlocks a ruined greenhouse one overgrown room at a time.",
+  "player_experience": "Gentle curiosity: every room hides one clever trick.",
+  "core_loop": "Explore a room, grow vines to reach switches, open the next door.",
+  "scope": "indie",
+  "dims": "2d",
+  "genre": "puzzle",
+  "art_style": "pixel art at 32 px, warm greens",
+  "references": ["Celeste (readable rooms)", "Baba Is You (one rule per room)"],
+  "engine": "godot",
+  "targets": ["windows", "linux", "macos"],
+  "effort": "overdrive",
+  "content": {"levels": 6, "narrative": true, "combat": false, "enemies": false,
+              "economy": false, "multiplayer": "none", "languages": ["en", "es"], "publish": true},
+  "acceptance": [
+    {"id": "A1", "criterion": "The game runs from the title screen to the ending.", "check": "scripted bot full run ends with result=win"},
+    {"id": "A2", "criterion": "No room leaves a bot stuck.", "check": "stuck_rate 0 in the final full playtest"},
+    {"id": "A3", "criterion": "Every text is available in English and Spanish.", "check": "localization string check"}
+  ],
+  "allowed": {"install_tools": true, "paid_tools": false, "network": true},
+  "constraints": ["No violence"]
+}

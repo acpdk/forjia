@@ -37,6 +37,12 @@ and store configuration (upstream `steam-publish`, `itch-publish`), accessibilit
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Where will the game be released first? | itch.io (recommended for a first game: free and quick to upload) / Steam (bigger audience; an entry fee and a store review) / both | *Always*, at step 1 |
@@ -64,6 +70,9 @@ free "Other" option.
 7. **Store.** Ask the player-data card if not answered. Hand to upstream `steam-publish` or `itch-publish` with the build folders, the
    notices, the AI-content rows, the accessibility list and the specs from the game sheet's
    reference hardware. Other stores: follow their official documentation; never guess fields.
+   In a one-shot run, the store account, fees, page creation and upload are the person's: prepare
+   everything (builds, text, captures, the exact upload command) and hand it over as the plan's
+   `store-page` task (`game-orchestrator`); never wait on it.
 8. **Platform certification (aa/aaa, consoles).** Follow [certification](references/certification.md):
    requirements come only from each platform holder's developer program; this skill invents none.
 9. **Check:** `python scripts/check_release.py docs/release-checklist.md --scope SCOPE --require BUILD_PATH ... --require THIRD_PARTY_NOTICES.md`.

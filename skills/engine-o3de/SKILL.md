@@ -44,6 +44,12 @@ fewer tutorials and plugins), game design (craft skills), Blender exports (`blen
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | O3DE needs a C++ compiler for game code: install it or stay script-only? | Install the compiler and build tools (recommended: every feature works; large install with admin rights) / script-only project: Lua or Script Canvas, nothing to install | *Always*, at step 2 when no C++ toolchain is found |

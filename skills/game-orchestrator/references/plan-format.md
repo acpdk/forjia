@@ -1,0 +1,66 @@
+# Plan format
+
+`.forjia/plan.json` is made by `orchestrate.py init` from the brief and
+[the template](../assets/plan-template.json), and changed only through `orchestrate.py set` and
+`orchestrate.py add`, so every change is checked and logged.
+
+```json
+{
+  "game": "lantern-keeper", "scope": "indie", "effort": "overdrive",
+  "created": "2026-12-17T21:00:00Z", "max_attempts": 3,
+  "phases": ["setup", "design", "prototype", "fun-gate", "production", "systems", "polish", "release"],
+  "tasks": [
+    {
+      "id": "level-03", "phase": "production", "role": "designer",
+      "title": "Level 03 built, guided and paced",
+      "skills": ["level-design", "platformer", "engine-godot"],
+      "owns": ["levels/level-03/"],
+      "depends": ["fun-gate", "production-plan"],
+      "accept": ["level-design review gate passes", "bot finishes level 03"],
+      "human": false, "status": "todo", "attempts": 0, "notes": []
+    }
+  ],
+  "log": [{"at": "2026-12-17T21:05:00Z", "task": "pillars", "from": "doing", "to": "review", "note": ""}]
+}
+```
+
+## Fields
+
+| Field | Meaning |
+|---|---|
+| `phase` | One of the eight phases. Every phase has at least one task: the run goes from setup to release in one go. |
+| `role` | `designer`, `programmer`, `artist`, `audio`, `ui`, `qa` or `reviewer`; picks the worker brief in `references/roles.md`. |
+| `skills` | Skills the worker loads, in order. Only these: a small context per worker keeps long runs sharp. |
+| `owns` | Paths relative to the engine project root that only this task may change. Unity puts them under `Assets/_Game/`, Unreal under `Content/<GameName>/` (`asset-conventions`). An empty list means the task may touch anything and runs alone. |
+| `depends` | Task ids that must be `done`, `skipped` or `handoff` first. |
+| `accept` | Checks that prove the task is done: a command and its pass condition, or an artifact. |
+| `human` | `true` only for steps that need the person's own account, money or signature (store upload). |
+| `status` | See the state machine below. |
+| `attempts` | Review rounds that sent the task back. At `max_attempts` it becomes `failed`. |
+| `notes` | Evidence, fix lists and reasons, newest last. |
+
+## Status machine
+
+```text
+todo ──► doing ──► review ──► done
+  │        │          │
+  │        └─► todo   └─► todo (attempts + 1; at max_attempts ─► failed)
+  ├─► skipped (note)            failed ─► todo (replanned) | skipped (note)
+  └─► handoff (human tasks only, note says what the person does)
+```
+
+- `done` from `review` needs a note naming the evidence that passed.
+- `skipped`, `failed` and `handoff` need a note; the final report quotes it.
+- A task whose dependency `failed` is not offered by `next` until the failure is replanned.
+
+## Parallel batches
+
+`orchestrate.py next --max N` returns ready tasks whose owned paths do not overlap each other or
+any task still running. Two paths overlap when one is the other or lies inside it
+(`levels/` and `levels/level-01/` overlap). A task with no owned paths runs alone.
+
+## Adding tasks
+
+`orchestrate.py add .forjia/plan.json --task '{"id": "level-03-split-b", ...}'` checks the new
+task against the whole plan (ids, roles, phases, dependencies, cycles) before saving it. Use it to
+split a failed task, add a fix found by a playtest, or add improvement passes in an `ultra` run.

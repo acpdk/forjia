@@ -38,6 +38,12 @@ delivered (`endings`), writing lines (`dialogue-writing`), quest chains in an op
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | How much should the player's choices change the story? | the route: paths split and meet again at key moments (branch and bottleneck; affordable for a first game) / flavour: one story, choices colour lines and the hero's character (gauntlet; cheapest) / the world and the ending: big lasting changes (quest or open map; needs a lot of content) | *Always*, before step 2 |

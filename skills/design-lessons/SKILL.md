@@ -46,6 +46,12 @@ belongs to the skill named in its `skill` field (`level-design`, `combat-design`
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and
 always a free "Other" option. Show one example game per option from the catalogue.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Which games should we learn from for this project? | three games proposed from the catalogue that match the genre, each with the lesson it teaches / your own favourite games, which I map to lessons / none: use the lessons without naming reference games | *Always*, at step 1 of a new project |

@@ -1,0 +1,181 @@
+---
+name: game-orchestrator
+description: >
+  Runs a whole game from brief to release build in one go, with no stops for the person: turns
+  .forjia/brief.json into a phased task plan, sends each task to a role subagent (designer,
+  programmer, artist, audio, ui, qa) with the files it owns, verifies it, has a fresh reviewer
+  accept or return it, checkpoints and resumes on its own, and ends with a report. Use after the
+  one-shot kickoff in gamedev-start, for "make the whole game", "continue the run" or resuming.
+  Not for one change in a guided project (use gamedev-router) or the kickoff questions (use
+  gamedev-start).
+---
+
+# Game orchestrator
+
+Take a finished kickoff (a validated `game.yaml` with `collaboration.mode: oneshot` and a checked
+`.forjia/brief.json`) to a released, verified game without asking the person anything more. You
+plan, dispatch, verify and decide; role workers build; fresh reviewers judge. The outcome is every
+task in `.forjia/plan.json` finished, release builds that start, `docs/final-review.md` with
+evidence for each acceptance criterion, and `docs/one-shot-report.md` for the person.
+
+## When to use
+
+- `gamedev-start` finished a one-shot kickoff and handed over.
+- `game.yaml` has `collaboration.mode: oneshot` and `.forjia/plan.json` has unfinished tasks
+  (a new session, a crash, "continue", "keep going"): resume.
+- The person asks to build the whole game from an existing brief.
+
+**Not this skill:** the kickoff questions and the brief (`gamedev-start`); one change in a guided
+project (`gamedev-router`); a single test of one mechanic (`prototype-fast`).
+
+## Inputs
+
+- `game.yaml` (`forjia project validate` must pass) and `.forjia/brief.json`
+  ([brief format](references/brief-format.md)).
+- `.forjia/plan.json` and `.forjia/progress.md` when resuming.
+- `.forjia/decisions.json`: every kickoff answer and every automatic decision.
+- [The autonomy contract](references/autonomy-contract.md): the rules every skill follows in a
+  one-shot run. Read it before the first task and give it to every worker.
+- Decide yourself and record: batch size, task splits, replans, tool fallbacks, when an `ultra`
+  run adds passes.
+
+## Decision points
+
+This skill runs only in one-shot mode, after the person answered every question at kickoff, so
+it asks none: it answers each one itself with the recommended option and records it with
+`"auto": true` (`decision-cards`).
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| A task failed review three times: what now? | split it into smaller tasks / simplify it to the smallest version that meets the brief / cut it and record the cut | Never asked: decided at step 6 and listed in the report |
+| Keep adding improvement passes in an ultra run? | add one more pass while the last two found real gains / stop when two passes in a row found nothing worth changing | Never asked: decided at step 8 |
+
+## Workflow
+
+1. **Check the start.** `forjia project validate`, then
+   `python scripts/orchestrate.py check-brief .forjia/brief.json`. A problem goes back to
+   `gamedev-start`, the only place that asks the person.
+2. **Plan or resume.** No plan: `python scripts/orchestrate.py init --brief .forjia/brief.json
+   --out .forjia/plan.json` ([plan format](references/plan-format.md)). A plan exists: run
+   `orchestrate.py status .forjia/plan.json`, set each `doing` task back to `todo` (its worker
+   ended with the session) and re-review each `review` task. Never re-init over a plan.
+3. **Take a batch.** `orchestrate.py next .forjia/plan.json --max 4 --json`. Batch tasks own
+   disjoint paths, so they run in parallel safely. Use `--max 1` when the host has no
+   subagents.
+4. **Dispatch.** For each task `set ID doing`, then start the role worker: in Claude Code the
+   plugin agent `game-<role>` (or a general subagent with the role brief); elsewhere the host's
+   subagent tool, or the main session, with the "Every worker" and role sections of
+   [roles](references/roles.md). Give it the task JSON, the paths of `game.yaml`,
+   `.forjia/brief.json` and the autonomy contract, nothing else. Workers return JSON reports.
+5. **Verify.** For each report: every path in `changed` lies under the task's `owns`, and
+   `git status --porcelain` shows nothing outside the batch's owned paths. Run the cheap `accept`
+   commands yourself. Append the report's `decisions` to `.forjia/decisions.json` with
+   `"auto": true` (only you write that file), and turn `requests` into new tasks
+   (`orchestrate.py add`). Then `set ID review`.
+6. **Review.** Start a fresh `game-reviewer` (never the worker that built it) with the task, the
+   report and the changed paths. `accept`: `set ID done --note "<evidence>"`. `fix`:
+   `set ID todo --note "<fix list>"`; the next worker gets the list. A task that reaches
+   `failed`: split or simplify it with `add`, then `set ID skipped --note "<replaced by ...>"`.
+   A worker result `blocked` is handled the same way.
+7. **Checkpoint.** After each batch: `orchestrate.py status .forjia/plan.json --progress
+   .forjia/progress.md`, commit with message `checkpoint: <tasks done>`. When
+   `milestone_reached` is past the milestone in `game.yaml`, run
+   `python <skills>/scope-and-milestones/scripts/set_milestone.py --to NEXT` one step at a time
+   until `game.yaml` matches (the vertical slice is passed on the way to alpha), where
+   `<skills>` is the folder that holds this skill's folder. Go back to step 3 until `next` says
+   the plan is complete.
+8. **Phase rules.** `fun-gate`: `find-the-fun` in bot mode; a `kill` verdict replans the
+   prototype and the production tasks around the lesson, it never ends the run. `polish`:
+   each pass follows `game-loop` (play, pick the weakest moment, change one thing, replay); two
+   passes in a row that the reviewer finds not worth keeping end the passes early (mark the rest
+   `skipped`); in `ultra` add passes while they still pay off. `human` tasks: prepare everything
+   and `set ID handoff --note "<what the person does>"`.
+9. **Finish.** After `final-review`, run `orchestrate.py report .forjia/plan.json --brief
+   .forjia/brief.json --out docs/one-shot-report.md`, commit, and tell the person with
+   Explain to the user.
+
+## Defaults
+
+| Item | Default | Source |
+|---|---|---|
+| Parallel workers | 4; 1 without subagents | common practice |
+| Review rounds before a task fails | 3 | common practice |
+| Improvement passes | quick 3, arcade 8, overdrive 16, insane 32, ultra 32 then open-ended | `game-loop` effort table |
+| Effort by scope when the person did not choose | jam arcade, indie overdrive, aa insane, aaa ultra | common practice |
+| Levels when the brief has no number | jam 1, indie 5, aa 12, aaa 30 | common practice |
+| Checkpoint | after every batch: progress file and a commit | common practice |
+| Context per worker | the task, its skills and its owned files only | common practice |
+
+## Depth by scope
+
+| Scope | What changes |
+|---|---|
+| jam | About 30 tasks; few systems; the whole run is hours. |
+| indie | About 50 tasks with story, levels, menus, save and accessibility. |
+| aa | Adds CI, voice, localization and more levels; runs for days. |
+| aaa | The most tasks and passes; the same phases with no milestone stops, so only the time grows. |
+
+## Review gate
+
+| Check | Command | Pass |
+|---|---|---|
+| Brief valid | `python scripts/orchestrate.py check-brief .forjia/brief.json` | exit 0 |
+| Plan valid | `python scripts/orchestrate.py check .forjia/plan.json` | exit 0: every phase present, no cycle |
+| Plan finished | `python scripts/orchestrate.py status .forjia/plan.json --json` | `data.complete` true, `data.failed` empty |
+| Fun gate | `python <skills>/find-the-fun/scripts/check_fun_gate.py .forjia/fun-gate.json --require-passed` | exit 0 |
+| Acceptance | `docs/final-review.md` from the reviewer | every criterion in the brief has evidence that passes |
+| Report | `python scripts/orchestrate.py report ... --out docs/one-shot-report.md` | exit 0 |
+
+## Gotchas
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The run stops to ask "should I continue?" | Habit from guided mode | The autonomy contract: never ask after kickoff; continue |
+| Two workers overwrite the same scene | Shared file not owned by one task | Only tasks from one `next` batch run together; shared files go through `requests` |
+| The orchestrator's context fills up | It read assets and code itself | Read only plan, reports and check output; workers read files |
+| A task passes on "looks good" | The worker reviewed itself | A fresh reviewer for every task, with evidence |
+| The same task loops forever | No attempt limit | `set ... todo` counts attempts; at 3 it fails and is replanned |
+| A crash loses an hour of work | No checkpoint | Status, progress file and a commit after every batch |
+| A store upload blocks the run | Outside-world step | `human` task, `handoff`, keep going |
+| AAA stops after the vertical slice | Milestones treated as pauses | Milestones are checkpoints; run every phase |
+
+## Explain to the user
+
+"I built the whole game from your answers. Every task was checked by a separate reviewer, and the
+report lists each decision I took for you, the steps that need your own accounts (like uploading
+to a store), and anything I had to cut. The fun was tested by bots playing it; watch two or three
+people play before you spend money on it."
+
+## Resources
+
+- [brief format](references/brief-format.md): the kickoff contract. Read at step 1.
+- [plan format](references/plan-format.md): tasks, owned paths, states and batches. Read at step 2.
+- [roles](references/roles.md): worker and reviewer briefs. Give the right sections at steps 4
+  and 6.
+- [autonomy contract](references/autonomy-contract.md): one-shot rules for every skill. Read
+  before step 3 and pass to every worker.
+- [plan template](assets/plan-template.json): the tasks a brief expands into; edit it to change
+  every future plan.
+- `scripts/orchestrate.py`: `check-brief`, `init`, `check`, `next`, `set`, `add`, `status`,
+  `report`. `--help` on each; `--json`; exit 0 ok, 1 problems or unfinished, 2 bad input.
+
+## Related skills
+
+- `gamedev-start`: the kickoff round and the brief.
+- `decision-cards`: how automatic decisions are recorded.
+- `find-the-fun`: the fun gate, in bot mode here.
+- `game-loop`: each improvement pass.
+- `scope-and-milestones`: moving `game.yaml` at each checkpoint.
+- `verify`, `playtesting`: the evidence reviewers ask for.
+- `gamedev-router`: guided work, and resuming a one-shot run.
+
+## Sources
+
+- Codex persistent mode (a goal with checkable success criteria, run until met):
+  https://the-decoder.com/openai-details-codexs-persistent-mode-for-keeping-gpt-6-3-astra-working-without-repeated-prompts/
+- Orchestrator pattern with file-ownership contracts and a fresh reviewer (astra-orchestrator):
+  https://www.agensi.io/skills/astra-orchestrator
+- Building games with Astra (debug state interface, named test scenes, browser-driven tests):
+  https://developers.openai.com/ja-JP/blog/how-to-build-games-with-astra
+- Claude Code plugin agents (`agents/` folder): https://code.claude.com/docs/en/plugins-reference
+- Last verified: 2026-12-17.

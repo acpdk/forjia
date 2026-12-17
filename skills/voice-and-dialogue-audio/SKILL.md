@@ -48,6 +48,12 @@ translation (`localization`); subtitle presentation and options (`accessibility`
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | How much of the game is spoken aloud? | key scenes and barks voiced, the rest text (most feeling for the cost) / every line voiced (more cost per line and per language) / only barks and grunts (cheap, keeps character) / no voice, text only | *Always*, before step 2 |

@@ -38,6 +38,12 @@ player a reason (story), a task (play) and a change (reward or world state).
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | How much optional content do you want? | a few side quests that each show the story's theme from another side / none, only the main story (smallest scope) / many side quests (more writing, art and testing) | *Always*, before step 2 |

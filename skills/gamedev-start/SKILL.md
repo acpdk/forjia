@@ -2,18 +2,21 @@
 name: gamedev-start
 description: >
   Starts a new game from nothing for a person who knows no game tools: detects the computer,
-  interviews them in plain language (2D or 3D, genre, style, references, size, platforms,
-  multiplayer, budget), recommends an engine with explicit reasons, proposes the tools and
-  install commands, writes and validates game.yaml and creates the empty engine project. Use
-  for "I want to make a game", "new project", "which engine should I use". Not for an existing
-  project (use gamedev-router) or a quick throwaway test (use prototype-fast).
+  asks every question in one kickoff round (2D or 3D, genre, style, size, platforms, content,
+  polish, what "done" means), recommends an engine, writes game.yaml and the brief, creates the
+  project and hands a one-shot run to game-orchestrator, or works guided step by step. Use for
+  "I want to make a game", "make me a game", "which engine". Not for an existing project (use
+  gamedev-router) or a quick throwaway test (use prototype-fast).
 ---
 
 # Start a new game
 
 Turn "I want to make a game" into a validated `game.yaml`, an empty engine project that opens
 without errors, and a tool chain the person agreed to install. The person decides the vision;
-you decide everything technical and explain each choice in one plain sentence.
+you decide everything technical and explain each choice in one plain sentence. In one-shot mode
+(the default) this is the only time the person is asked anything: every question goes into one
+kickoff round, the answers become `.forjia/brief.json`, and `game-orchestrator` builds the whole
+game from it without stopping.
 
 ## When to use
 
@@ -22,8 +25,10 @@ you decide everything technical and explain each choice in one plain sentence.
 - A `game.yaml` exists but was never validated or has no engine project yet.
 
 **Not this skill:** routing work inside an existing project (`gamedev-router`), testing one
-mechanic in an hour (`prototype-fast`), a timed jam's rules and schedule (`game-jam`), "just
-make me any game now" with no interest in setup (`game-loop`).
+mechanic in an hour (`prototype-fast`), a timed jam's rules and schedule (`game-jam`),
+improving a game that already exists (`game-loop`), building after the kickoff
+(`game-orchestrator`). "Make me a game" with no details starts here too: the kickoff round
+offers "you decide" on every card.
 
 ## Inputs
 
@@ -38,9 +43,13 @@ make me any game now" with no interest in setup (`game-loop`).
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option. The full wording and examples are in [the interview](assets/interview.md).
 
+In one-shot mode all of them are asked in the kickoff round, before any building starts, and none
+is asked again later.
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How involved do you want to be? | normal: a card at each creative choice / many: also details and visible trade-offs / few: only the big choices | *Always*, first; store in `game.yaml` `collaboration.questions` |
+| How do you want to build it? | one shot: you answer everything now and I build the whole game without stopping / guided: we go step by step and I ask at each creative choice | *Always*, first; store in `game.yaml` `collaboration.mode` (`oneshot` or `guided`) |
+| How involved do you want to be? | normal: a card at each creative choice / many: also details and visible trade-offs / few: only the big choices | *Always* in guided mode, second; store in `collaboration.questions`. Not asked in one shot |
 | 2D, 3D or 2.5D? | 2D (cheapest for a first game) / 3D / 2.5D (3D seen from a fixed angle) | *Always* |
 | Genre | 3 genres closest to their pitch, each with an example game | *Always* |
 | Look | 3 styles that fit the pitch and 2D/3D, each with an example game | *Always* |
@@ -49,7 +58,12 @@ free "Other" option. The full wording and examples are in [the interview](assets
 | Playing together | single-player / local co-op / online | *Always* |
 | Paid tools | only free and open / free to start, pay if it earns | When the engine choice depends on it |
 | Engine | first and second from `recommend_engine.py`, each with one reason | *Always*, after the interview |
-| Tools to install | install all now / only the essentials now / show me each one | *Always*, before any install |
+| Tools to install | install all now / only the essentials now / show me each one | *Always*, before any install; in one shot the answer is `allowed.install_tools` for the whole run |
+| What goes in the game? | a content set built from the pitch: number of levels, story or none, enemies, combat, economy, languages | *Always* in one shot, in the kickoff round |
+| How much polish? | the effort for the scope (jam arcade, indie overdrive, aa insane, aaa ultra) / one level less, done sooner / one level more, takes longer | *Always* in one shot; store as the brief's `effort` |
+| What does "finished" mean? | three measurable criteria proposed from the pitch (runs start to end, session length, frame rate) / add your own | *Always* in one shot; store as the brief's `acceptance` |
+| Prepare store pages? | yes, prepare Steam or itch.io pages and builds; you upload / no, just the builds | *Always* in one shot; store as `content.publish` |
+| Start building? | build the whole game now / change an answer first | *Always* in one shot, last card of the round |
 
 ## Workflow
 
@@ -57,7 +71,9 @@ free "Other" option. The full wording and examples are in [the interview](assets
    `ram_gb`, `gpus` (empty list means no dedicated GPU found), installed tools and package managers.
 2. **Interview.** Follow [the interview](assets/interview.md): one decision card per topic, plain
    words, an example game for each option, the recommended option first and always a free
-   "Other" option. Only the pitch, the loved references and team and time are open questions. Accept "you decide" and take the
+   "Other" option. Ask the mode card first. In one shot, ask every card of the
+   [one-shot round](assets/interview.md#one-shot-round) back to back, grouped up to three or
+   four per prompt when the tool allows, and do no other work in between. Only the pitch, the loved references and team and time are open questions. Accept "you decide" and take the
    recommended option. Explain scope tiers with the table in the script, then confirm the tier.
    Record each answer in `.forjia/decisions.json` (`decision-cards`).
 3. **Recommend the engine.** Run
@@ -81,10 +97,17 @@ free "Other" option. The full wording and examples are in [the interview](assets
    contract (CryEngine), give the numbered steps and then check that the project file exists.
 7. **Repository.** `git init` if needed; `forjia setup apply --yes` writes `.gitattributes` and
    `.gitignore` for the engine (Git LFS for binaries). Hand LFS details to `tool-setup`.
-8. **Method and plan.** For indie and above, fill the game sheet with `game-sheet-template` and
-   set the first milestone with `scope-and-milestones`. For jam, write the one-page pitch only.
+8. **Method and plan.** Guided: for indie and above, fill the game sheet with
+   `game-sheet-template` and set the first milestone with `scope-and-milestones`; for jam, write
+   the one-page pitch only. One shot: skip this step; those are tasks in the plan.
 9. **Verify.** Run `verify` steps 2–5 on the empty project (it must open headless and log no
    errors), then `forjia doctor`. Report with the plain-language summary below.
+10. **One-shot handoff.** Write `.forjia/brief.json` from the answers
+    (format in the `game-orchestrator` skill, `brief-format` reference), with today's date, then
+    `python <skills>/game-orchestrator/scripts/orchestrate.py check-brief .forjia/brief.json`
+    (`<skills>` is the folder that holds this skill's folder) and fix every problem. Commit, say
+    in one sentence that the build starts now and nothing more will be asked, and continue with
+    `game-orchestrator` in the same session.
 
 ## Defaults
 
@@ -113,7 +136,7 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
 | jam | Short interview: the pitch and the *Always* cards; skip references, paid tools and team. Engine the person already has, else Godot. Hand to `game-jam` (it owns the deadline) after step 6. |
 | indie | Full interview. Game sheet and asset list. Tests set up with the project. |
 | aa | Full interview plus team size and roles. Reference hardware written down. CI planned at start. Engine version pinned in its own commit. |
-| aaa | As aa, plus platform holders' developer programs named early, milestone plan agreed before any content work, external review of the engine choice. |
+| aaa | As aa, plus platform holders' developer programs named early and a reviewer agent checking the engine choice. In one shot the milestones are checkpoints of the same run, not pauses. |
 
 ## Review gate
 
@@ -124,6 +147,7 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
 | Project opens headless | `forjia engine run --seconds 5` | exit 0, no errors in `forjia engine logs` |
 | Tools respond | `forjia doctor` | `data.problems` empty, or each remaining problem is an install the person declined |
 | Repository ready | `git lfs ls-files` after the first commit with a binary | binaries listed as LFS |
+| Brief valid (one shot) | `python <skills>/game-orchestrator/scripts/orchestrate.py check-brief .forjia/brief.json` | exit 0 |
 
 ## Gotchas
 
@@ -137,8 +161,11 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
   wait for yes.
 - **`project.create` uses a different version than `game.yaml`** → the default version may lag →
   always pass `--version`.
-- **"AAA" heard as "the AI will build a AAA game today"** → explain the tier means milestones over
-  months or years with them deciding the vision; start with a vertical slice.
+- **"AAA" heard as "the AI will build a AAA game in an hour"** → explain that a bigger size runs
+  through the same phases with many more tasks, so the run takes much longer (days), and that
+  content they cannot make alone (voice actors, licensed music) becomes steps for them.
+- **Asking more questions after the kickoff in one shot** → the person expects no stops → put
+  every question in the round; after the start card, `game-orchestrator` decides and records.
 - **Treating "online multiplayer" as a small feature** → it changes architecture, testing and cost →
   confirm it explicitly and raise the scope tier by one if the team is small.
 - **Overwriting an existing `game.yaml`** → `project init` refuses without `--force` → read it,
@@ -163,7 +190,8 @@ The empty project opens without errors; next we make the first playable piece."
 
 ## Related skills
 
-- `gamedev-router`: everything after the project exists.
+- `game-orchestrator`: builds the whole game after a one-shot kickoff.
+- `gamedev-router`: everything after the project exists in guided mode.
 - `tool-setup`: plugins, settings, MCP servers, Git LFS.
 - `decision-cards`: the card format every question here uses.
 - `game-sheet-template`, `gamedev-method`: the sheet and working method.

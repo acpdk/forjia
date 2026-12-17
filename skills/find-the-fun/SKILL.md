@@ -24,6 +24,7 @@ here: a loop that is not fun yet gets one change and another test, or is killed.
   story, more features.
 - The person asks "is it fun?", "find the fun", "can we start the real game?", "it's boring".
 - `gamedev-router` finds no passed gate and the request is content production.
+- The `fun-gate` task of a one-shot run (`game-orchestrator`): bot mode, below.
 - A milestone review (`scope-and-milestones`) is about to leave the prototype milestone.
 
 **Not this skill:** inventing or tuning mechanics (`mechanics-design`); building the throwaway
@@ -53,6 +54,10 @@ a free "Other" option.
 | It is not fun yet. What now? | change one thing and test again (you learn what helped) / try a different core idea (a new hypothesis) / keep going anyway (warning: content on a dull core rarely saves it) | At step 8, after a round that does not meet the success signal |
 | When do we stop iterating? | after the planned rounds for this size, then decide (keeps the project moving) / as soon as one round meets the success signal / when it feels right (warning: easy to go round in circles) | At step 3; again at step 8 when the round limit is reached |
 | Is the core fun enough to start building the game? | keep: move to the vertical slice (recommended when the last round met the signal) / change one more thing and test again / kill or pivot: stop this idea and record what we learned | *Always*, at step 10 |
+
+In a one-shot run (`collaboration.mode: oneshot`) none of these is asked: the gate runs in bot
+mode, the success signal is the bot bands, and a fresh reviewer agent gives the verdict, recorded
+with `"auto": true` ([bot fun gate](references/bot-fun-gate.md)).
 
 ## Workflow
 
@@ -88,7 +93,13 @@ a free "Other" option.
 10. **Ask the verdict card.** Show the hypothesis, the last round's measures and one quote per
     finding. Write `verdict` (`passed` or `killed`), `verdict_reason` and `owner_confirmed: true`
     only after the person chose. Record the card in `.forjia/decisions.json`.
-11. **Confirm the gate:** `python scripts/check_fun_gate.py .forjia/fun-gate.json
+11. **One-shot runs: bot mode instead of steps 4, 6, 7 and 10.** Set `"mode": "bot"` in the
+    gate. Each round: the bot plays the greybox at least the scope minimum of times, then
+    `python scripts/summarize_bot_runs.py .forjia/bot-runs/<round>/ --json` gives the measures,
+    and one change per round as usual. The verdict comes from a fresh reviewer agent:
+    `reviewer_confirmed: true`, `owner_confirmed` stays false. Example:
+    [bot gate](assets/fun-gate-bot.json).
+12. **Confirm the gate:** `python scripts/check_fun_gate.py .forjia/fun-gate.json
     --require-passed`. Exit 0 lets `scope-and-milestones` move to the vertical slice. A kill
     goes back to `design-pillars` or `mechanics-design` with the lesson.
 
@@ -100,6 +111,8 @@ a free "Other" option.
 | Build | paper or greybox first; engine prototype only when feel or timing is the question | Fullerton; GDC Europe 2011 (Davis) |
 | Art and content before the gate | placeholder only | common practice |
 | Testers per round | jam 3, indie 5, aa 8, aaa 12, at least one first-time | common practice; Nielsen 2000 is about usability problems, not fun |
+| Bot runs per round (bot mode) | jam 20, indie 50, aa 100, aaa 200 | common practice |
+| Bot bands for a pass | completion 0.2–0.95, stuck at most 0.1, action variety at least 0.5 | common practice |
 | Rounds before re-deciding | jam 2, indie 4, aa 6, aaa 6 | common practice |
 | Changes per round | one | common practice; RITE fixes as soon as a problem is clear (Medlock et al. 2002) |
 | Session | 15–30 min of play, then 5 min of questions | common practice |
@@ -122,7 +135,8 @@ a free "Other" option.
 | Gate file valid | `python scripts/check_fun_gate.py .forjia/fun-gate.json --json` | exit 0 |
 | Build runs (digital tests) | `forjia engine run` and `forjia engine logs` envelopes | exit 0, zero errors |
 | Evidence per round | observer notes or recordings in `docs/fun-tests/ROUND/` | every measure traces to notes |
-| Person confirmed | `.forjia/decisions.json` entry for the verdict card | choice matches `verdict` |
+| Person confirmed (people mode) | `.forjia/decisions.json` entry for the verdict card | choice matches `verdict` |
+| Reviewer confirmed (bot mode) | `reviewer_confirmed: true` and an `auto` entry in `.forjia/decisions.json` | verdict matches the reviewer's |
 | Ready for production | `python scripts/check_fun_gate.py .forjia/fun-gate.json --require-passed` | exit 0 |
 
 ## Gotchas
@@ -138,6 +152,8 @@ a free "Other" option.
 | Gate passes on a crash-free build alone | AI checks treated as a fun test | AI checks function; only people show fun |
 | Several changes, measures improve | Cannot tell what helped | Test one change per round |
 | Verdict written by the AI | Skipped the card | Ask the verdict card; `owner_confirmed` stays false until they choose |
+| Bot gate passes, people find it dull | Bots measure learnability, not fun | Report says so; watch people play after the run |
+| Bot always wins | Bot reads state a player cannot see, or the loop is trivial | Random-with-goal policy; completion band tops at 0.95 |
 
 ## Explain to the user
 
@@ -158,7 +174,11 @@ before time goes into content."
   and 10 for decision rules, time-boxes, pivots and the verdict card.
 - [Example gate](assets/fun-gate.json) and [format guide](assets/fun-gate-format.md): copy at
   step 1; read the format when a check fails.
-- `scripts/check_fun_gate.py`: run at steps 9 and 11, and from the router before content work.
+- [Bot fun gate](references/bot-fun-gate.md) and [bot example](assets/fun-gate-bot.json): read
+  at step 11 in a one-shot run for the harness, the log format and the bands.
+- `scripts/summarize_bot_runs.py`: turns `.forjia/bot-runs/` JSONL logs into a bot round's
+  measures. Run at step 11. `--json`; exit 0 ok, 1 no complete run, 2 bad input.
+- `scripts/check_fun_gate.py`: run at steps 9 and 12, and from the router before content work.
   `--json`, `--require-passed`; exit 0 pass, 1 problems, 2 bad input.
 
 ## Related skills

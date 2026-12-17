@@ -1,0 +1,235 @@
+"""Tests for skills/game-orchestrator/scripts/orchestrate.py and the one-shot eval briefs."""
+
+import copy
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+SKILL = ROOT / "skills/game-orchestrator"
+SCRIPT = SKILL / "scripts/orchestrate.py"
+BRIEFS = sorted((ROOT / "evals/one-shot").glob("*.json"))
+PHASES = ["setup", "design", "prototype", "fun-gate", "production", "systems", "polish",
+          "release"]
+SKILL_NAMES = {p.name for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").is_file()}
+
+
+def run(*args):
+    result = subprocess.run([sys.executable, str(SCRIPT), "--json", *map(str, args)],
+                            capture_output=True, text=True, encoding="utf-8")
+    return result.returncode, json.loads(result.stdout)
+
+
+def brief_of(name="indie-3d-godot"):
+    return json.loads((ROOT / f"evals/one-shot/{name}.json").read_text(encoding="utf-8"))
+
+
+def init(tmp_path, brief):
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    path = tmp_path / "brief.json"
+    path.write_text(json.dumps(brief), encoding="utf-8")
+    plan = tmp_path / "plan.json"
+    code, out = run("init", "--brief", path, "--out", plan)
+    assert code == 0, out
+    return path, plan
+
+
+def load(plan):
+    return json.loads(plan.read_text(encoding="utf-8"))
+
+
+def finish(plan, task):
+    """Drive one task through the whole state machine, as the orchestrator does."""
+    if task["human"]:
+        assert run("set", plan, task["id"], "handoff", "--note", "upload is the person's")[0] == 0
+        return
+    for status, note in (("doing", None), ("review", None), ("done", "evidence: log")):
+        args = ["set", plan, task["id"], status] + (["--note", note] if note else [])
+        code, out = run(*args)
+        assert code == 0, out
+
+
+def test_eval_briefs_exist():
+    names = {b.stem for b in BRIEFS}
+    assert {"jam-2d-web", "indie-2d-godot", "indie-3d-godot", "aaa-3d-unreal"} <= names
+
+
+@pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
+def test_every_brief_plans_every_phase_with_real_skills(tmp_path, brief):
+    code, out = run("check-brief", brief)
+    assert code == 0, out
+    _, plan_path = init(tmp_path, json.loads(brief.read_text(encoding="utf-8")))
+    plan = load(plan_path)
+    assert {t["phase"] for t in plan["tasks"]} == set(PHASES)
+    named = {s for t in plan["tasks"] for s in t["skills"]}
+    assert named <= SKILL_NAMES, named - SKILL_NAMES
+    assert all(t["accept"] for t in plan["tasks"])
+    assert any(t["role"] == "reviewer" for t in plan["tasks"])
+    code, out = run("check", plan_path)
+    assert code == 0, out
+
+
+def test_scope_grows_tasks_not_stops(tmp_path):
+    sizes = {}
+    for name in ("jam-2d-web", "indie-3d-godot", "aaa-3d-unreal"):
+        _, plan = init(tmp_path / name, brief_of(name))
+        tasks = load(plan)["tasks"]
+        sizes[name] = len(tasks)
+        assert {t["phase"] for t in tasks} == set(PHASES)
+    assert sizes["jam-2d-web"] < sizes["indie-3d-godot"] < sizes["aaa-3d-unreal"]
+
+
+@pytest.mark.parametrize("name", ["jam-2d-web", "aaa-3d-unreal"])
+def test_a_whole_run_reaches_release_without_a_stop(tmp_path, name):
+    brief, plan = init(tmp_path, brief_of(name))
+    milestones = []
+    for _ in range(500):
+        code, out = run("next", plan, "--max", "4")
+        assert code == 0, out
+        batch = out["data"]["batch"]
+        if not batch:
+            assert out["data"]["complete"], out
+            break
+        owned = [p for t in batch for p in t["owns"]]
+        assert len(owned) == len(set(owned))
+        for task in batch:
+            finish(plan, task)
+        code, out = run("status", plan, "--progress", tmp_path / "progress.md")
+        if out["data"]["milestone_reached"] not in milestones:
+            milestones.append(out["data"]["milestone_reached"])
+    else:
+        raise AssertionError("the run did not finish")
+    order = ["concept", "prototype", "vertical-slice", "alpha", "beta", "release"]
+    reached = [m for m in milestones if m]
+    assert reached[-1] == "release"
+    assert reached == sorted(reached, key=order.index)
+    assert "Resume" in (tmp_path / "progress.md").read_text(encoding="utf-8")
+    decisions = tmp_path / "decisions.json"
+    decisions.write_text(json.dumps([{"date": "2026-12-18", "skill": "vfx", "question": "Glow?",
+                                      "choice": "Soft glow", "auto": True}]), encoding="utf-8")
+    code, out = run("report", plan, "--brief", brief, "--decisions", decisions,
+                    "--out", tmp_path / "report.md")
+    assert code == 0, out
+    report = (tmp_path / "report.md").read_text(encoding="utf-8")
+    assert "Glow? **Soft glow**" in report
+    assert "not by people" in report
+
+
+def test_batches_never_share_owned_paths(tmp_path):
+    _, plan = init(tmp_path, brief_of("aaa-3d-unreal"))
+    data = load(plan)
+    for task in data["tasks"]:
+        if task["phase"] in ("setup", "design", "prototype", "fun-gate"):
+            task["status"] = "done"
+    data["tasks"].append({"id": "level-01-extra", "phase": "production", "role": "designer",
+                          "title": "Overlaps level 01", "skills": [], "owns": ["levels/"],
+                          "depends": [], "accept": ["x"], "human": False, "status": "todo",
+                          "attempts": 0, "notes": []})
+    plan.write_text(json.dumps(data), encoding="utf-8")
+    code, out = run("next", plan, "--max", "40")
+    assert code == 0
+    owned = [p for t in out["data"]["batch"] for p in t["owns"]]
+    for i, first in enumerate(owned):
+        for second in owned[i + 1:]:
+            a, b = first.rstrip("/"), second.rstrip("/")
+            assert not (a == b or a.startswith(b + "/") or b.startswith(a + "/")), (a, b)
+
+
+def test_ownerless_task_runs_alone(tmp_path):
+    _, plan = init(tmp_path, brief_of("jam-2d-web"))
+    data = load(plan)
+    for task in data["tasks"]:
+        if task["phase"] not in ("polish", "release"):
+            task["status"] = "done"
+    plan.write_text(json.dumps(data), encoding="utf-8")
+    code, out = run("next", plan, "--max", "4")
+    assert code == 0
+    assert [t["id"] for t in out["data"]["batch"]] == ["polish-01"]
+
+
+def test_review_rounds_end_in_failed_and_block_dependents(tmp_path):
+    _, plan = init(tmp_path, brief_of("jam-2d-web"))
+    for _ in range(3):
+        assert run("set", plan, "setup-project", "doing")[0] == 0
+        assert run("set", plan, "setup-project", "review")[0] == 0
+        code, out = run("set", plan, "setup-project", "todo", "--note", "fix the logs")
+        assert code == 0
+    assert out["data"]["task"]["status"] == "failed"
+    assert out["next"] == "replan"
+    code, out = run("status", plan)
+    assert "setup-project" in out["data"]["failed"]
+    assert "playtest-harness" in out["data"]["blocked_by_failed"]
+
+
+def test_transitions_and_notes_are_enforced(tmp_path):
+    _, plan = init(tmp_path, brief_of("jam-2d-web"))
+    assert run("set", plan, "pillars", "done")[0] == 2  # todo cannot jump to done
+    assert run("set", plan, "pillars", "skipped")[0] == 2  # needs a note
+    assert run("set", plan, "pillars", "handoff", "--note", "x")[0] == 2  # not a human task
+    assert run("set", plan, "pillars", "doing")[0] == 0
+    assert run("set", plan, "pillars", "review")[0] == 0
+    assert run("set", plan, "pillars", "done")[0] == 2  # done needs evidence
+    assert run("set", plan, "missing", "doing")[0] == 2
+
+
+def test_add_checks_the_whole_plan(tmp_path):
+    _, plan = init(tmp_path, brief_of("jam-2d-web"))
+    good = {"id": "boss-room", "phase": "production", "role": "designer", "title": "Boss room",
+            "owns": ["levels/boss/"], "depends": ["fun-gate"], "accept": ["bot beats it"]}
+    assert run("add", plan, "--task", json.dumps(good))[0] == 0
+    looped = dict(good, id="loop-a", depends=["loop-a"])
+    assert run("add", plan, "--task", json.dumps(looped))[0] == 2
+    unknown = dict(good, id="ghost", depends=["nothing-here"])
+    assert run("add", plan, "--task", json.dumps(unknown))[0] == 2
+    early = dict(good, id="too-early", phase="setup", depends=["fun-gate"])
+    assert run("add", plan, "--task", json.dumps(early))[0] == 2
+    assert run("add", plan, "--task", "[1, 2]")[0] == 2
+
+
+def test_init_never_replaces_a_plan_in_progress(tmp_path):
+    brief, plan = init(tmp_path, brief_of("jam-2d-web"))
+    code, out = run("init", "--brief", brief, "--out", plan)
+    assert code == 2
+    assert "resumed" in out["summary"]
+
+
+@pytest.mark.parametrize("change, expected", [
+    ({"scope": "huge"}, "'scope'"),
+    ({"effort": "max"}, "'effort'"),
+    ({"acceptance": []}, "'acceptance'"),
+    ({"acceptance": [{"id": "A1", "criterion": "x"}]}, "'check'"),
+    ({"game": "Bad Name"}, "'game'"),
+    ({"date": "17/12/2026"}, "'date'"),
+    ({"content": {"levels": 0}}, "content.levels"),
+    ({"allowed": {"install_tools": "yes"}}, "'allowed'"),
+])
+def test_brief_problems_are_reported(tmp_path, change, expected):
+    brief = copy.deepcopy(brief_of())
+    brief.update(change)
+    path = tmp_path / "brief.json"
+    path.write_text(json.dumps(brief), encoding="utf-8")
+    code, out = run("check-brief", path)
+    assert code == 1
+    assert expected in "\n".join(out["data"]["problems"])
+
+
+def test_broken_plan_files_are_bad_input(tmp_path):
+    path = tmp_path / "plan.json"
+    path.write_text("{not json", encoding="utf-8")
+    assert run("next", path)[0] == 2
+    path.write_text(json.dumps({"tasks": [{"id": "a"}]}), encoding="utf-8")
+    code, out = run("check", path)
+    assert code == 1
+    assert "phases with no task" in "\n".join(out["data"]["problems"])
+
+
+def test_report_flags_an_unfinished_plan(tmp_path):
+    brief, plan = init(tmp_path, brief_of("jam-2d-web"))
+    code, out = run("report", plan, "--brief", brief, "--decisions", tmp_path / "none.json",
+                    "--out", tmp_path / "report.md")
+    assert code == 1
+    assert out["data"]["unfinished"]
+    assert (tmp_path / "report.md").is_file()

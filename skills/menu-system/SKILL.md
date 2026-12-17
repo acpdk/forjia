@@ -44,6 +44,12 @@ transitions (`ui-art-direction`); save file format and cloud sync (`save-systems
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | What should the main menu look like? | a simple list over the game's world, cheap and fast to load / full-screen art behind the menu, needs key art / in the world itself, like a book or radio you use (immersive, costs more, harder to read) | *Always*, before step 2 |

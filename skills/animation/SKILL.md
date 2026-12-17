@@ -45,6 +45,12 @@ combat timing design (`combat-design`), pixel-art animation (`art-2d`), cutscene
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | How should moving and attacking feel? | Snappy and arcade (short wind-ups, fast control return, like *Celeste*) / Weighty and deliberate (longer wind-ups and follow-through, like *Dark Souls*) / Floaty (slow arcs, gentle landings) | *Always*, before step 2; ask for one or two games whose feel they like |

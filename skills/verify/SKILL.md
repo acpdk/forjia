@@ -38,6 +38,12 @@ inside each craft skill), the full ship list (`release-checklist`), planning wha
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | A check failed and the fix is outside this task: hold the task or accept it as known debt? | Keep the task open and fix it now (recommended) / call the rest done and record the failure in `docs/debt.md` (only if players will not notice it) / undo the change | *Always*, at step 9 when the summary exits 1 |

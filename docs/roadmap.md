@@ -5,10 +5,15 @@
 145 skills, the `forjia` toolkit and MCP server, one-command install for eight agents, Godot
 engine operations tested with Godot 4.8, CI on Linux, macOS and Windows.
 
-## 0.2: proven on real projects
+## 0.2: one shot, proven on real projects
+
+Done: one-shot runs (one kickoff round, `game-orchestrator`, seven role agents, bot fun gate,
+checkpoints and resume, final report) with the eval briefs in `evals/one-shot/`.
 
 Exit criteria:
 - A person outside the project builds a small game with ForjIA from `gamedev-start` to a build.
+- Each eval brief in `evals/one-shot/` run end to end by an agent with zero questions after the
+  kickoff, builds that start and every acceptance criterion passed (D13).
 - Unity and Unreal operations run against real editors on a reference machine (D2).
 - Unverified agent paths confirmed or corrected (D4); copied-skill edits survive uninstall (D1).
 - No critical debt.

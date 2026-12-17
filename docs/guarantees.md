@@ -50,3 +50,30 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_skills.py::test_valid_skill_passes
 - Test: tests/test_skills.py::test_decision_points_need_a_table_that_names_decision_cards
 - Test: tests/test_scripts.py::test_catalog_check_finds_missing_and_unknown
+
+## G8. A one-shot plan runs every phase to release for every scope, without a stop
+
+- Test: tests/skills/test_game_orchestrator.py::test_every_brief_plans_every_phase_with_real_skills
+- Test: tests/skills/test_game_orchestrator.py::test_scope_grows_tasks_not_stops
+- Test: tests/skills/test_game_orchestrator.py::test_a_whole_run_reaches_release_without_a_stop
+- Test: tests/skills/test_game_orchestrator.py::test_review_rounds_end_in_failed_and_block_dependents
+- Not tested: an end-to-end run with a model building a real game (D13)
+
+## G9. Tasks that run in parallel never own the same files
+
+- Test: tests/skills/test_game_orchestrator.py::test_batches_never_share_owned_paths
+- Test: tests/skills/test_game_orchestrator.py::test_ownerless_task_runs_alone
+
+## G10. A one-shot run asks nothing after the kickoff, and every skill says so
+
+- Test: tests/skills/test_decision_cards_scripts.py::test_one_shot_run_asks_nothing_after_the_kickoff
+- Test: tests/test_skills.py::test_decision_points_need_a_table_that_names_decision_cards
+- Test: tests/test_agents.py::test_every_agent_has_valid_frontmatter_and_never_asks
+- Test: tests/test_agents.py::test_agents_match_the_role_briefs
+
+## G11. A fun gate passed by bots is never reported as passed by people
+
+- Test: tests/skills/test_find_the_fun_bot_mode.py::test_bot_example_passes_and_warns_about_people
+- Test: tests/skills/test_find_the_fun_bot_mode.py::test_bot_pass_needs_the_reviewer
+- Test: tests/skills/test_game_orchestrator.py::test_a_whole_run_reaches_release_without_a_stop
+- Not tested: whether bot measures predict what people find fun (D14)

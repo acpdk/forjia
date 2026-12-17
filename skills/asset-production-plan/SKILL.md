@@ -43,6 +43,12 @@ milestone criteria (`scope-and-milestones`).
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Will the game be sold? | Yes, or maybe later (only assets that allow commercial use) / No, it stays free (non-commercial assets allowed) | *Always*, before step 4 |
@@ -69,7 +75,8 @@ free "Other" option.
    with every attribution the licences require; the build ships it.
 6. **Check** after every change to the list:
    `python scripts/check_asset_list.py docs/assets.csv --commercial --notices THIRD_PARTY_NOTICES.md`
-   (drop `--commercial` only for a free game the person confirmed).
+   (drop `--commercial` only for a free game the person confirmed; in a one-shot run, only when
+   the brief says the game is free).
 7. **Milestone review.** `python scripts/check_asset_list.py docs/assets.csv --milestone CURRENT --files ENGINE_ASSET_DIR`:
    every asset due by the milestone is `verified` and present, or cut on record.
 8. **Report** counts by state and what blocks the milestone, in plain words.

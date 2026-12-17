@@ -43,6 +43,12 @@ Ask each as a decision card (`decision-cards`): the options below, recommended f
 always a free "Other" option. Show a rendered sample with every card here: the mock-up SVG,
 a font specimen, or colour swatches. People choose looks by seeing them.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | What style should the menus have? | themed to the world: frames, textures and colours from the game, like *Hades* / clean minimal: flat panels, lots of space, like *Celeste* / in the world: on objects and screens in the game, like *Dead Space* | *Always*, before step 2 (skip if `ui-hud-design` recorded it); show the reference board |
@@ -81,7 +87,9 @@ a font specimen, or colour swatches. People choose looks by seeing them.
    (use `--min-px 26` when a console or TV is a target). Fix until exit 0.
 9. **Render the mock-up** with `--mockup docs/ui-mockup.svg` for a sheet of every component
    state, and mock up the main menu and one dense screen in Penpot (open source) or Figma.
-   Show both to the person; record the approval in the decision log.
+   Show both to the person; record the approval in the decision log. In a one-shot run a
+   fresh reviewer compares them with `docs/art-direction.md` and the pillars instead, and the
+   choice is recorded with `"auto": true`.
 10. **Apply the theme in the engine** once (Godot Theme, Unity TSS, Unreal styles, O3DE
     states). See [engine theming](references/engine-theming.md). Build a "UI zoo" screen
     with every component in every state.

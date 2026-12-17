@@ -31,7 +31,8 @@ verification of one change (`verify`), design documents (`game-docs`).
 ## Inputs
 
 - `game.yaml` and the game sheet (`docs/game-sheet.md`, from `game-sheet-template`). No sheet →
-  propose one with what you know and ask the person to confirm it before code is written.
+  propose one with what you know and ask the person to confirm it before code is written; in a
+  one-shot run, fill it from `.forjia/brief.json` instead and let the reviewer check it.
 - `docs/debt.md` (known debt), `docs/guarantees.md` (guarantees and their tests) when they exist.
 - The current milestone and its exit criteria (`scope-and-milestones`).
 - `.forjia/decisions.json`: choices already taken. Ask only the cards in Decision points that are
@@ -58,6 +59,12 @@ fit the game, do not ignore it silently: say which, why, and record it in the ga
 
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
+
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|

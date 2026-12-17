@@ -38,6 +38,12 @@ but steps the person chose to skip, and a `forjia doctor` that passes.
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Install the missing tools now? | Install all now (recommended: everything works from the start) / only the essentials now / show me each one first | *Always*, at step 3, before any install |
@@ -52,7 +58,10 @@ free "Other" option.
 2. **Show the plan** in plain language: what gets installed, from where, and why. Installs use
    only commands from each project's documentation or the package manager's official catalogue
    (`env/tools.yaml`); everything else is a link to the official download page.
-3. **Get a yes.** Ask the install card, and the optional-extras card when the plan lists
+3. **Get a yes.** In a one-shot run the kickoff already answered it: install only when
+   `.forjia/brief.json` has `allowed.install_tools: true`, and never paid tools unless
+   `allowed.paid_tools` is true; otherwise use what is installed and record the choice.
+   Guided: ask the install card, and the optional-extras card when the plan lists
    optional plugins. Nothing is installed or changed before the person agrees.
 4. **Apply.** `forjia setup apply --dry-run`, read it, then `forjia setup apply --yes`. Safe
    actions run (package installs, `git lfs install`, `.gitattributes`, `.gitignore`); the rest

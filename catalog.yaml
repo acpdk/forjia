@@ -107,15 +107,15 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/disciplines/create-game-assets
     review: adopted
+  decision-cards:
+    layer: core
+    source: forjia
+    review: forjia
   defold-core:
     layer: engines
     source: "upstream@70affc7"
     upstream_path: skills/other-engines/defold-core
     review: adopted
-  decision-cards:
-    layer: core
-    source: forjia
-    review: forjia
   design-lessons:
     layer: craft
     source: forjia
@@ -208,6 +208,10 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/workflows/game-loop
     review: adopted
+  game-orchestrator:
+    layer: core
+    source: forjia
+    review: forjia
   game-sheet-template:
     layer: method
     source: forjia

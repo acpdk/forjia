@@ -40,6 +40,12 @@ reads the map (engine skills, `godot-tilemap`, `unity-tilemap-2d` upstream).
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | How should the world be split? | Rooms of one to a few screens, with a transition between them (like *Celeste*) / One connected world loaded in chunks, scrolling freely (like *Terraria*) / One small single map (fine for a jam) | *Always*, before step 3, when `level-design` has not decided it |
