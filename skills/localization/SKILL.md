@@ -147,6 +147,8 @@ of filling a column."
 
 - `dialogue-writing`: the lines, written with placeholders and context in mind.
 - `ui-hud-design`: layouts that grow with text.
+- `ui-art-direction`: fonts and fallbacks that cover every language; `menu-system`,
+  `settings-and-options`: the menu and setting labels to translate.
 - `accessibility`: subtitles presentation in every language.
 - `audio-mix`: VO loudness per language.
 - `dialogue-systems` (upstream): localisation IDs in Ink and Yarn.

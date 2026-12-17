@@ -155,6 +155,8 @@ players who find them uncomfortable."
 - `combat-design`: enemy telegraphs and damage; hit feedback is tiered here.
 - `animation`: anticipation and follow-through poses; `vfx`: particle bursts; `audio-mix`: impact sounds.
 - `accessibility`: the comfort options are on its basic checklist.
+- `ui-art-direction`: menu motion, transitions and UI sounds; `settings-and-options`: the
+  settings screen that holds the shake slider.
 - `decision-cards`: how every question here is asked.
 
 ## Sources

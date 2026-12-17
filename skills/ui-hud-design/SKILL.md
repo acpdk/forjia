@@ -1,13 +1,12 @@
 ---
 name: ui-hud-design
 description: >
-  Designs a game's HUD and menus: information hierarchy (critical, secondary, ambient),
-  diegetic vs non-diegetic choices, readability at TV and handheld distance, text size and
-  contrast, one scaling policy, safe areas, controller and keyboard navigation with focus, a
-  screen stack for menu flow and an event-driven HUD. Use for HUD, menus, inventory or shop
-  screens, "can't read the UI", "stuck in the menu with a gamepad" or UI that breaks at other
-  resolutions. Not for teaching mechanics (use ux-onboarding) or engine widget APIs (use the
-  engine skill).
+  Designs a game's HUD and the readability rules every screen follows: information hierarchy
+  (critical, secondary, ambient), diegetic vs non-diegetic choices, readability at TV and
+  handheld distance, text size and contrast, one scaling policy, safe areas, controller and
+  keyboard focus, and an event-driven HUD. Use for HUD, inventory or shop screens, "can't read
+  the UI" or UI that breaks at other resolutions. Not for the menu set and flow (use
+  menu-system), the UI's look (use ui-art-direction) or teaching mechanics (use ux-onboarding).
 ---
 
 # UI and HUD design
@@ -18,13 +17,15 @@ colours and sizes checked by a script, a screen-flow map, and captures at severa
 
 ## When to use
 
-- Designing or reviewing a HUD, a pause or settings menu, inventory, shop, map or dialogue box.
+- Designing or reviewing a HUD, inventory, shop, map or dialogue box.
 - UI clips or overlaps at another resolution or aspect ratio, ignores notches or TV overscan.
-- A gamepad or keyboard player gets stuck in a menu, or focus disappears.
+- A gamepad or keyboard player loses focus on a HUD, inventory or shop screen.
 - Text is too small, low contrast, or meaning is carried by colour alone.
 
-**Not this skill:** teaching mechanics and prompt wording (`ux-onboarding`); widget, theme and focus
-APIs of one engine (`godot-ui-control` upstream and the engine skills); button pop and transition
+**Not this skill:** the full menu set, screen stack and save slots (`menu-system`); settings
+content and graphics quality presets (`settings-and-options`); fonts, colours and component
+states of the UI style (`ui-art-direction`); teaching mechanics and prompt wording
+(`ux-onboarding`); widget, theme and focus APIs of one engine (`godot-ui-control` upstream and the engine skills); button pop and transition
 juice (`game-feel`); rebinding logic (`input-systems` upstream); string tables (`localization`);
 the full accessibility checklist (`accessibility`).
 
@@ -67,7 +68,8 @@ free "Other" option.
    anchors and containers, never hard-coded positions. Critical UI inside the safe area.
    See [layout and flow](references/layout-and-flow.md).
 6. **Map the screen flow** with [the template](assets/screen-flow.md) as a stack: push overlays, pop
-   on back; only the top screen takes input; the screen below regains focus.
+   on back; only the top screen takes input; the screen below regains focus. The full menu set,
+   its flow spec and checker belong to `menu-system`.
 7. **Make every screen navigable without a pointer**: initial focus on open, predictable neighbours,
    focus style distinct from hover, focus trapped in modals, back always works.
 8. **Drive the HUD from events** (`health_changed`), set the initial value on connect, never poll
@@ -146,6 +148,9 @@ layout at several screen sizes."
 
 ## Related skills
 
+- `menu-system`: menu screens, flow, back and focus rules, save slots.
+- `settings-and-options`: settings tabs, graphics presets, rebinding, persistence.
+- `ui-art-direction`: UI style guide, fonts, colours, states, motion.
 - `ux-onboarding`: what the UI teaches and when.
 - `accessibility`: text scaling, subtitles, colour-blind options, menu narration.
 - `localization`: string tables and text expansion inside the layout.
