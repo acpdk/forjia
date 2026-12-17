@@ -83,7 +83,10 @@ free "Other" option.
 | Feel | "floaty", "no impact", juice, screen shake, coyote time | `game-feel` |
 | Combat | enemies, bosses, damage, "too hard", "unfair hit" | `combat-design`, `ai-behavior-design` |
 | Economy | currency, prices, loot, XP curve, crafting balance | `economy-and-balancing` |
-| UI | HUD, menus, readable text, controller navigation | `ui-hud-design`, `ux-onboarding` |
+| UI | HUD, readable text, controller navigation | `ui-hud-design`, `ux-onboarding` |
+| Menus | Title, pause, save slots, dialogs, back and focus flow | `menu-system` |
+| Settings | Graphics quality presets, display, audio sliders, controls, rebinding | `settings-and-options` |
+| UI look | UI style, fonts, colours, component states, menu motion | `ui-art-direction` |
 | Tutorial | "players don't understand", onboarding, first five minutes | `ux-onboarding` |
 | Access | subtitles, colour-blind, remapping, difficulty options | `accessibility` |
 | Multiplayer | co-op, PvP, servers, lag, cheating | `multiplayer-design` |

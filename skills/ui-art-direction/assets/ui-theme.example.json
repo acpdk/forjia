@@ -1,0 +1,159 @@
+{
+  "name": "Lantern Keeper UI theme",
+  "mood": ["warm", "weathered", "hopeful"],
+  "reference_height": 1080,
+  "languages": ["en", "es", "fr", "de", "ja"],
+  "fonts": [
+    {
+      "role": "display",
+      "family": "Cinzel",
+      "licence": "OFL-1.1",
+      "source": "https://fonts.google.com/specimen/Cinzel",
+      "languages": ["en", "es", "fr", "de"],
+      "fallbacks": [
+        {
+          "family": "Noto Serif JP",
+          "licence": "OFL-1.1",
+          "source": "https://fonts.google.com/noto/specimen/Noto+Serif+JP",
+          "languages": ["ja"]
+        }
+      ]
+    },
+    {
+      "role": "text",
+      "family": "Noto Sans",
+      "licence": "OFL-1.1",
+      "source": "https://fonts.google.com/noto/specimen/Noto+Sans",
+      "languages": ["en", "es", "fr", "de"],
+      "fallbacks": [
+        {
+          "family": "Noto Sans JP",
+          "licence": "OFL-1.1",
+          "source": "https://fonts.google.com/noto/specimen/Noto+Sans+JP",
+          "languages": ["ja"]
+        }
+      ]
+    }
+  ],
+  "type_scale": {
+    "caption": 18,
+    "body": 22,
+    "subtitle": 28,
+    "heading": 36,
+    "title": 56
+  },
+  "colors": {
+    "background": "#0E1116",
+    "surface": "#1B2230",
+    "surface_hover": "#263044",
+    "border": "#6B7A93",
+    "text": "#F2EBDD",
+    "text_muted": "#B9B2A3",
+    "accent": "#F2A93B",
+    "accent_pressed": "#C9822A",
+    "on_accent": "#1A1206",
+    "error": "#FF6B6B",
+    "focus": "#FFD27A",
+    "disabled_bg": "#232833",
+    "disabled_fg": "#6F7682"
+  },
+  "pairs": [
+    {"fg": "text", "bg": "background", "use": "body"},
+    {"fg": "text", "bg": "surface", "use": "body"},
+    {"fg": "text_muted", "bg": "surface", "use": "body"},
+    {"fg": "on_accent", "bg": "accent", "use": "body"},
+    {"fg": "error", "bg": "surface", "use": "body"},
+    {"fg": "accent", "bg": "background", "use": "large"},
+    {"fg": "focus", "bg": "surface", "use": "focus"},
+    {"fg": "border", "bg": "background", "use": "non-text"}
+  ],
+  "components": {
+    "button": {
+      "states": {
+        "normal": {"bg": "surface", "fg": "text", "border_color": "border", "border_width": 2},
+        "hover": {"bg": "surface_hover", "fg": "text", "border_color": "border", "border_width": 2},
+        "focus": {"bg": "accent", "fg": "on_accent", "outline_color": "focus", "outline_width": 4},
+        "pressed": {"bg": "accent_pressed", "fg": "on_accent", "border_width": 0},
+        "disabled": {"bg": "disabled_bg", "fg": "disabled_fg", "border_width": 0}
+      }
+    },
+    "toggle": {
+      "states": {
+        "normal": {"bg": "surface", "fg": "text", "border_color": "border", "border_width": 2},
+        "focus": {"bg": "surface", "fg": "text", "outline_color": "focus", "outline_width": 4},
+        "pressed": {"bg": "accent_pressed", "fg": "on_accent"},
+        "checked": {"bg": "accent", "fg": "on_accent"},
+        "disabled": {"bg": "disabled_bg", "fg": "disabled_fg"}
+      }
+    },
+    "slider": {
+      "states": {
+        "normal": {"bg": "surface", "fg": "text", "border_width": 0},
+        "focus": {"bg": "surface", "fg": "text", "outline_color": "focus", "outline_width": 3},
+        "pressed": {"bg": "surface_hover", "fg": "text"},
+        "disabled": {"bg": "disabled_bg", "fg": "disabled_fg"}
+      }
+    },
+    "dropdown": {
+      "states": {
+        "normal": {"bg": "surface", "fg": "text", "border_color": "border", "border_width": 2},
+        "focus": {"bg": "accent", "fg": "on_accent"},
+        "pressed": {"bg": "accent_pressed", "fg": "on_accent"},
+        "disabled": {"bg": "disabled_bg", "fg": "disabled_fg"}
+      }
+    },
+    "tab": {
+      "states": {
+        "normal": {"bg": "background", "fg": "text_muted", "border_width": 0},
+        "focus": {"bg": "accent", "fg": "on_accent"},
+        "pressed": {"bg": "accent_pressed", "fg": "on_accent"},
+        "selected": {"bg": "surface", "fg": "text"},
+        "disabled": {"bg": "background", "fg": "disabled_fg"}
+      }
+    },
+    "list_item": {
+      "states": {
+        "normal": {"bg": "surface", "fg": "text", "border_width": 0},
+        "focus": {"bg": "accent", "fg": "on_accent"},
+        "pressed": {"bg": "accent_pressed", "fg": "on_accent"},
+        "disabled": {"bg": "surface", "fg": "disabled_fg"}
+      }
+    },
+    "tooltip": {
+      "interactive": false,
+      "states": {"normal": {"bg": "background", "fg": "text", "border_color": "border", "border_width": 2}}
+    },
+    "dialog": {
+      "interactive": false,
+      "states": {"normal": {"bg": "surface", "fg": "text", "border_color": "border", "border_width": 2}}
+    },
+    "prompt_glyph": {
+      "interactive": false,
+      "states": {"normal": {"bg": "text", "fg": "background"}}
+    }
+  },
+  "motion": {
+    "normal": {
+      "button_feedback": {"ms": 100, "easing": "standard", "type": "scale"},
+      "focus_move": {"ms": 150, "easing": "standard", "type": "color"},
+      "screen_enter": {"ms": 250, "easing": "emphasized-decelerate", "type": "slide"},
+      "screen_exit": {"ms": 200, "easing": "emphasized-accelerate", "type": "slide"},
+      "dialog_open": {"ms": 200, "easing": "emphasized-decelerate", "type": "scale"},
+      "tooltip_show": {"ms": 100, "easing": "standard", "type": "fade"}
+    },
+    "reduced": {
+      "button_feedback": {"ms": 0, "easing": "linear", "type": "color"},
+      "focus_move": {"ms": 0, "easing": "linear", "type": "none"},
+      "screen_enter": {"ms": 150, "easing": "linear", "type": "fade"},
+      "screen_exit": {"ms": 100, "easing": "linear", "type": "fade"},
+      "dialog_open": {"ms": 100, "easing": "linear", "type": "fade"},
+      "tooltip_show": {"ms": 0, "easing": "linear", "type": "none"}
+    }
+  },
+  "sounds": {
+    "hover": "sfx_ui_hover",
+    "confirm": "sfx_ui_confirm",
+    "back": "sfx_ui_back",
+    "error": "sfx_ui_error"
+  }
+}

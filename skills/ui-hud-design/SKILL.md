@@ -18,12 +18,14 @@ colours and sizes checked by a script, a screen-flow map, and captures at severa
 
 ## When to use
 
-- Designing or reviewing a HUD, a pause or settings menu, inventory, shop, map or dialogue box.
+- Designing or reviewing a HUD, inventory, shop, map or dialogue box.
 - UI clips or overlaps at another resolution or aspect ratio, ignores notches or TV overscan.
 - A gamepad or keyboard player gets stuck in a menu, or focus disappears.
 - Text is too small, low contrast, or meaning is carried by colour alone.
 
-**Not this skill:** teaching mechanics and prompt wording (`ux-onboarding`); widget, theme and focus
+**Not this skill:** the full menu set, screen stack and save slots (`menu-system`); settings
+content and graphics quality presets (`settings-and-options`); fonts, colours and component
+states of the UI style (`ui-art-direction`); teaching mechanics and prompt wording (`ux-onboarding`); widget, theme and focus
 APIs of one engine (`godot-ui-control` upstream and the engine skills); button pop and transition
 juice (`game-feel`); rebinding logic (`input-systems` upstream); string tables (`localization`);
 the full accessibility checklist (`accessibility`).
@@ -146,6 +148,9 @@ layout at several screen sizes."
 
 ## Related skills
 
+- `menu-system`: menu screens, flow, back and focus rules, save slots.
+- `settings-and-options`: settings tabs, graphics presets, rebinding, persistence.
+- `ui-art-direction`: UI style guide, fonts, colours, states, motion.
 - `ux-onboarding`: what the UI teaches and when.
 - `accessibility`: text scaling, subtitles, colour-blind options, menu narration.
 - `localization`: string tables and text expansion inside the layout.

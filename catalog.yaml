@@ -330,6 +330,10 @@ skills:
     layer: tools
     source: forjia
     review: forjia
+  menu-system:
+    layer: craft
+    source: forjia
+    review: forjia
   multiplayer-design:
     layer: craft
     source: forjia
@@ -467,6 +471,10 @@ skills:
     layer: production
     source: forjia
     review: forjia
+  settings-and-options:
+    layer: craft
+    source: forjia
+    review: forjia
   shader-programming:
     layer: craft
     source: "upstream@70affc7"
@@ -518,6 +526,10 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/genres/tower-defense
     review: adopted
+  ui-art-direction:
+    layer: craft
+    source: forjia
+    review: forjia
   ui-hud-design:
     layer: craft
     source: forjia
