@@ -32,19 +32,34 @@ design.
 - `docs/design.md` (pillars, core and meta loops) and the scope plan from `scope-and-milestones`
   (expected hours of play).
 - Existing data tables (CSV, spreadsheet, engine data assets).
-- Ask the user only: how long the game should last, and whether progress should feel generous or
-  scarce. Decide rates, prices and curves yourself.
+- `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
+  there. Decide rates, prices and curves yourself.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How long should the game last? | the hours in the scope plan / shorter, so it can be finished in a weekend / longer, with a post-game to keep playing | *Always*, before step 2, unless the scope plan sets it |
+| How should progress feel? | steady: each purchase takes about the same effort / generous: rewards flow, like a power fantasy / scarce: every coin counts, like a survival game | *Always*, before step 3 |
+| How many kinds of money or resources? | one currency plus a few materials / one currency only (simplest to read) / a separate currency per activity (needs more balancing) | before step 1 |
+| How should random rewards work? | random, with a guaranteed drop after a few misses / fixed rewards, no luck / pure luck (long dry spells happen) | before step 1, when the game has drops or loot |
+| What should players spend on late in the game? | upgrades that keep growing / cosmetics and decoration / repairs and consumables | before step 1, indie scope and above |
 
 ## Workflow
 
-1. **Draw the flows.** List every source (rewards, drops, sales, passive income), every sink
+1. **Draw the flows.** Ask the currencies, random-rewards and late-spending cards (Decision
+   points). List every source (rewards, drops, sales, passive income), every sink
    (prices, repairs, consumables, fees, upgrades), every converter (crafting turns A into B) and
    every currency. Write it as a diagram or table in `docs/economy.md`; a sink missing here is a
    bug later. See [economy patterns](references/economy-patterns.md).
-2. **Anchor prices to time.** For each key item, decide the play hour the player should afford it
-   (from the scope plan), then derive the price from expected income at that hour.
-3. **Choose curves** for income, costs and XP (linear, polynomial, exponential) on purpose. See
-   [progression curves](references/progression-curves.md).
+2. **Anchor prices to time.** Ask the game-length card. For each key item, decide the play hour the
+   player should afford it (from the scope plan), then derive the price from expected income at
+   that hour.
+3. **Choose curves** from the progress-feel card, for income, costs and XP (linear, polynomial,
+   exponential) on purpose. See [progression curves](references/progression-curves.md).
 4. **Keep the numbers in one data file** (CSV or spreadsheet exported to CSV/JSON) that the engine
    loads; no prices in code.
 5. **Write the economy spec** from [the template](assets/economy.json) to `docs/economy.json`.
@@ -101,6 +116,8 @@ design.
 - **One currency for everything** → one sink drains every system → separate soft currencies per
   loop when they compete.
 - **A dominant option** → choices collapse → each option wins in some situation.
+- **"Should it be generous?" as an open question** → a non-expert stalls → ask a card with
+  concrete feels and example games, plus "Other".
 - **Random rewards without a floor** → long droughts feel broken → pity timers or guaranteed drops
   after N attempts.
 
@@ -130,6 +147,7 @@ them without touching code."
 - `quest-design`: quest rewards as sources.
 - `multiplayer-design`: trading, duplication and server authority for shared economies.
 - Upstream `rpg`, `survival-crafting`, `tower-defense`, `card-game`: genre economies.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

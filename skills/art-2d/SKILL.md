@@ -31,24 +31,40 @@ engine. Exports are always scripted so a change in the source file rebuilds ever
 - `game.yaml`: `game.dims`, `game.art_style`, `engine.name`, `targets`, `host.gpu`
   (VRAM for local AI generation).
 - Target display: base resolution (e.g. 320×180, 640×360, 1920×1080), pixels per unit, camera
-  zoom. Decide them from the Defaults if missing and tell the user.
-- The asset plan list (names, frame counts, sizes), style guide, references. Ask the user only
-  about the look when no reference exists, and for pixel art always ask for a reference image
-  first (Codixel method).
+  zoom. Read them from `.forjia/decisions.json` first; if missing, ask the pixel-size card.
+- The asset plan list (names, frame counts, sizes), style guide, references.
+- `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that are
+  still open; for pixel art the reference card always comes first (Codixel method).
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Which picture should the pixel art start from? | A reference you give me (keeps your idea exact) / One I find or generate for you to approve / Draw straight away without one (fastest, least control) | *Always*, before step 3, for pixel art |
+| How big should the pixels look? | 320×180 screen with 16 px tiles (big, chunky pixels) / 640×360 screen with 32 px tiles (finer detail, more drawing work) / HD painted sprites, no visible pixels (like *Hollow Knight*) | *Always*, before step 1, when not set in `game.yaml`; show a small mock-up of each |
+| Which colours? | One small fixed palette for the whole game (most consistent) / A palette per area or world / Free colours per asset (most freedom, harder to keep consistent) | Before step 1; show the palettes as swatches |
+| Who makes the art? | Drawn here by hand in Krita or LibreSprite (full control) / Free CC0 packs plus a few custom sprites (fastest, less unique) / Local AI generation from an approved reference (needs an NVIDIA GPU with ≥ 6 GB VRAM, or its cloud option) | Before step 2 |
+| How smooth should animations be? | Fewer frames: idle 4, walk 6, attack 4 (snappy, quicker to make) / More frames: idle 8, run 8, attack 6 (smoother, more drawing work) | Before step 4, when sprites animate; show a test loop when cheap |
 
 ## Workflow
 
-1. **Fix the technical frame**: base resolution, tile or sprite size, pixels per unit, palette,
-   filtering (nearest for pixel art, linear otherwise). Write it in the style guide.
-2. **Choose the tool** with [tools and commands](references/tools-and-commands.md):
-   Krita for painted sprites, illustrations, UI art; Inkscape for vector icons and UI shapes;
-   LibreSprite for frame-by-frame pixel animation; GIMP 3 for batch fixes on many files.
-3. **Pixel art → Codixel method** ([pixel art](references/pixel-art-codixel.md)): reference image
-   first, pixelate, rig, animate, preview in context before writing game files, measure instead
+1. **Fix the technical frame**: ask the pixel-size and colours cards (Decision points), then set
+   base resolution, tile or sprite size, pixels per unit, palette, filtering (nearest for pixel art,
+   linear otherwise). Write it in the style guide.
+2. **Choose the tool**: ask the who-makes-the-art card, then pick with
+   [tools and commands](references/tools-and-commands.md): Krita for painted sprites, illustrations,
+   UI art; Inkscape for vector icons and UI shapes; LibreSprite for frame-by-frame pixel animation;
+   GIMP 3 for batch fixes on many files.
+3. **Pixel art → Codixel method** ([pixel art](references/pixel-art-codixel.md)): ask the reference
+   card first, pixelate, rig, animate, preview in context before writing game files, measure instead
    of eyeballing. Use the Codixel skill if installed.
 4. **Author with export in mind**: one source file per asset family (`.kra`, `.svg`, `.ase`),
    layers named for export (Krita Batch Exporter tags such as `Hero_idle e=png s=100`), sprites
    on a fixed canvas with the pivot at the same pixel in every frame (feet at the bottom centre).
+   Set frame counts from the animation-smoothness card.
 5. **Export by command, never by hand**:
    - Krita single image: `krita --export --export-filename out.png in.kra`; animation frames:
      `krita --export-sequence --export-filename frames/run_.png run.kra`.
@@ -113,6 +129,8 @@ engine. Exports are always scripted so a change in the source file rebuilds ever
 - **Tiles show lines between them** → tile bleeding with filtering or atlas without padding →
   add 1–2 px extruded padding (`--spacing`/`--margin` in Tiled) or nearest filtering.
 - **Text baked into UI art** → cannot be localised → keep text in the engine's UI labels.
+- **Open questions like "what look do you want?"** → a non-expert stalls → ask a card with concrete
+  sizes, palettes or example games, plus "Other" for their own idea.
 - **AI generation drifts in style** → unrelated prompts → generate from the approved reference
   (img2img/ControlNet in krita-ai-diffusion) and keep the palette fixed.
 
@@ -139,6 +157,7 @@ looks in the game at its real size."
 - `character-design`: silhouettes and shape language.
 - `asset-conventions`: names and folders. `asset-production-plan`: the list and the style guide.
 - Engine skills: sprite import, filtering, atlases.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

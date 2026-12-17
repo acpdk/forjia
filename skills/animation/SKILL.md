@@ -37,27 +37,40 @@ combat timing design (`combat-design`), pixel-art animation (`art-2d`), cutscene
 4. The combat timing table from `combat-design` when it exists: it decides the windup, active and
    recovery a move needs; this skill makes the animation hit those frames and adds the
    control-return frame and the animation principles.
-5. Ask the user only: the feel they want (snappy and arcade, weighty and deliberate, floaty) and
-   one or two games whose feel they like.
+5. `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that are
+   still open.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How should moving and attacking feel? | Snappy and arcade (short wind-ups, fast control return, like *Celeste*) / Weighty and deliberate (longer wind-ups and follow-through, like *Dark Souls*) / Floaty (slow arcs, gentle landings) | *Always*, before step 2; ask for one or two games whose feel they like |
+| How fair and readable should enemy attacks be? | Clear long warnings (easy to read and dodge) / Shorter warnings for skilled players (harder, still answerable) / Mixed: weak enemies warn long, bosses vary | Before step 4, when enemies attack |
+| How exaggerated should the motion be? | Moderate, one level for the whole cast (believable but lively) / Strong, cartoony squash and stretch (like *Cuphead*) / Subtle and realistic | Before step 5; show one key pose at each level when cheap |
+| How many animations for the first version? | Only the core loop actions (fastest to playable) / Full move list for each character (more polish, more time) | Before step 1, when `scope` is indie or larger |
 
 ## Workflow
 
-1. **List actions** per character: locomotion, actions, reactions, idles, transitions. Mark which
-   ones gameplay depends on; those get frame data.
+1. **List actions** per character (ask the how-many card first): locomotion, actions, reactions,
+   idles, transitions. Mark which ones gameplay depends on; those get frame data.
 2. **Fill the frame-data table** from `assets/frame-data.csv`: `startup` (anticipation),
    `active` (the action happens), `recovery`, and `control_return` (the frame where input is
-   accepted again; the start of the cancel window). Use the game's simulation frame rate.
+   accepted again; the start of the cancel window). Use the game's simulation frame rate. Ask
+   the feel card (Decision points) and set the timings from the answer.
 3. **Player actions: responsive first.** Keep player anticipation short; Cooper notes that too
    little anticipation makes an action weightless and too much makes it unresponsive. Sell weight
    in the follow-through instead, and give control back before the follow-through ends.
-4. **Enemy actions: readable first.** Make enemy telegraphs longer than the player's anticipation
-   so the player can dodge or block (Cooper). For each enemy attack, name the player action meant
-   to answer it in `answered_by`; the script checks the telegraph is longer than that action's
-   startup.
-5. **Apply the principles** (details in `references/principles.md`): slow in and slow out for
-   weight, arcs (break them on purpose for impacts), consistent exaggeration across the whole
-   cast, squash and stretch through limb extension when the rig cannot scale bones, secondary
-   action layered additively.
+4. **Enemy actions: readable first.** Ask the enemy-warning card. Make enemy telegraphs longer than
+   the player's anticipation so the player can dodge or block (Cooper). For each enemy attack, name
+   the player action meant to answer it in `answered_by`; the script checks the telegraph is longer
+   than that action's startup.
+5. **Apply the principles** (details in `references/principles.md`); ask the exaggeration card: slow
+   in and slow out for weight, arcs (break them on purpose for impacts), consistent exaggeration
+   across the whole cast, squash and stretch through limb extension when the rig cannot scale bones,
+   secondary action layered additively.
 6. **Secondary motion by physics.** Cloth, hair and loose parts on physics or spring bones so they
    keep moving across animation changes, instead of keying them into every clip.
 7. **Work pose to pose**: key poses first, review timing with the user, then breakdowns and
@@ -115,6 +128,8 @@ by playtesting the feel the user chose.
 - Exaggeration differs between animators → the cast looks like different games → write the
   exaggeration level in the style guide and review side by side.
 - Linear interpolation everywhere → robotic motion → ease in and out except at impacts.
+- "What feel do you want?" asked as an open question → a non-expert stalls → ask the feel card
+  with concrete options and example games, plus "Other" for their own words.
 - Timing designed at 30 fps, game runs at 60 → frame counts halve in meaning → record fps in the
   table and convert.
 
@@ -141,6 +156,7 @@ enemy attack can be answered and that you get control back before each animation
 - `vfx`: telegraph and impact effects synced to frame data.
 - Engine animation skills (`godot-animation`, `unity-animation`, and others): state machines and
   animation events.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

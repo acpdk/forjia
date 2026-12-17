@@ -34,14 +34,26 @@ rules (`accessibility`); store-page text and release (`release-checklist`).
 - `game.yaml` (`targets`, `scope`); the engine's localisation system (Godot translations from CSV or
   gettext PO and `tr()`; Unity Localization package; Unreal Localization Dashboard).
 - Existing UI and dialogue files.
-- Ask the user only: which languages, and whether voice will be translated or subtitled. Decide the
-  key scheme, table format and checks yourself.
+- `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
+  there. Decide the key scheme, table format and checks yourself.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Which languages at launch? | English only, ready for more later (string table from day one) / a few big Latin-script languages (e.g. French, German, Spanish, Portuguese) / also languages with other scripts (Russian, Chinese, Japanese, Arabic; needs new fonts, Arabic needs mirrored menus) | *Always*, before step 1 |
+| What happens to recorded voices in other languages? | keep the original voices with subtitles in every language / record new voices per language (cost per line and per language) / no recorded voices | *Always*, before step 9, when the game has voice |
+| Who translates? | professional translators with the kit / fans or volunteers, reviewed by a native speaker / machine translation reviewed by a native speaker | before step 9 |
 
 ## Workflow
 
-1. **Create the string table** from [the template](assets/strings.csv) in the engine's format (CSV is
-   read by Godot and converts easily for Unity and Unreal): `key`, `context`, `max_chars`, the source
-   language column, one column per target language.
+1. **Create the string table** (ask the languages card first) from [the
+   template](assets/strings.csv) in the engine's format (CSV is read by Godot and converts easily
+   for Unity and Unreal): `key`, `context`, `max_chars`, the source language column, one column per
+   target language.
 2. **Route every visible string through the table** (Godot `tr("menu.play")`, Unity
    `LocalizedString`, Unreal `FText` with `LOCTEXT`/`NSLOCTEXT`); no literal text in scenes or code.
 3. **Write whole sentences with named placeholders**: `"You picked up {item}."`, never
@@ -59,8 +71,9 @@ rules (`accessibility`); store-page text and release (`release-checklist`).
    clipping.
 8. **Choose fonts** that cover every target script (Latin with accents, Cyrillic, CJK, Arabic) with
    fallbacks; test RTL mirroring if needed.
-9. **Prepare the translator kit** with [the kit brief](assets/loc-kit-brief.md): the table, context,
-   glossary, character names, screenshots per string group.
+9. **Prepare the translator kit** (ask the voices and translators cards) with [the kit
+   brief](assets/loc-kit-brief.md): the table, context, glossary, character names, screenshots per
+   string group.
 10. **Import translations**, re-run the checker with `--require-complete`, capture every screen in
     every language, and get a native speaker to review in context (linguistic QA).
 
@@ -109,6 +122,8 @@ rules (`accessibility`); store-page text and release (`release-checklist`).
   locale formatting.
 - **Gendered or plural assumptions** → wrong agreement → placeholders with context; plural rules.
 - **Translating at the end** → no time to fix layouts → pseudo-localise from the first UI.
+- **"Which languages?" as an open question** → a non-expert stalls → ask a card with concrete
+  language groups and what each costs, plus "Other".
 - **Voice recorded before the script is final** → expensive re-records → lock the script first.
 
 ## Explain to the user
@@ -136,6 +151,7 @@ of filling a column."
 - `audio-mix`: VO loudness per language.
 - `dialogue-systems` (upstream): localisation IDs in Ink and Yarn.
 - `release-checklist`: store pages and ratings per region.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

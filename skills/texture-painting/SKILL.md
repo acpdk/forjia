@@ -31,23 +31,38 @@ with a render that shows it on the model.
 - `game.yaml`: `game.art_style`, `engine.name`, `game.scope`, `host.gpu` (VRAM matters for
   ArmorPaint's neural nodes), `tools`.
 - The low-poly mesh with clean UVs and its bakes (`blender-uv-bake`): normal, AO.
-- The art direction (style guide, palette) and reference images. Ask the user only for the look
-  of this model ("new or battle-worn?") if the style guide does not say.
+- The art direction (style guide, palette) and reference images.
+- `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that the
+  style guide and the log do not answer.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How should this model be painted? | I guide you step by step in ArmorPaint (open source; ready-made builds are paid, or build it free from source) / Simple masks in Blender Texture Paint (free, less detail) / Skip painting: one tileable material from `materials-procedural` (fastest) | *Always*, before step 2 |
+| New or worn? | Lightly used: wear on edges, dirt in cavities / Clean and new / Heavily battle-worn, with scratches and grime | *Always*, before step 3; show a quick render of each on the model when cheap |
+| What painting style? | Follow the game's art style (keeps assets consistent) / Realistic materials / Hand-painted look with painted light and shade | Before step 3, when the style guide does not say |
+| How sharp should the textures be? | 2048 px for heroes, 1024 px for props (balanced) / 1024 px for everything (smaller download, softer) / 4096 px for close-up heroes (sharpest, largest; aa and aaa) | Before step 4, when the asset plan gives no resolution |
 
 ## Workflow
 
 1. **Check the inputs.** `forjia review mesh MODEL.blend` passes (UVs, no overlap). Bakes exist.
    Export the mesh for painting as glTF: `forjia export MODEL.blend --engine godot --out art/paint/`
    (glTF is the most direct import for ArmorPaint; FBX and OBJ also work).
-2. **Pick the tool** from [tool choice](references/tool-choice.md): ArmorPaint for 3D painting;
-   Blender Texture Paint for simple masks; Krita or GIMP for touch-ups on the exported PNGs.
-3. **Paint in ArmorPaint** with the guided steps in [ArmorPaint steps](references/armorpaint-steps.md).
-   Give the user one numbered step at a time, each with its check, because ArmorPaint has no
-   documented command line or batch mode. Base layers first (material per part), then
-   wear on edges, dirt in cavities, then decals and unique detail.
-4. **Export** with the preset that matches the engine (generic PBR for Godot and glTF, Unreal
-   or Unity packing presets for those engines) at the resolution from the asset plan, 8-bit PNG.
-   Files go to `art/textures/<asset>/`.
+2. **Pick the tool**: ask the how-to-paint card, then use [tool choice](references/tool-choice.md):
+   ArmorPaint for 3D painting; Blender Texture Paint for simple masks; Krita or GIMP for touch-ups
+   on the exported PNGs.
+3. **Paint in ArmorPaint** with the guided steps in
+   [ArmorPaint steps](references/armorpaint-steps.md). Give the user one numbered step at a time,
+   each with its check, because ArmorPaint has no documented command line or batch mode. Ask the
+   new-or-worn and style cards first. Base layers first (material per part), then wear on edges,
+   dirt in cavities, then decals and unique detail.
+4. **Export** with the preset that matches the engine (generic PBR for Godot and glTF, Unreal or
+   Unity packing presets for those engines) at the resolution from the asset plan or its card, 8-bit
+   PNG. Files go to `art/textures/<asset>/`.
 5. **Measure the maps.**
    `python skills/texture-painting/scripts/map_set_check.py art/textures/crate --name crate --set separate`
    (`--set orm` for packed ORM, `unity-urp` or `unity-hdrp` for Unity layouts). Fix every
@@ -104,6 +119,8 @@ with a render that shows it on the model.
   once before painting; the check flags mixed sizes.
 - **ArmorPaint slows down or crashes** → texture resolution or layer count too high for the
   GPU → paint at 2048² and export at the same size; reduce layers; neural nodes need ≥ 6 GB VRAM.
+- **Open question "how should it look?"** → a non-expert stalls → ask the new-or-worn card with
+  concrete options and a quick render, plus "Other".
 - **Agent promises automatic painting** → there is no batch interface → guide the user step by
   step and verify each export with the script.
 
@@ -128,6 +145,7 @@ and physically sensible, then show you the model with its new textures."
 - `art-2d`: Krita and GIMP batch work for 2D art.
 - `textures-to-engine`: packing, compression and colour spaces.
 - `character-design`, `character-modeling`: the look and the mesh.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

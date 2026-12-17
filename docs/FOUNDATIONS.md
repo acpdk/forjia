@@ -19,7 +19,8 @@ In priority order. When two collide, the earlier one wins and the pull request s
    standard CLI and stdio MCP server, so no agent, model or vendor is required. Linux, macOS and
    Windows are equal targets.
 4. **Simple for non-experts.** One command installs everything. Agents ask the person only about
-   the game (vision, scope, style, platforms, money) and decide technical matters themselves.
+   the game (vision, scope, style, platforms, money), as decision cards with a recommended option
+   and a free answer, and decide technical matters themselves.
 
 The binding promises behind these pillars are in [guarantees.md](guarantees.md).
 

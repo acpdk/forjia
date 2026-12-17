@@ -30,7 +30,20 @@ inside each craft skill), the full ship list (`release-checklist`), planning wha
 - `game.yaml` (engine, budgets, milestone). Validate it first: `forjia project validate`.
 - What changed in this task: files touched, scenes affected, assets added.
 - The project's test suite location if one exists (Godot `tests/`, Unity `Assets/Tests`, Unreal automation tests).
-- Ask the user nothing technical. Ask only if you need them to play the build on their own machine.
+- `.forjia/decisions.json`: choices already taken. Ask nothing technical; ask only the cards in
+  Decision points.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| A check failed and the fix is outside this task: hold the task or accept it as known debt? | Keep the task open and fix it now (recommended) / call the rest done and record the failure in `docs/debt.md` (only if players will not notice it) / undo the change | *Always*, at step 9 when the summary exits 1 |
+| A warning is left that this task cannot fix: what now? | Note it in the report and in debt with its reason (recommended when play is not affected) / fix it now, even if the task grows | At step 5 |
+| The change is over budget (speed, memory or size): what now? | Optimise before calling it done (recommended) / raise the budget in `game.yaml` with `performance-budgets` / cut or simplify the new content | At step 7 when `data.problems` is not empty |
+| Can you play the build on your own computer to confirm it? | Yes, now (recommended: only your machine shows real visuals and speed) / later: the report marks it unconfirmed | At step 10 for visual or performance changes checked without a GPU |
 
 ## Workflow
 
@@ -45,15 +58,19 @@ Save every envelope to `.forjia/verify/` so the report is built from files.
 4. **Look at the PNG.** Open it and describe what you see in one sentence. A blank, black or
    magenta image is a failure even when the envelope says `ok`.
 5. **Logs.** `forjia engine logs --since 30m > .forjia/verify/03-logs.json`. Any error fails;
-   every warning is either fixed or listed in the report with its reason.
+   every warning is either fixed or listed in the report with its reason (ask the warning card
+   when the fix is outside this task).
 6. **Assets.** For new or changed assets: `forjia asset check PATH... --strict > .forjia/verify/04-assets.json`
    (add `--budget KEY` for a hero mesh).
 7. **Budget.** `forjia budget > .forjia/verify/05-budget.json`. Add `--build PATH` after a build.
+   On a budget problem, ask the over-budget card.
 8. **Tests.** `forjia engine test > .forjia/verify/06-test.json`. A change to logic without a test
    is not done (see `gamedev-method`).
 9. **Summarise.** `python scripts/summarize_envelopes.py .forjia/verify/*.json --require-artifacts`.
-   Exit 0 means every step passed and every file named in the envelopes exists.
+   Exit 0 means every step passed and every file named in the envelopes exists. On exit 1 with a
+   fix outside this task, ask the block-or-debt card.
 10. **Report** to the user with the template in [report template](assets/report-template.md).
+    For visual or performance changes checked without a GPU, ask the play-it-yourself card.
 
 Skip a step only when it cannot apply (no assets changed → skip 6) and say which step was
 skipped and why.
@@ -142,6 +159,7 @@ and that nothing is called finished until the check passes.
 - `release-checklist`: the full sign-off before shipping.
 - Engine skills (`engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`, `engine-cryengine`):
   how each contract operation is implemented and its manual fallback.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

@@ -52,6 +52,11 @@ size, platforms), recommends an engine and the tools to install, and creates the
 then on, ask for what you want to see ("add a boss", "the jump feels floaty", "make the music
 change in combat") and `gamedev-router` picks the skills that own it.
 
+Every choice that shapes your game comes as a decision card: a few concrete options with what
+each means, one recommended, and always a last option to say exactly what you want in your own
+words. Say "ask me more" or "ask me less" at any time to change how many cards you get
+(`collaboration.questions` in `game.yaml`: `few`, `normal` or `many`).
+
 ## How it is organised
 
 | Layer | What it holds | Examples |

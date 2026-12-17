@@ -32,16 +32,29 @@ sound an action should make (`audio-design` upstream, `game-feel`).
 - `game.yaml`: `game.art_style` and genre (retro, realistic, stylised), `targets`, `engine.name`.
 - The audio list from the asset plan: event, description, one-shot or loop, 2D or 3D, count.
   If it is missing, derive it from the game's actions and say so.
-- Ask the user only about the character of the sound when the style does not decide it ("chunky
-  arcade coin or soft chime?").
+- `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that the
+  style and the log do not answer.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| What should the game sound like? | Match the art style: retro synth for pixel and arcade, recorded sounds for realistic (consistent) / Retro arcade synth bleeps (sfxr) / Realistic recorded sounds / Soft, designed sounds | *Always*, before step 1; play two or three quick sfxr or library samples with the card |
+| How should pickups and menus sound? | Chunky arcade coin / Soft chime / Very quiet clicks | Before step 1, when UI or pickup sounds are on the list; play a sample of each |
+| Where do the sounds come from? | Free CC0 libraries and generators (no cost) / Recorded by you (unique, takes time) / Paid sound libraries (wide choice, costs money) | Before step 1 |
+| How much variety for repeated sounds? | 4–8 footsteps per surface, 3–5 hits (natural, no machine-gun repeats) / 1–2 each (fastest, fine for a jam) | Before step 3 |
 
 ## Workflow
 
-1. **Pick the source per sound** ([sources and tools](references/sources-and-tools.md)):
-   retro and arcade → sfxr/jsfxr; realistic → CC0 libraries or recordings; designed UI sounds →
-   synthesis or layered sources. Record source and licence in the asset plan.
+1. **Pick the source per sound**: ask the sound-character, pickups and source cards, then use
+   [sources and tools](references/sources-and-tools.md): retro and arcade → sfxr/jsfxr; realistic →
+   CC0 libraries or recordings; designed UI sounds → synthesis or layered sources. Record source and
+   licence in the asset plan.
 2. **Collect raw files** in `audio/source/<category>/` (never edited in place).
-3. **Process in batch.**
+3. **Process in batch** (variation count from its card).
    `python skills/audio-sfx/scripts/sfx_batch.py audio/source/footsteps/*.wav --out audio/sfx/footsteps --variations 4 --format wav`
    trims silence, peak-normalises to −1 dBFS, writes `<stem>_01..04` with ±150 cent pitch and
    up to −2 dB volume changes (seeded). For longer sounds (ambiences over ~3 s) use
@@ -106,6 +119,8 @@ sound an action should make (`audio-design` upstream, `game-feel`).
   peak-normalise short sounds.
 - **Pitch-shifted variation sounds chipmunky** → shift too large → keep within ±200 cents;
   use different source takes for bigger differences.
+- **Open question "how should it sound?"** → a non-expert stalls → ask a card with concrete
+  options and a quick sample, plus "Other".
 - **Audacity commands do nothing** → mod-script-pipe disabled or Audacity closed →
   `audacity_pipe.py --check`, enable the module, restart Audacity.
 
@@ -129,6 +144,7 @@ versions so they don't feel repetitive. Everything is named so the game and you 
 - `audio-to-engine`: import settings, streaming, mono for 3D, random containers.
 - `music-production`, `adaptive-music`: music and its loops.
 - `asset-conventions`: project-wide naming.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

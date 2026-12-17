@@ -31,34 +31,48 @@ and impact (`game-feel`), what the scene says (`dialogue-writing`), the ending's
 1. The scene's story beat (story bible, story graph node or quest step) and its dialogue lines.
 2. `game.yaml`: `dims`, `genre`, `scope`, engine (for the sequencer it offers).
 3. The gameplay camera the scene starts from and returns to.
-4. Ask the user only: whether they prefer story told while playing or in cutscenes, and the mood
-   of the scene.
+4. `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
+   there.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How should story scenes be told? | while playing: the player keeps control, the camera guides the eye / walk-and-talk: the player can move or look while it plays / cutscenes for big moments only | *Always*, before step 1 |
+| What mood should this scene have? | the mood the story beat calls for, plus two contrasting ones (e.g. tense / tender / triumphant) | before step 3 |
+| How long may this scene take? | as short as the beat allows / longer, a showcase moment for a key story beat | before step 5 |
+| Should scenes have black cinema bars? | no, keep the full screen and HUD visible / yes, during cutscenes only | before step 9, when the scene has no player control |
 
 ## Workflow
 
-1. **Decide the control level first**, cheapest loss of control first:
+1. **Decide the control level first** with the story-scenes card (Decision points), cheapest
+   loss of control first:
    - **full**: player keeps control; camera hints only (look-at, framing, a slow-down zone);
    - **partial**: player can move or look while the scene plays (walk-and-talk);
    - **none**: a cutscene. Use it only for what the player cannot do or should not miss.
 2. **Write the beat in one line**: what changes for the player after this scene. A scene without a
    change is a candidate to cut or make playable.
-3. **Break it into shots** (sizes and grammar in `references/shot-grammar.md`): establish (wide),
-   relate (medium, over-the-shoulder), emphasise (close-up), react. Vary sizes between consecutive
-   shots.
+3. **Break it into shots** for the mood card (sizes and grammar in `references/shot-grammar.md`):
+   establish (wide), relate (medium, over-the-shoulder), emphasise (close-up), react. Vary sizes
+   between consecutive shots.
 4. **Set the line of action** between the two main subjects and keep every shot on one side of
    it (the 180-degree rule) so characters keep their screen direction. To change sides, use a
    shot on the line or a camera move across it that the player sees happen.
-5. **Time it**: a duration per shot, read the dialogue aloud against it, keep the scene as short
-   as the beat allows.
+5. **Time it**: a duration per shot, read the dialogue aloud against it, keep the scene as long
+   as the length card allows.
 6. **Make it skippable**: every shot without player control can be skipped; a skip jumps to the
    same end state (flags, positions, items) the full scene produces.
 7. **Plan the hand-off**: the last shot ends close to the gameplay camera position, or blends to it
    over a short time; the player character faces the direction play continues in.
 8. **Fill the shot list** from `assets/shot-list.csv` and check it:
    `python scripts/check_shot_list.py shot-list.csv`.
-9. **Block in engine** with the engine's sequencer (Godot AnimationPlayer, Unity Timeline with
-   Cinemachine, Unreal Sequencer), capture key frames with `forjia engine capture` and review
-   them with the user. Implementation details go to the engine skill and `camera-systems`.
+9. **Block in engine** (letterbox as the bars card chose) with the engine's sequencer (Godot
+   AnimationPlayer, Unity Timeline with Cinemachine, Unreal Sequencer), capture key frames with
+   `forjia engine capture` and review them with the user. Implementation details go to the engine
+   skill and `camera-systems`.
 
 ## Defaults
 
@@ -102,6 +116,8 @@ and impact (`game-feel`), what the scene says (`dialogue-writing`), the ending's
   the gameplay camera can take over and blend.
 - Skip leaves flags unset → broken quests → skipping must apply the scene's end state.
 - Every shot the same size → flat scene → vary wide, medium and close.
+- "Do you want cutscenes?" asked as an open question → a non-expert stalls → ask a card with
+  concrete ways to tell the scene, plus "Other".
 - Gameplay event happens in a cutscene the player cannot affect → loss of agency → make it
   playable or show it in a partial-control moment.
 
@@ -126,6 +142,7 @@ hands back smoothly so you know where you are when play resumes."
 - `dialogue-writing`: lines and subtitle timing for the scene.
 - `lighting-and-mood`: lighting each shot.
 - `animation`: performance in the scene.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

@@ -32,13 +32,27 @@ tracking process and audits (`gamedev-method`).
 - `game.yaml` (`milestone`, `scope`, `targets`) and the design goals to test: pillars and target
   aesthetics (`design-pillars`), level briefs, onboarding plan.
 - The build or project to run.
-- Ask the user only: who can play (friends, community, strangers) and on which devices. Decide the
-  plan, tasks and questions yourself.
+- `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that are
+  still open. Write the plan, tasks and survey yourself.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Who should play? | People who match your audience and have not seen the game (most useful findings) / Friends and family (easiest to find, kinder answers) / Strangers from an online community (wider mix, harder to watch) | *Always*, before step 3 |
+| On which devices? | The main target device (what most players will use) / Every target platform (more setup, catches platform problems) / Only your own computer (fastest) | *Always*, before step 1 |
+| What should this round find out? | Can new players learn the game without help? (a good first round) / Do players find their way through the level? / Is the core loop fun to repeat? | Before step 1; adapt the options to the pillars and level briefs |
+| How will you watch them play? | In person, sitting beside them (most detail) / Remote, with screen and voice recorded / Unmoderated: they play alone and send the recording and survey (least effort, less insight) | Before step 4 |
+| How many rounds? | Several small rounds of about 5 new players, fixing between rounds / One bigger round (one date, no chance to test fixes in between) | Before step 3 |
 
 ## Workflow
 
-1. **Write the plan** from [the session plan](assets/session-plan.md): goal (one or two research
-   questions, e.g. "do players find the rope?"), build, participants, tasks, what to record.
+1. **Write the plan** from [the session plan](assets/session-plan.md): ask the devices and find-out
+   cards, then set the goal (one or two research questions, e.g. "do players find the rope?"),
+   build, participants, tasks, what to record.
 2. **AI smoke pass first** on the same build, so humans never hit a crash:
    - `forjia engine run --scene SCENE --seconds 60` for each scene in the test; any exception fails.
    - `forjia engine capture --scene SCENE --camera CAM --out captures/playtest/SCENE.png` at the
@@ -46,11 +60,12 @@ tracking process and audits (`gamedev-method`).
    - `forjia engine logs --since 30m`: zero errors.
    - Where the engine skill offers scripted input, play the critical path and fail on timeout (a
      soft-lock). See [AI playtests](references/ai-playtests.md).
-3. **Recruit 3–5 participants per round** who match the audience and have not seen the game.
-4. **Run each session** with the [observer sheet](assets/observer-sheet.md): give the task, ask them
-   to think aloud, do not explain, do not help (except to unblock a crash after noting it), record
-   screen and voice, timestamp every hesitation, failure, quote and emotion. See
-   [running sessions](references/running-sessions.md).
+3. **Recruit 3–5 participants per round** (ask the who and rounds cards) who match the audience and
+   have not seen the game.
+4. **Run each session** (ask the how-to-watch card) with the
+   [observer sheet](assets/observer-sheet.md): give the task, ask them to think aloud, do not explain, do not
+   help (except to unblock a crash after noting it), record screen and voice, timestamp every
+   hesitation, failure, quote and emotion. See [running sessions](references/running-sessions.md).
 5. **Ask afterwards**, not during: open questions ("What was going through your mind at the
    bridge?"), then a short survey tied to the target aesthetics.
 6. **Log every issue** in [the issue log](assets/issue-log.csv) as an observation with evidence
@@ -101,6 +116,8 @@ tracking process and audits (`gamedev-method`).
 - **Testing with the same people** → they learned the game → new participants each round.
 - **Humans testing a build that crashes** → wasted session → AI smoke pass first.
 - **Treating the loudest opinion as the priority** → rank by severity and frequency.
+- **Asking "who should test?" openly** → a non-expert stalls → ask the who card with concrete
+  groups, plus "Other".
 - **AI pass called a playtest** → a machine cannot tell confusion or fun → AI checks function;
   humans check experience.
 
@@ -130,6 +147,7 @@ happened."
 - `accessibility`: include players with impairments; collect accessibility feedback.
 - `performance-budgets`: frame-time captures during the same build.
 - `gamedev-method`: bug tracking and fixing process.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

@@ -31,19 +31,31 @@ cutscene staging (`cinematics-and-camera`).
 
 - `game.yaml`: `engine.name`, `game.scope`, `game.dims`, `conventions`.
 - The clip list from `animation` (names, frame counts, loop or one-shot, root motion or in place).
-  If missing, use the default list below and say so.
+  If missing, ask the clip-list card.
 - The model `.blend` with applied transforms (`blender-modeling` step 5).
-- Ask the user only about style ("snappy and cartoony or grounded?") when `animation` has not
-  decided it.
+- `.forjia/decisions.json`: choices already made (including the feel from `animation`). Ask only
+  the cards in Decision points that are still open.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How should the motion look? | Follow the feel chosen in `animation` (keeps the game consistent) / Snappy and cartoony / Grounded and realistic | *Always*, before step 7, when `animation` has not decided it; show one test clip when cheap |
+| How detailed should the skeleton be? | Body rig, about 35 bones (lighter, enough for gameplay) / Body plus face, about 160 bones (for close-up cameras and talking) / A few bones for a prop (doors, chests, turrets) | Before step 2 |
+| Which animations first? | Starter set: idle, walk, run, jump, attack, hit, death / Only 3–5 core clips (fastest, fine for a jam) | *Always*, before step 7, when `animation` gave no clip list |
+| Reuse Unreal's ready-made animations? | Yes, match the Unreal mannequin skeleton (Epic's animations work as they are) / No, own Rigify rig (more freedom, every clip made here) | Before step 2, for Unreal humanoids |
 
 ## Workflow
 
 1. **Prepare the mesh.** Transforms applied, character facing −Y, feet on Z = 0, origin between
    the feet: `forjia blender run skills/blender-modeling/scripts/apply_transforms.py --blend FILE.blend`.
-2. **Choose the rig** with the table in [rigging guide](references/rigging-guide.md): Rigify
-   Basic Human metarig for bipeds, Rigify animal metarigs for quadrupeds, a hand-made chain for props.
-   For Unreal-targeted humanoids that will reuse Epic animations, match the UE mannequin
-   skeleton instead (see the guide).
+2. **Choose the rig**: ask the skeleton card (and the Unreal card for Unreal humanoids), then use
+   the table in [rigging guide](references/rigging-guide.md): Rigify Basic Human metarig for bipeds,
+   Rigify animal metarigs for quadrupeds, a hand-made chain for props. For Unreal-targeted humanoids
+   that will reuse Epic animations, match the UE mannequin skeleton instead (see the guide).
 3. **Fit and generate.** Scale the metarig bones to the mesh joints (elbows and knees slightly
    bent forward so IK knows the bend direction), then generate. Headless:
    `bpy.ops.preferences.addon_enable(module="rigify")`, `bpy.ops.object.armature_basic_human_metarig_add()`,
@@ -57,9 +69,10 @@ cutscene staging (`cinematics-and-camera`).
 6. **Pose test.** Key an extreme pose (arms up, deep squat, twist) on a scratch action, render
    it with `skills/blender-modeling/scripts/contact_sheet.py`, look for collapsing joints. Delete the
    scratch action.
-7. **Animate: one action per clip.** Name actions `<Character>_<Clip>`; loops end in `_loop`.
-   Set each action's frame range to the clip only; for loops the last frame equals the first
-   pose and is excluded from playback (key frame 1 and frame N+1 identical, range 1..N).
+7. **Animate: one action per clip.** Ask the motion and first-animations cards if still open. Name
+   actions `<Character>_<Clip>`; loops end in `_loop`. Set each action's frame range to the clip
+   only; for loops the last frame equals the first pose and is excluded from playback (key frame 1
+   and frame N+1 identical, range 1..N).
 8. **Push to NLA.** `forjia blender run skills/blender-rigging-anim/scripts/actions_to_nla.py --blend FILE.blend -- --loop Hero_Run,Hero_Idle`.
    Each action gets its own muted NLA track and a fake user, so no clip is lost or merged.
 9. **Root motion decision** (table in Defaults). In-place clips keep the root bone at the
@@ -119,6 +132,8 @@ cutscene staging (`cinematics-and-camera`).
   `--loop` in `actions_to_nla.py`, or set the loop mode in the import dock.
 - **Character slides or snaps back** → root motion clip played in place, or vice versa →
   match the clip to the engine setting in [clip export](references/clip-export.md).
+- **Open question "what style of animation?"** → a non-expert stalls → ask the motion card with
+  concrete options and a test clip, plus "Other".
 - **`rigify_generate` poll fails headless** → metarig not active or not in object mode → set
   `view_layer.objects.active = metarig` and `mode_set(mode="OBJECT")` first.
 
@@ -144,6 +159,7 @@ demand, and the looping ones repeat without a hitch. Here is a frame from each o
 - `blender-to-engine`: export presets, deform-only bones, axis and scale.
 - Engine skills: animation state machines and retargeting in the engine.
 - `verify`: final run and capture.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

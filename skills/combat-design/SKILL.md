@@ -34,23 +34,39 @@ XP and damage formulas of RPGs (`rpg` upstream).
 - `docs/design.md` (pillars and target aesthetics): Challenge-first games need tighter windows and
   harder tests; Fantasy- or Narrative-first games need more forgiveness.
 - `game.yaml` (`genre`, `scope`, `targets`), the feel spec from `game-feel` (tick rate, buffer).
-- Ask the user only: how hard should it feel (relaxed, fair challenge, punishing), and one
-  reference game. Decide timings, numbers and composition yourself.
+- `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
+  there. Decide timings, numbers and composition yourself.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How hard should fights feel? | fair challenge: deaths feel earned, like *Hollow Knight* / relaxed: forgiving, the story or fantasy comes first / punishing: tight windows, like *Dark Souls* | *Always*, before step 1 |
+| How does the player defend? | dodge (move out of the way) / block and parry (stand ground, reward timing) / both (more to learn and tune) / no defence, avoid by positioning (shooters, bullet hell) | before step 1 |
+| How many enemies fight at once? | a few at a time, others wait their turn / one-on-one duels / big crowds of weak enemies, like *Vampire Survivors* | before step 5 |
+| How much should a boss differ from normal fights? | new attack patterns with clear warnings / bigger version of a known enemy (cheapest) / no bosses | before step 3, when the game has bosses |
+| Which difficulty options should players get? | a few sliders (damage taken, enemy aggression, timing windows) / easy, normal and hard presets / none, one difficulty for everyone | before step 9 |
 
 ## Workflow
 
-1. **List the player's verbs** (light attack, heavy attack, dodge, block, parry, shoot) with windup,
-   active and recovery in milliseconds (multiples of the step length) and damage, in `attacks.csv`.
+1. **List the player's verbs** after the difficulty and defence cards (Decision points): light
+   attack, heavy attack, dodge, block, parry, shoot, each with windup, active and recovery in
+   milliseconds (multiples of the step length) and damage, in `attacks.csv`.
 2. **Give every commitment a reward.** A longer windup or recovery must buy more damage, range,
    stagger or safety; otherwise the option is dominated and players ignore it.
-3. **Design enemies by role** (fodder, ranged, tank, support, elite, boss) in `combatants.csv`, with
-   hit points, a threat cost and a target number of hits to kill.
+3. **Design enemies by role** (ask the boss card if the game has bosses) (fodder, ranged, tank,
+   support, elite, boss) in `combatants.csv`, with hit points, a threat cost and a target number of
+   hits to kill.
 4. **Telegraph every enemy attack** in `attacks.csv`: a windup longer than the player's fastest
    attack windup and at least reaction + latency + the player's fastest defence; heavy attacks use
    two channels or more (pose, sound, VFX, voice). See [telegraphs and timing](references/telegraphs-and-timing.md).
-5. **Compose encounters** in `encounter-table.csv`: introduce one new enemy type at a time, mix roles
-   so the player must prioritise, cap simultaneous attackers, and order encounters on a rising,
-   sawtooth intensity curve. See [kill times and encounters](references/ttk-and-encounters.md).
+5. **Compose encounters** in `encounter-table.csv`: introduce one new enemy type at a time, mix
+   roles so the player must prioritise, cap simultaneous attackers as the crowd card chose, and
+   order encounters on a rising, sawtooth intensity curve. See [kill times and
+   encounters](references/ttk-and-encounters.md).
 6. **Check the tables**: `python scripts/check_combat.py --combatants data/combat/combatants.csv
    --attacks data/combat/attacks.csv --encounters data/combat/encounter-table.csv`.
 7. **Load the tables in the engine** (the engine skill: Godot resources/CSV import, Unity
@@ -58,8 +74,9 @@ XP and damage formulas of RPGs (`rpg` upstream).
 8. **Playtest a combat slice** (`playtesting`): watch deaths. Every death should be explainable by
    the player in one sentence ("I rolled too early"). Deaths players cannot explain are telegraph
    or readability bugs.
-9. **Add difficulty options** (damage taken, enemy aggression, timing windows, assist) with
-   `accessibility`; record them in the tables as multipliers, never as separate content.
+9. **Add difficulty options** as the options card chose (damage taken, enemy aggression, timing
+   windows, assist) with `accessibility`; record them in the tables as multipliers, never as
+   separate content.
 
 ## Defaults
 
@@ -106,6 +123,8 @@ XP and damage formulas of RPGs (`rpg` upstream).
 - **Two new enemy types in one encounter** → the player cannot tell which killed them → one at a time.
 - **Difficulty as separate content** → doubles the work → multipliers on the same tables.
 - **Numbers in code** → every tweak is a build → load from the CSV or data asset.
+- **"How hard should it be?" as an open question** → a non-expert stalls → ask a card with
+  concrete levels and example games, plus "Other".
 - **Recovery shorter than the enemy's punish window** → no risk → recovery must leave a window the
   enemy can punish, or the risk/reward collapses.
 
@@ -136,6 +155,7 @@ game's. A check confirms this every time we change a number."
 - `economy-and-balancing`: upgrades that change damage and HP over time.
 - `accessibility`: difficulty and assist options.
 - Upstream `game-ai`, `fps-shooter`, `rpg`: implementation and genre specifics.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

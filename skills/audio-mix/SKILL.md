@@ -34,19 +34,34 @@ barks and lines (`dialogue-writing`).
 1. `game.yaml`: `targets` (console/PC vs mobile decides the loudness target), `scope`, engine and
    any audio middleware.
 2. The sound list or folder; dialogue lines if voiced.
-3. Ask the user only: the overall feel (punchy and loud, cinematic and wide, calm) and the
-   platforms if `game.yaml` does not list them.
+3. `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that are
+   still open.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| What overall sound do you want? | Punchy and clear (action and arcade games) / Cinematic and wide: quiet moments, big hits / Calm and soft (cosy or puzzle games) | *Always*, before step 1 |
+| Where will people mostly listen? | TV or PC at home (-24 LUFS, the console and PC target) / Phones and handhelds (-18 LUFS, the mobile target, louder) | *Always*, before step 8, when `game.yaml` `targets` does not say |
+| When everything plays at once, what must stay clear? | Dialogue first, then threats and player feedback / Threats and player feedback first (little or no dialogue) / Music first (music-driven or rhythm games) | Before step 2 |
+| How much should music drop when someone speaks? | Gently, about -6 dB (speech clear, music still there) / Strongly (clearest speech, music nearly gone) / Not at all (music stays constant) | Before step 4, when the game has dialogue |
 
 ## Workflow
 
-1. **Bus layout** from `assets/mix-sheet.csv`: master ← music, sfx (player, world), dialogue,
-   ui. Every sound goes through a bus so settings sliders and ducking work.
-2. **Anchor on dialogue.** Set dialogue first at a comfortable level, then fit everything else
-   around it; dialogue intelligibility outranks music and ambience.
+1. **Bus layout** from `assets/mix-sheet.csv`, shaped by the overall-sound card: master ← music, sfx
+   (player, world), dialogue, ui. Every sound goes through a bus so settings sliders and ducking
+   work.
+2. **Anchor on the priority card's answer** (dialogue by default). Set dialogue first at a
+   comfortable level, then fit everything else around it; dialogue intelligibility outranks music
+   and ambience.
 3. **Priorities.** Rank sound categories by gameplay importance (threat cues and player feedback
    above ambience) and give the top ranks their own space in level and frequency.
-4. **Duck** music and ambience under dialogue and, if needed, under big impacts. Start from the
-   values in the mix sheet and tune by ear; avoid pumping (slow enough release).
+4. **Duck** (strength from its card) music and ambience under dialogue and, if needed, under big
+   impacts. Start from the values in the mix sheet and tune by ear; avoid pumping (slow enough
+   release).
 5. **Variations** for repeated sounds (footsteps, impacts, weapon fire): several takes with small
    random pitch and volume offsets and no immediate repeats. Implementation through
    `audio-design`.
@@ -109,6 +124,8 @@ barks and lines (`dialogue-writing`).
 - Ducking with fast release → music breathes after every line → slower release or lower ratio.
 - One footstep sample → machine-gun repetition → several takes and randomisation.
 - Every sound "important" → nothing stands out → rank categories and give way to the top ones.
+- "What feel do you want?" asked openly → a non-expert stalls → ask the overall-sound card with
+  concrete options, plus "Other".
 - Loudness range far above 20 LU → players ride the volume knob → compress quiet-to-loud jumps at
   bus level or raise quiet scenes.
 
@@ -134,6 +151,7 @@ PlayStation recommends, so your game sounds as loud as other games, not louder o
 - `adaptive-music`: music structure that the mix balances.
 - `audio-to-engine`: import, format and compression settings.
 - `dialogue-writing`: voiced lines and barks.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

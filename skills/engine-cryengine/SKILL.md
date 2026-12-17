@@ -34,18 +34,29 @@ engine (plan it with `scope-and-milestones` and the target engine skill), generi
 - `<Project>.cryproject` (JSON): engine version and plugins. Read with
   `forjia engine project.info`.
 - `host.os` must be Windows: the Sandbox Editor and Launcher run only on Windows.
-- Ask the user to confirm they accept manual steps and the update situation before starting.
+- `.forjia/decisions.json`: choices already taken. Ask the keep-CRYENGINE card (Decision
+  points) before starting unless it is recorded there.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| CRYENGINE has had no public update since 2022 and needs many manual steps: keep it? | Switch to Unreal Engine (recommended: high-end 3D with automation) / switch to O3DE (free and open source) / keep CRYENGINE and do the manual steps | *Always*, at step 1 |
+| How do you want the steps you do by hand in CRYENGINE? | One at a time: I wait and check each (recommended) / the full list for the task at once | At step 3 |
 
 ## Workflow
 
 1. **Confirm the choice.** Explain once: public updates stalled after 5.7.1 LTS (May 2022); no MCP
-   or headless automation; Windows only. Offer Unreal or O3DE. Record the decision in the game
-   sheet if the user keeps CRYENGINE.
+   or headless automation; Windows only. Ask the keep-CRYENGINE card. Record the decision in the
+   game sheet if the user keeps CRYENGINE.
 2. **Check the host.** `forjia env detect`: Windows, a DirectX 11/12 GPU, the CRYENGINE Launcher
    installed. Stop on Linux or macOS.
 3. **Run each operation** with `forjia engine <op>`. Most return `access: manual` with
-   `data.steps` and `data.verify`: give the steps to the user one at a time, wait, then run the
-   verify command. Steps for every operation are in [contract](references/contract.md).
+   `data.steps` and `data.verify`: give the steps in the way the manual-steps card chose, wait,
+   then run the verify command. Steps for every operation are in [contract](references/contract.md).
 
 | User says | Operation | What happens |
 |---|---|---|
@@ -129,6 +140,7 @@ of the work for you."
 - `gamedev-start`: engine choice; offer `engine-unreal` or `engine-o3de` instead.
 - `game-code-quality`: C++ and Lua structure.
 - `verify`, `blender-to-engine`, `build-and-ship`.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

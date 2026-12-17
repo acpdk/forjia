@@ -36,24 +36,40 @@ mixing the sounds (`audio-mix`); particle authoring (`vfx`); physics stability (
 - The simulation tick rate (Godot `physics/common/physics_ticks_per_second`, Unity fixed timestep,
   Unreal fixed frame rate if used); default 60 Hz.
 - The list of player-facing events (jump, land, hit, get hit, pickup, death, UI confirm).
-- Ask the user only for the intended weight and tone ("snappy and arcade" or "heavy and
-  grounded"), with a reference game if they have one. Decide all numbers yourself.
+- `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
+  there. Decide all numbers yourself.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How should controls feel? | snappy and arcade, like *Celeste* / heavy and grounded, like *Dark Souls* / floaty and calm, for exploration | *Always*, before step 1 |
+| How strong should hits and impacts feel? | clear but light: a short freeze and small shake on big hits only / big and juicy: freezes, shake and flashes on every hit / subtle: sound and small effects, almost no shake | before step 4 |
+| How forgiving should timing be? | forgiving: presses just before landing or just after a ledge still count / strict: only exact presses count (for experts) | before step 2 |
+| How much screen shake by default? | moderate, with a slider in options / none by default, players can turn it on / full | before step 6 |
 
 ## Workflow
 
-1. **Feel it raw.** Run the mechanic with all effects off (`forjia engine run`). Ask: does the input
-   register on the step it should? Can the player tell whether it worked? Fix control before polish.
-2. **Set the timing windows in steps**: input buffer, coyote time, attack buffer through recovery,
-   hit-stop. Steps are testable; "about 100 ms" is not. See [timing windows](references/timing-windows.md).
+1. **Feel it raw.** Ask the controls-feel card (Decision points). Run the mechanic with all effects
+   off (`forjia engine run`). Ask: does the input register on the step it should? Can the player
+   tell whether it worked? Fix control before polish.
+2. **Set the timing windows in steps**, as forgiving as the timing card chose: input buffer, coyote
+   time, attack buffer through recovery, hit-stop. Steps are testable; "about 100 ms" is not. See
+   [timing windows](references/timing-windows.md).
 3. **Hook real events.** Feedback fires from a state change (`landed`, `hit`, `picked_up`), never by
    polling. Under prediction or rollback, fire cosmetic feedback once.
-4. **Tier every event** (small, medium, large) and fire one bundle per tier from a single
-   `feedback(tier, position)` entry point so the game stays proportional. Start with two or three
-   channels; add one at a time until the event reads. See [feedback recipes](references/feedback-recipes.md).
+4. **Tier every event** (small, medium, large), as strong as the impacts card chose, and fire one
+   bundle per tier from a single `feedback(tier, position)` entry point so the game stays
+   proportional. Start with two or three channels; add one at a time until the event reads. See
+   [feedback recipes](references/feedback-recipes.md).
 5. **Run effects in simulation time.** Hit-stop freezes the world update for N steps while the tick
    keeps counting; shake decays per step; effects end at their rest values.
-6. **Add comfort options**: shake slider 0–1 (default below 1), reduce flashing, reduce camera
-   motion. With all reduced and sound muted, every medium and large event must still read.
+6. **Add comfort options**: shake slider 0–1 (default from the shake card, below 1), reduce
+   flashing, reduce camera motion. With all reduced and sound muted, every medium and large event
+   must still read.
 7. **Write the feel spec** from [the template](assets/feel-spec.json) to `docs/feel-spec.json` and run
    `python scripts/check_feel.py docs/feel-spec.json`.
 8. **Implement through the engine skill**, then **test**: an automated test that presses jump N
@@ -111,6 +127,8 @@ mixing the sounds (`audio-mix`); particle authoring (`vfx`); physics stability (
 - **Effects that never return to rest** → scale or offset drift → snap to rest at the end.
 - **Feedback that blocks input** → feels like lag → buffer through freezes and recovery.
 - **Visual-only feedback** → unreadable with shake off or for low-vision players → add sound or rumble.
+- **"How should it feel?" as an open question** → a non-expert stalls → ask a card with
+  concrete feels and example games, plus "Other".
 - **Time scale does not slow audio** in Godot or Unity → a long freeze plays the impact over a still
   frame → keep stops short.
 
@@ -137,6 +155,7 @@ players who find them uncomfortable."
 - `combat-design`: enemy telegraphs and damage; hit feedback is tiered here.
 - `animation`: anticipation and follow-through poses; `vfx`: particle bursts; `audio-mix`: impact sounds.
 - `accessibility`: the comfort options are on its basic checklist.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

@@ -33,34 +33,46 @@ characters and lore (`narrative-structure`, `worldbuilding-and-story`); numbers 
   `forjia project validate`.
 - Any existing `docs/design.md`, reference games the user named, and the game sheet from
   `game-sheet-template` if it exists.
-- Ask the user only about vision, and at most three questions:
-  1. "When someone finishes a session, what should they feel?" (maps to aesthetics)
-  2. "Name one or two games whose feeling you want, and what exactly you liked."
-  3. "What must this game never become?" (sharpens the pillars)
-- Decide the rest yourself (loop shape, priorities, what to cut) and say what you chose.
+- `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
+  there. Reference games the person names go into the feeling card's options.
+- Decide the rest yourself (loop shape, priorities) and say what you chose.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| What should players feel when they stop playing? | the one or two MDA aesthetics closest to the pitch first, from: Challenge (overcome something hard, like *Celeste*) / Discovery (explore and find secrets, like *Outer Wilds*) / Narrative (a story that moves them) / Expression (build and leave their mark, like *The Sims*) | *Always*, before step 1 |
+| What must this game never become? | never unfair (failure always has a clear cause) / never grindy (no repetition without new choices) / never cluttered (one clear thing to do at a time) | before step 3 |
+| How long is a typical play session? | short bursts of a few minutes / an evening session / long sittings of hours | before step 4, indie scope and above |
+| This feature serves no pillar. What do we do? | cut it (keeps the game focused) / keep it as "could", only if time is left / add a pillar for it (changes what the game is about) | at step 6, when a feature maps to no pillar |
+| Do these pillars and this loop describe your game? | yes, build on them (recommended once the checker passes) / change one pillar / rethink the feeling first | *Always*, at step 8 |
 
 ## Workflow
 
-1. **Pick target aesthetics first.** Choose one to three of the eight MDA aesthetics (Sensation,
-   Fantasy, Narrative, Challenge, Fellowship, Discovery, Expression, Submission) from the user's
-   answers. Designers work from aesthetics back to mechanics; players meet them the other way
-   round, so start where the player ends. See [MDA and aesthetics](references/mda-and-aesthetics.md).
+1. **Pick target aesthetics first.** Ask the feeling card (Decision points), then choose one to
+   three of the eight MDA aesthetics (Sensation, Fantasy, Narrative, Challenge, Fellowship,
+   Discovery, Expression, Submission) from the answer. Designers work from aesthetics back to
+   mechanics; players meet them the other way round, so start where the player ends. See [MDA and
+   aesthetics](references/mda-and-aesthetics.md).
 2. **Write the player fantasy** in one sentence in the player's words ("I am a ... who ...").
-3. **Write three pillars.** Each is a short name plus one sentence that can reject a feature.
-   Test each pillar: name a plausible feature it would cut. A pillar that cuts nothing ("fun
-   combat", "great graphics") is a wish; rewrite it.
+3. **Write three pillars.** Ask the "never become" card; it sharpens them. Each is a short name
+   plus one sentence that can reject a feature. Test each pillar: name a plausible feature it would
+   cut. A pillar that cuts nothing ("fun combat", "great graphics") is a wish; rewrite it.
 4. **Write the core loop** as three to five actions the player repeats every 30 seconds to a few
-   minutes; the last action feeds the first. Add the session loop and the meta loop for indie
-   scope and above.
+   minutes; the last action feeds the first. For indie scope and above, ask the session-length
+   card, then add the session loop and the meta loop.
 5. **Map mechanics to dynamics to aesthetics** in the MDA table: for each mechanic, the behaviour
    you expect and the aesthetic it serves. This is where you predict; playtests confirm.
 6. **Fill the traceability table.** Every feature names the pillars it serves and a priority
-   (must, should, could, cut). A feature that serves no pillar is cut, or a pillar is missing.
+   (must, should, could, cut). A feature that serves no pillar: ask the cut card.
    Every pillar needs at least one must or should feature, or the game does not deliver it.
 7. **Copy [the template](assets/gdd-design-section.md)** to `docs/design.md` in the game project,
    fill it, and run `python scripts/check_pillars.py docs/design.md`.
 8. **Show the user** the fantasy, aesthetics, pillars and loop in plain words (see Explain to the
-   user) and ask for a yes or a change. Vision decisions are theirs.
+   user) and ask the approval card. Vision decisions are theirs.
 9. **Hand off.** Record the pillars in the game sheet; tell `scope-and-milestones` the must list.
 
 ## Defaults
@@ -105,6 +117,8 @@ characters and lore (`narrative-structure`, `worldbuilding-and-story`); numbers 
   add a pillar knowingly.
 - **A pillar nobody builds** → the game promises what it lacks → the checker fails until a must or
   should feature serves it.
+- **Open questions like "what should it feel like?"** → a non-expert stalls → ask a card with
+  concrete feelings and example games, plus "Other" for their own words.
 - **Writing a 60-page GDD for a jam** → nobody reads it → follow Depth by scope.
 - **Changing pillars silently mid-production** → earlier work stops fitting → pillar changes are a
   user decision, recorded with date and reason.
@@ -133,6 +147,7 @@ feature now points to one of those rules, so when we're short on time we know wh
   Fantasy aesthetics.
 - `level-design`, `combat-design`, `economy-and-balancing`: build the mechanics; read the pillars first.
 - `playtesting`: confirms whether the dynamics produce the target aesthetics.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

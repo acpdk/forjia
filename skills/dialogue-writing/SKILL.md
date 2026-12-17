@@ -31,24 +31,38 @@ story (`narrative-structure`), the plot and cast (`worldbuilding-and-story`), te
 1. The story bible: cast entries with want, flaw and voice words.
 2. The node or scene from the story graph or quest sheet the lines belong to.
 3. `game.yaml`: `scope`, target languages if listed, whether lines will be voiced.
-4. Ask the user only: the tone (serious, playful, dry) if the bible does not say it, and whether
-   the game will be voiced.
+4. `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
+   there.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| What tone should the characters speak in? | the bible's tone if it has one, else: serious / playful / dry | *Always*, before step 1, when the bible does not set the tone |
+| Will characters have recorded voices? | text only (cheapest; any change is free) / voice for key scenes only / fully voiced (cost per line and per language) | *Always*, before step 1 |
+| How should the player pick what to say? | short options showing what the hero will say and its tone / short labels for intent ("Lie", "Comfort") / no choices, linear conversations | before step 4, when the scene has choices |
+| How much do enemies and NPCs talk during play? | a few short barks per situation / none, sounds only / lots of chatter that reacts to the player (more writing and recording) | before step 5 |
 
 ## Workflow
 
-1. **Voice sheet first.** For each speaking character fill `assets/voice-sheet.md`: three voice
-   words, vocabulary they use and avoid, sentence length, what they never say directly, a sample
-   line. Test: cover the speaker names in a scene; you should still know who speaks.
+1. **Voice sheet first.** Ask the tone and voice-acting cards (Decision points). For each speaking
+   character fill `assets/voice-sheet.md`: three voice words, vocabulary they use and avoid,
+   sentence length, what they never say directly, a sample line. Test: cover the speaker names in a
+   scene; you should still know who speaks.
 2. **Write the scene goal.** One line: what each speaker wants from the conversation. Dialogue is
    people trying to get something; lines without a want are exposition.
 3. **Draft with subtext.** Characters rarely say what they feel; let the want show through what
    they avoid, deflect or do. Keep exposition to what the player needs for the next action.
-4. **Branching lines.** Write choice text as what the protagonist will say or do, in 3–8 words
-   (common practice), and make the tone of each option visible; the player should never be
-   surprised by what their character says. Every choice gets a reply that acknowledges it.
-5. **Barks.** Write barks in sets per situation (spotted, lost track, hurt, reloading, idle), with
-   at least three variations per situation (common practice) so repetition is not noticed. Keep
-   them short; they compete with gameplay audio.
+4. **Branching lines.** Ask the choice-style card. Write choice text as what the protagonist will
+   say or do, in 3–8 words (common practice), and make the tone of each option visible; the player
+   should never be surprised by what their character says. Every choice gets a reply that
+   acknowledges it.
+5. **Barks.** Ask the barks card. Write barks in sets per situation (spotted, lost track, hurt,
+   reloading, idle), with at least three variations per situation (common practice) so repetition
+   is not noticed. Keep them short; they compete with gameplay audio.
 6. **Fit subtitles.** At most 40 characters per subtitle line and 2 lines per subtitle (3 only in
    exceptional cases), per Xbox Accessibility Guideline 104 and the Game Accessibility
    Guidelines. Split longer lines into several lines with their own ids.
@@ -106,6 +120,8 @@ story (`narrative-structure`), the plot and cast (`worldbuilding-and-story`), te
 - Long lines wrap into four subtitle rows → unreadable → the script reports them; split.
 - One bark per situation → repetition noticed quickly → three or more variations, no immediate
   repeats (implementation in `dialogue-systems` or `audio-design`).
+- "What tone do you want?" asked as an open question → a non-expert stalls → ask a card with
+  concrete tones and a sample line for each, plus "Other".
 - Ids renumbered after edits → recordings and translations no longer match → never reuse or
   renumber ids.
 
@@ -132,6 +148,7 @@ and reads at a comfortable speed."
 - `localization`: string tables, translation workflow and language QA.
 - `accessibility`: subtitle presentation options and other player settings.
 - `audio-mix`: dialogue as the anchor of the mix.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

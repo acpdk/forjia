@@ -31,12 +31,24 @@ regressions at the asset that causes them.
 
 - `game.yaml`: `scope`, `targets`, `dims`, existing `budgets`.
 - The reference hardware for each target (the weakest machine the game promises to run on).
-- Ask the user only: the lowest device they want to support and whether 30 or 60 fps matters to
-  them (fast action needs 60). Decide every other number yourself.
+- `.forjia/decisions.json`: choices already taken. Ask the cards in Decision points that are not
+  recorded there. Decide every other number yourself.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| What is the weakest device the game must run well on? | Your own computer (recommended for indie) / an older or cheaper computer too (more players, less detail) / a handheld or phone (strict memory and heat limits) | *Always*, at step 1 |
+| How smooth must the game feel? | 60 frames per second (recommended for fast action and PC) / 30 (fine for slower games on weak hardware; frees time for visuals) / 120 (very fast play on high-refresh screens; needs strong hardware) | *Always*, at step 1 |
+| The game is too slow on the weakest device: what gives? | Lower visual detail on weak devices with a quality setting (recommended: the game plays the same) / lower the frame rate target / cut or simplify content in the heaviest scene | At step 9 |
 
 ## Workflow
 
-1. **Pick the target frame rate per platform** and derive the frame budget: `1000 / fps` ms
+1. **Pick the target frame rate per platform**: ask the weakest-device and smoothness cards
+   (Decision points), then derive the frame budget: `1000 / fps` ms
    (60 → 16.6 ms, 30 → 33.3 ms, 120 → 8.3 ms). Keep headroom for weaker or throttling devices.
 2. **Split the frame** into sub-budgets (gameplay, physics, animation, rendering, UI, audio) so each
    system owner knows their share. See [budget tables](references/budget-tables.md).
@@ -53,7 +65,7 @@ regressions at the asset that causes them.
    `--target-fps 60`. Pass: median frame time and median worst 1 % within budget over ≥ 10 runs.
 8. **Check content**: `forjia budget` (triangles, texture memory, build size against `game.yaml`)
    and `forjia asset check PATH --budget KEY` for each new asset.
-9. **On failure**, hand the route, the numbers and the captures to `performance-optimization`;
+9. **On failure**, ask the over-budget card, then hand the route, the numbers and the captures to `performance-optimization`;
    re-measure with the same protocol after each fix.
 
 ## Defaults
@@ -100,6 +112,8 @@ regressions at the asset that causes them.
 - **Thermal throttling ignored** (handhelds, phones) → fine for 2 minutes, slow after 10 → run a
   10-minute soak at milestones.
 - **Optimising without a budget** → endless polishing → stop when the route passes.
+- **Choosing 30 or 60 fps without asking** → the person feels the difference and did not
+  choose it → ask the smoothness card with the trade-off in plain words.
 
 ## Explain to the user
 
@@ -126,6 +140,7 @@ is what players notice. New models and textures are checked against the limits a
 - `asset-conventions`, `asset-production-plan`: budgets per asset type in the production plan.
 - `blender-modeling`, `textures-to-engine`: making assets that fit.
 - `release-checklist`: final measurement on each platform.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

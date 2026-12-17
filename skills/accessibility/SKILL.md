@@ -32,18 +32,32 @@ difficulty tables (`combat-design`); subtitle text and timing files (`dialogue-w
 
 - `game.yaml` (`targets`, `genre`, `scope`, `multiplayer`): VR, touch and online play add items.
 - The settings menu, input map, HUD spec and subtitle system if they exist.
-- Ask the user nothing technical. Ask only if the game relies on something hard to make optional
-  (precise rhythm, voice chat, colour puzzles) whether an alternative is acceptable.
+- `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
+  there. Never ask anything technical.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Your game relies on something some players cannot do (precise rhythm, voice chat, colour puzzles). What do we do? | offer an alternative that keeps the challenge (a toggle, a pattern next to the colour, text chat) / an assist mode that removes it / keep it, and say so on the store page | *Always*, before step 2, when the game relies on one |
+| How should difficulty be chosen? | at the start and changeable at any time during play / at the start only / one difficulty plus assist options (e.g. slower game speed) | before step 2 |
+| Should subtitles be on from the first launch? | on by default (players can turn them off) / asked on the first screen, before any speech | before step 2, when the game has speech |
+| How far should accessibility go? | the tier for your project size (Depth by scope) / one tier above it (more work, more players reached) / basic only, the minimum gate | before step 7, indie scope and above |
 
 ## Workflow
 
 1. **Copy the checklist**: [accessibility checklist](assets/accessibility-checklist.md) to
    `docs/accessibility-checklist.md`. Mark items that cannot apply `[n/a]` with `reason:` (touch
    items on a PC-only game, VR items on a flat game).
-2. **Plan the systems that make items cheap**, before content exists: remappable input actions
-   (`forjia engine input.map`), a subtitle system with speaker names and size/background options,
-   separate audio buses (effects, speech, music), one feedback entry point with a shake slider and
-   reduce-flash (`game-feel`), a settings file saved on change. See [implementation notes](references/implementation-notes.md).
+2. **Plan the systems that make items cheap**, before content exists, after the alternative,
+   difficulty and subtitles cards (Decision points): remappable input actions (`forjia engine
+   input.map`), a subtitle system with speaker names and size/background options, separate audio
+   buses (effects, speech, music), one feedback entry point with a shake slider and reduce-flash
+   (`game-feel`), a settings file saved on change. See [implementation
+   notes](references/implementation-notes.md).
 3. **Implement the basic tier** with the engine skill.
 4. **Collect evidence** for each item: a capture of the setting (`forjia engine capture`), a capture
    of the effect (subtitle on screen, colour-blind simulation), or a test log. Save under
@@ -52,8 +66,8 @@ difficulty tables (`combat-design`); subtitle text and timing files (`dialogue-w
    captures (image tools or the engine's post-process) and confirming each signal still reads.
 6. **Run the gate** before every build: `python scripts/check_checklist.py
    docs/accessibility-checklist.md --tier basic --root .`.
-7. **Raise the tier** with scope (Depth by scope) and add the accessibility features to the store
-   page and in-game (XAG 121).
+7. **Raise the tier** with scope (Depth by scope), or as the how-far card chose, and add the
+   accessibility features to the store page and in-game (XAG 121).
 8. **Ask for feedback**: include players with impairments in playtests at aa and above; link a
    contact on the store page.
 
@@ -104,6 +118,8 @@ difficulty tables (`combat-design`); subtitle text and timing files (`dialogue-w
 - **Difficulty only at the start** → players stuck mid-game → allow changes during play.
 - **"Hardcore" framing of easy modes** → players avoid them → neutral names, no shaming.
 - **Hold and mash inputs required** → impossible for some motor impairments → toggle alternatives.
+- **"Do you need accessibility?" as an open question** → a non-expert says "no" or stalls → ask a
+  card with concrete options and what each changes for players, plus "Other".
 - **n/a without a reason** → hides skipped work → the script requires `reason:`.
 
 ## Explain to the user
@@ -129,6 +145,7 @@ until the list passes. This lets more people play, and several platforms and sto
 - `ux-onboarding`: interactive tutorials, recall of controls and objectives.
 - `localization`: subtitles in every language.
 - `release-checklist`: store-page accessibility documentation.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

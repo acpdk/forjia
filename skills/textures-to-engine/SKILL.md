@@ -32,7 +32,19 @@ verified by a script and an in-engine capture.
   (desktop, mobile, web), `budgets.texture_memory_mb`.
 - The texture folder with `<name>_<map>.png` files (albedo/basecolor, normal, roughness,
   metallic, ao, emission).
-- Decide everything from Defaults; do not ask the user.
+- Decide formats and settings from Defaults; never ask about them.
+- `.forjia/decisions.json`: choices already taken. Ask only the cards in Decision points.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Textures use more memory than the budget: what gives? | Lower the resolution of distant and small assets (recommended: players rarely notice) / share textures with atlases or trim sheets (more art work) / raise the memory budget (higher minimum hardware) | At step 6 when over budget |
+| On phones, sharper textures or less memory? | Balanced (recommended) / sharper: about twice the memory / smaller and blurrier: for distant objects | At step 4 when `targets` includes mobile and `collaboration.questions` is many |
+| Does the asset look right? | Yes, keep it (recommended when it matches the reference) / too shiny or too dull: adjust roughness / colours washed out or too dark | *Always*, at step 7 with the capture |
 
 ## Workflow
 
@@ -48,17 +60,18 @@ verified by a script and an in-engine capture.
    Unreal set Flip Green Channel on import (preferred), or write a DirectX copy with
    `--flip-normal-green`. Never flip twice.
 4. **Compression: let the engine compress** for Godot, Unity and Unreal. Commit PNG sources;
-   set compression per map in the import settings (table in Defaults). Only precompress
+   set compression per map in the import settings (table in Defaults); for mobile targets with
+   `collaboration.questions: many`, ask the phone-sharpness card (balanced, sharper, smaller map to
+   ASTC 6×6, 4×4, 8×8). Only precompress
    with `forjia texture compress IN --format ktx2|astc|bc7 [--normal-map]` for web/glTF
    runtimes (three.js, Babylon.js) or custom engines: [compression](references/compression.md).
 5. **Import.** `forjia engine asset.import --file game/Textures/crate/crate_orm.png ...`, then
    apply the printed settings (sRGB off for data maps, normal map type, mipmaps).
 6. **Budget.** `forjia review texture game/Textures` (power of two, ≤ 4096 px, memory) and
-   `forjia budget` against `texture_memory_mb`. Over budget → lower resolution of distant or
-   small assets first, then share textures (atlases, trim sheets).
+   `forjia budget` against `texture_memory_mb`. Over budget → ask the texture-memory card.
 7. **Look.** `forjia engine capture` of the asset under neutral light next to a reference
    (e.g. a grey 50 % sphere); describe: metal reads as metal, rough as rough, no inverted
-   lighting, colours not washed out.
+   lighting, colours not washed out. Then ask the look card with the capture.
 
 ## Defaults
 
@@ -135,6 +148,7 @@ fit within the game's budget and look correct in this screenshot."
 - `blender-to-engine`: the meshes that use these textures.
 - `performance-budgets`: texture memory as part of the frame and memory budgets.
 - Engine skills: material set-up and import automation.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

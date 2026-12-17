@@ -8,6 +8,7 @@ with this repository's required sections.
 from __future__ import annotations
 
 import re
+from itertools import takewhile
 from pathlib import Path
 
 from forjia.envelope import Envelope, checked
@@ -34,7 +35,10 @@ MAX_LINES = 500
 LONG_REFERENCE_LINES = 100
 CONTENTS_WINDOW = 30
 ALLOWED_FRONTMATTER = frozenset({"name", "description"})
-REQUIRED_HEADINGS = ("When to use", "Workflow", "Review gate", "Gotchas")
+REQUIRED_HEADINGS = ("When to use", "Decision points", "Workflow", "Review gate", "Gotchas")
+DECISION_HEADING = "Decision points"
+TABLE_ROW_RE = re.compile(r"^\|.*\|$")
+TABLE_SEPARATOR_RE = re.compile(r"^\|(?:\s*:?-+:?\s*\|)+$")
 
 
 def without_fences(text: str) -> str:
@@ -104,6 +108,8 @@ def _style_warnings(text: str, description: str, folder: Path, own: bool) -> lis
     for heading in REQUIRED_HEADINGS if own else ():
         if not re.search(rf"^##\s+{re.escape(heading)}\s*$", body, re.MULTILINE):
             warnings.append(f"missing section '## {heading}'")
+    if own:
+        warnings += _decision_point_warnings(body)
     for ref in sorted((folder / "references").rglob("*.md")) if (folder / "references").is_dir() \
             else []:
         lines = ref.read_text(encoding="utf-8").splitlines()
@@ -113,6 +119,31 @@ def _style_warnings(text: str, description: str, folder: Path, own: bool) -> lis
             warnings.append(f"{ref.relative_to(folder)} has {len(lines)} lines but no "
                             "contents line")
     return warnings
+
+
+def _section(body: str, heading: str) -> str | None:
+    match = re.search(rf"^##\s+{re.escape(heading)}\s*$(.*?)(?=^##\s|\Z)", body,
+                      re.MULTILINE | re.DOTALL)
+    return match.group(1) if match else None
+
+
+def _decision_point_warnings(body: str) -> list[str]:
+    """Decision points are a table: header, separator and at least one decision row."""
+    section = _section(body, DECISION_HEADING)
+    if section is None:
+        return []
+    lines = [line.strip() for line in section.splitlines()]
+    separator = next((i for i, line in enumerate(lines)
+                      if i and TABLE_SEPARATOR_RE.match(line) and TABLE_ROW_RE.match(lines[i - 1])),
+                     None)
+    rows = [] if separator is None else \
+        list(takewhile(TABLE_ROW_RE.match, lines[separator + 1:]))
+    if not rows:
+        return [f"'## {DECISION_HEADING}' needs a table with at least one decision "
+                "(see decision-cards)"]
+    if "decision-cards" not in section:
+        return [f"'## {DECISION_HEADING}' must say the questions are asked with decision-cards"]
+    return []
 
 
 def validate_skill(folder: Path, own: bool = True) -> tuple[list[str], list[str]]:

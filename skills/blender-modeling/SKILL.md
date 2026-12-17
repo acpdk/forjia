@@ -34,23 +34,38 @@ clips (`blender-rigging-anim`), UV layout and baking (`blender-uv-bake`), materi
   (`triangles_*`), `engine.name`, `tools.modeling.access` (cli and/or mcp).
 - The asset entry in the asset plan (`asset-production-plan`): name, real-world size, use
   (hero, background, kit piece), camera distance.
-- Reference images or a concept if they exist. Ask the user only for the look when nothing
-  exists ("rounded and toy-like, or sharp and realistic?"); decide everything technical.
+- Reference images or a concept if they exist.
+- `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that are
+  still open; decide everything technical.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| What shape style should the models have? | Follow the game's art style and references (keeps the set consistent) / Rounded and toy-like / Sharp and realistic | *Always*, before step 3, when no reference or concept exists; show a quick blockout of each |
+| How detailed should this model be? | Background prop, 100–2k triangles (cheap, many on screen) / Hero prop, 2k–10k triangles (seen up close) | Before step 2, when `game.yaml` budgets do not settle it |
+| How many variations do you want? | A few seeded variations from one setup (rocks, trees, fences; varied at little cost) / One hand-shaped model / Many variations for a large world (more review time) | Before step 4, for rocks, trees, fences or debris |
+| Should it have cheaper far-away versions? | Yes, LODs for anything seen far away (faster game) / No, one version (fine for a small scene or a jam) | Before step 7 |
 
 ## Workflow
 
 1. **Check the tool.** `forjia env detect` lists Blender and its version. Exit 3 from any
    command means Blender is missing: hand to `tool-setup`.
-2. **Pick the size and budget.** Use real-world metres (a door is 2.1 m, a crate 0.6–1 m) and the
-   triangle budget from the table in Defaults or `game.yaml`. Write both in the asset plan.
-3. **Write one generator script per asset** in the game repo (`art/source/<asset>/build_<asset>.py`),
-   following [bpy patterns](references/bpy-patterns.md): data API, objects reused or deleted by
-   name, one `FORJIA_RESULT` line at the end. Run it:
+2. **Pick the size and budget.** Ask the detail card if the budget is not set. Use real-world metres
+   (a door is 2.1 m, a crate 0.6–1 m) and the triangle budget from the table in Defaults or
+   `game.yaml`. Write both in the asset plan.
+3. **Write one generator script per asset** (shape style from its card) in the game repo
+   (`art/source/<asset>/build_<asset>.py`), following [bpy patterns](references/bpy-patterns.md):
+   data API, objects reused or deleted by name, one `FORJIA_RESULT` line at the end. Run it:
    `forjia blender run art/source/crate/build_crate.py --blend art/source/crate/crate.blend`.
    The script owns the mesh: edit the script and rerun, never patch the result by hand.
-4. **Variation with Geometry Nodes.** For rocks, trees, fences, debris: build one node group,
-   expose seed and size inputs, create N objects that share it with different seeds. Apply
-   (realise) before export: exporters write the evaluated mesh, but engines cannot run nodes.
+4. **Variation with Geometry Nodes.** For rocks, trees, fences, debris, ask the variations card:
+   build one node group, expose seed and size inputs, create N objects that share it with different
+   seeds. Apply (realise) before export: exporters write the evaluated mesh, but engines cannot run
+   nodes.
 5. **Fix transforms and origin.**
    `forjia blender run skills/blender-modeling/scripts/apply_transforms.py --blend FILE.blend`
    applies rotation and scale with the data API, puts the origin at the base centre and sets
@@ -59,7 +74,7 @@ clips (`blender-rigging-anim`), UV layout and baking (`blender-uv-bake`), materi
 6. **Clean topology.** Quads where the mesh deforms or will be subdivided; triangles are fine on
    rigid props. No n-gons on export, no non-manifold edges on closed objects, merged doubles,
    normals consistent. `forjia review mesh FILE.blend` lists every problem.
-7. **LODs.** `forjia blender run skills/blender-modeling/scripts/create_lod.py --blend FILE.blend -- --style unity`
+7. **LODs.** Per the far-away card: `forjia blender run skills/blender-modeling/scripts/create_lod.py --blend FILE.blend -- --style unity`
    (or `unreal`, `godot`). Ratios 0.5, 0.25, 0.125 by default. Check silhouettes of LOD2+ in the
    sheet; if the outline breaks, raise the ratio or hand-model that LOD.
 8. **Preview.** `forjia blender run skills/blender-modeling/scripts/contact_sheet.py --blend FILE.blend -- --out art/review/crate_sheet.png`.
@@ -123,6 +138,8 @@ clips (`blender-rigging-anim`), UV layout and baking (`blender-uv-bake`), materi
   modifier the exporter skipped → realise instances; `forjia export` applies modifiers.
 - **Decimated LOD has holes** → collapse on thin or open parts → raise the ratio, or use
   `Planar`/`Un-Subdivide` decimation or a hand-made LOD for that level.
+- **Open question "what should it look like?"** → a non-expert stalls → ask a card with concrete
+  shape styles and a quick blockout, plus "Other".
 - **Contact sheet is grey** → Workbench shows texture colour only with image textures linked to
   Base Color → check material links; for lit materials render in the engine (`forjia engine capture`).
 
@@ -152,6 +169,7 @@ from four sides; tell me if the shape or proportions should change."
 - `blender-to-engine`: export presets, collision and LOD naming per engine.
 - `asset-conventions`: file names and folders.
 - `verify`: the end-of-task loop.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

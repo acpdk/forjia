@@ -35,23 +35,36 @@ milestone criteria (`scope-and-milestones`).
 - `game.yaml` (`scope`, `milestone`, `budgets`, `art_style`) and the game sheet's pillars.
 - The GDD or feature list (upstream `game-docs`), level plans, the art and audio direction.
 - For external assets: the page or receipt where the asset came from and its licence text.
-- Ask the person only: whether the game will be sold (affects non-commercial licences), and
-  whether they accept AI-generated assets in the shipped game.
+- `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that are
+  still open.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Will the game be sold? | Yes, or maybe later (only assets that allow commercial use) / No, it stays free (non-commercial assets allowed) | *Always*, before step 4 |
+| May AI-generated assets ship in the game? | Only as placeholders, replaced before release (no extra terms or disclosure to track) / Yes, with tool, model and terms recorded and disclosed where a store requires it / No AI-generated assets at all | *Always*, before step 4 |
+| Where should assets come from? | Free CC0 libraries first, make the rest (cheapest, no conditions) / Make everything in the team (most unique, slowest) / Buy store packs (fast, costs money, not for public repositories) | Before step 2 |
+| Accept assets that need a credit line? | Yes, CC-BY and similar with the author in the credits (more choice) / CC0 only (no credits, fewer assets to pick from) | Before step 4 |
 
 ## Workflow
 
 1. **Create the list.** Copy [asset list template](assets/assets.csv) to `docs/assets.csv`.
    One row per shippable asset, named per `asset-conventions`. Keep the example rows out.
-2. **Fill rows from the design.** For each level, character, system and screen, list its meshes,
+2. **Fill rows from the design**, sourced per the where-from card. For each level, character, system and screen, list its meshes,
    textures, animations, sounds, music, UI and VFX. Set `type`, `owner_tool` (the tool that holds
    the source), `milestone` (when it must be `verified`) and `budget` (`triangles=30000;texture=2048`,
    `duration_s=3`, `loudness_lufs=-16`; values from `game.yaml` budgets and `performance-budgets`).
 3. **States.** Move each asset through `brief → blockout → final → integrated → verified`
    (definitions in [states and targets](references/states-and-targets.md)); `cut` for removed ones.
    Only `verify` and the craft review gates move an asset to `verified`.
-4. **External and AI assets.** Before any file enters the project, record `source`, `licence`
-   (SPDX id where one exists), `author`, `url`, and for AI tools `ai_tool`; save the licence text or
-   receipt under `docs/licences/`. Rules in [provenance and licences](references/provenance.md).
+4. **External and AI assets.** Ask the sold, AI and credit cards first. Before any file enters the
+   project, record `source`, `licence` (SPDX id where one exists), `author`, `url`, and for AI tools
+   `ai_tool`; save the licence text or receipt under `docs/licences/`. Rules in
+   [provenance and licences](references/provenance.md).
 5. **Credits.** Keep `THIRD_PARTY_NOTICES.md` (template: [notices](assets/third-party-notices.md))
    with every attribution the licences require; the build ships it.
 6. **Check** after every change to the list:
@@ -104,6 +117,8 @@ milestone criteria (`scope-and-milestones`).
 - **AI-generated asset with unknown terms** → may be unusable commercially or need disclosure →
   record tool, model and terms; ask the person before shipping it.
 - **State moved to verified by opinion** → only after `verify` and the craft gate pass.
+- **Asking "which licences are OK?"** → a non-expert cannot judge → ask the sold and credit cards in
+  plain words, plus "Other".
 - **The list drifts from the project** → run the `--files` check at every milestone.
 
 ## Explain to the user
@@ -127,6 +142,7 @@ problem later."
 - `scope-and-milestones`: when each asset is due.
 - `release-checklist`: credits and licences in the shipped build.
 - Craft and tool skills that make each asset type; bridge skills that bring them into the engine.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

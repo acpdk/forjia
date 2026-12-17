@@ -30,8 +30,20 @@ but steps the person chose to skip, and a `forjia doctor` that passes.
 
 - `game.yaml` (`engine`, `tools`, `engine.access`). Without it, run `gamedev-start` first.
 - `forjia env detect` (OS, package managers, tools found, agents and their MCP servers).
-- Ask the person only: permission to install, and whether they want the agent connected to an
-  open editor (explain: "the AI can then see and change what is open in Blender").
+- `.forjia/decisions.json`: choices already taken (an install answer from `gamedev-start`
+  counts). Ask the cards in Decision points that are not recorded there.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Install the missing tools now? | Install all now (recommended: everything works from the start) / only the essentials now / show me each one first | *Always*, at step 3, before any install |
+| Add the optional extras (like gdUnit4 for Godot or AI Diffusion for Krita)? | Skip them for now (recommended: the essentials cover the workflow) / add the optional ones for your tools / show me each one | At step 3 when the plan lists optional plugins |
+| Let the AI see and change what is open in your editor (for example Blender)? | No: the AI works through files and commands (recommended: fewer programs running, nothing listening) / yes, connect it to the editor through a reviewed, pinned MCP server | *Always*, before step 6 when the engine or a tool can use `mcp` access |
+| How do you want to do the steps I cannot do for you? | One at a time, with a screenshot check when unclear (recommended) / all as one numbered list | At step 5 when manual steps remain |
 
 ## Workflow
 
@@ -40,13 +52,15 @@ but steps the person chose to skip, and a `forjia doctor` that passes.
 2. **Show the plan** in plain language: what gets installed, from where, and why. Installs use
    only commands from each project's documentation or the package manager's official catalogue
    (`env/tools.yaml`); everything else is a link to the official download page.
-3. **Get a yes.** Nothing is installed or changed before the person agrees.
+3. **Get a yes.** Ask the install card, and the optional-extras card when the plan lists
+   optional plugins. Nothing is installed or changed before the person agrees.
 4. **Apply.** `forjia setup apply --dry-run`, read it, then `forjia setup apply --yes`. Safe
    actions run (package installs, `git lfs install`, `.gitattributes`, `.gitignore`); the rest
    come back as numbered steps for the person.
-5. **Walk the manual steps** one at a time: plugin installs inside editors and settings such as
+5. **Walk the manual steps** in the way the manual-steps card chose: plugin installs inside editors and settings such as
    Blender units or Unity *Force Text* serialisation. Ask for a screenshot when a step is unclear.
-6. **MCP servers** (only when `engine.access` or a tool's `access` lists `mcp`): follow
+6. **MCP servers** (only when the editor-link card said yes, so `engine.access` or a tool's
+   `access` lists `mcp`): follow
    [MCP security](references/mcp-security.md). Review the server's source and tool list, pin its
    version, keep it on 127.0.0.1, then register it with the agent. Check every agent config with
    `python scripts/check_mcp_config.py CONFIG...` (exit 0 required).
@@ -107,6 +121,8 @@ but steps the person chose to skip, and a `forjia doctor` that passes.
 - **Unity merges break scenes** → binary serialisation → *Force Text* and *Visible Meta Files*; configure UnityYAMLMerge.
 - **Exit 3 again after install** → the tool is not on PATH or a new terminal is needed → restart the
   agent's shell, then `forjia env detect`.
+- **Installing an optional plugin because it was in the list** → the person did not choose it
+  → ask the optional-extras card; skipped extras stay out of `game.yaml`.
 
 ## Explain to the user
 
@@ -129,6 +145,7 @@ are stored with Git LFS, which keeps the project history fast and safe."
 - `verify`: final checks.
 - Engine skills (`engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`, `engine-cryengine`):
   how forjia reaches each engine once installed.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

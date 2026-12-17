@@ -31,38 +31,52 @@ arcs (`worldbuilding-and-story`), cutscene shots (`cinematics-and-camera`), musi
 
 1. The story bible (themes, protagonist arc) and the story graph if it exists.
 2. `game.yaml`: `scope` and `milestone`.
-3. Ask the user only:
-   - the feeling the player should leave with (one or two words);
-   - one ending or several; if several, whether they want players to replay to find them.
+3. `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
+   there.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| How should the player feel when the game ends? | satisfied: the conflict and the hero's arc resolve (closed) / moved: the goal is reached at a cost (bittersweet) / thoughtful: the meaning is left to them (open) / surprised: a twist changes what came before, like *Braid* | *Always*, before step 1 |
+| One ending or several? | one strong ending your choices colour (cheapest to do well) / two or three endings, each with its own scenes / several, plus a secret ending found by a hint in the world | *Always*, before step 7 |
+| How does the final moment play? | the player does the decisive act with the game's core moves / a last choice between values / a quiet final walk, like *The Last of Us* / a cutscene (only for what the player cannot do) | before step 3 |
+| What comes after the climax? | a short playable epilogue where the world shows the ending / epilogue slides, one per major choice / letters or messages from characters | before step 5 |
+| Where does the player go after the credits? | back to the world with the ending applied (post-game) / new game plus / the title screen with a changed scene | before step 10, indie scope and above |
 
 ## Workflow
 
-1. **Plan it now.** Write the ending before building the middle: what is resolved, what changes
-   for the protagonist, what question is left open. Corey May (Ubisoft) starts on the ending as
-   soon as a game is discussed: "You want to avoid not knowing where you're going."
+1. **Plan it now.** Ask the ending-feeling card (Decision points), then write the ending before
+   building the middle: what is resolved, what changes for the protagonist, what question is left
+   open. Corey May (Ubisoft) starts on the ending as soon as a game is discussed: "You want to
+   avoid not knowing where you're going."
 2. **Tie it to the theme.** The ending answers (or deliberately reframes) the theme question from
    the bible. If it answers a different question, change one of them.
-3. **Keep it playable.** Put the decisive action in the player's hands: a final walk, a last
-   choice, a boss that uses the core verbs. Naughty Dog turned a near-finished cutscene in The
-   Last of Us into gameplay; Josef Fares said Brothers' ending would get no reaction as a
-   cutscene. Use cutscenes for what the player cannot do.
+3. **Keep it playable.** Ask the final-moment card. Put the decisive action in the player's hands:
+   a final walk, a last choice, a boss that uses the core verbs. Naughty Dog turned a near-finished
+   cutscene in The Last of Us into gameplay; Josef Fares said Brothers' ending would get no
+   reaction as a cutscene. Use cutscenes for what the player cannot do.
 4. **Give perspective.** Use control to set how the player sees the protagonist in the final
    moments (Druckmann on the walk before the final conversation in The Last of Us).
-5. **Leave room to digest.** After a twist or climax, add a quiet playable space or epilogue
-   before credits. Jonathan Blow added Braid's epilogue because "there needs to be some space for
-   digesting a surprise".
+5. **Leave room to digest.** After a twist or climax, add the quiet space or epilogue the
+   after-the-climax card chose, before credits. Jonathan Blow added Braid's epilogue because "there
+   needs to be some space for digesting a surprise".
 6. **Do not judge.** In choice-driven endings, show the good and the bad of each decision; never
    frame one as "the wrong choice" (Mary DeMarle on Deus Ex: Human Revolution).
-7. **Multiple endings only if delivered.** Each ending gets its own resolution of the theme and
-   its own content (scene, epilogue state, art). If the budget cannot pay for distinct endings,
-   ship one strong ending and let choices colour it (Ken Levine on not repeating choice-driven
-   endings until he could deliver them).
+7. **Multiple endings only if delivered.** Ask the how-many-endings card. Each ending gets its own
+   resolution of the theme and its own content (scene, epilogue state, art). If the budget cannot
+   pay for distinct endings, ship one strong ending and let choices colour it (Ken Levine on not
+   repeating choice-driven endings until he could deliver them).
 8. **Match the mechanics.** The ending must not contradict what the systems taught (a game about
    resource scarcity should not end with an unlimited power-up that trivialises its rules).
 9. **Wire it in the graph.** In `story-graph.json`, mark endings with `"ending": true`, list the
    flags each needs in `requires` (use `!flag` for "must not be set"), and set those flags with
    `sets` on the nodes where the player chooses.
-10. **Run both gates** (below). Fill `assets/ending-plan.md` per ending.
+10. **Run both gates** (below). Fill `assets/ending-plan.md` per ending, with where the player
+    goes after the credits (ask the after-credits card).
 
 ## Defaults
 
@@ -106,6 +120,8 @@ arcs (`worldbuilding-and-story`), cutscene shots (`cinematics-and-camera`), musi
   merge them or give each its own content.
 - Climax as a long cutscene → emotional distance → make the decisive act playable.
 - Credits roll seconds after a twist → no time to process → add the digest space.
+- "How should it end?" asked as an open question → a non-expert stalls → ask a card with
+  concrete kinds of ending and example games, plus "Other".
 - A flag set only on a path that also blocks the ending → unreachable ending → the script reports
   it; move where the flag is set.
 
@@ -130,6 +146,7 @@ that every ending can be reached and depends on choices the player really made."
 - `cinematics-and-camera`: shots for the non-playable parts.
 - `adaptive-music`: the musical arc of the finale.
 - `release-checklist`: credits and shipping.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

@@ -33,18 +33,33 @@ split-screen camera rigs (`camera-systems` upstream).
 
 - `game.yaml` (`multiplayer`, `genre`, `scope`, `targets`) and `docs/design.md` (Fellowship
   aesthetic, pillars).
-- Ask the user only: play with friends or strangers, cooperative or competitive, how many players,
-  and whether they will pay for servers. Decide topology, authority and latency techniques yourself
-  and explain the trade-off in one sentence.
+- `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
+  there. Decide topology, authority and latency techniques yourself and explain the trade-off in
+  one sentence.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Who plays together? | friends on one screen (couch, cheapest) / friends online / strangers online through matchmaking (needs servers and moderation) | *Always*, before step 1 |
+| Together or against each other? | cooperative: one team against the game / competitive: players against players (needs fairness and anti-cheat) / both modes (twice the design and testing) | *Always*, before step 1 |
+| How many players in one game? | 2–4 / 2 (simplest) / more than 4 (more server and testing cost) | before step 1 |
+| Will you pay for servers? | no: one player hosts (free, the host has an edge, fine among friends) / yes, monthly cost for fair matches with strangers | *Always*, before step 2, for online play |
+| How can players talk to each other? | text and quick chat, with mute, block and report / voice optional plus text / no chat, only emotes or pings (safest for children) | before step 6, for online play |
 
 ## Workflow
 
-1. **Choose the session type**: local (couch, split-screen or shared screen), online co-op, online
-   competitive (matches), persistent (shared world), asynchronous (turns, ghosts, leaderboards).
-   See [sessions and authority](references/sessions-and-authority.md).
-2. **Choose the topology** from session type, budget and genre: dedicated server, listen server
-   (one player hosts), peer-to-peer lockstep, or rollback (fighting games). Prefer the simplest that
-   meets fairness needs: co-op among friends tolerates host authority; ranked play needs a server.
+1. **Choose the session type** from the who, together and how-many cards (Decision points): local
+   (couch, split-screen or shared screen), online co-op, online competitive (matches), persistent
+   (shared world), asynchronous (turns, ghosts, leaderboards). See [sessions and
+   authority](references/sessions-and-authority.md).
+2. **Choose the topology** from session type, the servers card and genre: dedicated server, listen
+   server (one player hosts), peer-to-peer lockstep, or rollback (fighting games). Prefer the
+   simplest that meets fairness needs: co-op among friends tolerates host authority; ranked play
+   needs a server.
 3. **List every networked system** (movement, combat hits, inventory, economy, doors and world
    state, chat, cosmetics) and give each an authority.
 4. **Design latency hiding per latency-sensitive system**: client-side prediction for the player's
@@ -54,8 +69,8 @@ split-screen camera rigs (`camera-systems` upstream).
 5. **Map the cheating surface**: everything the client sends and everything the client can see.
    Trust inputs, not outcomes; never send hidden information (enemy positions behind walls) the
    player should not have.
-6. **Design social safety**: mute, block, report, text chat with filters, voice optional, party
-   with friends, no forced voice; for children's audiences, stricter defaults.
+6. **Design social safety** with the chat card: mute, block, report, text chat with filters, voice
+   optional, party with friends, no forced voice; for children's audiences, stricter defaults.
 7. **Write the table** from [the template](assets/net-systems.csv) to `docs/net-systems.csv` and run
    `python scripts/check_net_design.py docs/net-systems.csv`.
 8. **Hand off** to the engine's networking skill with the table and the session design; ask for a
@@ -107,6 +122,8 @@ split-screen camera rigs (`camera-systems` upstream).
 - **Hit-stop that freezes the shared simulation** → everyone stutters → local presentation only (`game-feel`).
 - **Voice chat required** → excludes and exposes players → text and quick chat alternatives, mute,
   report (`accessibility`).
+- **"What kind of multiplayer?" as an open question** → a non-expert stalls → ask a card with
+  concrete options and what each costs, plus "Other".
 - **Rewinding too far for lag compensation** → victims die behind cover → cap the rewind window.
 
 ## Explain to the user
@@ -136,6 +153,7 @@ fix late."
 - `game-feel`: local-only hit-stop and cosmetic-first feedback.
 - `accessibility`: chat alternatives and communication options.
 - `playtesting`: remote sessions under real latency.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

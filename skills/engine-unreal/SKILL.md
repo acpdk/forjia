@@ -36,7 +36,18 @@ Enhanced Input assets (`unreal-enhanced-input`), AI (`unreal-behavior-trees`), N
   Read with `forjia engine project.info`.
 - `host` in `game.yaml`: Unreal needs a strong machine (common practice: 32 GB RAM, 8 GB VRAM
   and an SSD for comfortable 5.x editing); warn when the host is below it.
-- Ask the user only for vision and for account steps (Epic account, Fab, console SDKs).
+- `.forjia/decisions.json`: choices already taken. Ask only the cards in Decision points.
+  Account steps (Epic account, Fab, console SDKs) go to the person as numbered steps.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Let the AI work inside your open Unreal editor (built-in MCP, experimental)? | Yes, enable the All Toolsets plugin (recommended when the editor is open: levels and Blueprints change live) / no: Python scripts with the editor closed, slower and more steps for you | *Always*, at step 3 |
+| Your computer is below what Unreal needs for comfortable editing: what now? | Keep Unreal and accept a slower editor (recommended when the project already exists) / switch engine with `gamedev-start` / move the project to a stronger computer | At step 1 when the host is below 32 GB RAM or 8 GB VRAM |
 
 ## Workflow
 
@@ -56,9 +67,11 @@ Enhanced Input assets (`unreal-enhanced-input`), AI (`unreal-behavior-trees`), N
 | "Package it" | build | `forjia engine build --platform windows --configuration Shipping` |
 
 1. **Read state.** `forjia engine project.info`. Version mismatch with `game.yaml` → stop.
+   If the host is below the machine in Inputs, ask the weak-computer card.
 2. **Set up version control first** (see [project structure](references/project-structure.md)):
    LFS, `lockable` `.uasset`/`.umap`, One File Per Actor for shared levels.
-3. **Connect MCP** when the editor is open (see [setup](references/setup.md)): enable the All
+3. **Connect MCP** when the editor is open and the editor-link card said yes (see
+   [setup](references/setup.md)): enable the All
    Toolsets plugin; the server listens on `http://127.0.0.1:8000/mcp`.
 4. **Lock before editing** a shared asset: `git lfs lock Content/Maps/Level01.umap`.
 5. **Import** through Interchange (MCP or the Python commandlet); never copy `.uasset` files
@@ -148,6 +161,7 @@ change is checked with a run, a screenshot and the log."
 - `unreal-niagara`: VFX systems.
 - `unreal-packaging`: cooking, pak/IoStore, BuildCookRun failures.
 - `verify`, `blender-to-engine`, `build-and-ship`, `game-code-quality`.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

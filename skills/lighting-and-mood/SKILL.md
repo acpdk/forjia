@@ -34,26 +34,40 @@ APIs (engine skills).
 2. The level layout and its goals (from `level-design`): where the player must go, what they must
    see.
 3. The scene's story beat and mood words (story bible, shot list).
-4. Ask the user only: the mood in two or three words and one reference image or game. Decide
-   techniques yourself.
+4. `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that
+   are still open, plus one reference image or game. Decide techniques yourself.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| What mood should this place have? | Calm and friendly: soft shadows, gentle contrast / Dramatic: strong light and shadow / Dark noir or horror: deep shadows, small pools of light | *Always*, before step 1; ask for one reference image or game, and show a grayscale test capture when cheap |
+| What colour feeling? | Warm light with cool shadows (cosy, nostalgic) / Cool light (cold, night, clinical) / Neutral daylight | Before step 5 |
+| Should the light change while playing? | Fixed light, mostly baked (best performance) / Day and night or moving lights (more alive, costs performance and testing) | *Always*, before step 2, when the design does not say |
+| How should the light lead the player? | Brightest light on the goal / A colour accent used only for goals / Pools of light along the path | Before step 6 |
 
 ## Workflow
 
-1. **Write the brief** from `assets/lighting-brief.md`: mood, time of day, key source and
-   direction, key-to-fill ratio, colour temperature, where the eye must go.
-2. **Choose the lighting model** with the table in `references/lighting-recipes.md`: baked for
-   static scenes on low-end targets, real-time for dynamic time of day or destructible scenes,
-   mixed (baked indirect plus real-time key) as the usual default on desktop and console.
+1. **Write the brief** from `assets/lighting-brief.md` with the mood card's answer: mood, time of
+   day, key source and direction, key-to-fill ratio, colour temperature, where the eye must go.
+2. **Choose the lighting model** from the changing-light card and the table in
+   `references/lighting-recipes.md`: baked for static scenes on low-end targets, real-time for
+   dynamic time of day or destructible scenes, mixed (baked indirect plus real-time key) as the
+   usual default on desktop and console.
 3. **Light in value first.** Set the key (the motivated main source: sun, window, lamp), then fill
    to set the contrast ratio, then rim or back light to separate characters and the path from the
    background. Check in grayscale before adding colour.
-4. **Set the ratio for the mood**: low key-to-fill contrast for calm and friendly scenes, high for
-   drama and horror (values in Defaults).
-5. **Colour temperature for mood**: warm key with cool fill for comfort and nostalgia, cool key
-   for cold, clinical or night scenes; keep one dominant temperature and one accent.
-6. **Guide the eye**: the goal gets the brightest or most contrasted light in view, a colour
-   accent the rest of the scene does not use, or a pool of light along the path. Dark areas mean
-   "not here" or "danger". Coordinate with `level-design` landmarks.
+4. **Set the ratio for the mood card's answer**: low key-to-fill contrast for calm and friendly
+   scenes, high for drama and horror (values in Defaults).
+5. **Colour temperature**: ask the colour-feeling card; warm key with cool fill for comfort and
+   nostalgia, cool key for cold, clinical or night scenes; keep one dominant temperature and one
+   accent.
+6. **Guide the eye**: ask the lead-the-player card; the goal gets the brightest or most contrasted
+   light in view, a colour accent the rest of the scene does not use, or a pool of light along the
+   path. Dark areas mean "not here" or "danger". Coordinate with `level-design` landmarks.
 7. **Exposure and tonemapping**: pick one tonemapper for the project (the engine's filmic or ACES
    option is the usual default) and calibrate exposure so a mid-grey surface in the key light sits
    near the middle of the range; clamp auto-exposure so dark rooms stay dark.
@@ -109,6 +123,8 @@ APIs (engine skills).
   and a reserved accent colour.
 - Pure black shadows with no fill → detail lost, clipping in the report → add fill or ambient.
 - Baked lighting with moving lights → stale shadows → use mixed or real-time for dynamic lights.
+- "What mood do you want?" asked openly → a non-expert stalls → ask the mood card with concrete
+  options and a reference, plus "Other".
 - Different tonemappers per level → inconsistent look → one tonemapper for the project.
 
 ## Explain to the user
@@ -132,6 +148,7 @@ confirmed nothing important is lost in pure black or pure white."
 - `cinematics-and-camera`: lighting per shot.
 - `vfx`: emissive effects that interact with exposure.
 - `shader-programming`: custom lighting models.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 

@@ -33,6 +33,22 @@ with no setup (`game-loop`); one throwaway mechanic test (`prototype-fast`).
   [engine detection](references/engine-detection.md)). An existing engine project stays on its
   engine; offer `gamedev-start` to write the missing `game.yaml`.
 - `docs/game-sheet.md`, `docs/milestones.md` and `docs/status.md` when the question is "what next".
+- `.forjia/decisions.json`: choices already taken; never ask again what is recorded there.
+- Each skill you load lists its own `## Decision points`; ask them as cards when its workflow
+  reaches them. `collaboration.questions` in `game.yaml` (`few`, `normal`, `many`; missing means
+  `normal`) sets how many cards to ask. Vendored upstream skills have no Decision points and keep
+  their own question rules; ask their questions as cards too.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
+free "Other" option.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| What should we work on next? | 2–3 unchecked tasks from the current milestone in `docs/milestones.md`, the first one first (it is next in the plan) / the task that fixes the worst open bug in `docs/status.md` | *Always*, at step 2 when the person says "what next", "continue" or "keep going" |
+| The current milestone has nothing left: what now? | Check its exit criteria and plan the next milestone (`scope-and-milestones`) / playtest what exists first (`playtesting`) / fix the known debt before adding more | At step 2 when `docs/milestones.md` has no unchecked item |
+| This request is not in the current milestone: when do we do it? | Add it to the next milestone (keeps the current one on time) / swap it in for a current task of similar size / do it now and move the milestone date | At step 2 when the request adds a feature the milestone does not list |
 
 ## Workflow
 
@@ -41,7 +57,9 @@ with no setup (`game-loop`); one throwaway mechanic test (`prototype-fast`).
 2. **Name the stage.** Match the request to a row in [Route by stage](#route-by-stage). A request
    about how something *feels or reads to the player* is a design or craft skill; a request about
    *making it work in the engine* is an engine skill. Many requests need one of each: load the
-   design skill first, then the engine skill to build it.
+   design skill first, then the engine skill to build it. For "what next", "continue" or "keep
+   going", ask the next-task card (Decision points) instead of picking silently. When the request
+   is not in the current milestone, ask the new-work card before routing it.
 3. **Add the engine binding.** For engine work load `engine-<engine>` for the contract
    (`forjia engine <op>`), then the coding skill for the API (`godot-*`, `unity-*`, `unreal-*`).
    O3DE and CRYENGINE have no coding skills; use `engine-o3de` / `engine-cryengine` with
@@ -103,8 +121,8 @@ Cross-engine systems (saves, input, physics, AI code, shaders, procedural genera
 - Load at most two skills at a time: the owner of the problem and its engine binding.
 - When two skills match, the one closer to the player's experience goes first (design before
   engine), and the engine skill decides how to build it.
-- "What next" with no other context: the first unchecked item of the current milestone in
-  `docs/milestones.md`; if there is none, `scope-and-milestones`.
+- "What next" with no other context: the next-task card, with the first unchecked item of the
+  current milestone in `docs/milestones.md` recommended; if there is none, the milestone-done card.
 - Unknown or custom engine: keep it, follow [custom engines](references/custom-engines.md).
 
 ## Depth by scope
@@ -133,6 +151,8 @@ Cross-engine systems (saves, input, physics, AI code, shaders, procedural genera
 - **Loading every related skill.** Context fills and the work stalls. Two skills, then start.
 - **Asking the person which skill to use.** They do not know the skills. Decide, and say why.
 - **Skipping verify.** Work is not done until `verify` has an artifact for it.
+- **Picking the next task silently on "continue".** The person loses the steering wheel. Ask
+  the next-task card with 2–3 tasks from the plan, recommended first.
 
 ## Explain to the user
 
@@ -153,6 +173,7 @@ done I'll run the game and show you a screenshot."
 - `gamedev-start`: before any project exists.
 - `gamedev-method`: how every change is made and reviewed.
 - `verify`: how every change is checked.
+- `decision-cards`: how every question here is asked.
 
 ## Sources
 
