@@ -1,0 +1,29 @@
+{
+  "level": "harbour",
+  "metrics": {"unit": "m", "measured": true, "jump_reach": 4.2, "jump_height": 1.3,
+              "corridor_min_width": 2.0, "door_height": 2.6},
+  "start": "dock",
+  "goal": "lighthouse",
+  "saves": ["dock", "tower_base"],
+  "rooms": {
+    "dock": {"exits": [{"to": "market"}]},
+    "market": {"exits": [{"to": "dock"}, {"to": "warehouse"}, {"to": "cliff", "needs": "rope"}]},
+    "warehouse": {"exits": [{"to": "market"}], "grants": "rope"},
+    "cliff": {"exits": [{"to": "tower_base"}]},
+    "tower_base": {"exits": [{"to": "lighthouse"}]},
+    "lighthouse": {"exits": []}
+  },
+  "beats": [
+    {"room": "dock", "type": "teach", "intensity": 0.1, "mechanic": "jump"},
+    {"room": "market", "type": "develop", "intensity": 0.4, "mechanic": "jump"},
+    {"room": "warehouse", "type": "teach", "intensity": 0.2, "mechanic": "rope"},
+    {"room": "cliff", "type": "twist", "intensity": 0.6, "mechanic": "rope"},
+    {"room": "tower_base", "type": "rest", "intensity": 0.2},
+    {"room": "lighthouse", "type": "climax", "intensity": 0.9, "mechanic": "rope"}
+  ],
+  "traversals": [
+    {"room": "market", "kind": "gap", "size": 2.8, "required": true},
+    {"room": "cliff", "kind": "ledge", "size": 0.9, "required": true},
+    {"room": "warehouse", "kind": "gap", "size": 3.9, "required": false}
+  ]
+}

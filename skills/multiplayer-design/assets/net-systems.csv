@@ -1,0 +1,6 @@
+system,authority,competitive,latency_sensitive,hiding,client_trusted,mitigation
+player_movement,server,yes,yes,prediction;interpolation,input,server simulates movement from inputs; speed limits
+shooting_hits,server,yes,yes,lag-compensation;cosmetic-first,aim direction,server rewinds targets within a capped window
+inventory,server,yes,no,none,none,
+chat,server,no,no,none,text,rate limit and report button
+cosmetic_emotes,client,no,no,animation,emote id,server checks the player owns the emote

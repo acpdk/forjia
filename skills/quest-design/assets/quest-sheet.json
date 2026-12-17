@@ -1,0 +1,33 @@
+{
+  "themes": ["trust", "the cost of progress"],
+  "quests": [
+    {
+      "id": "q_main_01",
+      "kind": "main",
+      "title": "The Silent Ferry",
+      "giver": "Harbour master",
+      "requires": [],
+      "theme": "trust",
+      "reward": "Ferry access to the north shore",
+      "journal": "The ferryman has not crossed in three days. The harbour master wants to know why.",
+      "objectives": [
+        {"text": "Find the ferryman at the docks", "marker": true},
+        {"text": "Ask the fishers what they saw", "marker": false}
+      ]
+    },
+    {
+      "id": "q_side_mill",
+      "kind": "side",
+      "title": "Grinding Stones",
+      "giver": "Miller",
+      "requires": ["q_main_01"],
+      "theme": "the cost of progress",
+      "reward": "Cheaper bread at the mill; the miller's view of the new dam",
+      "journal": "The new dam starves the mill wheel. The miller asks me to see the dam for myself.",
+      "objectives": [
+        {"text": "Inspect the dam sluice", "marker": true},
+        {"text": "Choose: open the sluice or leave it shut", "marker": false}
+      ]
+    }
+  ]
+}

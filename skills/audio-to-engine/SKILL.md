@@ -1,0 +1,140 @@
+---
+name: audio-to-engine
+description: >
+  Imports sounds and music into Godot, Unity, Unreal or O3DE with the right settings per sound:
+  WAV for short effects and OGG for music where it matters, decompressed, compressed-in-memory
+  or streamed loading, mono for 3D sources, loop flags and loop points, sample rate and bit
+  depth checks, all planned by a script from the files themselves. Use when the user asks to
+  "add the sounds to the game", "music loops with a gap", "3D sound doesn't pan", or audio
+  memory and loading hitches. Not for creating sounds (use audio-sfx) or the mix (use
+  audio-mix).
+---
+
+# Audio to engine
+
+Deliver every audio file imported with settings that match how it plays: short effects ready
+instantly, music streamed, 3D sounds in mono, loops seamless, and a plan file that records
+the setting chosen for each file.
+
+## When to use
+
+- Bringing processed sounds (`audio-sfx`) and music (`music-production`) into the engine.
+- 3D sounds that do not pan or fade, music with gaps at the loop, hitches when a sound first
+  plays, audio memory too high.
+- Choosing formats and load settings for a new platform.
+
+**Not this skill:** making or editing sounds (`audio-sfx`), composing (`music-production`),
+adaptive music logic (`adaptive-music`), bus layout, ducking and loudness (`audio-mix`), engine
+audio scripting (engine skills).
+
+## Inputs
+
+- `game.yaml`: `engine.name`, `targets` (mobile and web are memory- and CPU-sensitive).
+- The audio folders and naming from `audio-sfx` (`sfx_`, `amb_`, `ui_`, `vo_`, `mus_` prefixes)
+  and the cue sheet (loop points, BPM) from `music-production` / `adaptive-music`.
+- Decide settings from Defaults; ask the user nothing technical.
+
+## Workflow
+
+1. **Plan.** `python skills/audio-to-engine/scripts/audio_import_plan.py audio/ --engine godot --json > .forjia/audio-plan.json`.
+   Fix every problem first (stereo 3D files → mono, wrong rate, 24-bit for Unreal, MP3 loops),
+   usually by rerunning `sfx_batch.py` or `ffmpeg -ac 1`, then plan again until exit 0.
+2. **Import.** `forjia engine asset.import --file audio/sfx/... --dest <engine audio folder>`
+   per folder or file.
+3. **Apply settings** from the plan per class (short, medium, long). Engine specifics:
+   [engine settings](references/engine-settings.md). Prefer engine-side defaults/presets
+   (Unity Presets, Unreal Sound Classes, Godot `.import` defaults) over per-file clicks.
+4. **Loops.** Music and ambience loops: loop flag on; set the loop start when an intro precedes
+   the loop (Godot `loop_offset` seconds; Unity: loop in code with `AudioSource.time`/scheduled
+   playback; Unreal: Looping on the Sound Wave or Sound Cue). Use the sample counts from
+   `loop_check.py`.
+5. **3D sources.** Mono files on 3D players/emitters with an attenuation (distance) curve; 2D
+   for UI and music. Check the panning by running the game (`forjia engine run`) and listening,
+   or ask the user to listen.
+6. **Variation containers.** Footsteps, impacts: engine random containers (Godot
+   AudioStreamRandomizer, Unity a script picking clips with random pitch, Unreal Sound Cue with
+   Random and Modulator nodes or MetaSounds).
+7. **Check.** `forjia engine logs --since 10m` (no import warnings), `forjia engine run` with a
+   test scene that plays each category; hand loudness to `audio-mix` (`forjia review loudness`).
+
+## Defaults
+
+| Class | Godot | Unity | Unreal | Source |
+|---|---|---|---|---|
+| Short one-shots (< 2 s) | WAV, Quite OK Audio (default) or IMA ADPCM | Decompress On Load; ADPCM (noisy, frequent) or PCM | 16-bit WAV; Retain On Load for frequent sounds | engine docs |
+| Medium (2–10 s) | Ogg Vorbis | Compressed In Memory, Vorbis | Prime On Load or inherited | engine docs; class limits are common practice |
+| Long (music, beds, dialogue > 10 s) | Ogg Vorbis, Loop + Loop Offset | Streaming, Vorbis, Load In Background | Load On Demand | engine docs |
+| 3D sources | Mono (Force > Mono on import, or mono file) | Force To Mono | Mono file + attenuation asset | engine docs |
+| Sample rate | 48 kHz (44.1 kHz accepted) | Preserve | Any; 48 kHz project standard | common practice |
+| Bit depth | 16-bit | 16-bit | 16-bit (24-bit not dithered on import) | Unreal import docs |
+| Music format | Ogg Vorbis (WAV for short effects) | WAV source, Vorbis on import | WAV source | Godot import docs |
+
+Godot's own size comparison for one second of audio: WAV 16-bit 44 kHz mono 88 KB, IMA ADPCM
+mono 22 KB, Ogg Vorbis 128 kbit/s stereo 16 KB. Unity: decompressing Vorbis on load uses about
+ten times the memory of keeping it compressed (ADPCM about 3.5 times); streaming clips cost
+about 200 KB each even when idle.
+
+## Depth by scope
+
+| Scope | What changes |
+|---|---|
+| jam | Engine defaults; mono for 3D; music as OGG with loop on. |
+| indie | Plan script clean; load type per class; random containers for repeated sounds; loops checked in game. |
+| aa | Import presets per category; per-platform overrides (mobile); audio memory budget tracked; middleware (FMOD/Wwise) if adaptive music needs it. |
+| aaa | Middleware banks and streaming budgets per platform, localisation of dialogue assets, automated import validation in CI, audio profiling on target hardware. |
+
+## Review gate
+
+| Check | Command | Pass |
+|---|---|---|
+| Files ready for import | `audio_import_plan.py audio/ --engine ENGINE` | exit 0 |
+| Imported cleanly | `forjia engine logs --since 10m` | no audio import errors or warnings |
+| Plays in game | `forjia engine run --scene <audio test scene>` | exit 0; the user (or a capture of the debug output) confirms each category plays |
+| Loops seamless in engine | play past two repetitions | no gap or click |
+| Mix | `forjia review loudness CAPTURE.wav` (from `audio-mix`) | within the platform target |
+
+## Gotchas
+
+- **3D sound does not pan or fade** → stereo file → mono (the plan flags it).
+- **Gap at the music loop** → MP3 encoder padding, or a render tail → OGG/WAV, `loop_check.py`.
+- **First play hitches** → long file decompressed on load, or not preloaded → stream long
+  files, preload short frequent ones.
+- **Audio memory huge on mobile** → everything Decompress On Load → Compressed In Memory for
+  medium sounds, Streaming for music.
+- **Dozens of compressed sounds at once stutter on mobile/web** → Vorbis decoding cost → ADPCM
+  or QOA (Godot) for frequent short effects.
+- **Loop point off in Godot** → `loop_offset` is in seconds, WAV loop points in samples →
+  convert with the rate from the plan.
+- **Unreal 24-bit import sounds harsh** → not dithered → 16-bit WAV.
+- **`finished` signal never fires** (Godot) → the stream loops → do not wait for it on loops.
+
+## Explain to the user
+
+"I imported every sound with settings that suit how it is used: short effects load ready to play
+instantly, music streams from disk so it doesn't fill memory, and sounds placed in the world are
+mono so they move around you correctly. A checker went through every file first and I fixed
+the ones that would have imported badly."
+
+## Resources
+
+- [engine settings](references/engine-settings.md): read at steps 3–6; per-engine import fields,
+  loop points, random containers.
+- `assets/audio-import-settings.json`: settings per engine and class (read by the script).
+- `scripts/audio_import_plan.py`: probe, classify, recommend and flag; `--engine`, `--spatial-prefixes`.
+
+## Related skills
+
+- `audio-sfx`: processing, naming, variations.
+- `music-production`: loops, stems, `loop_check.py`.
+- `adaptive-music`: how cues switch and layer.
+- `audio-mix`: buses, ducking, loudness targets.
+- Engine skills: audio nodes/components and scripting.
+
+## Sources
+
+- Godot audio import (formats, sizes, Quite OK Audio default, loop modes, Loop Offset, BPM): https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_audio_samples.html
+- Unity Audio Clip import settings (load types, compression formats, Force To Mono, 200 KB streaming overhead): https://docs.unity3d.com/Manual/class-AudioClip.html
+- Unreal audio import (formats .wav .ogg .flac .aif .opus .mp3; 16/24-bit; 16-bit recommended): https://dev.epicgames.com/documentation/en-us/unreal-engine/importing-audio-files
+- Unreal Sound Wave loading behaviour (Retain On Load, Prime On Load, Load On Demand, Force Inline): https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/ESoundWaveLoadingBehavior
+- Unreal audio stream caching: https://dev.epicgames.com/documentation/unreal-engine/an-overview-of-audio-stream-caching-in-unreal-engine
+- Last verified: 2026-12.

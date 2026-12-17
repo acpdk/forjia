@@ -1,0 +1,158 @@
+---
+name: blender-rigging-anim
+description: >
+  Rigs and animates game characters and props in Blender: Rigify for humanoids, simple bone
+  chains for props, weight checks, one action per clip, NLA tracks for named clips, root motion
+  decisions and per-engine clip export. Use when the user asks to rig a character, "make it
+  walk", add idle, run or attack animations, fix "the mesh stretches" or "the animations are
+  missing in the engine". Not for what the motion should feel like (use animation) or model
+  topology (use blender-modeling or character-modeling).
+---
+
+# Blender rigging and animation
+
+Deliver a rig whose deform bones export cleanly to the engine, weights without stray
+vertices, and one named, correctly ranged clip per animation that the engine imports with the
+right loop flag. The timing and acting of each clip come from `animation`; this skill makes
+them real in Blender and gets them out intact.
+
+## When to use
+
+- Rigging a humanoid, creature or mechanical prop (doors, turrets, chests).
+- Weight painting checks and fixes; "vertices stay behind", "the elbow collapses".
+- Authoring or cleaning clips: idle, walk, run, jump, attack, hit, death; loops.
+- Getting clips into the engine with the right names, loops and root motion.
+
+**Not this skill:** the motion design, timing charts and game feel (`animation`), modeling the
+body (`character-modeling`), engine state machines and blend trees (engine skills),
+cutscene staging (`cinematics-and-camera`).
+
+## Inputs
+
+- `game.yaml`: `engine.name`, `game.scope`, `game.dims`, `conventions`.
+- The clip list from `animation` (names, frame counts, loop or one-shot, root motion or in place).
+  If missing, use the default list below and say so.
+- The model `.blend` with applied transforms (`blender-modeling` step 5).
+- Ask the user only about style ("snappy and cartoony or grounded?") when `animation` has not
+  decided it.
+
+## Workflow
+
+1. **Prepare the mesh.** Transforms applied, character facing −Y, feet on Z = 0, origin between
+   the feet: `forjia blender run skills/blender-modeling/scripts/apply_transforms.py --blend FILE.blend`.
+2. **Choose the rig** with the table in [rigging guide](references/rigging-guide.md): Rigify
+   Basic Human metarig for bipeds, Rigify animal metarigs for quadrupeds, a hand-made chain for props.
+   For Unreal-targeted humanoids that will reuse Epic animations, match the UE mannequin
+   skeleton instead (see the guide).
+3. **Fit and generate.** Scale the metarig bones to the mesh joints (elbows and knees slightly
+   bent forward so IK knows the bend direction), then generate. Headless:
+   `bpy.ops.preferences.addon_enable(module="rigify")`, `bpy.ops.object.armature_basic_human_metarig_add()`,
+   fit, then with the metarig active in object mode `bpy.ops.pose.rigify_generate()` (works in
+   factory mode; no `--user-prefs` needed).
+4. **Bind.** Parent the mesh with automatic weights (in Blender: select mesh, then rig,
+   Ctrl+P > With Automatic Weights). Only `DEF-` bones of a Rigify rig deform.
+5. **Check weights.** `forjia blender run skills/blender-rigging-anim/scripts/anim_report.py --blend FILE.blend`.
+   Fix every `unweighted_vertices` problem; limit influences to 4 and normalise if warned
+   (Weight Paint mode > Weights > Limit Total = 4, then Normalize All).
+6. **Pose test.** Key an extreme pose (arms up, deep squat, twist) on a scratch action, render
+   it with `skills/blender-modeling/scripts/contact_sheet.py`, look for collapsing joints. Delete the
+   scratch action.
+7. **Animate: one action per clip.** Name actions `<Character>_<Clip>`; loops end in `_loop`.
+   Set each action's frame range to the clip only; for loops the last frame equals the first
+   pose and is excluded from playback (key frame 1 and frame N+1 identical, range 1..N).
+8. **Push to NLA.** `forjia blender run skills/blender-rigging-anim/scripts/actions_to_nla.py --blend FILE.blend -- --loop Hero_Run,Hero_Idle`.
+   Each action gets its own muted NLA track and a fake user, so no clip is lost or merged.
+9. **Root motion decision** (table in Defaults). In-place clips keep the root bone at the
+   origin; root-motion clips move the root bone, never the armature object.
+10. **Export and check.** `forjia export FILE.blend --engine ENGINE` (see `blender-to-engine` for
+    deform-only and clip settings), then `forjia asset check export/ENGINE/FILE.glb`: the
+    envelope's `animations` count must equal the number of clips.
+11. **Engine import.** `forjia engine asset.import --file ...`; set loop and root motion per clip
+    with the per-engine steps in [clip export](references/clip-export.md). Then `verify`.
+
+## Defaults
+
+| Item | Default | Source |
+|---|---|---|
+| Authoring frame rate | 30 fps for gameplay clips; keep one rate per project | common practice; engines resample |
+| Influences per vertex | 4 | glTF `JOINTS_0`/`WEIGHTS_0` hold 4 per set ([glTF 2.0 spec](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html)); Unity default skin weights 4 |
+| Weight sum | 1.0 ± 0.01 per vertex | glTF requires normalised weights |
+| Humanoid rig | Rigify Basic Human (35 deform bones); Human (160 with face) only for close-ups | measured on Blender 5.0.1; Rigify manual |
+| Deform bones on screen at once | Mobile ≤ 75 per skinned mesh, PC/console as `game.yaml` budgets say | common practice, not an engine limit; skinning cost grows with bones and vertices |
+| Starter clip list (action game) | idle_loop 2–4 s, walk_loop and run_loop 1 cycle (≈ 0.8–1.2 s), jump start/loop/land, attack 0.4–0.8 s, hit 0.3–0.5 s, death 1–2 s | common practice; adjust with `animation` |
+| Root motion | Player: in place (code drives movement, responsive). NPCs, attacks with lunges, climbing, cutscene moves: root motion | common practice |
+| Bone names | ASCII, no spaces; left/right as `.L`/`.R` in Blender (Rigify uses them for symmetry) | Blender naming conventions |
+
+## Depth by scope
+
+| Scope | What changes |
+|---|---|
+| jam | Rigify basic human or a 3–10 bone chain; 3–5 clips; in place only; check weights with the report once. |
+| indie | Full Rigify; weight report clean; clip list from `animation`; NLA clips; loops checked in engine. |
+| aa | Shared skeleton across characters for retargeting; facial bones or shape keys; root motion where gameplay needs it; clip naming enforced by the report in CI. |
+| aaa | Skeleton spec per character class, retargeting pipeline, mocap clean-up, additive and partial-body clips, corrective shape keys, per-platform bone and influence limits; animation review with a second reviewer. |
+
+## Review gate
+
+| Check | Command | Pass |
+|---|---|---|
+| Weights | `anim_report.py` | exit 0 (no unweighted vertices); no influence or normalisation warnings |
+| Armature scale | `anim_report.py` | `scale_applied: true` for every rig |
+| Clips named and kept | `anim_report.py` | every action `safe_name: true`, has a fake user or NLA track |
+| Clips exported | `forjia asset check export/...glb` | `animations` equals the clip count |
+| Deformation | contact sheet of extreme poses | no collapsed elbows, knees, shoulders (describe the PNG) |
+| In engine | `forjia engine capture` mid-clip | the character is posed, not in T-pose |
+
+## Gotchas
+
+- **Only one animation arrives in the engine** → the other actions had no users and were not
+  saved, or the exporter wrote only the active action → `actions_to_nla.py`, then export again.
+- **Unity shows clips called `Armature|Run`** → FBX takes are named object|action → rename the
+  clips in the Animation import tab, or keep the armature object named after the character.
+- **Character is 100× too small or lying down in Unreal/Unity** → armature object scale or
+  rotation not applied → apply on the armature too, re-export with `forjia export`.
+- **Extra bones (`ORG-`, `MCH-`, widgets) in the engine** → control bones exported → deform-only
+  export (`blender-to-engine`).
+- **Loop pops on the first frame** → first and last frames both played → range 1..N with the
+  pose of frame N+1 equal to frame 1.
+- **Clip does not loop in Godot** → name lacks `loop`/`cycle` at the start or end → rename with
+  `--loop` in `actions_to_nla.py`, or set the loop mode in the import dock.
+- **Character slides or snaps back** → root motion clip played in place, or vice versa →
+  match the clip to the engine setting in [clip export](references/clip-export.md).
+- **`rigify_generate` poll fails headless** → metarig not active or not in object mode → set
+  `view_layer.objects.active = metarig` and `mode_set(mode="OBJECT")` first.
+
+## Explain to the user
+
+"I gave the character a skeleton and checked that every part of the mesh follows it. Each
+animation is saved separately with a clear name, so the game can play idle, run or attack on
+demand, and the looping ones repeat without a hitch. Here is a frame from each one."
+
+## Resources
+
+- [rigging guide](references/rigging-guide.md): read at step 2–5 (rig choice, Rigify headless,
+  deform-only hierarchy, UE mannequin compatibility, props).
+- [clip export](references/clip-export.md): read at steps 10–11 (glTF and FBX clip settings,
+  loop and root motion per engine).
+- `scripts/anim_report.py`: weights, clips, NLA; run at steps 5 and before export.
+- `scripts/actions_to_nla.py`: one NLA track per action; `--loop`, `--prefix`.
+
+## Related skills
+
+- `animation`: what each clip should be (timing, spacing, anticipation).
+- `character-modeling`: topology that deforms well.
+- `blender-to-engine`: export presets, deform-only bones, axis and scale.
+- Engine skills: animation state machines and retargeting in the engine.
+- `verify`: final run and capture.
+
+## Sources
+
+- Rigify manual: https://docs.blender.org/manual/en/latest/addons/rigging/rigify/index.html
+- NLA editor: https://docs.blender.org/manual/en/latest/editors/nla/index.html
+- glTF exporter animation modes (Actions, NLA Tracks, Scene): https://docs.blender.org/manual/en/latest/addons/import_export/scene_gltf2.html
+- glTF 2.0 skins (4 joints per set, normalised weights): https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html
+- Godot loop naming (`loop`/`cycle` prefix or suffix): https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_3d_scenes/node_type_customization.html
+- Unity root motion: https://docs.unity3d.com/Manual/RootMotion.html
+- Unreal root motion: https://dev.epicgames.com/documentation/en-us/unreal-engine/root-motion-in-unreal-engine
+- Last verified: 2026-12. Muted NLA tracks exporting as separate named glTF animations tested
+  with the bpy 5.0.1 module.

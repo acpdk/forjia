@@ -1,0 +1,42 @@
+# Answers file for `forjia project init`
+
+`forjia project init --answers FILE` accepts JSON or YAML with the `game.yaml` fields and
+validates them against `schemas/game.schema.json`. Required: `game.name` (lowercase, hyphens),
+`game.pitch` (10+ characters), `game.dims`, `game.scope`, `engine.name`, `milestone`.
+
+```json
+{
+  "game": {
+    "name": "lantern-keeper",
+    "pitch": "A lighthouse keeper defends the coast from storms that carry memories.",
+    "dims": "3d",
+    "genre": "action-adventure",
+    "art_style": "stylized-low-poly",
+    "scope": "indie",
+    "targets": ["windows", "linux"],
+    "multiplayer": "none"
+  },
+  "host": {"os": "linux", "arch": "x64", "gpu": {"vendor": "nvidia", "vram_gb": 8}, "ram_gb": 32},
+  "engine": {"name": "godot", "version": "4.8", "language": "gdscript", "access": ["cli"]},
+  "tools": {
+    "modeling": {"name": "blender", "access": ["cli"]},
+    "painting": {"name": "krita", "access": ["manual"]},
+    "audio": {"name": "audacity", "access": ["manual"]}
+  },
+  "conventions": {"units": "meters", "up_axis": "y", "exchange_3d": "gltf", "exchange_audio": "ogg"},
+  "budgets": {"triangles_hero_character": 30000, "texture_memory_mb": 1024, "build_size_mb": 2000},
+  "milestone": "concept"
+}
+```
+
+Notes:
+
+- `host` comes from `forjia env detect` (`data.host`); `gpu` from the first entry of `gpus`,
+  or omit it when the list is empty.
+- `engine.access`: `["mcp", "cli"]` only after the engine's MCP server is installed and
+  registered (see `tool-setup`); otherwise `["cli"]`, or `["manual"]` for CryEngine.
+- `engine.path`: set when the engine project lives in a subfolder of the `game.yaml` folder.
+- `conventions`: Unreal projects use `"units": "centimeters", "up_axis": "z"`; Godot and Unity
+  use meters and `y`; O3DE and CryEngine use meters and `z`. See `asset-conventions`.
+- `budgets`: start values per scope come from `scope-and-milestones`; omit them at jam scope.
+- `milestone`: always `concept` for a new game.

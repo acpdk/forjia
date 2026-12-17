@@ -1,0 +1,133 @@
+---
+name: release-checklist
+description: >
+  Takes a finished game to a releasable state: release builds for every target platform,
+  budgets and stability, the basic accessibility tier, localisation, licences and third-party
+  notices, AI-content disclosure, store pages handed to steam-publish or itch-publish, and
+  console certification planning for aa and aaa. Use for "is it ready to ship", "release
+  build", "launch checklist", a demo or an update going public. Not for uploading to a store
+  (use steam-publish or itch-publish) or exporting a single build (use build-and-ship).
+---
+
+# Release checklist
+
+Make sure nothing a player, a store or a platform holder will check is left to chance. The
+outcome is a filled `docs/release-checklist.md` where every item for the game's scope is done
+with its artifact or marked not applicable with a reason, and `scripts/check_release.py` passes.
+
+## When to use
+
+- The release milestone, and every public build after it: demo, early access, patch, DLC.
+- A jam submission (short version: untagged items only).
+- The person asks whether the game is ready to ship or what is missing.
+
+**Not this skill:** exporting and packaging builds (`build-and-ship`, engine skills), uploading
+and store configuration (upstream `steam-publish`, `itch-publish`), accessibility design
+(`accessibility`), translation work (`localization`), performance work (`performance-budgets`).
+
+## Inputs
+
+- `game.yaml`: `scope`, `targets`, `budgets`, `milestone` (should be `beta` or `release`).
+- `docs/assets.csv`, `THIRD_PARTY_NOTICES.md`, `docs/debt.md`, the game sheet's guarantees.
+- Ask the person only for: the store(s), release date, price model, and whether the game
+  collects any data. Legal questions (rating, trademarks, privacy) are theirs to confirm.
+
+## Workflow
+
+1. **Copy** [the checklist](assets/release-checklist.md) to `docs/release-checklist.md`; fill
+   name, version and targets.
+2. **Builds.** For each target in `game.yaml`: `forjia engine build --platform P --configuration release`
+   (hand to `build-and-ship` for presets, signing and packaging). Launch each on a clean machine or
+   account; record paths and sizes in the Artifacts table.
+3. **Budgets and stability.** `forjia budget --build PATH` per target; performance on minimum
+   reference hardware with `perf_summary.py` (in `gamedev-method`); guarantee tests in full CI;
+   `check_debt.py docs/debt.md --closing release`.
+4. **Accessibility basic tier** with `accessibility`; mark each item with its evidence (a capture
+   of the settings menu, a test of remapping).
+5. **Localisation** with `localization`: every launch language complete and checked in-game.
+6. **Licences and notices.** `python <skills>/asset-production-plan/scripts/check_asset_list.py docs/assets.csv --commercial --notices THIRD_PARTY_NOTICES.md`.
+   Add the engine's licence notice (see [legal](references/legal.md)), font licences, and list
+   AI-generated rows for store disclosure.
+7. **Store.** Hand to upstream `steam-publish` or `itch-publish` with the build folders, the
+   notices, the AI-content rows, the accessibility list and the specs from the game sheet's
+   reference hardware. Other stores: follow their official documentation; never guess fields.
+8. **Platform certification (aa/aaa, consoles).** Follow [certification](references/certification.md):
+   requirements come only from each platform holder's developer program; this skill invents none.
+9. **Check:** `python scripts/check_release.py docs/release-checklist.md --scope SCOPE --require BUILD_PATH ... --require THIRD_PARTY_NOTICES.md`.
+10. **Person's sign-off.** They play the release build on their own hardware and approve it.
+    Then `python <skills>/scope-and-milestones/scripts/set_milestone.py --to release` if not already.
+
+## Defaults
+
+| Item | Default | Source |
+|---|---|---|
+| Build configuration | release / shipping, no debug overlays, logging at warning level | engine docs |
+| Clean-machine test | a fresh user account or VM without the editor or SDKs | common practice |
+| Version | Semantic versioning `MAJOR.MINOR.PATCH`, shown in the main menu and tagged in Git | semver.org |
+| Debug symbols | Archived privately per build, never shipped | common practice |
+| Accessibility basic tier | Remappable controls, subtitles, no colour-only information, separate volume controls, readable text, no harmful flashing, saved settings | Game Accessibility Guidelines (basic) |
+| Credits | `THIRD_PARTY_NOTICES.md` shipped and shown in-game or next to the executable | licence texts |
+| Engine notice | As the engine requires (Godot: its MIT licence text and third-party notices) | Godot docs, complying with licenses |
+
+## Depth by scope
+
+| Scope | What changes |
+|---|---|
+| jam | Untagged items only; the jam's own rules come first (`game-jam`); upload with `itch-publish`. |
+| indie | All `{indie}` items; one clean-machine test per OS; store pages via upstream skills. |
+| aa | All `{aa}` items: soak tests, trademark check, certification planning if consoles are targeted, release candidate builds with a freeze period. |
+| aaa | All items, plus certification passes per platform and region, rating boards per region, day-one patch plan, staged rollout. |
+
+## Review gate
+
+| Check | Command | Pass |
+|---|---|---|
+| Checklist complete | `python scripts/check_release.py docs/release-checklist.md --scope SCOPE --require BUILD...` | exit 0 |
+| Budgets | `forjia budget --build PATH` for each target | `data.problems` empty |
+| Licences and credits | `check_asset_list.py ... --commercial --notices THIRD_PARTY_NOTICES.md` | exit 0 |
+| Debt | `check_debt.py docs/debt.md --closing release` | exit 0 |
+| Builds run | `verify` on each release build (run, capture, logs) | exit 0, captures attached |
+
+## Gotchas
+
+- **Testing only the editor build** → release builds strip or change things → test the exported build.
+- **Works on the developer machine only** → missing runtimes or files → clean machine or account.
+- **Debug menu ships** → players find cheats or crashes → search for debug flags; test the release configuration.
+- **Missing credits for CC-BY assets** → licence breach → the notices check before upload.
+- **Engine notice forgotten** → licence breach for engines that require it → add it to credits.
+- **Store specs copied from another game** → refunds and reviews → use the measured reference hardware.
+- **Inventing console requirements** → certification failure → only the platform holder's documents count.
+- **Patch breaks old saves** → players lose progress → the old-save fixture test is a release item.
+
+## Explain to the user
+
+"Before release I went through a checklist: the game was built for each platform and tested on
+a clean computer, it fits its size and speed targets, the basic accessibility options are in, the
+translations are complete, and every borrowed asset is credited as its licence requires. What
+is left needs you: playing the final build and approving it."
+
+## Resources
+
+- [release checklist](assets/release-checklist.md): copy at step 1.
+- [legal](references/legal.md): notices, engine licences, privacy, ratings, AI disclosure. Read at step 6.
+- [certification](references/certification.md): console and platform holder process. Read at step 8.
+- `scripts/check_release.py`: checks the filled checklist by scope and required files. `--help`,
+  `--json`; exit 0 ready, 1 open items, 2 bad input.
+
+## Related skills
+
+- `build-and-ship`: export presets, packaging, signing.
+- Upstream `steam-publish`, `itch-publish`: store pages and uploads.
+- `accessibility`, `localization`, `performance-budgets`, `playtesting`.
+- `asset-production-plan`: licences and credits; `scope-and-milestones`: the release milestone.
+- `verify`: the evidence for each build.
+
+## Sources
+
+- Game Accessibility Guidelines: https://gameaccessibilityguidelines.com
+- Xbox Accessibility Guidelines: https://learn.microsoft.com/en-us/gaming/accessibility/guidelines
+- Godot, complying with licenses: https://docs.godotengine.org/en/stable/about/complying_with_licenses.html
+- Creative Commons attribution practices: https://wiki.creativecommons.org/wiki/Recommended_practices_for_attribution
+- International Age Rating Coalition: https://www.globalratings.com
+- Semantic Versioning: https://semver.org
+- Last verified: 2026-12. Not legal advice.

@@ -1,0 +1,7 @@
+actor,attack,kind,windup_ms,active_ms,recovery_ms,damage,telegraph
+player,light,attack,100,50,200,12,anim;sfx
+player,heavy,attack,350,80,400,35,anim;sfx;rumble
+player,dodge,defend,50,250,150,0,anim
+grunt,slash,attack,450,100,500,10,anim;sfx
+archer,shot,attack,600,50,700,8,anim;vfx
+brute,slam,attack,900,150,1100,35,anim;sfx;vfx
