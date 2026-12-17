@@ -29,7 +29,8 @@ JSON
 say "security: Dependabot alerts and fixes, private reporting, secret scanning, CodeQL"
 gh api -X PUT "repos/$REPO/vulnerability-alerts" --silent
 gh api -X PUT "repos/$REPO/automated-security-fixes" --silent
-# These and the approval rule below need a public repository (or GitHub Advanced Security on a private one).
+# These, and the approval rule below, need a public repository (or, for scanning, GitHub
+# Advanced Security on a private one).
 gh api -X PUT "repos/$REPO/private-vulnerability-reporting" --silent \
     || say "skipped private vulnerability reporting: needs a public repository"
 gh api -X PATCH "repos/$REPO" --silent --input - <<'JSON' \

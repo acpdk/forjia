@@ -18,7 +18,7 @@ case "$*" in *"--input -"*) body=$(cat | tr '\\n' ' ');; esac
 printf '%s\\t%s\\n' "$*" "$body" >> "$GH_CALLS"
 case "$*" in *"--jq"*) printf '%s' "$GH_RULESET_ID";; esac
 for part in $GH_FAIL; do
-    case "$*" in *"$part"*) exit 1;; esac
+    case "$*" in *$part*) exit 1;; esac
 done
 exit 0
 """
@@ -72,7 +72,7 @@ def test_settings_sent_to_github(tmp_path):
 
 def test_second_run_updates_labels_and_ruleset(tmp_path):
     calls = [(method, path) for method, path, _, _ in
-             apply_settings(tmp_path, ruleset_id="7", fail="/labels ")]
+             apply_settings(tmp_path, ruleset_id="7", fail="POST?repos/*/labels")]
     assert ("PATCH", "/labels/dependencies") in calls
     assert ("PUT", "/rulesets/7") in calls
     assert ("POST", "/rulesets") not in calls
