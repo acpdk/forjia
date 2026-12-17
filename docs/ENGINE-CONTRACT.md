@@ -1,0 +1,66 @@
+# Engine contract
+
+Every `engine-*` skill implements these operations with the same inputs and outputs. Craft,
+tool and bridge skills call them through `forjia engine <op>` (CLI) or the `engine_<op>` MCP tool,
+never through engine-specific steps.
+
+Each operation is reached at the best available access level, in this order:
+
+1. **MCP**: the engine's official MCP server when present (Unreal MCP, Unity MCP).
+2. **CLI**: the engine's headless command line (`godot --headless`, `Unity -batchmode`,
+   `UnrealEditor-Cmd`, O3DE `AssetProcessorBatch`).
+3. **Manual**: numbered steps for the user, followed by a check the agent can run.
+
+An engine skill documents, in its `references/contract.md`, how it implements each operation at
+each level. If an engine cannot perform an operation at any level, the skill says so and
+`gamedev-start` warns before that engine is chosen.
+
+| Operation | Input | Output | Verified by |
+|---|---|---|---|
+| `project.create` | name, template (2d/3d), version | project path | Project opens headless without errors |
+| `project.info` | path | engine, version, scenes, key settings | — |
+| `asset.import` | file (glTF/FBX/PNG/WAV/OGG), settings | engine asset path | Import log has no errors or warnings |
+| `scene.create` | name, kind | scene path | Scene file exists and loads |
+| `scene.add` | scene, asset or primitive, transform | node/actor id | Node/actor is in the hierarchy |
+| `script.add` | target, language, code | script path | Script compiles |
+| `input.map` | actions and bindings | input map path | Map saved and loads |
+| `run` | scene, seconds | exit code, log path | Process exits without exceptions |
+| `capture` | scene, camera, resolution | PNG path | PNG exists, non-blank |
+| `logs` | since | errors and warnings as JSON | — |
+| `test` | suite | passed, failed, log path | Engine test runner exit code |
+| `build` | platform, configuration | artifact path, size | Artifact exists |
+
+## Output
+
+Every operation prints the `forjia` JSON envelope described in [`TOOLKIT.md`](TOOLKIT.md):
+
+```json
+{"ok": true, "summary": "Imported hero.glb with 0 warnings", "data": {"asset": "res://art/hero.glb"},
+ "warnings": [], "next": "forjia engine scene.add --asset res://art/hero.glb"}
+```
+
+## Support matrix
+
+| Operation | Godot | Unity | Unreal | O3DE | CryEngine |
+|---|---|---|---|---|---|
+| project.create | CLI | CLI | CLI | CLI | Manual |
+| project.info | CLI | CLI | CLI | CLI | CLI |
+| asset.import | CLI | MCP, CLI | MCP, CLI | CLI | Manual |
+| scene.create | CLI | MCP, Manual | MCP, Manual | Manual | Manual |
+| scene.add | CLI | MCP, Manual | MCP, Manual | Manual | Manual |
+| script.add | CLI | MCP, CLI | MCP, Manual | Manual | Manual |
+| input.map | CLI | Manual | Manual | Manual | Manual |
+| run | CLI | CLI | CLI | CLI | Manual |
+| capture | CLI | MCP, Manual | MCP, Manual | Manual | Manual |
+| logs | CLI | MCP, CLI | MCP, CLI | CLI | CLI |
+| test | CLI | CLI | CLI | CLI | Manual |
+| build | CLI | CLI | CLI | CLI | Manual |
+
+"Manual" means `forjia engine OP` returns numbered steps and the check to run afterwards
+(`ok: false`, exit 1), so the agent does the step in the editor or with an engine script. The
+engine skills give those scripts: Unity editor methods run with `-executeMethod`, Unreal and O3DE
+Editor Python. They are candidates for CLI support in later versions.
+
+`forjia` ships a working CLI implementation for Godot and command builders for Unity, Unreal and
+O3DE. Operations marked MCP are routed to the official server when `game.yaml` lists `mcp` in
+`engine.access`.

@@ -1,0 +1,29 @@
+{
+  "group": {"max_attackers": 2, "max_group_size": 5, "roles": ["melee", "ranged", "support"]},
+  "archetypes": [
+    {
+      "name": "guard",
+      "role": "melee",
+      "states": [
+        {"name": "patrol", "cues": ["anim", "footsteps"]},
+        {"name": "suspicious", "cues": ["bark", "anim", "icon"], "duration_ms": 3000},
+        {"name": "combat", "cues": ["bark", "music"]},
+        {"name": "search", "cues": ["bark", "flashlight"], "duration_ms": 10000}
+      ],
+      "perception": {"sight_m": 20, "fov_deg": 110, "hearing_m": 10, "notice_ms": 800},
+      "attacks": [{"name": "swing", "telegraph_ms": 500, "cues": ["anim", "sfx"]}]
+    },
+    {
+      "name": "archer",
+      "role": "ranged",
+      "states": [
+        {"name": "patrol", "cues": ["anim"]},
+        {"name": "investigate", "cues": ["bark", "anim"]},
+        {"name": "combat", "cues": ["bark"]},
+        {"name": "return", "cues": ["anim"]}
+      ],
+      "perception": {"sight_m": 30, "fov_deg": 90, "hearing_m": 8, "notice_ms": 1000},
+      "attacks": [{"name": "aimed_shot", "telegraph_ms": 700, "cues": ["laser_line", "sfx"]}]
+    }
+  ]
+}

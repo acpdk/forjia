@@ -1,0 +1,61 @@
+# Engine matrix
+
+The criteria `scripts/recommend_engine.py` applies. Facts change with releases: re-check the
+linked pages before quoting them to a person, and never quote prices or royalty rates from memory.
+
+## Where the editor runs
+
+| Engine | Windows | macOS | Linux | Notes |
+|---|---|---|---|---|
+| Godot | yes | yes | yes | Small download, no account needed |
+| Unity | yes | yes | yes | Installed through Unity Hub; needs a Unity account |
+| Unreal | yes | yes | yes | Windows through the Epic Games Launcher; Linux and macOS have their own setup pages |
+| O3DE | yes | no | yes | Builds from source or installers per the O3DE site |
+| CryEngine | yes | no | no | Windows only |
+
+## Hardware rule (common practice)
+
+- Unreal and CryEngine are deprioritised when `forjia env detect` finds no dedicated GPU or
+  under 16 GB RAM. Epic recommends 32 GB RAM, 8 GB VRAM and a DirectX 12 GPU for the Unreal
+  Editor on Windows (Unreal 5.9 page, verified 2026-12).
+- Godot runs on integrated graphics and modest laptops; it is the safe choice when unsure.
+
+## Targets (where the game can ship)
+
+| Target | Godot | Unity | Unreal | O3DE | CryEngine |
+|---|---|---|---|---|---|
+| Windows / Linux / macOS | yes | yes | yes | Windows, Linux | Windows |
+| Web browser | yes | yes | no official export | no | no |
+| Android / iOS | yes | yes | yes | check current docs | no |
+| Consoles | through third-party porting partners | through the platform holder's developer program | through the platform holder's developer program | check current docs | through the platform holder's developer program |
+
+Console development always requires an approved developer account with Sony, Microsoft or
+Nintendo and their own tools under NDA; no engine removes that step.
+
+## Fit by project
+
+| Situation | First choice | Why |
+|---|---|---|
+| 2D at any scope | Godot | Dedicated 2D engine, pixel-perfect tools, light |
+| 3D jam or indie | Godot | Free, fast iteration, full CLI for forjia |
+| 3D aa/aaa with strong hardware | Unreal | High-end rendering, animation and world tools built in |
+| Mobile or web first, C# team | Unity | Mature mobile and web exports, large asset store |
+| Person asks only for open-source tools | Godot (O3DE for large 3D on Windows/Linux) | Open licences |
+| Person names an engine | That engine | Unless blocked on their OS; then explain |
+
+## Cost (no numbers here on purpose)
+
+| Engine | Licence model | Where to check |
+|---|---|---|
+| Godot | MIT, free | https://godotengine.org/license |
+| O3DE | Apache-2.0 or MIT, free | https://o3de.org |
+| Unity | Free tier up to a revenue limit, paid plans above | https://unity.com/products/compare-plans |
+| Unreal | Free to use; royalty above a revenue threshold | https://www.unrealengine.com/license |
+| CryEngine | Free to use; royalty model | https://www.cryengine.com |
+
+## Forjia access per engine
+
+From `docs/ENGINE-CONTRACT.md`: Godot has a working CLI for every operation; Unity and Unreal
+use the CLI plus their official MCP servers; O3DE has CLI for most operations; CryEngine is
+mostly manual steps. Prefer engines where more of the contract is automated when the person has
+no preference, because the agent can then check its own work.

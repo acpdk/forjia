@@ -1,0 +1,162 @@
+---
+name: build-and-ship
+description: >
+  Turns a game project into release builds that are ready to upload, for Windows, Linux, macOS,
+  web and Android, from Godot, Unity, Unreal or O3DE. Covers export templates and presets, one
+  command per platform, size against the build budget, a check that no source art, secrets or
+  editor folders leak into the build, a SHA-256 manifest, and signing notes. Use when the user
+  says "make a build", "export the game", "the exe won't start", or "the build is huge". Not for
+  store pages and uploads (use itch-publish or steam-publish) or the full launch list (use
+  release-checklist).
+---
+
+# Build and ship
+
+Deliver one tested, release-configuration build folder per target platform under
+`builds/<platform>/`. Each folder is within the size budget, holds nothing that must not ship,
+and has a manifest that proves the uploaded files are the ones that were tested.
+
+## When to use
+
+- First export of the game, or a new target platform.
+- Every build that a player, tester, jam or store will receive.
+- "The export fails", "templates missing", "the exe won't start on another PC", "build too big".
+- Before handing folders to an upload skill.
+
+**Not this skill:** store pages, upload commands and branches (upstream `itch-publish`,
+`steam-publish`), the whole launch checklist (`release-checklist`), choosing and measuring budgets
+(`performance-budgets`), engine scripting and build scripts' code (engine skills), testing the
+build's gameplay (`verify`, `playtesting`).
+
+## Inputs
+
+- `game.yaml`: `engine.name`, `engine.version`, `targets` (platforms), `budgets.build_size_mb`,
+  `game.scope`, `milestone`.
+- The engine project: `export_presets.cfg` (Godot), the Build Profiles scene list (Unity),
+  `.uproject` (Unreal), `project.json` (O3DE).
+- Ask the user only which platforms to ship if `targets` is empty, and for any signing account
+  or certificate (never ask for passwords in chat; they go into the engine's credential store).
+
+## Workflow
+
+1. **Dry run per platform.** `forjia engine build --platform <p> --configuration release --out
+   builds/<p>/<file> --dry-run`. Godot: if it says there is no `export_presets.cfg` or asks for a
+   preset, add presets first ([platform builds](references/platform-builds.md), Godot section;
+   GUI steps with checks). Use the output names from `assets/build-matrix.md`.
+2. **Build.** Run the same command without `--dry-run`. If it exits 3 with "Godot export
+   templates", have the user install templates for the exact editor version (reference, Godot
+   section), then run it again. Unity platforms other than windows/linux/macos, and Unity
+   development builds: build script plus `forjia engine run --method` (reference, Unity).
+   Unreal: `--configuration shipping`; O3DE: `--configuration release`.
+3. **Check the folder.** `python skills/build-and-ship/scripts/ship_check.py builds/<p>
+   --platform <p> --budget-mb <budgets.build_size_mb> --manifest builds/<p>-manifest.json`.
+   Fix every problem at its source, never by deleting files from the folder. Exclude source
+   files with export filters (Godot Resources tab, Unity: keep them outside `Assets/` or in an
+   `Editor` folder, Unreal: outside `Content/`). Then rebuild.
+4. **Budget.** `forjia budget --build builds/<p>`. Over budget: `performance-budgets` finds the
+   heaviest assets (usually textures without compression, so run `textures-to-engine`; or
+   uncompressed audio, so run `audio-to-engine`). Rebuild, then re-check.
+5. **Smoke test.** `forjia engine run` tests the editor, not the build. Start the built launcher
+   on a machine without the engine installed: a clean VM, a second PC or a tester. Ask the user,
+   and record who launched it, where, and that the game reached the main menu. Web: serve the
+   folder (`python -m http.server -d builds/web`) and open it in a browser, or upload to a
+   hidden itch.io page.
+6. **Sign** where the platform needs it (reference, Signing). The user runs the signing
+   commands with their certificate; then re-run `ship_check.py` and keep the new manifest.
+7. **Hand over.** Give the folders, manifests and version string to `itch-publish` or
+   `steam-publish`. Record the build in the filled build matrix.
+
+## Defaults
+
+| Item | Default | Source |
+|---|---|---|
+| Configuration | Release (Godot), Shipping (Unreal), release (O3DE); never ship debug or Development builds | engine docs |
+| Output layout | `builds/<platform>/`, one folder per platform, plus `builds/<platform>-manifest.json` | Forjia convention |
+| Version string | `MAJOR.MINOR.PATCH`, the same in the engine, the store upload and the manifest name | common practice |
+| `build_size_mb` budget | jam 200, indie 2,000, aa 20,000, aaa per platform | `performance-budgets` starting table (common practice) |
+| itch.io HTML5 | ≤ 1,000 files, ≤ 500 MB extracted, ≤ 200 MB per file, path ≤ 240 chars | itch.io HTML5 docs |
+| Google Play | base module ≤ 500 MB compressed download; ≤ 4 GB per device in total | Android App Bundle FAQ |
+| Godot web | Thread support off unless the host sends cross-origin isolation headers | Godot web export docs |
+| Debug symbols | Keep `.pdb`/`.dSYM` per build in an archive outside the upload | common practice |
+| Secrets | Godot `.godot/export_credentials.cfg`, keystores and certificates stay out of builds and version control | Godot export docs |
+
+## Depth by scope
+
+| Scope | What changes |
+|---|---|
+| jam | One platform (usually web or Windows); `ship_check.py` and a launch on another machine; no signing. |
+| indie | Every platform in `targets`; manifests kept per version; build matrix filled; Windows signing if the budget allows, macOS notarised if shipping on Mac. |
+| aa | Builds from CI on every milestone (engine command in the pipeline, `ship_check.py` as a failing step); symbol archives; per-platform budgets. |
+| aaa | Build farm, platform holders' certification (TRC/XR/lotcheck) handled under NDA outside Forjia; patch size budgets; reproducible builds tracked by manifest hash. |
+
+## Review gate
+
+| Check | Command | Pass |
+|---|---|---|
+| Build produced | `forjia engine build --platform <p> --configuration release` | exit 0; `data.artifact` exists |
+| Folder clean and in budget | `ship_check.py builds/<p> --platform <p> --budget-mb <n> --manifest ...` | exit 0; manifest written |
+| Budget | `forjia budget --build builds/<p>` | exit 0 |
+| Launches outside the editor | launcher started on a machine without the engine | the user (or tester) confirms the main menu appears; logged in the build matrix |
+| Uploaded = tested | compare the manifest of the tested folder with the uploaded folder | identical hashes |
+
+## Gotchas
+
+- **"No export template found"** → templates missing or for another Godot version → install the
+  templates for that exact version (reference).
+- **Godot writes the build to an odd folder** → a relative `--out` is relative to the folder
+  holding `project.godot`, not the shell's folder → pass an absolute path or `builds/...`.
+- **Works in the editor, crashes or is missing assets in the build** → resources loaded by a
+  path string are not exported → Godot: add them to the export filter "include" list or
+  reference them; Unity: put them in `Resources/` or Addressables; Unreal: add the folder to
+  "Additional Asset Directories to Cook".
+- **Wrong first scene** → Unity scene list or Godot main scene not set → fix the project setting
+  and rebuild.
+- **`.blend`/`.psd` inside the build** → source files inside the engine project → export
+  filters, or move the sources to `art-src/` outside the project.
+- **"Windows protected your PC" / "app is damaged" on macOS** → unsigned or not notarised →
+  sign (Windows, optional) and notarise (macOS) (reference).
+- **Web build is a blank page** → opened via `file://`, or threads on without isolation headers
+  → serve over HTTP; turn Godot thread support off for itch.io.
+- **Linux build "permission denied"** → the executable bit was lost in a zip made on Windows →
+  `chmod +x`, or upload the folder with butler, which keeps it.
+- **Build size doubled** → debug symbols or a leftover old build inside the folder → clean
+  `builds/<p>/` before each build.
+
+## Explain to the user
+
+"I made a build for each platform you're targeting and checked it automatically. The size is
+within your budget, and no work files, passwords or editor data slipped in. I also saved a
+fingerprint of every file, so we can prove that what goes to the store is exactly what was tested.
+The last step needs a person: open the game on a computer that doesn't have the engine
+installed and confirm it reaches the menu."
+
+## Resources
+
+- [platform builds](references/platform-builds.md): read at steps 1, 2 and 6. Covers Godot
+  templates and presets (GUI steps with checks), the Unity build script route, Unreal and O3DE
+  notes, signing and notarisation, packaging, and published size limits.
+- `assets/build-matrix.md`: copy into the game project at step 1, and fill a row per release.
+- `scripts/ship_check.py`: run at steps 3 and 6. Checks the launcher, forbidden files, budget,
+  itch.io HTML5 limits and debug files, and writes the manifest. Takes `--platform`,
+  `--budget-mb`, `--manifest` and `--json`.
+
+## Related skills
+
+- `release-checklist`: everything else a launch needs (accessibility, licences, store assets).
+- `performance-budgets`: setting `build_size_mb` and finding what makes a build heavy.
+- `textures-to-engine`, `audio-to-engine`: the usual fixes for build size.
+- `verify`, `playtesting`: testing the game itself.
+- Engine skills (`engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`): presets, build
+  scripts and engine settings.
+- Upstream `itch-publish`, `steam-publish`: uploads, channels, depots and branches.
+
+## Sources
+
+- Godot, Exporting projects (templates, `export_presets.cfg` vs `.godot/export_credentials.cfg`, command line export, extensions, relative paths): https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html
+- Godot command line tutorial (`--export-release`, `--export-debug`, `--export-pack`, `--headless`): https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html
+- Godot, Exporting for the web (thread support, cross-origin isolation headers, itch.io compatibility): https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html
+- itch.io HTML5 upload limits: https://itch.io/docs/creators/html5
+- Android App Bundle FAQ (500 MB base module, 4 GB per device): https://developer.android.com/guide/app-bundle/faq
+- Unity command line arguments (`-buildTarget`, `-executeMethod`, `-batchmode`): https://docs.unity3d.com/Manual/EditorCommandLineArguments.html
+- Unreal BuildCookRun via forjia's command builder (`src/forjia/engines/unreal.py`); Unreal packaging docs: https://dev.epicgames.com/documentation/en-us/unreal-engine/packaging-your-project
+- Last verified: 2026-12.

@@ -1,0 +1,114 @@
+{
+  "_comment": "Where each agent reads Agent Skills and MCP servers. Entries with verified=false come from incomplete documentation: forjia warns when it uses them. Paths: ~ is the user's home, {appdata} the roaming app-data folder, other paths are relative to the project root. {forjia} is the forjia executable.",
+  "agents": {
+    "claude-code": {
+      "label": "Claude Code",
+      "detect": ["~/.claude"],
+      "skills": {"user": "~/.claude/skills", "project": ".claude/skills", "verified": true},
+      "mcp": {
+        "user": {
+          "format": "command", "verified": true,
+          "add": ["claude", "mcp", "add", "--scope", "user", "forjia", "--", "{forjia}", "mcp"],
+          "remove": ["claude", "mcp", "remove", "--scope", "user", "forjia"],
+          "read": {"file": "~/.claude.json", "format": "json", "key": ["mcpServers"]}
+        },
+        "project": {
+          "format": "json", "verified": true, "file": ".mcp.json", "key": ["mcpServers", "forjia"],
+          "entry": {"command": "{forjia}", "args": ["mcp"]}
+        }
+      }
+    },
+    "codex": {
+      "label": "Codex CLI / ChatGPT desktop",
+      "detect": ["~/.codex"],
+      "skills": {"user": "~/.agents/skills", "project": ".agents/skills", "verified": true},
+      "mcp": {
+        "user": {
+          "format": "toml", "verified": true, "file": "~/.codex/config.toml",
+          "table": "mcp_servers.forjia", "entry": {"command": "{forjia}", "args": ["mcp"]}
+        }
+      }
+    },
+    "antigravity": {
+      "label": "Google Antigravity",
+      "detect": ["~/.gemini/antigravity"],
+      "skills": {"user": "~/.gemini/config/skills", "project": ".agents/skills", "verified": false},
+      "mcp": {
+        "user": {
+          "format": "json", "verified": false, "file": "~/.gemini/antigravity/mcp_config.json",
+          "key": ["mcpServers", "forjia"], "entry": {"command": "{forjia}", "args": ["mcp"]}
+        }
+      }
+    },
+    "opencode": {
+      "label": "OpenCode",
+      "detect": ["~/.config/opencode"],
+      "skills": {"user": "~/.config/opencode/skills", "project": ".opencode/skills", "verified": true},
+      "mcp": {
+        "user": {
+          "format": "json", "verified": true, "file": "~/.config/opencode/opencode.json",
+          "key": ["mcp", "forjia"],
+          "entry": {"type": "local", "command": ["{forjia}", "mcp"], "enabled": true}
+        },
+        "project": {
+          "format": "json", "verified": true, "file": "opencode.json", "key": ["mcp", "forjia"],
+          "entry": {"type": "local", "command": ["{forjia}", "mcp"], "enabled": true}
+        }
+      }
+    },
+    "gemini-cli": {
+      "label": "Gemini CLI",
+      "detect": ["~/.gemini/settings.json"],
+      "skills": {"user": "~/.gemini/skills", "project": ".gemini/skills", "verified": true},
+      "mcp": {
+        "user": {
+          "format": "json", "verified": true, "file": "~/.gemini/settings.json",
+          "key": ["mcpServers", "forjia"], "entry": {"command": "{forjia}", "args": ["mcp"]}
+        },
+        "project": {
+          "format": "json", "verified": true, "file": ".gemini/settings.json",
+          "key": ["mcpServers", "forjia"], "entry": {"command": "{forjia}", "args": ["mcp"]}
+        }
+      }
+    },
+    "cursor": {
+      "label": "Cursor",
+      "detect": ["~/.cursor"],
+      "skills": {"user": "~/.cursor/skills", "project": ".cursor/skills", "verified": false},
+      "mcp": {
+        "user": {
+          "format": "json", "verified": true, "file": "~/.cursor/mcp.json",
+          "key": ["mcpServers", "forjia"], "entry": {"command": "{forjia}", "args": ["mcp"]}
+        },
+        "project": {
+          "format": "json", "verified": true, "file": ".cursor/mcp.json",
+          "key": ["mcpServers", "forjia"], "entry": {"command": "{forjia}", "args": ["mcp"]}
+        }
+      }
+    },
+    "vscode-copilot": {
+      "label": "VS Code (GitHub Copilot)",
+      "detect": ["~/.vscode", "~/.config/Code", "~/Library/Application Support/Code", "{appdata}/Code"],
+      "skills": {"user": "~/.copilot/skills", "project": ".github/skills", "verified": false},
+      "mcp": {
+        "user": {
+          "format": "json", "verified": false,
+          "file": {"linux": "~/.config/Code/User/mcp.json",
+                   "macos": "~/Library/Application Support/Code/User/mcp.json",
+                   "windows": "{appdata}/Code/User/mcp.json"},
+          "key": ["servers", "forjia"], "entry": {"type": "stdio", "command": "{forjia}", "args": ["mcp"]}
+        },
+        "project": {
+          "format": "json", "verified": true, "file": ".vscode/mcp.json",
+          "key": ["servers", "forjia"], "entry": {"type": "stdio", "command": "{forjia}", "args": ["mcp"]}
+        }
+      }
+    },
+    "agents": {
+      "label": "Generic (.agents/skills, read by several agents)",
+      "detect": [],
+      "skills": {"user": "~/.agents/skills", "project": ".agents/skills", "verified": true},
+      "mcp": {}
+    }
+  }
+}

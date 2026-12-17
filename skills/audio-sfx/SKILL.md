@@ -1,0 +1,142 @@
+---
+name: audio-sfx
+description: >
+  Produces game sound effects with open tools and scripted processing: retro effects with
+  sfxr/jsfxr, recordings and CC0 sources cleaned with ffmpeg, sox or Audacity (scripted through
+  mod-script-pipe), silence trimming, peak or loudness normalisation, pitch and volume
+  variations, mono/stereo and WAV/OGG choices, and a naming scheme. Use when the user asks for
+  sounds, "a jump sound", footsteps, impacts, UI clicks, or "the sounds are too loud or
+  repetitive". Not for mixing levels in the game (use audio-mix) or music (use
+  music-production).
+---
+
+# Sound effects
+
+Deliver every sound in the audio list as clean, trimmed, consistently loud files with enough
+variations to avoid repetition, named so the engine and the team can find them, and measured
+by script before import.
+
+## When to use
+
+- Creating or sourcing jump, hit, footstep, pickup, UI, weapon, ambience one-shots and loops.
+- Cleaning and batch-processing recorded or downloaded sounds.
+- Making variations so repeated sounds do not feel mechanical.
+- Fixing sounds that are too loud, too quiet, clipped, delayed or repetitive.
+
+**Not this skill:** in-game mixing, buses, ducking and loudness of the whole game (`audio-mix`),
+music (`music-production`, `adaptive-music`), engine import settings (`audio-to-engine`), what
+sound an action should make (`audio-design` upstream, `game-feel`).
+
+## Inputs
+
+- `game.yaml`: `game.art_style` and genre (retro, realistic, stylised), `targets`, `engine.name`.
+- The audio list from the asset plan: event, description, one-shot or loop, 2D or 3D, count.
+  If it is missing, derive it from the game's actions and say so.
+- Ask the user only about the character of the sound when the style does not decide it ("chunky
+  arcade coin or soft chime?").
+
+## Workflow
+
+1. **Pick the source per sound** ([sources and tools](references/sources-and-tools.md)):
+   retro and arcade → sfxr/jsfxr; realistic → CC0 libraries or recordings; designed UI sounds →
+   synthesis or layered sources. Record source and licence in the asset plan.
+2. **Collect raw files** in `audio/source/<category>/` (never edited in place).
+3. **Process in batch.**
+   `python skills/audio-sfx/scripts/sfx_batch.py audio/source/footsteps/*.wav --out audio/sfx/footsteps --variations 4 --format wav`
+   trims silence, peak-normalises to −1 dBFS, writes `<stem>_01..04` with ±150 cent pitch and
+   up to −2 dB volume changes (seeded). For longer sounds (ambiences over ~3 s) use
+   `forjia audio normalize IN --target -18 --peak -1 --out OUT` instead.
+4. **Fine edits** when a sound needs more than batch processing (fade, EQ, layering): sox or
+   ffmpeg recipes in the reference; or Audacity driven by
+   `python skills/audio-sfx/scripts/audacity_pipe.py --file edits.txt` with Audacity open.
+5. **Loops** (engines, wind, hum): cut at zero crossings, crossfade the seam, check with
+   `python skills/music-production/scripts/loop_check.py FILE.wav` (seam jump), keep the
+   loop length a whole number of cycles.
+6. **Name and place** per [naming](assets/naming.md): `sfx_<category>_<thing>_<action>_<nn>.wav`.
+7. **Measure.** `forjia asset check audio/sfx --strict` (rate, channels, peak, duration) and
+   `forjia audio report audio/sfx/**/*.wav` for loudness; fix outliers.
+8. **Hand off** to `audio-to-engine` (import settings, random containers) and `audio-mix`
+   (levels in game); then `verify` in the running game.
+
+## Defaults
+
+| Item | Default | Source |
+|---|---|---|
+| Working format | WAV 48 kHz 16-bit; OGG Vorbis q5 only as delivery when the engine wants it | `forjia audio normalize` writes 48 kHz; Unreal recommends 16-bit imports |
+| Channels | Mono for anything placed in the world (3D); stereo for UI, music, wide ambiences | engines spatialise mono sources |
+| One-shot peak | −1 dBFS after trimming | common practice; leaves headroom for codecs |
+| Longer sounds | −18 LUFS integrated, −1 dBTP | common practice for asset-level consistency; game mix targets live in `audio-mix` |
+| Silence | Trim leading silence completely (latency); trailing silence below −60 dB removed | `sfx_batch.py` |
+| Variations | Footsteps 4–8 per surface; impacts and hits 3–5; UI 1–2 | common practice |
+| Random pitch | ±100–200 cents per play or baked in variations | common practice |
+| Length | UI 50–300 ms; impacts 0.2–1 s; one-shots rarely over 3 s | common practice |
+| Naming | `sfx_<category>_<thing>_<action>_<nn>` lower case, two-digit index | `assets/naming.md` |
+
+## Depth by scope
+
+| Scope | What changes |
+|---|---|
+| jam | sfxr/jsfxr plus CC0; one file per event; peak-normalise in one batch. |
+| indie | Audio list, variations for repeated events, naming scheme, measured with `forjia audio report`. |
+| aa | Recorded and designed sounds, layered (attack/body/tail), per-surface footstep sets, middleware or engine random containers, loudness per category documented. |
+| aaa | Sound libraries with metadata, field recordings, Foley sessions, per-platform formats, automated batch processing in CI, sound designer review of every category in context. |
+
+## Review gate
+
+| Check | Command | Pass |
+|---|---|---|
+| Files valid | `forjia asset check audio/sfx --strict` | exit 0 (rate, channels, no clipping) |
+| Consistent level | `forjia audio report FILES` | category outliers within ±3 dB of the category median |
+| Batch processed | `sfx_batch.py` envelope | `ok: true`, file list complete |
+| Loops seamless | `loop_check.py FILE` (from `music-production`) | exit 0 |
+| In context | play the game (or `forjia engine run`) and listen at the mix | the user confirms each key sound reads clearly |
+| Licence | asset plan | source and licence recorded for every sound |
+
+## Gotchas
+
+- **Sound plays late** → leading silence in the file → trim (`sfx_batch.py` does it).
+- **Click at the start or end** → cut not at a zero crossing → 5–10 ms fades (`afade` in ffmpeg,
+  `fade` in sox).
+- **Machine-gun effect** on repeated sounds → one file, no variation → variations plus random
+  pitch in the engine.
+- **3D sound does not pan or fade with distance** → stereo file → mono for 3D (`audio-to-engine`).
+- **Loud and quiet sounds mixed randomly** → no normalisation → batch-normalise per category,
+  then set relative levels in `audio-mix`.
+- **LUFS of a 100 ms click is meaningless** → integrated loudness gates on 400 ms blocks →
+  peak-normalise short sounds.
+- **Pitch-shifted variation sounds chipmunky** → shift too large → keep within ±200 cents;
+  use different source takes for bigger differences.
+- **Audacity commands do nothing** → mod-script-pipe disabled or Audacity closed →
+  `audacity_pipe.py --check`, enable the module, restart Audacity.
+
+## Explain to the user
+
+"I made each sound, cleaned it so it plays instantly, and set them all to the same level so
+none jumps out. Sounds you hear often, like footsteps, come in several slightly different
+versions so they don't feel repetitive. Everything is named so the game and you can find it."
+
+## Resources
+
+- [sources and tools](references/sources-and-tools.md): read at steps 1 and 4 (sfxr/jsfxr, CC0
+  libraries, sox and ffmpeg recipes, Audacity scripting commands).
+- [naming](assets/naming.md): naming scheme and folder layout; copy into the project.
+- `scripts/sfx_batch.py`: trim, peak-normalise, variations, format; `--dry-run`.
+- `scripts/audacity_pipe.py`: send scripting commands to a running Audacity; `--check`.
+
+## Related skills
+
+- `audio-mix`: buses, ducking, in-game loudness targets.
+- `audio-to-engine`: import settings, streaming, mono for 3D, random containers.
+- `music-production`, `adaptive-music`: music and its loops.
+- `asset-conventions`: project-wide naming.
+
+## Sources
+
+- ffmpeg filters (`silenceremove`, `areverse`, `volumedetect`, `asetrate`, `aresample`, `afade`, `loudnorm`): https://ffmpeg.org/ffmpeg-filters.html
+- SoX manual (`silence`, `pitch`, `fade`, `norm`, `remix`): https://sox.sourceforge.net/sox.html
+- Audacity scripting (mod-script-pipe; pipe names in pipe_test.py under the Audacity repo folder scripts/piped-work):
+  https://manual.audacityteam.org/man/scripting.html and https://github.com/audacity/audacity
+- jsfxr: https://sfxr.me and https://github.com/chr15m/jsfxr
+- Unreal audio import (16-bit recommended): https://dev.epicgames.com/documentation/unreal-engine/importing-audio-files
+- EBU R 128 (400 ms gating blocks for integrated loudness): https://tech.ebu.ch/publications/r128
+- Last verified: 2026-12. `sfx_batch.py` tested with ffmpeg on Linux.

@@ -1,0 +1,12 @@
+# O3DE
+build/
+Cache/
+user/
+[Bb]in/
+*.pyc
+__pycache__/
+.vs/
+.vscode/
+.idea/
+# forjia caches and logs
+.forjia/

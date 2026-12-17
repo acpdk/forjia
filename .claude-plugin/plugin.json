@@ -1,0 +1,13 @@
+{
+  "name": "forjia",
+  "version": "0.1.0",
+  "description": "Make games with AI from idea to release: 134 skills for design, story, art, audio, five engines and shipping, plus the forjia toolkit as an MCP server.",
+  "license": "Apache-2.0",
+  "keywords": ["gamedev", "godot", "unity", "unreal", "o3de", "cryengine", "blender", "skills"],
+  "mcpServers": {
+    "forjia": {
+      "command": "forjia",
+      "args": ["mcp"]
+    }
+  }
+}

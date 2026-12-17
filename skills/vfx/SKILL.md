@@ -1,0 +1,141 @@
+---
+name: vfx
+description: >
+  Designs visual effects that serve gameplay first: readability, timing in three phases
+  (anticipation, impact, dissipation), colour and value hierarchy that keeps gameplay effects
+  above decoration, particle budgets and flipbooks, recorded in a VFX sheet a script checks.
+  Engine particle systems (Niagara, GPUParticles, VFX Graph) are handed to the engine skills. Use
+  for spell effects, hits, explosions, telegraphs, pickups, "effects are too noisy" or particle
+  budgets. Not for weather and renderer looks (use game-visuals) or shader code (use
+  shader-programming).
+---
+
+# VFX
+
+Delivers a VFX sheet (`vfx-sheet.csv`) listing every effect with its role, owner, three timing
+phases, colour key and worst-case particle count, plus the design rules each effect follows.
+Gameplay effects (telegraphs, hits, projectiles, pickups) must be read instantly; decoration must
+never look like danger. Building the effect in Niagara, Godot particles or Unity VFX Graph is done
+by the engine skills.
+
+## When to use
+
+- Designing effects for abilities, attacks, hits, explosions, pickups, status effects, UI feedback.
+- Effects hide gameplay, look alike, or tank the frame rate.
+- Planning particle budgets or flipbook textures.
+
+**Not this skill:** weather, atmosphere and renderer looks (`game-visuals`), shader code
+(`shader-programming`), Niagara specifics (`unreal-niagara`), Godot or Unity particle node setup
+(engine skills), screen shake and hit-stop (`game-feel`), scene lighting (`lighting-and-mood`).
+
+## Inputs
+
+1. `game.yaml`: `art_style`, `dims`, `targets`, `scope`, `budgets` (a particle budget key if the
+   project has one).
+2. Frame data from `animation` (telegraph and impact timings effects must match).
+3. The colour language from `character-design` and `lighting-and-mood` (team colours, reserved
+   accents).
+4. Ask the user only: the style (realistic, stylised, painterly, pixel) and one reference game.
+
+## Workflow
+
+1. **List effects** in `assets/vfx-sheet.csv` with role (telegraph, hit, projectile, pickup,
+   ambient, ui, environment) and owner (player, enemy, ally, world).
+2. **Readability first.** For each gameplay effect write what the player must learn from it in
+   one line (danger zone, damage dealt, item available). If the effect does not answer it, change
+   the shape before the detail.
+3. **Time in three phases**: anticipation (build-up that warns), impact (the peak, short and
+   bright), dissipation (fade and settle). Sync anticipation with the animation's startup and
+   impact with its active frames.
+4. **Shape and silhouette**: effects read by shape first (rings for areas, lines for projectiles,
+   bursts for hits); make the danger area's edge visible.
+5. **Colour and value hierarchy**: gameplay effects own the highest value and saturation in the
+   scene; enemy and player effects use distinct colour keys; ambient and environment effects stay
+   lower in value and never reuse a gameplay colour key. Back colour with shape and value for
+   colour-blind players.
+6. **Budget**: set the worst-case count (`max_particles × max_instances`) against the budget for
+   the weakest target; prefer fewer, larger particles and flipbooks over many tiny ones; watch
+   overdraw from large transparent quads.
+7. **Flipbooks**: render or paint frames into a grid atlas, power-of-two size, frames in reading
+   order; check them with `forjia asset check ATLAS.png`.
+8. **Check the sheet**: `python scripts/check_vfx_sheet.py vfx-sheet.csv --budget N`.
+9. **Build** in the engine through the engine skill (`unreal-niagara`, Godot particle nodes via
+   `engine-godot`, Unity VFX Graph or Shuriken via `engine-unity`), then capture in context with
+   `forjia engine capture` and review readability with the user.
+10. **Flash safety**: no effect flashes more than three times in any one second.
+
+## Defaults
+
+| Decision | Default | Source |
+|---|---|---|
+| Timing phases | Anticipation → impact → dissipation for every gameplay effect | Common practice in game VFX |
+| Enemy telegraph | Starts with the animation's startup and lasts until impact | Common practice; timings from `animation` |
+| Hierarchy | Gameplay effects brightest and most saturated; decoration lower | Common practice |
+| Colour keys | One per owner (player, enemy, ally) reserved for gameplay | Common practice; enforced by the script |
+| Particle budget | From `game.yaml` or the weakest target's profile; worst case on screen | Forjia convention; set with `performance-budgets` |
+| Flipbook atlas | Power-of-two square atlas, frames left to right, top to bottom | Common practice |
+| Flashing | At most three flashes in any one-second period | WCAG 2.x success criterion 2.3.1 |
+
+## Depth by scope
+
+| Scope | Deliver |
+|---|---|
+| jam | Hit, telegraph and pickup effects; readability over polish. Sheet optional. |
+| indie | VFX sheet checked by the script, captures in context, flash check. |
+| aa | VFX style guide (shapes, colour keys, timing ranges), per-platform budgets, LOD and culling per effect. |
+| aaa | Effect library with reusable modules, automated budget profiling per scene, photosensitivity testing with a dedicated tool, accessibility options (reduce effects). |
+
+## Review gate
+
+- **VFX sheet** (indie and up): `python scripts/check_vfx_sheet.py vfx-sheet.csv --budget N
+  [--json]`. Pass: exit 0; enemy telegraphs have anticipation, hits have impact and dissipation,
+  no decorative effect uses a gameplay colour key, worst-case particles within the budget.
+- **In-context capture** (always for gameplay effects): `forjia engine capture` at the moment of
+  impact, shown to the user next to the same frame without the effect. Pass: the user can say what
+  happened and where the danger is.
+- **Frame time** (aa and up): worst-case scene profiled on the weakest target within budget.
+
+## Gotchas
+
+- Effects bigger and brighter than the action → screen noise, players miss telegraphs → scale
+  down decoration; keep the top of the hierarchy for gameplay.
+- Ambient sparks in enemy red → false danger signals → the script reports reused colour keys.
+- Hit effects that pop out instantly → feel cheap → add dissipation.
+- Telegraph out of sync with animation → unfair hits → drive both from the same frame data.
+- Thousands of tiny particles → fill-rate and CPU cost with little visual gain → fewer, larger
+  particles and flipbooks.
+- Large transparent quads stacked on screen → overdraw spikes → reduce size and layers, use
+  opaque or masked where possible.
+- Rapid white flashes on big hits → photosensitivity risk → cap flashes at three per second, offer
+  a reduce-flashes option.
+
+## Explain to the user
+
+"I designed the effects so the important ones, like enemy warnings and hits, are always the
+clearest thing on screen, while background effects stay subtle and never use the colours that
+mean danger. I also checked that the number of particles fits what your target hardware can draw."
+
+## Resources
+
+- `assets/vfx-sheet.csv`: VFX sheet template with example effects.
+- `scripts/check_vfx_sheet.py`: run after every sheet change; `--budget` from the platform profile.
+- `references/vfx-recipes.md`: read when designing a specific effect type (telegraph, projectile,
+  explosion, pickup, status) or making flipbooks.
+
+## Related skills
+
+- `animation`: frame data effects sync to.
+- `game-feel`: shake, hit-stop and juice around effects.
+- `game-visuals`: weather and renderer looks.
+- `lighting-and-mood`: exposure and emissive interplay.
+- `shader-programming`: custom effect shaders.
+- `unreal-niagara`, `engine-godot`, `engine-unity`: building the effects.
+- `performance-budgets`: budgets and profiling.
+- `accessibility`: reduce-flashes and reduce-effects options.
+
+## Sources
+
+- W3C, Web Content Accessibility Guidelines 2.2, success criterion 2.3.1 "Three Flashes or Below
+  Threshold", https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html
+- Other rules are common practice in game VFX, not published figures.
+- Last verified: 2026-12-17.

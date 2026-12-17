@@ -1,0 +1,62 @@
+"""Entry point: `forjia <command>` prints one JSON envelope and exits 0/1/2/3."""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+import traceback
+
+from forjia import __version__
+from forjia.assets import cli as assets_cli
+from forjia.audio import cli as audio_cli
+from forjia.blender import cli as blender_cli
+from forjia.engines import cli as engines_cli
+from forjia.env import cli as env_cli
+from forjia.envelope import EXIT_FAILED, Envelope, ForjiaError, emit
+from forjia.install import cli as install_cli
+from forjia.mcp import cli as mcp_cli
+from forjia.project import cli as project_cli
+from forjia.review import cli as review_cli
+from forjia.setup import cli as setup_cli
+from forjia.skills import cli as skills_cli
+from forjia.texture import cli as texture_cli
+
+DOMAINS = (env_cli, install_cli, project_cli, setup_cli, assets_cli, texture_cli, audio_cli,
+           blender_cli, engines_cli, review_cli, skills_cli, mcp_cli)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="forjia", description="Deterministic game-development commands for AI agents.")
+    parser.add_argument("--version", action="version", version=f"forjia {__version__}")
+    parser.add_argument("-v", "--verbose", action="store_true", help="print progress to stderr")
+    sub = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+    for domain in DOMAINS:
+        domain.register(sub)
+    return parser
+
+
+def run_handler(args: argparse.Namespace) -> Envelope:
+    try:
+        return args.handler(args)
+    except ForjiaError as exc:
+        return exc.envelope()
+    except Exception as exc:  # report unexpected failures as an envelope, with the traceback
+        traceback.print_exc(file=sys.stderr)
+        return Envelope(False, f"Internal error: {type(exc).__name__}: {exc}",
+                        {"error": type(exc).__name__}, [], "Re-run with --verbose and report it.",
+                        EXIT_FAILED)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    level = logging.INFO if getattr(args, "verbose", False) else logging.WARNING
+    logging.basicConfig(level=level, stream=sys.stderr, format="forjia: %(message)s")
+    if getattr(args, "raw_output", False):
+        return args.handler(args)
+    return emit(run_handler(args))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,65 @@
+# The forjia toolkit
+
+`forjia` is the command that skills run to do deterministic work in one call. It is a Python 3.11+
+package (`forjia`) installed with `uv tool install`. The same commands are exposed as MCP tools
+by `forjia mcp`.
+
+## Rules every command follows
+
+- **Output**: one JSON object on stdout, the *envelope*. Human-readable progress goes to
+  stderr only when `--verbose` is set. Long logs go to a file whose path is in `data.log`.
+- **Envelope**: `{"ok": bool, "summary": str, "data": object, "warnings": [str], "next": str|null}`.
+  `summary` is one sentence a model can repeat to the user. `next` suggests the next command.
+- **Exit codes**: 0 ok, 1 the check found problems or the operation failed, 2 bad input
+  (missing file, wrong project kind), 3 a required external tool is missing (the envelope says
+  which and how to install it).
+- **Safe**: never interactive; `--dry-run` on every command that writes; idempotent; no network
+  unless the command says so (`install`, `setup apply`); never deletes user files.
+- **Cheap**: results are cached by content hash in `.forjia/cache/` when the input has not changed.
+- **Dependencies**: standard library first. Optional extras: `forjia[images]` (Pillow) for texture
+  work, `forjia[mcp]` (the MCP Python SDK) for the server.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `forjia env detect` | OS, architecture, CPU, RAM, GPU, installed tools and versions, package managers, agents and configured MCP servers |
+| `forjia doctor` | Checks that forjia, skills, MCP registration and the tools in `game.yaml` all respond |
+| `forjia install [--agents auto\|LIST] [--scope user\|project] [--copy] [--dry-run]` | Links (or copies) every skill into each detected agent's skill folder and registers the MCP server |
+| `forjia uninstall [--agents ...] [--scope ...]` | Removes what `install` added, nothing else |
+| `forjia project init [--answers FILE]` | Writes `game.yaml` from answers (JSON/YAML) after validating them |
+| `forjia project validate [PATH]` | Validates `game.yaml` against `schemas/game.schema.json` |
+| `forjia setup plan` / `forjia setup apply [--yes]` | Plugins and settings for each tool in `game.yaml` (see `tool-setup`); `plan` lists actions, `apply` performs the safe ones and prints the rest as steps |
+| `forjia asset check PATH... [--budget KEY]` | Validates meshes (glTF/GLB: triangles, materials, textures, scale hints, UVs), textures (PNG: size, power of two, channels, bit depth) and audio (WAV: rate, channels, peak, duration; others through ffprobe) |
+| `forjia texture pack --r A --g B --b C [--a D] --out OUT` | Packs grayscale maps into one RGBA texture (ORM, mask maps) |
+| `forjia texture compress IN --format ktx2\|bc7\|astc` | Compresses with `toktx`/`basisu`/`astcenc` when installed |
+| `forjia audio report PATH...` | Integrated loudness (LUFS), true peak, loudness range per file via `ffmpeg ebur128` |
+| `forjia audio normalize IN --target -16 [--peak -1] --out OUT` | Two-pass `loudnorm`, trims silence, converts to the target format |
+| `forjia blender run SCRIPT [--blend FILE] [-- ARGS]` | Runs a Python script in Blender without a UI and returns the script's JSON result |
+| `forjia export ASSET.blend --engine godot\|unity\|unreal\|o3de [--out DIR]` | Exports with the engine's preset and naming conventions |
+| `forjia engine OP [ARGS]` | The [engine contract](ENGINE-CONTRACT.md) for the engine in `game.yaml` |
+| `forjia budget [PATH]` | Triangles, texture memory and build size against `game.yaml` budgets |
+| `forjia review GATE PATH` | Runs a craft review gate: `loudness`, `mesh`, `texture`, `narrative-graph`, `silhouettes` |
+| `forjia skills list\|validate\|catalog` | Lists skills, validates them against the authoring standard, regenerates `catalog.yaml` |
+| `forjia mcp` | Starts the MCP server on stdio |
+
+## Blender scripts
+
+Scripts run by `forjia blender run` print their result as one line starting with `FORJIA_RESULT ` followed
+by JSON. `forjia` extracts that line and wraps it in the envelope, so Blender's own console noise
+never reaches the model.
+
+## MCP server
+
+`forjia mcp` exposes fifteen tools, each returning the same envelope as the CLI: `env_detect`,
+`forjia_doctor`, `skills_list`, `skill_read`, `project_init`, `project_validate`, `setup_plan`,
+`asset_check`, `audio_report`, `texture_pack`, `blender_run`, `export_asset`, `engine_op`,
+`budget` and `review`. Each skill is also a resource at `skill://<name>`. Commands that change
+the computer (`install`, `setup apply`) are CLI only, so an agent asks before running them, and
+`blender_run` over MCP runs only bundled scripts and scripts inside a skill's `scripts/` folder;
+any other Blender script goes through `forjia blender run` in a terminal.
+
+It does not mirror the engines' own MCP servers: `engine_op` routes to them, or to the CLI,
+according to `game.yaml`. An operation forjia cannot perform returns `ok: false` with numbered
+manual steps in `data.steps` and the command that checks the result (see
+[ENGINE-CONTRACT.md](ENGINE-CONTRACT.md)).

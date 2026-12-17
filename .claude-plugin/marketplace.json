@@ -1,0 +1,14 @@
+{
+  "name": "forjia",
+  "owner": { "name": "Forjia" },
+  "metadata": {
+    "description": "Forjia: skills and tools to make games with any AI agent."
+  },
+  "plugins": [
+    {
+      "name": "forjia",
+      "source": "./",
+      "description": "All Forjia skills and the forjia MCP server. The MCP server needs the toolkit: uv tool install 'forjia[mcp,images] @ git+https://github.com/acpdk/forjia'."
+    }
+  ]
+}

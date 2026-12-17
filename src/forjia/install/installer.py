@@ -1,0 +1,105 @@
+"""`forjia install` and `forjia uninstall`."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from forjia.envelope import Envelope, ok
+from forjia.install import manifest, mcp_register, registry, skills_link, source
+
+SKILL_ACTIONS = ("linked", "copied", "refreshed", "present")
+
+
+def install(agents: str = "auto", scope: str = "user", copy: bool = False,
+            source_dir: str | None = None, project_dir: str | None = None,
+            mcp: bool = True, dry_run: bool = False) -> Envelope:
+    project = Path(project_dir or Path.cwd()).resolve()
+    skills_src, repo = source.resolve(source_dir, dry_run)
+    chosen = registry.resolve(agents)
+    existing = manifest.read()
+    warnings: list[str] = []
+    added: list[dict] = []
+    report: dict[str, dict] = {}
+    done_dirs: dict[Path, str] = {}
+    for agent in chosen:
+        if not agent.skills_verified():
+            warnings.append(f"{agent.id}: the {scope} skills folder location is unverified; "
+                            "confirm the agent lists the skills.")
+        dest_root = agent.skills_dir(scope, project)
+        agent_report = {"skills_dir": str(dest_root) if dest_root else None}
+        if dest_root and dest_root not in done_dirs:
+            counts, entries, more = _place_all(agent.id, scope, skills_src, dest_root, copy,
+                                               existing, dry_run)
+            agent_report["skills"] = counts
+            added += entries
+            warnings += more
+            done_dirs[dest_root] = agent.id
+        elif dest_root:
+            agent_report["skills"] = f"shared with {done_dirs[dest_root]}"
+        if mcp:
+            entry, more = mcp_register.register(agent, scope, project,
+                                                mcp_register.forjia_command(), dry_run)
+            agent_report["mcp"] = entry["kind"] if entry else "not registered"
+            added += [entry] if entry else []
+            warnings += more
+        report[agent.id] = agent_report
+    if repo:
+        source.remember_repo(repo, dry_run)
+    if not dry_run:
+        manifest.write(manifest.merge(existing, added))
+    verb = "Would install" if dry_run else "Installed"
+    count = len(skills_link.skill_folders(skills_src)) if skills_src.is_dir() else 0
+    return ok(f"{verb} {count} skills for {', '.join(a.id for a in chosen)} ({scope} scope).",
+              {"source": str(skills_src), "agents": report, "dry_run": dry_run,
+               "manifest": str(manifest.manifest_path())},
+              warnings, next="forjia doctor")
+
+
+def _place_all(agent_id, scope, skills_src, dest_root, copy, existing, dry_run):
+    counts: dict[str, int] = {}
+    entries: list[dict] = []
+    warnings: list[str] = []
+    folders = skills_link.skill_folders(skills_src) if skills_src.is_dir() else []
+    for folder in folders:
+        dest = dest_root / folder.name
+        owned = manifest.owns_path(existing, dest)
+        result = skills_link.place(folder, dest, copy, owned, dry_run)
+        counts[result.action] = counts.get(result.action, 0) + 1
+        if result.warning:
+            warnings.append(result.warning)
+        # A link that was already there before forjia ever ran is the user's: never record it.
+        if result.action in SKILL_ACTIONS and (result.action != "present" or owned):
+            entries.append({"kind": "skill", "agent": agent_id, "scope": scope,
+                            "path": str(dest), "source": str(folder), "mode": result.mode})
+    return counts, entries, warnings
+
+
+def uninstall(agents: str | None = None, scope: str | None = None,
+              dry_run: bool = False) -> Envelope:
+    entries = manifest.read()
+    wanted = set(agents.split(",")) if agents and agents != "auto" else None
+    keep, removed, warnings = [], [], []
+    for entry in entries:
+        selected = (wanted is None or entry.get("agent") in wanted) and (
+            scope is None or entry.get("scope") == scope)
+        if not selected:
+            keep.append(entry)
+            continue
+        warnings += _undo(entry, dry_run)
+        removed.append(entry.get("path") or entry.get("file"))
+    if not dry_run:
+        manifest.write(keep)
+    verb = "Would remove" if dry_run else "Removed"
+    return ok(f"{verb} {len(removed)} item(s) that forjia had installed.",
+              {"removed": removed, "kept": len(keep), "dry_run": dry_run}, warnings)
+
+
+def _undo(entry: dict, dry_run: bool) -> list[str]:
+    if entry["kind"] != "skill":
+        return mcp_register.unregister(entry, dry_run)
+    path = Path(entry["path"])
+    if path.is_symlink() and not skills_link.points_to(path, Path(entry["source"])):
+        return [f"{path} now points elsewhere; left untouched."]
+    if not dry_run:
+        skills_link.remove(path)
+    return []

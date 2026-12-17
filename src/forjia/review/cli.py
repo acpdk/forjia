@@ -1,0 +1,33 @@
+"""CLI for review gates and the budget report."""
+
+from __future__ import annotations
+
+from forjia.cli_common import leaf
+from forjia.review import asset_gates, loudness_gate, silhouettes
+from forjia.review.budget import budget
+from forjia.review.dispatch import GATES, run_gate
+
+
+def register(sub) -> None:
+    parser = leaf(sub, "review", "Run a craft review gate; the artifact decides pass or fail.",
+                  _review)
+    parser.add_argument("gate", choices=GATES)
+    parser.add_argument("paths", nargs="+")
+    parser.add_argument("--platform", choices=sorted(loudness_gate.TARGETS),
+                        help="loudness: target platform (default from game.yaml targets)")
+    parser.add_argument("--budget", help="mesh: game.yaml budget key")
+    parser.add_argument("--collection", help="mesh/silhouettes: Blender collection")
+    parser.add_argument("--max-px", type=int, default=asset_gates.DEFAULT_MAX_TEXTURE_PX)
+    parser.add_argument("--threshold", type=float, default=silhouettes.SIMILAR_IOU,
+                        help="silhouettes: IoU at which two shapes count as the same")
+
+    parser = leaf(sub, "budget", "Triangles, texture memory and build size against budgets.",
+                  lambda a: budget(a.path, a.build))
+    parser.add_argument("path", nargs="?", help="project folder (default: game.yaml folder)")
+    parser.add_argument("--build", help="build artifact or folder to measure")
+
+
+def _review(args):
+    options = {"platform": args.platform, "budget": args.budget, "collection": args.collection,
+               "max_px": args.max_px, "threshold": args.threshold}
+    return run_gate(args.gate, args.paths, options)

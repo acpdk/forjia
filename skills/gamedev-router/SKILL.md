@@ -1,0 +1,160 @@
+---
+name: gamedev-router
+description: >
+  Routes any game-development request to the right Forjia skills: reads game.yaml (engine,
+  scope, milestone), detects the engine from project files when there is no game.yaml, works
+  out which stage the request belongs to (start, design, story, art, audio, engine work, test,
+  ship) and loads the one or two skills that own it. Use when unsure which skill fits, for
+  "what next", "continue the game", or any request inside an existing game project. Not for
+  starting a game from nothing (use gamedev-start) or doing the work itself.
+---
+
+# Game development router
+
+Pick the skill that owns the next piece of work, load it, and start. A person using Forjia
+usually does not know the tools, so they describe results ("the jump feels floaty", "add a
+boss", "make it sound better"). Translate the result into a stage and a skill, say in one
+sentence which skill you are using and why, and do the work.
+
+## When to use
+
+- The request lands in a project and it is not obvious which skill owns it.
+- The person asks "what next", "continue", "keep going" or "where are we".
+- A skill finished and the next step belongs to another discipline.
+
+**Not this skill:** no project and no `game.yaml` (`gamedev-start`); "just make me any game now"
+with no setup (`game-loop`); one throwaway mechanic test (`prototype-fast`).
+
+## Inputs
+
+- `game.yaml` at the project root: `engine`, `scope` (jam, indie, aa, aaa), `milestone`,
+  `platforms`, budgets. Run `forjia project validate` first; a schema error is fixed before routing.
+- If there is no `game.yaml`: engine evidence from the files being discussed (see
+  [engine detection](references/engine-detection.md)). An existing engine project stays on its
+  engine; offer `gamedev-start` to write the missing `game.yaml`.
+- `docs/game-sheet.md`, `docs/milestones.md` and `docs/status.md` when the question is "what next".
+
+## Workflow
+
+1. **Locate the project.** Read `game.yaml`. If it is missing and there are no engine files, hand
+   off to `gamedev-start`. If it is missing but engine files exist, keep that engine.
+2. **Name the stage.** Match the request to a row in [Route by stage](#route-by-stage). A request
+   about how something *feels or reads to the player* is a design or craft skill; a request about
+   *making it work in the engine* is an engine skill. Many requests need one of each: load the
+   design skill first, then the engine skill to build it.
+3. **Add the engine binding.** For engine work load `engine-<engine>` for the contract
+   (`forjia engine <op>`), then the coding skill for the API (`godot-*`, `unity-*`, `unreal-*`).
+   O3DE and CRYENGINE have no coding skills; use `engine-o3de` / `engine-cryengine` with
+   `game-code-quality`. Other engines: [upstream routing](references/upstream-routing.md).
+4. **Add a genre guide** when the game is of a known genre and the request is about its structure
+   (`platformer`, `rpg`, `roguelike`, `fps-shooter`, `puzzle`, `tower-defense`, `card-game`,
+   `survival-crafting`, `visual-novel`).
+5. **Apply the method.** Any change to code or assets in a repository follows `gamedev-method`
+   (branch, small PR, audit, CI). Close every piece of work with `verify`.
+6. **Say what you picked.** One sentence: "I'm using level-design for the layout and engine-godot
+   to build it." Then start.
+
+## Route by stage
+
+| Stage | The person says | Skill |
+|---|---|---|
+| Start | "new game", "which engine", "what tools do I need" | `gamedev-start`, `tool-setup` |
+| Plan | "how big", "milestones", "cut features", "what next" | `scope-and-milestones`, `game-sheet-template` |
+| Vision | "what is the game about", pillars, core loop, "it's not fun" | `design-pillars` |
+| Levels | layout, map, dungeon, "players get lost", "boring level" | `level-design`, `tilemaps` |
+| Feel | "floaty", "no impact", juice, screen shake, coyote time | `game-feel` |
+| Combat | enemies, bosses, damage, "too hard", "unfair hit" | `combat-design`, `ai-behavior-design` |
+| Economy | currency, prices, loot, XP curve, crafting balance | `economy-and-balancing` |
+| UI | HUD, menus, readable text, controller navigation | `ui-hud-design`, `ux-onboarding` |
+| Tutorial | "players don't understand", onboarding, first five minutes | `ux-onboarding` |
+| Access | subtitles, colour-blind, remapping, difficulty options | `accessibility` |
+| Multiplayer | co-op, PvP, servers, lag, cheating | `multiplayer-design` |
+| Story | world, lore, factions, themes | `worldbuilding-and-story` |
+| Structure | branching, choices, story graph | `narrative-structure` |
+| Ending | "how does it end", multiple endings, final boss as climax | `endings` |
+| Quests | missions, side quests, journal | `quest-design` |
+| Dialogue | lines, barks, voice, choices | `dialogue-writing`, then `dialogue-systems` to implement |
+| Characters | look, silhouette, cast, shape language | `character-design` |
+| 3D models | model, mesh, low poly, LOD | `character-modeling`, `blender-modeling` |
+| Rig and animate | skeleton, walk cycle, attack animation | `blender-rigging-anim`, `animation` |
+| UV and bake | UVs, normal map, AO | `blender-uv-bake` |
+| Materials | textures, PBR, procedural materials, painting | `materials-procedural`, `texture-painting` |
+| 2D art | sprites, pixel art, icons, tiles | `art-2d`, `tilemaps` |
+| Look | lighting, mood, "too dark", colour | `lighting-and-mood`, `game-visuals` |
+| Effects | particles, explosions, magic | `vfx`, then the engine particle skill |
+| Camera | cutscenes, shots, camera follow | `cinematics-and-camera`, `camera-systems` |
+| Sound | sound effects, footsteps, hits | `audio-sfx`, `audio-design` |
+| Music | soundtrack, loops, adaptive music | `music-production`, `adaptive-music` |
+| Mix | "too loud", volume balance, loudness | `audio-mix` |
+| Into the engine | import, export, "model looks wrong in engine" | `blender-to-engine`, `textures-to-engine`, `audio-to-engine`, `asset-conventions` |
+| Assets list | what assets we need, licences, credits | `asset-production-plan` |
+| Engine work | scenes, scripts, input, run, build | `engine-<engine>` plus coding skill |
+| Code health | "messy code", refactor, big files | `game-code-quality` |
+| Speed | FPS drops, stutter, memory, size | `performance-budgets`, `performance-optimization` |
+| Test | playtest, "is it fun", bug hunt | `playtesting`, `verify` |
+| Translate | languages, translation, fonts | `localization` |
+| Ship | build, export, sign, upload | `build-and-ship`, `release-checklist`, `itch-publish`, `steam-publish` |
+
+Cross-engine systems (saves, input, physics, AI code, shaders, procedural generation) are in the
+[upstream routing](references/upstream-routing.md) under Disciplines.
+
+## Defaults
+
+- Load at most two skills at a time: the owner of the problem and its engine binding.
+- When two skills match, the one closer to the player's experience goes first (design before
+  engine), and the engine skill decides how to build it.
+- "What next" with no other context: the first unchecked item of the current milestone in
+  `docs/milestones.md`; if there is none, `scope-and-milestones`.
+- Unknown or custom engine: keep it, follow [custom engines](references/custom-engines.md).
+
+## Depth by scope
+
+| Scope | Routing changes |
+|---|---|
+| jam | Skip production skills except `scope-and-milestones`; one design skill, then build. |
+| indie | Add `game-sheet-template` and `asset-production-plan` before the first content milestone. |
+| aa | Add `performance-budgets`, `accessibility` and `localization` from pre-production. |
+| aaa | Every discipline owner reviews its area at each milestone; route through `gamedev-method` audits. |
+
+## Review gate
+
+- The chosen skill names are real folders: `forjia skills list` lists them. A name that is
+  not there is a routing error; pick again.
+- `forjia project validate` passes, and the engine, scope and milestone you told the person match
+  `game.yaml`.
+
+## Gotchas
+
+- **Routing to the engine skill for a design problem.** "Combat feels unfair" loaded as an
+  `unity-*` coding task changes numbers at random. Load `combat-design` first; it says which
+  numbers to change and why.
+- **Changing engines by accident.** A web or Unity example in a skill is not a reason to migrate.
+  The engine in `game.yaml` or the project files wins.
+- **Loading every related skill.** Context fills and the work stalls. Two skills, then start.
+- **Asking the person which skill to use.** They do not know the skills. Decide, and say why.
+- **Skipping verify.** Work is not done until `verify` has an artifact for it.
+
+## Explain to the user
+
+"I'll use the level design guide to lay out this area and the Godot guide to build it. When it's
+done I'll run the game and show you a screenshot."
+
+## Resources
+
+- [references/engine-detection.md](references/engine-detection.md): project fingerprints and
+  version sources for every engine.
+- [references/upstream-routing.md](references/upstream-routing.md): engine, discipline, genre and
+  workflow skills with trigger words and companions.
+- [references/custom-engines.md](references/custom-engines.md): working inside an engine with no
+  skill.
+
+## Related skills
+
+- `gamedev-start`: before any project exists.
+- `gamedev-method`: how every change is made and reviewed.
+- `verify`: how every change is checked.
+
+## Sources
+
+- Upstream `router` skill, awesome-gamedev-agent-skills (Apache-2.0): engine detection, custom
+  engines and the routing table, adapted for a flat layout and the Forjia skills.

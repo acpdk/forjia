@@ -1,0 +1,31 @@
+"""Run a review gate by name (shared by the CLI and the MCP server)."""
+
+from __future__ import annotations
+
+from forjia.envelope import BadInput, Envelope
+from forjia.review import asset_gates, loudness_gate, narrative, silhouettes
+
+GATES = ("loudness", "mesh", "texture", "narrative-graph", "silhouettes")
+
+
+def _single(gate: str, paths: list[str]) -> str:
+    if len(paths) != 1:
+        raise BadInput(f"The {gate} gate takes one path.")
+    return paths[0]
+
+
+def run_gate(gate: str, paths: list[str], options: dict) -> Envelope:
+    if gate == "loudness":
+        return loudness_gate.gate(paths, options.get("platform"))
+    if gate == "mesh":
+        return asset_gates.mesh_gate(_single(gate, paths), options.get("budget"),
+                                     options.get("collection"))
+    if gate == "texture":
+        return asset_gates.texture_gate(
+            paths, options.get("max_px") or asset_gates.DEFAULT_MAX_TEXTURE_PX)
+    if gate == "narrative-graph":
+        return narrative.gate(_single(gate, paths))
+    if gate == "silhouettes":
+        return silhouettes.gate(_single(gate, paths), options.get("collection"),
+                                options.get("threshold") or silhouettes.SIMILAR_IOU)
+    raise BadInput(f"Unknown gate '{gate}'.", {"gates": list(GATES)})

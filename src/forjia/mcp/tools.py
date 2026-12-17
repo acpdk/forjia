@@ -1,0 +1,115 @@
+"""The MCP tools: thin wrappers over the same functions the CLI calls."""
+
+from __future__ import annotations
+
+from forjia.mcp.server import call
+
+
+def register_tools(server) -> None:
+    from forjia.assets.check import check
+    from forjia.audio.loudness import report
+    from forjia.blender.export import export
+    from forjia.blender.runner import run_script, trusted_script
+    from forjia.engines.select import run_operation
+    from forjia.env.detect import detect
+    from forjia.env.doctor import doctor
+    from forjia.project.game_file import project_validate as validate_game
+    from forjia.project.game_file import write_game
+    from forjia.review.budget import budget as budget_report
+    from forjia.review.dispatch import GATES, run_gate
+    from forjia.setup.plan import plan
+    from forjia.skills.listing import list_skills, read_file
+    from forjia.texture.pack import pack
+
+    @server.tool()
+    def env_detect() -> dict:
+        """OS, hardware, installed game tools with versions, package managers and AI agents."""
+        return call(detect)
+
+    @server.tool()
+    def forjia_doctor() -> dict:
+        """Check that forjia, the skills, MCP registration and the project's tools respond."""
+        return call(doctor)
+
+    @server.tool()
+    def skills_list(layer: str | None = None) -> dict:
+        """List the game-development skills (name, layer, description)."""
+        return call(list_skills, None, layer)
+
+    @server.tool()
+    def skill_read(name: str, file: str = "SKILL.md") -> dict:
+        """Read a skill's SKILL.md or one of its files (references/..., scripts/...)."""
+        return call(read_file, name, file)
+
+    @server.tool()
+    def project_init(answers: dict, directory: str = ".", force: bool = False,
+                     dry_run: bool = False) -> dict:
+        """Validate answers against schemas/game.schema.json and write game.yaml."""
+        return call(write_game, answers, directory, force, dry_run)
+
+    @server.tool()
+    def project_validate(path: str | None = None) -> dict:
+        """Validate game.yaml against its schema."""
+        return call(validate_game, path)
+
+    @server.tool()
+    def setup_plan(tools: list[str] | None = None) -> dict:
+        """Installs, plugins, settings and repository files the project needs."""
+        return call(plan, tools or [])
+
+    @server.tool()
+    def asset_check(paths: list[str], budget: str | None = None) -> dict:
+        """Check meshes (glTF/GLB), textures (PNG) and audio (WAV, others via ffprobe)."""
+        return call(check, paths, budget)
+
+    @server.tool()
+    def audio_report(paths: list[str]) -> dict:
+        """Integrated loudness (LUFS), true peak and loudness range per file (needs ffmpeg)."""
+        return call(report, paths)
+
+    @server.tool()
+    def texture_pack(r: str, g: str, out: str, b: str | None = None,
+                     a: str | None = None) -> dict:
+        """Pack grayscale maps into one RGB(A) texture, e.g. ORM or mask maps."""
+        return call(pack, r, g, b, a, out)
+
+    @server.tool()
+    def blender_run(script: str, blend: str | None = None,
+                    args: list[str] | None = None) -> dict:
+        """Run a bundled (mesh_report, silhouettes, export_for_engine) or custom Blender
+        script, or one shipped in a skill's scripts/ folder, headless and return its JSON
+        result. Other scripts run only from the CLI (`forjia blender run`)."""
+        return call(lambda: run_script(trusted_script(script), blend, args or []))
+
+    @server.tool()
+    def export_asset(asset: str, engine: str, out: str | None = None,
+                     collection: str | None = None) -> dict:
+        """Export a .blend for godot, unity, unreal or o3de with the right preset."""
+        return call(export, asset, engine, out, collection)
+
+    @server.tool()
+    def engine_op(operation: str, params: dict | None = None, engine: str | None = None,
+                  project: str | None = None, access: str | None = None) -> dict:
+        """Engine-contract operation (project.create, asset.import, scene.add, run, capture,
+        logs, test, build, ...) for the engine in game.yaml, via its MCP server or CLI."""
+        return call(run_operation, operation, params or {}, engine, project, access)
+
+    @server.tool()
+    def budget(path: str | None = None, build: str | None = None) -> dict:
+        """Triangles, texture memory and build size against game.yaml budgets."""
+        return call(budget_report, path, build)
+
+    @server.tool()
+    def review(gate: str, paths: list[str], options: dict | None = None) -> dict:
+        """Run a review gate: loudness, mesh, texture, narrative-graph or silhouettes."""
+        if gate not in GATES:
+            return {"ok": False, "summary": f"Unknown gate; use one of {list(GATES)}.",
+                    "data": {}, "warnings": [], "next": None}
+
+        return call(run_gate, gate, paths, options or {})
+
+    @server.resource("skill://{name}")
+    def skill_resource(name: str) -> str:
+        """A skill's SKILL.md (Skills over MCP)."""
+        envelope = call(read_file, name)
+        return envelope["data"].get("content", envelope["summary"])

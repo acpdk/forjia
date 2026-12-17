@@ -1,0 +1,82 @@
+# New game interview
+
+Contents: rules, questions 1–10, closing summary.
+
+## Rules
+
+- One question per message, in the person's language, with a short example for every option.
+- Offer a default with every question ("If you are not sure, I suggest X because Y").
+- "You decide" is a valid answer: take the default and say so.
+- Never ask about engine versions, file formats, folders, renderers or programming languages.
+- Write each answer into `.forjia/answers.json` as you go (see `references/answers-format.md`).
+
+## 1. The idea (game.pitch, game.name)
+
+"Describe your game in one or two sentences, as if you were telling a friend."
+Then propose a short project name in lowercase with hyphens (`lantern-keeper`) and confirm it.
+
+## 2. 2D or 3D (game.dims)
+
+"Should the game look flat like a drawing (2D, like *Celeste* or *Stardew Valley*), fully
+three-dimensional (3D, like *Zelda: Breath of the Wild*), or 3D models seen from a fixed angle
+(2.5D, like *Hades*)?" Default: 2D for a first game, because art and levels are much cheaper.
+
+## 3. Genre (game.genre)
+
+"What kind of game is it? For example: platformer, puzzle, action-adventure, shooter, racing,
+strategy, role-playing, simulation, horror, visual novel." Accept a mix ("puzzle platformer").
+
+## 4. Look and feel (game.art_style)
+
+"How should it look? For example: pixel art, hand-drawn, cartoon / stylised low-poly,
+realistic. Name two or three games, films or pictures you love the look of."
+Record the references in the game sheet; they guide every art decision later.
+
+## 5. References they love
+
+"Which games do you love that feel close to yours, and what exactly do you love about each?"
+Ask for the feeling ("the jump feels light", "the world feels lonely"), not features.
+These become candidate pillars in the game sheet.
+
+## 6. Size of the project (game.scope)
+
+Explain with this table, then ask which row fits:
+
+| Size | In plain words | Typical team and time |
+|---|---|---|
+| jam | A tiny game made in a weekend or a week, one idea, rough edges are fine | 1 person, days |
+| indie | A complete small game you could sell or share proudly | 1–5 people, months |
+| aa | A larger commercial game with several levels, story and polish | 5–50 people, 1–2 years |
+| aaa | A big-studio scale game; built milestone by milestone over years | 50+ people, years |
+
+Say clearly: "The AI does the technical work with you, but bigger sizes still mean more time and
+more decisions from you. We can always start small and grow." Default: indie, or jam for a first game.
+
+## 7. Where people will play (game.targets)
+
+"Where should people play it? Windows, Mac, Linux, Steam Deck, in a web browser, Android
+phones, iPhones, consoles (Switch, PlayStation, Xbox), VR?" Default: the person's own computer's
+system plus Windows. Explain that consoles need approval from the console maker, which takes
+time and a company account.
+
+## 8. Playing together (game.multiplayer)
+
+"Is it single-player, several people on one screen or couch (local), or people playing over the
+internet (online)?" Explain that online play adds servers, cheating and testing work, so it is a
+big decision. Default: none.
+
+## 9. Money (paid-ok for the engine choice)
+
+"Are you happy to use tools that are free to start but take a share or a subscription if the game
+earns money (Unity, Unreal), or do you prefer only fully free and open tools (Godot, Blender)?"
+Default: free and open first. Do not quote prices; point to each engine's current licence page.
+
+## 10. Team and time (game sheet, not game.yaml)
+
+"Is anyone else working with you (artists, musicians, programmers)? Roughly how many hours a
+week can you spend?" Use it to size milestones in `scope-and-milestones`.
+
+## Closing summary
+
+Read back the answers as a short paragraph, the recommended engine with one reason, and the
+tools to install. Ask for one "yes" covering all of it, or corrections.

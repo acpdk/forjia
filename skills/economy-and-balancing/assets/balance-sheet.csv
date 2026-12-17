@@ -1,0 +1,9 @@
+system,item,currency,price,target_hour,source_or_sink,rate_per_hour,growth_per_hour,notes
+shop,iron sword,gold,200,2,item,,,first weapon upgrade
+shop,chain armour,gold,350,4,item,,,
+shop,steel sword,gold,500,7,item,,,
+stable,mount,gold,900,11,item,,,changes travel; anchor of the mid-game
+quests,quest rewards,gold,,,source,100,0.1,
+loot,loot sales,gold,,,source,40,0.1,
+smith,repairs,gold,,,sink,20,0.1,mandatory
+alchemist,consumables,gold,,,sink,30,0.1,from hour 2
