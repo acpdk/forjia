@@ -301,3 +301,8 @@ Last verified: 2026-12-14.
   [1.14.1 release notes (beta post)](https://forum.defold.com/t/defold-1-14-1-beta/83389),
   [GLES 2.0 default change (PR #13543)](https://github.com/defold/defold/pull/13543),
   [Bob manual](https://defold.com/manuals/bob/).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: renamed links.

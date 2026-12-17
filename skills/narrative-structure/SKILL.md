@@ -71,7 +71,7 @@ delivered (`endings`), writing lines (`dialogue-writing`), quest chains in an op
 | Patterns that need a large amount of content | Quest, open map, floating modules | Ashwell: minimum size is relatively large; floating modules collapse into linear without a lot of content |
 | Choices per scene | 2–3 options | Common practice: more options multiply writing cost and slow reading |
 | Meaningful choice | Every choice either changes state, changes the next node, or is labelled as flavour | Common practice |
-| Graph format | JSON with `start`, `nodes`, `edges`, readable by `forjia review narrative-graph`; compiled Ink JSON also works | Forjia toolkit |
+| Graph format | JSON with `start`, `nodes`, `edges`, readable by `forjia review narrative-graph`; compiled Ink JSON also works | ForjIA toolkit |
 
 ## Depth by scope
 

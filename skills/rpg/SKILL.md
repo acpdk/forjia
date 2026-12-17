@@ -118,7 +118,7 @@ Related: `dialogue-systems` (conversations gated on quest state), `save-systems`
 
 ## Related skills
 
-- Forjia companions: `quest-design`, `economy-and-balancing`, `worldbuilding-and-story`, `endings`.
+- ForjIA companions: `quest-design`, `economy-and-balancing`, `worldbuilding-and-story`, `endings`.
 
 ## Version notes
 
@@ -131,3 +131,8 @@ Last verified: 2026-11-11.
 - Path of Exile default maximum resistance 75%: https://www.poewiki.net/wiki/Resistance.
 - Pacing minutes, hits-to-kill bands and rarity weights are design starting points, not
   measured from a specific game.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added, renamed links.

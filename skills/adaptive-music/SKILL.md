@@ -74,7 +74,7 @@ checks the delivered files. Playback code is handed to `audio-design` and the en
 | Loop length | Whole bars at the segment's tempo | Common practice; checked by `check_loop.py` |
 | Loop edges | Zero crossings; seam jump ≤ 0.02 of full scale | Common practice; script default |
 | Intensity changes | Hysteresis (rise fast, fall slowly) so music does not flicker | Common practice (implementation in `audio-design`) |
-| Delivery format | WAV for checks and masters; the engine format per `audio-to-engine` | Forjia convention |
+| Delivery format | WAV for checks and masters; the engine format per `audio-to-engine` | ForjIA convention |
 
 ## Depth by scope
 

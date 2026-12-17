@@ -159,3 +159,8 @@ the end and can't get stuck."
   https://www.nintendolife.com/news/2012/04/super_mario_3d_land_director_shares_level_design_inspirations);
   treated here as common practice.
 - Last verified: 2026-12-17.
+
+---
+
+Based in part on the `level-design` skill of [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit
+`70affc7` (Apache-2.0), rewritten and extended by ForjIA.

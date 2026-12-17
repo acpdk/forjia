@@ -139,7 +139,7 @@ Compare `song_time()` against beat times; `audio-design` covers quantizing and p
 - `godot-ui-control`: the sliders and toggles that call Pattern 2.
 - `godot-animation`: tweens for fades.
 - `godot-gdscript-headless-testing`: running playback tests in CI.
-- Forjia companions: `audio-mix`, `audio-to-engine`.
+- ForjIA companions: `audio-mix`, `audio-to-engine`.
 
 ## Version notes
 
@@ -155,3 +155,8 @@ with errors only for names your project supplies, and the notes below match the 
   [Audio buses](https://docs.godotengine.org/en/stable/tutorials/audio/audio_buses.html),
   [Exporting for the Web: audio playback](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html),
   [AudioServer](https://docs.godotengine.org/en/stable/classes/class_audioserver.html).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

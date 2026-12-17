@@ -89,4 +89,9 @@ Write more only when the user asks for it. A plan for code that doesn't exist ye
 - `$prototype-fast`: finding out whether a mechanic is fun; write its feature note once it is kept.
 - `$game-jam`: scoping under a deadline. Jam docs are the GDD page and nothing else.
 - `$level-design`: layouts, pacing and encounters for individual levels.
-- Forjia companions: `design-pillars` (pillars and core loop), `game-sheet-template` (the living game sheet).
+- ForjIA companions: `design-pillars` (pillars and core loop), `game-sheet-template` (the living game sheet).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

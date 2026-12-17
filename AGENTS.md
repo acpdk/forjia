@@ -1,6 +1,6 @@
-# Working on Forjia
+# Working on ForjIA
 
-This repository is the Forjia skills and the `forjia` toolkit. These rules are for agents that
+This repository is the ForjIA skills and the `forjia` toolkit. These rules are for agents that
 change this repository, not for agents making a game with it.
 
 - **No personal data.** Never write names, emails, user names, machine names, home paths or
@@ -12,6 +12,6 @@ change this repository, not for agents making a game with it.
   change in [docs/UPSTREAM-REVIEW.md](docs/UPSTREAM-REVIEW.md).
 - **Toolkit rules** are in [docs/TOOLKIT.md](docs/TOOLKIT.md): JSON envelope, exit codes 0/1/2/3,
   `--dry-run` on every write, standard library first.
-- **Before a PR:** `uv run ruff check .`, `uv run pytest -q`, `uv run forjia skills validate
-  --strict`, and `uv run forjia skills catalog` with no diff.
+- **Before a PR:** `uv run python scripts/ci.py fast` passes. New debt goes in `docs/debt.md`;
+  a new promise goes in `docs/guarantees.md` with its tests.
 - **Facts:** a number in a skill cites its source, or says "common practice" when it has none.

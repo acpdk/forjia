@@ -223,7 +223,7 @@ Run these yourself and report the result:
 
 - `itch-publish`: the same game on itch.io with butler, often shipped alongside Steam.
 - `game-jam` / `prototype-fast`: earlier stages of the same project.
-- Forjia companions: `build-and-ship` (build check and manifest), `release-checklist`.
+- ForjIA companions: `build-and-ship` (build check and manifest), `release-checklist`.
 
 ## Version notes
 
@@ -257,3 +257,8 @@ Last verified: 2026-11-30. Steam changes these; recheck the linked pages before 
   [Uploading to Steam](https://partner.steamgames.com/doc/sdk/uploading),
   [Branches](https://partner.steamgames.com/doc/store/application/branches),
   [Steam Deck and Steam Machine Compatibility Review](https://partner.steamgames.com/doc/steamhardware/compat).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

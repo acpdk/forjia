@@ -53,7 +53,7 @@ Nintendo and their own tools under NDA; no engine removes that step.
 | Unreal | Free to use; royalty above a revenue threshold | https://www.unrealengine.com/license |
 | CryEngine | Free to use; royalty model | https://www.cryengine.com |
 
-## Forjia access per engine
+## ForjIA access per engine
 
 From `docs/ENGINE-CONTRACT.md`: Godot has a working CLI for every operation; Unity and Unreal
 use the CLI plus their official MCP servers; O3DE has CLI for most operations; CryEngine is

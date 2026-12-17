@@ -195,7 +195,7 @@ Yarn Spinner 2.x.
 - `godot-resources`, `unity-scriptableobjects`: store dialogue as engine data.
 - `godot-ui-control`, `ui-hud-design`: text boxes, portraits and choice buttons.
 - `visual-novel`, `rpg`: genres that compose this skill.
-- Forjia companions: `dialogue-writing` (the lines themselves), `narrative-structure` (the story graph), `localization`.
+- ForjIA companions: `dialogue-writing` (the lines themselves), `narrative-structure` (the story graph), `localization`.
 
 ## Version notes
 
@@ -218,3 +218,8 @@ Last verified: 2026-11-30.
   (https://yarnspinner.dev, https://yarnspinner.dev/docs/changelog/godot-gdscript/,
   https://github.com/YarnSpinnerTool/YarnSpinner-Godot-GDScript,
   https://github.com/YarnSpinnerTool/YarnSpinner-Godot).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added, renamed links.

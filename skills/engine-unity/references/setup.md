@@ -73,7 +73,7 @@ Supports Unity 2021.3 LTS to 6.x and needs Python 3.10+ with `uv`.
   expose their port through firewall rules, tunnels or container port mappings.
 - Accept only connections you started. Revoke clients you no longer use in the settings page.
 - The community server documents a remote-hosted mode with authentication; do not use remote mode
-  for Forjia work.
+  for ForjIA work.
 - Stop the bridge when no agent is working.
 
 ## Project settings for AI work

@@ -1,7 +1,7 @@
 ---
 name: engine-o3de
 description: >
-  Operates Open 3D Engine (O3DE) 26.05 projects through the Forjia engine contract: the o3de
+  Operates Open 3D Engine (O3DE) 26.05 projects through the ForjIA engine contract: the o3de
   project CLI, AssetProcessorBatch, Editor Python bindings (azlmbr), JSON prefabs and levels,
   CMake builds and CTest, with maturity marked experimental. Use when game.yaml names O3DE, or
   the user asks for an open-source Apache-licensed 3D engine, "register the project" or "process
@@ -13,7 +13,7 @@ description: >
 
 Drive an O3DE project through `forjia engine <op>`: the `o3de` script for projects and gems,
 `AssetProcessorBatch` for assets, CMake for builds, CTest for tests, and Editor Python bindings
-for scene work. Maturity in Forjia: **experimental**. The community is small, there are no
+for scene work. Maturity in ForjIA: **experimental**. The community is small, there are no
 vendored O3DE coding skills and no official MCP server, so every step is checked against the
 docs of the installed version and verified by a log.
 

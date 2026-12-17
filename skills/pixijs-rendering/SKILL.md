@@ -274,3 +274,8 @@ Last verified: 2026-12-14 against pixi.js 8.23.0 (npm `latest`, released 2026-11
   [PixiJS v8 migration guide](https://pixijs.com/8.x/guides/migrations/v8),
   [Quick Start](https://pixijs.com/8.x/guides/getting-started/quick-start),
   `npm view pixi.js dist-tags`.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: renamed links.

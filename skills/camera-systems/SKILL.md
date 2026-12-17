@@ -163,7 +163,7 @@ func _apply(final_focus: Vector2) -> void:
 - `godot-2d-movement`, `godot-3d-essentials`: the player and world the camera frames.
 - `physics-tuning`: timestep and interpolation for the bodies being followed.
 - `input-systems`: look sensitivity, invert and stick response curves.
-- Forjia companions: `cinematics-and-camera` (shot grammar, cutscenes, control hand-off).
+- ForjIA companions: `cinematics-and-camera` (shot grammar, cutscenes, control hand-off).
 
 ## Version notes
 
@@ -180,3 +180,8 @@ Last verified: 2026-11-30.
 - PhantomCamera (Godot addon) latest release v0.12, 17 November 2026 (needs Godot 4.4+;
   `dead_zone_width`/`dead_zone_height` became `Vector2`)
   (https://github.com/ramokz/phantom-camera/releases/tag/v0.12).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

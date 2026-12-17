@@ -66,7 +66,7 @@ Contents: Godot, Unity, Unreal, O3DE, CryEngine, testing pure logic per engine.
 ## CryEngine
 
 - Entity components in C++; keep gameplay rules in plain classes so they can be tested outside
-  the editor. Most Forjia operations are manual for this engine; see `engine-cryengine`.
+  the editor. Most ForjIA operations are manual for this engine; see `engine-cryengine`.
 
 ## Testing pure logic per engine
 

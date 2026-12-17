@@ -166,7 +166,7 @@ aborts its action; a cooldown still blocks after its branch is aborted; utility 
 - `game-ai`: decision-model choice, FSMs, steering, pathfinding, perception.
 - `unreal-behavior-trees`: Unreal's asset-based BT, Blackboard, EQS and StateTree.
 - `unity-navmesh`: the `NavMeshAgent` that carries out "move to" intents.
-- Forjia companions: `ai-behavior-design` (awareness states, telegraphs and fairness before the tree).
+- ForjIA companions: `ai-behavior-design` (awareness states, telegraphs and fairness before the tree).
 
 ## Version notes
 
@@ -183,3 +183,8 @@ Last verified: 2026-11-11.
   Massive Scale", GDC 2015 AI Summit (https://www.gdcvault.com/play/1021848); Unity package
   registry (https://packages.unity.com/com.unity.behavior); GitHub releases of
   limbonaut/limboai and bitbrain/beehave.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

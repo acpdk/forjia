@@ -1,6 +1,6 @@
 # Architecture
 
-Forjia lets a person with no knowledge of game tools build a game with any AI agent,
+ForjIA lets a person with no knowledge of game tools build a game with any AI agent,
 from a game-jam prototype to a AAA production run by milestones. It has three parts:
 
 1. **Skills** (`skills/`): Agent Skills (`SKILL.md` folders) that hold the knowledge and the

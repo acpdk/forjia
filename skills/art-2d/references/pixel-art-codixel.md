@@ -2,7 +2,7 @@
 
 Codixel (MIT, https://github.com/mankidev/codixel) is an Agent Skill that changes how an AI
 makes pixel art: instead of inventing pixels, it starts from a reference image, pixelates it,
-rigs it, animates it and checks each step with the user. Forjia routes all pixel art through
+rigs it, animates it and checks each step with the user. ForjIA routes all pixel art through
 this method and does not copy its code.
 
 ## The method
@@ -29,9 +29,9 @@ git clone https://github.com/mankidev/codixel ~/.claude/skills/codixel
 ```
 
 For other agents, clone it into that agent's skills folder instead (the folder `forjia install`
-uses for Forjia's skills). The repository has a `SKILL.md` and a `core/` folder; read its
+uses for ForjIA's skills). The repository has a `SKILL.md` and a `core/` folder; read its
 `SKILL.md` before using it. Keep it as a separate clone so its MIT licence and updates stay
-with it; do not vendor its files into the game or into Forjia.
+with it; do not vendor its files into the game or into ForjIA.
 
 If Codixel is not installed, follow the six steps above with Krita or LibreSprite and the
 checks below.

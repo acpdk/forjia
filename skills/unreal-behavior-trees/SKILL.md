@@ -169,7 +169,7 @@ Say which of these you actually ran; reading the assets is not a test.
 - `game-ai`: choosing FSM, BT, steering or pathfinding.
 - `unreal-cpp-gameplay`: the AIController and pawn classes, module setup.
 - `fps-shooter`, `tower-defense`: genres that compose enemy AI.
-- Forjia companions: `ai-behavior-design`.
+- ForjIA companions: `ai-behavior-design`.
 
 ## Version notes
 
@@ -186,3 +186,8 @@ documentation. Check the specified engine version in the editor before shipping.
   [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
   [GameplayStateTreeModule API](https://dev.epicgames.com/documentation/unreal-engine/API/Plugins/GameplayStateTreeModule?application_version=5.8),
   [Run Automation Tests](https://dev.epicgames.com/documentation/unreal-engine/run-automation-tests-in-unreal-engine).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

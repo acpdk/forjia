@@ -5,7 +5,10 @@
 Report a vulnerability privately through GitHub's "Report a vulnerability" on this repository.
 Do not open a public issue. Expect a first answer within 7 days.
 
-## What Forjia does on your computer
+Scope: the latest `main`. ForjIA has had no external security audit; its security model and
+checks are in [docs/FOUNDATIONS.md](docs/FOUNDATIONS.md).
+
+## What ForjIA does on your computer
 
 - `forjia install` creates symlinks (or copies with `--copy`) in each agent's skill folder and adds
   one MCP server entry named `forjia`. `forjia uninstall` removes only what it added, using the

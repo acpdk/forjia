@@ -1,7 +1,10 @@
-# Forjia
+# ForjIA
+
+[![ci-fast](https://github.com/acpdk/forjia/actions/workflows/ci-fast.yml/badge.svg)](https://github.com/acpdk/forjia/actions/workflows/ci-fast.yml)
+[![ci-full](https://github.com/acpdk/forjia/actions/workflows/ci-full.yml/badge.svg)](https://github.com/acpdk/forjia/actions/workflows/ci-full.yml)
 
 Make games with AI, from a one-screen jam game to a large 3D project, without knowing the tools
-first. Forjia gives any AI agent (Claude, ChatGPT/Codex, Antigravity, OpenCode, Gemini CLI,
+first. ForjIA gives any AI agent (Claude, ChatGPT/Codex, Antigravity, OpenCode, Gemini CLI,
 Cursor, Copilot) the professional knowledge of each game discipline and the commands to operate
 the engines and content tools.
 
@@ -34,8 +37,8 @@ irm https://raw.githubusercontent.com/acpdk/forjia/main/install.ps1 | iex
 ```
 
 The installer gets [uv](https://docs.astral.sh/uv/) if needed, installs `forjia`, links the skills
-into every AI agent it finds and registers the MCP server. While the repository is private, clone
-it and run `./install.sh --local` (or `.\install.ps1 -Local`). Details, other agents and
+into every AI agent it finds and registers the MCP server. From a clone, run `./install.sh --local` (or
+`.\install.ps1 -Local`). Details, other agents and
 uninstalling: [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Use
@@ -76,9 +79,41 @@ Every skill and its layer is listed in [catalog.yaml](catalog.yaml). Design:
 | O3DE | `o3de` CLI, Editor Python | Experimental |
 | CRYENGINE | Manual steps with checks | Experimental; Windows only, no public updates since 2022 |
 
+## Principles
+
+Safe on your computer first, then true knowledge, then any agent on any OS, then simplicity:
+[docs/FOUNDATIONS.md](docs/FOUNDATIONS.md). What ForjIA promises and the tests that prove it:
+[docs/guarantees.md](docs/guarantees.md).
+
+## Status
+
+Version 0.1. Godot is tested against a real Godot 4.8 in CI. Unity, Unreal and O3DE commands
+follow the official documentation but have not yet run against real editors, and some of their
+operations are still manual steps. Everything known to be missing is in
+[docs/debt.md](docs/debt.md); what comes next is in [docs/roadmap.md](docs/roadmap.md).
+
+## Develop
+
+```sh
+git clone https://github.com/acpdk/forjia && cd forjia
+uv sync --all-extras
+uv run python scripts/ci.py fast   # lint, sizes, guarantees, skills, catalog, tests
+```
+
+| Path | What |
+|---|---|
+| `skills/<name>/` | One folder per skill ([AUTHORING.md](docs/AUTHORING.md)) |
+| `src/forjia/` | The toolkit: CLI and MCP server |
+| `schemas/`, `env/` | `game.yaml` schema; tool install recipes and engine git settings |
+| `tests/` | Toolkit, skill scripts and vendored upstream tests |
+| `scripts/` | CI checks and the repository settings script |
+| `docs/` | Architecture, contract, toolkit, foundations, guarantees, debt, roadmap |
+
+Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Credits
 
-Forjia includes 79 skills from
+ForjIA includes 79 skills from
 [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills)
 (Apache-2.0) and replaces four of its skills with its own. What was kept and changed:
 [docs/UPSTREAM-REVIEW.md](docs/UPSTREAM-REVIEW.md).

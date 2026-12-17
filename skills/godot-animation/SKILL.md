@@ -133,7 +133,7 @@ func pop_in(node: Control) -> void:
 - `godot-ui-control`: the UI that tweens animate.
 - `godot-3d-essentials`: 3D character scenes driven by AnimationTree.
 - `godot-gdscript-headless-testing`: running the animation test in CI.
-- Forjia companions: `animation` (principles and frame data), `blender-rigging-anim` (clips from Blender).
+- ForjIA companions: `animation` (principles and frame data), `blender-rigging-anim` (clips from Blender).
 
 ## Version notes
 
@@ -156,3 +156,8 @@ reference.
   [Godot 4.7 release page](https://godotengine.org/releases/4.7),
   [AnimationTree](https://docs.godotengine.org/en/stable/classes/class_animationtree.html),
   [Tween](https://docs.godotengine.org/en/stable/classes/class_tween.html).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

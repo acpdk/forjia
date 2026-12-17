@@ -248,7 +248,7 @@ share a key; list such pairs instead of deleting the check.
 - `unity-input-system`, `unreal-enhanced-input`: engine input assets and APIs.
 - `save-systems`: persisting bindings and input settings.
 - `ui-hud-design`: menu focus and navigation; `camera-systems`: look sensitivity and invert.
-- Forjia companions: `accessibility` (remapping and hold/toggle), `ui-hud-design` (button prompts).
+- ForjIA companions: `accessibility` (remapping and hold/toggle), `ui-hud-design` (button prompts).
 
 ## Version notes
 
@@ -259,3 +259,8 @@ Last verified: 2026-11-11.
   `vendor_id` and `product_id` on Windows, Linux, macOS and iOS, and `steam_input_index` on
   desktop only (https://github.com/godotengine/godot/blob/4.7-stable/doc/classes/Input.xml).
 - The binding audit and action buffer above were run on Godot 4.7.2 headless.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added, renamed links.

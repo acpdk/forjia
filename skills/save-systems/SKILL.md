@@ -223,7 +223,7 @@ Point `res://save.gd` at the game's own save script. The truncated file makes Go
 - `procedural-gen`: saving the seed and generator version instead of the world.
 - `rpg`, `survival-crafting`, `visual-novel`: what each genre puts in the save.
 - `steam-publish`: the Steamworks app admin pages where Steam Cloud is configured.
-- Forjia companions: `gamedev-method` (saves and guarantees: tests that old saves still load).
+- ForjIA companions: `gamedev-method` (saves and guarantees: tests that old saves still load).
 
 ## Version notes
 
@@ -236,3 +236,8 @@ Last verified: 2026-11-11.
   must be set before it works; Cross-Platform is the recommended OS setting for Auto-Cloud roots;
   Dynamic Cloud Sync can change files mid-session
   (https://partner.steamgames.com/doc/features/cloud).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

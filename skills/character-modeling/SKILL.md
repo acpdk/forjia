@@ -73,7 +73,7 @@ environments (`blender-modeling`), rigging (`blender-rigging-anim`), motion (`an
 | Topology on deforming areas | Quads, edge flow following anatomy | Common practice |
 | Loops at major joints | 3 around elbows, knees, knuckles | Common practice |
 | Rigid parts | Triangles and separate pieces allowed | Common practice; engines render triangles anyway |
-| Triangle budget | The `budgets` key in `game.yaml`; never invent one | Forjia convention |
+| Triangle budget | The `budgets` key in `game.yaml`; never invent one | ForjIA convention |
 | Texel density | One value per project; common industry starting points are 512 px/m for third-person and 1024 px/m for first-person views | Common practice (industry forums); set it once in the brief |
 | UV overlap | ≤ 2 % unless mirrored on purpose | `forjia review mesh` threshold |
 | N-gons, non-manifold edges, unapplied scale | Zero | `forjia review mesh` checks |

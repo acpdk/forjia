@@ -100,7 +100,7 @@ interaction. Stop only the local servers you started.
 
 ## Related skills
 
-- Forjia companions: `playtesting`, `verify`.
+- ForjIA companions: `playtesting`, `verify`.
 
 ## Version notes
 
@@ -110,3 +110,8 @@ one of those packages and its Chromium browser or installed Chrome or Edge.
 [Video](https://playwright.dev/docs/videos) ·
 [Locators](https://playwright.dev/docs/locators) ·
 [Browser contexts](https://playwright.dev/docs/browser-contexts)
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

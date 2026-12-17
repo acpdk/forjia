@@ -202,7 +202,7 @@ for sample-accurate starts.
 - `godot-audio`: Godot players, buses, effects and import settings.
 - `game-feel`: the feedback bundles that trigger impact sounds.
 - `ui-hud-design`: the settings screen that holds the volume sliders.
-- Forjia companions: `audio-sfx` (making the files), `audio-mix` (buses and loudness targets), `adaptive-music`, `audio-to-engine` (import settings).
+- ForjIA companions: `audio-sfx` (making the files), `audio-mix` (buses and loudness targets), `adaptive-music`, `audio-to-engine` (import settings).
 
 ## Version notes
 
@@ -221,3 +221,8 @@ Last verified: 2026-11-30.
   `AudioSettings.dspTime` with `AudioSource.PlayScheduled`.
 - ffmpeg `ebur128` filter with `peak=true` reports BS.1770 integrated loudness and true peak
   (https://ffmpeg.org/ffmpeg-filters.html#ebur128); tested with ffmpeg 6.1.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added, renamed links.

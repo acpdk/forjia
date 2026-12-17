@@ -11,7 +11,7 @@ description: >
 
 # Verify
 
-Prove that a change works with files a person can open, then say so in plain words. Every Forjia
+Prove that a change works with files a person can open, then say so in plain words. Every ForjIA
 skill ends here. The outcome is a short report backed by artifacts (a PNG, a log, a JSON
 envelope, a test result), never by the model's belief that the change should work.
 
@@ -145,7 +145,7 @@ and that nothing is called finished until the check passes.
 
 ## Sources
 
-- Forjia engine contract and envelope: `docs/ENGINE-CONTRACT.md`, `docs/TOOLKIT.md` in this repository.
+- ForjIA engine contract and envelope: `docs/ENGINE-CONTRACT.md`, `docs/TOOLKIT.md` in this repository.
 - Godot command line (`--headless`, `--quit-after`): https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html
 - Unity command-line arguments (`-batchmode`, `-runTests`, `-logFile`): https://docs.unity3d.com/Manual/EditorCommandLineArguments.html
 - Unreal automation test framework: https://dev.epicgames.com/documentation/en-us/unreal-engine/automation-test-framework-in-unreal-engine

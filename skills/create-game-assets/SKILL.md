@@ -204,7 +204,7 @@ technical checks plus an in-engine or native-scale visual inspection.
 - `game-feel`, `shader-programming`, and `audio-design` for presentation after the source art fits.
 - Engine import/rendering skills such as `godot-tilemap`, `unity-tilemap-2d`,
   `pixijs-rendering`, and `threejs-gltf-loading`.
-- Forjia companions: `asset-production-plan` (asset list, licences, credits), `asset-conventions` (names and folders), `art-2d`, `blender-modeling`, `materials-procedural`.
+- ForjIA companions: `asset-production-plan` (asset list, licences, credits), `asset-conventions` (names and folders), `art-2d`, `blender-modeling`, `materials-procedural`.
 
 ## Version notes
 
@@ -218,3 +218,8 @@ Last verified: 2026-11-30.
   needs a description of guardrails); AI tools used only for efficiency are not its focus
   (https://partner.steamgames.com/doc/gettingstarted/contentsurvey).
 - Engine import settings in `references/raster-pipeline.md` target Godot 4.7 and Unity 6.3 LTS.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added, renamed links.

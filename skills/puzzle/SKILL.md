@@ -109,7 +109,7 @@ Related: `level-design` (teaching order), `procedural-gen` (seeded generators), 
 
 ## Related skills
 
-- Forjia companions: `level-design`, `ux-onboarding`.
+- ForjIA companions: `level-design`, `ux-onboarding`.
 
 ## Version notes
 
@@ -120,3 +120,8 @@ Last verified: 2026-11-11.
 - Simon Tatham's Mines "Ensure solubility" option, on by default:
   https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/mines.html.
 - Match-3 board size, colour count and hint delay are common practice, not measured.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

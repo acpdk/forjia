@@ -181,3 +181,8 @@ Sources: `https://create.roblox.com/docs/studio/testing-modes`,
 `https://devforum.roblox.com/t/full-release-new-device-simulator-toolbar-and-network-simulator/4861695`,
 `https://devforum.roblox.com/t/test-graphics-and-memory-on-lower-end-devices-with-the-performance-simulator/4979313`,
 `https://github.com/Roblox/roblox-studio-agent-plugin`.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: description lengthened, renamed links.

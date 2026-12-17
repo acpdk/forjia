@@ -184,7 +184,7 @@ by smoke-running that scene (`--scene res://... --quit-after 10`) and grepping t
 - `godot-3d-essentials` for materials, environment and where spatial shaders live.
 - `godot-ui-control` for applying shaders to UI.
 - `godot-gdscript-headless-testing` to run Pattern 4 in CI.
-- Forjia companions: `lighting-and-mood`, `vfx`.
+- ForjIA companions: `lighting-and-mood`, `vfx`.
 
 ## Version notes
 
@@ -207,3 +207,8 @@ Sources: [dummy material_storage.cpp @ 4.8-stable](https://github.com/godotengin
 [shader_types.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/servers/rendering/shader_types.cpp),
 [Shading language](https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/shading_language.html),
 [Upgrading from Godot 3 to 4](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

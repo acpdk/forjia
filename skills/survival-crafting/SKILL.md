@@ -113,7 +113,7 @@ Related: `rpg` (gear stats and loot rarity), `procedural-gen` (biomes, resource 
 
 ## Related skills
 
-- Forjia companions: `economy-and-balancing`.
+- ForjIA companions: `economy-and-balancing`.
 
 ## Version notes
 
@@ -127,3 +127,8 @@ Last verified: 2026-11-11.
   guides, for example https://eip.gg/valheim/guides/carry-weight).
 - Pacing ratios (bar length in days, thirst versus hunger, warning thresholds) are design
   starting points.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added, renamed links.

@@ -215,7 +215,7 @@ func _ready() -> void:
 - `godot-signals-groups` for connection signals and event flow.
 - `godot-export` for a headless dedicated-server build.
 - `godot-gdscript-headless-testing` to keep server-logic tests in CI.
-- Forjia companions: `multiplayer-design` (authority, latency hiding, cheating surface).
+- ForjIA companions: `multiplayer-design` (authority, latency hiding, cheating surface).
 
 ## Version notes
 
@@ -233,3 +233,8 @@ Sources: [SceneReplicationConfig @ 4.8-stable](https://github.com/godotengine/go
 [ENetMultiplayerPeer @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/enet/doc_classes/ENetMultiplayerPeer.xml),
 [OS.get_cmdline_user_args @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/doc/classes/OS.xml),
 [High-level multiplayer](https://docs.godotengine.org/en/stable/tutorials/networking/high_level_multiplayer.html).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

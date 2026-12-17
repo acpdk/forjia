@@ -1,0 +1,29 @@
+name: Bug
+description: Something in a skill or in the forjia toolkit does not work as documented.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you or the agent did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The command or the request to the agent, and the skill involved. Paste the JSON envelope if a forjia command failed.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, agent (Claude Code, Codex, Antigravity...), engine and version, `forjia --version`.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Remove paths, user names, emails and tokens before posting.

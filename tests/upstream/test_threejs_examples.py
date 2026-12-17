@@ -1,3 +1,5 @@
+# Vendored from awesome-gamedev-agent-skills at commit 70affc7 (Apache-2.0).
+# Modified by ForjIA: paths changed for the flat skills/ layout.
 """Execute the published scene examples with small renderer/timer test doubles."""
 import json
 import re

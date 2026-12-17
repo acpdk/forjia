@@ -197,7 +197,7 @@ lines.
 - `level-design`: authored pacing that generation complements, and the key-order check.
 - `godot-tilemap`, `unity-tilemap-2d`: painting the grid; `game-ai`: pathfinding over it.
 - `save-systems`: storing the seed and generator version, or the generated result.
-- Forjia companions: `level-design` (pacing and guidance in generated layouts).
+- ForjIA companions: `level-design` (pacing and guidance in generated layouts).
 
 ## Version notes
 
@@ -211,3 +211,8 @@ Last verified: 2026-11-11.
   `rand_weighted` exists; `FastNoiseLite.frequency` defaults to 0.01
   (https://github.com/godotengine/godot/blob/4.7-stable/doc/classes/RandomNumberGenerator.xml).
 - The seed sweep and SplitMix64 outputs were run on Python 3.12.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

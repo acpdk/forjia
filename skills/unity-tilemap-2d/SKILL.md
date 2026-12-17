@@ -169,7 +169,7 @@ sub-assets.
 - `procedural-gen`: generating the tile data you feed to `SetTilesBlock`.
 - `unity-physics`: `Rigidbody2D` movement and 2D queries against the merged collider.
 - `platformer`, `roguelike`, `puzzle`: genres that combine this with movement and generation.
-- Forjia companions: `tilemaps` (authoring in Tiled or LDtk).
+- ForjIA companions: `tilemaps` (authoring in Tiled or LDtk).
 
 ## Version notes
 
@@ -189,3 +189,8 @@ the Unity package registry. No Unity Editor was run.
 - Manual: https://docs.unity.com/en-us/engine/6000.3/manual/unity2d/tilemaps/reference/tilemap
 - `script eval` is a `com.unity.pipeline` command, checked against 1.0.1:
   https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/index.html
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

@@ -2,7 +2,7 @@
 
 Consoles (PlayStation, Xbox, Nintendo Switch) and some storefronts require the game to pass the
 platform holder's certification before release. Their requirement lists are confidential and
-change; Forjia does not reproduce or invent them.
+change; ForjIA does not reproduce or invent them.
 
 ## Process
 

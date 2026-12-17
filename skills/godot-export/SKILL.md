@@ -115,7 +115,7 @@ func _ready() -> void:
 - `godot-multiplayer`: the dedicated-server code you export.
 - `godot-csharp`: .NET export limits.
 - `steam-publish` / `itch-publish`: getting the build to players.
-- Forjia companions: `build-and-ship`, `release-checklist`.
+- ForjIA companions: `build-and-ship`, `release-checklist`.
 
 ## Version notes
 
@@ -138,3 +138,8 @@ were compile-checked on 4.8, with errors only for names your project supplies.
   [Exporting for the Web](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html),
   [Command line tutorial](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html),
   [main.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/main/main.cpp).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

@@ -1,3 +1,5 @@
+# Vendored from awesome-gamedev-agent-skills at commit 70affc7 (Apache-2.0).
+# Modified by ForjIA: paths changed for the flat skills/ layout.
 """Run published GDScript examples in Godot."""
 import os
 import re
@@ -97,7 +99,7 @@ class GodotExamplesTests(unittest.TestCase):
 
     def run_asset(self, relative, files, *args, code=0):
         """Exercise the published runner in the project as a user would copy it."""
-        script = ROOT / "skills/godot" / relative
+        script = ROOT / "skills" / relative
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory)
             (project / "project.godot").write_text('config_version=5\n', encoding="utf-8")

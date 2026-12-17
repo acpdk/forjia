@@ -74,9 +74,14 @@ Report what was seen, the target tested and any missing device or renderer check
 
 ## Related skills
 
-- Forjia companions: `lighting-and-mood` (key, fill, value checks), `vfx` (readable effects).
+- ForjIA companions: `lighting-and-mood` (key, fill, value checks), `vfx` (readable effects).
 
 ## Version notes
 
 Reviewed 2026-12-14. Check the installed version and actual rendering path before using
 the engine-specific examples. The light study uses Canvas 2D and runs without a server.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

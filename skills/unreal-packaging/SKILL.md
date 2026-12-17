@@ -113,7 +113,7 @@ Say which of these you ran and quote the lines that prove it.
 - `steam-publish` / `itch-publish`: uploading the archived build.
 - `unreal-cpp-gameplay`: compile errors and automation tests.
 - `performance-optimization`: profiling the packaged build.
-- Forjia companions: `build-and-ship`, `release-checklist`.
+- ForjIA companions: `build-and-ship`, `release-checklist`.
 
 ## Version notes
 
@@ -135,3 +135,8 @@ documentation. Check the specified engine version in the editor before shipping.
 - [UE 5.9 release notes](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes?application_version=5.9),
   [UE 5.8 release notes](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes?application_version=5.8),
   [5.8.4 hotfix announcement](https://forums.unrealengine.com/t/5-8-4-hotfix-released/2842775).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

@@ -129,7 +129,7 @@ Related: `camera-systems`, `game-feel`, `input-systems` (rebinding, aim assist i
 
 ## Related skills
 
-- Forjia companions: `combat-design`, `level-design`, `multiplayer-design`.
+- ForjIA companions: `combat-design`, `level-design`, `multiplayer-design`.
 
 ## Version notes
 
@@ -143,3 +143,8 @@ Last verified: 2026-11-11.
 - Godot 4.7.2 `Camera3D.fov` default 75, vertical under the default `keep_aspect`
   (doc/classes/Camera3D.xml).
 - TTK bands, falloff and reaction ranges are design starting points.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

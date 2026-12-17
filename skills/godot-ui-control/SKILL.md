@@ -185,7 +185,7 @@ container) when the menu scrolls.
 - `godot-signals-groups` for wiring UI events to game logic.
 - `input-systems` for rebindable input and multi-device focus.
 - `card-game` / `visual-novel` for UI-heavy genre templates.
-- Forjia companions: `ui-hud-design`, `ux-onboarding`.
+- ForjIA companions: `ui-hud-design`, `ux-onboarding`.
 
 ## Version notes
 
@@ -216,3 +216,8 @@ Sources: [Control @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-st
 [movie_writer.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/servers/movie_writer/movie_writer.cpp),
 [Multiple resolutions](https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html),
 [Godot 4.7 release](https://godotengine.org/releases/4.7).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added, renamed links.

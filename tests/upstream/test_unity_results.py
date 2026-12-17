@@ -1,3 +1,5 @@
+# Vendored from awesome-gamedev-agent-skills at commit 70affc7 (Apache-2.0).
+# Modified by ForjIA: paths changed for the flat skills/ layout.
 """Run the distributed checker against NUnit-style reports, with no Editor required."""
 import json
 from pathlib import Path

@@ -109,7 +109,7 @@ wave data), `ui-hud-design` (build menu, wave preview, HUD), `game-feel` and `au
 
 ## Related skills
 
-- Forjia companions: `economy-and-balancing`.
+- ForjIA companions: `economy-and-balancing`.
 
 ## Version notes
 
@@ -121,3 +121,8 @@ Last verified: 2026-11-30.
   to true, so set it to false for leak detection.
 - Curve figures (1.15 holds, 1.25 walls) come from running the bundled checker on its `--help`
   example (the same spec the tests use), not from a shipped game.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added, renamed links.

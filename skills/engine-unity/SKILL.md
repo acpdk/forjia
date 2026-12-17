@@ -1,7 +1,7 @@
 ---
 name: engine-unity
 description: >
-  Operates Unity 6 projects through the Forjia engine contract: batch-mode create, import,
+  Operates Unity 6 projects through the ForjIA engine contract: batch-mode create, import,
   compile, -executeMethod editor scripts, -runTests and player builds, plus the official Unity
   MCP or the community MCP for live scene work, and version-control setup (Force Text, Visible
   Meta Files, Smart Merge, Git LFS locking). Use when game.yaml names Unity, or the user says

@@ -26,7 +26,7 @@ Contents: principles, common steps, Godot, Unity, Unreal, O3DE, what CI cannot c
 | Build for each target | `forjia engine build --platform P --configuration release` | full |
 | Secrets scan | a secret scanner such as gitleaks | full |
 
-`<skills>` is where the Forjia skills are installed (or copy the scripts into `tools/`).
+`<skills>` is where the ForjIA skills are installed (or copy the scripts into `tools/`).
 
 ## Godot
 

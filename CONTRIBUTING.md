@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. Forjia is skills (Markdown for language models) plus a small Python toolkit.
+Thanks for helping. ForjIA is skills (Markdown for language models) plus a small Python toolkit.
 
 ## Set up
 
@@ -29,11 +29,13 @@ supports `--dry-run` when it writes and touches the network only when its help s
 ## Before opening a pull request
 
 ```sh
-uv run ruff check .
-uv run pytest -q
-uv run forjia skills validate --strict
-uv run forjia skills catalog && git diff --exit-code catalog.yaml
+uv run python scripts/ci.py fast    # what the required ci-fast check runs
+uv run python scripts/ci.py full    # adds the dependency audit (needs network)
 ```
+
+Fill in the pull request template, including **LLM use**. Every pull request gets an audit by an
+agent that did not write it; the guarantees in [docs/guarantees.md](docs/guarantees.md) and the
+debt in [docs/debt.md](docs/debt.md) stay up to date in the same pull request.
 
 Use [Conventional Commits](https://www.conventionalcommits.org) (`feat(skills): ...`,
 `fix(engines): ...`). Keep pull requests small and say how you checked the change. Never include
