@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "forjia: deterministic game-development commands and an MCP server for AI agents."
 readme = "docs/TOOLKIT.md"
 license = "Apache-2.0"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -17,7 +17,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-images = ["Pillow"]
+images = ["Pillow>=13.0.0"]  # earlier versions have critical CVEs (GHSA-8g5g-8vmr-9782)
 mcp = ["mcp"]
 dev = ["pytest", "ruff"]
 
@@ -39,7 +39,7 @@ pythonpath = ["src"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 src = ["src", "tests"]
 # Vendored upstream skills keep upstream's code style (see docs/UPSTREAM-REVIEW.md).
 extend-exclude = [

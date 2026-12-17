@@ -1,6 +1,6 @@
 # The forjia toolkit
 
-`forjia` is the command that skills run to do deterministic work in one call. It is a Python 3.10+
+`forjia` is the command that skills run to do deterministic work in one call. It is a Python 3.11+
 package (`forjia`) installed with `uv tool install`. The same commands are exposed as MCP tools
 by `forjia mcp`.
 

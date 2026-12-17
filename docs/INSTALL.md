@@ -14,7 +14,7 @@ Forjia has two parts: the skills (Markdown folders the agent reads) and the `for
 What it does:
 
 1. Installs [uv](https://docs.astral.sh/uv/) if it is missing.
-2. `uv tool install "forjia[mcp,images] @ git+https://github.com/acpdk/forjia"` (Python 3.10+ is
+2. `uv tool install "forjia[mcp,images] @ git+https://github.com/acpdk/forjia"` (Python 3.11+ is
    fetched by uv when needed).
 3. `forjia install`: links every skill into each detected agent and registers the `forjia` MCP
    server with it.
