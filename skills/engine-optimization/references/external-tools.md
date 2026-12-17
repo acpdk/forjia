@@ -15,15 +15,16 @@ a mirror.
 
 ## GPU frame debuggers
 
-- **RenderDoc** (MIT licence): single-frame capture for D3D11, D3D12, Vulkan, OpenGL and
-  OpenGL ES (API list per RenderDoc docs (unverified for the current release)). Shows every draw,
+- **RenderDoc** (MIT licence): single-frame capture for D3D11 and D3D12 (Windows), Vulkan and
+  OpenGL ES 2.0–3.2 (Windows, Linux, Android) and OpenGL 3.2–4.6 Core (Windows, Linux); no
+  Metal (RenderDoc README). Shows every draw,
   its state, textures and shaders, and per-draw GPU timings. O3DE loads it with the
   `rhi-gpu-profiler` switch; Unreal has a RenderDoc plugin (unverified name per version).
   Godot and Unity games can be launched from RenderDoc. Good first choice on any vendor.
 - **PIX on Windows** (Microsoft; free download, licence terms on the download page
   (unverified)): for Direct3D 12. GPU captures for rendering, timing captures for CPU and GPU
-  work and threading, and a System Monitor with live counters. O3DE has a PIX gem and a
-  `rhi-gpu-profiler` value.
+  work and threading, and a System Monitor with live counters. O3DE has a `rhi-gpu-profiler`
+  value for it (a PIX gem is (unverified)).
 - **Xcode Metal debugger and Instruments** (Apple): GPU frame capture and the Game Performance
   template on macOS and iOS (see the mobile and handheld reference).
 

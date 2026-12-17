@@ -53,3 +53,20 @@ def test_no_budget_is_bad_input(tmp_path):
 
 def test_help():
     assert run("--help")[0] == 0
+
+
+def test_headerless_csv_and_comments_are_read(tmp_path):
+    path = tmp_path / "run.csv"
+    path.write_text("# route: harbour\n16.0\n\n16.2\n")
+    code, out = run(path, "--budget-ms", "16.6", "--min-runs", "1", "--json")
+    assert code == 0, out
+    assert json.loads(out)["data"]["per_run"][0]["frames"] == 2
+
+
+def test_nan_and_negative_frame_times_are_bad_input(tmp_path):
+    for text in ("16.0\nnan\n", "16.0\n-3\n", "frame_ms\ninf\n"):
+        path = tmp_path / "run.csv"
+        path.write_text(text)
+        code, out = run(path, "--budget-ms", "16.6", "--json")
+        assert code == 2, text
+        assert "finite" in json.loads(out)["summary"]

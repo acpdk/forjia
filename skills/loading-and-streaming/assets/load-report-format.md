@@ -73,24 +73,29 @@ Causes:
 - `script`: game code run at load (save parsing, level setup, AI init).
 - `unknown`: not profiled yet.
 
-## Frame CSV (`--frames`)
+## Frame capture (`--frames`)
 
-One frame time in ms per line, or a CSV whose header has a `frame_ms` column (other columns are
-ignored). Blank lines and lines starting with `#` are skipped. Use the frame log from the
-engine's profiler or the capture method in `performance-budgets`.
+Any file `performance-budgets`' `frame_stats.py` reads, because the checker uses that script's
+reader: one frame time in ms per line, a CSV with a `frame_ms`, `FrameTime` or similar column
+(`--column NAME` for others, such as PresentMon's), or JSON. Blank lines and lines starting with
+`#` are skipped; NaN, infinity and negative values are bad input. The performance-budgets skill
+must be installed next to this one.
 
 ```text
 python scripts/check_load_report.py docs/load-report.json \
   --frames captures/pc-min-spec-route.csv --frames-platform pc-min-spec
 ```
 
-Frames longer than `max_hitch_ms` become hitches at their time in the capture. A frame within
-0.25 s of a listed hitch is that hitch; any other is a problem until it is classified and added
-to the list. Start the capture at the same moment the run's `at_s` counts from.
+Frames longer than `max_hitch_ms` are placed at the time they start in the capture. A listed
+hitch whose `at_s` falls inside such a frame, or within 0.25 s of it, is that hitch. A long
+frame with no listed hitch is a problem until it is classified and added; so is a long frame
+the list understates (listed under `max_hitch_ms` and not behind a loading screen). Start the
+capture at the same moment the run's `at_s` counts from.
 
 ## Exit codes
 
 `0` pass, `1` problems found, `2` bad input (missing file, invalid JSON, no `budgets` object,
-no `platforms` list, a platform without a string `id`, duplicate ids, unreadable frames, or
+no `platforms` list, a platform without a string `id`, duplicate ids, a report over 50 MB,
+unreadable frames, or
 `--frames` without a valid `max_hitch_ms`). `--json` prints one object:
 `{ok, summary, data, warnings, next}` with `data.problems` and per-platform medians.

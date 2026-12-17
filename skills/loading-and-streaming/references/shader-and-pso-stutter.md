@@ -9,8 +9,8 @@ Modern graphics APIs (Direct3D 12, Vulkan, Metal) draw with a pipeline state obj
 compiled shaders plus the fixed render state (blend, depth, vertex layout, render target
 formats). The GPU driver compiles a PSO into machine code the first time it is needed. That
 can take from a few to hundreds of milliseconds, and if the game thread or render thread waits,
-the frame stalls. Unreal's documentation shows misses of 5–10 ms and one 117 ms hitch from a
-translucency pass in its own example.
+the frame stalls. Unreal's PSO precaching page shows precache misses of 5–10 ms in its own
+example capture, next to a 117 ms hitch it calls noticeable to the player.
 
 Three things make it worse:
 
@@ -58,7 +58,7 @@ Rules that hold everywhere:
 
 ## Unreal Engine 5
 
-**PSO precaching** (on by default per the UE 5.x docs; `r.PSOPrecaching`): when a component
+**PSO precaching** (on by default per the UE 5.9 docs, `r.PSOPrecaching`; the first version with that default is (unverified)): when a component
 loads, the engine works out every PSO it could need and compiles them on background threads.
 
 - If a PSO is not ready when the component would draw, the default
@@ -128,8 +128,8 @@ strip in code with `IPreprocessShaders` (see the Unity manual on shader variant 
 - **Godot 4.5+** adds the shader baker: the export preset option Shader Baker > Enabled ships
   compiled shaders so first launch is faster. It does not bake final pipelines, lengthens
   export, adds a few MB, and works only for drivers the editor's platform supports (Vulkan and
-  Direct3D 12 on Windows, Vulkan and Metal on macOS, Vulkan on Linux and Android). Not on web,
-  `--headless` exports or Compatibility.
+  Direct3D 12 on Windows, Vulkan and Metal on macOS, Vulkan on Linux and Android). Not on web
+  or Compatibility; `--headless` exports (unverified).
 - The debugger's Monitors tab counts pipeline compilations by the step that triggered them
   (canvas, mesh, surface, draw, specialization). Counts only go up. Draw-step compilations
   should not happen; the docs ask to report them as bugs.

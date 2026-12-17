@@ -8,8 +8,8 @@ scripting hot paths; multithreading; memory; settings presets.
 
 - Find the section for the class and cost the profiler showed. Try the first fix that applies.
 - Each fix is one log entry. Re-measure before trying the next.
-- Fixes marked **visible** change what players see: show a before and after capture and ask the
-  over-budget card first.
+- Fixes marked **visible** change what players see: show a before and after capture and follow
+  the recorded "too slow: what gives?" answer from `performance-budgets` first.
 - Asset-side fixes (new LOD meshes, smaller textures) go to `blender-to-engine` and
   `textures-to-engine`; this catalogue says when to ask for them.
 
@@ -51,7 +51,8 @@ shows poor culling.
   props at distance.
 - **Unity**: baked occlusion culling (Occluder Static and Occludee Static flags, Window >
   Rendering > Occlusion Culling > Bake) is deprecated; projects created in 6.7 or later hide it.
-  With the GPU Resident Drawer, use its GPU occlusion culling instead. Camera far clip and
+  GPU occlusion culling (URP: enable the GPU Resident Drawer, then GPU Occlusion on the
+  renderer) is the remaining built-in occlusion path. Camera far clip and
   per-layer cull distances (`Camera.layerCullDistances`) cut distant small objects.
 - **Unreal**: hardware occlusion queries are on by default (unverified for every platform);
   precomputed visibility volumes for static scenes on weak hardware (unverified in UE 5.x);
@@ -108,7 +109,7 @@ Signs: GPU time drops a lot at lower resolution; particles or foliage fill the s
   time; best for weak targets and static worlds (common practice).
 - **Realtime GI** costs GPU every frame:
   - Unreal Lumen targets 8 ms at 30 fps (Epic scalability) and 4 ms at 60 fps (High) on
-    consoles at 1080p, per Epic's Lumen performance guide. Use `stat gpu` for Lumen passes and
+    current consoles (High excludes Switch 2) at 1080p, per Epic's Lumen performance guide. Use `stat gpu` for Lumen passes and
     profile with `r.Lumen.AsyncCompute 0`. Lower the GI scalability level on weak hardware.
   - Godot SDFGI (`Environment.sdfgi_enabled`, `sdfgi_cascades`; project settings
     `rendering/global_illumination/sdfgi/probe_ray_count`, `frames_to_converge`,

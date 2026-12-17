@@ -125,8 +125,8 @@ asset; `memory` → Memory Profiler snapshots before and after a level unload.
   `AzCore/Debug/Profile.h`; default budgets include Animation, Audio, AzCore, Editor, Entity,
   Game, System, Physics. `AZ_DEFINE_BUDGET(NAME)` adds one.
 - **External CPU profilers as gems** (one at a time): Tracy (all platforms), Optick (Windows),
-  Superluminal (Windows, commercial), PIX (Windows). Tracy, Optick and Superluminal gems live in
-  `o3de-extras` under `Gems/ExternalProfilers`.
+  Superluminal (Windows, commercial); a PIX gem (unverified). Tracy, Optick and Superluminal are
+  the three profilers of the ExternalProfilers gem (O3DE API reference), kept in `o3de-extras`.
 - **GPU capture**: the Atom RHI loads RenderDoc or PIX from the command-line switch
   `rhi-gpu-profiler` (values `RenderDoc` or `PIX`, from the engine source); exact launcher
   syntax is (unverified) — try `--rhi-gpu-profiler=RenderDoc`.

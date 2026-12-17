@@ -22,7 +22,7 @@ Copy [the example](perf-log.json) and replace its entries.
 | `bottleneck` | string | yes | one of `cpu_game`, `cpu_render`, `gpu`, `memory`, `io` |
 | `tool` | string | yes | the profiler that found it, for example `stat unit + Unreal Insights` |
 | `change` | string | yes, unless `changes` holds one item | the single thing that changed |
-| `changes` | list of strings | no | allowed for tools that write lists; more than one item fails |
+| `changes` | list of strings | no | allowed for tools that write lists; together with `change`, more than one distinct description fails |
 | `before`, `after` | object | yes | measurements, see below |
 | `verdict` | string | yes | `keep` or `revert` |
 | `notes` | string | no | why; required in practice when you revert an improvement |
@@ -33,17 +33,17 @@ Copy [the example](perf-log.json) and replace its entries.
 |---|---|---|
 | `route` | string | benchmark route id from `performance-budgets`; same in before and after |
 | `build` | string | `release`, `shipping`, `test`, `profile` or `development`; same in before and after; `debug` and `editor` fail |
-| `runs` | whole number | 10 or more |
-| `median_ms` | number > 0 | median of the run means from `frame_stats.py` |
-| `worst_1pct_ms` | number > 0 | median worst 1 % from `frame_stats.py`; never below `median_ms` |
+| `runs` | whole number | 10 or more; `data.runs` |
+| `median_ms` | number > 0 | `data.median_mean_ms`: median of the run means |
+| `worst_1pct_ms` | number > 0 | `data.median_worst_1pct_ms`: median worst 1 %; never below `median_ms` |
 
-Take both numbers from `python ../performance-budgets/scripts/frame_stats.py RUNS --json`
-(`data` of that command). The checker does not recompute them.
+Copy the three values from `python ../performance-budgets/scripts/frame_stats.py RUNS --json`.
+The checker does not recompute them, so there is one frame-statistics implementation.
 
 ## Rules the checker enforces
 
 - `verdict: keep` while `after.median_ms` or `after.worst_1pct_ms` is higher than before fails.
-- More than one item in `changes` fails: one change per entry.
+- More than one distinct description across `change` and `changes` fails: one change per entry.
 - `runs` below 10 on either side fails.
 - `debug` or `editor` build type fails; an unknown build type fails.
 - Different `route` or `build` between before and after fails.

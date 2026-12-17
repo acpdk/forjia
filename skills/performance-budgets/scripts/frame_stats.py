@@ -4,7 +4,8 @@
 Each input file is one run of the same route on the same machine and build. Accepted formats:
 - CSV with a frame-time column in milliseconds (frame_ms, frametime_ms, frame_time_ms, ms,
   FrameTime; or --column NAME);
-- plain text with one millisecond value per line;
+- plain text (or a .csv without a header) with one millisecond value per line;
+Blank lines and lines starting with # are skipped; NaN, infinity and negative values are refused.
 - JSON list of milliseconds, or an object with a `frames_ms` list.
 
 Per run: frames, mean, median, worst 1 % (mean of the slowest 1 % of frames) and the slowest
@@ -24,6 +25,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import re
 import statistics
 import sys
@@ -33,6 +35,7 @@ from pathlib import Path
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
+MAX_BYTES = 512_000_000  # about 40 hours at 60 fps as text; more is a wrong file
 COLUMNS = ("frame_ms", "frametime_ms", "frame_time_ms", "ms", "frametime", "FrameTime")
 
 
@@ -41,28 +44,46 @@ class InputError(Exception):
 
 
 def read_run(path: Path, column: str | None, warmup: int) -> list[float]:
+    """Frame times in ms from one run file; also used by loading-and-streaming."""
     if not path.is_file():
         raise InputError(f"File not found: {path}")
-    text = path.read_text(encoding="utf-8-sig")
+    if path.stat().st_size > MAX_BYTES:
+        raise InputError(f"{path.name}: larger than {MAX_BYTES // 1_000_000} MB; split the run")
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except (OSError, ValueError) as exc:
+        raise InputError(f"{path.name}: cannot read as UTF-8 text: {exc}") from exc
+    lines = [line for line in text.splitlines()
+             if line.strip() and not line.lstrip().startswith("#")]
     values: list[float] = []
     if path.suffix.lower() == ".json":
         data = json.loads(text)
         values = [float(v) for v in (data.get("frames_ms", []) if isinstance(data, dict)
                                      else data)]
-    elif path.suffix.lower() == ".csv":
-        reader = csv.DictReader(text.splitlines())
+    elif path.suffix.lower() == ".csv" and lines and not _is_number(lines[0]):
+        reader = csv.DictReader(lines)
         fields = reader.fieldnames or []
         name = column or next((c for c in COLUMNS if c in fields), None)
         if name is None or name not in fields:
             raise InputError(f"{path.name}: no frame-time column (tried {', '.join(COLUMNS)}); "
                              "pass --column")
-        values = [float(row[name]) for row in reader if row.get(name, "").strip()]
+        values = [float(row[name]) for row in reader if (row.get(name) or "").strip()]
     else:
-        values = [float(line) for line in text.split() if line.strip()]
+        values = [float(value) for line in lines for value in line.split()]
+    if any(not math.isfinite(v) or v < 0 for v in values):
+        raise InputError(f"{path.name}: frame times must be finite numbers >= 0 ms")
     values = values[warmup:]
     if not values:
         raise InputError(f"{path.name}: no frames after skipping {warmup} warm-up frames")
     return values
+
+
+def _is_number(text: str) -> bool:
+    try:
+        float(text)
+    except ValueError:
+        return False
+    return True
 
 
 def run_stats(frames: list[float]) -> dict:

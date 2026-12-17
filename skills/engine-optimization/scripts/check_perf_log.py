@@ -5,7 +5,7 @@ Reads the JSON log described in assets/perf-log-format.md (example: assets/perf-
 and checks that every entry:
 - has an id (unique), a date (YYYY-MM-DD), a platform, a tool and one change description;
 - names its bottleneck from the fixed list (cpu_game, cpu_render, gpu, memory, io);
-- describes a single change (a `changes` list may hold at most one item);
+- describes a single change (`change` and `changes` together name one change);
 - has before and after measurements with median_ms and worst_1pct_ms, at least 10 runs each,
   the same route id and the same build type, and a build type that is not debug or editor;
 - has a verdict "keep" or "revert", and never keeps a change that made either number worse.
@@ -35,6 +35,7 @@ BOTTLENECKS = ("cpu_game", "cpu_render", "gpu", "memory", "io")
 VERDICTS = ("keep", "revert")
 GOOD_BUILDS = ("release", "shipping", "test", "profile", "development")
 BAD_BUILDS = ("debug", "editor")
+MAX_BYTES = 50_000_000  # a hand-written report is kilobytes; more is a wrong file
 MIN_RUNS = 10  # performance-budgets measuring protocol: ten runs or more
 SHORT_SOAK_MINUTES = 10  # performance-budgets: a 10-minute soak catches thermal throttling
 
@@ -46,6 +47,8 @@ class InputError(Exception):
 def load(path: Path) -> dict:
     if not path.is_file():
         raise InputError(f"File not found: {path}")
+    if path.stat().st_size > MAX_BYTES:
+        raise InputError(f"{path}: larger than {MAX_BYTES // 1_000_000} MB; not a report.")
     try:
         log = json.loads(path.read_text(encoding="utf-8-sig"))
     except json.JSONDecodeError as exc:
@@ -157,13 +160,16 @@ def check_entry(index: int, entry, seen: set[str], problems: list[str],
         data["by_bottleneck"][bottleneck] = data["by_bottleneck"].get(bottleneck, 0) + 1
 
     changes = entry.get("changes")
+    described = [text(entry.get("change"))] if text(entry.get("change")) else []
     if changes is not None:
         if not isinstance(changes, list) or not all(text(c) for c in changes):
             problems.append(f"{label}: 'changes' must be a list of descriptions")
-        elif len(changes) > 1:
-            problems.append(f"{label}: {len(changes)} changes in one entry; change one thing, "
-                            "measure, then log the next change as its own entry")
-    if text(entry.get("change")) is None and not (isinstance(changes, list) and changes):
+        else:
+            described += [text(c) for c in changes if text(c) not in described]
+    if len(described) > 1:
+        problems.append(f"{label}: {len(described)} changes in one entry; change one thing, "
+                        "measure, then log the next change as its own entry")
+    elif not described:
         problems.append(f"{label}: 'change' must describe the one thing that changed")
 
     before = check_measurement(label, "before", entry.get("before"), problems)
@@ -243,7 +249,8 @@ def main(argv: list[str] | None = None) -> int:
         log = load(Path(args.path))
         problems, warnings, data = check(log)
     except InputError as exc:
-        print(json.dumps({"ok": False, "summary": str(exc), "data": {}, "warnings": []})
+        print(json.dumps({"ok": False, "summary": str(exc), "data": {}, "warnings": [],
+                          "next": None}, ensure_ascii=False)
               if args.json else f"error: {exc}")
         return 2
     ok = not problems

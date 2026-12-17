@@ -148,7 +148,7 @@ def test_hitch_over_budget_fails_unless_loading_screen(tmp_path):
     code, result = check(tmp_path, report)
     text = problems_of(result)
     assert code == 1
-    assert "streaming hitch of 180 ms at 96.5 s is over max_hitch_ms 100" in text
+    assert "streaming hitch of 180 ms at 96.5 s is over max_hitch_ms 67" in text
     assert "shader hitch" not in text
 
 
@@ -251,7 +251,7 @@ def test_frames_need_hitch_budget(tmp_path):
 
 def test_missing_frames_file_exit_2(tmp_path):
     code, result = check(tmp_path, report_copy(), "--frames", tmp_path / "none.csv")
-    assert "Frames file not found" in result["summary"]
+    assert "File not found" in result["summary"]
     assert code == 2
 
 
@@ -304,3 +304,36 @@ def test_wrong_types_inside_platforms_do_not_crash(tmp_path):
     assert code == 1
     assert "platform 'pc-min-spec': 'runs' must be a non-empty list" in text
     assert "platform 'steam-deck': 'hitches' must be a list" in text
+
+
+def test_frames_understated_by_hitch_list_fail(tmp_path):
+    # The list says 62 ms at 96.5 s with no loading screen; the capture shows 400 ms there.
+    frames = [16.6] * int(96.5 * 1000 / 16.6) + [400] + [16.6] * 10
+    path = frames_file(tmp_path, "\n".join(map(str, frames)), "frames.txt")
+    code, result = check(tmp_path, report_copy(), "--frames", path)
+    assert code == 1
+    assert "but the hitch list says 62 ms there" in problems_of(result)
+    assert result["data"]["frames"]["unlisted"] == 0
+
+
+def test_listed_hitch_inside_a_long_frame_matches(tmp_path):
+    # The frame starts at 1.0 s and lasts 0.8 s; the hitch was noted at its end, 1.8 s.
+    path = frames_file(tmp_path, "16.6\n" * 60 + "4\n800\n16.6\n", "frames.txt")
+    report = report_copy()
+    platform(report, "pc-min-spec")["hitches"] = [
+        {"at_s": 1.8, "ms": 800, "cause": "shader", "loading_screen": True}]
+    code, result = check(tmp_path, report, "--frames", path)
+    assert code == 0, result
+    assert result["data"]["frames"]["over_threshold"] == 1
+
+
+def test_frames_use_the_frame_stats_columns(tmp_path):
+    # Unreal's CSV profiler writes FrameTime; frame_stats.py and this checker read the same files.
+    path = frames_file(tmp_path, "FrameTime,GameThreadTime\n16.6,9\n180,9\n")
+    code, result = check(tmp_path, report_copy(), "--frames", path)
+    assert code == 1
+    assert "frame of 180 ms at 0.017 s (from --frames)" in problems_of(result)
+    other = frames_file(tmp_path, "MsBetweenPresents\n16.6\n", "presentmon.csv")
+    code, result = check(tmp_path, report_copy(), "--frames", other, "--column",
+                         "MsBetweenPresents")
+    assert code == 0, result

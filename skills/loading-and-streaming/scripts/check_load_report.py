@@ -12,20 +12,22 @@ assets/load-report.json) and checks that:
 - every platform has a hitch list; each hitch has a time, a duration in ms and a cause from a
   fixed list; a hitch longer than max_hitch_ms fails unless "loading_screen": true.
 
-With --frames CSV (one frame time in ms per line, or a CSV with a "frame_ms" column), frames
-longer than max_hitch_ms are extracted as hitches for one platform (--frames-platform, default
-the first). A frame within 0.25 s of a listed hitch is that hitch; any other is added with
-cause "unknown" and fails, because nobody classified it.
+With --frames FILE (any capture performance-budgets' frame_stats.py reads: one ms value per
+line, a CSV with a frame_ms, FrameTime or --column column, or JSON), frames longer than
+max_hitch_ms are compared with one platform's hitch list (--frames-platform, default the
+first). A listed hitch whose at_s falls inside the long frame, or within 0.25 s of it, is that
+hitch. A long frame with no listed hitch fails, and so does one the list understates (listed
+under max_hitch_ms and not behind a loading screen).
 
-Usage: check_load_report.py REPORT.json [--frames FRAMES.csv] [--frames-platform ID] [--json]
+Usage: check_load_report.py REPORT.json [--frames FILE] [--frames-platform ID] [--column NAME]
+       [--json]
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """
 
 from __future__ import annotations
 
 import argparse
-import csv
-import io
+import importlib.util
 import json
 import math
 import statistics
@@ -45,9 +47,9 @@ STORAGE = {"nvme_ssd", "sata_ssd", "hdd", "sd_card", "emmc", "external_usb", "co
            "optical", "network"}
 CAUSES = {"io", "decompression", "shader", "instantiation", "gc", "streaming", "script",
           "unknown"}
+MAX_BYTES = 50_000_000  # a hand-written report is kilobytes; more is a wrong file
 MATCH_WINDOW_S = 0.25  # a CSV frame this close to a listed hitch is the same hitch
 NOISE_RATIO = 1.25  # common practice: slowest run > 25 % above the median means a noisy setup
-MAX_FRAMES = 10_000_000  # about 46 hours at 60 fps; more is a wrong file
 
 
 class InputError(Exception):
@@ -79,6 +81,8 @@ def label(value) -> str:
 def load(path: Path) -> dict:
     if not path.is_file():
         raise InputError(f"File not found: {path}")
+    if path.stat().st_size > MAX_BYTES:
+        raise InputError(f"{path}: larger than {MAX_BYTES // 1_000_000} MB; not a report.")
     try:
         report = json.loads(path.read_text(encoding="utf-8-sig"))
     except json.JSONDecodeError as exc:
@@ -103,52 +107,21 @@ def load(path: Path) -> dict:
     return report
 
 
-def read_frames(path: Path) -> list[float]:
-    """Frame times in ms: one number per line, or a CSV with a 'frame_ms' column."""
-    if not path.is_file():
-        raise InputError(f"Frames file not found: {path}")
+def read_frames(path: Path, column: str | None) -> list[float]:
+    """Frame times in ms, read by performance-budgets' frame_stats.py (one reader for both)."""
+    script = Path(__file__).resolve().parents[2] / "performance-budgets/scripts/frame_stats.py"
+    if not script.is_file():
+        raise InputError("--frames needs the performance-budgets skill installed next to this "
+                         "one: its scripts/frame_stats.py reads the capture.")
+    spec = importlib.util.spec_from_file_location("frame_stats", script)
+    frame_stats = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(frame_stats)
     try:
-        text = path.read_text(encoding="utf-8-sig")
-    except (OSError, ValueError) as exc:
-        raise InputError(f"Cannot read {path} as UTF-8 text: {exc}") from exc
-    lines = [line for line in text.splitlines() if line.strip() and not line.startswith("#")]
-    if not lines:
-        raise InputError(f"{path}: no frame times found.")
-    column = 0
-    header = next(csv.reader([lines[0]]))
-    names = [cell.strip().lower() for cell in header]
-    if "frame_ms" in names:
-        column = names.index("frame_ms")
-        lines = lines[1:]
-    elif len(names) > 1 or not _is_float(names[0]):
-        raise InputError(f"{path}: use one frame time in ms per line, or a 'frame_ms' column.")
-    if len(lines) > MAX_FRAMES:
-        raise InputError(f"{path}: more than {MAX_FRAMES} frames; split the capture.")
-    frames: list[float] = []
-    for offset, row in enumerate(csv.reader(io.StringIO("\n".join(lines)))):
-        cell = row[column].strip() if column < len(row) else ""
-        value = _to_float(cell)
-        if value is None or value < 0:
-            raise InputError(f"{path}: frame {offset + 1}: {label(cell)} is not a frame time "
-                             "in ms (a number ≥ 0).")
-        frames.append(value)
-    if not frames:
-        raise InputError(f"{path}: no frame times found.")
-    return frames
-
-
-def _to_float(text: str) -> float | None:
-    if len(text) > 64:
-        return None
-    try:
-        value = float(text)
-    except ValueError:
-        return None
-    return value if math.isfinite(value) else None
-
-
-def _is_float(text: str) -> bool:
-    return _to_float(text) is not None
+        return frame_stats.read_run(path, column, 0)
+    except frame_stats.InputError as exc:
+        raise InputError(f"Frames: {exc}") from exc
+    except (ValueError, RecursionError) as exc:  # includes json.JSONDecodeError
+        raise InputError(f"{path}: not frame times in ms: {label(str(exc))}") from exc
 
 
 def frame_hitches(frames: list[float], threshold: float) -> list[dict]:
@@ -156,7 +129,8 @@ def frame_hitches(frames: list[float], threshold: float) -> list[dict]:
     clock_ms = 0.0
     for frame in frames:
         if frame > threshold:
-            hitches.append({"at_s": round(clock_ms / 1000, 3), "ms": frame})
+            hitches.append({"at_s": round(clock_ms / 1000, 3), "ms": frame,
+                            "end_s": (clock_ms + frame) / 1000})
         clock_ms += frame
     return hitches
 
@@ -264,15 +238,26 @@ def check_hitches(pid: str, hitches, max_hitch: float | None, problems: list[str
 
 def merge_frames(pid: str, listed: list[dict], extracted: list[dict], max_hitch: float,
                  problems: list[str]) -> int:
-    """Add CSV hitches that match no listed hitch; return how many were new."""
+    """Compare long frames in the capture with the hitch list; return how many were unlisted.
+
+    A listed hitch is the same hitch when its at_s falls inside the frame, or within
+    MATCH_WINDOW_S of it. A match does not excuse a long frame the list understates: it must be
+    behind a loading screen, or the listed hitch must already fail on its own.
+    """
     new = 0
     for frame in extracted:
-        if any(abs(frame["at_s"] - h["at_s"]) <= MATCH_WINDOW_S for h in listed):
-            continue
-        new += 1
-        problems.append(f"platform '{pid}': frame of {frame['ms']:g} ms at {frame['at_s']:g} s "
-                        f"(from --frames) is over max_hitch_ms {max_hitch:g} and not in the "
-                        "hitch list; classify it and add it")
+        near = [h for h in listed if frame["at_s"] - MATCH_WINDOW_S <= h["at_s"]
+                <= frame["end_s"] + MATCH_WINDOW_S]
+        where = (f"platform '{pid}': frame of {frame['ms']:g} ms at {frame['at_s']:g} s "
+                 "(from --frames)")
+        if not near:
+            new += 1
+            problems.append(f"{where} is over max_hitch_ms {max_hitch:g} and not in the "
+                            "hitch list; classify it and add it")
+        elif not any(h["loading_screen"] or h["ms"] > max_hitch for h in near):
+            problems.append(f"{where} is over max_hitch_ms {max_hitch:g}, but the hitch list "
+                            f"says {max(h['ms'] for h in near):g} ms there and no loading "
+                            "screen; correct the list")
     return new
 
 
@@ -319,11 +304,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--frames", help="frame times in ms (one per line or a frame_ms column)")
     parser.add_argument("--frames-platform", help="platform id the frames belong to "
                         "(default: the first platform)")
+    parser.add_argument("--column", help="frame-time column of a CSV capture (default: the "
+                        "names performance-budgets' frame_stats.py knows, such as frame_ms)")
     parser.add_argument("--json", action="store_true", help="print one JSON object")
     args = parser.parse_args(argv)
     try:
         report = load(Path(args.path))
-        frames = read_frames(Path(args.frames)) if args.frames else None
+        frames = read_frames(Path(args.frames), args.column) if args.frames else None
         problems, warnings, data = check(report, frames, args.frames_platform)
     except InputError as exc:
         print(json.dumps({"ok": False, "summary": str(exc), "data": {}, "warnings": [],

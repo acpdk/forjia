@@ -257,3 +257,11 @@ def test_missing_file_exits_2(tmp_path):
     code, out = run(tmp_path / "missing.json", "--json")
     assert code == 2
     assert "File not found" in json.loads(out)["summary"]
+
+
+def test_change_and_changes_together_are_two_changes(tmp_path):
+    log = log_copy()
+    entry(log, "opt-001")["changes"] = ["Shadow atlas 4096 -> 2048"]
+    code, result = check(tmp_path, log)
+    assert code == 1
+    assert "entry 'opt-001': 2 changes in one entry" in problems_of(result)

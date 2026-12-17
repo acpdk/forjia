@@ -60,7 +60,7 @@ platform limits live in `menu-system`.
 1. **Set targets.** Ask the wait card (and the seamless card). Copy
    [the example](assets/load-report.json) to `docs/load-report.json` and set `budgets`:
    `time_to_menu_s`, `time_to_gameplay_s`, and `max_hitch_ms` from the frame budget in
-   `performance-budgets` (twice the frame budget is common practice). Format:
+   `performance-budgets` (twice the frame budget is common practice: 67 ms at 30 fps). Format:
    [load report format](assets/load-report-format.md).
 2. **Pick platforms and storage.** One entry per reference device, installed where players
    install (ask the storage card). Record `storage` for each.
@@ -68,8 +68,9 @@ platform limits live in `menu-system`.
    with shader caches cleared. Capture frame times through loads and the traversal route.
    Read [measuring load times](references/measuring-load-times.md).
 4. **List and classify hitches.** Run
-   `python scripts/check_load_report.py docs/load-report.json --frames <capture.csv>
-   --frames-platform <id>`; every unlisted long frame is reported. Classify each as `io`,
+   `python scripts/check_load_report.py docs/load-report.json --frames <capture>
+   --frames-platform <id>`; every long frame that is unlisted, or listed shorter than it was, is
+   reported (the capture is read by `performance-budgets`' `frame_stats.py`). Classify each as `io`,
    `decompression`, `shader`, `instantiation`, `gc`, `streaming` or `script` with the profiler.
 5. **Fix shader stutter first** if any `shader` hitch is in play: ask the shader card and apply
    it with [shader and PSO stutter](references/shader-and-pso-stutter.md).
@@ -81,8 +82,8 @@ platform limits live in `menu-system`.
    `docs/load-reports/<date>.json` so the log shows each fix's effect.
 8. **Repeat 6–7** until every median is within budget and no hitch over `max_hitch_ms` is in
    play. A hitch may stay only with `loading_screen: true`.
-9. **Run the checker** without `--frames` on the final report; fix every problem, read every
-   warning.
+9. **Run the checker** on the final report, once per platform with that platform's route
+   capture (`--frames`, `--frames-platform`); fix every problem, read every warning.
 10. **Hand off.** Loading screen visuals and progress to `menu-system`; steady frame-rate
     problems to `engine-optimization`; build packaging and compression settings to
     `build-and-ship`.
@@ -95,7 +96,7 @@ platform limits live in `menu-system`.
 | Cold run | after a reboot; one per platform with shader caches cleared | common practice; UE PSO docs (`-clearPSODriverCache`) |
 | `max_hitch_ms` | 2 × frame budget (33 ms at 60 fps) during play | common practice |
 | Static screen limits | as in `menu-system` (Xbox XR-001) | XR-001 via `menu-system` |
-| Unreal shader stutter | PSO precaching on (default in UE 5.x) plus a bundled PSO cache for the menu and first level | UE docs |
+| Unreal shader stutter | PSO precaching on (default per the UE 5.9 docs; first default version (unverified)) plus a bundled PSO cache for the menu and first level | UE docs |
 | Unreal runtime PSO hitch log | `r.PSO.RuntimeCreationHitchThreshold` 20 ms | UE PSO precaching docs |
 | Unity shader stutter | `GraphicsStateCollection` trace and `WarmUp` at load (experimental); `ShaderVariantCollection.WarmUp` only on D3D11, OpenGL, WebGL | Unity 6 manual |
 | Godot shader stutter | Forward+ or Mobile on 4.4+; shader baker on export (4.5+); Compatibility: show each material once while loading | Godot docs |
@@ -182,8 +183,9 @@ times we agreed on and that no stutter is left during play."
   Partition, additive scenes, texture and mesh streaming, the traversal test.
 - [Example report](assets/load-report.json) and [format guide](assets/load-report-format.md):
   copy at step 1, fill at steps 3–8.
-- `scripts/check_load_report.py`: run at steps 4 and 9. `--frames CSV`, `--frames-platform ID`,
-  `--json`; exit 0 pass, 1 problems, 2 bad input.
+- `scripts/check_load_report.py`: run at steps 4 and 9. `--frames FILE`, `--frames-platform ID`,
+  `--column NAME`, `--json`; exit 0 pass, 1 problems, 2 bad input. `--frames` needs
+  `performance-budgets` installed alongside (it reuses `frame_stats.py`'s reader).
 
 ## Related skills
 

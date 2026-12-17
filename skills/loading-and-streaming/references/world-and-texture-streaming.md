@@ -70,8 +70,8 @@ or a squeeze through rocks gives a few seconds to load the next area (common pra
 - One persistent scene (player, managers) plus area scenes loaded with
   `SceneManager.LoadSceneAsync(name, LoadSceneMode.Additive)` or `Addressables.LoadSceneAsync`
   and unloaded with `SceneManager.UnloadSceneAsync` (or by releasing the Addressables handle).
-- Trigger loads with volumes or distance checks around each area; keep the trigger radius
-  larger than the unload radius as above.
+- Trigger loads with volumes or distance checks around each area; keep the unload radius
+  larger than the load radius, as above.
 - Activation of a big scene runs `Awake` and `OnEnable` on every object in one frame; keep
   area scenes small or enable objects over several frames.
 - Big open worlds: Unity has no built-in world partition; teams build cell grids of additive

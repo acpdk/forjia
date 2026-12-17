@@ -45,20 +45,20 @@ tools (`blender-to-engine`, `textures-to-engine`).
 
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always
 a free "Other" option. Attach a before and after capture (`forjia engine capture`) when a choice
-changes the look.
+changes the look. The weakest-device, smoothness and "too slow: what gives?" cards belong to
+`performance-budgets`; read their answers from `.forjia/decisions.json` and ask them through that
+skill only if they are missing (steps 1 and 5).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| The game is over budget: what should give first? | lower settings on weak hardware only, through a preset (the game plays the same everywhere) / less content in the heaviest scenes (fewer props, enemies or effects) / a lower frame target (smooth but less responsive) | *Always*, at step 5, before the first fix that players can see; skip if `performance-budgets` recorded this card |
 | Should the game use the engine's heaviest lighting and detail features? | only where the weakest target holds its budget, with a cheaper preset for the rest / everywhere, and drop weaker hardware / off: baked lighting and classic LODs (runs on most hardware, more set-up work) | *Always* for 3D games, at step 5, when Nanite, Lumen, SDFGI or ray tracing is on or proposed |
-| Should handhelds and low-end PCs be supported? | yes, with a dedicated preset tested on the device (more players; Steam Deck Verified asks for 30 fps at 800p by default) / desktop only for now / later, after launch | at step 1, when `game.yaml` targets do not already say |
 | How long should the memory and heat soak test run? | 30–60 minutes per milestone on the weakest device (catches leaks and heat) / 10 minutes (jam and small games) / overnight runs on every build (large games with automation) | at step 9 |
 
 ## Workflow
 
 1. **Start from the failure.** Read the failing `frame_stats.py --json`: which number fails
    (median, worst 1 %, or both), on which device and route. No budget yet: run
-   `performance-budgets` first. Ask the handheld card if targets are open.
+   `performance-budgets` first; it also owns the weakest-device card.
 2. **Reproduce.** Run the same route, same build type, same device. Godot:
    `forjia engine run --scene <route scene> --seconds 90`; other engines per their skill. The
    median must land within the protocol's spread of the failing run before you profile.
@@ -69,8 +69,9 @@ changes the look.
    largest cost in the class you found. Per-engine steps are in
    [engine profiling](references/engine-profiling.md); when the engine tool is not enough, use
    [external tools](references/external-tools.md).
-5. **Pick one fix** for that cost from the [fix catalogue](references/fix-catalogue.md). Ask the
-   over-budget and heavy-features cards when the fix changes what players see. Prefer doing
+5. **Pick one fix** for that cost from the [fix catalogue](references/fix-catalogue.md). When
+   the fix changes what players see, follow the recorded "too slow: what gives?" answer from
+   `performance-budgets`, and ask the heavy-features card here. Prefer doing
    less work over doing the same work faster.
 6. **Change one thing.** One setting, one asset batch or one code path. Note it in a sentence.
 7. **Re-measure** with the `performance-budgets` protocol: ≥ 10 runs, same route, build and
@@ -113,10 +114,10 @@ rate; fixing the other side changes nothing (upstream `performance-optimization`
 | Noise | a change smaller than the run-to-run spread is noise | upstream `performance-optimization` |
 | Deep profiling | diagnosis only, never for numbers | Unity manual: "runs significantly slower" |
 | Soak growth limit | 5 % from first load to end (set per project) | common practice |
-| Soak length | 30–60 min at aa and above; 10 min minimum on handhelds | `performance-budgets` |
+| Soak length | 30–60 min at aa and above; 10 min minimum on handhelds | `performance-budgets` (measuring reference) |
 | Steam Deck default config | 30 fps at 800p for Verified | Steamworks Deck compatibility |
 | Steam Deck 40 fps target | optional preset for a 40 Hz screen cap | common practice (unverified as a Valve rule) |
-| Lumen budget | 8 ms at 30 fps (Epic), 4 ms at 60 fps (High), consoles, 1080p | Epic Lumen performance guide |
+| Lumen budget | 8 ms at 30 fps (Epic), 4 ms at 60 fps (High), current consoles except Switch 2, 1080p | Epic Lumen performance guide |
 
 ## Depth by scope
 
@@ -149,7 +150,8 @@ rate; fixing the other side changes nothing (upstream `performance-optimization`
 - **Deep Profile timings reported as results** (Unity) → instrumentation slows everything → use
   it to find the call, then measure without it.
 - **Unity baked occlusion does nothing in a new 6.7 project** → baked occlusion is deprecated
-  and its window hidden → use the GPU Resident Drawer's GPU occlusion culling.
+  and its window hidden → GPU occlusion culling (needs the GPU Resident Drawer) or distance
+  culling.
 - **GPU Resident Drawer has no effect** → wrong rendering path, OpenGL ES, MaterialPropertyBlocks
   or Animator in the hierarchy → Forward+ or Deferred+, check the eligibility list.
 - **Godot instancing does not happen** → transparent materials or different materials per mesh
