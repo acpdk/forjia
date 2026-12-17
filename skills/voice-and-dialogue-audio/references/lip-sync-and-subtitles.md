@@ -114,8 +114,8 @@ in the player's language while the clip plays.
 - Colour may mark speakers, but never alone; add the name (XAG 104).
 - Efforts and important non-speech sounds (`[grunt]`, `[door slams]`) are captions; give them
   ids and cues like lines.
-- Subtitles are on by default, or offered before any speech (XAG 104); this skill's default is
-  on.
+- Subtitles are on by default, or offered before any speech (XAG 104); `accessibility` asks
+  that card and owns the default.
 
 ## Timing in other languages
 
@@ -133,4 +133,4 @@ in the player's language while the clip plays.
 - Rhubarb (if used) run per language with the dialog file, output named by id.
 - Cues regenerated after every audio change.
 - Reading speed passes in every subtitle language.
-- Speaker names and sound captions present; subtitles on by default.
+- Speaker names and sound captions present; subtitle default as `accessibility` recorded.

@@ -133,8 +133,9 @@ Name Sound Waves `<id>` so the AudioFileName column matches the line list.
 2. Trigger each bark event ten times: no immediate repeats, cooldown respected.
 3. Move the voice slider to 0 and back: only voice changes.
 4. Switch voice language: the right folder plays and cues follow.
-5. Capture a short video or log of the above (`forjia engine capture` where available) as the
-   review artifact.
+5. Keep a sound recording of the above (the engine's movie tool or an OS recorder) and
+   `forjia engine capture` PNGs of the subtitles as the review artifact; `engine capture`
+   records images only.
 
 ## Checklist
 

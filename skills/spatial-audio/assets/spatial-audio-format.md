@@ -16,7 +16,7 @@ object, UTF-8 (a byte-order mark is accepted). Distances are in the engine's wor
 | `listener` | object | yes | `placement`: `camera`, `character` or `between` (position at the character, rotation from the camera); `notes` |
 | `doppler` | object | no | `enabled` (boolean), `factor` (0–5, 1 is physical), `categories` (ids, for the reader) |
 | `occlusion` | object | yes | see below |
-| `reverb` | object | no | `mode` (`per_area` default, `global`, `none`) and `zones` |
+| `reverb` | object | yes | `mode` (`per_area` default, `global`, `none`) and `zones`; write `{"mode": "none"}` for no reverb |
 | `voices` | object | yes | `max_voices` (whole number ≥ 1, the real voices mixed at once), `max_virtual` (for the reader) |
 | `categories` | list | yes | the sound categories below, ids unique |
 | `notes` | string | no | middleware, licence tier and date checked, `unit_size` choices; ignored |
@@ -65,7 +65,7 @@ object, UTF-8 (a byte-order mark is accepted). Distances are in the engine's wor
 - 3D categories: both distances > 0, `min_distance` < `max_distance`, a known `curve`,
   `mono_source: true`.
 - `listener.placement` is one of the three values.
-- Reverb (unless `none`): at least one zone, unique ids, exactly one `default: true`,
+- Reverb declared; unless its mode is `none`: at least one zone, unique ids, exactly one `default: true`,
   `fade_seconds` ≥ 0.
 - Occlusion declared; when not `none`, cutoff 20–20000 Hz and volume −96 to 0 dB.
 - Global `voices.max_voices`; every category has `max_voices` ≤ the global limit and a

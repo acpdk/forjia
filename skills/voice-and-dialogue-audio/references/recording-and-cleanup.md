@@ -122,11 +122,10 @@ Listen to every processed line. A chain that suits a calm line may ruin a whispe
 
 ## Levelling dialogue
 
-- Normalise every final line to one per-file working level for dialogue with
-  `forjia audio normalize IN --target T --peak -1 --out OUT`, where T is the dialogue working
-  level recorded in the project's mix sheet. `audio-mix` uses -16 LUFS as its example working
-  level; `audio-sfx` uses -18 LUFS for longer sounds. Pick one for all dialogue and never mix
-  them.
+- Normalise every final line to the dialogue working level that `audio-mix` owns (its
+  Defaults: -18 LUFS integrated, -1 dBTP):
+  `forjia audio normalize IN --target -18 --peak -1 --out OUT`. Use the same level for every
+  line and character; if the project's mix sheet records another dialogue level, use that.
 - The game's final loudness (-24 LUFS console/PC, -18 LUFS mobile, true peak -1 dBTP) is
   measured on the full mix by `audio-mix`, not per file.
 - Short barks under about one second: integrated loudness gates on 400 ms blocks and is

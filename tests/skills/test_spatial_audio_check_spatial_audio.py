@@ -216,6 +216,34 @@ def test_nan_and_huge_numbers_are_problems_not_crashes(tmp_path):
     code, result = check_text(tmp_path, text)
     assert code == 1
     assert "low_pass_hz must be a number" in problems_of(result)
+    assert "'weapons': max_distance must be a number > 0" in problems_of(result)
+
+
+def test_reverb_must_be_declared(tmp_path):
+    spec = spec_copy()
+    del spec["reverb"]
+    code, result = check(tmp_path, spec)
+    assert code == 1
+    assert "reverb: not declared" in problems_of(result)
+    spec["reverb"] = {"mode": "none"}
+    assert check(tmp_path, spec)[0] == 0
+
+
+def test_wrong_types_for_names_are_problems_not_crashes(tmp_path):
+    spec = spec_copy()
+    category(spec, "weapons")["space"] = ["3d"]
+    category(spec, "vehicles")["curve"] = {"kind": "inverse"}
+    category(spec, "ui")["steal"] = ["oldest"]
+    spec["listener"]["placement"] = ["camera"]
+    spec["occlusion"]["mode"] = {}
+    spec["reverb"]["mode"] = []
+    code, result = check(tmp_path, spec)
+    text = problems_of(result)
+    assert code == 1
+    for expected in ("'weapons': 'space' must be", "'vehicles': unknown curve",
+                     "'ui': unknown steal rule", "listener: 'placement'", "occlusion: 'mode'",
+                     "reverb: unknown mode"):
+        assert expected in text
 
 
 @pytest.mark.parametrize("text", [

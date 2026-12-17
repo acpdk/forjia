@@ -151,6 +151,8 @@ of filling a column."
   `settings-and-options`: the menu and setting labels to translate.
 - `accessibility`: subtitles presentation in every language.
 - `audio-mix`: VO loudness per language.
+- `voice-and-dialogue-audio`: recording voices per language, voice folders, subtitle cues and
+  lip sync per language.
 - `dialogue-systems` (upstream): localisation IDs in Ink and Yarn.
 - `release-checklist`: store pages and ratings per region.
 - `decision-cards`: how every question here is asked.

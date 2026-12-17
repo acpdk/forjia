@@ -78,7 +78,7 @@ free "Other" option.
 | Working format | WAV 48 kHz 16-bit; OGG Vorbis q5 only as delivery when the engine wants it | `forjia audio normalize` writes 48 kHz; Unreal recommends 16-bit imports |
 | Channels | Mono for anything placed in the world (3D); stereo for UI, music, wide ambiences | engines spatialise mono sources |
 | One-shot peak | −1 dBFS after trimming | common practice; leaves headroom for codecs |
-| Longer sounds | −18 LUFS integrated, −1 dBTP | common practice for asset-level consistency; game mix targets live in `audio-mix` |
+| Longer sounds | −18 LUFS integrated, −1 dBTP | common practice for asset-level consistency; per-category working levels (dialogue included) and game mix targets live in `audio-mix` |
 | Silence | Trim leading silence completely (latency); trailing silence below −60 dB removed | `sfx_batch.py` |
 | Variations | Footsteps 4–8 per surface; impacts and hits 3–5; UI 1–2 | common practice |
 | Random pitch | ±100–200 cents per play or baked in variations | common practice |

@@ -6,7 +6,8 @@ assets/spatial-audio.json) and checks that:
 - every sound category says whether it is "2d" or "3d";
 - every 3D category has 0 < min_distance < max_distance, a known curve and mono_source: true;
 - the listener placement is declared;
-- reverb zones have unique ids and exactly one default (fallback) zone, unless reverb is "none";
+- reverb is declared; its zones have unique ids and exactly one default (fallback) zone, unless
+  the mode is "none";
 - occlusion, when on, has a low-pass cutoff between 20 and 20000 Hz and a volume change
   between -96 and 0 dB (obstruction values too, when given);
 - voice limits exist globally and per category, no category exceeds the global limit, and
@@ -90,6 +91,11 @@ def whole(value) -> int | None:
     return value
 
 
+def known(value, options: set[str]) -> bool:
+    """True when value is one of the allowed strings (lists and objects are never allowed)."""
+    return isinstance(value, str) and value in options
+
+
 def in_range(value, low: float, high: float) -> bool:
     found = number(value)
     return found is not None and low <= found <= high
@@ -99,7 +105,7 @@ def check_category(cat: dict, global_max: int | None, problems: list[str],
                    warnings: list[str]) -> None:
     cid = cat["id"]
     space = cat.get("space")
-    if space not in SPACES:
+    if not known(space, SPACES):
         problems.append(f"category '{cid}': 'space' must be \"2d\" or \"3d\", got {space!r}")
     if space == "3d":
         low, high = number(cat.get("min_distance")), number(cat.get("max_distance"))
@@ -111,7 +117,7 @@ def check_category(cat: dict, global_max: int | None, problems: list[str],
             problems.append(f"category '{cid}': min_distance ({low:g}) must be less than "
                             f"max_distance ({high:g})")
         curve = cat.get("curve")
-        if curve not in CURVES:
+        if not known(curve, CURVES):
             problems.append(f"category '{cid}': unknown curve {curve!r} "
                             f"(use one of {', '.join(sorted(CURVES))})")
         if cat.get("mono_source") is not True:
@@ -127,7 +133,7 @@ def check_category(cat: dict, global_max: int | None, problems: list[str],
         problems.append(f"category '{cid}': needs a numeric 'priority' so voice stealing "
                         "knows what to keep")
     steal = cat.get("steal")
-    if steal is not None and steal not in STEAL_RULES:
+    if steal is not None and not known(steal, STEAL_RULES):
         problems.append(f"category '{cid}': unknown steal rule {steal!r} "
                         f"(use one of {', '.join(sorted(STEAL_RULES))})")
     elif steal is None:
@@ -145,7 +151,7 @@ def check_category(cat: dict, global_max: int | None, problems: list[str],
 def check_listener(spec: dict, problems: list[str], warnings: list[str]) -> None:
     listener = spec.get("listener", {})
     placement = listener.get("placement")
-    if placement not in PLACEMENTS:
+    if not known(placement, PLACEMENTS):
         problems.append(f"listener: 'placement' must be one of {', '.join(sorted(PLACEMENTS))}"
                         f"; got {placement!r}")
     elif placement == "camera" and spec.get("camera_view") == "third_person":
@@ -155,9 +161,13 @@ def check_listener(spec: dict, problems: list[str], warnings: list[str]) -> None
 
 
 def check_reverb(spec: dict, problems: list[str], data: dict) -> None:
-    reverb = spec.get("reverb", {})
+    reverb = spec.get("reverb")
+    if reverb is None:
+        problems.append("reverb: not declared; set \"mode\": \"none\" if rooms do not "
+                        "change sound")
+        return
     mode = reverb.get("mode", "per_area")
-    if mode not in REVERB_MODES:
+    if not known(mode, REVERB_MODES):
         problems.append(f"reverb: unknown mode {mode!r} (use one of "
                         f"{', '.join(sorted(REVERB_MODES))})")
         return
@@ -199,7 +209,7 @@ def check_occlusion(spec: dict, problems: list[str]) -> None:
                         "change sound")
         return
     mode = occ.get("mode")
-    if mode not in OCCLUSION_MODES:
+    if not known(mode, OCCLUSION_MODES):
         problems.append(f"occlusion: 'mode' must be one of {', '.join(sorted(OCCLUSION_MODES))}"
                         f"; got {mode!r}")
         return
@@ -273,8 +283,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         spec = load(Path(args.path))
         problems, warnings, data = check(spec)
-    except (InputError, ValueError, TypeError, AttributeError, RecursionError,
-            OverflowError) as exc:
+    except InputError as exc:
         print(json.dumps({"ok": False, "summary": str(exc), "data": {}, "warnings": []})
               if args.json else f"error: {exc}")
         return 2

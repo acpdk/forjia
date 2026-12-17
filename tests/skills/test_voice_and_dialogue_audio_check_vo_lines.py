@@ -46,7 +46,9 @@ def write_wav(path, seconds=4.0, rate=48000, channels=1, amplitude=0.3, width=2)
     for n in range(int(seconds * rate)):
         value = round(amplitude * full * math.sin(2 * math.pi * 220 * n / rate))
         value = max(-full - 1, min(full, value))  # amplitude above 1 clips like a real take
-        if width == 2:
+        if width == 1:  # 8-bit WAV stores unsigned samples, silence at 128
+            sample = bytes([value + 128])
+        elif width == 2:
             sample = struct.pack("<h", value)
         else:
             sample = value.to_bytes(3, "little", signed=True)
@@ -274,3 +276,57 @@ def test_not_utf8(tmp_path):
     path = tmp_path / "l.csv"
     path.write_bytes(b"id,speaker,text,voice\n\xff\xfe,a,b,none\n")
     assert run(path)[0] == 2
+
+
+def test_8_bit_unsigned_and_24_bit_are_read_correctly(tmp_path):
+    folder = make_audio(tmp_path, rows())
+    write_wav(folder / "keeper.intro.001.wav", rate=8000, width=1, amplitude=0.3)
+    write_wav(folder / "keeper.intro.003.wav", rate=8000, width=1, amplitude=0.0)
+    write_wav(folder / "bark.keeper.alert.01.wav", rate=8000, width=3, amplitude=1.0)
+    write_wav(folder / "bark.keeper.alert.02.wav", rate=8000, width=3, amplitude=0.0)
+    code, result = run_json(EXAMPLE, "--audio-dir", folder, "--rates", "8000")
+    text = problems_of(result)
+    assert code == 1
+    assert "keeper.intro.001.wav" not in text  # unsigned 128 is silence, not a full-scale peak
+    assert any("keeper.intro.001.wav: 8-bit" in w for w in result["warnings"])
+    assert "keeper.intro.003.wav: silent" in text
+    assert "bark.keeper.alert.01.wav: clipped" in text
+    assert "bark.keeper.alert.02.wav: silent" in text
+
+
+def test_zero_frame_wav_is_silent_and_too_short(tmp_path):
+    folder = make_audio(tmp_path, rows())
+    write_wav(folder / "keeper.intro.001.wav", seconds=0, rate=8000)
+    code, result = run_json(EXAMPLE, "--audio-dir", folder, "--rates", "8000")
+    text = problems_of(result)
+    assert code == 1
+    assert "keeper.intro.001.wav: silent" in text
+    assert "keeper.intro.001.wav: 0.00 s is too short" in text
+
+
+def test_write_cues_never_replaces_a_wav(tmp_path):
+    folder = make_audio(tmp_path, rows())
+    target = folder / "keeper.intro.001.wav"
+    before = target.read_bytes()
+    code, result = run_json(EXAMPLE, "--audio-dir", folder, "--rates", "8000",
+                            "--write-cues", target)
+    assert code == 2
+    assert ".json" in result["summary"]
+    assert target.read_bytes() == before
+
+
+def test_ids_and_file_names_cannot_reach_outside_the_audio_dir(tmp_path):
+    folder = make_audio(tmp_path, rows())
+    write_wav(tmp_path / "secret.wav", rate=8000)
+    data = rows()
+    data[0]["id"] = "../secret"
+    data[0]["file"] = "../secret.wav"
+    data[2]["file"] = "../secret.wav"
+    lines = write_csv(tmp_path / "l.csv", data)
+    code, result = run_json(lines, "--audio-dir", folder, "--rates", "8000",
+                            "--id-pattern", ".+")
+    text = problems_of(result)
+    assert code == 1
+    assert "../secret: missing ../secret.wav" in text  # looked up in the folder listing only
+    assert "keeper.intro.003: file '../secret.wav' must be 'keeper.intro.003.wav'" in text
+    assert result["data"]["wavs_checked"] == 5

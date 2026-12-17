@@ -36,12 +36,14 @@ audio/vo/en/keeper.intro.001.wav
 audio/vo/es/keeper.intro.001.wav
 ```
 
-Run the checker once per language folder. WAVs must be plain PCM (8, 16, 24 or 32-bit integer):
-Python's `wave` module, which the checker uses, does not read 32-bit float WAV.
+Run the checker once per language folder, with that language's line list (same ids, translated
+`text`), because the reading-speed check uses the `text` column. WAVs must be integer PCM (16 or
+24-bit; 8-bit is read but warned): Python's `wave` module, which the checker uses, does not read
+32-bit float WAV, nor WAVE_FORMAT_EXTENSIBLE headers before Python 3.12.
 
 ## Cue file
 
-`--write-cues OUT.json` writes:
+`--write-cues OUT.json` (the name must end in `.json` and differ from the line list) writes:
 
 ```json
 {"cues": [{"id": "keeper.intro.001", "speaker": "keeper", "start": 0.0, "end": 3.912}]}

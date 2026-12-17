@@ -37,7 +37,8 @@ translation (`localization`); subtitle presentation and options (`accessibility`
 - The line table from `dialogue-writing` (`id`, `speaker`, `text`, `context`) and its voice
   sheet; character looks and personality from `character-design`.
 - The string table from `localization` and its voice-language decision.
-- The mix sheet from `audio-mix` (dialogue working level, ducking).
+- The dialogue working level and ducking from `audio-mix` (its Defaults and mix sheet).
+- The subtitles-on-at-first-launch decision from `accessibility`, if recorded.
 - `.forjia/decisions.json`: read it first; ask only the cards below not recorded there.
 - Decide yourself and say what you chose: file format (WAV, mono, 48 kHz PCM), folder layout
   (`audio/vo/<lang>/<id>.wav`), cleanup filter settings, cue file format, bark selector code.
@@ -52,7 +53,6 @@ free "Other" option.
 | How much of the game is spoken aloud? | key scenes and barks voiced, the rest text (most feeling for the cost) / every line voiced (more cost per line and per language) / only barks and grunts (cheap, keeps character) / no voice, text only | *Always*, before step 2 |
 | Who gives the characters their voices? | friends or actors you record (real acting, needs a quiet room) / TTS placeholders now, actors later (build timing early, then replace) / licensed TTS voices in the release (cheapest, weaker acting, store disclosure) | *Always*, before step 3 |
 | What should each main character sound like? | play 2–3 short samples (recorded reads or TTS voices) with the card and pick one / describe the voice in words (age, pitch, accent, energy) and record a test | before step 3, once per main character |
-| Should subtitles be on from the first launch? | on by default (players can turn them off) / asked on the first screen, before any speech | *Always* when not already recorded by `accessibility`, before step 7 |
 | How should mouths move when characters talk? | Rhubarb mouth shapes timed to speech (6–9 drawings or blend shapes per face) / simple open-and-close flaps from loudness / none (portraits, distant cameras) | before step 8, when talking faces are visible |
 
 ## Workflow
@@ -76,12 +76,14 @@ free "Other" option.
    kept outside the game folder.
 6. **Clean and level.** Apply the chain in order (high-pass, noise reduction, de-click,
    de-ess, gentle compression) with ffmpeg or Audacity, then
-   `forjia audio normalize IN --target T --peak -1 --out audio/vo/<lang>/<id>.wav` with the one
-   dialogue working level T from the mix sheet. Listen to every line.
+   `forjia audio normalize IN --target -18 --peak -1 --out audio/vo/<lang>/<id>.wav`: the one
+   dialogue working level `audio-mix` owns (-18 LUFS unless its mix sheet says otherwise).
+   Listen to every line.
 7. **Run the checker on the audio and write cues:**
    `python scripts/check_vo_lines.py docs/vo-lines.csv --audio-dir audio/vo/en --write-cues
    audio/vo/en/cues.json`. Fix every problem: missing or orphan WAVs, stereo, wrong rate,
-   silence, clipping, clips too short for their subtitle. Ask the subtitles card if open.
+   silence, clipping, clips too short for their subtitle. Whether subtitles start on is
+   `accessibility`'s card; hand it over if it is not recorded.
 8. **Lip sync.** Ask the mouths card. For Rhubarb, run it per line with the line's text as the
    dialog file, output named by id per language, as in
    [lip sync and subtitles](references/lip-sync-and-subtitles.md).
@@ -91,7 +93,8 @@ free "Other" option.
    the voice folders (barks in memory, long lines streamed). Hand levels and ducking to
    `audio-mix`.
 10. **Localise voice** per the `localization` voice card: one folder, one cue file and one
-    lip-sync set per language; run step 7 per language.
+    lip-sync set per language; run step 7 per language with that language's line list (same
+    ids, translated `text`), because the reading-speed check reads the `text` column.
 11. **Check in the engine and before release.** Play every conversation and bark set with
     subtitles on and capture it. Before release the checker shows no placeholders, and every
     line in `ai_disclosure` is declared in the store's AI disclosure (`release-checklist`).
@@ -104,10 +107,10 @@ free "Other" option.
 | File | `<id>.wav`, mono, 48 kHz (44.1 kHz accepted), PCM | `audio-to-engine`; common practice |
 | Recording | 24-bit, normal speech peaks around -12 dBFS, mic 15–25 cm with pop filter | common practice |
 | Cleanup order | high-pass 80 Hz, noise reduction, de-click, de-ess, compression ~3:1, level | common practice; ffmpeg filter docs |
-| Dialogue level per file | one working level for all lines from the mix sheet, -1 dBTP ceiling | `audio-mix`, `audio-sfx` |
+| Dialogue level per file | -18 LUFS integrated, -1 dBTP, one level for every line | `audio-mix` owns it (common practice) |
 | Silent take | peak below -60 dBFS | common practice |
 | Reading speed | 17 characters per second (`--cps`); adults up to 20 | Netflix English (USA) Timed Text Style Guide |
-| Subtitle shape | ≤ 2 lines, ~40 characters per line, speaker named on change, on by default | XAG 104 |
+| Subtitle shape and default | owned by `accessibility` and `ui-hud-design` (XAG 104); text length by `dialogue-writing` | XAG 104 |
 | Bark variations | 3–5 per event, no immediate repeat, cooldown per event | common practice |
 | Takes | 2–3 per line, chosen take marked in the line list | common practice |
 | TTS voice | licence chain read to the root; commercial-use list first | Piper LICENSING and COMMERCIAL_USE |
@@ -130,7 +133,7 @@ free "Other" option.
 | Audio matches the list | same with `--audio-dir audio/vo/<lang>`, per language | exit 0; no orphan, silent, clipped or short files |
 | Cues from real durations | `cues.json` written by `--write-cues` per language | one cue per voiced line; regenerated after the last audio change |
 | Release voices | the checker's `data.placeholders` and `data.ai_disclosure` | no placeholders; each AI line in the store disclosure |
-| Plays correctly | in-engine capture of every conversation and bark set (`forjia engine capture`) | subtitles match audio and end with it; no bark repeats back to back |
+| Plays correctly | `forjia engine capture` PNGs during each conversation (subtitle on screen) plus a sound recording from the engine's movie tool or an OS recorder (`engine capture` records images only) | subtitles match audio and end with it; no bark repeats back to back; the person confirms |
 | Mix | `audio-mix` loudness review of a capture with dialogue | passes its targets; dialogue intelligible over combat |
 
 ## Gotchas
@@ -185,7 +188,7 @@ with its licence so it can be declared to the store or replaced by an actor."
 
 - `dialogue-writing`: the lines, voice sheet, barks text and subtitle length on the text.
 - `localization`: string tables, translations and the voice-per-language decision.
-- `accessibility`: subtitle options, captions and the subtitles-on default.
+- `accessibility`: owns subtitle options, captions and the subtitles-on card.
 - `ui-hud-design`: subtitle size, lines and characters per line on screen (XAG 104).
 - `audio-mix`: dialogue as mix anchor, ducking, the dialogue working level and final loudness.
 - `audio-sfx`: the same ffmpeg, sox and Audacity tooling for sound effects; efforts as sounds.

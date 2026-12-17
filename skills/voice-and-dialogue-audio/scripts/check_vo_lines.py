@@ -233,9 +233,12 @@ def check_audio(lines: list[dict], folder: Path, cps: float, rates: set[int]
         try:
             info = read_wav(path)
         except (wave.Error, EOFError, OSError, ValueError) as exc:
-            problems.append(f"{path.name}: unreadable as PCM WAV ({exc}); export 16- or 24-bit "
-                            "PCM")
+            problems.append(f"{path.name}: unreadable as PCM WAV ({exc}); export plain 16- or "
+                            "24-bit integer PCM (not float; on Python below 3.12 not "
+                            "WAVE_FORMAT_EXTENSIBLE either)")
             continue
+        if info["bits"] == 8:
+            warnings.append(f"{path.name}: 8-bit audio is audibly noisy; deliver 16- or 24-bit")
         if info["channels"] != 1:
             problems.append(f"{path.name}: {info['channels']} channels; dialogue must be mono")
         if info["rate"] not in rates:
@@ -307,6 +310,8 @@ def main(argv: list[str] | None = None) -> int:
         if out is not None:
             if folder is None:
                 raise InputError("--write-cues needs --audio-dir to measure durations.")
+            if out.suffix.lower() != ".json":
+                raise InputError("--write-cues must name a .json file (never a WAV).")
             if out.resolve() == source.resolve():
                 raise InputError("--write-cues would overwrite the line list; choose another "
                                  "file.")

@@ -50,11 +50,11 @@ in-engine recording of the same corridor with each setting) so the person hears 
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| Do players need to hear enemies to play well? | yes: key sounds are loud, clear and always shown on screen too (direction markers, captions) / partly: helpful but never required / no: sound is atmosphere only | *Always*, before step 2 |
-| How should walls change sound? | simple muffling: sounds behind a wall get duller and quieter (cheap, clear) / full occlusion: partial blocking by pillars and doorways too (stealth, shooters; more tuning) / none: walls do nothing (jam, open outdoor games) | *Always* for 3D games, before step 4 |
-| How should rooms sound? | reverb per area: caves echo, tents are dry, smooth change at doors / one reverb for the whole game / none: dry and punchy | before step 5 |
-| Should 3D sound be tuned for headphones? | speakers first, with a "Headphones 3D audio" option (works everywhere) / headphones first, HRTF on by default (VR, horror, handhelds; can sound odd on speakers) / no HRTF, plain panning (smallest effort) | before step 3, for 3D games |
-| Which tool should run the 3D sound? | the engine's own audio (free, enough for most games) / Steam Audio on top (free, open source; realistic walls and echoes, more setup) / FMOD (sound designer friendly; licence terms apply) / Wwise (deepest control; licence terms apply) | *Always* at `aa`/`aaa` scope, otherwise when step 4 or 5 needs more than the engine offers |
+| Do players need to hear enemies to play well? | yes: key sounds are loud, clear and always shown on screen too (direction markers, captions) / partly: helpful but never required / no: sound is atmosphere only | *Always*, at step 2 |
+| How should walls change sound? | simple muffling: sounds behind a wall get duller and quieter (cheap, clear) / full occlusion: partial blocking by pillars and doorways too (stealth, shooters; more tuning) / none: walls do nothing (jam, open outdoor games) | *Always* for 3D games, at step 4 |
+| How should rooms sound? | reverb per area: caves echo, tents are dry, smooth change at doors / one reverb for the whole game / none: dry and punchy | at step 5 |
+| Should 3D sound be tuned for headphones? | speakers first, with a "Headphones 3D audio" option (works everywhere) / headphones first, HRTF on by default (VR, horror, handhelds; can sound odd on speakers) / no HRTF, plain panning (smallest effort) | at step 3, for 3D games |
+| Which tool should run the 3D sound? | the engine's own audio (free, enough for most games) / Steam Audio on top (free, open source; realistic walls and echoes, more setup) / FMOD (sound designer friendly; licence terms apply) / Wwise (deepest control; licence terms apply) | *Always* at `aa`/`aaa` scope, at step 4; otherwise at step 4 or 5 when the walls or rooms answer needs more than the engine offers |
 
 ## Workflow
 
@@ -62,20 +62,20 @@ in-engine recording of the same corridor with each setting) so the person hears 
    footsteps, enemy footsteps, weapons, voices, ambience beds, ambience spots, UI, music...).
    Mark each `2d` or `3d`. UI, music and wide beds are 2D; anything with a visible source is 3D.
 2. **Mark gameplay-critical sounds.** Ask the hearing card. Flag each critical category and
-   name its visual indicator or fallback; hand the indicator's look to `accessibility` and
-   `ui-hud-design`. Plan a mono option (XAG 105, GAG intermediate).
+   name its visual indicator or fallback; hand the indicator's look to `ui-hud-design` and the
+   mono toggle to `accessibility`, which owns both requirements (XAG 105, GAG intermediate).
 3. **Place the listener.** First person: camera. Third person and top-down: `between`
    (position at the character's head, rotation from the camera). Ask the headphones card.
    Read [attenuation and occlusion](references/attenuation-and-occlusion.md).
 4. **Set distances and occlusion.** Per 3D category: curve, `min_distance`, `max_distance`,
-   mono source. Ask the walls card and set low-pass and volume values. Add Doppler only for
-   fast movers. Define stealth hearing ranges to match what the player hears.
-5. **Plan rooms and ambience.** Ask the rooms card. List reverb zones with one default and a
+   mono source. Ask the walls card (and the tool card when it applies) and set low-pass and
+   volume values. Add Doppler only for fast movers. Define stealth hearing ranges to match what
+   the player hears.
+5. **Plan rooms and ambience.** Ask the rooms card (and the tool card if still open). List reverb zones with one default and a
    fade time; build ambience as bed, spot emitters and random one-shots per zone with
    [reverb and ambience](references/reverb-and-ambience.md).
 6. **Set voice limits.** Global real-voice limit for the weakest target; per-category limit,
    priority and steal rule from [voices and middleware](references/voices-and-middleware.md).
-   Ask the tool card when needed.
 7. **Write the spec.** Copy [the example](assets/spatial-audio.json) to
    `docs/spatial-audio.json`; the format is in [the format guide](assets/spatial-audio-format.md).
 8. **Run the checker**: `python scripts/check_spatial_audio.py docs/spatial-audio.json`. Fix
@@ -193,7 +193,8 @@ and I counted how many sounds play at once in the busiest fight so nothing impor
 - `audio-design` (upstream): engine-neutral buses, sliders and FMOD/Wwise mixing patterns.
 - `godot-audio` (upstream): Godot player nodes, buses and `AudioServer` code.
 - `voice-and-dialogue-audio`: recording, processing and playing voice lines and barks.
-- `accessibility`: mono toggle, visual sound indicators, subtitles and the full checklist.
+- `accessibility`: owns the mono toggle, visual sound indicator and subtitle requirements and
+  the full checklist; this skill supplies the critical-sound list and the audio hooks.
 - `level-design`: rooms, doors and patrol routes that reverb zones and occlusion follow.
 - `decision-cards`: how every question here is asked.
 
