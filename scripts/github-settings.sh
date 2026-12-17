@@ -27,13 +27,17 @@ gh api -X PUT "repos/$REPO/topics" --silent \
 say "security: Dependabot alerts and fixes, private reporting, secret scanning, CodeQL"
 gh api -X PUT "repos/$REPO/vulnerability-alerts" --silent
 gh api -X PUT "repos/$REPO/automated-security-fixes" --silent
-gh api -X PUT "repos/$REPO/private-vulnerability-reporting" --silent
+# These three need a public repository (or GitHub Advanced Security on a private one).
+gh api -X PUT "repos/$REPO/private-vulnerability-reporting" --silent \
+    || say "skipped private vulnerability reporting: needs a public repository"
 gh api -X PATCH "repos/$REPO" --silent \
     -f "security_and_analysis[secret_scanning][status]=enabled" \
-    -f "security_and_analysis[secret_scanning_push_protection][status]=enabled"
+    -f "security_and_analysis[secret_scanning_push_protection][status]=enabled" \
+    || say "skipped secret scanning: needs a public repository or Advanced Security"
 gh api -X PATCH "repos/$REPO/code-scanning/default-setup" --silent \
     -f state=configured -f query_suite=default \
-    -f "languages[]=python" -f "languages[]=actions"
+    -f "languages[]=python" -f "languages[]=actions" \
+    || say "skipped CodeQL: needs a public repository or Advanced Security"
 
 say "labels"
 for label in "skills:0e8a16:Skill content" "toolkit:1d76db:The forjia command and MCP server" \
@@ -65,12 +69,14 @@ ruleset_json=$(cat <<'JSON'
       "allowed_merge_methods": ["squash"]}},
     {"type": "required_status_checks", "parameters": {
       "strict_required_status_checks_policy": true,
-      "required_status_checks": [{"context": "ci-fast"}, {"context": "ci-full"}]}}
+      "required_status_checks": [
+        {"context": "ci-fast", "integration_id": 15368},
+        {"context": "ci-full", "integration_id": 15368}]}}
   ]
 }
 JSON
 )
-existing=$(gh api "repos/$REPO/rulesets" --jq ".[] | select(.name == \"$RULESET\") | .id")
+existing=$(gh api "repos/$REPO/rulesets" --jq ".[] | select(.name == \"$RULESET\") | .id" | head -n 1)
 if [ -n "$existing" ]; then
     printf '%s' "$ruleset_json" | gh api -X PUT "repos/$REPO/rulesets/$existing" --silent --input -
 else

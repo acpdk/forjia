@@ -14,7 +14,8 @@ permissions:
 
 concurrency:
   group: ci-full-${{ github.ref }}
-  cancel-in-progress: true
+  # Superseded pull request runs are cancelled; every run on main finishes.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   GODOT_VERSION: "4.8-stable"
@@ -49,7 +50,7 @@ jobs:
           echo "${GODOT_SHA512}  godot.zip" | sha512sum -c -
           unzip -q godot.zip -d "$RUNNER_TEMP/godot"
           rm godot.zip
-          command -v xvfb-run >/dev/null || sudo apt-get install -y --no-install-recommends xvfb
+          command -v xvfb-run >/dev/null || { sudo apt-get update -q && sudo apt-get install -y --no-install-recommends xvfb; }
           echo "GODOT_BIN=$RUNNER_TEMP/godot/$name" >> "$GITHUB_ENV"
           echo "FORJIA_GODOT=$RUNNER_TEMP/godot/$name" >> "$GITHUB_ENV"
       - name: Tests

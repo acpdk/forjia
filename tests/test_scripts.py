@@ -70,3 +70,22 @@ def test_catalog_check_finds_missing_and_unknown(tmp_path):
     assert "beta: missing" in found
     assert "gone: in catalog.yaml" in found
     assert "alpha: layer is unknown" in found
+
+
+def test_guarantees_report_duplicates_and_accept_methods(tmp_path):
+    check = load("check_guarantees")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_a.py").write_text(
+        "class T:\n    async def test_one(self):\n        pass\n")
+    write_docs(tmp_path, "## G1. A\n\n* Test: tests/test_a.py::test_one\n\n"
+                         "## G1. Again\n\n- Test: tests/test_a.py::test_one\n")
+    assert check.problems(tmp_path) == ["G1: heading appears more than once"]
+
+
+def test_size_ratchet_requires_lowering_the_baseline(tmp_path, monkeypatch):
+    check = load("check_size")
+    monkeypatch.setattr(check, "ROOT", tmp_path)
+    big = tmp_path / "big.py"
+    big.write_text("x = 1\n" * (check.MAX_LINES + 1))
+    found = check.problems([big], {"big.py": check.MAX_LINES + 5})
+    assert len(found) == 1 and "shrank" in found[0]

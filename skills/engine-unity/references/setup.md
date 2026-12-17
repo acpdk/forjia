@@ -100,4 +100,4 @@ Supports Unity 2021.3 LTS to 6.x and needs Python 3.10+ with `uv`.
 
 - `forjia env detect` lists the editor and version.
 - `forjia engine project.info` shows `mcp_package: true` when `com.unity.ai*` is installed.
-- `forjia engine run --method ForjIA.EditorTools.Smoke` exits 0.
+- `forjia engine run --method Forjia.EditorTools.Smoke` exits 0.

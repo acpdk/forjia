@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: ci-fast-${{ github.ref }}
-  cancel-in-progress: true
+  # Superseded pull request runs are cancelled; every run on main finishes.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   ci-fast:

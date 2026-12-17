@@ -9,7 +9,7 @@ ForjIA has two parts: the skills (Markdown folders the agent reads) and the `for
 |---|---|
 | macOS, Linux | `curl -LsSf https://raw.githubusercontent.com/acpdk/forjia/main/install.sh \| sh` |
 | Windows | `irm https://raw.githubusercontent.com/acpdk/forjia/main/install.ps1 \| iex` |
-| From a clone (needed while the repository is private) | `./install.sh --local` or `.\install.ps1 -Local` |
+| From a clone | `./install.sh --local` or `.\install.ps1 -Local` |
 
 What it does:
 

@@ -37,8 +37,8 @@ irm https://raw.githubusercontent.com/acpdk/forjia/main/install.ps1 | iex
 ```
 
 The installer gets [uv](https://docs.astral.sh/uv/) if needed, installs `forjia`, links the skills
-into every AI agent it finds and registers the MCP server. While the repository is private, clone
-it and run `./install.sh --local` (or `.\install.ps1 -Local`). Details, other agents and
+into every AI agent it finds and registers the MCP server. From a clone, run `./install.sh --local` (or
+`.\install.ps1 -Local`). Details, other agents and
 uninstalling: [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Use

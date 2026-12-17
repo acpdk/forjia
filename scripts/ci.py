@@ -1,8 +1,9 @@
-"""Run the CI locally, exactly as GitHub runs it: `uv run python scripts/ci.py fast|full`.
+"""Run the same checks as CI locally: `uv run python scripts/ci.py fast|full`.
 
 fast: lint, file sizes, guarantees, skills, catalog and the test suite. No network.
-full: fast, plus the dependency audit (needs network). Engine tests run when an engine binary
-is found (GODOT_BIN / FORJIA_GODOT), as they do in the ci-full workflow.
+full: fast, plus the dependency audit (needs network). The ci-full workflow also runs the tests
+on Linux, macOS and Windows and with Godot; locally, engine tests run when GODOT_BIN and
+FORJIA_GODOT point to a Godot binary.
 """
 
 from __future__ import annotations
@@ -39,7 +40,12 @@ def run(steps: list[tuple[str, list[str]]]) -> int:
     for name, command in steps:
         start = time.monotonic()
         print(f"== {name}: {' '.join(command)}", flush=True)
-        code = subprocess.run(command, cwd=ROOT, check=False).returncode
+        try:
+            code = subprocess.run(command, cwd=ROOT, check=False).returncode
+        except FileNotFoundError:
+            print(f"== {name}: '{command[0]}' not found; run `uv sync --all-extras` first",
+                  flush=True)
+            return 2
         print(f"== {name}: {'ok' if code == 0 else f'FAILED (exit {code})'} "
               f"in {time.monotonic() - start:.1f}s", flush=True)
         if code != 0:

@@ -1,7 +1,8 @@
 """Fail when a code file grows past the size cap (docs/FOUNDATIONS.md, "Code size").
 
 Files already over the cap are listed in scripts/size-baseline.json with their current size;
-they may only shrink (a ratchet). Counts every line, blank lines included.
+they may only shrink, and the baseline must be lowered when they do (a ratchet). Counts every
+line, blank lines included.
 """
 
 from __future__ import annotations
@@ -39,6 +40,9 @@ def problems(files: list[Path], baseline: dict[str, int]) -> list[str]:
         if lines > limit:
             kind = "baseline" if name in baseline else "cap"
             found.append(f"{name}: {lines} lines, over its {kind} of {limit}")
+        elif name in baseline and lines < limit:
+            found.append(f"{name}: shrank to {lines} lines; set it to {lines} in "
+                         f"size-baseline.json (or remove it if under {MAX_LINES})")
     return found
 
 

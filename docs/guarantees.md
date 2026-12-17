@@ -1,7 +1,8 @@
 # Guarantees
 
 Each guarantee is a sentence a test can prove. `scripts/check_guarantees.py` fails CI when a
-guarantee has no test, when a named test does not exist, or when an untested part has no debt row.
+guarantee has no test, when a named test does not exist, or when a `Planned` or `Not tested` line
+names a debt row that is not in [debt.md](debt.md).
 Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: what (D<n>)`.
 
 ## G1. Uninstall removes only what install added
@@ -43,7 +44,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 - Test: tests/test_skills.py::test_list_and_read_are_confined
 
-## G7. Every skill meets the authoring standard
+## G7. Every skill meets the authoring standard and is in the catalog
 
 - Test: tests/test_skills.py::test_errors_and_warnings
+- Test: tests/test_skills.py::test_valid_skill_passes
 - Test: tests/test_scripts.py::test_catalog_check_finds_missing_and_unknown

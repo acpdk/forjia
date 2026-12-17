@@ -18,21 +18,28 @@ GAP_RE = re.compile(r"^- (?:Planned|Not tested): .*\((D\d+)\)\s*$")
 DEBT_RE = re.compile(r"^\| (D\d+) \|", re.M)
 
 
-def sections(text: str) -> dict[str, list[str]]:
+def sections(text: str) -> tuple[dict[str, list[str]], list[str]]:
+    """Bullet lines per guarantee, and the names of guarantees that appear twice."""
     found: dict[str, list[str]] = {}
+    duplicates = []
     parts = SECTION_RE.split(text)
     for name, body in zip(parts[1::2], parts[2::2]):
-        found[name] = [line.strip() for line in body.splitlines() if line.startswith("- ")]
-    return found
+        if name in found:
+            duplicates.append(name)
+        found[name] = [line.strip() for line in body.splitlines()
+                       if line.lstrip().startswith(("- ", "* "))]
+    return found, duplicates
 
 
 def check_line(line: str, root: Path, debt_ids: set[str]) -> str | None:
+    line = "- " + line[2:]
     test = TEST_RE.match(line)
     if test:
         path, name = root / test[1], test[2]
         if not path.is_file():
             return f"test file not found: {test[1]}"
-        if not re.search(rf"^def {name}\(", path.read_text(encoding="utf-8"), re.M):
+        pattern = rf"^\s*(?:async\s+)?def {name}\("
+        if not re.search(pattern, path.read_text(encoding="utf-8"), re.M):
             return f"{test[1]} has no test named {name}"
         return None
     gap = GAP_RE.match(line)
@@ -44,8 +51,8 @@ def check_line(line: str, root: Path, debt_ids: set[str]) -> str | None:
 def problems(root: Path) -> list[str]:
     text = (root / "docs" / "guarantees.md").read_text(encoding="utf-8")
     debt_ids = set(DEBT_RE.findall((root / "docs" / "debt.md").read_text(encoding="utf-8")))
-    found = []
-    guarantees = sections(text)
+    guarantees, duplicates = sections(text)
+    found = [f"{name}: heading appears more than once" for name in duplicates]
     if not guarantees:
         found.append("docs/guarantees.md has no '## G<n>' sections")
     for name, lines in guarantees.items():

@@ -48,11 +48,11 @@ store uploads (`build-and-ship`).
 | "Start a new game" | project.create | `forjia engine project.create --path Game` |
 | "What's in it?" | project.info | `forjia engine project.info` |
 | "Use this model/texture/sound" | asset.import | `forjia engine asset.import --file hero.fbx` (MCP or batch import, checks the `.meta`) |
-| "Make a level" | scene.create | MCP route, or `forjia engine run --method ForjIA.EditorTools.CreateScene` with the editor script in the contract reference |
+| "Make a level" | scene.create | MCP route, or `forjia engine run --method Forjia.EditorTools.CreateScene` with the editor script in the contract reference |
 | "Put X in the level" | scene.add | MCP route, or an `-executeMethod` editor script |
 | "Add logic" | script.add | `forjia engine script.add --name PlayerMove --code-file PlayerMove.cs` (writes `Assets/Scripts/`, batch compile) |
 | "Jump with space or A" | input.map | write the `.inputactions` asset with `unity-input-system`, then batch-open to import |
-| "Does it run?" | run | `forjia engine run --method ForjIA.EditorTools.Smoke`; Play mode needs the editor or MCP |
+| "Does it run?" | run | `forjia engine run --method Forjia.EditorTools.Smoke`; Play mode needs the editor or MCP |
 | "Show me" | capture | MCP screenshot tool, or the camera-render editor method (needs a GPU, no `-nographics`) |
 | "Any errors?" | logs | `forjia engine logs` (Editor.log) or the MCP console tool |
 | "Test it" | test | `forjia engine test --suite EditMode` then `--suite PlayMode` |
@@ -103,7 +103,7 @@ store uploads (`build-and-ship`).
 
 | Check | Command | Pass |
 |---|---|---|
-| Project opens headless | `forjia engine asset.import ...` or `forjia engine run --method ForjIA.EditorTools.Smoke` | exit 0, no `error CS` lines, no exceptions |
+| Project opens headless | `forjia engine asset.import ...` or `forjia engine run --method Forjia.EditorTools.Smoke` | exit 0, no `error CS` lines, no exceptions |
 | Scripts compile | `forjia engine script.add ...` | `ok: true` |
 | Tests pass | `forjia engine test --suite EditMode` (and `PlayMode`) | `failed` = 0, `total` > 0 |
 | Capture non-blank | MCP screenshot or capture method | PNG exists, not a flat colour, shows the change |
