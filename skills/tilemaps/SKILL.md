@@ -42,7 +42,7 @@ free "Other" option.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How should the world be split? | Rooms of one to a few screens, with a transition between them (like *Celeste*) / One connected world loaded in chunks, scrolling freely (like *Hollow Knight*) / One small single map (fine for a jam) | *Always*, before step 3, when `level-design` has not decided it |
+| How should the world be split? | Rooms of one to a few screens, with a transition between them (like *Celeste*) / One connected world loaded in chunks, scrolling freely (like *Terraria*) / One small single map (fine for a jam) | *Always*, before step 3, when `level-design` has not decided it |
 | What kinds of ground does the game need? | Solid ground and walls only (simplest) / Plus one-way platforms and slopes / Plus special surfaces such as ice or damaging tiles | Before step 2 |
 | How many maps in this pass? | One test room to check the tiles and collision / The rooms of the first area / Every room on the layout | Before step 3 |
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check a text decision card against the ForjIA card layout.
 
-A card has one `**Decision: ...?**` line, two to four numbered options with exactly one
+A card has one `**Decision: ...?**` line followed by two to four numbered options with exactly one
 marked `(recommended)` and listed first, and a last numbered option that is the free answer
 (`Other:` or one of the translations in FREE_LABELS).
 
@@ -18,8 +18,9 @@ import sys
 from pathlib import Path
 
 # Windows consoles default to a legacy code page; cards are written in any language.
-if hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8")
+for stream in (sys.stdout, sys.stderr):
+    if hasattr(stream, "reconfigure"):
+        stream.reconfigure(encoding="utf-8")
 
 QUESTION_RE = re.compile(r"^\*\*Decision:\s*(.+\?)\*\*\s*$")
 OPTION_RE = re.compile(r"^(\d+)\.\s+(.+)$")
@@ -31,17 +32,27 @@ RECOMMENDED = "(recommended)"
 MIN_CHOICES, MAX_CHOICES = 2, 4
 
 
-def parse(text: str) -> tuple[list[str], list[str]]:
+def parse(text: str) -> tuple[list[str], list[tuple[int, str]]]:
+    """Questions, and the numbered list that follows the first question (the card's options).
+
+    Numbered lines before the question or after the options list ends are not part of the card.
+    """
     questions, options = [], []
+    ended = blank = False
     for line in text.splitlines():
         stripped = line.strip()
         question = QUESTION_RE.match(stripped)
         if question:
             questions.append(question.group(1))
             continue
+        if not questions or ended:
+            continue
         option = OPTION_RE.match(stripped)
         if option:
-            options.append(option.group(2))
+            options.append((int(option.group(1)), option.group(2)))
+        elif options and stripped and blank and not line[:1].isspace():
+            ended = True  # a paragraph after the list closes the card's options
+        blank = not stripped
     return questions, options
 
 
@@ -51,8 +62,10 @@ def problems(text: str) -> list[str]:
     if len(questions) != 1:
         found.append(f"expected one '**Decision: ...?**' line, found {len(questions)}")
     if not options:
-        return [*found, "no numbered options"]
-    choices, free = options[:-1], options[-1]
+        return [*found, "no numbered options after the question"]
+    if [number for number, _ in options] != list(range(1, len(options) + 1)):
+        found.append("options must be numbered 1, 2, 3... in order")
+    choices, free = [body for _, body in options[:-1]], options[-1][1]
     label = free.split(":", 1)[0].strip().strip("*").strip().lower()
     if ":" not in free or label not in FREE_LABELS:
         found.append("the last option must be the free answer, e.g. 'Other: describe ...'")
@@ -73,7 +86,7 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="print a JSON result")
     args = parser.parse_args()
     try:
-        text = args.card.read_text(encoding="utf-8")
+        text = args.card.read_text(encoding="utf-8-sig")  # Notepad adds a BOM
     except (OSError, UnicodeDecodeError) as error:
         print(f"cannot read {args.card}: {error}", file=sys.stderr)
         return 2

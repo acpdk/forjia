@@ -44,7 +44,7 @@ free "Other" option.
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Which picture should the pixel art start from? | A reference you give me (keeps your idea exact) / One I find or generate for you to approve / Draw straight away without one (fastest, least control) | *Always*, before step 3, for pixel art |
-| How big should the pixels look? | 320×180 screen with 16 px tiles (big, chunky pixels, like *Celeste*) / 640×360 screen with 32 px tiles (finer detail, more drawing work) / HD painted sprites, no visible pixels (like *Hollow Knight*) | *Always*, before step 1, when not set in `game.yaml`; show a small mock-up of each |
+| How big should the pixels look? | 320×180 screen with 16 px tiles (big, chunky pixels) / 640×360 screen with 32 px tiles (finer detail, more drawing work) / HD painted sprites, no visible pixels (like *Hollow Knight*) | *Always*, before step 1, when not set in `game.yaml`; show a small mock-up of each |
 | Which colours? | One small fixed palette for the whole game (most consistent) / A palette per area or world / Free colours per asset (most freedom, harder to keep consistent) | Before step 1; show the palettes as swatches |
 | Who makes the art? | Drawn here by hand in Krita or LibreSprite (full control) / Free CC0 packs plus a few custom sprites (fastest, less unique) / Local AI generation from an approved reference (needs an NVIDIA GPU with ≥ 6 GB VRAM, or its cloud option) | Before step 2 |
 | How smooth should animations be? | Fewer frames: idle 4, walk 6, attack 4 (snappy, quicker to make) / More frames: idle 8, run 8, attack 6 (smoother, more drawing work) | Before step 4, when sprites animate; show a test loop when cheap |

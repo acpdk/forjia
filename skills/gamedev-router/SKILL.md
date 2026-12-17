@@ -36,7 +36,8 @@ with no setup (`game-loop`); one throwaway mechanic test (`prototype-fast`).
 - `.forjia/decisions.json`: choices already taken; never ask again what is recorded there.
 - Each skill you load lists its own `## Decision points`; ask them as cards when its workflow
   reaches them. `collaboration.questions` in `game.yaml` (`few`, `normal`, `many`; missing means
-  `normal`) sets how many cards to ask.
+  `normal`) sets how many cards to ask. Vendored upstream skills have no Decision points and keep
+  their own question rules; ask their questions as cards too.
 
 ## Decision points
 

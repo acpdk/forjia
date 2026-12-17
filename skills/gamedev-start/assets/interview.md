@@ -14,7 +14,8 @@ Contents: rules, questions 0–10, closing summary.
   a fixed list.
 - "You decide" is a valid answer: take the recommended option and say so.
 - A free answer is restated as a concrete choice in one sentence and confirmed.
-- Never ask about engine versions, file formats, folders, renderers or programming languages.
+- Never ask about engine versions, file formats, folders, renderers or programming languages here;
+  the engine skills ask the few visible trade-offs later, in plain words.
 - Write each answer into `.forjia/answers.json` (see `references/answers-format.md`) and the
   decision log `.forjia/decisions.json` as you go.
 

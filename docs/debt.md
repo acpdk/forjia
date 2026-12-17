@@ -15,3 +15,4 @@ Severity: critical (breaks a guarantee or pillar), high, medium, low.
 | D8 | Vendored upstream code is excluded from ruff and keeps upstream style | Keeps upstream diffs small; see UPSTREAM-REVIEW.md | low | none |
 | D9 | `perf_summary.py` (gamedev-method) and `frame_stats.py` (performance-budgets) overlap | Written in parallel; one should call the other | low | 0.2 |
 | D10 | No merge queue on `main` | Merge queues need an organization-owned repository | low | when moved to an organization |
+| D11 | Vendored upstream skills have no `## Decision points` and keep their own question rules (`game-docs`: "ask at most one short round") | Upstream text is kept as is; `gamedev-router` tells agents to ask their questions as cards | low | next upstream sync |

@@ -44,7 +44,7 @@ free "Other" option.
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Install Godot's export templates now (needed to make a playable build)? | Yes, for your exact Godot version (recommended: builds work right away) / later, when we make the first build | *Always*, at step 8 when the build reports no export template |
-| Best look on desktop, or run everywhere including the web and weak computers? | Match the main target: Forward+ for desktop 3D, Compatibility for web and low-end 2D (recommended) / Forward+ everywhere: richer lighting, no web build / Compatibility everywhere: runs on more devices, simpler lighting | At step 2 when `targets` mixes desktop with web or low-end devices |
+| Best look on desktop, or run everywhere including the web and weak computers? | Match the main target: richer lighting for desktop 3D, simpler for web and low-end 2D (recommended) / richer lighting everywhere, no web build / simpler lighting everywhere, runs on more devices | At step 2 when `targets` mixes desktop with web or low-end devices |
 | Let the AI see your open Godot editor (godot-ai plugin)? | No: files and commands only (recommended: reproducible, nothing extra installed) / yes, add the plugin so the AI can inspect the running scene live | Before step 1 when the person works in the open editor and no access choice is recorded |
 
 ## Workflow

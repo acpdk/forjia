@@ -71,6 +71,28 @@ def test_card_without_question_fails(tmp_path):
     assert code == 1 and "Decision" in out
 
 
+def test_numbered_lists_outside_the_card_are_ignored(tmp_path):
+    notes = "Steps:\n1. Read the brief.\n2. Draft.\n\n"
+    after = "\nAlso:\n1. Record the answer.\n"
+    assert run(CARD, write(tmp_path, "c.md", notes + GOOD_CARD + after))[0] == 0
+
+
+def test_options_must_be_numbered_in_order(tmp_path):
+    card = GOOD_CARD.replace("2. Hand-drawn", "5. Hand-drawn")
+    assert "in order" in run(CARD, write(tmp_path, "c.md", card))[1]
+
+
+def test_card_saved_with_a_bom_passes(tmp_path):
+    path = tmp_path / "c.md"
+    path.write_text(GOOD_CARD, encoding="utf-8-sig")
+    assert run(CARD, path)[0] == 0
+
+
+def test_empty_card_fails(tmp_path):
+    code, out = run(CARD, write(tmp_path, "c.md", ""))
+    assert code == 1 and "found 0" in out and "no numbered options" in out
+
+
 def test_unreadable_card_is_bad_input(tmp_path):
     assert run(CARD, tmp_path / "missing.md")[0] == 2
 
@@ -101,3 +123,10 @@ def test_bad_fields_are_reported(tmp_path):
 def test_log_must_be_list_and_json(tmp_path):
     assert run(LOG, write(tmp_path, "d.json", "{}"))[0] == 1
     assert run(LOG, write(tmp_path, "e.json", "not json"))[0] == 2
+    assert run(LOG, write(tmp_path, "f.json", ""))[0] == 2
+
+
+def test_log_saved_with_a_bom_passes(tmp_path):
+    path = tmp_path / "d.json"
+    path.write_text(json.dumps([ENTRY]), encoding="utf-8-sig")
+    assert run(LOG, path)[0] == 0

@@ -8,6 +8,7 @@ with this repository's required sections.
 from __future__ import annotations
 
 import re
+from itertools import takewhile
 from pathlib import Path
 
 from forjia.envelope import Envelope, checked
@@ -36,7 +37,8 @@ CONTENTS_WINDOW = 30
 ALLOWED_FRONTMATTER = frozenset({"name", "description"})
 REQUIRED_HEADINGS = ("When to use", "Decision points", "Workflow", "Review gate", "Gotchas")
 DECISION_HEADING = "Decision points"
-TABLE_ROW_RE = re.compile(r"^\|(?!\s*:?-{3,}).+\|\s*$")
+TABLE_ROW_RE = re.compile(r"^\|.*\|$")
+TABLE_SEPARATOR_RE = re.compile(r"^\|(?:\s*:?-+:?\s*\|)+$")
 
 
 def without_fences(text: str) -> str:
@@ -126,12 +128,17 @@ def _section(body: str, heading: str) -> str | None:
 
 
 def _decision_point_warnings(body: str) -> list[str]:
-    """A skill's decision points are a table with a header row and at least one decision."""
+    """Decision points are a table: header, separator and at least one decision row."""
     section = _section(body, DECISION_HEADING)
     if section is None:
         return []
-    rows = [line for line in section.splitlines() if TABLE_ROW_RE.match(line.strip())]
-    if len(rows) < 2:
+    lines = [line.strip() for line in section.splitlines()]
+    separator = next((i for i, line in enumerate(lines)
+                      if i and TABLE_SEPARATOR_RE.match(line) and TABLE_ROW_RE.match(lines[i - 1])),
+                     None)
+    rows = [] if separator is None else \
+        list(takewhile(TABLE_ROW_RE.match, lines[separator + 1:]))
+    if not rows:
         return [f"'## {DECISION_HEADING}' needs a table with at least one decision "
                 "(see decision-cards)"]
     if "decision-cards" not in section:

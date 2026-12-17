@@ -52,7 +52,10 @@ Use these sections in this order. Omit a section only when it cannot apply.
    (`decision-cards`): one question, two to four options with plain consequences, the recommended
    one first, and always a free "Other" option so the person can say exactly what they want.
    Mark a row *Always* when it is asked even with `collaboration.questions: few`. List what
-   changes what the player sees, hears or feels, or the project's size, time or money.
+   changes what the player sees, hears or feels, or the project's size, time or money; never
+   engine versions, file formats, folder layout or code structure. "Ask when" names a real
+   Workflow step. The section names `decision-cards` and holds the table; the validator checks
+   both.
 5. `## Workflow`: numbered steps. Each step is an action, not an essay. Give the `forjia` command or
    the script path wherever one exists.
 6. `## Defaults`: concrete numbers and choices a professional would start from (timings, budgets,

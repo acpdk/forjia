@@ -43,7 +43,7 @@ free "Other" option.
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Textures use more memory than the budget: what gives? | Lower the resolution of distant and small assets (recommended: players rarely notice) / share textures with atlases or trim sheets (more art work) / raise the memory budget (higher minimum hardware) | At step 6 when over budget |
-| On phones, sharper textures or less memory? | ASTC 6×6 (recommended: balanced) / 4×4: sharper, about twice the memory / 8×8: smaller, blurrier, for distant objects | At step 4 when `targets` includes mobile and `collaboration.questions` is many |
+| On phones, sharper textures or less memory? | Balanced (recommended) / sharper: about twice the memory / smaller and blurrier: for distant objects | At step 4 when `targets` includes mobile and `collaboration.questions` is many |
 | Does the asset look right? | Yes, keep it (recommended when it matches the reference) / too shiny or too dull: adjust roughness / colours washed out or too dark | *Always*, at step 7 with the capture |
 
 ## Workflow
@@ -61,7 +61,8 @@ free "Other" option.
    `--flip-normal-green`. Never flip twice.
 4. **Compression: let the engine compress** for Godot, Unity and Unreal. Commit PNG sources;
    set compression per map in the import settings (table in Defaults); for mobile targets with
-   `collaboration.questions: many`, ask the phone-sharpness card. Only precompress
+   `collaboration.questions: many`, ask the phone-sharpness card (balanced, sharper, smaller map to
+   ASTC 6×6, 4×4, 8×8). Only precompress
    with `forjia texture compress IN --format ktx2|astc|bc7 [--normal-map]` for web/glTF
    runtimes (three.js, Babylon.js) or custom engines: [compression](references/compression.md).
 5. **Import.** `forjia engine asset.import --file game/Textures/crate/crate_orm.png ...`, then

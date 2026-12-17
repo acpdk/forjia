@@ -45,7 +45,6 @@ free "Other" option.
 |---|---|---|
 | A maintained plugin already does this: add it or write our own? | Add the plugin (recommended: less code to maintain, already tested by others) / write our own (full control, more work and more tests) | At step 1 when a plugin fits; nothing is installed before a yes |
 | The existing code has very large files: when do we clean them up? | Little by little: old files may only shrink as we touch them (recommended: no time lost) / spend the next change splitting the worst file / leave them as they are and record them as debt | At step 6 on the first run in an existing project |
-| This change makes a file break the size rule: split it now or accept it as known debt? | Split it now (recommended: cheapest while the code is fresh) / accept it with a `TODO(D-NNN)` debt row and the phase that fixes it | At step 6 when `check_code_size.py` fails |
 
 ## Workflow
 
@@ -65,7 +64,8 @@ free "Other" option.
 6. **Run the size check:** `python scripts/check_code_size.py SRC_DIRS --baseline .forjia/code-size-baseline.json`.
    First run on an existing project: ask the old-code card; on the recommended option add
    `--write-baseline` once, so old large files may only shrink. If the change itself fails the
-   check, ask the size-failure card.
+   check, split the file now (cheapest while the code is fresh); only when the split needs work
+   outside the task, record a `TODO(D-NNN)` debt row with the phase that fixes it and say so.
 7. **Walk the [audit checklist](assets/audit-checklist.md)** before handing to the audit.
 8. **Verify** with `verify` (run, logs, tests).
 

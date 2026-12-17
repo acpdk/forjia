@@ -50,7 +50,7 @@ free "Other" option.
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Work inside your open Unity editor, or with Unity closed? | Connect the official Unity MCP package (recommended when you keep the editor open: you see changes live; needs a Unity Cloud link) / batch mode: close Unity while the AI works | *Always*, at step 3 when no access choice is recorded |
-| Which lighting quality fits the game? | URP (recommended: runs on most devices, phones and web included) / HDRP (richer lighting, high-end PC and consoles only) | At step 2 on a new aa or aaa project that targets only PC or consoles |
+| Which lighting quality fits the game? | Runs everywhere (recommended: phones and web included; Unity's URP) / richest lighting, high-end PC and consoles only (Unity's HDRP) | At step 2 on a new aa or aaa project that targets only PC or consoles |
 
 ## Workflow
 

@@ -43,7 +43,7 @@ free "Other" option.
 |---|---|---|
 | What style of music? | Match the art style: chiptune for pixel art, orchestral or synth for others (consistent) / Chiptune (like *Shovel Knight*) / Orchestral / Synth and electronic | *Always*, before step 1, when the brief does not say; render a short sketch in LMMS to play with the card |
 | What energy should this piece have? | Steady, mid tempo (fits exploration) / Calm and slow / Fast and driving (combat, chases) | Before step 1, for each cue the brief leaves open |
-| How long before the music repeats? | About 1–2 minutes (less to compose) / About 2–3 minutes (repeats less often, more composing) | Before step 1, when the brief gives no length |
+| How long before the music repeats? | Shorter loop (less to compose, repeats sooner) / longer loop (repeats less often, more composing) | Before step 1, when the brief gives no length |
 
 ## Workflow
 

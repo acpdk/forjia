@@ -58,12 +58,15 @@ def test_decision_points_need_a_table_that_names_decision_cards(tmp_path, forjia
     root = tmp_path / "skills"
     no_rows = GOOD_BODY.replace("| Which look? | A / B | *Always* |\n", "")
     write_skill(root, "no-rows", body=no_rows)
+    short_separator = no_rows.replace("|---|---|---|", "|-|-|-|")
+    write_skill(root, "short-separator", body=short_separator)
     unnamed = GOOD_BODY.replace("(`decision-cards`)", "")
     write_skill(root, "unnamed", body=unnamed)
     code, envelope = forjia("skills", "validate", "--dir", root, "--strict")
     problems = "\n".join(envelope["data"]["problems"])
     assert code == 1
     assert "no-rows: '## Decision points' needs a table" in problems
+    assert "short-separator: '## Decision points' needs a table" in problems
     assert "unnamed: '## Decision points' must say" in problems
 
 

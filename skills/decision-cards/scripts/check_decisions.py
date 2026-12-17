@@ -18,8 +18,9 @@ import sys
 from pathlib import Path
 
 # Windows consoles default to a legacy code page; decisions are written in any language.
-if hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8")
+for stream in (sys.stdout, sys.stderr):
+    if hasattr(stream, "reconfigure"):
+        stream.reconfigure(encoding="utf-8")
 
 REQUIRED = ("date", "skill", "question", "choice")
 BOOLEANS = ("free_text", "reopen")
@@ -61,8 +62,8 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="print a JSON result")
     args = parser.parse_args()
     try:
-        log = json.loads(args.log.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        log = json.loads(args.log.read_text(encoding="utf-8-sig"))  # Notepad adds a BOM
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError) as error:
         print(f"cannot read {args.log}: {error}", file=sys.stderr)
         return 2
     found = problems(log)

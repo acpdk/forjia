@@ -48,4 +48,5 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 - Test: tests/test_skills.py::test_errors_and_warnings
 - Test: tests/test_skills.py::test_valid_skill_passes
+- Test: tests/test_skills.py::test_decision_points_need_a_table_that_names_decision_cards
 - Test: tests/test_scripts.py::test_catalog_check_finds_missing_and_unknown

@@ -42,13 +42,13 @@ This skill (`decision-cards`) is the format. Its own choice is how many cards to
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How involved do you want to be? | normal: I ask at each creative choice / many: also ask about details and technical trade-offs / few: only the big choices, you decide the rest / other | At the start of a new game (`gamedev-start`), or when the person says "ask me more" or "ask me less" |
+| How involved do you want to be? | normal: I ask at each creative choice / many: also ask about details and technical trade-offs / few: only the big choices, you decide the rest | *Always*, at the start of a new game (`gamedev-start`), or when the person says "ask me more" or "ask me less" |
 
 ## Workflow
 
 1. **Decide whether to ask.** Ask when the choice is on the skill's decision list or changes what
    the player experiences, scope, time or money. With `collaboration.questions: few`, ask only the
-   decisions marked *always*; with `many`, also offer cards for detail choices (exact colours,
+   decisions marked *Always*; with `many`, also offer cards for detail choices (exact colours,
    timings, names) and visible technical trade-offs (resolution, frame rate target, online service).
 2. **Build the card.** One question, verb first, in the person's language, no jargon (explain a
    needed term in four words). Two to four options, each with a short label, one plain sentence
@@ -89,7 +89,7 @@ This skill (`decision-cards`) is the format. Its own choice is how many cards to
 
 | Scope | Cards |
 |---|---|
-| jam | Only *always* decisions; time is short, recommended options carry the rest. |
+| jam | Only *always* decisions unless the person chose `many`; time is short, recommended options carry the rest. |
 | indie | Every decision point in each skill. |
 | aa | Every decision point; record the reason for each choice in the design doc. |
 | aaa | Every decision point; decisions that affect other teams go to the milestone review. |

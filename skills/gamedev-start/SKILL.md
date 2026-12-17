@@ -57,7 +57,7 @@ free "Other" option. The full wording and examples are in [the interview](assets
    `ram_gb`, `gpus` (empty list means no dedicated GPU found), installed tools and package managers.
 2. **Interview.** Follow [the interview](assets/interview.md): one decision card per topic, plain
    words, an example game for each option, the recommended option first and always a free
-   "Other" option. The pitch is the only open question. Accept "you decide" and take the
+   "Other" option. Only the pitch, the loved references and team and time are open questions. Accept "you decide" and take the
    recommended option. Explain scope tiers with the table in the script, then confirm the tier.
    Record each answer in `.forjia/decisions.json` (`decision-cards`).
 3. **Recommend the engine.** Run
@@ -110,7 +110,7 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
 
 | Scope | What changes |
 |---|---|
-| jam | Interview in 5 cards (idea, 2D/3D, style, platform, deadline). Engine the person already has, else Godot. Hand to `game-jam` after step 6. |
+| jam | Short interview: the pitch and the *Always* cards; skip references, paid tools and team. Engine the person already has, else Godot. Hand to `game-jam` (it owns the deadline) after step 6. |
 | indie | Full interview. Game sheet and asset list. Tests set up with the project. |
 | aa | Full interview plus team size and roles. Reference hardware written down. CI planned at start. Engine version pinned in its own commit. |
 | aaa | As aa, plus platform holders' developer programs named early, milestone plan agreed before any content work, external review of the engine choice. |
