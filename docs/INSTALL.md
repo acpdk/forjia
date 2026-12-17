@@ -1,0 +1,68 @@
+# Installing Forjia
+
+Forjia has two parts: the skills (Markdown folders the agent reads) and the `forjia` toolkit
+(a Python command and MCP server the skills call). The installer sets up both.
+
+## One command
+
+| System | Command |
+|---|---|
+| macOS, Linux | `curl -LsSf https://raw.githubusercontent.com/acpdk/forjia/main/install.sh \| sh` |
+| Windows | `irm https://raw.githubusercontent.com/acpdk/forjia/main/install.ps1 \| iex` |
+| From a clone (needed while the repository is private) | `./install.sh --local` or `.\install.ps1 -Local` |
+
+What it does:
+
+1. Installs [uv](https://docs.astral.sh/uv/) if it is missing.
+2. `uv tool install "forjia[mcp,images] @ git+https://github.com/acpdk/forjia"` (Python 3.10+ is
+   fetched by uv when needed).
+3. `forjia install`: links every skill into each detected agent and registers the `forjia` MCP
+   server with it.
+4. `forjia doctor`: checks that the skills, the MCP registration and the tools respond.
+
+## Where the skills go
+
+| Agent | Skills folder (user) | Skills folder (project) | MCP |
+|---|---|---|---|
+| Claude Code | `~/.claude/skills` | `.claude/skills` | `claude mcp add` / `.mcp.json` |
+| Codex CLI, ChatGPT desktop | `~/.agents/skills` | `.agents/skills` | `~/.codex/config.toml` |
+| Google Antigravity | `~/.gemini/config/skills` | `.agents/skills` | `~/.gemini/antigravity/mcp_config.json` |
+| OpenCode | `~/.config/opencode/skills` | `.opencode/skills` | `~/.config/opencode/opencode.json` |
+| Gemini CLI | `~/.gemini/skills` | `.gemini/skills` | `~/.gemini/settings.json` |
+| Cursor | `~/.cursor/skills` | `.cursor/skills` | `~/.cursor/mcp.json` |
+| VS Code (Copilot) | `~/.copilot/skills` | `.github/skills` | `.vscode/mcp.json` |
+| Any other agent | `~/.agents/skills` | `.agents/skills` | add `forjia mcp` as a stdio server |
+
+Paths marked unverified in `src/forjia/install/agents.json` come from incomplete vendor
+documentation; `forjia install` warns when it uses one.
+
+## Options
+
+```sh
+forjia install --dry-run                    # show what would change
+forjia install --agents claude-code,codex   # only these agents
+forjia install --scope project              # into the current project instead of your user folder
+forjia install --copy                       # copy instead of symlink (Windows without developer mode)
+forjia install --no-mcp                     # skills only
+forjia uninstall                            # remove exactly what install added
+```
+
+## Other routes
+
+- **Claude Code plugin:** `/plugin marketplace add acpdk/forjia`, then `/plugin install forjia@forjia`.
+  The plugin's MCP server runs `forjia mcp`, so install the toolkit too
+  (`uv tool install "forjia[mcp,images] @ git+https://github.com/acpdk/forjia"`).
+- **skills CLI:** `npx skills add acpdk/forjia` copies the skills only; install the toolkit as
+  above for the commands and the MCP server.
+
+## Engines and tools
+
+Forjia does not install engines on its own. In a game project, `forjia setup plan` lists what the
+game needs (engine, Blender, texture and audio tools, editor plugins) with the install command for
+your system, and `forjia setup apply` runs the safe steps after you agree. The `tool-setup` skill
+walks the agent through it.
+
+## Updating
+
+Run the installer again. It reinstalls the toolkit and links any new skills; existing links and
+the MCP entry are left as they are when they are already correct.
