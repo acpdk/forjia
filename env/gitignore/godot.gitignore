@@ -1,0 +1,10 @@
+# Godot 4
+.godot/
+/android/
+*.translation
+export_credentials.cfg
+.mono/
+data_*/
+mono_crash.*.json
+# forjia caches and logs
+.forjia/

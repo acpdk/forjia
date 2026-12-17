@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "game.yaml",
+  "description": "Project state written by gamedev-start and read by every skill before acting.",
+  "type": "object",
+  "required": ["game", "engine", "milestone"],
+  "properties": {
+    "game": {
+      "type": "object",
+      "required": ["name", "pitch", "dims", "scope"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+        "pitch": {"type": "string", "minLength": 10},
+        "dims": {"type": "string", "enum": ["2d", "2.5d", "3d"]},
+        "genre": {"type": "string"},
+        "art_style": {"type": "string"},
+        "scope": {"type": "string", "enum": ["jam", "indie", "aa", "aaa"]},
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["windows", "linux", "macos", "web", "android", "ios", "switch",
+                     "playstation", "xbox", "steamdeck", "vr"]
+          }
+        },
+        "multiplayer": {"type": "string", "enum": ["none", "local", "online"]}
+      }
+    },
+    "host": {
+      "type": "object",
+      "properties": {
+        "os": {"type": "string", "enum": ["windows", "linux", "macos"]},
+        "arch": {"type": "string"},
+        "gpu": {
+          "type": "object",
+          "properties": {
+            "vendor": {"type": "string"},
+            "vram_gb": {"type": ["number", "null"]}
+          }
+        },
+        "ram_gb": {"type": ["number", "null"]}
+      }
+    },
+    "engine": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {"type": "string", "enum": ["godot", "unity", "unreal", "o3de", "cryengine", "other"]},
+        "version": {"type": "string"},
+        "language": {"type": "string"},
+        "path": {"type": "string"},
+        "access": {"type": "array", "items": {"type": "string", "enum": ["mcp", "cli", "manual"]}}
+      }
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {"type": "string"},
+          "version": {"type": "string"},
+          "access": {"type": "array", "items": {"type": "string", "enum": ["mcp", "cli", "manual"]}}
+        }
+      }
+    },
+    "conventions": {
+      "type": "object",
+      "properties": {
+        "units": {"type": "string", "enum": ["meters", "centimeters"]},
+        "up_axis": {"type": "string", "enum": ["y", "z"]},
+        "exchange_3d": {"type": "string", "enum": ["gltf", "fbx", "usd"]},
+        "exchange_audio": {"type": "string", "enum": ["ogg", "wav", "flac"]}
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": {"type": "number", "minimum": 0}
+    },
+    "milestone": {
+      "type": "string",
+      "enum": ["concept", "prototype", "vertical-slice", "alpha", "beta", "release"]
+    }
+  }
+}

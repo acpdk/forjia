@@ -1,0 +1,329 @@
+# Tool setup data for `forjia setup plan|apply`, `tool-setup` and `gamedev-start`.
+# install: per OS, per package manager, a list of commands. Only commands from each project's
+#   own documentation or the package manager's official catalogue are listed; everything else is
+#   `manual` with the official download page.
+# plugins: add-ons that connect a tool to the agent or the engine. `when` is one of
+#   always | mcp (game.yaml lists mcp access) | engine:<name> | optional.
+# settings: one-time settings to apply by hand; `forjia setup plan` prints them as steps.
+# Last verified: 2026-12.
+
+user_level_managers: [winget, scoop, brew, flatpak]
+
+tools:
+  godot:
+    label: Godot Engine
+    download: https://godotengine.org/download
+    install:
+      windows:
+        winget: ["winget install -e --id GodotEngine.GodotEngine"]
+        scoop: ["scoop bucket add extras", "scoop install extras/godot"]
+      macos:
+        brew: ["brew install --cask godot"]
+      linux:
+        flatpak: ["flatpak install -y flathub org.godotengine.Godot"]
+    plugins:
+      - name: GUT
+        source: https://github.com/bitwes/Gut
+        when: always
+        purpose: Unit tests that `forjia engine test` runs headless.
+        steps: ["AssetLib tab > search 'GUT' > Download > Install into addons/gut", "Project > Project Settings > Plugins > enable GUT"]
+      - name: gdUnit4
+        source: https://github.com/MikeSchulze/gdUnit4
+        when: optional
+        purpose: Alternative test framework with scene runners; `forjia engine test` detects it.
+        steps: ["AssetLib tab > search 'gdUnit4' > Install into addons/gdUnit4", "Enable it in Project Settings > Plugins"]
+      - name: godot-ai
+        source: https://github.com/hi-godot/godot-ai
+        when: mcp
+        purpose: MCP server that lets the agent drive the open Godot editor.
+        steps: ["Follow the repository README to add the plugin to addons/ and register its MCP server with your agent"]
+    settings:
+      - "Editor > Manage Export Templates > Download and Install (needed by `forjia engine build`)"
+      - "Project Settings > Rendering > Textures > VRAM Compression: enable ETC2/ASTC when targeting mobile"
+
+  godot-mono:
+    label: Godot Engine (.NET / C#)
+    download: https://godotengine.org/download
+    install:
+      windows:
+        winget: ["winget install -e --id GodotEngine.GodotEngine.Mono"]
+      macos:
+        brew: ["brew install --cask godot-mono"]
+    requires: [dotnet]
+
+  blender:
+    label: Blender
+    download: https://www.blender.org/download/
+    install:
+      windows:
+        winget: ["winget install -e --id BlenderFoundation.Blender"]
+        scoop: ["scoop bucket add extras", "scoop install extras/blender"]
+      macos:
+        brew: ["brew install --cask blender"]
+      linux:
+        flatpak: ["flatpak install -y flathub org.blender.Blender"]
+    plugins:
+      - name: blender-mcp
+        source: https://github.com/ahujasid/blender-mcp
+        when: mcp
+        purpose: Lets the agent inspect and edit the open Blender scene.
+        steps: ["Download addon.py from the repository", "Edit > Preferences > Add-ons > Install from Disk > addon.py, enable 'Blender MCP'", "Register the MCP server in your agent with the command: uvx blender-mcp", "In the 3D view sidebar (N) > BlenderMCP > Connect"]
+      - name: Send to Unreal
+        source: https://github.com/EpicGamesExt/BlenderTools
+        when: engine:unreal
+        purpose: Optional one-click export to an open Unreal editor (the repository needs a GitHub account linked to Epic Games).
+        steps: ["Download the send2ue release zip", "Edit > Preferences > Add-ons > Install from Disk"]
+    settings:
+      - "Scene Properties > Units: Metric, Unit Scale 1.0 (1 unit = 1 m)"
+      - "Keep the bundled glTF 2.0 add-on enabled; `forjia export` uses it"
+
+  unity-hub:
+    label: Unity Hub
+    download: https://unity.com/download
+    install:
+      windows:
+        winget: ["winget install -e --id Unity.UnityHub"]
+      macos:
+        brew: ["brew install --cask unity-hub"]
+      linux: manual
+    plugins:
+      - name: Unity MCP (official)
+        source: com.unity.ai.assistant
+        when: mcp
+        purpose: Unity's own MCP server for editor operations.
+        steps: ["Window > Package Manager > + > Add package by name > com.unity.ai.assistant", "Follow the package's setup to connect your agent"]
+      - name: unity-mcp (community)
+        source: https://github.com/CoplayDev/unity-mcp
+        when: optional
+        purpose: Community MCP bridge if the official package is not available for your version.
+        steps: ["Package Manager > + > Add package from git URL (see the repository README)"]
+    settings:
+      - "Edit > Project Settings > Editor > Asset Serialization: Force Text"
+      - "Edit > Project Settings > Version Control: Visible Meta Files"
+
+  unreal:
+    label: Unreal Engine
+    download: https://www.unrealengine.com/download
+    install:
+      windows:
+        winget: ["winget install -e --id EpicGames.EpicGamesLauncher"]
+      macos: manual
+      linux: manual
+    plugins:
+      - name: Unreal MCP (built in from 5.9) with the All Toolsets plugin
+        source: https://dev.epicgames.com/documentation/en-us/unreal-engine
+        when: mcp
+        verified: false
+        purpose: Unreal's own MCP server for editor operations.
+        steps: ["Edit > Plugins > search 'MCP' > enable the MCP server and All Toolsets plugins", "Restart the editor and register the server with your agent as its documentation says"]
+      - name: Python Editor Script Plugin
+        source: built-in
+        when: always
+        purpose: Needed by `forjia engine asset.import` (-run=pythonscript).
+        steps: ["Edit > Plugins > Scripting > Python Editor Script Plugin > Enabled, restart"]
+    settings:
+      - "Use Git LFS for Content/ (see env/gitattributes/unreal.gitattributes)"
+
+  o3de:
+    label: O3DE
+    download: https://o3de.org/download/
+    install:
+      windows: manual
+      linux: manual
+      macos: manual
+
+  cryengine:
+    label: CRYENGINE
+    download: https://www.cryengine.com/
+    install:
+      windows: manual
+
+  krita:
+    label: Krita
+    download: https://krita.org/en/download/
+    install:
+      windows:
+        winget: ["winget install -e --id KDE.Krita"]
+      macos:
+        brew: ["brew install --cask krita"]
+      linux:
+        flatpak: ["flatpak install -y flathub org.kde.krita"]
+    plugins:
+      - name: Krita AI Diffusion
+        source: https://github.com/Acly/krita-ai-diffusion
+        when: optional
+        purpose: Generative fill and refinement inside Krita (local or cloud backend).
+        steps: ["Download the release zip", "Tools > Scripts > Import Python Plugin from File", "Restart Krita and follow the plugin's server setup"]
+      - name: Krita Batch Exporter
+        source: https://github.com/GDQuest/krita-batch-exporter
+        when: always
+        purpose: Exports layers as game-ready sprites with consistent names and sizes.
+        steps: ["Tools > Scripts > Import Python Plugin from File > the release zip", "Settings > Configure Krita > Python Plugin Manager > enable it"]
+
+  gimp:
+    label: GIMP
+    download: https://www.gimp.org/downloads/
+    install:
+      windows: manual
+      macos:
+        brew: ["brew install --cask gimp"]
+      linux:
+        flatpak: ["flatpak install -y flathub org.gimp.GIMP"]
+    plugins:
+      - name: Batcher
+        source: https://github.com/kamilburda/batcher
+        when: optional
+        purpose: Batch export and edit of layers and images.
+        steps: ["Follow the installation section of the repository README"]
+
+  inkscape:
+    label: Inkscape
+    download: https://inkscape.org/release/
+    install:
+      windows:
+        winget: ["winget install -e --id Inkscape.Inkscape"]
+      macos:
+        brew: ["brew install --cask inkscape"]
+      linux:
+        flatpak: ["flatpak install -y flathub org.inkscape.Inkscape"]
+        apt: ["sudo apt install -y inkscape"]
+
+  tiled:
+    label: Tiled
+    download: https://www.mapeditor.org/download.html
+    install:
+      windows: manual
+      macos:
+        brew: ["brew install --cask tiled"]
+      linux:
+        flatpak: ["flatpak install -y flathub org.mapeditor.Tiled"]
+
+  audacity:
+    label: Audacity
+    download: https://www.audacityteam.org/download/
+    install:
+      windows:
+        winget: ["winget install -e --id Audacity.Audacity"]
+      macos:
+        brew: ["brew install --cask audacity"]
+      linux:
+        flatpak: ["flatpak install -y flathub org.audacityteam.Audacity"]
+    plugins:
+      - name: mod-script-pipe
+        source: built-in
+        when: always
+        purpose: Lets scripts drive Audacity through a named pipe.
+        steps: ["Edit > Preferences > Modules > mod-script-pipe: Enabled", "Restart Audacity"]
+
+  material-maker:
+    label: Material Maker
+    download: https://github.com/RodZill4/material-maker/releases
+    install:
+      windows: manual
+      macos: manual
+      linux: manual
+
+  armorpaint:
+    label: ArmorPaint
+    download: https://armorpaint.org/
+    install:
+      windows: manual
+      macos: manual
+      linux: manual
+
+  ffmpeg:
+    label: FFmpeg
+    download: https://ffmpeg.org/download.html
+    install:
+      windows:
+        winget: ["winget install -e --id Gyan.FFmpeg"]
+        scoop: ["scoop install ffmpeg"]
+        choco: ["choco install -y ffmpeg"]
+      macos:
+        brew: ["brew install ffmpeg"]
+      linux:
+        apt: ["sudo apt install -y ffmpeg"]
+        pacman: ["sudo pacman -S --noconfirm ffmpeg"]
+
+  sox:
+    label: SoX
+    download: https://sourceforge.net/projects/sox/
+    install:
+      windows: manual
+      macos:
+        brew: ["brew install sox"]
+      linux:
+        apt: ["sudo apt install -y sox"]
+        dnf: ["sudo dnf install -y sox"]
+        pacman: ["sudo pacman -S --noconfirm sox"]
+
+  git:
+    label: Git
+    download: https://git-scm.com/downloads
+    install:
+      windows:
+        winget: ["winget install -e --id Git.Git"]
+      macos:
+        brew: ["brew install git"]
+      linux:
+        apt: ["sudo apt install -y git"]
+        dnf: ["sudo dnf install -y git"]
+        pacman: ["sudo pacman -S --noconfirm git"]
+
+  git-lfs:
+    label: Git LFS
+    download: https://git-lfs.com
+    install:
+      windows:
+        winget: ["winget install -e --id GitHub.GitLFS"]
+      macos:
+        brew: ["brew install git-lfs"]
+      linux:
+        apt: ["sudo apt install -y git-lfs"]
+        dnf: ["sudo dnf install -y git-lfs"]
+        pacman: ["sudo pacman -S --noconfirm git-lfs"]
+    after: ["git lfs install"]
+
+  toktx:
+    label: KTX-Software (toktx)
+    download: https://github.com/KhronosGroup/KTX-Software/releases
+    install:
+      windows: manual
+      macos: manual
+      linux: manual
+
+  basisu:
+    label: Basis Universal
+    download: https://github.com/BinomialLLC/basis_universal/releases
+    install:
+      windows: manual
+      macos: manual
+      linux: manual
+
+  astcenc:
+    label: ARM ASTC Encoder
+    download: https://github.com/ARM-software/astc-encoder/releases
+    install:
+      windows: manual
+      macos: manual
+      linux: manual
+
+  dotnet:
+    label: .NET SDK
+    download: https://dotnet.microsoft.com/download
+    install:
+      windows:
+        winget: ["winget install -e --id Microsoft.DotNet.SDK.8"]
+      macos:
+        brew: ["brew install --cask dotnet-sdk"]
+      linux: manual
+
+  uv:
+    label: uv
+    download: https://docs.astral.sh/uv/getting-started/installation/
+    install:
+      windows:
+        winget: ["winget install -e --id astral-sh.uv"]
+      macos:
+        brew: ["brew install uv"]
+      linux: manual

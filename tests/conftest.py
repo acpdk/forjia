@@ -1,0 +1,53 @@
+"""Shared fixtures: an isolated home folder and a helper that runs the CLI in-process."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from forjia.cli import main
+from forjia.env import tools
+
+
+@pytest.fixture(autouse=True)
+def isolated_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Every test gets its own HOME, FORJIA_HOME and working folder."""
+    home = tmp_path / "home"
+    home.mkdir()
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.setenv("APPDATA", str(home / "AppData" / "Roaming"))
+    monkeypatch.delenv("FORJIA_HOME", raising=False)
+    monkeypatch.delenv("FORJIA_SKILLS_DIR", raising=False)
+    monkeypatch.chdir(work)
+    tools.locate.cache_clear()
+    return home
+
+
+@pytest.fixture
+def forjia(capsys: pytest.CaptureFixture):
+    """Run `forjia ARGS...` and return (exit code, envelope dict)."""
+
+    def run(*args: str) -> tuple[int, dict]:
+        code = main([str(a) for a in args])
+        out = capsys.readouterr().out
+        return code, json.loads(out)
+
+    return run
+
+
+def write_skill(root: Path, name: str, description: str | None = None, body: str = "") -> Path:
+    folder = root / name
+    folder.mkdir(parents=True)
+    description = description or (
+        "Builds test things for the forjia test suite with enough words to look like a real "
+        "description that a model would read when it chooses skills. It covers fixtures, "
+        "temporary folders and assertions, and it answers when the user asks for testing "
+        "help in plain words. Not for production code (use another skill).")
+    text = f"---\nname: {name}\ndescription: {description}\n---\n# {name}\n\n{body}"
+    (folder / "SKILL.md").write_text(text, encoding="utf-8")
+    return folder

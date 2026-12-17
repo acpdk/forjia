@@ -1,0 +1,14 @@
+# Godot 4. Append env/gitattributes/common.gitattributes (forjia setup apply does both).
+# Text scenes and resources merge as text; keep them LF.
+*.tscn text eol=lf
+*.tres text eol=lf
+*.gd text eol=lf
+*.gdshader text eol=lf
+*.import text eol=lf
+*.godot text eol=lf
+*.cfg text eol=lf
+# Binary resources
+*.scn filter=lfs diff=lfs merge=lfs -text
+*.res filter=lfs diff=lfs merge=lfs -text
+*.gltf filter=lfs diff=lfs merge=lfs -text
+*.svg filter=lfs diff=lfs merge=lfs -text
