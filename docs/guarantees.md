@@ -57,12 +57,15 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_orchestrator.py::test_scope_grows_tasks_not_stops
 - Test: tests/skills/test_game_orchestrator.py::test_a_whole_run_reaches_release_without_a_stop
 - Test: tests/skills/test_game_orchestrator.py::test_review_rounds_end_in_failed_and_block_dependents
+- Test: tests/skills/test_game_orchestrator.py::test_replacement_tasks_hold_back_the_dependents
+- Test: tests/skills/test_game_orchestrator.py::test_human_task_is_handed_off_after_preparation
 - Not tested: an end-to-end run with a model building a real game (D13)
 
 ## G9. Tasks that run in parallel never own the same files
 
 - Test: tests/skills/test_game_orchestrator.py::test_batches_never_share_owned_paths
 - Test: tests/skills/test_game_orchestrator.py::test_ownerless_task_runs_alone
+- Test: tests/skills/test_game_orchestrator.py::test_owned_paths_are_normalised_and_checked
 
 ## G10. A one-shot run asks nothing after the kickoff, and every skill says so
 

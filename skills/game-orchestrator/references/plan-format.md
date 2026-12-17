@@ -31,7 +31,7 @@
 | `phase` | One of the eight phases. Every phase has at least one task: the run goes from setup to release in one go. |
 | `role` | `designer`, `programmer`, `artist`, `audio`, `ui`, `qa` or `reviewer`; picks the worker brief in `references/roles.md`. |
 | `skills` | Skills the worker loads, in order. Only these: a small context per worker keeps long runs sharp. |
-| `owns` | Paths relative to the engine project root that only this task may change. Unity puts them under `Assets/_Game/`, Unreal under `Content/<GameName>/` (`asset-conventions`). An empty list means the task may touch anything and runs alone. |
+| `owns` | Paths relative to the repository root that only this task may change. `init` puts game content under the engine's content folder (Unity `Assets/_Game/`, Unreal `Content/<GameName>/`, `asset-conventions`, recorded as `content_root`); `docs/`, `art-source/`, `tests/`, `tools/`, `build/` and `.github/` stay at the root. An empty list means the task may touch anything and runs alone. Paths compare with forward slashes and without case. |
 | `depends` | Task ids that must be `done`, `skipped` or `handoff` first. |
 | `accept` | Checks that prove the task is done: a command and its pass condition, or an artifact. |
 | `human` | `true` only for steps that need the person's own account, money or signature (store upload). |
@@ -45,8 +45,8 @@
 todo ──► doing ──► review ──► done
   │        │          │
   │        └─► todo   └─► todo (attempts + 1; at max_attempts ─► failed)
-  ├─► skipped (note)            failed ─► todo (replanned) | skipped (note)
-  └─► handoff (human tasks only, note says what the person does)
+  ├─► skipped (note)            failed ─► todo (replanned, review rounds reset) | skipped (note)
+  └─► handoff (human tasks only, from todo, doing or review; note says what the person does)
 ```
 
 - `done` from `review` needs a note naming the evidence that passed.
@@ -64,3 +64,8 @@ any task still running. Two paths overlap when one is the other or lies inside i
 `orchestrate.py add .forjia/plan.json --task '{"id": "level-03-split-b", ...}'` checks the new
 task against the whole plan (ids, roles, phases, dependencies, cycles) before saving it. Use it to
 split a failed task, add a fix found by a playtest, or add improvement passes in an `ultra` run.
+
+- `--replaces ID`: every task that waits for ID also waits for the new task. Use it for the
+  pieces of a failed task, then mark ID `skipped`, so nothing downstream starts early.
+- `--feeds ID` (repeatable): ID also waits for the new task, for example an extra improvement
+  pass that `full-playtest` must wait for.

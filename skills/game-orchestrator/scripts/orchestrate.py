@@ -22,6 +22,7 @@ import argparse
 import datetime
 import json
 import os
+import posixpath
 import re
 import sys
 import tempfile
@@ -44,8 +45,8 @@ STATUSES = ("todo", "doing", "review", "done", "failed", "skipped", "handoff")
 FINISHED = {"done", "skipped", "handoff"}  # a dependency on these is satisfied
 TRANSITIONS = {
     "todo": {"doing", "skipped", "handoff"},
-    "doing": {"review", "todo", "failed"},
-    "review": {"done", "todo", "failed"},
+    "doing": {"review", "todo", "failed", "handoff"},
+    "review": {"done", "todo", "failed", "handoff"},
     "failed": {"todo", "skipped"},
     "done": {"todo"},
     "skipped": {"todo"},
@@ -72,6 +73,11 @@ ART_SKILLS = {"2d": ["art-2d", "tilemaps"],
                      "blender-to-engine", "textures-to-engine"]}
 GENRE_SKILLS = ("platformer", "rpg", "roguelike", "visual-novel", "card-game", "tower-defense",
                 "puzzle", "fps-shooter", "survival-crafting")
+# Owned paths that live at the repository root in every engine; any other owned path is game
+# content and goes under the engine's content folder (asset-conventions folder layout).
+PROJECT_LEVEL = ("docs/", "art-source/", "tests/", "tools/", ".github/", "build/", ".forjia/",
+                 ".gitignore", ".gitattributes")
+DRIVE_RE = re.compile(r"^[A-Za-z]:")
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -103,6 +109,11 @@ def write_atomic(path: Path, text: str) -> None:
     try:
         with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as stream:
             stream.write(text)
+            stream.flush()
+            os.fsync(stream.fileno())
+        mask = os.umask(0)
+        os.umask(mask)
+        os.chmod(temp, 0o666 & ~mask)  # mkstemp makes 0600; keep the user's usual permissions
         os.replace(temp, path)
     except BaseException:
         Path(temp).unlink(missing_ok=True)
@@ -125,6 +136,20 @@ def text(value) -> str | None:
 # ---------------------------------------------------------------- brief
 
 
+def real_date(value) -> bool:
+    if not (isinstance(value, str) and DATE_RE.match(value)):
+        return False
+    try:
+        datetime.date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def effort_of(brief: dict) -> str:
+    return brief.get("effort") or DEFAULT_EFFORT[brief["scope"]]
+
+
 def brief_problems(brief) -> list[str]:
     if not isinstance(brief, dict):
         return ["the brief must be a JSON object"]
@@ -134,8 +159,9 @@ def brief_problems(brief) -> list[str]:
             found.append(f"'{key}' must be a non-empty string")
     if text(brief.get("game")) and not ID_RE.match(brief["game"]):
         found.append("'game' must be lowercase words joined by hyphens, as in game.yaml")
-    for key, allowed in (("scope", SCOPES), ("dims", DIMS), ("engine", ENGINES),
-                         ("effort", EFFORTS)):
+    if "effort" in brief and brief["effort"] not in EFFORTS:
+        found.append(f"'effort' must be one of {', '.join(EFFORTS)}; got {brief['effort']!r}")
+    for key, allowed in (("scope", SCOPES), ("dims", DIMS), ("engine", ENGINES)):
         if brief.get(key) not in allowed:
             found.append(f"'{key}' must be one of {', '.join(allowed)}; got {brief.get(key)!r}")
     targets = brief.get("targets")
@@ -163,7 +189,7 @@ def brief_problems(brief) -> list[str]:
     if not isinstance(allowed, dict) or not all(isinstance(v, bool) for v in allowed.values()):
         found.append("'allowed' must map actions (install_tools, paid_tools, network) to "
                      "true or false")
-    if not (isinstance(brief.get("date"), str) and DATE_RE.match(brief["date"])):
+    if not real_date(brief.get("date")):
         found.append("'date' must be the kickoff date, YYYY-MM-DD")
     return found
 
@@ -237,7 +263,20 @@ def expand_skills(skills: list[str], brief: dict) -> list[str]:
 def counts(brief: dict) -> dict[str, int]:
     content = brief.get("content", {})
     return {"levels": content.get("levels") or DEFAULT_LEVELS[brief["scope"]],
-            "passes": PASSES[brief["effort"]]}
+            "passes": PASSES[effort_of(brief)]}
+
+
+def content_root(brief: dict) -> str:
+    """Folder that holds game content inside the engine project (asset-conventions)."""
+    if brief["engine"] == "unity":
+        return "Assets/_Game/"
+    if brief["engine"] == "unreal":
+        return "Content/" + "".join(w.capitalize() for w in brief["game"].split("-")) + "/"
+    return ""
+
+
+def rooted(path: str, root: str) -> str:
+    return path if not root or path.startswith(PROJECT_LEVEL) else root + path
 
 
 def build_plan(brief: dict, template: dict) -> dict:
@@ -269,13 +308,15 @@ def build_plan(brief: dict, template: dict) -> dict:
                 "id": task_id, "phase": row["phase"], "role": row["role"],
                 "title": row["title"].replace("{n}", number),
                 "skills": expand_skills(row["skills"], brief),
-                "owns": [p.replace("{n}", number) for p in row["owns"]],
+                "owns": [rooted(p.replace("{n}", number), content_root(brief))
+                         for p in row["owns"]],
                 "depends": list(dict.fromkeys(depends)),
                 "accept": [a.replace("{n}", number) for a in row["accept"]],
                 "human": bool(row.get("human", False)),
                 "status": "todo", "attempts": 0, "notes": [],
             })
-    return {"game": brief["game"], "scope": brief["scope"], "effort": brief["effort"],
+    return {"game": brief["game"], "scope": brief["scope"], "effort": effort_of(brief),
+            "content_root": content_root(brief),
             "created": now(), "max_attempts": MAX_ATTEMPTS, "phases": list(PHASES),
             "tasks": tasks, "log": []}
 
@@ -283,9 +324,14 @@ def build_plan(brief: dict, template: dict) -> dict:
 # ---------------------------------------------------------------- check
 
 
+def normal(path: str) -> str:
+    return posixpath.normpath(path.replace("\\", "/")).casefold()
+
+
 def overlaps(first: str, second: str) -> bool:
-    """Two owned paths overlap when one is the other or lies inside it."""
-    a, b = first.rstrip("/"), second.rstrip("/")
+    """Two owned paths overlap when one is the other or lies inside it. Paths are compared
+    with forward slashes and without case, because Windows and macOS file systems ignore it."""
+    a, b = normal(first), normal(second)
     return a == b or a.startswith(b + "/") or b.startswith(a + "/")
 
 
@@ -311,6 +357,12 @@ def cycle(tasks: dict[str, dict]) -> list[str] | None:
                 stack.append((dep, iter(tasks[dep]["depends"])))
                 path.append(dep)
     return None
+
+
+def bad_owned(path: str) -> bool:
+    flat = path.replace("\\", "/")
+    return (flat.startswith("/") or DRIVE_RE.match(flat) is not None
+            or ".." in flat.split("/") or normal(flat) in (".", ""))
 
 
 def later_phase(dep: dict, task: dict) -> bool:
@@ -355,8 +407,9 @@ def plan_problems(plan) -> tuple[list[str], list[str]]:
         if not task["accept"]:
             problems.append(f"{label}: needs at least one acceptance check; 'done' must be "
                             "provable")
-        if any(p.startswith(("/", "\\")) or ".." in Path(p).parts for p in task["owns"]):
-            problems.append(f"{label}: owned paths must be relative and stay in the project")
+        if any(bad_owned(p) for p in task["owns"]):
+            problems.append(f"{label}: owned paths must be relative, inside the project and not "
+                            "the whole project (leave 'owns' empty to run the task alone)")
         attempts = task.get("attempts")
         if isinstance(attempts, bool) or not isinstance(attempts, int) or attempts < 0:
             problems.append(f"{label}: 'attempts' must be a whole number >= 0")
@@ -376,8 +429,8 @@ def plan_problems(plan) -> tuple[list[str], list[str]]:
     if missing:
         problems.append("phases with no task: " + ", ".join(missing)
                         + "; a one-shot plan runs every phase from setup to release")
-    if not any(t.get("role") == "reviewer" for t in tasks.values()):
-        warnings.append("no reviewer task; add a final review against the brief")
+    if "final-review" not in tasks:
+        warnings.append("no final-review task; add one that checks every acceptance criterion")
     return problems, warnings
 
 
@@ -436,6 +489,8 @@ def set_status(plan: dict, tid: str, status: str, note: str | None) -> dict:
         raise InputError(f"task {tid}: only a task marked human can be handed off")
     if status == "done" and current == "review" and not text(note):
         raise InputError(f"task {tid}: 'done' needs --note naming the evidence that passed")
+    if current == "failed" and status == "todo":
+        task["attempts"] = 0  # a replanned task gets its full review rounds again
     if current == "review" and status == "todo":
         task["attempts"] += 1
         if task["attempts"] >= plan.get("max_attempts", MAX_ATTEMPTS):
@@ -449,7 +504,8 @@ def set_status(plan: dict, tid: str, status: str, note: str | None) -> dict:
     return task
 
 
-def add_task(plan: dict, raw: str) -> dict:
+def add_task(plan: dict, raw: str, replaces: str | None = None,
+             feeds: list[str] | None = None) -> dict:
     try:
         task = json.loads(raw)
     except ValueError as exc:
@@ -462,11 +518,23 @@ def add_task(plan: dict, raw: str) -> dict:
     task.setdefault("human", False)
     for key in ("skills", "owns", "depends", "accept"):
         task.setdefault(key, [])
-    trial = dict(plan, tasks=plan["tasks"] + [task])
+    by_id = {t["id"]: t for t in plan["tasks"]}
+    targets = list(feeds or [])
+    if replaces:
+        if replaces not in by_id:
+            raise InputError(f"--replaces: no task {replaces!r}")
+        targets += [t["id"] for t in plan["tasks"] if replaces in t["depends"]]
+    unknown = [t for t in targets if t not in by_id]
+    if unknown:
+        raise InputError("--feeds: unknown task(s) " + ", ".join(unknown))
+    trial_tasks = [dict(t, depends=t["depends"] + [task.get("id")])
+                   if t["id"] in targets and task.get("id") not in t["depends"] else t
+                   for t in plan["tasks"]]
+    trial = dict(plan, tasks=[*trial_tasks, task])
     problems, _ = plan_problems(trial)
     if problems:
         raise InputError("the new task breaks the plan: " + "; ".join(problems))
-    plan["tasks"].append(task)
+    plan["tasks"] = trial["tasks"]
     plan.setdefault("log", []).append({"at": now(), "task": task["id"], "from": None,
                                        "to": "todo", "note": "added"})
     return task
@@ -511,9 +579,11 @@ def progress_markdown(plan: dict, data: dict) -> str:
              f"- Ready next: {', '.join(data['ready'][:8]) or 'none'}",
              f"- Failed, to replan: {', '.join(data['failed']) or 'none'}", "",
              "## Resume", "",
-             "Run `orchestrate.py status .forjia/plan.json`, put every task in `doing` or "
-             "`review` back to `todo` (its worker stopped with the session), then continue the "
-             "loop in game-orchestrator. Never ask the person anything to resume.", "",
+             "Run `orchestrate.py status .forjia/plan.json`, set every `doing` task back to "
+             "`todo` (its worker stopped with the session), send every `review` task to a fresh "
+             "reviewer again (never set it to `todo`, which would count a review round), then "
+             "continue the loop in game-orchestrator. Never ask the person anything to resume.",
+             "",
              "## Last events", ""]
     for event in plan.get("log", [])[-10:]:
         lines.append(f"- {event['at']} {event['task']}: {event['from']} -> {event['to']}"
@@ -525,7 +595,7 @@ def report_markdown(plan: dict, brief: dict, decisions: list) -> str:
     data = summary(plan)
     tasks = plan["tasks"]
     lines = [f"# {brief.get('game')}: one-shot report", "", brief.get("pitch", ""), "",
-             f"Scope {brief.get('scope')}, effort {brief.get('effort')}, engine "
+             f"Scope {brief.get('scope')}, effort {plan.get('effort')}, engine "
              f"{brief.get('engine')}. {data['finished']} of {data['total']} tasks finished.", "",
              "## Acceptance criteria", ""]
     for item in brief.get("acceptance", []):
@@ -628,7 +698,7 @@ def run(args) -> int:
         return emit(args, True, f"{task['id']} is now {task['status']}.",
                     {"task": task}, next_step="replan" if task["status"] == "failed" else None)
     if args.command == "add":
-        task = add_task(plan, args.task)
+        task = add_task(plan, args.task, args.replaces, args.feeds)
         save_plan(plan_path, plan)
         return emit(args, True, f"Added {task['id']}.", {"task": task})
     if args.command == "status":
@@ -674,6 +744,11 @@ def parser() -> argparse.ArgumentParser:
             cmd.add_argument("--note")
         elif name == "add":
             cmd.add_argument("--task", required=True, help="the task as a JSON object")
+            cmd.add_argument("--replaces", metavar="ID",
+                             help="every task that waits for ID also waits for the new task "
+                                  "(a split or simplified version of a failed task)")
+            cmd.add_argument("--feeds", metavar="ID", action="append",
+                             help="this task also waits for the new task (repeatable)")
         elif name == "status":
             cmd.add_argument("--progress", help="also write this progress file")
         elif name == "report":

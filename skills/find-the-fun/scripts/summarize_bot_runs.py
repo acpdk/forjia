@@ -89,7 +89,7 @@ def read_runs(paths: list[Path]) -> tuple[dict[str, dict], list[str]]:
                 problems.append(f"{where}: needs 'run' (string), 't' (seconds) and a known "
                                 "'event'")
                 continue
-            key = f"{path.name}#{event['run']}"
+            key = f"{path}#{event['run']}"
             run = runs.setdefault(key, {"start": None, "end": None, "result": None,
                                         "available": set(), "used": set(), "first_success":
                                         None, "fails": 0, "stuck": []})

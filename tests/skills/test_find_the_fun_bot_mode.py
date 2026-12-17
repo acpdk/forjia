@@ -143,3 +143,12 @@ def test_summarizer_bad_input(tmp_path):
     only_start = tmp_path / "start.jsonl"
     only_start.write_text('{"run": "a", "t": 0, "event": "run_start"}\n', encoding="utf-8")
     assert run(SUMMARY, only_start)[0] == 1
+
+
+def test_summarizer_keeps_runs_from_different_folders_apart(tmp_path):
+    for folder in ("round-1", "round-2"):
+        (tmp_path / folder).mkdir()
+        (tmp_path / folder / "run.jsonl").write_text(events("r1", "win", ["jump"]),
+                                                      encoding="utf-8")
+    measures = json.loads(run(SUMMARY, tmp_path, "--json")[1])["data"]["measures"]
+    assert measures["bot_runs"] == 2

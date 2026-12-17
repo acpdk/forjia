@@ -21,9 +21,10 @@ task as JSON (`id`, `title`, `skills`, `owns`, `accept`, `notes`) and the paths 
    decision point, do not ask: take the option the brief already implies, else the recommended
    one, and list it in your report under `decisions`. Do not write `.forjia/decisions.json`
    yourself: workers run in parallel, so the orchestrator records them (`decision-cards`).
-3. Change only files under the paths in `owns`. A change you need elsewhere (a shared scene,
-   project settings, another task's folder) goes in your report under `requests`; the
-   orchestrator assigns it.
+3. Change only files under the paths in `owns` (an empty `owns` means the task runs alone and
+   may change any file). A change you need elsewhere (a shared scene, project settings, another
+   task's folder) goes in your report under `requests`; the orchestrator assigns it. Write bot
+   logs to `.forjia/bot-runs/<task id>/`.
 4. Run every check in `accept` and each loaded skill's review gate. Save the artifacts (logs,
    captures, reports) and fix failures before you report. Never mark a check passed that you did
    not run.
@@ -78,8 +79,8 @@ each screen with a capture.
 ## qa
 
 You own evidence: the playtest harness, bot runs, the fun gate and the issue log. The bot plays
-with scripted and random input and writes `.forjia/bot-runs/*.jsonl` events (`find-the-fun`,
-bot mode). Report numbers, not impressions; file every blocker as an issue with steps to
+with scripted and random input and writes `.forjia/bot-runs/<task id>/*.jsonl` events
+(`find-the-fun`, bot mode). Report numbers, not impressions; file every blocker as an issue with steps to
 reproduce, so the orchestrator can turn it into a task.
 
 ## reviewer
@@ -97,4 +98,5 @@ yourself. Change nothing. Answer as JSON, and nothing else:
 ```
 
 `verdict` is `accept` or `fix`. With `fix`, list each fix as one concrete, checkable sentence.
-Never accept a task whose evidence you could not find or reproduce.
+Never accept a task whose evidence you could not find or reproduce. For a fun-gate round, also
+add `"round_decision"`: `keep`, `change` (with the one change in `fixes`) or `kill`.

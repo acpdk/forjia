@@ -49,7 +49,7 @@ This skill (`decision-cards`) is the format. Its own choice is how many cards to
 ## Workflow
 
 1. **One shot: answer it yourself.** With `collaboration.mode: oneshot`, cards are shown only in
-   the kickoff round (`gamedev-start`). After `.forjia/brief.json` exists, never show a card:
+   the kickoff round (`gamedev-start`), and their entries carry `"kickoff": true`. After `.forjia/brief.json` exists, never show a card:
    take the option the brief or the pillars imply, else the recommended one, record it with
    `"auto": true` and a `reason` (step 7), and keep working. In a parallel run, workers put the
    decision in their report and the orchestrator records it (`game-orchestrator`).
@@ -107,7 +107,7 @@ This skill (`decision-cards`) is the format. Its own choice is how many cards to
 |---|---|---|
 | Card format (text cards) | `python scripts/check_card.py card.md` | exit 0: one question, 2–4 options, one recommended, free option last |
 | Decisions recorded | `python scripts/check_decisions.py .forjia/decisions.json` | exit 0: every entry has question, choice and source skill |
-| No card after the kickoff (one shot) | `python scripts/check_decisions.py .forjia/decisions.json --oneshot-since YYYY-MM-DD` with the brief's date | exit 0: every entry after the kickoff day is `auto` |
+| No card after the kickoff (one shot) | `python scripts/check_decisions.py .forjia/decisions.json --oneshot-since YYYY-MM-DD` with the brief's date | exit 0: every entry from the kickoff on is `kickoff` or `auto` |
 
 ## Gotchas
 

@@ -133,7 +133,7 @@ def test_log_saved_with_a_bom_passes(tmp_path):
 
 
 def test_one_shot_run_asks_nothing_after_the_kickoff(tmp_path):
-    kickoff = dict(ENTRY, date="2026-12-17")
+    kickoff = dict(ENTRY, date="2026-12-17", kickoff=True)
     auto = dict(ENTRY, date="2026-12-18", question="Which mood?", auto=True, reason="pillar P1")
     asked = dict(ENTRY, date="2026-12-19", question="Which font?")
     good = write(tmp_path, "good.json", json.dumps([kickoff, auto]))
@@ -141,7 +141,12 @@ def test_one_shot_run_asks_nothing_after_the_kickoff(tmp_path):
     bad = write(tmp_path, "bad.json", json.dumps([kickoff, auto, asked]))
     code, out = run(LOG, bad, "--oneshot-since", "2026-12-17", "--json")
     assert code == 1
-    assert "not 'auto'" in json.loads(out)["problems"][0]
+    assert "neither 'kickoff' nor 'auto'" in json.loads(out)["problems"][0]
+    same_day = dict(ENTRY, date="2026-12-17", question="Which font?")
+    late = write(tmp_path, "late.json", json.dumps([kickoff, same_day]))
+    assert run(LOG, late, "--oneshot-since", "2026-12-17")[0] == 1
+    repeated = write(tmp_path, "rep.json", json.dumps([auto, dict(auto, date="2026-12-19")]))
+    assert run(LOG, repeated, "--oneshot-since", "2026-12-17")[0] == 0
     assert run(LOG, good, "--oneshot-since", "17-12-2026")[0] == 2
 
 

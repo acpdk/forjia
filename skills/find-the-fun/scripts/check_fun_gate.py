@@ -330,7 +330,10 @@ def check(gate: dict) -> tuple[list[str], list[str], dict]:
     rounds = len(gate["rounds"])
     if rounds > ROUND_LIMIT[scope]:
         warnings.append(f"{rounds} rounds, above the {ROUND_LIMIT[scope]} planned for {scope} "
-                        "(common practice): ask whether to keep iterating or try another idea")
+                        "(common practice): " + ("the reviewer decides keep or kill now"
+                                                 if mode == "bot" else
+                                                 "ask whether to keep iterating or try another "
+                                                 "idea"))
 
     verdict = gate.get("verdict")
     if not (isinstance(verdict, str) and verdict in VERDICTS):
@@ -375,8 +378,9 @@ def check(gate: dict) -> tuple[list[str], list[str], dict]:
         if text(gate.get("verdict_reason")) is None:
             problems.append("verdict 'killed' needs a 'verdict_reason': what was learned")
     elif verdict == "open" and last in {"keep", "kill"}:
-        warnings.append(f"last round decided '{last}' but the verdict is still open; ask the "
-                        "verdict card")
+        warnings.append(f"last round decided '{last}' but the verdict is still open; "
+                        + ("write the reviewer's verdict" if mode == "bot"
+                           else "ask the verdict card"))
     if verdict == "passed" and text(gate.get("verdict_reason")) is None:
         warnings.append("verdict 'passed' has no 'verdict_reason'")
 

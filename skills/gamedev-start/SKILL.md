@@ -73,7 +73,8 @@ is asked again later.
    words, an example game for each option, the recommended option first and always a free
    "Other" option. Ask the mode card first. In one shot, ask every card of the
    [one-shot round](assets/interview.md#one-shot-round) back to back, grouped up to three or
-   four per prompt when the tool allows, and do no other work in between. Only the pitch, the loved references and team and time are open questions. Accept "you decide" and take the
+   four per prompt when the tool allows, and do no other work in between. Record each answer
+   with `"kickoff": true`. Only the pitch, the loved references and team and time are open questions. Accept "you decide" and take the
    recommended option. Explain scope tiers with the table in the script, then confirm the tier.
    Record each answer in `.forjia/decisions.json` (`decision-cards`).
 3. **Recommend the engine.** Run
@@ -133,7 +134,7 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
 
 | Scope | What changes |
 |---|---|
-| jam | Short interview: the pitch and the *Always* cards; skip references, paid tools and team. Engine the person already has, else Godot. Hand to `game-jam` (it owns the deadline) after step 6. |
+| jam | Short interview: the pitch and the *Always* cards; skip references, paid tools and team. Engine the person already has, else Godot. Guided: hand to `game-jam` (it owns the deadline) after step 6. One shot: continue to step 10 like any scope. |
 | indie | Full interview. Game sheet and asset list. Tests set up with the project. |
 | aa | Full interview plus team size and roles. Reference hardware written down. CI planned at start. Engine version pinned in its own commit. |
 | aaa | As aa, plus platform holders' developer programs named early and a reviewer agent checking the engine choice. In one shot the milestones are checkpoints of the same run, not pauses. |

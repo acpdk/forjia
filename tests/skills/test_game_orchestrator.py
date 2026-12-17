@@ -67,7 +67,7 @@ def test_every_brief_plans_every_phase_with_real_skills(tmp_path, brief):
     named = {s for t in plan["tasks"] for s in t["skills"]}
     assert named <= SKILL_NAMES, named - SKILL_NAMES
     assert all(t["accept"] for t in plan["tasks"])
-    assert any(t["role"] == "reviewer" for t in plan["tasks"])
+    assert any(t["id"] == "final-review" for t in plan["tasks"])
     code, out = run("check", plan_path)
     assert code == 0, out
 
@@ -233,3 +233,86 @@ def test_report_flags_an_unfinished_plan(tmp_path):
     assert code == 1
     assert out["data"]["unfinished"]
     assert (tmp_path / "report.md").is_file()
+
+
+def test_human_task_is_handed_off_after_preparation(tmp_path):
+    _, plan = init(tmp_path, brief_of("jam-2d-web"))
+    data = load(plan)
+    store = next(t for t in data["tasks"] if t["id"] == "store-page")
+    assert store["human"]
+    store["status"] = "review"
+    plan.write_text(json.dumps(data), encoding="utf-8")
+    code, out = run("set", plan, "store-page", "handoff", "--note", "upload with butler")
+    assert code == 0, out
+
+
+def test_replanned_failed_task_gets_its_review_rounds_back(tmp_path):
+    _, plan = init(tmp_path, brief_of("jam-2d-web"))
+    for _ in range(3):
+        run("set", plan, "pillars", "doing")
+        run("set", plan, "pillars", "review")
+        run("set", plan, "pillars", "todo", "--note", "fix")
+    assert run("set", plan, "pillars", "todo", "--note", "simplified")[0] == 0
+    task = next(t for t in load(plan)["tasks"] if t["id"] == "pillars")
+    assert (task["status"], task["attempts"]) == ("todo", 0)
+
+
+def test_replacement_tasks_hold_back_the_dependents(tmp_path):
+    _, plan = init(tmp_path, brief_of("jam-2d-web"))
+    split = {"id": "mechanics-core-only", "phase": "design", "role": "designer",
+             "title": "Mechanics for the core verb only", "owns": ["docs/mechanics-core.md"],
+             "depends": ["pillars"], "accept": ["mechanics-design review gate passes"]}
+    code, out = run("add", plan, "--task", json.dumps(split), "--replaces", "mechanics")
+    assert code == 0, out
+    waiting = [t["id"] for t in load(plan)["tasks"] if "mechanics-core-only" in t["depends"]]
+    assert "core-loop" in waiting
+    extra = {"id": "polish-extra", "phase": "polish", "role": "programmer", "title": "One more",
+             "depends": ["polish-08"], "accept": ["reviewer accepts"]}
+    assert run("add", plan, "--task", json.dumps(extra), "--feeds", "full-playtest")[0] == 0
+    playtest = next(t for t in load(plan)["tasks"] if t["id"] == "full-playtest")
+    assert "polish-extra" in playtest["depends"]
+    assert run("add", plan, "--task", json.dumps(dict(extra, id="x-1")), "--feeds", "nope")[0] == 2
+    assert run("add", plan, "--task", json.dumps(dict(extra, id="x-2")),
+               "--replaces", "nope")[0] == 2
+
+
+def test_owned_paths_are_normalised_and_checked(tmp_path):
+    _, plan = init(tmp_path, brief_of("jam-2d-web"))
+    base = {"phase": "production", "role": "designer", "title": "t", "depends": ["fun-gate"],
+            "accept": ["x"]}
+    for index, bad in enumerate([".", "", "C:/game", "../out", "/etc", "a/../../b"]):
+        task = dict(base, id=f"bad-{index}", owns=[bad])
+        assert run("add", plan, "--task", json.dumps(task))[0] == 2, bad
+    data = load(plan)
+    for task in data["tasks"]:
+        if task["phase"] in ("setup", "design", "prototype", "fun-gate", "production"):
+            task["status"] = "done"
+    data["tasks"] += [dict(base, id="a", owns=["Levels\\Boss"], skills=[], human=False,
+                           status="todo", attempts=0, notes=[]),
+                      dict(base, id="b", owns=["./levels/boss/room/"], skills=[], human=False,
+                           status="todo", attempts=0, notes=[])]
+    plan.write_text(json.dumps(data), encoding="utf-8")
+    ids = [t["id"] for t in run("next", plan, "--max", "8")[1]["data"]["batch"]]
+    assert not ({"a", "b"} <= set(ids))
+
+
+def test_engine_content_folder_prefixes_game_content(tmp_path):
+    _, plan = init(tmp_path, brief_of("aaa-3d-unreal"))
+    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    assert load(plan)["content_root"] == "Content/IronMeridian/"
+    assert tasks["level-01"]["owns"] == ["Content/IronMeridian/levels/level-01/"]
+    assert tasks["pillars"]["owns"] == ["docs/design.md"]
+    assert tasks["playtest-harness"]["owns"] == ["tests/", "tools/bot/"]
+
+
+def test_effort_defaults_by_scope_and_dates_must_be_real(tmp_path):
+    brief = copy.deepcopy(brief_of("jam-2d-web"))
+    del brief["effort"]
+    _, plan = init(tmp_path / "a", brief)
+    data = load(plan)
+    assert data["effort"] == "arcade"
+    assert sum(t["id"].startswith("polish-") for t in data["tasks"]) == 8
+    brief["date"] = "2026-13-45"
+    path = tmp_path / "b.json"
+    path.write_text(json.dumps(brief), encoding="utf-8")
+    assert run("check-brief", path)[0] == 1

@@ -58,7 +58,9 @@ it asks none: it answers each one itself with the recommended option and records
 2. **Plan or resume.** No plan: `python scripts/orchestrate.py init --brief .forjia/brief.json
    --out .forjia/plan.json` ([plan format](references/plan-format.md)). A plan exists: run
    `orchestrate.py status .forjia/plan.json`, set each `doing` task back to `todo` (its worker
-   ended with the session) and re-review each `review` task. Never re-init over a plan.
+   ended with the session) and send each `review` task to a fresh reviewer again; never set a
+   `review` task to `todo` on resume, which would count a review round. Never re-init over a
+   plan.
 3. **Take a batch.** `orchestrate.py next .forjia/plan.json --max 4 --json`. Batch tasks own
    disjoint paths, so they run in parallel safely. Use `--max 1` when the host has no
    subagents.
@@ -67,16 +69,20 @@ it asks none: it answers each one itself with the recommended option and records
    subagent tool, or the main session, with the "Every worker" and role sections of
    [roles](references/roles.md). Give it the task JSON, the paths of `game.yaml`,
    `.forjia/brief.json` and the autonomy contract, nothing else. Workers return JSON reports.
-5. **Verify.** For each report: every path in `changed` lies under the task's `owns`, and
-   `git status --porcelain` shows nothing outside the batch's owned paths. Run the cheap `accept`
-   commands yourself. Append the report's `decisions` to `.forjia/decisions.json` with
-   `"auto": true` (only you write that file), and turn `requests` into new tasks
-   (`orchestrate.py add`). Then `set ID review`.
+5. **Verify.** For each report: every path in `changed` lies under the task's `owns` (a task
+   with no `owns` runs alone and may change any path), and `git status --porcelain`, leaving
+   out `.forjia/`, shows nothing outside the batch's owned paths. Run the cheap `accept`
+   commands yourself. Append the report's `decisions` to `.forjia/decisions.json` with today's
+   `date`, `"auto": true` and a `reason` (only you write that file), and turn `requests` into
+   new tasks (`orchestrate.py add`). Then `set ID review`.
 6. **Review.** Start a fresh `game-reviewer` (never the worker that built it) with the task, the
    report and the changed paths. `accept`: `set ID done --note "<evidence>"`. `fix`:
    `set ID todo --note "<fix list>"`; the next worker gets the list. A task that reaches
-   `failed`: split or simplify it with `add`, then `set ID skipped --note "<replaced by ...>"`.
-   A worker result `blocked` is handled the same way.
+   `failed`: add its split or simplified version with
+   `orchestrate.py add .forjia/plan.json --task '<json>' --replaces ID` (everything that waited
+   for ID now also waits for the new task), then `set ID skipped --note "<replaced by ...>"`.
+   A worker result `blocked` is handled the same way. `set ID todo` on a `failed` task resets its
+   review rounds.
 7. **Checkpoint.** After each batch: `orchestrate.py status .forjia/plan.json --progress
    .forjia/progress.md`, commit with message `checkpoint: <tasks done>`. When
    `milestone_reached` is past the milestone in `game.yaml`, run
@@ -88,8 +94,9 @@ it asks none: it answers each one itself with the recommended option and records
    prototype and the production tasks around the lesson, it never ends the run. `polish`:
    each pass follows `game-loop` (play, pick the weakest moment, change one thing, replay); two
    passes in a row that the reviewer finds not worth keeping end the passes early (mark the rest
-   `skipped`); in `ultra` add passes while they still pay off. `human` tasks: prepare everything
-   and `set ID handoff --note "<what the person does>"`.
+   `skipped`); in `ultra` add passes while they still pay off, each with
+   `--feeds full-playtest` and depending on the last pass. `human` tasks: the worker prepares
+   everything, then `set ID handoff --note "<what the person does>"` instead of the review.
 9. **Finish.** After `final-review`, run `orchestrate.py report .forjia/plan.json --brief
    .forjia/brief.json --out docs/one-shot-report.md`, commit, and tell the person with
    Explain to the user.

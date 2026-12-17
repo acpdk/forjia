@@ -93,8 +93,10 @@ with `"auto": true` ([bot fun gate](references/bot-fun-gate.md)).
 10. **Ask the verdict card.** Show the hypothesis, the last round's measures and one quote per
     finding. Write `verdict` (`passed` or `killed`), `verdict_reason` and `owner_confirmed: true`
     only after the person chose. Record the card in `.forjia/decisions.json`.
-11. **One-shot runs: bot mode instead of steps 4, 6, 7 and 10.** Set `"mode": "bot"` in the
-    gate. Each round: the bot plays the greybox at least the scope minimum of times, then
+11. **One-shot runs: bot mode instead of steps 4, 6, 7 and 10, with no cards at steps 3 and
+    8.** Set `"mode": "bot"` in the gate. The success signal is the bot bands and the round
+    limit is the scope's; at step 8 the reviewer's `round_decision` (keep, change, kill) is the
+    decision, and at the round limit without a keep it is kill. Each round: the bot plays the greybox at least the scope minimum of times, then
     `python scripts/summarize_bot_runs.py .forjia/bot-runs/<round>/ --json` gives the measures,
     and one change per round as usual. The verdict comes from a fresh reviewer agent:
     `reviewer_confirmed: true`, `owner_confirmed` stays false. Example:

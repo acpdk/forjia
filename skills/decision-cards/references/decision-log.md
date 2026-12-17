@@ -34,7 +34,8 @@
 | `recommended` | The option recommended on the card. |
 | `free_text` | `true` when the person used the free option. |
 | `reopen` | `true` when this entry replaces an earlier decision on the same question. |
-| `auto` | `true` when the AI took it during a one-shot run without asking. The final report lists these so the person can change any. |
+| `kickoff` | `true` for a card answered in the one-shot kickoff round (`gamedev-start`). |
+| `auto` | `true` when the AI took it during a one-shot run without asking. An `auto` question may repeat without `reopen`. The final report lists these so the person can change any. |
 | `reason` | Why that option, in one sentence (required in spirit for `auto` entries). |
 
 Read the log before asking; an entry with the same question means the decision is taken. When the

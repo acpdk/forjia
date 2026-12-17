@@ -41,6 +41,9 @@ One JSON object per line in `.forjia/bot-runs/<round>/*.jsonl`:
 1. Run at least the scope minimum of bot playthroughs (jam 20, indie 50, aa 100, aaa 200;
    common practice), both policies.
 2. `python scripts/summarize_bot_runs.py .forjia/bot-runs/<round>/ --json` gives the measures.
+   `action_variety_rate` needs `actions_available` on `run_start`, and
+   `median_seconds_to_first_success` needs `success` events; without them the gate cannot pass,
+   so the harness must log both. Keep each round in its own folder so logs never mix.
 3. Save three to five captures of typical moments (first success, a fail, the stuck places).
 4. Write the round: `bot_runs`, `bot_log`, `measures`, observations from the numbers and the
    captures, then one decision: keep, change exactly one thing, or kill.
@@ -54,8 +57,9 @@ One JSON object per line in `.forjia/bot-runs/<round>/*.jsonl`:
 
 ## The verdict
 
-A fresh `game-reviewer` reads the hypothesis, the measures and the captures and answers keep or
-change. Write `verdict`, `verdict_reason` and `reviewer_confirmed: true`, leave
+A fresh `game-reviewer` reads the hypothesis, the measures and the captures and gives a
+`round_decision`: `keep`, `change` (the one change) or `kill`. At the scope's round limit
+(jam 2, indie 4, aa 6, aaa 6) without a keep, the decision is `kill`. Write `verdict`, `verdict_reason` and `reviewer_confirmed: true`, leave
 `owner_confirmed: false`, and record the verdict in `.forjia/decisions.json` with `"auto": true`.
 A `kill` verdict replans the core loop around the lesson; the run continues.
 

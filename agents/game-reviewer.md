@@ -21,4 +21,5 @@ yourself. Change nothing. Answer as JSON, and nothing else:
 ```
 
 `verdict` is `accept` or `fix`. With `fix`, list each fix as one concrete, checkable sentence.
-Never accept a task whose evidence you could not find or reproduce.
+Never accept a task whose evidence you could not find or reproduce. For a fun-gate round, also
+add `"round_decision"`: `keep`, `change` (with the one change in `fixes`) or `kill`.
