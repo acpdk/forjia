@@ -1,3 +1,5 @@
+# Vendored from awesome-gamedev-agent-skills at commit 70affc7 (Apache-2.0).
+# Modified by ForjIA: paths changed for the flat skills/ layout.
 """Exercise the exact pygame-ce and LÖVE examples published in the skills."""
 import importlib.metadata
 import os

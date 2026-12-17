@@ -2,14 +2,14 @@
 
 ForjIA builds on [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills)
 (Apache-2.0), vendored at commit `70affc740b0922045f13f673e582c9605b3e7069` (2026-12-16). This file
-records what was done with each upstream skill. `catalog.yaml` holds the same status per skill.
+records what was done with each upstream skill. The vendored tests in `tests/upstream/` carry the same notice in their first lines. `catalog.yaml` holds the same status per skill.
 
 ## Statuses
 
 | Status | Meaning |
 |---|---|
 | replaced | A ForjIA skill took over the job; the upstream text was used as one of its sources. |
-| adopted | Vendored under its own name, flat in `skills/`. Checked: frontmatter and links pass `forjia skills validate --strict`, names of replaced skills were updated, and skills that overlap a ForjIA skill now name it under "Related skills". The body is upstream's. |
+| adopted | Vendored under its own name, flat in `skills/`. Checked: frontmatter and links pass `forjia skills validate --strict`, names of replaced skills were updated, and skills that overlap a ForjIA skill now name it under "Related skills". The body is upstream's. Every adopted skill that ForjIA changed ends with a "Modified by ForjIA" notice, as Apache-2.0 section 4(b) requires; `unchanged` skills are byte-identical to upstream. |
 | improved | Adopted and then rewritten in part by ForjIA. None yet. |
 | dropped | Not vendored. None: the engines outside ForjIA's five-engine contract stay available for people who already use them. |
 

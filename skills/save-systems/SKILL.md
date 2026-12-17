@@ -236,3 +236,8 @@ Last verified: 2026-11-11.
   must be set before it works; Cross-Platform is the recommended OS setting for Auto-Cloud roots;
   Dynamic Cloud Sync can change files mid-session
   (https://partner.steamgames.com/doc/features/cloud).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

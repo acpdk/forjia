@@ -217,3 +217,8 @@ Godot and Unreal documentation reviewed 2026-12-14.
   (https://create.roblox.com/docs/assistant/skills.md).
 - RenderDoc 1.47 (2026-10-31), Tracy 0.15.0 (2026-11-05), Unity Project Auditor package 3.2.0
   (2026-11-03): GitHub releases and the Unity package registry.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

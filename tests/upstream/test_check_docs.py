@@ -1,3 +1,5 @@
+# Vendored from awesome-gamedev-agent-skills at commit 70affc7 (Apache-2.0).
+# Modified by ForjIA: paths changed for the flat skills/ layout.
 """End-to-end tests for the game-docs documentation checker."""
 
 from __future__ import annotations

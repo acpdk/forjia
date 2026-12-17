@@ -257,3 +257,8 @@ Last verified: 2026-12-14 against Phaser 4.3.0.
   [Phaser 3 to 4 article](https://phaser.io/news/2026/04/migrating-from-phaser-3-to-phaser-4-what-you-need-to-know),
   [4.3 migration notes](https://github.com/phaserjs/phaser/blob/v4.3.0/changelog/v4/4.3/CHANGELOG-v4.3.0.md),
   [DataManager](https://github.com/phaserjs/phaser/blob/v4.3.0/src/data/DataManager.js).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: renamed links.

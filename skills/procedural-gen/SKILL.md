@@ -211,3 +211,8 @@ Last verified: 2026-11-11.
   `rand_weighted` exists; `FastNoiseLite.frequency` defaults to 0.01
   (https://github.com/godotengine/godot/blob/4.7-stable/doc/classes/RandomNumberGenerator.xml).
 - The seed sweep and SplitMix64 outputs were run on Python 3.12.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

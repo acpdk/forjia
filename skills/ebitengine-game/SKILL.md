@@ -238,3 +238,8 @@ using Go 1.27.5. The v2.10.6 starter was also tested with Go 1.25.0 and Xvfb.
   [v2.10.5...v2.10.6 diff](https://github.com/hajimehoshi/ebiten/compare/v2.10.5...v2.10.6),
   [issue 4015](https://github.com/hajimehoshi/ebiten/issues/4015),
   [repository skills](https://github.com/hajimehoshi/ebiten/tree/main/skills).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: renamed links.

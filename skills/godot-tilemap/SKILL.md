@@ -190,3 +190,8 @@ Sources: [TileMapLayer @ 4.8-stable](https://github.com/godotengine/godot/blob/4
 [TileSetAtlasSource @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/tilemap/doc_classes/TileSetAtlasSource.xml),
 [tile_map_layer.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/modules/tilemap/tile_map_layer.cpp),
 [Using TileMaps](https://docs.godotengine.org/en/stable/tutorials/2d/using_tilemaps.html).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

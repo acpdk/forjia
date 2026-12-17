@@ -180,3 +180,8 @@ Last verified: 2026-11-30.
 - PhantomCamera (Godot addon) latest release v0.12, 17 November 2026 (needs Godot 4.4+;
   `dead_zone_width`/`dead_zone_height` became `Vector2`)
   (https://github.com/ramokz/phantom-camera/releases/tag/v0.12).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

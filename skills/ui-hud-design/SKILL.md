@@ -146,3 +146,8 @@ layout at several screen sizes."
 - Upstream `game-ui-ux` skill, awesome-gamedev-agent-skills (Apache-2.0): scaling, safe area, focus,
   screen stack and event-driven HUD, rewritten here.
 - Last verified: 2026-12-17.
+
+---
+
+Based in part on the `game-ui-ux` skill of [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit
+`70affc7` (Apache-2.0), rewritten and extended by ForjIA.

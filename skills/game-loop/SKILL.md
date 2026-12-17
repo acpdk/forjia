@@ -117,3 +117,8 @@ Stay within permission for costs, publishing and external actions.
 Verified 2026-12-14. If you can watch video and hear audio, review a recording of a hard
 moment. Compare the first warning, the player's response and the sound cue frame by frame.
 Otherwise use screenshots and state traces. The checkpoint helper uses Python 3.10+.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

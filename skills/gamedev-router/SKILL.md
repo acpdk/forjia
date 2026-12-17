@@ -158,3 +158,8 @@ done I'll run the game and show you a screenshot."
 
 - Upstream `router` skill, awesome-gamedev-agent-skills (Apache-2.0): engine detection, custom
   engines and the routing table, adapted for a flat layout and the ForjIA skills.
+
+---
+
+Based in part on the `router` skill of [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit
+`70affc7` (Apache-2.0), rewritten and extended by ForjIA.

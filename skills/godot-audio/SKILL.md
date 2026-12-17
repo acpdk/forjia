@@ -155,3 +155,8 @@ with errors only for names your project supplies, and the notes below match the 
   [Audio buses](https://docs.godotengine.org/en/stable/tutorials/audio/audio_buses.html),
   [Exporting for the Web: audio playback](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html),
   [AudioServer](https://docs.godotengine.org/en/stable/classes/class_audioserver.html).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

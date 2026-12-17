@@ -197,3 +197,8 @@ Last verified: 2026-11-30.
   macOS 26 and 147+ on all Apple Silicon macOS; Firefox on Linux and Android not yet in stable
   (https://github.com/gpuweb/gpuweb/wiki/Implementation-Status). Keep a WebGL 2 path for a web
   game.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

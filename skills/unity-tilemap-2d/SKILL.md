@@ -189,3 +189,8 @@ the Unity package registry. No Unity Editor was run.
 - Manual: https://docs.unity.com/en-us/engine/6000.3/manual/unity2d/tilemaps/reference/tilemap
 - `script eval` is a `com.unity.pipeline` command, checked against 1.0.1:
   https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/index.html
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

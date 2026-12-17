@@ -131,3 +131,8 @@ Last verified: 2026-11-11.
   (https://docs.godotengine.org/en/4.7/classes/class_astargrid2d.html).
 - Godot 4.7 `NavigationAgent2D`: `avoidance_enabled`, `velocity`, `velocity_computed`
   (https://docs.godotengine.org/en/4.7/classes/class_navigationagent2d.html).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

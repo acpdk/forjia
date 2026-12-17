@@ -1,3 +1,5 @@
+# Vendored from awesome-gamedev-agent-skills at commit 70affc7 (Apache-2.0).
+# Modified by ForjIA: paths changed for the flat skills/ layout.
 #!/usr/bin/env python3
 """Offline regression tests for the skill's project and release helpers.
 

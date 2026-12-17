@@ -218,3 +218,8 @@ Last verified: 2026-11-30.
   (https://yarnspinner.dev, https://yarnspinner.dev/docs/changelog/godot-gdscript/,
   https://github.com/YarnSpinnerTool/YarnSpinner-Godot-GDScript,
   https://github.com/YarnSpinnerTool/YarnSpinner-Godot).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added, renamed links.

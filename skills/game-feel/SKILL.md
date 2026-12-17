@@ -151,3 +151,8 @@ players who find them uncomfortable."
 - Upstream `game-feel` skill, awesome-gamedev-agent-skills (Apache-2.0): tiers and feedback bundles,
   rewritten here.
 - Last verified: 2026-12-17.
+
+---
+
+Based in part on the `game-feel` skill of [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit
+`70affc7` (Apache-2.0), rewritten and extended by ForjIA.

@@ -183,3 +183,8 @@ Last verified: 2026-11-11.
   Massive Scale", GDC 2015 AI Summit (https://www.gdcvault.com/play/1021848); Unity package
   registry (https://packages.unity.com/com.unity.behavior); GitHub releases of
   limbonaut/limboai and bitbrain/beehave.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added.

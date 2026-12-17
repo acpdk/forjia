@@ -259,3 +259,8 @@ Last verified: 2026-11-11.
   `vendor_id` and `product_id` on Windows, Linux, macOS and iOS, and `steam_input_index` on
   desktop only (https://github.com/godotengine/godot/blob/4.7-stable/doc/classes/Input.xml).
 - The binding audit and action buffer above were run on Godot 4.7.2 headless.
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: ForjIA companions added, renamed links.
