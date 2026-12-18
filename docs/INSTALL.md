@@ -63,6 +63,22 @@ game needs (engine, Blender, texture and audio tools, editor plugins) with the i
 your system, and `forjia setup apply` runs the safe steps after you agree. The `tool-setup` skill
 walks the agent through it.
 
+Two engines need a one-time step by you before a run, because they need your own account:
+Unreal Engine (Epic Games account, EULA, Unreal Engine 5 installed) and Unity (Unity Hub sign-in,
+a licence and an editor). Godot and three.js need none. An optional Freesound key
+(`FREESOUND_API_KEY`, set in the environment, never in a file) adds more CC0 sounds. The full
+list: [USAGE.md](USAGE.md#1-before-you-start).
+
+## Check the install
+
+```sh
+forjia doctor          # ok: true, or the list of what is missing
+forjia skills list     # every installed skill
+```
+
+Then open your agent in an empty folder and say "I want to make a game about ..."; the
+[usage guide](USAGE.md) walks through the rest.
+
 ## Updating
 
 Run the installer again. It reinstalls the toolkit and links any new skills; existing links and
