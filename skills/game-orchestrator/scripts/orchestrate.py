@@ -218,7 +218,8 @@ def platform_problems(platform, targets) -> list[str]:
 def devices(brief: dict) -> set[str]:
     platform = brief.get("platform")
     profiles = platform.get("profiles") if isinstance(platform, dict) else None
-    return {p.get("device") for p in profiles or [] if isinstance(p, dict)}
+    return {p["device"] for p in profiles or [] if isinstance(p, dict)
+            and isinstance(p.get("device"), str)}
 
 
 def soul_problems(soul) -> list[str]:

@@ -14,7 +14,7 @@ dump format; capture names; resolutions and aspect ratios; per-engine scaling se
 | Levels | Long levels with optional depth | Levels or rooms of a few minutes, each ending at a save; the level's length never exceeds the session |
 | Performance | 60 fps at the base resolution on the reference machine | 30 or 60 fps cap the phone holds through a 10 min soak with 20–30 % of the frame free (engine-optimization, mobile-and-handheld); memory and download budgets set; mid-range phone first |
 | Orientation | Landscape | Portrait or landscape, chosen once at kickoff and locked |
-| Resolutions | The base plus the ones the person asked (1440p, 4K, 720p, ultrawide) | At least two aspect ratios: a tall phone (about 20:9) and a tablet or older phone (4:3 or 16:9) |
+| Resolutions | The base plus the ones the person asked (1440p, 4K, 720p, ultrawide) | At least two screen shapes 15 % apart: a tall phone (about 20:9) and a tablet or 16:9 phone |
 | Audio | Headphones or speakers | Often muted: every sound cue also has a visual cue; haptics on hits and presses |
 | Onboarding | Show the key or button glyph of the active device | Show the gesture, on the spot, the first time it is needed |
 
@@ -28,6 +28,7 @@ Example: [platform-pc-and-mobile.json](../assets/platform-pc-and-mobile.json).
 
 | Field | Meaning |
 |---|---|
+| `screens` | Top level: every screen of the game (`title`, `hud`, `pause`, `settings`, `ending`...); the `ui` and `captures` checks need each at every resolution of every profile |
 | `device` | `pc` or `mobile` |
 | `orientation` | `landscape` or `portrait`, as in the brief |
 | `resolutions` | Every resolution the brief asked, plus any the plan adds; the first is the base the UI is laid out at |
@@ -58,12 +59,16 @@ and prints each visible control's global rectangle), to `.forjia/platform/ui/`:
 `kind` is `button` (anything the player presses or clicks), `text` or `icon`. `rect` is
 `[x, y, width, height]` in screen pixels. `safe_area` is `[left, top, right, bottom]` insets in
 pixels (Godot `DisplayServer.get_display_safe_area()`, Unity `Screen.safeArea`); mobile only.
+`dpi` is the density of the device the resolution stands for: at the reference resolution it
+must equal the plan's `reference_screen.dpi`, and it is never below 160, since a low dpi shrinks
+every required size. Mark on-screen touch controls `button`, so their size and spacing are
+checked.
 
 ## Capture names
 
 `.forjia/platform/captures/<device>-<W>x<H>-<screen>.png`, for example
 `mobile-1080x2400-hud.png`, made with `forjia engine capture --resolution WxH`. Every screen
-captured at one resolution of a device is captured at all of them.
+in the plan's `screens` is captured at every resolution of every profile.
 
 ## Resolutions and aspect ratios
 

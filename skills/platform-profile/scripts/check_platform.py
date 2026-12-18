@@ -13,16 +13,18 @@ and how the mechanics change. Format and defaults: references/profiles.md.
 
 Subcommands (each prints one JSON object with --json):
   brief FILE                       the "platform" object of a brief or of game.yaml (JSON) is
-                                   valid and agrees with its targets
-  plan PLAN [--brief FILE]         every profile of the brief is planned on every axis, each
+                                   valid and agrees with its targets (game.yaml's answers file,
+                                   .forjia/answers.json, holds it under "game")
+  plan PLAN --brief FILE           every profile of the brief is planned on every axis, each
                                    device's rules hold (touch on mobile, keyboard and mouse on
                                    PC, sizes, session, budgets), and a mobile profile is never
                                    the PC one with touch added
-  ui DUMP... --plan PLAN           UI layout dumps from the engine: every screen at every
+  ui DUMP... --plan PLAN           UI layout dumps from the engine: every planned screen at every
                                    resolution of its device, touch targets and text big enough,
                                    nothing outside the screen or the phone's safe area
   captures DIR --plan PLAN         DIR holds <device>-<W>x<H>-<screen>.png for every resolution
-                                   of every profile, each PNG at its stated size
+                                   of every profile for every planned screen, each PNG at its
+                                   stated size
 
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """
@@ -45,6 +47,7 @@ DEVICES = ("pc", "mobile")
 ORIENTATIONS = ("landscape", "portrait")
 PC_TARGETS = {"windows", "linux", "macos", "web", "steamdeck"}
 PHONE_TARGETS = {"android", "ios"}
+MOBILE_TARGETS = PHONE_TARGETS | {"web"}  # a phone browser game is a mobile profile on web
 RES_RE = re.compile(r"^([1-9]\d{2,4})x([1-9]\d{2,4})$")
 CAPTURE_RE = re.compile(r"^(pc|mobile)-(\d+x\d+)-([a-z0-9][a-z0-9_-]*)\.png$")
 AXES = ("input", "ui", "session", "performance", "levels", "mechanics")
@@ -58,7 +61,11 @@ MOBILE_SESSION_MAX_MIN = 10  # a phone game is played in short breaks; common pr
 MOBILE_HEADROOM_PCT = 20  # engine-optimization, mobile-and-handheld: 20-30 % of the frame free
 SOAK_MINUTES = 10  # performance-budgets soak rule: thermal throttling shows after minutes
 MOBILE_FPS = (30, 60)  # caps that divide a 60 Hz display; engine-optimization reference
-MIN_ASPECTS_MOBILE = 2  # phones differ (tall phones, tablets); common practice
+ASPECT_SPREAD = 1.15  # tall phones (~20:9) to 16:9 phones and 4:3 tablets; common practice
+PC_ONLY_WORDS = ("click", "mouse", "keyboard", "wasd", "key ", "gamepad", "trigger")
+MECHANIC_WORDS = ("aim", "timing", "window", "level", "room", "session", "save", "timer",
+                  "speed", "difficulty", "simultaneous", "assist")
+MIN_DUMP_DPI = 160  # the dp baseline; phones and tablets sold today are denser; common practice
 MAX_BYTES = 5_000_000
 
 
@@ -78,18 +85,19 @@ def read_json(path: Path, what: str):
 
 
 def size_of(text) -> tuple[int, int] | None:
-    match = RES_RE.match(text) if isinstance(text, str) else None
+    match = RES_RE.fullmatch(text) if isinstance(text, str) else None
     return (int(match[1]), int(match[2])) if match else None
 
 
-def aspect(size: tuple[int, int]) -> str:
-    width, height = size
-    div = math.gcd(width, height)
-    return f"{width // div}:{height // div}"
-
-
 def number(value) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and math.isfinite(value))
+
+
+def res_list(prof: dict) -> list[str]:
+    """A profile's resolutions as strings; anything else is reported by resolution_problems."""
+    value = prof.get("resolutions")
+    return [r for r in value if isinstance(r, str)] if isinstance(value, list) else []
 
 
 def part(prof: dict, key: str) -> dict:
@@ -153,8 +161,8 @@ def profile_problems(platform, targets: list | None = None) -> list[str]:
         found += resolution_problems(where, prof.get("resolutions"), orientation)
     if targets is not None:
         names = {t for t in targets if isinstance(t, str)}
-        if "mobile" in seen and not names & PHONE_TARGETS:
-            found.append("a mobile profile needs android or ios in 'targets'")
+        if "mobile" in seen and not names & MOBILE_TARGETS:
+            found.append("a mobile profile needs android, ios or web in 'targets'")
         if names & PHONE_TARGETS and "mobile" not in seen:
             found.append("'targets' has android or ios but there is no mobile profile: a phone "
                          "game is designed for touch, not ported")
@@ -185,20 +193,26 @@ def resolution_problems(where: str, resolutions, orientation) -> list[str]:
 # ---------------------------------------------------------------- plan
 
 
-def plan_platform(plan) -> dict:
-    if not isinstance(plan, dict) or not isinstance(plan.get("profiles"), list):
-        raise InputError("the platform plan must be an object with a 'profiles' list")
-    keys = ("device", "orientation", "resolutions")
-    return {"profiles": [{k: p[k] for k in keys if k in p} for p in plan["profiles"]
-                         if isinstance(p, dict)]}
+def planned_devices(platform) -> list:
+    profiles = platform.get("profiles") if isinstance(platform, dict) else None
+    return profiles if isinstance(profiles, list) else []
 
 
 def plan_problems(plan, platform) -> tuple[list[str], list[str]]:
     if not isinstance(plan, dict) or not isinstance(plan.get("profiles"), list):
         raise InputError("the platform plan must be an object with a 'profiles' list")
     found, warnings = [], []
-    planned = {p.get("device"): p for p in plan["profiles"] if isinstance(p, dict)}
-    wanted = {p["device"]: p for p in platform.get("profiles", []) if isinstance(p, dict)
+    if not isinstance(plan.get("screens"), list) or not plan["screens"] or \
+            not all(isinstance(x, str) and x.strip() for x in plan["screens"]):
+        found.append("'screens' must list every screen of the game (title, hud, pause...); "
+                     "ui dumps and captures must show each at every resolution")
+    planned = {p["device"]: p for p in plan["profiles"] if isinstance(p, dict)
+               and p.get("device") in DEVICES}
+    for p in plan["profiles"]:
+        if not isinstance(p, dict) or p.get("device") not in DEVICES:
+            found.append(f"profile {str(p)[:40]}: device must be pc or mobile")
+    profiles = platform.get("profiles") if isinstance(platform, dict) else None
+    wanted = {p["device"]: p for p in profiles or [] if isinstance(p, dict)
               and p.get("device") in DEVICES}
     for device in wanted.keys() - planned.keys():
         found.append(f"{device}: in the brief but not planned")
@@ -213,7 +227,7 @@ def plan_problems(plan, platform) -> tuple[list[str], list[str]]:
         if prof.get("orientation", orientation) != orientation:
             found.append(f"{where}: orientation differs from the brief's {orientation}")
         found += resolution_problems(where, prof.get("resolutions"), orientation)
-        missing = [r for r in brief.get("resolutions", []) if r not in prof.get("resolutions", [])]
+        missing = [r for r in res_list(brief) if r not in res_list(prof)]
         if missing:
             found.append(f"{where}: brief resolutions not planned: {', '.join(missing)}")
         for axis in AXES:
@@ -277,7 +291,7 @@ def pc_rules(prof: dict) -> tuple[list[str], list[str]]:
     schemes = schemes_of(prof)
     if "gamepad" not in schemes:
         warnings.append("no gamepad scheme: many PC players use one (Steam Input)")
-    base = size_of((prof.get("resolutions") or [None])[0])
+    base = size_of((res_list(prof) or [None])[0])
     text_px = part(prof, "ui").get("min_text_px")
     need = PC_TEXT_PX_1080 * (base[1] / 1080 if base else 1)
     if not number(text_px) or text_px < need:
@@ -296,8 +310,13 @@ def mobile_rules(prof: dict) -> tuple[list[str], list[str]]:
         if not number(touches) or touches > MAX_TOUCHES:
             found.append(f"action {act.get('action', '?')!r} needs {touches} fingers at once; "
                          f"at most {MAX_TOUCHES} (one per thumb)")
-        if "hover" in str(act.get("touch", "")).lower():
+        binding = f" {act.get('touch', '')} ".lower()
+        if "hover" in binding:
             found.append(f"action {act.get('action', '?')!r} uses hover: a finger cannot hover")
+        pc_words = [w.strip() for w in PC_ONLY_WORDS if w in binding]
+        if pc_words:
+            found.append(f"action {act.get('action', '?')!r}: touch binding names "
+                         f"{', '.join(pc_words)}; describe the gesture or on-screen control")
     ui = part(prof, "ui")
     dpi = part(prof, "reference_screen").get("dpi")
     if not number(dpi) or dpi < 100:
@@ -316,10 +335,10 @@ def mobile_rules(prof: dict) -> tuple[list[str], list[str]]:
         found.append("ui.hover must be false: no tooltip or menu may need a pointer to hover")
     if prof.get("safe_area") is not True:
         found.append("safe_area must be true: notches, rounded corners and the home bar")
-    sizes = [size_of(r) for r in prof.get("resolutions", []) if size_of(r)]
-    if len({aspect(s) for s in sizes}) < MIN_ASPECTS_MOBILE:
-        found.append(f"resolutions must cover at least {MIN_ASPECTS_MOBILE} aspect ratios "
-                     "(a tall phone and a tablet or older phone)")
+    ratios = [max(s) / min(s) for s in map(size_of, res_list(prof)) if s]
+    if not ratios or max(ratios) / min(ratios) < ASPECT_SPREAD:
+        found.append("resolutions must cover screen shapes at least 15 % apart (a tall phone "
+                     "and a tablet or 16:9 phone), not two phones of almost the same shape")
     session = part(prof, "session")
     minutes = span(session.get("minutes"))
     if minutes and minutes[1] > MOBILE_SESSION_MAX_MIN:
@@ -340,9 +359,16 @@ def mobile_rules(prof: dict) -> tuple[list[str], list[str]]:
     for key in ("memory_mb", "download_mb"):
         if not number(perf.get(key)) or perf[key] <= 0:
             found.append(f"performance.{key} must be a budget in MB")
-    if isinstance(prof.get("mechanics"), list) and not prof["mechanics"]:
+    mechanics = prof.get("mechanics")
+    if isinstance(mechanics, list) and not mechanics:
         found.append("mechanics is empty: say how the rules change for touch and short "
                      "sessions (aim help, fewer simultaneous actions, shorter levels...)")
+    actions = {str(a.get("action", "")).lower() for a in actions_of(prof)} - {""}
+    for item in mechanics if isinstance(mechanics, list) else []:
+        text = str(item).lower()
+        if not any(w in text for w in MECHANIC_WORDS) and not any(a in text for a in actions):
+            found.append(f"mechanic {str(item)[:40]!r} names no action and no rule (aim, "
+                         "timing, level, room, session, save...): say what changes")
     return found, warnings
 
 
@@ -365,11 +391,15 @@ def sameness_problems(planned: dict) -> list[str]:
 # ---------------------------------------------------------------- ui dumps
 
 
-def plan_profiles(plan) -> dict:
+def plan_profiles(plan) -> tuple[dict, set[str]]:
+    """The plan's profiles by device and its screen inventory."""
     if not isinstance(plan, dict) or not isinstance(plan.get("profiles"), list):
         raise InputError("the platform plan must be an object with a 'profiles' list")
-    return {p["device"]: p for p in plan["profiles"] if isinstance(p, dict)
-            and p.get("device") in DEVICES}
+    screens = plan.get("screens")
+    if not isinstance(screens, list) or not screens:
+        raise InputError("the platform plan has no 'screens' list; run the plan check first")
+    return ({p["device"]: p for p in plan["profiles"] if isinstance(p, dict)
+             and p.get("device") in DEVICES}, {str(x) for x in screens})
 
 
 def rect_of(element) -> tuple[float, float, float, float] | None:
@@ -396,10 +426,10 @@ def dump_problems(dump, profiles: dict, name: str) -> list[str]:
         return [f"{name}: a UI dump must be a JSON object"]
     device, screen = dump.get("device"), dump.get("screen")
     where = f"{name} ({device} {screen} {dump.get('resolution')})"
-    if device not in profiles:
+    if not isinstance(device, str) or device not in profiles:
         return [f"{where}: device is not in the platform plan"]
     prof, size = profiles[device], size_of(dump.get("resolution"))
-    if size is None or dump["resolution"] not in prof.get("resolutions", []):
+    if size is None or dump["resolution"] not in res_list(prof):
         return [f"{where}: resolution must be one of {device}'s planned resolutions"]
     ui = part(prof, "ui")
     found = []
@@ -410,6 +440,13 @@ def dump_problems(dump, profiles: dict, name: str) -> list[str]:
         dpi = dump.get("dpi", ref.get("dpi"))
         if not number(dpi) or dpi <= 0:
             return [f"{where}: needs 'dpi' (or reference_screen.dpi in the plan)"]
+        if ref.get("resolution") == dump["resolution"] and number(ref.get("dpi")) \
+                and dpi != ref["dpi"]:
+            return [f"{where}: dpi {dpi:g} differs from the plan's reference phone "
+                    f"({ref['dpi']:g}); sizes are judged at the real density"]
+        if dpi < MIN_DUMP_DPI:
+            return [f"{where}: dpi {dpi:g} is below {MIN_DUMP_DPI}; a low dpi shrinks "
+                    "every required size"]
         inset = dump.get("safe_area")
         if not (isinstance(inset, list) and len(inset) == 4 and all(number(v) for v in inset)):
             found.append(f"{where}: needs safe_area [left, top, right, bottom] insets in px")
@@ -421,7 +458,7 @@ def dump_problems(dump, profiles: dict, name: str) -> list[str]:
         text_px = or_default(ui.get("min_text_px"), MOBILE_TEXT_PX_PER_100_DPI * ref_dpi / 100) \
             * dpi / ref_dpi
     else:
-        base = size_of((prof.get("resolutions") or ["1920x1080"])[0]) or (1920, 1080)
+        base = size_of((res_list(prof) or ["1920x1080"])[0]) or (1920, 1080)
         text_px = or_default(ui.get("min_text_px"), PC_TEXT_PX_1080) * height / base[1]
         target_px = spacing_px = None
     elements = dump.get("elements")
@@ -457,23 +494,18 @@ def dump_problems(dump, profiles: dict, name: str) -> list[str]:
 
 
 def coverage_problems(seen: dict[tuple[str, str], set[str]], profiles: dict,
-                      what: str) -> list[str]:
-    """Every screen shown at one resolution of a device is shown at all of them."""
+                      what: str, screens: set[str]) -> list[str]:
+    """Every screen of the plan is shown at every resolution of every device."""
     found = []
     for device, prof in profiles.items():
-        screens = set().union(*(s for (d, _), s in seen.items() if d == device)) \
-            if any(d == device for d, _ in seen) else set()
-        if not screens:
-            found.append(f"{device}: no {what} at all")
-            continue
-        for res in prof.get("resolutions", []):
+        for res in res_list(prof):
             missing = screens - seen.get((device, res), set())
             if missing:
                 found.append(f"{device} {res}: no {what} of {', '.join(sorted(missing))}")
     return found
 
 
-def ui_problems(paths: list[Path], profiles: dict) -> tuple[list[str], int]:
+def ui_problems(paths: list[Path], profiles: dict, screens: set[str]) -> tuple[list[str], int]:
     files = [f for p in paths for f in (sorted(p.glob("*.json")) if p.is_dir() else [p])]
     if not files:
         raise InputError("no UI dump (.json) found")
@@ -482,9 +514,9 @@ def ui_problems(paths: list[Path], profiles: dict) -> tuple[list[str], int]:
         dump = read_json(file, "UI dump")
         found += dump_problems(dump, profiles, file.name)
         if isinstance(dump, dict) and dump.get("screen"):
-            seen.setdefault((dump.get("device"), dump.get("resolution")), set()).add(
-                str(dump["screen"]))
-    return found + coverage_problems(seen, profiles, "UI dump"), len(files)
+            seen.setdefault((str(dump.get("device")), str(dump.get("resolution"))),
+                            set()).add(str(dump["screen"]))
+    return found + coverage_problems(seen, profiles, "UI dump", screens), len(files)
 
 
 # ---------------------------------------------------------------- captures
@@ -498,11 +530,11 @@ def png_size(path: Path) -> tuple[int, int] | None:
     return struct.unpack(">II", head[16:24])
 
 
-def capture_problems(folder: Path, profiles: dict) -> tuple[list[str], int]:
+def capture_problems(folder: Path, profiles: dict, screens: set[str]) -> tuple[list[str], int]:
     if not folder.is_dir():
         raise InputError(f"capture folder not found: {folder}")
     found, seen, count = [], {}, 0
-    for file in sorted(folder.glob("*.png")):
+    for file in sorted(f for f in folder.glob("*.png") if f.is_file()):
         match = CAPTURE_RE.match(file.name)
         if not match:
             found.append(f"{file.name}: name it <device>-<W>x<H>-<screen>.png")
@@ -514,10 +546,10 @@ def capture_problems(folder: Path, profiles: dict) -> tuple[list[str], int]:
             found.append(f"{file.name}: not a PNG")
         elif size != size_of(res):
             found.append(f"{file.name}: image is {size[0]}x{size[1]}, not {res}")
-        if device in profiles and res not in profiles[device].get("resolutions", []):
+        if device in profiles and res not in res_list(profiles[device]):
             found.append(f"{file.name}: {res} is not a planned {device} resolution")
         seen.setdefault((device, res), set()).add(screen)
-    return found + coverage_problems(seen, profiles, "capture"), count
+    return found + coverage_problems(seen, profiles, "capture", screens), count
 
 
 # ---------------------------------------------------------------- cli
@@ -546,23 +578,21 @@ def run(args) -> int:
         what = "platform"
     elif args.command == "plan":
         plan = read_json(Path(args.plan), "platform plan")
-        if args.brief:
-            doc = read_json(Path(args.brief), "brief")
-            platform = platform_of(doc)
-            problems = profile_problems(platform, targets_of(doc))
-        else:  # guided games keep the profiles in game.yaml; check the plan's own
-            platform = plan_platform(plan)
-            problems = profile_problems(platform)
+        doc = read_json(Path(args.brief), "brief")
+        if not isinstance(doc, dict):
+            raise InputError("the brief must be a JSON object")
+        platform = platform_of(doc)
+        problems = profile_problems(platform, targets_of(doc))
         more, warnings = plan_problems(plan, platform)
         problems += more
-        what = f"{len(platform.get('profiles', []) or [])} profile(s)"
+        what = f"{len(planned_devices(platform))} profile(s)"
     elif args.command == "ui":
         problems, count = ui_problems([Path(p) for p in args.dumps],
-                                      plan_profiles(read_json(Path(args.plan), "platform plan")))
+                                      *plan_profiles(read_json(Path(args.plan), "platform plan")))
         what = f"{count} UI dump(s)"
     else:
         problems, count = capture_problems(
-            Path(args.folder), plan_profiles(read_json(Path(args.plan), "platform plan")))
+            Path(args.folder), *plan_profiles(read_json(Path(args.plan), "platform plan")))
         what = f"{count} capture(s)"
     summary = f"{what}: " + ("pass" if not problems else f"{len(problems)} problem(s)")
     return emit(args, not problems, summary, {"problems": problems}, warnings)
@@ -575,7 +605,8 @@ def parser() -> argparse.ArgumentParser:
     brief.add_argument("file")
     plan = sub.add_parser("plan", help="check docs/platform.json against the brief")
     plan.add_argument("plan")
-    plan.add_argument("--brief", help="the brief; without it the plan's own profiles are used")
+    plan.add_argument("--brief", required=True,
+                      help=".forjia/brief.json, or .forjia/answers.json in a guided game")
     ui = sub.add_parser("ui", help="check UI layout dumps (files or folders of .json)")
     ui.add_argument("dumps", nargs="+")
     ui.add_argument("--plan", required=True)
@@ -591,7 +622,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
         return run(args)
-    except InputError as exc:
+    except (InputError, TypeError, AttributeError, KeyError, ValueError, OSError) as exc:
         if args.json:
             print(json.dumps({"ok": False, "summary": f"bad input: {exc}", "data": {},
                               "warnings": [], "next": None}))

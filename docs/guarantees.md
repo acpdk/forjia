@@ -155,6 +155,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_orchestrator.py::test_every_plan_designs_for_each_device_and_proves_every_screen
 - Test: tests/skills/test_platform_profile_check_platform.py::test_mobile_rules_refuse_a_pc_design
 - Test: tests/skills/test_platform_profile_check_platform.py::test_mobile_copy_of_pc_is_refused
+- Test: tests/skills/test_platform_profile_check_platform.py::test_touch_bindings_and_mechanics_must_be_designed_for_touch
+- Test: tests/skills/test_platform_profile_check_platform.py::test_ui_dumps_pass_and_cover_every_planned_screen_and_resolution
 - Test: tests/skills/test_platform_profile_check_platform.py::test_pc_rules_and_missing_axes
 - Test: tests/skills/test_platform_profile_check_platform.py::test_ui_dump_finds_small_close_unsafe_and_unreadable
 - Test: tests/skills/test_platform_profile_check_platform.py::test_captures_need_every_screen_at_every_resolution_and_true_size

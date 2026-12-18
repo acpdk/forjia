@@ -1,4 +1,5 @@
 {
+  "screens": ["title", "hud", "pause", "settings", "ending"],
   "profiles": [
     {
       "device": "pc",

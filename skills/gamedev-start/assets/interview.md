@@ -43,7 +43,9 @@ three or four cards per prompt when the tool shows several at once. Skip questio
    longer"). Say plainly that polish changes how long the run takes, not whether it finishes.
 6. Finished card: "When is it finished?" Propose three checks from the pitch, each measurable:
    "plays from the title screen to the ending", "a first session lasts about N minutes",
-   "runs smoothly at 60 frames per second on this computer". Options: "These three
+   "runs smoothly at 60 frames per second on this computer". Build them for the device: on a
+   phone, "one session fits a short break (under 10 minutes)" and "holds 30 (or 60) frames per
+   second after 15 minutes on a mid-range phone"; with both devices, one line per device. Options: "These three
    (recommended)" / "Add one of mine" / Other.
 7. Store card: "Should I prepare store pages?" "Yes, for itch.io (free, easiest)" / "Yes, for
    Steam (you pay Valve's fee and upload yourself)" / "No, just the builds" / Other.
@@ -111,7 +113,7 @@ Default: indie, or jam for a first game.
 
 ## 7. Device, screens and stores (game.platform, game.targets)
 
-Three cards, in this order, because the device changes the whole design, not only the build:
+Four cards, in this order, because the device changes the whole design, not only the build:
 controls, how the rules work, the size of buttons and text, how long a session and a level last,
 and what the game can afford to draw (`platform-profile`).
 
@@ -133,6 +135,10 @@ and what the game can afford to draw (`platform-profile`).
    in a web browser" / "Also Steam Deck"; phones: "Android and iPhone (recommended)" / "Android
    only" (an iPhone build needs a Mac and an Apple developer account). Explain that consoles need
    approval from the console maker, which takes time and a company account.
+
+Ask the device card alone in its prompt, then build the other three from its answer, so each
+card names the device it is about. With "both", ask the screens and stores cards once per
+device ("Screens on PC?", "Screens on phones?") and the orientation card for the phones.
 
 Store them as `game.platform.profiles` (one per device: `device` `pc` or `mobile`,
 `orientation`, `resolutions`) and `game.targets`; the brief gets the same `platform`. "You
