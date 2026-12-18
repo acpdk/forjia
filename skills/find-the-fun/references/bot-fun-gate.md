@@ -42,6 +42,8 @@ One JSON object per line in `.forjia/bot-runs/<round>/*.jsonl`:
 | `fail` | `run`, `t`, `what` | A setback: death, resource out, puzzle reset. Add `room` (a room id of the level spec) so `level-design` can compare deaths with the planned intensity. |
 | `stuck` | `run`, `t`, `where` | No progress for the harness's stuck time (common practice: 20 s). |
 | `run_end` | `run`, `t`, `result` | `win`, `lose`, `quit` or `timeout`. |
+| `state` | `run`, `t`, `state` | A game state begins (title, a level id, pause, ending); the audio map names the states. |
+| `audio` | `run`, `t`, `kind`, `file` | `kind` `music` (with `playing` false when it stops) or `sfx` (with the `trigger` event). `check_audio_map.py` (`audio-to-engine`) proves music and sound from these. |
 
 `t` is seconds since the run started. `run_start` also carries `policy`; `stuck` may carry
 `room` like `fail`.

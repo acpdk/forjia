@@ -1,9 +1,11 @@
 """Tests for skills/music-production/scripts/midi_song.py."""
 
+import array
 import json
 import struct
 import subprocess
 import sys
+import wave
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[2] / "skills/music-production/scripts/midi_song.py"
@@ -65,6 +67,28 @@ def test_notes_outside_the_loop_or_overlapping_are_refused(tmp_path):
 def test_render_without_fluidsynth_says_what_is_missing(tmp_path):
     env = {"PATH": str(tmp_path), "SYSTEMROOT": ""}
     code, report = run(song(tmp_path), "--out", tmp_path / "s.mid", "--render",
-                       tmp_path / "s.wav", "--soundfont", tmp_path / "none.sf2", env=env)
+                       tmp_path / "s.wav", "--soundfont", tmp_path / "none.sf2",
+                       "--synth", "fluidsynth", env=env)
     assert code == 3
-    assert "fluidsynth" in report["summary"]
+    assert "fluidsynth" in report["summary"] and "--synth builtin" in report["summary"]
+
+
+def test_missing_fluidsynth_still_renders_music_that_loops(tmp_path):
+    """No FluidSynth or SoundFont never means a game without music: the built-in synth renders."""
+    env = {"PATH": str(tmp_path), "SYSTEMROOT": ""}
+    code, report = run(song(tmp_path), "--out", tmp_path / "s.mid", "--render",
+                       tmp_path / "s.wav", "--stems", tmp_path / "stems", env=env)
+    assert code == 0, report
+    assert report["data"]["synth"] == "builtin"
+    assert "built-in synthesiser" in report["warnings"][0]
+    with wave.open(str(tmp_path / "s.wav"), "rb") as audio:
+        assert audio.getnframes() == 4 * 44100  # 2 bars at 120 BPM, exactly
+        frames = array.array("h", audio.readframes(audio.getnframes()))
+    assert 0.8 < max(abs(v) for v in frames) / 32767 < 0.9  # about -1 dBFS
+    for stem in ("lead", "drums"):
+        with wave.open(str(tmp_path / "stems" / f"{stem}.wav"), "rb") as audio:
+            assert audio.getnframes() == 4 * 44100  # stems keep the loop length
+    first = (tmp_path / "s.wav").read_bytes()
+    run(song(tmp_path), "--out", tmp_path / "s.mid", "--render", tmp_path / "s.wav",
+        "--synth", "builtin")
+    assert (tmp_path / "s.wav").read_bytes() == first  # same song, same file

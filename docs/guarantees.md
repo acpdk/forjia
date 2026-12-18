@@ -122,3 +122,15 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_art_2d_pixel_sprite.py::test_frames_and_sheet_are_written
 - Test: tests/skills/test_skill_music_production_midi.py::test_song_becomes_a_valid_midi_file
 - Not tested: live downloads and asset APIs (D18); Blender painting and FluidSynth renders (D19)
+
+## G16. A one-shot game has music in every state, sound for every event, and one style
+
+- Test: tests/skills/test_game_orchestrator.py::test_every_plan_makes_music_and_sound_and_proves_them_in_game
+- Test: tests/skills/test_game_orchestrator.py::test_essential_tasks_are_replaced_never_cut
+- Test: tests/skills/test_skill_audio_to_engine_audio_map.py::test_complete_map_passes_and_holes_are_named
+- Test: tests/skills/test_skill_audio_to_engine_audio_map.py::test_files_must_exist_be_audible_and_long_enough
+- Test: tests/skills/test_skill_audio_to_engine_audio_map.py::test_silent_states_gaps_wrong_cues_and_unheard_sounds_fail
+- Test: tests/skills/test_skill_music_production_midi.py::test_missing_fluidsynth_still_renders_music_that_loops
+- Test: tests/skills/test_game_soul_check_soul.py::test_bible_needs_one_score_and_cohesion_rules
+- Test: tests/skills/test_game_soul_check_soul.py::test_cohesion_review_finds_outliers_gaps_and_unjudged_levels
+- Not tested: whether the music is good or the cohesion verdicts match what people hear and see (D21)

@@ -4,7 +4,8 @@ description: >
   Imports sounds and music into Godot, Unity, Unreal or O3DE with the right settings per sound:
   WAV for short effects and OGG for music where it matters, decompressed, compressed-in-memory
   or streamed loading, mono for 3D sources, loop flags and loop points, sample rate and bit
-  depth checks, all planned by a script from the files themselves. Use when the user asks to
+  depth checks, all planned by a script from the files themselves, plus an audio map that bot
+  logs prove: music in every game state, a sound for every event. Use when the user asks to
   "add the sounds to the game", "music loops with a gap", "3D sound doesn't pan", or audio
   memory and loading hitches. Not for creating sounds (use audio-sfx) or the mix (use
   audio-mix).
@@ -14,7 +15,8 @@ description: >
 
 Deliver every audio file imported with settings that match how it plays: short effects ready
 instantly, music streamed, 3D sounds in mono, loops seamless, and a plan file that records
-the setting chosen for each file.
+the setting chosen for each file. The audio map (`docs/audio-map.json`) says which music plays
+in each game state and which sound each event makes, and bot logs prove the player hears them.
 
 ## When to use
 
@@ -75,6 +77,13 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    Random and Modulator nodes or MetaSounds).
 7. **Check.** `forjia engine logs --since 10m` (no import warnings), `forjia engine run` with a
    test scene that plays each category; hand loudness to `audio-mix` (`forjia review loudness`).
+8. **Prove it is heard.** Keep `docs/audio-map.json` ([example](assets/audio-map.json)): every
+   game state (title, each level, ending) with its music or a reasoned silence, every event with
+   its sound. `python skills/audio-to-engine/scripts/check_audio_map.py plan docs/audio-map.json
+   --bible docs/style-bible.md --levels docs/levels/progression.json`, then `files`, then `play`
+   on bot logs whose harness writes `state` and `audio` events (format in the script's help):
+   every state visited starts its cue within 3 s and never goes quiet for long, and every
+   event's sound plays.
 
 ## Defaults
 
@@ -108,7 +117,9 @@ about 200 KB each even when idle.
 |---|---|---|
 | Files ready for import | `audio_import_plan.py audio/ --engine ENGINE` | exit 0 |
 | Imported cleanly | `forjia engine logs --since 10m` | no audio import errors or warnings |
-| Plays in game | `forjia engine run --scene <audio test scene>` | exit 0; the user (or a capture of the debug output) confirms each category plays |
+| Map complete | `check_audio_map.py plan docs/audio-map.json --bible docs/style-bible.md` | exit 0: title, play and ending states; music on each; instruments from the bible |
+| Files present | `check_audio_map.py files docs/audio-map.json` | exit 0: every file exists, is audio, music lasts and is not silent |
+| Plays in game | `check_audio_map.py play docs/audio-map.json <bot logs>` | exit 0: every state's music and every event's sound heard |
 | Loops seamless in engine | play past two repetitions | no gap or click |
 | Mix | `forjia review loudness CAPTURE.wav` (from `audio-mix`) | within the platform target |
 
@@ -126,6 +137,11 @@ about 200 KB each even when idle.
   convert with the rate from the plan.
 - **Unreal 24-bit import sounds harsh** → not dithered → 16-bit WAV.
 - **`finished` signal never fires** (Godot) → the stream loops → do not wait for it on loops.
+- **The game ships silent in a state** (no music on the title, a level with only effects) → a
+  cue was never assigned or never started → every state in the audio map; `check_audio_map.py
+  play` on a full run from title to ending.
+- **No sound at all in the browser** → the `AudioContext` stays suspended until a user gesture →
+  resume it on the first input; the bot's first action is a real input event.
 
 ## Explain to the user
 
@@ -140,6 +156,8 @@ the ones that would have imported badly."
   loop points, random containers.
 - `assets/audio-import-settings.json`: settings per engine and class (read by the script).
 - `scripts/audio_import_plan.py`: probe, classify, recommend and flag; `--engine`, `--spatial-prefixes`.
+- `scripts/check_audio_map.py`: `plan`, `files`, `play`; the audio map and the bot proof (step 8).
+- [audio map example](assets/audio-map.json): the format of step 8.
 
 ## Related skills
 
