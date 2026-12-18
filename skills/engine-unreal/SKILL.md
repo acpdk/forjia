@@ -1,21 +1,22 @@
 ---
 name: engine-unreal
 description: >
-  Operates Unreal Engine 5 projects through the ForjIA engine contract: the built-in Unreal MCP
-  server for actors, Blueprints, materials, Niagara, PCG and Sequencer, Python editor scripts,
-  UnrealEditor-Cmd commandlets, automation tests and RunUAT BuildCookRun, plus Interchange
-  import and Git LFS locking for binary .uasset files. Use when game.yaml names Unreal, or the
-  user says "open it in Unreal", "package the game" or "connect the agent to Unreal". Not for
-  Blueprint or C++ gameplay logic (use unreal-blueprints, unreal-cpp-gameplay) or choosing an
-  engine (use gamedev-start).
+  Operates Unreal Engine 5 projects through the ForjIA engine contract without an editor window:
+  Python editor scripts and UnrealEditor-Cmd commandlets (actors, Blueprints, materials, levels),
+  the built-in Unreal MCP only in guided mode with the editor open, automation tests and RunUAT
+  BuildCookRun, plus Interchange import and Git LFS locking for binary .uasset files. Use when
+  game.yaml names Unreal, or the user says "open it in Unreal", "package the game" or "connect the
+  agent to Unreal". Not for Blueprint or C++ gameplay logic (use unreal-blueprints,
+  unreal-cpp-gameplay) or choosing an engine (use gamedev-start).
 ---
 
 # Engine: Unreal Engine 5
 
-Drive an Unreal project through `forjia engine <op>`: the editor's own MCP server for live work
-inside the open editor, Python scripts and commandlets for repeatable work without a window, and
-RunUAT for builds. Unreal assets are binary, so they change only through the engine (MCP, Python,
-editor), never as files.
+Drive an Unreal project through `forjia engine <op>`: Python scripts and commandlets run by
+`UnrealEditor-Cmd` for every change, without a window, and RunUAT for builds. The editor's own MCP
+server is for guided mode only, when a person keeps the editor open. Unreal assets are binary, so
+they change only through the engine (Python or MCP), never as files. Installing Unreal and signing
+in to the Epic account are one-time preparation before the run (`forjia setup plan` lists them).
 
 ## When to use
 
@@ -52,7 +53,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| Let the AI work inside your open Unreal editor (built-in MCP, experimental)? | Yes, enable the All Toolsets plugin (recommended when the editor is open: levels and Blueprints change live) / no: Python scripts with the editor closed, slower and more steps for you | *Always*, at step 3 |
+| Let the AI work inside your open Unreal editor (built-in MCP, experimental)? | No: Python scripts through UnrealEditor-Cmd with the editor closed (recommended: no window, runs alone and in CI) / yes, enable the All Toolsets plugin so levels and Blueprints change live while you watch | At step 3 in guided mode; one-shot runs never ask and use the headless route |
 | Your computer is below what Unreal needs for comfortable editing: what now? | Keep Unreal and accept a slower editor (recommended when the project already exists) / switch engine with `gamedev-start` / move the project to a stronger computer | At step 1 when the host is below 32 GB RAM or 8 GB VRAM |
 
 ## Workflow
@@ -76,14 +77,14 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    If the host is below the machine in Inputs, ask the weak-computer card.
 2. **Set up version control first** (see [project structure](references/project-structure.md)):
    LFS, `lockable` `.uasset`/`.umap`, One File Per Actor for shared levels.
-3. **Connect MCP** when the editor is open and the editor-link card said yes (see
+3. **Connect MCP** only in guided mode, when the editor is open and the editor-link card said yes (see
    [setup](references/setup.md)): enable the All
    Toolsets plugin; the server listens on `http://127.0.0.1:8000/mcp`.
 4. **Lock before editing** a shared asset: `git lfs lock Content/Maps/Level01.umap`.
 5. **Import** through Interchange (MCP or the Python commandlet); never copy `.uasset` files
    between projects by hand (use Migrate in the editor).
-6. **Build levels and Blueprints** with MCP tools; for batch edits use a Python script with the
-   `unreal` module (contract reference).
+6. **Build levels and Blueprints** with a Python script using the `unreal` module (contract
+   reference), run by `UnrealEditor-Cmd -run=pythonscript`; MCP tools in guided mode.
 7. **C++**: hand code to `unreal-cpp-gameplay`; compile with the editor closed or Live Coding.
 8. **Verify**: run → capture → logs → tests; hand off to `verify`. Then unlock and commit.
 

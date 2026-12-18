@@ -26,7 +26,7 @@ gamedev-router (guided mode, request by request)
    ├─► method      (how work is organised: sheet, PRs, audits, CI, code quality)
    ├─► production  (scope tier, milestones, asset plan, release)
    ├─► craft       (design, levels, story, characters, animation, audio, UX, ...)
-   ├─► tools       (Blender, Material Maker, ArmorPaint, Krita, GIMP, Tiled, audio tools)
+   ├─► tools       (headless: Blender, Material Maker, Inkscape, ImageMagick, Tiled, audio tools)
    ├─► bridges     (tool → engine: export, import, packing, build)
    └─► engines     (engine-godot, engine-unity, engine-unreal, engine-o3de, engine-cryengine,
                     engine-threejs + engine-specific coding skills such as godot-gdscript,

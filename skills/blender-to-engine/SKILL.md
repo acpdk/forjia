@@ -21,7 +21,7 @@ without warnings.
 - Every time a Blender asset goes into the game, and when re-exporting after changes.
 - Imports that are 100× too big or small, rotated 90°, mirrored, or missing parts.
 - Setting up collision meshes, LOD sets, sockets/attachment points, or animation clips.
-- Choosing between glTF and FBX, or setting up Send to Unreal.
+- Choosing between glTF and FBX.
 
 **Not this skill:** making the mesh (`blender-modeling`), rigs and clips (`blender-rigging-anim`),
 packing and compressing textures (`textures-to-engine`), engine-side scene setup (engine skills).
@@ -95,7 +95,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 |---|---|
 | jam | `forjia export` per asset; collision as Godot `-colonly` boxes or engine primitives. |
 | indie | Naming report clean; collision and LODs authored in Blender; import checked with logs and a capture. |
-| aa | Export presets versioned in the repo; batch export of all assets in CI; naming report in CI; Send to Unreal or engine-side import scripts for repeatable re-imports. |
+| aa | Export presets versioned in the repo; batch export of all assets in CI; naming report in CI; engine-side import scripts (run headless) for repeatable re-imports. |
 | aaa | Asset pipeline tools with metadata (budgets, LOD distances, physics materials) carried into the engine; automated import validation; per-platform LOD and collision settings. |
 
 ## Review gate
@@ -126,8 +126,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   export again.
 - **Materials pink or missing textures** → textures not packed/next to the file, or unsupported
   node setups → keep Principled BSDF with Image Texture nodes; `textures-to-engine` for maps.
-- **Send to Unreal fails on a new Blender** → its published releases were tested with Blender
-  3.3–3.6 and Unreal 5.3 → use `forjia export` and `forjia engine asset.import` instead.
+- **A bridge needs both apps open** → live links between Blender and an engine editor stall an
+  autonomous run → export with `forjia export`, import with `forjia engine asset.import`.
 
 ## Explain to the user
 
@@ -141,7 +141,7 @@ cube to prove the scale."
 - [naming cheat sheet](assets/naming-cheatsheet.md): read at step 1; per-engine prefixes and
   suffixes.
 - [engine import](references/engine-import.md): read at steps 5–6 (import settings per engine,
-  Send to Unreal, glTF vs FBX).
+  glTF vs FBX).
 - `assets/export-presets.json`: exporter arguments per engine and kind.
 - `scripts/naming_report.py`: names vs conventions; in Blender or with `--names` standalone.
 - `scripts/export_with_preset.py`: export with a preset (rigged, web, custom).
@@ -165,5 +165,4 @@ cube to prove the scale."
 - Unity LOD import naming (`_LOD0`, up to 8 levels, FBX): https://docs.unity3d.com/Manual/importing-lod-meshes.html
 - Blender glTF exporter: https://docs.blender.org/manual/en/latest/addons/import_export/scene_gltf2.html
 - Blender FBX exporter: https://docs.blender.org/manual/en/latest/addons/import_export/scene_fbx.html
-- Send to Unreal releases (2.4.3 tested on Blender 3.3/3.6 and Unreal 5.3): https://github.com/EpicGamesExt/BlenderTools/releases
 - Last verified: 2026-12. Presets exported successfully with the bpy 5.0.1 module.

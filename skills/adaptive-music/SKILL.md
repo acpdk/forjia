@@ -49,7 +49,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | What style of music? | Match the art style and genre (consistent) / Chiptune / Orchestral / Synth and electronic | *Always*, before step 1; ask for two reference soundtracks |
-| Who makes the music? | Composed here in LMMS with `music-production` (free, you steer by listening) / A composer you hire (most polish, costs money) / You make it yourself / A music generator (check its licence) | *Always*, before step 5 |
+| Who makes the music? | Composed here with `music-production` (note data rendered with free instruments, no cost) / Free CC0 or CC-BY tracks (`free-assets`; credits for CC-BY) / A composer you hire (most polish, costs money) / A music generator through an API (key and budget at kickoff; check its licence) | *Always*, before step 5 |
 | How should the music react to play? | Switch to a new piece on the beat when the situation changes, e.g. exploring → fighting / Add instruments as action grows, same piece / One piece per area with short stingers for events (simplest) | Before step 2 |
 | How much variety? | Several pieces per situation in random order (players cannot predict it, more music to make) / One loop per situation (fastest, repeats sooner) | Before step 3 |
 

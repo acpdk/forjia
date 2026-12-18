@@ -143,6 +143,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Voices | voice acting, recording lines, AI or synthetic voices, lip sync, subtitle timing | `voice-and-dialogue-audio` |
 | Into the engine | import, export, "model looks wrong in engine" | `blender-to-engine`, `textures-to-engine`, `audio-to-engine`, `asset-conventions` |
 | Assets list | what assets we need, licences, credits | `asset-production-plan` |
+| Free assets | free textures, HDRIs, models, sounds, CC0, "don't make it, find it" | `free-assets`, then `asset-production-plan` |
 | Engine work | scenes, scripts, input, run, build | `engine-<engine>` plus coding skill |
 | Code health | "messy code", refactor, big files | `game-code-quality` |
 | Speed | FPS drops, steady stutter, memory, size, "will it run on Steam Deck" | `performance-budgets`, then `engine-optimization` (with `performance-optimization`) |

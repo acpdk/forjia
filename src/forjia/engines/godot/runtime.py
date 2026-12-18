@@ -126,8 +126,8 @@ class GodotRuntime:
         result, issues, log = run_godot(binary, project, ["--headless", mode, preset["name"],
                                                           str(out)], BUILD_TIMEOUT_S, "build")
         if any(m in result.output for m in TEMPLATE_MARKERS) and not out.exists():
-            raise ToolMissing("Godot export templates", "Editor > Manage Export Templates > "
-                              "Download, or the templates .tpz from godotengine.org/download",
+            raise ToolMissing("Godot export templates", "forjia setup apply --yes (downloads "
+                              "the templates for the installed Godot, no editor needed)",
                               "export the game")
         problems = issues["errors"] + ([] if out.exists() else ["no artifact was written"])
         size = out.stat().st_size if out.exists() else 0

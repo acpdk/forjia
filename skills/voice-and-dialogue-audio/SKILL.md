@@ -57,7 +57,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | How much of the game is spoken aloud? | key scenes and barks voiced, the rest text (most feeling for the cost) / every line voiced (more cost per line and per language) / only barks and grunts (cheap, keeps character) / no voice, text only | *Always*, before step 2 |
-| Who gives the characters their voices? | friends or actors you record (real acting, needs a quiet room) / TTS placeholders now, actors later (build timing early, then replace) / licensed TTS voices in the release (cheapest, weaker acting, store disclosure) | *Always*, before step 3 |
+| Who gives the characters their voices? | TTS placeholders now, actors later (build timing early, then replace) / friends or actors you record and give me (real acting, needs a quiet room) / licensed TTS voices in the release (cheapest, weaker acting, store disclosure) | *Always*, before step 3 |
 | What should each main character sound like? | play 2–3 short samples (recorded reads or TTS voices) with the card and pick one / describe the voice in words (age, pitch, accent, energy) and record a test | before step 3, once per main character |
 | How should mouths move when characters talk? | Rhubarb mouth shapes timed to speech (6–9 drawings or blend shapes per face) / simple open-and-close flaps from loudness / none (portraits, distant cameras) | before step 8, when talking faces are visible |
 
@@ -81,7 +81,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    hand span with a pop filter, 48 kHz 24-bit, room tone each session, slated takes, raw takes
    kept outside the game folder.
 6. **Clean and level.** Apply the chain in order (high-pass, noise reduction, de-click,
-   de-ess, gentle compression) with ffmpeg or Audacity, then
+   de-ess, gentle compression) with ffmpeg or sox, then
    `forjia audio normalize IN --target -18 --peak -1 --out audio/vo/<lang>/<id>.wav`: the one
    dialogue working level `audio-mix` owns (-18 LUFS unless its mix sheet says otherwise).
    Listen to every line.
@@ -179,7 +179,7 @@ with its licence so it can be declared to the store or replaced by an actor."
 - [Line list example](assets/vo-lines.csv) and [format](assets/vo-lines-format.md): copy at
   step 2; the format also describes the cue file.
 - [Recording and cleanup](references/recording-and-cleanup.md): read at steps 5–6 for the
-  room, microphone, takes, naming, ffmpeg/Audacity/sox chain and levelling.
+  room, microphone, takes, naming, ffmpeg/sox chain and levelling.
 - [TTS and consent](references/tts-and-consent.md): read at steps 3–4 for Piper, licence chains,
   commercial services, consent, union rules and store disclosure.
 - [Lip sync and subtitles](references/lip-sync-and-subtitles.md): read at steps 7–8 for
@@ -197,7 +197,7 @@ with its licence so it can be declared to the store or replaced by an actor."
 - `accessibility`: owns subtitle options, captions and the subtitles-on card.
 - `ui-hud-design`: subtitle size, lines and characters per line on screen (XAG 104).
 - `audio-mix`: dialogue as mix anchor, ducking, the dialogue working level and final loudness.
-- `audio-sfx`: the same ffmpeg, sox and Audacity tooling for sound effects; efforts as sounds.
+- `audio-sfx`: the same ffmpeg and sox tooling for sound effects; efforts as sounds.
 - `audio-to-engine`: import settings, streaming versus memory, per-engine load types.
 - `spatial-audio`: placing voices and barks in 3D space, attenuation and occlusion.
 - `character-design`: who each character is, which the voice must match.
@@ -224,8 +224,7 @@ with its licence so it can be declared to the store or replaced by an actor."
   https://fkks.com/passle-post/new-sag-aftra-2025-interactive-media-agreement-approved-by-members/
 - FFmpeg filters (highpass, afftdn, adeclick, deesser, acompressor, loudnorm):
   https://ffmpeg.org/ffmpeg-filters.html (checked against `ffmpeg -filters`, FFmpeg 6.1)
-- Audacity effects index:
-  https://manual.audacityteam.org/man/index_of_effects_generators_and_analyzers.html
+- SoX effects (`highpass`, `noiseprof`, `noisered`, `compand`): https://sox.sourceforge.net/sox.html
 - Godot, internationalizing games (Remaps):
   https://docs.godotengine.org/en/stable/tutorials/i18n/internationalizing_games.html
 - Unity Localization, LocalizedAudioClip:

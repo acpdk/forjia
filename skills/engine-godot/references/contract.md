@@ -2,7 +2,7 @@
 
 Contents: access levels · operation table · project.create · project.info · asset.import ·
 scene.create and scene.add (text scene rules) · script.add · input.map · run · capture · logs ·
-test · build · helper scripts (`--script`, `@tool`, post-import) · MCP
+test · build · helper scripts (`--script`, `@tool`, post-import)
 
 Every operation is available at CLI level through `forjia engine <op>`. The raw Godot command is
 given so you can run it when forjia is missing, or understand a failure. `godot` below is the
@@ -13,9 +13,8 @@ editor binary (`Godot_v4.8-stable_*`, `godot` from a package manager, or the Fla
 
 | Level | When | How |
 |---|---|---|
-| MCP | Optional. `engine.access` lists `mcp` and the godot-ai plugin is running | Use its tools to inspect the live editor; forjia does not route Godot operations to MCP |
 | CLI | Default for every operation | `forjia engine <op>`; raw commands below |
-| Manual | Only for things that need a person: installing templates, signing keys, playing | Numbered steps, then a CLI check |
+| Manual | Never in an autonomous run. Signing keys and store accounts are one-time preparation before the run | Numbered steps, then a CLI check |
 
 ## Operation table
 
@@ -205,9 +204,3 @@ func _post_import(scene: Node) -> Object:
 Reuse one post-import script for a whole asset family; it reruns on every reimport, so the rule
 stays true when the artist re-exports.
 
-## MCP
-
-godot-ai (community, optional) connects the open editor to MCP clients. Install by its README;
-forjia does not route operations to it. Keep its server on loopback and turn the plugin off when
-not in use. Tool names and transport: not verified here; read the plugin's README for the
-installed version.

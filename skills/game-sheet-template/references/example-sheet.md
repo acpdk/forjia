@@ -37,7 +37,7 @@ who want 2–4 hour stories on a mid-range PC or Steam Deck.
 | UI | ui/ | HUD, menus, settings |
 | Audio | audio/ | Storm layers, adaptive music |
 | Gameplay | player/, storms/, lantern/ | Beam, boat, storm spirits |
-| Assets | art-source/, export/ | Blender, Krita, Audacity sources |
+| Assets | art-source/, export/ | Blender files, sprite specs, SVG, song files |
 
 Shared files (say so before editing): project.godot, main.tscn, the autoload list, export_presets.cfg.
 

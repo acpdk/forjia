@@ -8,14 +8,15 @@ first. ForjIA gives any AI agent (Claude, ChatGPT/Codex, Antigravity, OpenCode, 
 Cursor, Copilot) the professional knowledge of each game discipline and the commands to operate
 the engines and content tools.
 
-- **148 skills** in the open [Agent Skills](https://agentskills.io) format: design, levels, combat,
+- **149 skills** in the open [Agent Skills](https://agentskills.io) format: design, levels, combat,
   economy, story, endings, dialogue, characters, modeling, animation, lighting, effects, sound,
   music, UI, accessibility, localization, performance, playtesting and release.
 - **Six engines** behind one contract: Godot, Unity, Unreal Engine, Open 3D Engine (O3DE),
   CRYENGINE and three.js for browser-only games. The agent asks which engine to use when a
   project starts and recommends one from your computer and your idea.
-- **Open-source content tools**: Blender, Material Maker, ArmorPaint, Krita, Inkscape, GIMP,
-  LibreSprite, Tiled, LDtk, Audacity, LMMS, ffmpeg and sox.
+- **Content tools that run without a window**: Blender (headless), Material Maker, Inkscape,
+  ImageMagick, Tiled, FluidSynth, Piper, ffmpeg and sox, so agents make 2D, 3D, textures, sound
+  and music alone. Free CC0 assets come from Poly Haven, ambientCG and Freesound.
 - **The `forjia` toolkit**: a command line and an MCP server that detect your computer, validate
   assets, export from Blender with the right settings for each engine, measure loudness, run
   engine operations and check the results. Every command answers in JSON for the agent.

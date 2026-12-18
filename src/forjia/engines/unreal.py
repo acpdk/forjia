@@ -62,7 +62,9 @@ class UnrealBackend(EngineBackend):
         if uproject.exists():
             raise BadInput(f"{uproject} already exists.")
         descriptor = {"FileVersion": 3, "EngineAssociation": p.get("version") or "",
-                      "Category": "", "Description": "", "Plugins": []}
+                      "Category": "", "Description": "",
+                      # asset.import runs -run=pythonscript, which needs this plugin enabled
+                      "Plugins": [{"Name": "PythonScriptPlugin", "Enabled": True}]}
         if p.get("dry_run"):
             return ok(f"Would create a Blueprint-only project {uproject}.")
         for folder in ("Content", "Config"):

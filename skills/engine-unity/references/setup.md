@@ -1,6 +1,6 @@
 # Unity 6: install, licence, MCP and settings for AI work
 
-Contents: install · licence · packages · official Unity MCP · community MCP for Unity · project
+Contents: install · licence · packages · official Unity MCP · project
 settings · CI machine · checks
 
 ## Install
@@ -56,24 +56,11 @@ Unity Cloud, and an active Unity AI trial or subscription.
 Tools cover scenes and GameObjects, C# scripts, console, component values, build settings, and
 custom tools registered in C#.
 
-## Community MCP for Unity (CoplayDev, MIT)
-
-Use when the official server is unavailable (no Unity Cloud link, no AI plan, older editor).
-Supports Unity 2021.3 LTS to 6.x and needs Python 3.10+ with `uv`.
-
-1. Package Manager > + > Add package from git URL:
-   `https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main` (pin a release tag such as
-   `#v10.0.0` for reproducible setups), or `openupm add com.coplaydev.unity-mcp`.
-2. Window > MCP for Unity > Configure All Detected Clients.
-3. Test with a small request ("create a cube at the origin") and check the hierarchy.
-
 ## MCP security
 
 - Editor bridges can create, delete and run code in the project. Keep them on loopback; never
   expose their port through firewall rules, tunnels or container port mappings.
 - Accept only connections you started. Revoke clients you no longer use in the settings page.
-- The community server documents a remote-hosted mode with authentication; do not use remote mode
-  for ForjIA work.
 - Stop the bridge when no agent is working.
 
 ## Project settings for AI work

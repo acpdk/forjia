@@ -112,3 +112,13 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_agents.py::test_every_agent_runs_on_the_model_its_role_needs
 - Test: tests/test_agents.py::test_missing_model_row_is_refused
 - Not tested: the wall-clock time of a real run with a model (D13)
+
+## G15. Every tool in the setup list runs without a window or a person
+
+- Test: tests/test_env_setup.py::test_every_tool_runs_without_a_window_or_a_person
+- Test: tests/test_setup_fetch.py::test_archive_entries_cannot_leave_their_folder
+- Test: tests/skills/test_skill_free_assets.py::test_only_cc0_results_reach_the_ledger
+- Test: tests/skills/test_skill_free_assets.py::test_freesound_without_key_says_so
+- Test: tests/skills/test_skill_art_2d_pixel_sprite.py::test_frames_and_sheet_are_written
+- Test: tests/skills/test_skill_music_production_midi.py::test_song_becomes_a_valid_midi_file
+- Not tested: live downloads and asset APIs (D18); Blender painting and FluidSynth renders (D19)

@@ -14,8 +14,8 @@ description: >
 
 Deliver a mesh that drops into any engine at the right size, facing the right way, with sane
 topology, LODs and a preview image that proves it looks as intended. Work headless through
-`forjia blender run` with scripts that can be rerun safely; open the Blender UI or an MCP bridge
-only when a person needs to see or sculpt interactively.
+`forjia blender run` with scripts that can be rerun safely. Every step runs without a window, so
+an agent finishes the mesh alone.
 
 ## When to use
 
@@ -31,7 +31,7 @@ clips (`blender-rigging-anim`), UV layout and baking (`blender-uv-bake`), materi
 ## Inputs
 
 - `game.yaml`: `game.art_style`, `game.scope`, `conventions.units` and `up_axis`, `budgets`
-  (`triangles_*`), `engine.name`, `tools.modeling.access` (cli and/or mcp).
+  (`triangles_*`), `engine.name`.
 - The asset entry in the asset plan (`asset-production-plan`): name, real-world size, use
   (hero, background, kit piece), camera distance.
 - Reference images or a concept if they exist.
@@ -86,9 +86,9 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 8. **Preview.** `forjia blender run skills/blender-modeling/scripts/contact_sheet.py --blend FILE.blend -- --out art/review/crate_sheet.png`.
    Open the PNG and describe it in one sentence. `data.problems` lists meshes without a
    material, missing image files and objects hidden from render.
-9. **Interactive pass only if needed.** Sculpting, artistic tweaks, or the user wants to watch:
-   use an MCP bridge, see [interactive and MCP](references/mcp-interactive.md). Save, then rerun
-   steps 5–8 headless so the result is reproducible.
+9. **Organic shapes without sculpting.** Need a sculpted look: build it from modifiers in the
+   generator script (Subdivision, Displace with a noise texture, Remesh, Smooth) and rerun
+   steps 5–8. No step opens the Blender window.
 10. **Hand off.** UVs and bakes → `blender-uv-bake`; export → `blender-to-engine`; then `verify`.
 
 ## Defaults
@@ -159,8 +159,6 @@ from four sides; tell me if the shape or proportions should change."
 
 - [bpy patterns](references/bpy-patterns.md): read before writing any generator script
   (data API vs operators, idempotency, Geometry Nodes from Python, result line).
-- [interactive and MCP](references/mcp-interactive.md): read when the user wants to watch or
-  sculpt, or `tools.modeling.access` lists `mcp`.
 - `scripts/apply_transforms.py`: step 5; bpy, runs through `forjia blender run`.
 - `scripts/create_lod.py`: step 7; `--ratios`, `--style unity|unreal|godot`.
 - `scripts/contact_sheet.py`: step 8; `--out`, `--size`, `--shading`.
@@ -184,5 +182,4 @@ from four sides; tell me if the shape or proportions should change."
 - Decimate modifier: https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/decimate.html
 - Geometry Nodes: https://docs.blender.org/manual/en/latest/modeling/geometry_nodes/index.html
 - glTF 2.0 units (metres) and +Y up: https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html
-- blender-mcp: https://github.com/ahujasid/blender-mcp; Blender Lab MCP server (needs Blender 5.1+): https://www.blender.org/?p=96198
 - Last verified: 2026-12. Scripts tested with the bpy 5.0.1 module.

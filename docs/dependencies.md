@@ -22,5 +22,5 @@ library alone. Every dependency is locked with hashes in
 
 ## External tools (installed on demand, never bundled)
 
-Engines, Blender, ffmpeg, Material Maker, Krita and the other content tools are found on the
+Engines, Blender, ffmpeg, Material Maker, ImageMagick and the other content tools are found on the
 user's computer; `forjia setup plan` lists install commands from `env/tools.yaml`.

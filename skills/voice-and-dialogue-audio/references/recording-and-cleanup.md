@@ -2,7 +2,7 @@
 
 Contents: what good game VO sounds like; the room; microphone and position; levels and format;
 sessions, takes and slates; remote sessions; file naming; the cleanup chain with ffmpeg; the same
-chain in Audacity and sox; levelling dialogue; barks; checklist.
+chain in sox; levelling dialogue; barks; checklist.
 
 Numbers below are labelled with their source. Where no published figure exists the value is
 marked "common practice": treat it as a starting point and trust the ears and the checker.
@@ -110,15 +110,12 @@ acompressor=threshold=-18dB:ratio=3:attack=10:release=150" \
 
 Listen to every processed line. A chain that suits a calm line may ruin a whisper or a shout.
 
-## The same chain in Audacity and sox
+## The same chain in sox
 
-- Audacity (built-in effects): High-Pass Filter, Noise Reduction (select room tone, Get Noise
-  Profile, then apply), Click Removal, Compressor, Loudness Normalization, Limiter. Audacity has
-  no built-in de-esser; use ffmpeg's `deesser` or a plugin. Batch with Macros, or script with
-  `mod-script-pipe` as in `audio-sfx`.
-- sox: `sox in.wav out.wav highpass 80 noisered room.prof 0.21` after
-  `sox roomtone.wav -n noiseprof room.prof` (the amount 0.21 is common practice; check
-  `man sox` for the version installed).
+- `sox in.wav out.wav highpass 80 noisered room.prof 0.21 compand 0.02,0.2 -60,-60,-30,-20,0,-10 -5`
+  after `sox roomtone.wav -n noiseprof room.prof` (the amount 0.21 and the compand curve are
+  common practice; check `man sox` for the version installed). sox has no de-esser; use
+  ffmpeg's `deesser` from the table above.
 
 ## Levelling dialogue
 

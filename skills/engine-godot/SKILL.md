@@ -51,7 +51,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 |---|---|---|
 | Install Godot's export templates now (needed to make a playable build)? | Yes, for your exact Godot version (recommended: builds work right away) / later, when we make the first build | *Always*, at step 8 when the build reports no export template |
 | Best look on desktop, or run everywhere including the web and weak computers? | Match the main target: richer lighting for desktop 3D, simpler for web and low-end 2D (recommended) / richer lighting everywhere, no web build / simpler lighting everywhere, runs on more devices | At step 2 when `targets` mixes desktop with web or low-end devices |
-| Let the AI see your open Godot editor (godot-ai plugin)? | No: files and commands only (recommended: reproducible, nothing extra installed) / yes, add the plugin so the AI can inspect the running scene live | Before step 1 when the person works in the open editor and no access choice is recorded |
 
 ## Workflow
 
@@ -92,10 +91,8 @@ Map the user's request to contract operations; every command prints one JSON env
 8. **Build** with an export preset; on "No export template" ask the export-templates card,
    then install templates (see [setup](references/setup.md)) and rerun.
 
-Ask the editor-link card before adding the godot-ai plugin. With `mcp` in `engine.access` and
-the godot-ai plugin connected, use its tools for live editor
-inspection (selected node, running scene); keep using `forjia engine` for anything that must
-be reproducible or run in CI.
+Every operation runs headless through `forjia engine`; nothing needs the Godot editor window.
+Screenshots come from `capture` (under `xvfb-run` on Linux without a display).
 
 ## Defaults
 
@@ -150,9 +147,8 @@ be reproducible or run in CI.
   `godot-gdscript` has the porting table; never mix major versions.
 - **Capture is black** → no `Camera3D` current, no light, or headless renderer → the capture uses
   `opengl3` with a display (xvfb-run on Linux CI); add a camera and a light with `scene.add`.
-- **MCP plugin left listening** → community editor bridges usually open a local port without
-  authentication → keep it bound to 127.0.0.1, never forward it, and disable the plugin when not
-  in use.
+- **An editor plugin waits for a person** → plugins that need the open editor stall an
+  autonomous run → use only plugins that work under `--headless` (GUT, gdUnit4).
 
 ## Explain to the user
 
@@ -164,8 +160,8 @@ and read the error log, so you only see work that actually runs."
 
 - [contract](references/contract.md): read before running any operation by hand, editing `.tscn`
   or `.tres`, writing `@tool` or post-import scripts, or when a forjia command fails.
-- [setup](references/setup.md): read when installing Godot, export templates, GUT, gdUnit4 or
-  the godot-ai MCP plugin, or setting project settings for AI work.
+- [setup](references/setup.md): read when installing Godot, export templates, GUT or gdUnit4,
+  or setting project settings for AI work.
 - [project structure](references/project-structure.md): read when creating a project, adding
   folders, naming files or setting up Git and LFS.
 
@@ -194,6 +190,5 @@ and read the error log, so you only see work that actually runs."
 - Node type customization with name suffixes: https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_3d_scenes/node_type_customization.html
 - TSCN file format: https://docs.godotengine.org/en/stable/engine_details/file_formats/tscn.html
 - Version baseline: awesome-gamedev-agent-skills `docs/VERSION-SUPPORT.md` (Apache-2.0).
-- GUT: https://github.com/bitwes/Gut · gdUnit4: https://github.com/MikeSchulze/gdUnit4 ·
-  godot-ai: https://github.com/hi-godot/godot-ai
+- GUT: https://github.com/bitwes/Gut · gdUnit4: https://github.com/MikeSchulze/gdUnit4
 - Last verified 2026-12-17.

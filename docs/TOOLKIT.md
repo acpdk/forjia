@@ -29,7 +29,7 @@ by `forjia mcp`.
 | `forjia uninstall [--agents ...] [--scope ...]` | Removes what `install` added, nothing else |
 | `forjia project init [--answers FILE]` | Writes `game.yaml` from answers (JSON/YAML) after validating them |
 | `forjia project validate [PATH]` | Validates `game.yaml` against `schemas/game.schema.json` |
-| `forjia setup plan` / `forjia setup apply [--yes]` | Plugins and settings for each tool in `game.yaml` (see `tool-setup`); `plan` lists actions, `apply` performs the safe ones and prints the rest as steps |
+| `forjia setup plan` / `forjia setup apply [--yes]` | Tools and plugins for `game.yaml` (see `tool-setup`); `plan` lists actions and one-time prerequisites, `apply` performs the safe ones (downloads, Godot addons and export templates, Unreal plugins) and prints the rest as steps |
 | `forjia asset check PATH... [--budget KEY]` | Validates meshes (glTF/GLB: triangles, materials, textures, scale hints, UVs), textures (PNG: size, power of two, channels, bit depth) and audio (WAV: rate, channels, peak, duration; others through ffprobe) |
 | `forjia texture pack --r A --g B --b C [--a D] --out OUT` | Packs grayscale maps into one RGBA texture (ORM, mask maps) |
 | `forjia texture compress IN --format ktx2\|bc7\|astc` | Compresses with `toktx`/`basisu`/`astcenc` when installed |
@@ -42,6 +42,16 @@ by `forjia mcp`.
 | `forjia review GATE PATH` | Runs a craft review gate: `loudness`, `mesh`, `texture`, `narrative-graph`, `silhouettes` |
 | `forjia skills list\|validate\|catalog` | Lists skills, validates them against the authoring standard, regenerates `catalog.yaml` |
 | `forjia mcp` | Starts the MCP server on stdio |
+
+## Headless tools
+
+`env/tools.yaml` lists only tools that run without a window: each entry has a `headless` line
+with the command an agent runs. Tools installed by `archive` or `github` are unpacked into
+`~/.forjia/tools/<tool>/`; archives that try to write outside that folder are refused. Engines
+that need an account (Unity, Unreal) carry `prerequisites`, the one-time steps a person does
+before a run. Entries marked `verified: false` have a download pattern that has not been fetched
+from CI (D18). Tools with a window (Krita, GIMP, Audacity, ArmorPaint) and editor bridges that
+need an open editor are not in the list.
 
 ## Blender scripts
 

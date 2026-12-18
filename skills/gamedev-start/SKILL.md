@@ -63,6 +63,8 @@ is asked again later.
 | Paid tools | only free and open / free to start, pay if it earns | When the engine choice depends on it |
 | Engine | first and second from `recommend_engine.py`, each with one reason | *Always*, after the interview |
 | Tools to install | install all now / only the essentials now / show me each one | *Always*, before any install; in one shot the answer is `allowed.install_tools` for the whole run |
+| Online asset services? | free sources with no account only (Poly Haven, ambientCG, Kenney) / also services that need your free key, set now as environment variables (Freesound: `FREESOUND_API_KEY`) / also paid generators for images, voices or music, within a budget you give | *Always* in one shot; `allowed.asset_keys` and `allowed.paid_tools`; keys are never written to any file |
+| One-time account steps | done now, before the run: Epic Games account and Unreal installed, or a Unity licence activated, as `forjia setup plan` lists them / choose an engine that needs no account | *Always* in one shot when the engine is Unreal or Unity |
 | What goes in the game? | a content set built from the pitch: number of levels, story or none, enemies, combat, economy, languages | *Always* in one shot, in the kickoff round |
 | How much polish? | the effort for the scope (jam arcade, indie overdrive, aa insane, aaa ultra) / one level less, done sooner / one level more, takes longer | *Always* in one shot; store as the brief's `effort` |
 | What does "finished" mean? | three measurable criteria proposed from the pitch (runs start to end, session length, frame rate) / add your own | *Always* in one shot; store as the brief's `acceptance` |
@@ -131,9 +133,11 @@ is asked again later.
 | Unreal or CryEngine on a machine without dedicated GPU or under 16 GB RAM | Deprioritised, with the reason given | common practice |
 | CryEngine | Only when the person asks for it; Windows only | Editor runs on Windows only |
 | 3D modelling | Blender | Free, scriptable through `forjia blender run` |
-| 2D painting / pixel art | Krita | Free, batch exporter plugin |
+| 2D art and pixel art | Sprite specs (`art-2d` `pixel_sprite.py`), Inkscape for SVG, ImageMagick for batches | Free, run with no window, so agents work alone |
+| Free assets | Poly Haven, ambientCG, Freesound CC0, Kenney through `free-assets` | CC0, fetched by script, logged with licence |
 | Level maps for 2D tile games | Tiled, or the engine's own tilemap | Free, engine importers exist |
-| Audio edit | Audacity; loudness work through ffmpeg (`forjia audio`) | Free, scriptable |
+| Audio edit | ffmpeg and sox; loudness through `forjia audio`; effects synthesised by `audio-sfx` | Free, run with no window |
+| Music | Song files rendered with FluidSynth and a General MIDI SoundFont (`music-production`) | Free, run with no window |
 | Version control | Git + Git LFS, always | Every scope needs history and a way back |
 | Exchange formats | glTF for 3D (FBX for Unreal skeletal work if the pipeline needs it), OGG for audio, PNG for textures | See `asset-conventions` |
 | Units | meters (Unreal projects record `centimeters`) | Engine native units |

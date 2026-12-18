@@ -40,8 +40,8 @@ Examples: `Crate`, `Crate-colonly` (simple box collider), `Fence-convcol`, `Leve
 
 `<RenderMesh>` is the full render mesh name: `SM_Crate` → `UCX_SM_Crate_00`, `UCX_SM_Crate_01`.
 Box and sphere collision fail on non-uniformly scaled meshes. LODs: Unreal reads LODs from an
-FBX LOD Group, which Blender's FBX exporter does not write; import LOD1+ as separate files in the
-Static Mesh Editor (LOD Settings > Import LOD), use Send to Unreal's LOD option, or let Unreal
+FBX LOD Group, which Blender's FBX exporter does not write; import LOD1+ as separate files with a
+headless Python script (`unreal.StaticMeshEditorSubsystem.import_lod`), or let Unreal
 generate LODs (or Nanite for static meshes in UE5).
 
 ## Unity (FBX)

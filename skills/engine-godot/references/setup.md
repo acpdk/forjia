@@ -1,6 +1,6 @@
 # Godot 4: install, plugins and settings for AI work
 
-Contents: install · export templates · .NET · plugins (GUT, gdUnit4, godot-ai) · project settings ·
+Contents: install · export templates · .NET · plugins (GUT, gdUnit4) · project settings ·
 editor settings · CI machine · checks
 
 ## Install
@@ -23,9 +23,9 @@ agreement: the editor rewrites files on save and older editors may not read them
 
 Needed by `forjia engine build`.
 
-1. Editor > Manage Export Templates > Download and Install (needs network), or
-2. Download `Godot_v<version>-stable_export_templates.tpz` from the same release page and use
-   Install from File.
+`forjia setup apply --yes` downloads `Godot_v<version>-stable_export_templates.tpz` for the
+installed Godot (read from `godot --version`) and unpacks it into the templates folder Godot
+reads (`~/.local/share/godot/export_templates/<version>/` on Linux). No editor window is needed.
 
 The templates' version string must equal the editor's exactly.
 
@@ -39,16 +39,11 @@ release notes before promising a C# web build.
 
 | Plugin | When | Install | Purpose |
 |---|---|---|---|
-| GUT | always (indie and up) | AssetLib tab > search "GUT" > Download > install into `addons/gut`, then Project Settings > Plugins > enable | `forjia engine test` runs it headless |
-| gdUnit4 | optional | AssetLib > "gdUnit4" > install into `addons/gdUnit4`, enable | alternative runner with scene runners |
-| godot-ai | only when `engine.access` lists `mcp` | follow https://github.com/hi-godot/godot-ai README | MCP bridge to the open editor |
+| GUT | always (indie and up) | `forjia setup apply --yes` copies the latest release into `addons/gut` and enables it in `project.godot` | `forjia engine test` runs it headless |
+| gdUnit4 | optional | same as GUT, into `addons/gdUnit4` | alternative runner with scene runners |
 
 Install the plugin version that states support for the project's Godot minor version. Commit the
 `addons/` folder so CI and teammates get the same version.
-
-MCP security: an editor bridge can run arbitrary editor actions. Keep it on 127.0.0.1, never
-expose the port through a firewall rule, tunnel or container port mapping, and disable the plugin
-when no agent is working.
 
 ## Project settings for AI work
 

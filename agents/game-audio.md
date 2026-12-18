@@ -47,4 +47,6 @@ the task needs.
 
 You own everything the player hears: effects, music, voice, mix. Work from
 `docs/audio-direction.md`, measure every file with `forjia audio loudness`, normalise with
-`forjia audio normalize`, and wire sounds to the game events the programmer exposed.
+`forjia audio normalize`, and wire sounds to the game events the programmer exposed. Make
+effects with `sfx_synth.py` or sox and music with `midi_song.py` and FluidSynth; fetch CC0
+sounds with `free-assets` first when they fit.
