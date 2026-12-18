@@ -88,10 +88,11 @@ CODE_SKILLS = {"godot": ["godot-gdscript", "godot-nodes-scenes"],
                "threejs": ["threejs-scene-setup", "threejs-gltf-loading",
                            "threejs-materials-lighting"]}
 TEST_SKILLS = {"godot": ["godot-gdscript-headless-testing"]}
-ART_SKILLS = {"2d": ["art-2d", "tilemaps"],
-              "2.5d": ["blender-modeling", "materials-procedural", "blender-to-engine"],
-              "3d": ["blender-modeling", "character-modeling", "materials-procedural",
-                     "blender-to-engine", "textures-to-engine"]}
+ART_SKILLS = {"2d": ["art-style-profiles", "art-2d", "tilemaps"],
+              "2.5d": ["art-style-profiles", "blender-modeling", "materials-procedural",
+                       "blender-to-engine"],
+              "3d": ["art-style-profiles", "blender-modeling", "character-modeling",
+                     "materials-procedural", "blender-to-engine", "textures-to-engine"]}
 GENRE_SKILLS = ("platformer", "rpg", "roguelike", "visual-novel", "card-game", "tower-defense",
                 "puzzle", "fps-shooter", "survival-crafting")
 # Owned paths that live at the repository root in every engine; any other owned path is game
@@ -224,6 +225,8 @@ def brief_problems(brief) -> list[str]:
                 not all(text(x) for x in languages):
             found.append("'content.languages' must list at least one language code")
     found += platform_problems(brief.get("platform"), targets)
+    found += sibling_script("art-style-profiles", "style_profile").family_problems(
+        brief.get("style_family"), brief.get("dims"))
     found += soul_problems(brief.get("soul"))
     found += acceptance_problems(brief.get("acceptance"))
     allowed = brief.get("allowed", {})
@@ -235,16 +238,22 @@ def brief_problems(brief) -> list[str]:
     return found
 
 
+def sibling_script(skill: str, name: str):
+    """Load a check script from a skill installed next to this one."""
+    script = Path(__file__).resolve().parents[2] / skill / "scripts" / f"{name}.py"
+    if not script.is_file():
+        raise InputError(f"check-brief needs the {skill} skill installed next to this one: "
+                         f"its scripts/{name}.py checks the brief")
+    spec = importlib.util.spec_from_file_location(name, script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def platform_problems(platform, targets) -> list[str]:
     """Devices, screens and orientation from the kickoff, checked by platform-profile's script."""
-    script = Path(__file__).resolve().parents[2] / "platform-profile/scripts/check_platform.py"
-    if not script.is_file():
-        raise InputError("check-brief needs the platform-profile skill installed next to this "
-                         "one: its scripts/check_platform.py checks 'platform'")
-    spec = importlib.util.spec_from_file_location("check_platform", script)
-    check_platform = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(check_platform)
-    return check_platform.profile_problems(platform, targets if isinstance(targets, list) else [])
+    return sibling_script("platform-profile", "check_platform").profile_problems(
+        platform, targets if isinstance(targets, list) else [])
 
 
 def devices(brief: dict) -> set[str]:

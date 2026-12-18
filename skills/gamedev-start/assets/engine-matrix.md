@@ -41,6 +41,8 @@ Nintendo and their own tools under NDA; no engine removes that step.
 | 2D at any scope | Godot | Dedicated 2D engine, pixel-perfect tools, light |
 | 3D jam, indie or aa | Godot | Free, fast iteration, full CLI for forjia |
 | 3D aaa with strong hardware | Unreal | High-end rendering, animation and world tools built in |
+| Realistic 3D (`--style realistic`) at aa or aaa with strong hardware | Unreal | Lumen GI, Nanite geometry and scanned libraries; without the hardware, grounded stylised realism in the first engine |
+| A style family whose profile advises against the engine (pixel art in Unreal, realistic in three.js) | The next engine | `art-style-profiles` profiles: the renderer works against the look |
 | Mobile or web first, C# team | Unity | Mature mobile and web exports, large asset store |
 | Person asks only for open-source tools | Godot (O3DE for large 3D on Windows/Linux) | Open licences |
 | Person names an engine | That engine | Unless blocked on their OS; then explain |

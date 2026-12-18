@@ -26,6 +26,10 @@ skills:
     layer: tools
     source: forjia
     review: forjia
+  art-style-profiles:
+    layer: craft
+    source: forjia
+    review: forjia
   asset-conventions:
     layer: core
     source: forjia

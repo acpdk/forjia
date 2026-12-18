@@ -8,6 +8,7 @@
   "dims": "2d",
   "genre": "puzzle",
   "art_style": "pixel art at 32 px, warm greens",
+  "style_family": "pixel-art",
   "references": ["Celeste (readable rooms)", "Baba Is You (one rule per room)"],
   "engine": "godot",
   "targets": ["windows", "linux", "macos"],

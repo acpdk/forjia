@@ -138,6 +138,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Colour | palette, "colours clash", colour script, colour-blind palette | `color-theory` |
 | Grade | colour grading, LUT, bloom, film look, post effects | `color-grading-and-post` |
 | Framing | composition, "where should the eye go", key art, screenshots | `composition-and-framing` |
+| Art style | pixel art game, low poly, cartoon, cel shading, toon, hand-painted, voxel, retro, realistic, "doesn't look like the style" | `art-style-profiles` |
 | Effects | particles, explosions, magic | `vfx`, then the engine particle skill |
 | Camera | cutscenes, shots, camera follow | `cinematics-and-camera`, `camera-systems` |
 | Cinematic look | lenses, depth of field, "make it cinematic", camera moves, photo mode | `cinematography` |

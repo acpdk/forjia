@@ -36,6 +36,10 @@ APIs (engine skills).
 3. The scene's story beat and mood words (story bible, shot list).
 4. `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that
    are still open, plus one reference image or game. Decide techniques yourself.
+5. The style family's profile for this stage: `docs/art-direction.md`, or `python
+   <skills>/art-style-profiles/scripts/style_profile.py show STYLE_FAMILY --device DEVICE` before
+   it exists (`art-style-profiles`). Follow its rules and budgets; record any change with its
+   reason.
 
 ## Decision points
 

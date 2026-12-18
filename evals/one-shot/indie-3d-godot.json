@@ -8,6 +8,7 @@
   "dims": "3d",
   "genre": "platformer",
   "art_style": "stylized low poly, warm lamp light against blue storms",
+  "style_family": "low-poly",
   "engine": "godot",
   "targets": ["windows", "linux"],
   "platform": {"profiles": [{"device": "pc", "orientation": "landscape", "resolutions": ["1920x1080", "2560x1440", "1280x720"]}]},

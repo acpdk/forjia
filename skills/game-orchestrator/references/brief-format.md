@@ -15,6 +15,7 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
   "dims": "3d",
   "genre": "platformer",
   "art_style": "stylized low poly, warm lamp light against blue storms",
+  "style_family": "low-poly",
   "references": ["Return of the Obra Dinn (mood)", "A Short Hike (scale)"],
   "engine": "godot",
   "targets": ["windows", "linux"],
@@ -59,6 +60,7 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
 |---|---|
 | `game`, `pitch`, `scope`, `dims`, `engine`, `targets` | Same values as `game.yaml`. |
 | `platform` | Required. One profile per device the game is designed for: `device` (`pc` or `mobile`), `orientation` (`landscape`, or `portrait` for a phone game held upright) and `resolutions` (`WIDTHxHEIGHT`, the first is the base the UI is laid out at). Default when the person did not choose: one PC profile, landscape, `1920x1080`. A phone target (`android`, `ios`) needs a mobile profile, a mobile profile needs `android`, `ios` or `web` (a phone browser game), and each profile is designed for its device, not ported (`platform-profile`). The `platform-plan` task turns it into `docs/platform.json`. |
+| `art_style`, `style_family` | The look in the person's words, and the one style family (`art-style-profiles`: `pixel-art`, `illustrated-2d`, `low-poly`, `cartoon`, `toon`, `hand-painted`, `voxel`, `retro-3d`, `realistic`) whose profile every art task follows. Required: the family must suit `dims`. Same values as `game.yaml`. |
 | `player_experience` | One sentence: what the player should feel. Reviewers test every task against it. |
 | `core_loop` | The loop the fun gate tests. |
 | `mode` | `oneshot` (default): nothing is asked after the kickoff. `phased`: the same run, with a stop after design, the fun gate, production and polish where the orchestrator asks one to three key cards. Same value as `game.yaml` `collaboration.mode`. |

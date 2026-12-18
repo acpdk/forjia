@@ -40,6 +40,9 @@ clips (`blender-rigging-anim`), UV layout and baking (`blender-uv-bake`), materi
 - `docs/style-bible.md` (`game-soul`): Palette, and the Cohesion rows for art and scenery.
 - `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that are
   still open; decide everything technical.
+- The style family's profile for this stage: `docs/art-direction.md`, or `python
+  <skills>/art-style-profiles/scripts/style_profile.py show STYLE_FAMILY --device DEVICE` before it
+  exists (`art-style-profiles`). Follow its rules and budgets; record any change with its reason.
 
 ## Decision points
 

@@ -33,6 +33,9 @@ with a render that shows it on the model.
 - The art direction (style guide, palette) and reference images.
 - `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that the
   style guide and the log do not answer.
+- The style family's profile for this stage: `docs/art-direction.md`, or `python
+  <skills>/art-style-profiles/scripts/style_profile.py show STYLE_FAMILY --device DEVICE` before it
+  exists (`art-style-profiles`). Follow its rules and budgets; record any change with its reason.
 
 ## Decision points
 
