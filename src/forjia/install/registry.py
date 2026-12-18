@@ -23,6 +23,7 @@ class Agent:
     detect: tuple[str, ...]
     skills: dict
     mcp: dict
+    role_agents: dict
 
     def skills_dir(self, scope: str, project: Path) -> Path | None:
         raw = self.skills.get(scope)
@@ -30,6 +31,10 @@ class Agent:
 
     def skills_verified(self) -> bool:
         return bool(self.skills.get("verified", False))
+
+    def role_agents_dir(self, scope: str, project: Path) -> Path | None:
+        raw = self.role_agents.get(scope)
+        return expand(raw, project) if raw else None
 
     def mcp_spec(self, scope: str) -> dict | None:
         return self.mcp.get(scope)
@@ -43,7 +48,7 @@ def load() -> dict[str, Agent]:
     data = json.loads(REGISTRY_FILE.read_text(encoding="utf-8"))
     return {
         agent_id: Agent(agent_id, entry["label"], tuple(entry["detect"]), entry["skills"],
-                        entry["mcp"])
+                        entry["mcp"], entry.get("role_agents", {}))
         for agent_id, entry in data["agents"].items()
     }
 

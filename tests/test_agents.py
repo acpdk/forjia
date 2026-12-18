@@ -84,3 +84,12 @@ def test_missing_model_row_is_refused(tmp_path, monkeypatch):
         assert "qa" in str(exc)
     else:
         raise AssertionError("a role without a model row must be refused")
+
+
+def test_orchestrator_dispatches_to_subagents_in_every_host():
+    text = (ROOT / "skills/game-orchestrator/SKILL.md").read_text(encoding="utf-8")
+    step = text[text.index("4. **Dispatch.**"):text.index("5. **Verify.**")]
+    assert "Never build a task in your own session while the" in step
+    for host in ("Claude Code", "OpenCode", "general subagent", "no subagent tool"):
+        assert host in step
+    assert "`task` tool" in step and "`subagent` tool" in step  # OpenCode V1 and V2
