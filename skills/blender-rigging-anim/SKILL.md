@@ -162,6 +162,7 @@ demand, and the looping ones repeat without a hitch. Here is a frame from each o
 
 - `animation`: what each clip should be (timing, spacing, anticipation).
 - `character-modeling`: topology that deforms well.
+- `facial-animation`: the expressions and mouth shapes the face rig must reach.
 - `blender-to-engine`: export presets, deform-only bones, axis and scale.
 - Engine skills: animation state machines and retargeting in the engine.
 - `verify`: final run and capture.

@@ -1,0 +1,18 @@
+{
+  "tonemapper": "aces",
+  "lut": {"size": 32, "file": "grading/base_grade.png"},
+  "effects": {
+    "bloom": {"enabled": true, "strength": 0.3},
+    "vignette": {"enabled": true, "strength": 0.2},
+    "film_grain": {"enabled": true, "strength": 0.15, "player_toggle": true},
+    "motion_blur": {"enabled": true, "strength": 0.5, "player_toggle": true},
+    "chromatic_aberration": {"enabled": false},
+    "depth_of_field": {"enabled": true, "player_toggle": true, "notes": "cutscenes only"}
+  },
+  "scenes": {
+    "harbour_dawn": {"mood": "hopeful, cold air warming up", "lut": "grading/harbour_dawn.png",
+                     "effects": {"bloom": 0.4}},
+    "lighthouse_storm": {"mood": "dread, the light is the only warmth",
+                         "lut": "grading/storm.png", "effects": {"vignette": 0.2}}
+  }
+}

@@ -203,6 +203,7 @@ with its licence so it can be declared to the store or replaced by an actor."
 - `audio-to-engine`: import settings, streaming versus memory, per-engine load types.
 - `spatial-audio`: placing voices and barks in 3D space, attenuation and occlusion.
 - `character-design`: who each character is, which the voice must match.
+- `facial-animation`: lip-sync tracks and expressions generated from these voice files.
 - `local-ai-runtime`: speech or text generated while the game runs (left out by default).
 - `decision-cards`: how every question here is asked.
 

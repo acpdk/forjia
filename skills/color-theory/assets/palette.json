@@ -1,0 +1,14 @@
+{
+  "area": "harbour (act 1)",
+  "emotion": "lonely, stubborn hope",
+  "colors": [
+    {"name": "night sky", "hex": "#1B2233", "role": "background"},
+    {"name": "fog", "hex": "#4A5468", "role": "background"},
+    {"name": "wet stone", "hex": "#6B6F7A", "role": "base"},
+    {"name": "old wood", "hex": "#7A5A3E", "role": "base"},
+    {"name": "keeper coat", "hex": "#E8B04A", "role": "gameplay"},
+    {"name": "drowned ones", "hex": "#E25F6B", "role": "gameplay"},
+    {"name": "lighthouse beam", "hex": "#3FD3C6", "role": "accent"},
+    {"name": "moonlit text", "hex": "#E8E4D8", "role": "ui-text"}
+  ]
+}

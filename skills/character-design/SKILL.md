@@ -152,6 +152,8 @@ alike."
 - `create-game-assets`: generating or sourcing reference and concept art.
 - `animation`: poses and motion that sell the role.
 - `lighting-and-mood`: rim light and scene value structure.
+- `color-theory`: the character's colours within the game's palette and value bands.
+- `facial-animation`: the expression sheet built on this design.
 - `worldbuilding-and-story`: personality and history the design expresses.
 - `decision-cards`: how every question here is asked.
 

@@ -185,6 +185,8 @@ sizes, and you approved a mock-up before I built it in the engine."
 - `menu-system`: menu screens, the screen stack and navigation.
 - `settings-and-options`: the settings screen, including text size and reduced motion.
 - `art-2d`: drawing and exporting panels, icons and UI sprites.
+- `color-theory`: the palette and accent the UI colour tokens come from.
+- `composition-and-framing`: one focal element per screen, title screens and key art.
 - `accessibility`: the full checklist that this theme feeds.
 - `localization`: languages, glyph coverage and text length per language.
 - `game-feel`: press juice and screen effects outside menus.
