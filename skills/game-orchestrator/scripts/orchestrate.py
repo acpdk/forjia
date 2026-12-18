@@ -69,6 +69,8 @@ MODES = ("oneshot", "phased")
 REACHES = ("full", "one-level", "few-levels")
 TRIAL_LEVELS = {"one-level": 1, "few-levels": 3}  # few: enough to show the progression
 PASS_RE = re.compile(r"^polish-(\d+)$")
+LEVEL_RE = re.compile(r"^level-\d+$")
+EXTEND_REOPEN = ("environment-art",)  # built for the trial's levels, redone for the new ones
 SOUL_KEYS = ("seed", "core_emotion", "odd_rule")
 DIMS = ("2d", "2.5d", "3d")
 EFFORTS = ("quick", "arcade", "overdrive", "insane", "ultra")
@@ -190,6 +192,13 @@ def brief_problems(brief) -> list[str]:
     for key, allowed in (("mode", MODES), ("reach", REACHES)):
         if key in brief and brief[key] not in allowed:
             found.append(f"'{key}' must be one of {', '.join(allowed)}; got {brief[key]!r}")
+    trial = TRIAL_LEVELS.get(brief.get("reach"))
+    if trial and brief.get("scope") in SCOPES and isinstance(brief.get("content", {}), dict):
+        levels = brief.get("content", {}).get("levels")
+        whole = levels if isinstance(levels, int) else DEFAULT_LEVELS[brief["scope"]]
+        if whole <= trial:
+            found.append(f"'reach' {brief['reach']} builds {trial} level(s) but the game has "
+                         f"{whole}: use reach full")
     for key, allowed in (("scope", SCOPES), ("dims", DIMS), ("engine", ENGINES)):
         if brief.get(key) not in allowed:
             found.append(f"'{key}' must be one of {', '.join(allowed)}; got {brief.get(key)!r}")
@@ -434,6 +443,9 @@ def extend_plan(plan: dict, brief: dict, template: dict) -> dict:
     for n in range(start + 1, start + PASSES[plan.get("effort") or effort_of(brief)] + 1):
         number = f"{n:0{width}d}"
         depends = [d for d in row["depends"] if d in final_ids] + ([previous] if previous else [])
+        # a phased run asks at the reopened stops before any new pass starts
+        depends += [t["id"] for t in plan["tasks"] if t.get("role") == "orchestrator"
+                    and PHASES.index(t["phase"]) < PHASES.index(row["phase"])]
         task = make_task(row, f"polish-{number}", number, depends, brief)
         new_passes.append(task)
         previous = task["id"]
@@ -443,6 +455,11 @@ def extend_plan(plan: dict, brief: dict, template: dict) -> dict:
                 task["depends"] += [p["id"] for p in new_passes]
     plan["tasks"] += added + new_passes
     reopen = {t["id"] for t in added + new_passes}
+    # scenery is made per level by environment-art, not by the level tasks
+    for task in plan["tasks"]:
+        if task["id"] in EXTEND_REOPEN and task["status"] in ("done", "handoff"):
+            task["depends"] += [t["id"] for t in added if t["phase"] == task["phase"]
+                                and t["id"] not in task["depends"] and LEVEL_RE.match(t["id"])]
     stamp = now()
     changed = True
     while changed:
@@ -811,7 +828,8 @@ def progress_markdown(plan: dict, data: dict) -> str:
 def report_markdown(plan: dict, brief: dict, decisions: list) -> str:
     data = summary(plan)
     tasks = plan["tasks"]
-    lines = [f"# {brief.get('game')}: one-shot report", "", brief.get("pitch", ""), "",
+    kind = "phased" if plan.get("mode") == "phased" else "one-shot"
+    lines = [f"# {brief.get('game')}: {kind} report", "", brief.get("pitch", ""), "",
              f"Scope {brief.get('scope')}, effort {plan.get('effort')}, engine "
              f"{brief.get('engine')}. {data['finished']} of {data['total']} tasks finished.", ""]
     if plan.get("reach", "full") != "full":
@@ -845,8 +863,11 @@ def report_markdown(plan: dict, brief: dict, decisions: list) -> str:
     stops = [t for t in tasks if t.get("role") == "orchestrator"]
     if stops:
         lines += ["", "## Your answers at each phase", ""]
-        lines += [f"- {t['title']}: {t['notes'][-1] if t['notes'] else 'not asked yet'}"
-                  for t in stops]
+        for stop in stops:
+            answers = [n for n in stop["notes"] if not n.startswith("reopened:")]
+            lines.append(f"- {stop['title']}: "
+                         + (answers[-1] if answers and stop["status"] == "done"
+                            else "not asked yet"))
     lines += ["", "## Steps that are yours", ""]
     lines += [f"- {t['title']}: {t['notes'][-1] if t['notes'] else ''}" for t in handoffs] \
         or ["- None."]

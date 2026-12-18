@@ -79,7 +79,8 @@ recommended option and records with `"auto": true` (`decision-cards`).
    try, the style bible), then ask each question in its `ask` list as a decision card
    (`decision-cards`), all in one prompt: "keep going as it is" first and recommended, one or two
    concrete changes built from what was made, and "Other". Record each answer in
-   `.forjia/decisions.json` with `"phase_stop": true`. Turn each change into a task with
+   `.forjia/decisions.json` with `"phase_stop": true`, plus `"reopen": true` when `extend`
+   reopened the stop and its questions are asked a second time. Turn each change into a task with
    `orchestrate.py add ... --feeds <a task that waits for this stop>` for every task that must
    build on it, then `set ID done --note "<the answers>"` and go on. Never ask anything else, and
    never ask a detail: the rest you decide and record.
@@ -151,8 +152,9 @@ recommended option and records with `"auto": true` (`decision-cards`).
     then `orchestrate.py extend .forjia/plan.json --brief .forjia/brief.json --dry-run`, then
     without `--dry-run`. It adds the missing levels (from the progression already written for
     every level), a new set of improvement passes and the store page when the brief asks for
-    one, and reopens only what must replay with the bigger game: integration, reviews, builds,
-    and in a phased run the later phase stops. Finished levels, art, music and passes stay done.
+    one, and reopens only what must replay with the bigger game: scenery for the new levels,
+    integration, reviews, builds, and in a phased run the later phase stops, which the new
+    passes wait for. Finished levels, art, music and passes stay done.
     Continue from step 3.
 
 ## Defaults

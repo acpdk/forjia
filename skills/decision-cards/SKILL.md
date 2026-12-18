@@ -109,7 +109,7 @@ This skill (`decision-cards`) is the format. Its own choice is how many cards to
 |---|---|---|
 | Card format (text cards) | `python scripts/check_card.py card.md` | exit 0: one question, 2–4 options, one recommended, free option last |
 | Decisions recorded | `python scripts/check_decisions.py .forjia/decisions.json` | exit 0: every entry has question, choice and source skill |
-| No card after the kickoff (one shot) | `python scripts/check_decisions.py .forjia/decisions.json --oneshot-since YYYY-MM-DD` with the brief's date | exit 0: every entry from the kickoff on is `kickoff`, `auto` or `phase_stop` |
+| No card after the kickoff (one shot) | `python scripts/check_decisions.py .forjia/decisions.json --oneshot-since YYYY-MM-DD` with the brief's date, plus `--phased` in a phased run | exit 0: every entry from the kickoff on is `kickoff` or `auto`, or `phase_stop` in a phased run |
 
 ## Gotchas
 

@@ -6,11 +6,11 @@ The log is a JSON list of objects with non-empty `date` (YYYY-MM-DD), `skill`, `
 `kickoff`, `auto` and `phase_stop` (booleans). A question repeated without `reopen: true` is
 reported, because it was asked twice, unless it is `auto` (the same question can come back in a
 long run). With --oneshot-since DATE (the brief's kickoff date), every entry from that day on
-must be `kickoff: true` (a card of the kickoff round), `auto: true`, or `phase_stop: true` (a
-key card the orchestrator asked at a phase stop of a phased run): an orchestrated run asks
-nothing else after the kickoff round. An `auto` entry without a `reason` is a warning.
+must be `kickoff: true` (a card of the kickoff round) or `auto: true`: a one-shot run asks
+nothing after the kickoff round. Add --phased for a phased run, which may also ask the key cards
+of its phase stops (`phase_stop: true`). An `auto` entry without a `reason` is a warning.
 
-Usage: check_decisions.py LOG.json [--json] [--oneshot-since YYYY-MM-DD]
+Usage: check_decisions.py LOG.json [--json] [--oneshot-since YYYY-MM-DD [--phased]]
 Exit codes: 0 the log passes, 1 the log has problems, 2 bad input.
 """
 
@@ -47,15 +47,17 @@ def entry_problems(index: int, entry: object) -> list[str]:
     return found
 
 
-def oneshot_problems(log: list, since: str) -> list[str]:
-    """Entries after the kickoff day that were asked instead of decided."""
-    return [f"entry {index}: dated {entry['date']}, after the one-shot kickoff on {since}, "
-            "but not 'kickoff', 'auto' or 'phase_stop': an orchestrated run asks only at the "
-            "kickoff and, when phased, at its phase stops"
+def oneshot_problems(log: list, since: str, phased: bool = False) -> list[str]:
+    """Entries after the kickoff day that were asked instead of decided. Only a phased run may
+    ask, and only at its phase stops."""
+    allowed = ("auto", "kickoff", "phase_stop") if phased else ("auto", "kickoff")
+    return [f"entry {index}: dated {entry['date']}, after the kickoff on {since}, but not "
+            + ", ".join(f"'{key}'" for key in allowed) + ": a one-shot run asks only at the "
+            "kickoff, a phased run also at its phase stops (--phased)"
             for index, entry in enumerate(log)
             if isinstance(entry, dict) and isinstance(entry.get("date"), str)
             and DATE_RE.match(entry["date"]) and entry["date"] >= since
-            and not any(entry.get(key) is True for key in ("auto", "kickoff", "phase_stop"))]
+            and not any(entry.get(key) is True for key in allowed)]
 
 
 def warnings_of(log: object) -> list[str]:
@@ -88,6 +90,8 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="print a JSON result")
     parser.add_argument("--oneshot-since", metavar="YYYY-MM-DD",
                         help="kickoff date of a one-shot run: later entries must be auto")
+    parser.add_argument("--phased", action="store_true",
+                        help="with --oneshot-since: a phased run, phase_stop entries allowed")
     args = parser.parse_args()
     if args.oneshot_since and not DATE_RE.match(args.oneshot_since):
         print("--oneshot-since must be YYYY-MM-DD", file=sys.stderr)
@@ -99,7 +103,7 @@ def main() -> int:
         return 2
     found = problems(log)
     if args.oneshot_since and isinstance(log, list):
-        found += oneshot_problems(log, args.oneshot_since)
+        found += oneshot_problems(log, args.oneshot_since, args.phased)
     warnings = warnings_of(log)
     if args.json:
         print(json.dumps({"ok": not found, "problems": found, "warnings": warnings},

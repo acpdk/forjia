@@ -1,5 +1,7 @@
 # Plan format
 
+Contents: fields, status machine, parallel slots, critical path, adding tasks, extending a trial.
+
 `.forjia/plan.json` is made by `orchestrate.py init` from the brief and
 [the template](../assets/plan-template.json), and changed only through `orchestrate.py set`,
 `orchestrate.py add` and `orchestrate.py extend`, so every change is checked and logged. The plan
@@ -94,7 +96,8 @@ split a failed task, add a fix found by a playtest, or add improvement passes in
 (`reach` `one-level` or `few-levels`) into the full game: it adds the missing `level-NN` tasks and
 the store page from the full template, a new chain of improvement passes after the trial's
 (`polish-17` on, for an overdrive trial), and adds them to the dependencies of the tasks that need
-them. Then every `done` or `handoff` task that waits for something new goes back to `todo`
-(integration, soul review, playtest, performance, builds, final review and later phase stops),
+them; the new passes also wait for the phase stops of a phased run. `environment-art` waits
+for the new levels too, since it makes the scenery of every level. Then every `done` or
+`handoff` task that waits for something new goes back to `todo` (environment art, integration, soul review, playtest, performance, builds, final review and later phase stops),
 with a note. Finished levels, design, art, music and the trial's passes are never reopened, and a
 `skipped` task stays cut. `--dry-run` checks without writing.

@@ -639,11 +639,17 @@ def test_extend_grows_a_finished_trial_without_redoing_it(tmp_path):
     assert "integration" in tasks["polish-17"]["depends"]
     assert "polish-16" in tasks["polish-17"]["depends"]
     assert "polish-32" in tasks["soul-review"]["depends"]
+    assert "ask-production" in tasks["polish-17"]["depends"]  # the person sees the new levels
+    assert "environment-art" in reopened and "level-06" in tasks["environment-art"]["depends"]
     assert data["reach"] == "full"
     assert run("check", plan)[0] == 0
     started = drive(plan)
     assert "level-01" not in started and "soul-bible" not in started
     assert started.index("integration") > started.index("level-06")
+    assert started.index("ask-production") < started.index("polish-17")
+    code, out = run("report", plan, "--brief", brief_path, "--out", tmp_path / "full.md")
+    full = (tmp_path / "full.md").read_text(encoding="utf-8")
+    assert code == 0 and "phased report" in full and "This is a trial" not in full
     code, out = run("extend", plan, "--brief", brief_path)
     assert code == 2 and "already builds the full game" in out["summary"]
 
@@ -651,9 +657,35 @@ def test_extend_grows_a_finished_trial_without_redoing_it(tmp_path):
 @pytest.mark.parametrize("change, expected", [
     ({"mode": "guided"}, "'mode' must be one of oneshot, phased"),
     ({"reach": "demo"}, "'reach' must be one of full, one-level, few-levels"),
+    ({"reach": "few-levels", "content": {"levels": 3}}, "use reach full"),
 ])
 def test_mode_and_reach_are_checked(tmp_path, change, expected):
     path = tmp_path / "brief.json"
     path.write_text(json.dumps(dict(brief_of("jam-2d-web"), **change)), encoding="utf-8")
     code, out = run("check-brief", path)
     assert code == 1 and any(expected in p for p in out["data"]["problems"])
+
+
+def test_extend_needs_a_trial(tmp_path):
+    brief_path, plan = init(tmp_path, brief_of("indie-2d-godot"))
+    code, out = run("extend", plan, "--brief", brief_path)
+    assert code == 2 and "already builds the full game" in out["summary"]
+
+
+def test_extend_keeps_a_replaced_level_and_a_cut_task(tmp_path):
+    brief_path, plan = init(tmp_path, dict(brief_of("indie-2d-godot"), reach="few-levels"))
+    smaller = {"id": "level-02-small", "phase": "production", "role": "designer",
+               "title": "Level 02, one room", "owns": ["levels/level-02-small/"],
+               "depends": ["level-progression"], "accept": ["bot finishes it"]}
+    assert run("add", plan, "--task", json.dumps(smaller), "--replaces", "level-02")[0] == 0
+    assert run("set", plan, "level-02", "skipped", "--note", "replaced by level-02-small")[0] == 0
+    assert run("set", plan, "vfx", "skipped", "--note", "not needed")[0] == 0
+    drive(plan)
+    code, out = run("extend", plan, "--brief", brief_path)
+    assert code == 0, out
+    assert {"level-04", "level-06"} <= set(out["data"]["added"])
+    assert "level-02" not in out["data"]["added"] and "vfx" not in out["data"]["reopened"]
+    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    assert tasks["level-02"]["status"] == "skipped" and tasks["vfx"]["status"] == "skipped"
+    assert tasks["level-02-small"]["status"] == "done"
+    drive(plan)
