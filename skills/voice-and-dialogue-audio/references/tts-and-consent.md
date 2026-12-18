@@ -1,7 +1,7 @@
 # Synthetic voice, licences and consent
 
 Contents: when synthetic voice fits; the three uses; Piper (open-source TTS); reading a Piper
-voice licence; generating one WAV per line; commercial services; voice cloning and consent;
+voice licence; generating one WAV per line; Kokoro and Chatterbox; commercial services; voice cloning and consent;
 union performers; store disclosure; recording it in the line list; placeholder workflow;
 checklist.
 
@@ -75,6 +75,46 @@ Its files are numbered in input order by default, not named by id. Rename each o
 project format (mono, 48 kHz) with ffmpeg if the voice's native rate differs. Raw phonemes can
 be inserted with `[[ ... ]]` blocks for names the voice mispronounces (Piper CLI page); copy the
 fix into the line list's `pronunciation` column so an actor gets the same guidance.
+
+## Kokoro and Chatterbox
+
+Two more local engines for voices made during development. Neither belongs inside the game:
+runtime speech is left out by `local-ai-runtime`.
+
+| Engine | Licence | Size and hardware | Spanish | Notes |
+|---|---|---|---|---|
+| Piper | engine GPL-3.0-or-later; each voice has its own chain | small, CPU | several voices | default; licence chain per voice (above) |
+| Kokoro-82M | code and weights Apache-2.0 | 82M parameters, small enough for a CPU (common practice) | `ef_dora`, `em_alex`, `em_santa`, no published grade | needs espeak-ng (GPL) installed as a tool; non-English voices may be thin |
+| Chatterbox Multilingual v3 | MIT | 0.5B; the examples use a CUDA GPU | `es`, with Spain and Mexico packs | every output carries an inaudible PerTh watermark; open source but no longer updated after August 2026 |
+| XTTS v2, F5-TTS | weights non-commercial | | | do not use for a game that will be sold |
+
+Kokoro (24 kHz output; resample to 48 kHz with ffmpeg):
+
+```python
+from kokoro import KPipeline
+import soundfile as sf
+
+pipeline = KPipeline(lang_code="e")  # "e" is Spanish; "a" American English
+for i, (_, _, audio) in enumerate(pipeline(text, voice="ef_dora")):
+    sf.write(f"{line_id}_{i}.wav", audio, 24000)
+```
+
+Install with `pip install "kokoro>=0.9.2" soundfile` plus the `espeak-ng` package. One input can
+yield several chunks; join them with ffmpeg before naming the file `<id>.wav`.
+
+Chatterbox Multilingual (`pip install chatterbox-tts`):
+
+```python
+import torchaudio as ta
+from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+
+model = ChatterboxMultilingualTTS.from_pretrained(device="cuda", t3_model="v3")
+ta.save(f"{line_id}.wav", model.generate(text, language_id="es"), model.sr)
+```
+
+Its voice cloning from a reference recording falls under the consent rules below. Record the
+watermark in `voice_licence` (for example `Chatterbox v3 MIT; PerTh watermark; checked
+2026-12-18`) so the disclosure is accurate.
 
 ## Commercial services
 
