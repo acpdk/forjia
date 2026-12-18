@@ -1,9 +1,9 @@
 ---
 name: audio-sfx
 description: >
-  Produces game sound effects with open tools and scripted processing: retro effects with
-  sfxr/jsfxr, recordings and CC0 sources cleaned with ffmpeg, sox or Audacity (scripted through
-  mod-script-pipe), silence trimming, peak or loudness normalisation, pitch and volume
+  Produces game sound effects with no window, all by command: retro effects synthesised from
+  sfxr-style presets, CC0 sources (Freesound, Kenney) and supplied recordings cleaned with
+  ffmpeg and sox, silence trimming, peak or loudness normalisation, pitch and volume
   variations, mono/stereo and WAV/OGG choices, and a naming scheme. Use when the user asks for
   sounds, "a jump sound", footsteps, impacts, UI clicks, or "the sounds are too loud or
   repetitive". Not for mixing levels in the game (use audio-mix) or music (use
@@ -48,16 +48,18 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What should the game sound like? | Match the art style: retro synth for pixel and arcade, recorded sounds for realistic (consistent) / Retro arcade synth bleeps (sfxr) / Realistic recorded sounds / Soft, designed sounds | *Always*, before step 1; play two or three quick sfxr or library samples with the card |
+| What should the game sound like? | Match the art style: retro synth for pixel and arcade, recorded sounds for realistic (consistent) / Retro arcade synth bleeps / Realistic recorded sounds / Soft, designed sounds | *Always*, before step 1; play two or three quick `sfx_synth.py` or library samples with the card |
 | How should pickups and menus sound? | Chunky arcade coin / Soft chime / Very quiet clicks | Before step 1, when UI or pickup sounds are on the list; play a sample of each |
-| Where do the sounds come from? | Free CC0 libraries and generators (no cost) / Recorded by you (unique, takes time) / Paid sound libraries (wide choice, costs money) | Before step 1 |
+| Where do the sounds come from? | Free CC0 libraries and synthesis (no cost) / Recordings you give me at the start (unique, takes your time) / Paid sound libraries (wide choice, costs money) | Before step 1 |
 | How much variety for repeated sounds? | 4–8 footsteps per surface, 3–5 hits (natural, no machine-gun repeats) / 1–2 each (fastest, fine for a jam) | Before step 3 |
 
 ## Workflow
 
 1. **Pick the source per sound**: ask the sound-character, pickups and source cards, then use
-   [sources and tools](references/sources-and-tools.md): retro and arcade → sfxr/jsfxr; realistic →
-   CC0 libraries or recordings; designed UI sounds → synthesis or layered sources. Record source and
+   [sources and tools](references/sources-and-tools.md): retro and arcade →
+   `python skills/audio-sfx/scripts/sfx_synth.py PRESET --out audio/source/<category>`;
+   realistic → CC0 libraries (`free-assets`) or supplied recordings; designed UI sounds →
+   synthesis or layered sources. Record source and
    licence in the asset plan.
 2. **Collect raw files** in `audio/source/<category>/` (never edited in place).
 3. **Process in batch** (variation count from its card).
@@ -65,9 +67,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    trims silence, peak-normalises to −1 dBFS, writes `<stem>_01..04` with ±150 cent pitch and
    up to −2 dB volume changes (seeded). For longer sounds (ambiences over ~3 s) use
    `forjia audio normalize IN --target -18 --peak -1 --out OUT` instead.
-4. **Fine edits** when a sound needs more than batch processing (fade, EQ, layering): sox or
-   ffmpeg recipes in the reference; or Audacity driven by
-   `python skills/audio-sfx/scripts/audacity_pipe.py --file edits.txt` with Audacity open.
+4. **Fine edits** when a sound needs more than batch processing (fade, EQ, noise reduction,
+   layering): sox or ffmpeg recipes in the reference.
 5. **Loops** (engines, wind, hum): cut at zero crossings, crossfade the seam, check with
    `python skills/music-production/scripts/loop_check.py FILE.wav` (seam jump), keep the
    loop length a whole number of cycles.
@@ -95,7 +96,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 
 | Scope | What changes |
 |---|---|
-| jam | sfxr/jsfxr plus CC0; one file per event; peak-normalise in one batch. |
+| jam | `sfx_synth.py` plus CC0; one file per event; peak-normalise in one batch. |
 | indie | Audio list, variations for repeated events, naming scheme, measured with `forjia audio report`. |
 | aa | Recorded and designed sounds, layered (attack/body/tail), per-surface footstep sets, middleware or engine random containers, loudness per category documented. |
 | aaa | Sound libraries with metadata, field recordings, Foley sessions, per-platform formats, automated batch processing in CI, sound designer review of every category in context. |
@@ -127,8 +128,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   use different source takes for bigger differences.
 - **Open question "how should it sound?"** → a non-expert stalls → ask a card with concrete
   options and a quick sample, plus "Other".
-- **Audacity commands do nothing** → mod-script-pipe disabled or Audacity closed →
-  `audacity_pipe.py --check`, enable the module, restart Audacity.
+- **An audio editor is opened and the run stalls** → it needs a window and a person → every
+  edit in the reference is a sox or ffmpeg command.
 
 ## Explain to the user
 
@@ -138,11 +139,11 @@ versions so they don't feel repetitive. Everything is named so the game and you 
 
 ## Resources
 
-- [sources and tools](references/sources-and-tools.md): read at steps 1 and 4 (sfxr/jsfxr, CC0
-  libraries, sox and ffmpeg recipes, Audacity scripting commands).
+- [sources and tools](references/sources-and-tools.md): read at steps 1 and 4 (synthesis, CC0
+  libraries, sox and ffmpeg recipes, noise reduction, layering).
 - [naming](assets/naming.md): naming scheme and folder layout; copy into the project.
 - `scripts/sfx_batch.py`: trim, peak-normalise, variations, format; `--dry-run`.
-- `scripts/audacity_pipe.py`: send scripting commands to a running Audacity; `--check`.
+- `scripts/sfx_synth.py`: seeded sfxr-style presets to WAV; `--list`, `--variations`, `--seed`.
 
 ## Related skills
 
@@ -158,9 +159,8 @@ versions so they don't feel repetitive. Everything is named so the game and you 
 
 - ffmpeg filters (`silenceremove`, `areverse`, `volumedetect`, `asetrate`, `aresample`, `afade`, `loudnorm`): https://ffmpeg.org/ffmpeg-filters.html
 - SoX manual (`silence`, `pitch`, `fade`, `norm`, `remix`): https://sox.sourceforge.net/sox.html
-- Audacity scripting (mod-script-pipe; pipe names in pipe_test.py under the Audacity repo folder scripts/piped-work):
-  https://manual.audacityteam.org/man/scripting.html and https://github.com/audacity/audacity
-- jsfxr: https://sfxr.me and https://github.com/chr15m/jsfxr
+- sfxr presets and parameters (wave, frequency slide, envelope, vibrato), the model for `sfx_synth.py`: https://github.com/chr15m/jsfxr
+- SoX effects (`noiseprof`, `noisered`, `synth`, `-m`): https://sox.sourceforge.net/sox.html
 - Unreal audio import (16-bit recommended): https://dev.epicgames.com/documentation/unreal-engine/importing-audio-files
 - EBU R 128 (400 ms gating blocks for integrated loudness): https://tech.ebu.ch/publications/r128
 - Last verified: 2026-12. `sfx_batch.py` tested with ffmpeg on Linux.

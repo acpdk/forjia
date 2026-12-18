@@ -11,7 +11,7 @@ from forjia.envelope import Envelope, ok
 
 MCP_SERVERS = {
     "unity": {
-        "server": "Unity MCP (com.unity.ai.assistant) or the community CoplayDev/unity-mcp",
+        "server": "Unity MCP (com.unity.ai.assistant)",
         "operations": ("asset.import", "scene.create", "scene.add", "script.add", "capture",
                        "logs"),
     },

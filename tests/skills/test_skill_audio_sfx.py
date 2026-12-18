@@ -1,11 +1,10 @@
-"""Tests for skills/audio-sfx/scripts (sfx_batch.py, audacity_pipe.py)."""
+"""Tests for skills/audio-sfx/scripts (sfx_batch.py, sfx_synth.py)."""
 
 import json
-import os
 import shutil
+import struct
 import subprocess
 import sys
-import threading
 import wave
 from pathlib import Path
 
@@ -59,33 +58,26 @@ def test_sfx_bad_input(tmp_path):
     assert run("sfx_batch.py", tmp_path / "none.wav", "--out", tmp_path)[0] == 2
 
 
-def test_audacity_no_pipe(tmp_path):
-    code, result = run("audacity_pipe.py", "--pipes", tmp_path / "a", tmp_path / "b", "--check")
-    assert code == 3
-    assert result["ok"] is False
+def test_synth_presets_are_seeded_and_normalised(tmp_path):
+    code, result = run("sfx_synth.py", "--list")
+    assert code == 0 and "coin" in result["data"]["presets"]
+    code, result = run("sfx_synth.py", "coin", "--out", tmp_path / "a", "--variations", "3",
+                       "--seed", "7")
+    assert code == 0 and len(result["data"]["files"]) == 3
+    again = run("sfx_synth.py", "coin", "--out", tmp_path / "b", "--variations", "3",
+                "--seed", "7")[1]
+    first = [Path(f["file"]).read_bytes() for f in result["data"]["files"]]
+    assert first == [Path(f["file"]).read_bytes() for f in again["data"]["files"]]
+    assert len(set(first)) == 3, "variations must differ"
+    with wave.open(result["data"]["files"][0]["file"]) as clip:
+        frames = clip.readframes(clip.getnframes())
+        assert clip.getframerate() == 44100 and clip.getnchannels() == 1
+    peak = max(abs(v) for v in struct.unpack(f"<{len(frames) // 2}h", frames))
+    assert 0.85 * 32767 < peak <= 0.9 * 32767  # -1 dBFS is 0.891
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="named FIFOs are POSIX")
-def test_audacity_commands_through_fake_pipes(tmp_path):
-    to_pipe, from_pipe = tmp_path / "to", tmp_path / "from"
-    os.mkfifo(to_pipe)
-    os.mkfifo(from_pipe)
-    received = []
-
-    def fake_audacity():
-        with open(to_pipe, encoding="utf-8") as incoming, \
-                open(from_pipe, "w", encoding="utf-8") as outgoing:
-            for line in incoming:
-                received.append(line.strip())
-                status = "Failed" if "Bad" in line else "OK"
-                outgoing.write(f"some output\nBatchCommand finished: {status}\n\n")
-                outgoing.flush()
-
-    worker = threading.Thread(target=fake_audacity, daemon=True)
-    worker.start()
-    code, result = run("audacity_pipe.py", "--pipes", to_pipe, from_pipe, "SelectAll:",
-                       "Normalize: PeakLevel=-1", "Bad:", "Never:")
-    worker.join(timeout=5)
-    assert code == 1
-    assert received == ["SelectAll:", "Normalize: PeakLevel=-1", "Bad:"]
-    assert [r["ok"] for r in result["data"]["results"]] == [True, True, False]
+def test_synth_refuses_bad_input(tmp_path):
+    assert run("sfx_synth.py", "kazoo", "--out", tmp_path)[0] == 2
+    assert run("sfx_synth.py", "coin", "--out", tmp_path, "--variations", "0")[0] == 2
+    assert run("sfx_synth.py", "coin", "--out", tmp_path / "dry", "--dry-run")[0] == 0
+    assert not (tmp_path / "dry").exists()

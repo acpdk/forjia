@@ -18,6 +18,7 @@ ENGINE_TOOLS = {"godot": "godot", "unity": "unity-hub", "unreal": "unreal", "o3d
                 "cryengine": "cryengine"}
 TEMPLATE_ENGINES = ("godot", "unity", "unreal", "o3de", "threejs")
 BASE_TOOLS = ("git", "git-lfs")
+DOWNLOADS = ("archive", "github")  # unpacked into ~/.forjia/tools/<tool>/ by forjia itself
 
 
 def tools_data() -> dict:
@@ -41,6 +42,10 @@ def _install_action(name: str, entry: dict, managers: list[str], user_level: set
     by_os = (entry.get("install") or {}).get(os_name(), "manual")
     options = by_os if isinstance(by_os, dict) else {}
     manager = next((m for m in managers if m in options), None)
+    if manager is None and options.keys() & DOWNLOADS:
+        kind = next(k for k in DOWNLOADS if k in options)
+        return {"kind": "install", "tool": name, "manager": kind, "source": options[kind],
+                "safe": True}
     if manager is None:
         return {"kind": "install", "tool": name, "safe": False,
                 "steps": [f"Download and install from {entry.get('download')}"]}
@@ -82,12 +87,15 @@ def build_plan(extra: list[str] | None = None) -> dict:
             unknown.append(name)
             continue
         if not (name in BY_NAME and locate(name)):
+            actions += [{"kind": "prerequisite", "tool": name, "safe": False, "steps": [step]}
+                        for step in entry.get("prerequisites", [])]
             actions.append(_install_action(name, entry, managers, user_level))
         for after in entry.get("after", []):
             actions.append({"kind": "command", "tool": name, "commands": [after], "safe": True})
         for plugin in entry.get("plugins", []):
             if _plugin_applies(plugin, engine, access):
-                actions.append({"kind": "plugin", "tool": name, "safe": False, **plugin})
+                automatic = "action" in plugin or "commands" in plugin
+                actions.append({"kind": "plugin", "tool": name, "safe": automatic, **plugin})
         actions += [{"kind": "setting", "tool": name, "safe": False, "steps": [s]}
                     for s in entry.get("settings", [])]
     actions += _repo_actions(engine, find_project() or Path.cwd())

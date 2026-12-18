@@ -48,6 +48,17 @@ with `"human": true`, set it to `handoff` with a note saying what the person doe
 Installing tools happens only when the brief's `allowed.install_tools` is true; otherwise use
 what is installed or a tool that needs no install, and record the choice.
 
+## Tools
+
+Every tool the run uses works without a window and without a person: engines headless or in
+batch mode, Blender with `-b`, image, audio and music tools from the command line, and free
+assets fetched through public APIs (`free-assets`). Nothing waits for a click. Installing an
+engine that needs an account (Unity Hub, Epic Games Launcher) and signing in are one-time
+preparation the person does before the run; `forjia setup plan` lists them as prerequisites.
+API keys for asset services come only from environment variables listed in
+`allowed.asset_keys`; never write a key to a file, a log or the report. A missing key is not a
+blocker: use the sources that need none.
+
 ## Blockers
 
 1. A task fails review `max_attempts` times: split it into smaller tasks or simplify it

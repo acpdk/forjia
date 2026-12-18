@@ -183,6 +183,10 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/genres/fps-shooter
     review: adopted
+  free-assets:
+    layer: tools
+    source: forjia
+    review: forjia
   game-ai:
     layer: craft
     source: "upstream@70affc7"

@@ -1,10 +1,10 @@
 ---
 name: art-2d
 description: >
-  Produces 2D game art with open tools and scripted exports: sprites and animation frames,
-  tilesets, UI art and icons, using Krita (Python API, Batch Exporter, optional local AI
-  diffusion), GIMP 3 batch processing, Inkscape for vector icons and LibreSprite for pixel
-  animation; pixel art follows the reference-first Codixel method. Use when the user asks for
+  Produces 2D game art with no editor window, all by command: pixel sprites and animation
+  frames drawn from text grids and a fixed palette, vector icons and UI written as SVG and
+  exported with Inkscape, batch edits with ImageMagick, CC0 packs, and optional image
+  generation through an API; pixel art follows the reference-first Codixel method. Use when the user asks for
   sprites, a character sheet, tiles, icons, a HUD or menu art. Not for laying out levels from
   tiles (use tilemaps) or 3D textures (use texture-painting).
 ---
@@ -52,7 +52,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Which picture should the pixel art start from? | A reference you give me (keeps your idea exact) / One I find or generate for you to approve / Draw straight away without one (fastest, least control) | *Always*, before step 3, for pixel art |
 | How big should the pixels look? | 320×180 screen with 16 px tiles (big, chunky pixels) / 640×360 screen with 32 px tiles (finer detail, more drawing work) / HD painted sprites, no visible pixels (like *Hollow Knight*) | *Always*, before step 1, when not set in `game.yaml`; show a small mock-up of each |
 | Which colours? | One small fixed palette for the whole game (most consistent) / A palette per area or world / Free colours per asset (most freedom, harder to keep consistent) | Before step 1; show the palettes as swatches |
-| Who makes the art? | Drawn here by hand in Krita or LibreSprite (full control) / Free CC0 packs plus a few custom sprites (fastest, less unique) / Local AI generation from an approved reference (needs an NVIDIA GPU with ≥ 6 GB VRAM, or its cloud option) | Before step 2 |
+| Who makes the art? | Drawn by the agent as pixel grids or SVG (original, consistent, no cost) / Free CC0 packs plus a few custom sprites (fastest, less unique) / Generated through an image API from an approved reference (needs a key and a budget, asked at kickoff) | Before step 2 |
 | How smooth should animations be? | Fewer frames: idle 4, walk 6, attack 4 (snappy, quicker to make) / More frames: idle 8, run 8, attack 6 (smoother, more drawing work) | Before step 4, when sprites animate; show a test loop when cheap |
 
 ## Workflow
@@ -61,22 +61,25 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    base resolution, tile or sprite size, pixels per unit, palette, filtering (nearest for pixel art,
    linear otherwise). Write it in the style guide.
 2. **Choose the tool**: ask the who-makes-the-art card, then pick with
-   [tools and commands](references/tools-and-commands.md): Krita for painted sprites, illustrations,
-   UI art; Inkscape for vector icons and UI shapes; LibreSprite for frame-by-frame pixel animation;
-   GIMP 3 for batch fixes on many files.
+   [tools and commands](references/tools-and-commands.md): `pixel_sprite.py` for pixel sprites,
+   frames and tiles; SVG written by the agent and exported with Inkscape for icons, UI shapes and
+   flat vector characters; ImageMagick for batch fixes on many files; `free-assets` for CC0
+   packs. Every tool runs without a window, so a one-shot run never waits on a person.
 3. **Pixel art → Codixel method** ([pixel art](references/pixel-art-codixel.md)): ask the reference
    card first, pixelate, rig, animate, preview in context before writing game files, measure instead
    of eyeballing. Use the Codixel skill if installed.
-4. **Author with export in mind**: one source file per asset family (`.kra`, `.svg`, `.ase`),
-   layers named for export (Krita Batch Exporter tags such as `Hero_idle e=png s=100`), sprites
+4. **Author with export in mind**: one source file per asset family (a sprite spec `.json` with
+   its palette and frames, or an `.svg` with one `id` per part), kept under `art-source/`, sprites
    on a fixed canvas with the pivot at the same pixel in every frame (feet at the bottom centre).
    Set frame counts from the animation-smoothness card.
 5. **Export by command, never by hand**:
-   - Krita single image: `krita --export --export-filename out.png in.kra`; animation frames:
-     `krita --export-sequence --export-filename frames/run_.png run.kra`.
+   - Pixel sprites and sheets: `python skills/art-2d/scripts/pixel_sprite.py art-source/hero.json
+     --out art/sprites/hero --scale 1` (frames, plus `hero.png` and `hero.json` when the spec has
+     a `sheet`).
    - Inkscape icons: `python skills/art-2d/scripts/export_icons.py ui/icons/*.svg --sizes 32,64 --out art/ui/icons`.
-   - LibreSprite sheet: `libresprite -b run.ase --sheet run_sheet.png --data run_sheet.json --sheet-pack`.
-   - GIMP batch (resize, convert many files): Batcher command in the tools reference.
+   - Batch edits: `magick mogrify -path out -resize 50% -filter point *.png` (nearest for pixel
+     art); sheets from loose frames: `magick montage frames/*.png -tile 8x -geometry +0+0
+     -background none sheet.png`.
 6. **Check** every output:
    `python skills/art-2d/scripts/sprite_check.py art/sprites/hero/run --expect-count 8` for
    frames, `... sheet.png --frame 32x32` for sheets, `... tiles.png --frame 16x16 --tileset --opaque`
@@ -98,8 +101,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Icon sizes | 32, 64, 128 px square | common practice |
 | Frame counts | Idle 4–8, walk/run 6–8, attack 4–6, hit 2–3 at 8–12 fps | common practice |
 | Transparency | Real alpha channel, straight (not premultiplied), no checkerboard | `sprite_check.py` |
-| Sheet layout | Uniform grid, no spacing, frames left to right; JSON data next to it | LibreSprite/Krita exports |
-| Local AI generation | krita-ai-diffusion, NVIDIA GPU with ≥ 6 GB VRAM recommended; otherwise its cloud option | krita-ai-diffusion README |
+| Sheet layout | Uniform grid, no spacing, frames left to right; JSON data next to it | `pixel_sprite.py` output |
+| Image generation | Only through an API whose key and budget were given at kickoff; from the approved reference; result redrawn to the palette | common practice |
 
 ## Depth by scope
 
@@ -128,17 +131,20 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Blurry pixel art** → linear filtering, mipmaps or non-integer scale → nearest filtering,
   integer scale, no mipmaps (engine import).
 - **Grey/white fringe around sprites** → colour under transparent pixels bleeds with filtering
-  → export with straight alpha and fill transparent RGB with the edge colour (Krita/GIMP
-  "remove colour from alpha" or dilation), or use nearest filtering.
+  → export with straight alpha and fill transparent RGB with the edge colour (ImageMagick
+  `-alpha extract` and dilation in the tools reference), or use nearest filtering.
 - **"Transparent" background is a checkerboard** → generated or screenshotted image →
-  `sprite_check.py` reports no alpha; remove the background in Krita/GIMP and re-export.
+  `sprite_check.py` reports no alpha; remove the background with ImageMagick
+  (`-fuzz 2% -transparent "#ffffff"`) or redraw it as a sprite spec.
 - **Tiles show lines between them** → tile bleeding with filtering or atlas without padding →
   add 1–2 px extruded padding (`--spacing`/`--margin` in Tiled) or nearest filtering.
 - **Text baked into UI art** → cannot be localised → keep text in the engine's UI labels.
 - **Open questions like "what look do you want?"** → a non-expert stalls → ask a card with concrete
   sizes, palettes or example games, plus "Other" for their own idea.
 - **AI generation drifts in style** → unrelated prompts → generate from the approved reference
-  (img2img/ControlNet in krita-ai-diffusion) and keep the palette fixed.
+  (image-to-image) and quantise to the palette (`magick in.png -remap palette.png out.png`).
+- **A tool opens a window and the run stalls** → a GUI editor was chosen → use only the
+  commands in the tools reference; none needs a screen.
 
 ## Explain to the user
 
@@ -149,12 +155,13 @@ looks in the game at its real size."
 
 ## Resources
 
-- [tools and commands](references/tools-and-commands.md): read at steps 2 and 5 (Krita CLI and
-  Python, Batch Exporter tags, krita-ai-diffusion, GIMP 3 + Batcher, Inkscape, LibreSprite).
+- [tools and commands](references/tools-and-commands.md): read at steps 2 and 5 (sprite specs,
+  SVG for Inkscape, ImageMagick recipes, image APIs).
 - [pixel art](references/pixel-art-codixel.md): read for any pixel art (Codixel method, how
   to fetch it, palette and scale rules).
 - `scripts/sprite_check.py`: frames, sheets and tilesets; header-only, instant.
 - `scripts/export_icons.py`: SVG to PNG at several sizes through Inkscape, with size check.
+- `scripts/pixel_sprite.py`: text grids and a palette to PNG frames and a sheet with its JSON.
 
 ## Related skills
 
@@ -167,11 +174,8 @@ looks in the game at its real size."
 
 ## Sources
 
-- Krita command line (`--export`, `--export-sequence`, `--export-filename`): `KisApplicationArguments.cpp` in https://github.com/KDE/krita
-- Krita Batch Exporter (layer tags `e=`, `s=`, `p=`, `m=`, `t=`; pre-installed since Krita 4.4.0): https://github.com/GDQuest/krita-batch-exporter
-- krita-ai-diffusion (GPL-3.0, ComfyUI backend, ≥ 6 GB VRAM recommended locally, cloud option): https://github.com/Acly/krita-ai-diffusion
-- GIMP 3 batch with Batcher: https://kamilburda.github.io/batcher/docs/running-via-command-line
 - Inkscape 1.x command line: https://www.mankier.com/1/inkscape
-- LibreSprite (GPL-2.0; CLI options `--batch`, `--sheet`, `--data`, `--sheet-pack`, `--frame-tag`, `--scale`): `src/app/app_options.cpp` in https://github.com/LibreSprite/LibreSprite
+- ImageMagick command line (`mogrify`, `montage`, `-remap`, `-filter point`): https://imagemagick.org/script/command-line-options.php
+- PNG format (chunks, filter byte, RGBA colour type 6), used by `pixel_sprite.py`: https://www.w3.org/TR/png/
 - Codixel (MIT): https://github.com/mankidev/codixel
 - Last verified: 2026-12.

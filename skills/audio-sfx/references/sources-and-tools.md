@@ -1,28 +1,30 @@
 # Sources and tools for sound effects
 
-Contents: sources · sfxr/jsfxr · ffmpeg recipes · sox recipes · Audacity scripting · layering.
+Contents: sources · synthesised effects · ffmpeg recipes · sox recipes · noise reduction · layering.
 
 ## Sources
 
 | Source | Use | Licence notes |
 |---|---|---|
-| sfxr / jsfxr (sfxr.me) | Retro jumps, coins, lasers, explosions, power-ups, blips | Sounds you generate are yours; jsfxr code is open source |
-| CC0 libraries (for example Freesound filtered by CC0, Sonniss GDC bundles under their own royalty-free licence) | Realistic impacts, ambiences, Foley | Check each file's licence; CC-BY needs credits, CC-NC is not allowed for commercial games |
-| Recording with a phone or recorder | Footsteps, cloth, objects | Yours; record dry (small room, close mic) |
-| Synthesis (any synth, LMMS instruments) | UI, sci-fi, magic | Yours |
+| `sfx_synth.py` (sfxr-style presets) | Retro jumps, coins, lasers, explosions, power-ups, blips | Sounds you generate are yours |
+| CC0 libraries: Freesound filtered by CC0 (`free-assets`), Kenney audio packs | Realistic impacts, ambiences, Foley | Check each file's licence; CC-BY needs credits, CC-NC is not allowed for commercial games |
+| Recordings the person supplies at kickoff | Footsteps, cloth, objects | Theirs; record dry (small room, close mic) |
+| Synthesis (`sfx_synth.py`, sox `synth`) | UI, sci-fi, magic | Yours |
 
 Record source URL, author, licence and date in the asset plan for every downloaded file.
 
-## sfxr / jsfxr
+## Synthesised effects
 
-1. Open https://sfxr.me (jsfxr in the browser). Check: the page shows the preset buttons
-   (Pickup/Coin, Laser/Shoot, Explosion, Powerup, Hit/Hurt, Jump, Blip/Select).
-2. Click the preset closest to the event; click "Mutate" for variations of the same character.
-   Check: the sound plays and fits the description.
-3. Export WAV (the page offers WAV download; 44.1 kHz). Check: the file is in the downloads
-   folder.
-4. Copy the sound's settings string or permalink into the asset plan so it can be regenerated.
-5. Move the WAVs to `audio/source/<category>/` and run `sfx_batch.py` (it resamples to 48 kHz).
+```text
+python skills/audio-sfx/scripts/sfx_synth.py --list
+python skills/audio-sfx/scripts/sfx_synth.py coin --out audio/source/pickup --variations 4 --seed 7
+```
+
+Each preset draws wave, pitch slide, envelope and vibrato from its ranges with the seed, so the
+same command always gives the same files: put the command in the asset plan instead of the
+WAV's history. Pick the preset closest to the event, raise `--variations` and keep the ones
+the reviewer accepts. For a sound no preset covers, sox can synthesise it directly:
+`sox -n out.wav synth 0.3 square 440-880 fade 0 0.3 0.25 gain -3`.
 
 ## ffmpeg recipes
 
@@ -56,27 +58,20 @@ sox in.wav -r 48000 -b 16 out.wav                                        # resam
 
 sox `pitch` keeps the length (time-domain stretching); fine for small shifts.
 
-## Audacity scripting (mod-script-pipe)
+## Noise reduction
 
-Enable once: Edit > Preferences > Modules > mod-script-pipe = Enabled, restart Audacity. Then:
+For a supplied recording with hiss: take a noise profile from a silent part, then apply it.
 
-```text
-# edits.txt (one command per line, absolute paths)
-Import2: Filename="/abs/audio/source/door.wav"
-SelectAll:
-Normalize: PeakLevel=-1 ApplyGain=1 RemoveDcOffset=1
-FadeIn:
-Export2: Filename="/abs/audio/source/door_clean.wav" NumChannels=1
-RemoveTracks:
+```bash
+sox in.wav -n trim 0 0.5 noiseprof hiss.prof
+sox in.wav out.wav noisered hiss.prof 0.21
 ```
 
-`python skills/audio-sfx/scripts/audacity_pipe.py --file edits.txt`. Command and parameter
-names follow Audacity's Scripting Reference; check the exact parameters there for the
-installed version (they change between releases). Use Audacity when the user wants to see the
-waveform or when an effect exists only there (Noise Reduction profile, Spectral edits).
+Raise the amount (0.21) slowly; above about 0.3 voices and impacts start to sound watery
+(common practice).
 
 ## Layering
 
 A designed impact often has three layers: attack (transient click, 0–30 ms), body (the material,
-50–300 ms), tail (room or debris). Mix them in Audacity or LMMS, export one file per variation,
+50–300 ms), tail (room or debris). Mix them with `sox -m attack.wav body.wav tail.wav out.wav` (or ffmpeg `amix`), one file per variation,
 and vary one layer per variation so the set stays coherent.

@@ -48,4 +48,6 @@ the task needs.
 You own everything the player sees: models, sprites, textures, animation, lighting, effects.
 Work from `docs/art-direction.md`. Edit sources in `art-source/`, export with `forjia export`,
 check with `forjia assets check`, and prove each asset with a capture from the engine
-(`forjia engine capture`). Placeholder art is never left in a task marked final.
+(`forjia engine capture`). Placeholder art is never left in a task marked final. Every tool you
+use runs without a window (Blender `-b`, Inkscape, ImageMagick, `pixel_sprite.py`); look for a
+CC0 asset with `free-assets` before making one from scratch.

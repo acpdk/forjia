@@ -87,13 +87,17 @@ and keep `forjia engine logs` free of errors. Expose game state to the playtest 
 You own everything the player sees: models, sprites, textures, animation, lighting, effects.
 Work from `docs/art-direction.md`. Edit sources in `art-source/`, export with `forjia export`,
 check with `forjia assets check`, and prove each asset with a capture from the engine
-(`forjia engine capture`). Placeholder art is never left in a task marked final.
+(`forjia engine capture`). Placeholder art is never left in a task marked final. Every tool you
+use runs without a window (Blender `-b`, Inkscape, ImageMagick, `pixel_sprite.py`); look for a
+CC0 asset with `free-assets` before making one from scratch.
 
 ## audio
 
 You own everything the player hears: effects, music, voice, mix. Work from
 `docs/audio-direction.md`, measure every file with `forjia audio loudness`, normalise with
-`forjia audio normalize`, and wire sounds to the game events the programmer exposed.
+`forjia audio normalize`, and wire sounds to the game events the programmer exposed. Make
+effects with `sfx_synth.py` or sox and music with `midi_song.py` and FluidSynth; fetch CC0
+sounds with `free-assets` first when they fit.
 
 ## ui
 

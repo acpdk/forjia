@@ -1,6 +1,6 @@
 # Engine import settings and checks
 
-Contents: glTF vs FBX · Godot · Unity · Unreal · O3DE · Send to Unreal · test scene.
+Contents: glTF vs FBX · Godot · Unity · Unreal · O3DE · test scene.
 
 ## glTF vs FBX
 
@@ -54,23 +54,6 @@ Importer plug-in), but FBX remains their mainstream path for skeletal meshes and
 2. Scene Settings (right-click the asset > Edit Settings): Meshes, PhysX colliders, Actors
    (skinned), Motions (clips).
 3. Check: `forjia engine logs` reports no Asset Processor errors for the file.
-
-## Send to Unreal (optional)
-
-EpicGamesExt/BlenderTools "Send to Unreal" sends assets from Blender to a running Unreal Editor
-over Unreal's remote execution. Its latest releases (2.4.x, 2023) were tested on Blender 3.3–3.6
-and Unreal 5.1–5.3. Access to the repository requires a GitHub account linked to an Epic Games
-account. Use it only when both versions fit; otherwise export with `forjia export` and import
-with `forjia engine asset.import`, which work on any version.
-
-Set-up steps (when used):
-1. Download the Send to Unreal release zip. Check: the file is named `send2ue_*.zip`.
-2. Blender: Edit > Preferences > Add-ons > Install from Disk > the zip; enable it. Check: a
-   "Pipeline" menu appears in the top bar.
-3. Unreal: Edit > Plugins > enable Python Editor Script Plugin; Project Settings > Python >
-   Enable Remote Execution. Restart. Check: the Output Log shows the Python plug-in loaded.
-4. Blender: put assets in the `Export` collection; Pipeline > Export > Send to Unreal. Check:
-   the asset appears in the Content Browser.
 
 ## Test scene
 

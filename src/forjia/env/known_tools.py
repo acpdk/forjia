@@ -1,6 +1,8 @@
 """The tools forjia looks for: executable names, common install folders and version flags.
 
 Folder patterns use {home}, {programfiles}, {localappdata} and are globbed; the newest match wins.
+Tools that `forjia setup apply` unpacks from an archive live in {home}/.forjia/tools/<name>/.
+Every tool here can be driven from the command line with no window (see env/tools.yaml).
 """
 
 from __future__ import annotations
@@ -18,6 +20,15 @@ class KnownTool:
 
 
 WIN_PF = "{programfiles}"
+UNPACKED = "{home}/.forjia/tools/"
+
+
+def unpacked(name: str, *executables: str) -> dict[str, tuple[str, ...]]:
+    """Globs for a tool `forjia setup apply` unpacked, at its top level or one folder down."""
+    found = tuple(f"{UNPACKED}{name}/{sub}{exe}" for exe in executables for sub in ("", "*/"))
+    return {"windows": found, "macos": found, "linux": found}
+
+
 TOOLS: tuple[KnownTool, ...] = (
     KnownTool("godot", ("godot", "godot4", "Godot", "godot-mono"), globs={
         "windows": (WIN_PF + "/Godot*/Godot*.exe", "{localappdata}/Programs/Godot*/Godot*.exe",
@@ -53,14 +64,6 @@ TOOLS: tuple[KnownTool, ...] = (
         "windows": ("C:/O3DE/*/scripts/o3de.bat",),
         "linux": ("/opt/O3DE/*/scripts/o3de.sh", "{home}/O3DE/*/scripts/o3de.sh"),
     }, install_hint="https://o3de.org/download/"),
-    KnownTool("krita", ("krita",), globs={
-        "windows": (WIN_PF + "/Krita (x64)/bin/krita.exe",),
-        "macos": ("/Applications/krita.app/Contents/MacOS/krita",),
-    }, install_hint="https://krita.org/en/download/"),
-    KnownTool("gimp", ("gimp", "gimp-3.0", "gimp-2.10"), globs={
-        "windows": (WIN_PF + "/GIMP */bin/gimp-*.exe",),
-        "macos": ("/Applications/GIMP*.app/Contents/MacOS/gimp",),
-    }, install_hint="https://www.gimp.org/downloads/"),
     KnownTool("inkscape", ("inkscape",), globs={
         "windows": (WIN_PF + "/Inkscape/bin/inkscape.exe",),
         "macos": ("/Applications/Inkscape.app/Contents/MacOS/inkscape",),
@@ -69,10 +72,18 @@ TOOLS: tuple[KnownTool, ...] = (
         "windows": (WIN_PF + "/Tiled/tiled.exe",),
         "macos": ("/Applications/Tiled.app/Contents/MacOS/Tiled",),
     }, install_hint="https://www.mapeditor.org/download.html"),
-    KnownTool("audacity", ("audacity",), None, globs={
-        "windows": (WIN_PF + "/Audacity/Audacity.exe",),
-        "macos": ("/Applications/Audacity.app/Contents/MacOS/Audacity",),
-    }, install_hint="https://www.audacityteam.org/download/"),
+    KnownTool("imagemagick", ("magick", "convert"), ("-version",),
+              install_hint="https://imagemagick.org/script/download.php"),
+    KnownTool("xvfb", ("xvfb-run",), None,
+              install_hint="Linux packages xvfb and xauth: https://www.x.org/"),
+    KnownTool("fluidsynth", ("fluidsynth",), install_hint="https://www.fluidsynth.org/download/"),
+    KnownTool("piper", ("piper",), None, install_hint="uv tool install piper-tts"),
+    KnownTool("butler", ("butler",), ("--version",),
+              globs=unpacked("butler", "butler", "butler.exe"),
+              install_hint="https://itch.io/docs/butler/installing"),
+    KnownTool("steamcmd", ("steamcmd",), None,
+              globs=unpacked("steamcmd", "steamcmd.sh", "steamcmd.exe", "steamcmd"),
+              install_hint="https://developer.valvesoftware.com/wiki/SteamCMD"),
     KnownTool("ffmpeg", ("ffmpeg",), ("-version",), install_hint="https://ffmpeg.org/download.html"),
     KnownTool("ffprobe", ("ffprobe",), ("-version",), install_hint="Comes with ffmpeg."),
     KnownTool("sox", ("sox",), install_hint="https://sourceforge.net/projects/sox/"),
@@ -81,6 +92,7 @@ TOOLS: tuple[KnownTool, ...] = (
     KnownTool("basisu", ("basisu",), ("-version",),
               install_hint="https://github.com/BinomialLLC/basis_universal/releases"),
     KnownTool("astcenc", ("astcenc", "astcenc-avx2", "astcenc-sse4.1", "astcenc-neon"), ("-help",),
+              globs=unpacked("astcenc", "bin/astcenc*"),
               install_hint="https://github.com/ARM-software/astc-encoder/releases"),
     KnownTool("git", ("git",), install_hint="https://git-scm.com/downloads"),
     KnownTool("git-lfs", ("git-lfs",), ("version",), install_hint="https://git-lfs.com"),

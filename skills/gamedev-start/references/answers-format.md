@@ -20,8 +20,8 @@ validates them against `schemas/game.schema.json`. Required: `game.name` (lowerc
   "engine": {"name": "godot", "version": "4.8", "language": "gdscript", "access": ["cli"]},
   "tools": {
     "modeling": {"name": "blender", "access": ["cli"]},
-    "painting": {"name": "krita", "access": ["manual"]},
-    "audio": {"name": "audacity", "access": ["manual"]}
+    "images": {"name": "imagemagick", "access": ["cli"]},
+    "audio": {"name": "sox", "access": ["cli"]}
   },
   "conventions": {"units": "meters", "up_axis": "y", "exchange_3d": "gltf", "exchange_audio": "ogg"},
   "budgets": {"triangles_hero_character": 30000, "texture_memory_mb": 1024, "build_size_mb": 2000},
@@ -34,8 +34,9 @@ Notes:
 
 - `host` comes from `forjia env detect` (`data.host`); `gpu` from the first entry of `gpus`,
   or omit it when the list is empty.
-- `engine.access`: `["mcp", "cli"]` only after the engine's MCP server is installed and
-  registered (see `tool-setup`); otherwise `["cli"]`, or `["manual"]` for CryEngine.
+- `engine.access`: `["cli"]` in one-shot runs: every operation runs without an editor window.
+  `["mcp", "cli"]` only in guided mode, when the person keeps the editor open and its MCP
+  server is registered (see `tool-setup`); `["manual"]` for CryEngine.
 - `engine.path`: set when the engine project lives in a subfolder of the `game.yaml` folder.
 - `conventions`: Unreal projects use `"units": "centimeters", "up_axis": "z"`; Godot and Unity
   use meters and `y`; O3DE and CryEngine use meters and `z`. See `asset-conventions`.

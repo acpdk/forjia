@@ -76,8 +76,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    item, tooltip, dialog, prompt glyph. Focus is the strongest state on screen. See
    [components and states](references/components-and-states.md).
 6. **Design panels and icons.** Nine-patch panels with recorded slice margins; one icon grid,
-   stroke and size set (ask the icon card). Draw them with `art-2d` (Inkscape for SVG icons,
-   Krita for painted panels).
+   stroke and size set (ask the icon card). Draw them with `art-2d` (SVG exported by Inkscape
+   for icons and panels, `pixel_sprite.py` for pixel-art UI).
 7. **Set motion and sound.** Ask the liveliness card. Fill durations, easing and the
    reduced-motion variant; list hover, confirm, back and error sounds for `audio-sfx`.
    See [motion and sound](references/motion-and-sound.md).
@@ -209,7 +209,6 @@ sizes, and you approved a mock-up before I built it in the engine."
   others): https://github.com/google/fonts/tree/main/ofl
 - Noto CJK licence: https://github.com/notofonts/noto-cjk
 - Penpot (MPL-2.0, open source): https://github.com/penpot/penpot
-- Krita licence (GPL v3; art belongs to the artist): https://krita.org/es/about/license
 - Godot class reference (Theme, StyleBoxFlat, StyleBoxTexture, Button, Font):
   https://docs.godotengine.org/en/stable/classes/class_styleboxflat.html and
   https://github.com/godotengine/godot/tree/master/doc/classes

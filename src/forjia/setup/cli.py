@@ -15,7 +15,7 @@ def register(sub) -> None:
     setup = group(sub, "setup", "Install and configure the tools a project needs.")
     parser = leaf(setup, "plan", "List installs, plugins, settings and repository files.",
                   lambda a: plan(_tools(a.tools)))
-    parser.add_argument("--tools", help="extra tools, comma separated (e.g. krita,ffmpeg)")
+    parser.add_argument("--tools", help="extra tools, comma separated (e.g. imagemagick,ffmpeg)")
     parser = leaf(setup, "apply", "Perform the safe actions (uses the network); the rest are "
                   "returned as steps.", lambda a: apply(a.yes, _tools(a.tools), a.dry_run),
                   dry_run=True)

@@ -63,5 +63,5 @@ call and checks the outputs.
 
 - The material only exists on one baked asset: paint or bake it (`texture-painting`).
 - Geometry-dependent effects (dirt by world height, moss on top faces): bake in Blender from a
-  node setup, or paint masks in ArmorPaint.
+  node setup (`texture-painting` `paint_wear.py` builds masks this way).
 - Material Maker covers tileable surfaces and trim sheets best.

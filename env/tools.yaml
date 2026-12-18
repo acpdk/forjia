@@ -1,18 +1,27 @@
 # Tool setup data for `forjia setup plan|apply`, `tool-setup` and `gamedev-start`.
+# Every tool here runs without a window and without a person at the keyboard: agents drive it from
+# the command line (headless engines, batch exports, scripts). A tool that needs its own window or
+# a person's clicks to be useful is not listed; see docs/TOOLKIT.md "Headless tools".
 # install: per OS, per package manager, a list of commands. Only commands from each project's
-#   own documentation or the package manager's official catalogue are listed; everything else is
-#   `manual` with the official download page.
+#   own documentation or the package manager's official catalogue are listed. `archive` (a URL
+#   per OS) and `github` (a public repository and an asset-name pattern for its latest release)
+#   are downloaded and unpacked into ~/.forjia/tools/<tool>/ by `forjia setup apply`. Anything
+#   else is `manual` with the official download page.
+# prerequisites: what a person does once, before any run, because it needs their own account or
+#   licence. `forjia setup plan` lists them while the tool is missing; a run never waits on them.
 # plugins: add-ons that connect a tool to the agent or the engine. `when` is one of
-#   always | mcp (game.yaml lists mcp access) | engine:<name> | optional.
-# settings: one-time settings to apply by hand; `forjia setup plan` prints them as steps.
+#   always | engine:<name> | optional. `action` is performed by `forjia setup apply` (no editor
+#   needed); `commands` are run in the project folder.
+# verified: false marks a URL pattern or command that has not been run by hand yet.
 # Last verified: 2026-12.
 
-user_level_managers: [winget, scoop, brew, flatpak]
+user_level_managers: [winget, scoop, brew, flatpak, uv]
 
 tools:
   godot:
     label: Godot Engine
     download: https://godotengine.org/download
+    headless: "godot --headless (import, scripts, tests, export); captures need a display, Xvfb on Linux servers"
     install:
       windows:
         winget: ["winget install -e --id GodotEngine.GodotEngine --accept-source-agreements --accept-package-agreements --disable-interactivity"]
@@ -26,20 +35,17 @@ tools:
         source: https://github.com/bitwes/Gut
         when: always
         purpose: Unit tests that `forjia engine test` runs headless.
-        steps: ["AssetLib tab > search 'GUT' > Download > Install into addons/gut", "Project > Project Settings > Plugins > enable GUT"]
+        action: {kind: godot-addon, repo: bitwes/Gut, addon: gut}
       - name: gdUnit4
         source: https://github.com/MikeSchulze/gdUnit4
         when: optional
         purpose: Alternative test framework with scene runners; `forjia engine test` detects it.
-        steps: ["AssetLib tab > search 'gdUnit4' > Install into addons/gdUnit4", "Enable it in Project Settings > Plugins"]
-      - name: godot-ai
-        source: https://github.com/hi-godot/godot-ai
-        when: mcp
-        purpose: MCP server that lets the agent drive the open Godot editor.
-        steps: ["Follow the repository README to add the plugin to addons/ and register its MCP server with your agent"]
-    settings:
-      - "Editor > Manage Export Templates > Download and Install (needed by `forjia engine build`)"
-      - "Project Settings > Rendering > Textures > VRAM Compression: enable ETC2/ASTC when targeting mobile"
+        action: {kind: godot-addon, repo: MikeSchulze/gdUnit4, addon: gdUnit4}
+      - name: Export templates
+        source: https://github.com/godotengine/godot/releases
+        when: always
+        purpose: Needed by `forjia engine build`; downloaded for the installed Godot version.
+        action: {kind: godot-export-templates}
 
   godot-mono:
     label: Godot Engine (.NET / C#)
@@ -53,6 +59,7 @@ tools:
 
   blender:
     label: Blender
+    headless: "blender -b --python SCRIPT (modelling, UV, baking, procedural textures, glTF export)"
     download: https://www.blender.org/download/
     install:
       windows:
@@ -62,23 +69,12 @@ tools:
         brew: ["brew install --cask blender"]
       linux:
         flatpak: ["flatpak install -y flathub org.blender.Blender"]
-    plugins:
-      - name: blender-mcp
-        source: https://github.com/ahujasid/blender-mcp
-        when: mcp
-        purpose: Lets the agent inspect and edit the open Blender scene.
-        steps: ["Download addon.py from the repository", "Edit > Preferences > Add-ons > Install from Disk > addon.py, enable 'Blender MCP'", "Register the MCP server in your agent with the command: uvx blender-mcp", "In the 3D view sidebar (N) > BlenderMCP > Connect"]
-      - name: Send to Unreal
-        source: https://github.com/EpicGamesExt/BlenderTools
-        when: engine:unreal
-        purpose: Optional one-click export to an open Unreal editor (the repository needs a GitHub account linked to Epic Games).
-        steps: ["Download the send2ue release zip", "Edit > Preferences > Add-ons > Install from Disk"]
-    settings:
-      - "Scene Properties > Units: Metric, Unit Scale 1.0 (1 unit = 1 m)"
-      - "Keep the bundled glTF 2.0 add-on enabled; `forjia export` uses it"
 
   unity-hub:
     label: Unity Hub
+    headless: "Unity -batchmode -nographics (import, tests, builds) after the licence is active"
+    prerequisites:
+      - "Once, before any run: sign in to Unity Hub with your Unity account, activate a licence and install an editor version. After that forjia runs the editor in batch mode with no window."
     download: https://unity.com/download
     install:
       windows:
@@ -86,23 +82,12 @@ tools:
       macos:
         brew: ["brew install --cask unity-hub"]
       linux: manual
-    plugins:
-      - name: Unity MCP (official)
-        source: com.unity.ai.assistant
-        when: mcp
-        purpose: Unity's own MCP server for editor operations.
-        steps: ["Window > Package Manager > + > Add package by name > com.unity.ai.assistant", "Follow the package's setup to connect your agent"]
-      - name: unity-mcp (community)
-        source: https://github.com/CoplayDev/unity-mcp
-        when: optional
-        purpose: Community MCP bridge if the official package is not available for your version.
-        steps: ["Package Manager > + > Add package from git URL (see the repository README)"]
-    settings:
-      - "Edit > Project Settings > Editor > Asset Serialization: Force Text"
-      - "Edit > Project Settings > Version Control: Visible Meta Files"
 
   unreal:
     label: Unreal Engine
+    headless: "UnrealEditor-Cmd (Python scripts, automation tests, cook) and RunUAT BuildCookRun (packaged builds)"
+    prerequisites:
+      - "Once, before any run: create an Epic Games account, accept the Unreal Engine EULA and install Unreal Engine 5 (Epic Games Launcher or a source build). After that every step runs from the command line with no editor window."
     download: https://www.unrealengine.com/download
     install:
       windows:
@@ -110,19 +95,11 @@ tools:
       macos: manual
       linux: manual
     plugins:
-      - name: Unreal MCP (built in from 5.9) with the All Toolsets plugin
-        source: https://dev.epicgames.com/documentation/en-us/unreal-engine
-        when: mcp
-        verified: false
-        purpose: Unreal's own MCP server for editor operations.
-        steps: ["Edit > Plugins > search 'MCP' > enable the MCP server and All Toolsets plugins", "Restart the editor and register the server with your agent as its documentation says"]
       - name: Python Editor Script Plugin
         source: built-in
         when: always
-        purpose: Needed by `forjia engine asset.import` (-run=pythonscript).
-        steps: ["Edit > Plugins > Scripting > Python Editor Script Plugin > Enabled, restart"]
-    settings:
-      - "Use Git LFS for Content/ (see env/gitattributes/unreal.gitattributes)"
+        purpose: Needed by `forjia engine asset.import` (-run=pythonscript); enabled in the .uproject, no editor needed.
+        action: {kind: unreal-plugin, plugin: PythonScriptPlugin}
 
   o3de:
     label: O3DE
@@ -138,59 +115,37 @@ tools:
     install:
       windows: manual
 
-  krita:
-    label: Krita
-    download: https://krita.org/en/download/
+  imagemagick:
+    label: ImageMagick
+    download: https://imagemagick.org/script/download.php
+    headless: "magick (resize, crop, palette, sprite sheets with montage, format conversion)"
     install:
       windows:
-        winget: ["winget install -e --id KDE.Krita --accept-source-agreements --accept-package-agreements --disable-interactivity"]
+        winget: ["winget install -e --id ImageMagick.ImageMagick --accept-source-agreements --accept-package-agreements --disable-interactivity"]
       macos:
-        brew: ["brew install --cask krita"]
+        brew: ["brew install imagemagick"]
       linux:
-        flatpak: ["flatpak install -y flathub org.kde.krita"]
-    plugins:
-      - name: Krita AI Diffusion
-        source: https://github.com/Acly/krita-ai-diffusion
-        when: optional
-        purpose: Generative fill and refinement inside Krita (local or cloud backend).
-        steps: ["Download the release zip", "Tools > Scripts > Import Python Plugin from File", "Restart Krita and follow the plugin's server setup"]
-      - name: Krita Batch Exporter
-        source: https://github.com/GDQuest/krita-batch-exporter
-        when: always
-        purpose: Exports layers as game-ready sprites with consistent names and sizes.
-        steps: ["Tools > Scripts > Import Python Plugin from File > the release zip", "Settings > Configure Krita > Python Plugin Manager > enable it"]
-
-  gimp:
-    label: GIMP
-    download: https://www.gimp.org/downloads/
-    install:
-      windows: manual
-      macos:
-        brew: ["brew install --cask gimp"]
-      linux:
-        flatpak: ["flatpak install -y flathub org.gimp.GIMP"]
-    plugins:
-      - name: Batcher
-        source: https://github.com/kamilburda/batcher
-        when: optional
-        purpose: Batch export and edit of layers and images.
-        steps: ["Follow the installation section of the repository README"]
+        apt: ["sudo apt install -y imagemagick"]
+        dnf: ["sudo dnf install -y ImageMagick"]
+        pacman: ["sudo pacman -S --noconfirm imagemagick"]
 
   inkscape:
     label: Inkscape
     download: https://inkscape.org/release/
+    headless: "inkscape FILE.svg --export-type=png (icons and vector art the agent writes as SVG)"
     install:
       windows:
         winget: ["winget install -e --id Inkscape.Inkscape --accept-source-agreements --accept-package-agreements --disable-interactivity"]
       macos:
         brew: ["brew install --cask inkscape"]
       linux:
-        flatpak: ["flatpak install -y flathub org.inkscape.Inkscape"]
         apt: ["sudo apt install -y inkscape"]
+        flatpak: ["flatpak install -y flathub org.inkscape.Inkscape"]
 
   tiled:
     label: Tiled
     download: https://www.mapeditor.org/download.html
+    headless: "tiled --export-map (maps the agent writes as TMX or JSON); Xvfb on Linux servers"
     install:
       windows: manual
       macos:
@@ -198,41 +153,31 @@ tools:
       linux:
         flatpak: ["flatpak install -y flathub org.mapeditor.Tiled"]
 
-  audacity:
-    label: Audacity
-    download: https://www.audacityteam.org/download/
-    install:
-      windows:
-        winget: ["winget install -e --id Audacity.Audacity --accept-source-agreements --accept-package-agreements --disable-interactivity"]
-      macos:
-        brew: ["brew install --cask audacity"]
-      linux:
-        flatpak: ["flatpak install -y flathub org.audacityteam.Audacity"]
-    plugins:
-      - name: mod-script-pipe
-        source: built-in
-        when: always
-        purpose: Lets scripts drive Audacity through a named pipe.
-        steps: ["Edit > Preferences > Modules > mod-script-pipe: Enabled", "Restart Audacity"]
-
   material-maker:
     label: Material Maker
     download: https://github.com/RodZill4/material-maker/releases
+    headless: "material_maker --export-material (graphs the agent writes as .ptex); Xvfb on Linux servers"
     install:
-      windows: manual
+      windows:
+        github: {repo: RodZill4/material-maker, asset: "(?i)windows.*\\.zip$"}
+      linux:
+        github: {repo: RodZill4/material-maker, asset: "(?i)linux.*\\.(tar\\.gz|zip)$"}
       macos: manual
-      linux: manual
+    verified: false
 
-  armorpaint:
-    label: ArmorPaint
-    download: https://armorpaint.org/
+  xvfb:
+    label: Xvfb and Mesa software rendering
+    download: https://www.x.org/releases/X11R7.7/doc/man/man1/Xvfb.1.xhtml
+    headless: "xvfb-run -a CMD: a virtual display so Godot, Tiled and browsers can render captures on a server with no screen"
     install:
-      windows: manual
-      macos: manual
-      linux: manual
+      linux:
+        apt: ["sudo apt install -y xvfb xauth libgl1-mesa-dri"]
+        dnf: ["sudo dnf install -y xorg-x11-server-Xvfb xorg-x11-xauth mesa-dri-drivers"]
+        pacman: ["sudo pacman -S --noconfirm xorg-server-xvfb xorg-xauth mesa"]
 
   ffmpeg:
     label: FFmpeg
+    headless: "ffmpeg (convert, trim, loudness, video captures)"
     download: https://ffmpeg.org/download.html
     install:
       windows:
@@ -247,6 +192,7 @@ tools:
 
   sox:
     label: SoX
+    headless: "sox (trim, fade, normalise, effects in batch)"
     download: https://sourceforge.net/projects/sox/
     install:
       windows: manual
@@ -256,6 +202,56 @@ tools:
         apt: ["sudo apt install -y sox"]
         dnf: ["sudo dnf install -y sox"]
         pacman: ["sudo pacman -S --noconfirm sox"]
+
+  fluidsynth:
+    label: FluidSynth and a General MIDI SoundFont
+    download: https://www.fluidsynth.org/download/
+    headless: "fluidsynth -ni -F OUT.wav SOUNDFONT.sf2 SONG.mid (renders MIDI the agent composes)"
+    install:
+      macos:
+        brew: ["brew install fluid-synth"]
+      linux:
+        apt: ["sudo apt install -y fluidsynth fluid-soundfont-gm"]
+        dnf: ["sudo dnf install -y fluidsynth fluid-soundfont-gm"]
+        pacman: ["sudo pacman -S --noconfirm fluidsynth soundfont-fluid"]
+      windows: manual
+
+  piper:
+    label: Piper text to speech
+    download: https://github.com/OHF-Voice/piper1-gpl
+    headless: "piper -m VOICE -f OUT.wav (offline voices for placeholder or final dialogue; check each voice's licence)"
+    install:
+      windows:
+        uv: ["uv tool install piper-tts"]
+      macos:
+        uv: ["uv tool install piper-tts"]
+      linux:
+        uv: ["uv tool install piper-tts"]
+    verified: false
+
+  butler:
+    label: butler (itch.io uploads)
+    download: https://itch.io/docs/butler/installing
+    headless: "butler push DIR user/game:channel with BUTLER_API_KEY set; the upload itself is the person's handoff"
+    install:
+      windows:
+        archive: https://broth.itch.zone/butler/windows-amd64/LATEST/archive/default
+      macos:
+        archive: https://broth.itch.zone/butler/darwin-amd64/LATEST/archive/default
+      linux:
+        archive: https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+
+  steamcmd:
+    label: SteamCMD (Steam uploads)
+    download: https://developer.valvesoftware.com/wiki/SteamCMD
+    headless: "steamcmd +login ... +run_app_build app_build.vdf +quit; the upload itself is the person's handoff"
+    install:
+      windows:
+        archive: https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip
+      macos:
+        archive: https://steamcdn-a.akamaihd.net/client/installer/steamcmd_osx.tar.gz
+      linux:
+        archive: https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
 
   git:
     label: Git
@@ -286,6 +282,7 @@ tools:
 
   toktx:
     label: KTX-Software (toktx)
+    headless: "toktx (KTX2 textures)"
     download: https://github.com/KhronosGroup/KTX-Software/releases
     install:
       windows: manual
@@ -294,6 +291,7 @@ tools:
 
   basisu:
     label: Basis Universal
+    headless: "basisu (Basis Universal textures)"
     download: https://github.com/BinomialLLC/basis_universal/releases
     install:
       windows: manual
@@ -302,11 +300,16 @@ tools:
 
   astcenc:
     label: ARM ASTC Encoder
+    headless: "astcenc (ASTC textures)"
     download: https://github.com/ARM-software/astc-encoder/releases
     install:
-      windows: manual
-      macos: manual
-      linux: manual
+      windows:
+        github: {repo: ARM-software/astc-encoder, asset: "(?i)windows-x64\\.zip$"}
+      macos:
+        github: {repo: ARM-software/astc-encoder, asset: "(?i)macos-universal\\.zip$"}
+      linux:
+        github: {repo: ARM-software/astc-encoder, asset: "(?i)linux-x64\\.zip$"}
+    verified: false
 
   dotnet:
     label: .NET SDK
@@ -342,4 +345,4 @@ tools:
         source: https://playwright.dev/docs/browsers
         when: engine:threejs
         purpose: Headless browser that `forjia engine run` and `capture` open the game in.
-        steps: ["In the three.js project folder, after npm install: npx playwright install chromium"]
+        commands: ["npx playwright install chromium"]

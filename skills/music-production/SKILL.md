@@ -1,8 +1,9 @@
 ---
 name: music-production
 description: >
-  Produces game music files with open tools: composing in LMMS, rendering full tracks and
-  stems from the command line, sample-accurate loops at the right tempo length, export formats
+  Produces game music files with no window: songs composed as note data, written as MIDI and
+  rendered with FluidSynth and a General MIDI SoundFont (LMMS projects rendered by its command
+  line as an alternative), full tracks and stems, sample-accurate loops at the right tempo length, export formats
   and loudness for delivery, and a check script that catches clicks at the loop seam, render
   tails and drifting lengths. Use when the user asks for a soundtrack, a menu or level theme,
   "make a loop", stems or "the music clicks when it repeats". Not for designing how music reacts
@@ -11,8 +12,8 @@ description: >
 
 # Music production
 
-Deliver music as files the game can use directly: full tracks and stems rendered from LMMS
-project files kept in the repository, loops whose length is an exact number of bars, no click
+Deliver music as files the game can use directly: full tracks and stems rendered from song files
+(note data as JSON, or LMMS projects) kept in the repository, loops whose length is an exact number of bars, no click
 at the seam, consistent loudness, and the loop points written down for the engine.
 
 ## When to use
@@ -32,7 +33,8 @@ import and streaming (`audio-to-engine`).
   transitions). Without one, read `.forjia/decisions.json`, ask the open cards in Decision points
   plus one or two reference tracks, then decide the rest.
 - `game.yaml`: `game.genre`, `game.art_style` (chiptune, orchestral, synth), `targets`.
-- LMMS on the machine (`forjia env detect`); exit 3 → `tool-setup`.
+- FluidSynth and a SoundFont on the machine (`forjia env detect`, tool `fluidsynth`); exit 3 →
+  `tool-setup`.
 
 ## Decision points
 
@@ -47,7 +49,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What style of music? | Match the art style: chiptune for pixel art, orchestral or synth for others (consistent) / Chiptune (like *Shovel Knight*) / Orchestral / Synth and electronic | *Always*, before step 1, when the brief does not say; render a short sketch in LMMS to play with the card |
+| What style of music? | Match the art style: chiptune for pixel art, orchestral or synth for others (consistent) / Chiptune (like *Shovel Knight*) / Orchestral / Synth and electronic | *Always*, before step 1, when the brief does not say; render a short sketch with `midi_song.py` to play with the card |
 | What energy should this piece have? | Steady, mid tempo (fits exploration) / Calm and slow / Fast and driving (combat, chases) | Before step 1, for each cue the brief leaves open |
 | How long before the music repeats? | Shorter loop (less to compose, repeats sooner) / longer loop (repeats less often, more composing) | Before step 1, when the brief gives no length |
 
@@ -56,16 +58,20 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 1. **Fix tempo, metre and length per cue** before writing, from the style, energy and length cards:
    e.g. 120 BPM, 4/4, 16 bars = 32 s. Lengths in whole bars make loops and transitions land on the
    beat.
-2. **Compose in LMMS** (`music/src/<cue>.mmp`): one track per instrument; name tracks for
-   their stem group (`drums`, `bass`, `harmony`, `melody`, `fx`). The agent can write and edit
-   the `.mmp` XML for patterns and notes; the user listens and steers. Guidance:
+2. **Compose as a song file** (`music/src/<cue>.json`): tempo, metre, `bars`, and one track per
+   instrument with General MIDI program and notes (beat, length, pitch, velocity); name tracks for
+   their stem group (`drums` on channel 9, `bass`, `harmony`, `melody`, `fx`). Write the melody
+   from the seed's mood (`game-soul`), not a stock progression. For richer synths, an LMMS
+   project (`.mmp` XML the agent writes) rendered by LMMS's command line:
    [LMMS guide](references/lmms-guide.md).
 3. **Loop-ready arrangement**: the last bar leads into the first; reverb and delay tails that
    should continue across the seam are written into the start of the loop (the "tail wrap").
-4. **Render the full mix.** `lmms render music/src/level1.mmp -f wav -o music/render/level1_loop.wav -l -s 48000`
-   (`-l` stops exactly at the song end, no tail).
-5. **Render stems** when layering: `lmms rendertracks music/src/level1.mmp -f wav -o music/render/level1_stems/ -l -s 48000`
-   (the output folder must exist). Every stem has the same length as the full mix.
+4. **Render the full mix.** `python skills/music-production/scripts/midi_song.py
+   music/src/level1.json --out music/src/level1.mid --render music/render/level1_loop.wav
+   --soundfont SOUNDFONT.sf2` (every track ends on the loop end, from `bars`). LMMS projects:
+   `lmms render music/src/level1.mmp -f wav -o music/render/level1_loop.wav -l -s 48000`.
+5. **Render stems** when layering: add `--stems music/render/level1_stems/` (one WAV per track,
+   same length as the mix); LMMS: `lmms rendertracks ...` (the output folder must exist).
 6. **Check every loop and stem.**
    `python skills/music-production/scripts/loop_check.py music/render/level1_loop.wav --bpm 120 --bars 16`.
    Fix seam jumps (crossfade end into start, cut on zero crossings) and length errors (song
@@ -125,19 +131,24 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Trimming silence from a loop** breaks the timing → always `--no-trim` on music.
 - **Open question "what music do you want?"** → a non-expert stalls → ask the style card with a
   short sketch and example games, plus "Other".
-- **Renders differ between machines** → missing samples, SoundFonts or VST plug-ins → use LMMS's
-  built-in instruments and project-relative sample paths; keep samples in the repository.
+- **Renders differ between machines** → a different SoundFont or missing samples → name the
+  SoundFont in the song's notes and keep project-relative samples in the repository.
+- **The music sounds like a MIDI demo** → default programs, flat velocities, quantised to the
+  grid → vary velocity on accents, pick programs that fit the style, layer two programs for the
+  lead, and add reverb in the mix (`audio-mix`).
 
 ## Explain to the user
 
-"I wrote the music in LMMS, a free music program, and rendered it so it loops perfectly: a
+"I wrote the music note by note and rendered it with free instruments so it loops perfectly: a
 checker confirmed there is no click or gap where it repeats and that it stays in time. I also
 rendered separate layers so the game can add drums or melody as things get tense."
 
 ## Resources
 
-- [LMMS guide](references/lmms-guide.md): read at steps 2–5 (project structure, editing `.mmp`,
-  instruments, render commands, version differences).
+- `scripts/midi_song.py`: steps 2, 4 and 5; song JSON to MIDI, checks, FluidSynth render and
+  stems.
+- [LMMS guide](references/lmms-guide.md): read at steps 2–5 when using LMMS (project structure,
+  editing `.mmp`, instruments, render commands, version differences).
 - `scripts/loop_check.py`: seam, length against tempo, tail silence, clipping; reads WAV, and
   OGG/other formats through ffmpeg.
 
@@ -154,6 +165,10 @@ rendered separate layers so the game can add drums or melody as things get tense
 - LMMS command line (`render`, `rendertracks`, `-f`, `-o`, `-l`, `-s`, `-b`): https://manpages.opensuse.org/Tumbleweed/lmms/lmms.1.en.html
   (1.3 development: wav, flac, ogg, mp3) and https://manpages.ubuntu.com/manpages/jammy/man1/lmms.1.html (1.2.2: wav, ogg, mp3)
 - LMMS documentation: https://docs.lmms.io/
+- Standard MIDI File format (header, tracks, variable-length deltas, tempo and time-signature
+  meta events, channel 10 drums): https://midi.org/standard-midi-files-specification
+- FluidSynth command line (`-n`, `-i`, `-F` fast render to file, `-r` sample rate):
+  https://github.com/FluidSynth/fluidsynth/wiki/UserManual
 - Godot audio import (Ogg Vorbis for music, loop and loop offset): https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_audio_samples.html
 - EBU R 128 loudness: https://tech.ebu.ch/publications/r128
 - Last verified: 2026-12.

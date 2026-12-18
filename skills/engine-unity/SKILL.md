@@ -3,7 +3,7 @@ name: engine-unity
 description: >
   Operates Unity 6 projects through the ForjIA engine contract: batch-mode create, import,
   compile, -executeMethod editor scripts, -runTests and player builds, plus the official Unity
-  MCP or the community MCP for live scene work, and version-control setup (Force Text, Visible
+  MCP only when a person keeps the editor open, and version-control setup (Force Text, Visible
   Meta Files, Smart Merge, Git LFS locking). Use when game.yaml names Unity, or the user says
   "open it in Unity", "build the player" or "the scene has merge conflicts". Not for C# gameplay
   code (use unity-csharp-scripting and the other unity-* skills) or picking an engine (use
@@ -55,7 +55,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| Work inside your open Unity editor, or with Unity closed? | Connect the official Unity MCP package (recommended when you keep the editor open: you see changes live; needs a Unity Cloud link) / batch mode: close Unity while the AI works | *Always*, at step 3 when no access choice is recorded |
+| Work inside your open Unity editor, or with Unity closed? | Batch mode, Unity closed while the AI works (recommended: no window, runs alone and in CI) / connect the official Unity MCP package to see changes live (needs the editor open and a Unity Cloud link) | At step 3 in guided mode when no access choice is recorded; one-shot runs never ask and use batch mode |
 | Which lighting quality fits the game? | Runs everywhere (recommended: phones and web included; Unity's URP) / richest lighting, high-end PC and consoles only (Unity's HDRP) | At step 2 on a new aa or aaa project that targets only PC or consoles |
 
 ## Workflow
@@ -147,7 +147,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   split scenes additively, lock scenes with `git lfs lock`.
 - **Official MCP rejects the agent** → pending connection not accepted, Unity Cloud project not
   linked, or no AI subscription/trial → accept the connection in Project Settings > AI > Unity MCP
-  or use the community server.
+  or use batch mode.
 - **MCP exposed** → editor bridges run arbitrary editor actions without strong auth → keep them on
   loopback, never forward the port, stop the bridge when idle.
 
@@ -163,7 +163,7 @@ is checked by a compile, a test or a screenshot."
 - [contract](references/contract.md): read before any operation by hand, writing editor scripts
   (`-executeMethod`, AssetPostprocessor, capture), or when a forjia command fails.
 - [setup](references/setup.md): read when installing Unity, activating a licence, connecting the
-  official or community MCP, or setting project settings.
+  official MCP, or setting project settings.
 - [project structure](references/project-structure.md): read when creating a project, adding
   folders, configuring Git, LFS, locking and Smart Merge.
 
@@ -185,6 +185,5 @@ is checked by a compile, a test or a screenshot."
 - Smart merge (UnityYAMLMerge): https://docs.unity.com/en-us/engine/6000.7/manual/get-started/project-configuration/version-control/smart-merge
 - How to author scenes and prefabs with version control (Unity blog, 2024-07-15): https://unity.com/blog/author-scenes-and-prefabs-with-verson-control
 - Unity AI MCP, how to get started (Unity blog, 2026-05-11): https://unity.com/blog/unity-ai-mcp-how-to-get-started
-- MCP for Unity (CoplayDev, MIT): https://github.com/CoplayDev/unity-mcp
 - Version baseline: awesome-gamedev-agent-skills `docs/VERSION-SUPPORT.md` (Apache-2.0).
 - Last verified 2026-12-17.

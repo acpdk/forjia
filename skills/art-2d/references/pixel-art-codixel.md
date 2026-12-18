@@ -33,8 +33,8 @@ uses for ForjIA's skills). The repository has a `SKILL.md` and a `core/` folder;
 `SKILL.md` before using it. Keep it as a separate clone so its MIT licence and updates stay
 with it; do not vendor its files into the game or into ForjIA.
 
-If Codixel is not installed, follow the six steps above with Krita or LibreSprite and the
-checks below.
+If Codixel is not installed, follow the six steps above with `pixel_sprite.py` sprite specs
+(text grids and a fixed palette) and the checks below.
 
 ## Rules that keep pixel art clean
 
@@ -51,6 +51,6 @@ checks below.
 ## Measuring palette and size
 
 - `sprite_check.py FRAMES_DIR --expect-count N` for sizes, transparency and counts.
-- Palette count: open the PNG in LibreSprite or Krita and use the palette-from-image feature;
-  the count must not exceed the style guide. With Pillow installed, `Image.open(p).getcolors()`
-  returns the colour count in one line.
+- Palette count: `pixel_sprite.py` refuses a spec over its `max_colours`; for any other PNG,
+  `magick in.png -unique-colors -format %w info:` prints the colour count, which must not
+  exceed the style guide.

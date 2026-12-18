@@ -92,8 +92,8 @@ value keeps an overlay fallback (`ui-hud-design`).
 
 - Write the contrast pairs you rely on into the theme spec `pairs` list and run the checker.
 - Never let colour alone carry meaning: pair error red with an icon and a word.
-- Check the palette with a colour-blindness simulator (for example in Krita's soft-proofing or
-  an online simulator) and keep the result image in `art/ui/reference/`.
+- Check the palette with a colour-blindness simulation (`accessibility` has the check) and keep
+  the result image in `art/ui/reference/`.
 
 ## 6. Shapes and panels
 
@@ -129,7 +129,7 @@ slides, scaling and bounces with fades or colour changes.
 ## 9. Tools and AI images
 
 - Mock-ups: Penpot (open source) or Figma. Link to the file.
-- Vector icons and SVG: Inkscape. Raster panels and painted icons: Krita.
+- Vector icons, panels and SVG: written as SVG, exported with Inkscape. Pixel-art UI: `art-2d` sprite specs.
 - AI images: allowed only as reference or placeholder. Record tool, prompt, date and licence
   terms in `art/ui/reference/SOURCES.md`, and mark the file `placeholder` so it is replaced
   before release.

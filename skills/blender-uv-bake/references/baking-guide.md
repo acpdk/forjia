@@ -59,8 +59,8 @@ channel with no overlap and generous padding.
 |---|---|---|
 | Normal | `NORMAL` (tangent space) | Lighting detail |
 | AO | `AO` | Crevice darkening; goes in ORM red channel |
-| Curvature, cavity | Not a direct bake type; make from the normal map in Material Maker or ArmorPaint | Edge wear masks |
-| Thickness | Not direct; ArmorPaint and Material Maker generate it | Subsurface masks |
+| Curvature, cavity | Not a direct bake type; use Cycles Pointiness in a node mask (`texture-painting` `paint_wear.py`) or Material Maker from the normal map | Edge wear masks |
+| Thickness | Not direct; Material Maker generates it from the mesh maps | Subsurface masks |
 | ID / colour mask | `DIFFUSE` with only colour contribution, materials with flat colours on the high mesh | Material selection in painters |
 | Height / displacement | `EMIT` from a height-encoding shader, or Material Maker | Parallax, tessellation |
 
