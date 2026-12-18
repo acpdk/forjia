@@ -11,6 +11,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_install.py::test_foreign_skill_folder_is_never_replaced
 - Test: tests/test_install.py::test_preexisting_link_is_not_owned
 - Test: tests/test_install.py::test_foreign_role_agent_is_never_replaced
+- Test: tests/test_install.py::test_role_agent_replaced_by_the_user_survives_reinstall
+- Test: tests/test_install.py::test_broken_role_briefs_warn_and_keep_the_manifest
 - Test: tests/test_install.py::test_project_uninstall_keeps_user_scope_mcp
 - Test: tests/test_config_files.py::test_backup_never_overwrites_a_different_backup
 - Not tested: a copied skill folder edited by the user is removed on uninstall (D1)
@@ -156,5 +158,6 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_install.py::test_opencode_gets_the_role_agents_as_subagents
 - Test: tests/test_install.py::test_claude_code_install_matches_the_plugin_agents
 - Test: tests/test_install.py::test_source_without_role_briefs_warns
+- Test: tests/test_install.py::test_fast_model_must_name_a_provider
 - Test: tests/test_agents.py::test_orchestrator_dispatches_to_subagents_in_every_host
 - Not tested: a model in OpenCode starting the subagents in parallel during a real run; other hosts get general subagents (D15)

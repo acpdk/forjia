@@ -198,7 +198,7 @@ def test_foreign_role_agent_is_never_replaced(isolated_home, forjia, tmp_path):
     code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp")
     assert code == 0
     assert mine.read_text() == "my own qa agent"
-    assert any("game-qa.md" in w and "not installed by forjia" in w
+    assert any("game-qa.md" in w and "not a forjia role agent" in w
                for w in envelope["warnings"])
     forjia("uninstall")
     assert mine.read_text() == "my own qa agent"
@@ -219,3 +219,35 @@ def test_source_without_role_briefs_warns(agents_home, forjia):
     code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp")
     assert code == 0
     assert any("role agents not installed" in w for w in envelope["warnings"])
+
+
+def test_role_agent_replaced_by_the_user_survives_reinstall(isolated_home, forjia, tmp_path):
+    source = roles_source(tmp_path)
+    forjia("install", "--agents", "opencode", "--source", source, "--no-mcp")
+    mine = isolated_home / ".config" / "opencode" / "agents" / "game-qa.md"
+    mine.write_text("my own qa agent")
+    code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp")
+    assert code == 0
+    assert mine.read_text() == "my own qa agent"
+    assert envelope["data"]["agents"]["opencode"]["role_agents"]["agents"]["skipped"] == 1
+    forjia("uninstall")
+    assert mine.read_text() == "my own qa agent"
+
+
+def test_broken_role_briefs_warn_and_keep_the_manifest(isolated_home, forjia, tmp_path):
+    source = roles_source(tmp_path)
+    roles = source / role_agents.ROLES_PATH
+    roles.write_text(roles.read_text().replace("## guardian", "## guard"), encoding="utf-8")
+    code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp")
+    assert code == 0
+    assert any("guardian" in w for w in envelope["warnings"])
+    assert {e["kind"] for e in manifest.read()} == {"skill"}  # skills stay removable
+    forjia("uninstall")
+    assert not (isolated_home / ".config" / "opencode" / "skills" / "alpha").exists()
+
+
+def test_fast_model_must_name_a_provider(forjia):
+    code, envelope = forjia("install", "--agents", "opencode", "--fast-model", "sonnet",
+                            "--dry-run")
+    assert code == 2
+    assert "provider/model" in envelope["summary"]

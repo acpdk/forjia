@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from forjia.envelope import Envelope, ok
+from forjia.envelope import BadInput, Envelope, ok
 from forjia.install import manifest, mcp_register, registry, role_agents, skills_link, source
 
 SKILL_ACTIONS = ("linked", "copied", "refreshed", "present")
@@ -14,6 +14,9 @@ def install(agents: str = "auto", scope: str = "user", copy: bool = False,
             source_dir: str | None = None, project_dir: str | None = None,
             mcp: bool = True, dry_run: bool = False,
             fast_model: str | None = None) -> Envelope:
+    if fast_model is not None and "/" not in fast_model.strip("/"):
+        raise BadInput(f"--fast-model {fast_model!r} is not provider/model, e.g. "
+                       "anthropic/claude-sonnet-5-5 (`opencode models` lists yours).")
     project = Path(project_dir or Path.cwd()).resolve()
     skills_src, repo = source.resolve(source_dir, dry_run)
     chosen = registry.resolve(agents)

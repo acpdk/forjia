@@ -132,18 +132,27 @@ def install(agent_id: str, spec: dict, dest: Path | None, skills_src: Path, scop
     if not source.is_file():
         return ({"dir": str(dest), "agents": "none: the skills source has no roles.md"}, [],
                 [f"{agent_id}: {source} not found; role agents not installed."])
-    files = render_all(source.read_text(encoding="utf-8"), spec["format"], fast_model)
+    try:
+        files = render_all(source.read_text(encoding="utf-8"), spec["format"], fast_model)
+    except (ValueError, OSError) as exc:  # UnicodeDecodeError is a ValueError
+        return ({"dir": str(dest), "agents": f"none: {exc}"}, [],
+                [f"{agent_id}: {source} cannot be read ({exc}); role agents not installed."])
     owned = {Path(e["path"]) for e in existing if e["kind"] == "role-agent"}
     counts: dict[str, int] = {}
     entries: list[dict] = []
     warnings: list[str] = []
     for name, text in files.items():
         path = dest / name
-        action = _write(path, text, path in owned, dry_run)
+        try:
+            action = _write(path, text, path in owned, dry_run)
+        except OSError as exc:
+            warnings.append(f"{path} could not be written ({exc}).")
+            continue
         counts[action] = counts.get(action, 0) + 1
         if action == "skipped":
-            warnings.append(f"{path} already exists and was not installed by forjia; left "
-                            "untouched, so that role runs from its brief instead.")
+            warnings.append(f"{path} already exists and is not a forjia role agent (never "
+                            "installed by forjia, or edited since); left untouched, so that "
+                            "role runs as written there.")
             continue
         entries.append({"kind": "role-agent", "agent": agent_id, "scope": scope,
                         "path": str(path)})
@@ -156,9 +165,10 @@ def install(agent_id: str, spec: dict, dest: Path | None, skills_src: Path, scop
 
 def _write(path: Path, text: str, owned: bool, dry_run: bool) -> str:
     if path.is_symlink() or path.exists():
-        if not owned:
+        # Only a file forjia wrote and nobody replaced is refreshed; never write through a link.
+        if not owned or path.is_symlink() or not is_generated(path):
             return "skipped"
-        if path.is_file() and path.read_text(encoding="utf-8") == text:
+        if path.read_text(encoding="utf-8") == text:
             return "present"
         action = "refreshed"
     else:
