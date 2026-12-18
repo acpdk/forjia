@@ -24,8 +24,9 @@ because they need your own accounts or keys:
 | Unity | Only if the game will use Unity | Sign in to Unity Hub, activate a licence and install an editor version. After that forjia runs the editor in batch mode. |
 | Freesound key | Optional, for more CC0 sound effects | Get a free API key on freesound.org and set it as an environment variable before you open the agent (below). |
 
-Godot and three.js need no account: the kickoff installs them (and Blender, ffmpeg, sox and the
-other content tools) after you say yes on the tools card.
+Godot and three.js need no account. After you say yes on the tools card, the kickoff installs
+most of what the game needs (the engine, Blender, ffmpeg and the other content tools); any tool it
+cannot install on your system comes back as a numbered step with its download page.
 
 Set the Freesound key in the terminal that starts your agent. Never paste it into the chat or a
 file; ForjIA reads it from the environment and never writes it down.
@@ -79,17 +80,18 @@ What should the player feel?
   4. Other: say it in your own words
 ```
 
-The round, in order: build mode (one shot or guided), your seed (one true thing of yours), the
-feeling, an odd rule, 2D or 3D, genre, look, size, platforms, playing together, engine, tools to
-install, online asset services, account steps (Unreal or Unity only), what goes in the game, how
-much polish, what "finished" means, store pages, and finally "Start building?".
+The round, in order: build mode (one shot or guided), the idea, your seed (one true thing of
+yours), the feeling, an odd rule, clichés to ban (optional), 2D or 3D, genre, look, references you
+love, size, platforms, playing together, money, engine, tools to install, online asset services,
+account steps (Unreal or Unity only), what goes in the game, how much polish, what "finished"
+means, store pages, and finally "Start building?".
 
 **3. Say "build the whole game now" on the last card.** From here nothing is asked. The agent:
 
 - writes `game.yaml` and `.forjia/brief.json` (your answers), creates the engine project and
   checks it opens with no errors;
 - plans every phase into `.forjia/plan.json`: setup, design, prototype, fun gate, production,
-  systems, polish and release (a jam game is about 30 to 40 tasks, an indie game about 50);
+  systems, polish and release (a jam game is about 40 tasks, an indie game about 55);
 - writes the style bible first (`docs/style-bible.md`): one palette, one musical direction and
   one set of rules for art, scenery, UI, music and effects, all built from your seed;
 - sends each task to a role agent (designer, programmer, artist, audio, UI, QA) up to four at a
@@ -120,8 +122,8 @@ newspaper" became [kite-runner](../evals/one-shot/jam-3d-web.json), where you st
 the string, not the kite. Say "you decide" on any card you do not care about; on the seed card
 the agent asks once more before writing a seed itself.
 
-To ban something you are tired of seeing, say so on the seed card ("no chosen-one story, no wind
-spirits"). The guardian rejects it for the whole run.
+To ban something you are tired of seeing, say so when the round asks what you are tired of
+seeing (for example "chosen-one story", "wind spirit"). The guardian rejects it for the whole run.
 
 ## 5. Following and resuming a run
 
@@ -244,7 +246,7 @@ read skill folders reach everything through the `forjia mcp` server.
 | Symptom | Cause | Fix |
 |---|---|---|
 | A command exits 3 | A tool it needs is missing | The envelope names the tool and the install command; or run `forjia setup plan` |
-| `forjia doctor` reports the MCP server missing | The agent was installed after ForjIA | Run the installer again; it registers new agents |
+| Your agent is missing from `data.mcp_registered` in `forjia doctor` | The agent was installed after ForjIA | Run the installer again; it registers new agents |
 | Freesound returns 401 | The key is missing or wrong in this terminal | Set `FREESOUND_API_KEY` and restart the agent; other CC0 sources still work without it |
 | The run stopped and nothing happens | The session ended | Open the agent in the same folder and say "continue the run" |
 | The engine project fails to open | Wrong engine version or missing export templates | `forjia setup apply --dry-run`, then `forjia setup apply --yes` |

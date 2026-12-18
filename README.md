@@ -63,8 +63,8 @@ Only these steps need you, and only once, because they need your own accounts:
 - **Optional, more free sounds**: set a free Freesound key as `FREESOUND_API_KEY` in the terminal
   before you open the agent. Never paste keys into the chat.
 
-Godot and three.js need no account; the kickoff installs them and the content tools after you
-agree. Details: [docs/USAGE.md](docs/USAGE.md#1-before-you-start).
+Godot and three.js need no account; after you agree, the kickoff installs most tools itself and
+gives you a numbered step for any it cannot. Details: [docs/USAGE.md](docs/USAGE.md#1-before-you-start).
 
 ## Use
 
