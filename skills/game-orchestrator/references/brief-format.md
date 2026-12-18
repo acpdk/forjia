@@ -37,6 +37,14 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
     {"id": "A3", "criterion": "Steady 60 fps on the reference machine.",
      "check": "performance-budgets frame stats report"}
   ],
+  "soul": {
+    "seed": "My grandfather kept a logbook where he wrote the weather and, in the margins, the names of the boats that never came back.",
+    "core_emotion": "Quiet grief that turns into care: keeping a light on for people you will never meet.",
+    "odd_rule": "The lamp only burns while you write in the logbook; exploring means leaving the light behind.",
+    "personal_details": ["pencil margins", "boats named after saints"],
+    "banned": ["no sea monster"],
+    "seed_source": "person"
+  },
   "allowed": {"install_tools": true, "paid_tools": false, "network": true},
   "constraints": ["Only free and open tools", "No gore"],
   "notes": "Anything the person said that does not fit a field, in their words."
@@ -50,6 +58,7 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
 | `core_loop` | The loop the fun gate tests. |
 | `effort` | `quick`, `arcade`, `overdrive`, `insane` or `ultra`: the number of improvement passes (game-loop effort table). It changes how long the run takes, never whether it finishes. |
 | `content` | What the plan template expands: number of levels (default by scope: jam 1, indie 5, aa 12, aaa 30; common practice), story, combat, enemies, economy, multiplayer, languages, and whether store pages are prepared. |
+| `soul` | Required. The person's own truth and what grows from it (`game-soul`): `seed` (something lived, an obsession or a real place, in their words), `core_emotion` (what the player feels, past the obvious), `odd_rule` (the one constraint the game grows from), optional `personal_details` and `banned` (their own clichés), and `seed_source` (`person`, or `agent` when they declined and the agent wrote one). The guardian judges every creative task against it. |
 | `acceptance` | Measurable criteria with the command or artifact that proves each. The final review fills `evidence`. At least one. |
 | `allowed` | What the person approved at kickoff. `install_tools: false` means only tools already installed. |
 | `constraints`, `notes` | The person's own limits and words, kept verbatim. |

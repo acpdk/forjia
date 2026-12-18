@@ -13,6 +13,7 @@
   "effort": "overdrive",
   "content": {"levels": 5, "narrative": true, "combat": false, "enemies": true,
               "economy": false, "multiplayer": "none", "languages": ["en"], "publish": true},
+  "soul": {"seed": "My grandfather kept a logbook where he wrote the weather and, in the margins, the names of the boats that never came back.", "core_emotion": "Quiet grief that turns into care: keeping a light on for people you will never meet.", "odd_rule": "The lamp only burns while you write in the logbook; exploring means leaving the light behind.", "personal_details": ["pencil margins", "boats named after saints"], "banned": ["no sea monster"]},
   "acceptance": [
     {"id": "A1", "criterion": "The game runs from the title screen to the ending.", "check": "bot full run ends with result=win"},
     {"id": "A2", "criterion": "Steady 60 fps on the reference machine.", "check": "performance-budgets frame stats report"}

@@ -2,8 +2,8 @@
 name: gamedev-start
 description: >
   Starts a new game from nothing for a person who knows no game tools: detects the computer,
-  asks every question in one kickoff round (2D or 3D, genre, style, size, platforms, content,
-  polish, what "done" means), recommends an engine, writes game.yaml and the brief, creates the
+  asks every question in one kickoff round (a personal seed, the feeling, an odd rule, 2D or 3D,
+  genre, style, size, platforms, content, what "done" means), recommends an engine, writes game.yaml and the brief, creates the
   project and hands a one-shot run to game-orchestrator, or works guided step by step. Use for
   "I want to make a game", "make me a game", "which engine". Not for an existing project (use
   gamedev-router) or a quick throwaway test (use prototype-fast).
@@ -51,9 +51,12 @@ is asked again later.
 |---|---|---|
 | How do you want to build it? | one shot: you answer everything now and I build the whole game without stopping / guided: we go step by step and I ask at each creative choice | *Always*, first; store in `game.yaml` `collaboration.mode` (`oneshot` or `guided`) |
 | How involved do you want to be? | normal: a card at each creative choice / many: also details and visible trade-offs / few: only the big choices | *Always* in guided mode, second; store in `collaboration.questions`. Not asked in one shot |
+| What true thing of yours is the seed? | open answer, with three prompts: something you lived / something you are obsessed with / a real place you know well | *Always*, right after the idea; store as the brief's `soul.seed` in their words |
+| What should the player feel? | three emotions past the five obvious ones for the pitch, built from the seed / Other | *Always*, after the seed; store as `soul.core_emotion` |
+| Which odd rule defines the game? | three rules built from the seed and the feeling, each with what it does to play / no odd rule, closer to the genre / Other | *Always*, after the feeling; store as `soul.odd_rule` |
 | 2D, 3D or 2.5D? | 2D (cheapest for a first game) / 3D / 2.5D (3D seen from a fixed angle) | *Always* |
 | Genre | 3 genres closest to their pitch, each with an example game | *Always* |
-| Look | 3 styles that fit the pitch and 2D/3D, each with an example game | *Always* |
+| Look | 3 styles that fit the pitch, the seed and 2D/3D, each with a reference from outside games (a film, a painter, a craft) and none the genre's default look | *Always* |
 | Size of the project | indie / jam / aa / aaa, using the size table | *Always* |
 | Where people will play | their own OS + Windows / web browser / phones / consoles later | *Always* |
 | Playing together | single-player / local co-op / online | *Always* |
@@ -72,7 +75,10 @@ is asked again later.
    `ram_gb`, `gpus` (empty list means no dedicated GPU found), installed tools and package managers.
 2. **Interview.** Follow [the interview](assets/interview.md): one decision card per topic, plain
    words, an example game for each option, the recommended option first and always a free
-   "Other" option. Ask the mode card first. In one shot, ask every card of the
+   "Other" option. Ask the mode card first. Right after the idea, ask the
+   [soul questions](assets/interview.md#11-soul-game-soul) (seed, feeling, odd rule) in both modes:
+   they shape every later card, so build the genre, look and content options from them and
+   never offer the genre's most common choice as the recommended one without a reason. In one shot, ask every card of the
    [one-shot round](assets/interview.md#one-shot-round) back to back, grouped up to three or
    four per prompt when the tool allows, and do no other work in between. Record each answer
    with `"kickoff": true`. Only the pitch, the loved references and team and time are open questions. Accept "you decide" and take the
@@ -105,7 +111,9 @@ is asked again later.
 9. **Verify.** Run `verify` steps 2–5 on the empty project (it must open headless and log no
    errors), then `forjia doctor`. Report with the plain-language summary below.
 10. **One-shot handoff.** Write `.forjia/brief.json` from the answers
-    (format in the `game-orchestrator` skill, `brief-format` reference), with today's date, then
+    (format in the `game-orchestrator` skill, `brief-format` reference), with today's date and
+    the `soul` object (seed verbatim, core emotion, odd rule, the person's details and banned
+    clichés, `seed_source`), then
     `python <skills>/game-orchestrator/scripts/orchestrate.py check-brief .forjia/brief.json`
     (`<skills>` is the folder that holds this skill's folder) and fix every problem. Commit, say
     in one sentence that the build starts now and nothing more will be asked, and continue with
@@ -167,6 +175,12 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
 - **"AAA" heard as "the AI will build a AAA game in an hour"** → explain that a bigger size runs
   through the same phases with many more tasks, so the run takes much longer (days), and that
   content they cannot make alone (voice actors, licensed music) becomes steps for them.
+- **Building a generic game from a generic kickoff** → every card offered the genre's usual
+  options → ask the soul questions first and build every later option from the seed; list the
+  five obvious options in your head and offer past them (`game-soul`).
+- **Accepting "you decide" for the seed at once** → the game loses its only personal source →
+  ask once more with the narrowest prompt; only then write one from the pitch with
+  `seed_source: agent`.
 - **Asking more questions after the kickoff in one shot** → the person expects no stops → put
   every question in the round; after the start card, `game-orchestrator` decides and records.
 - **Treating "online multiplayer" as a small feature** → it changes architecture, testing and cost →
@@ -194,6 +208,7 @@ The empty project opens without errors; next we make the first playable piece."
 ## Related skills
 
 - `game-orchestrator`: builds the whole game after a one-shot kickoff.
+- `game-soul`: what the seed, feeling and odd rule become, and how the generic is rejected.
 - `gamedev-router`: everything after the project exists in guided mode.
 - `tool-setup`: plugins, settings, MCP servers, Git LFS.
 - `decision-cards`: the card format every question here uses.

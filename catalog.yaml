@@ -220,6 +220,10 @@ skills:
     layer: method
     source: forjia
     review: forjia
+  game-soul:
+    layer: core
+    source: forjia
+    review: forjia
   game-visuals:
     layer: craft
     source: "upstream@70affc7"

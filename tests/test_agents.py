@@ -27,7 +27,8 @@ def test_agents_match_the_role_briefs():
 def test_every_agent_has_valid_frontmatter_and_never_asks():
     agents = sorted((ROOT / "agents").glob("game-*.md"))
     assert {a.stem for a in agents} == {"game-designer", "game-programmer", "game-artist",
-                                         "game-audio", "game-ui", "game-qa", "game-reviewer"}
+                                         "game-audio", "game-ui", "game-qa", "game-reviewer",
+                                         "game-guardian"}
     for path in agents:
         head = path.read_text(encoding="utf-8").split("---")[1]
         fields = yamlio.loads(head)

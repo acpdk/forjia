@@ -108,6 +108,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Whole game | "build all of it", "continue the run", a one-shot project | `game-orchestrator` |
 | Plan | "how big", "milestones", "cut features", "what next" | `scope-and-milestones`, `game-sheet-template` |
 | Vision | "what is the game about", pillars, core loop | `design-pillars` |
+| Soul | "it feels generic", "give it soul", "avoid clichés", "make it personal", style bible | `game-soul` |
 | Mechanics | rules, player actions, choices, difficulty, progression, rewards | `mechanics-design`, `design-lessons` |
 | Fun | "is it fun?", "it's not fun", prototype test, keep or drop an idea | `find-the-fun` |
 | Levels | layout, map, dungeon, "players get lost", "boring level" | `level-design`, `tilemaps` |

@@ -40,7 +40,7 @@ PHASES = ("setup", "design", "prototype", "fun-gate", "production", "systems", "
 # Milestone reached when every task of the phase and of the phases before it is finished.
 PHASE_MILESTONE = {"design": "concept", "fun-gate": "prototype", "production": "alpha",
                    "polish": "beta", "release": "release"}
-ROLES = ("designer", "programmer", "artist", "audio", "ui", "qa", "reviewer")
+ROLES = ("designer", "programmer", "artist", "audio", "ui", "qa", "reviewer", "guardian")
 STATUSES = ("todo", "doing", "review", "done", "failed", "skipped", "handoff")
 FINISHED = {"done", "skipped", "handoff"}  # a dependency on these is satisfied
 TRANSITIONS = {
@@ -54,6 +54,7 @@ TRANSITIONS = {
 }
 NOTE_REQUIRED = {"skipped", "failed", "handoff"}
 SCOPES = ("jam", "indie", "aa", "aaa")
+SOUL_KEYS = ("seed", "core_emotion", "odd_rule")
 DIMS = ("2d", "2.5d", "3d")
 EFFORTS = ("quick", "arcade", "overdrive", "insane", "ultra")
 ENGINES = ("godot", "unity", "unreal", "o3de", "cryengine", "threejs", "other")
@@ -186,6 +187,7 @@ def brief_problems(brief) -> list[str]:
         if not isinstance(languages, list) or not languages or \
                 not all(text(x) for x in languages):
             found.append("'content.languages' must list at least one language code")
+    found += soul_problems(brief.get("soul"))
     found += acceptance_problems(brief.get("acceptance"))
     allowed = brief.get("allowed", {})
     if not isinstance(allowed, dict) or not all(isinstance(v, bool) for v in allowed.values()):
@@ -193,6 +195,21 @@ def brief_problems(brief) -> list[str]:
                      "true or false")
     if not real_date(brief.get("date")):
         found.append("'date' must be the kickoff date, YYYY-MM-DD")
+    return found
+
+
+def soul_problems(soul) -> list[str]:
+    """The soul comes from the person at kickoff; without it the run builds a generic game."""
+    if not isinstance(soul, dict):
+        return ["'soul' must hold the kickoff's seed, core_emotion and odd_rule (game-soul)"]
+    found = [f"'soul.{key}' must be a non-empty string" for key in SOUL_KEYS
+             if text(soul.get(key)) is None]
+    for key in ("personal_details", "banned"):
+        if key in soul and (not isinstance(soul[key], list)
+                            or not all(text(x) for x in soul[key])):
+            found.append(f"'soul.{key}' must be a list of non-empty strings")
+    if soul.get("seed_source", "person") not in ("person", "agent"):
+        found.append("'soul.seed_source' must be person or agent")
     return found
 
 
@@ -600,8 +617,17 @@ def report_markdown(plan: dict, brief: dict, decisions: list) -> str:
     tasks = plan["tasks"]
     lines = [f"# {brief.get('game')}: one-shot report", "", brief.get("pitch", ""), "",
              f"Scope {brief.get('scope')}, effort {plan.get('effort')}, engine "
-             f"{brief.get('engine')}. {data['finished']} of {data['total']} tasks finished.", "",
-             "## Acceptance criteria", ""]
+             f"{brief.get('engine')}. {data['finished']} of {data['total']} tasks finished.", ""]
+    soul = brief.get("soul") if isinstance(brief.get("soul"), dict) else {}
+    lines += ["## The soul of the game", "",
+              f"- Seed: {soul.get('seed', '')}",
+              f"- Core emotion: {soul.get('core_emotion', '')}",
+              f"- Odd rule: {soul.get('odd_rule', '')}"]
+    if soul.get("seed_source") == "agent":
+        lines.append("- You did not give a seed, so I wrote one from your pitch. Tell me one "
+                     "true thing of yours and the game can be rebuilt around it.")
+    lines += ["- Clichés kept on purpose: see the Allowed on purpose section of "
+              "docs/style-bible.md.", "", "## Acceptance criteria", ""]
     for item in brief.get("acceptance", []):
         lines.append(f"- **{item.get('id')}** {item.get('criterion')} Evidence: "
                      f"{item.get('evidence', 'see docs/final-review.md')}")

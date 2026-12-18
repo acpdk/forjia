@@ -8,7 +8,9 @@ engine operations tested with Godot 4.8, CI on Linux, macOS and Windows.
 ## 0.2: one shot, proven on real projects
 
 Done: one-shot runs (one kickoff round, `game-orchestrator`, seven role agents, bot fun gate,
-checkpoints and resume, final report) with the eval briefs in `evals/one-shot/`.
+checkpoints and resume, final report) with the eval briefs in `evals/one-shot/`. Games with a
+soul (`game-soul`): a personal seed, core emotion and odd rule at kickoff, a style bible, a
+cliché scan, a screenshot test and a soul guardian agent.
 
 Exit criteria:
 - A person outside the project builds a small game with ForjIA from `gamedev-start` to a build.

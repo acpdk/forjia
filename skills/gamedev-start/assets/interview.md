@@ -1,6 +1,6 @@
 # New game interview
 
-Contents: rules, one-shot round, questions 0–10, closing summary.
+Contents: rules, one-shot round, questions 0–11, closing summary.
 
 ## Rules
 
@@ -29,7 +29,8 @@ answer everything now and I build the whole game, start to finish, without stopp
 In one shot, ask everything in this order, back to back, before building anything. Group up to
 three or four cards per prompt when the tool shows several at once. Skip question 0 and 10.
 
-1. The idea (question 1), then 2D or 3D, genre and look (2–4), references (5).
+1. The idea (question 1), then the soul (11: seed, feeling, odd rule), then 2D or 3D, genre
+   and look (2–4), references (5). Build the genre, look and content options from the soul.
 2. Size (6), platforms (7), playing together (8), money (9).
 3. Engine card and tools card (gamedev-start steps 3–4). The tools answer becomes
    `allowed.install_tools`; money becomes `allowed.paid_tools`.
@@ -46,7 +47,8 @@ three or four cards per prompt when the tool shows several at once. Skip questio
    (recommended)" / "Add one of mine" / Other.
 7. Store card: "Should I prepare store pages?" "Yes, for itch.io (free, easiest)" / "Yes, for
    Steam (you pay Valve's fee and upload yourself)" / "No, just the builds" / Other.
-8. Start card (closing summary): read back the answers in one short paragraph, then "Build the
+8. Start card (closing summary): read back the answers in one short paragraph, starting with
+   the seed in their words, the feeling and the odd rule, then "Build the
    whole game now (recommended): I won't ask anything else" / "Change an answer" / Other.
 
 After the start card nothing else is asked: every later choice is taken by `game-orchestrator`
@@ -80,8 +82,10 @@ strategy, role-playing, simulation, horror, visual novel." Accept a mix ("puzzle
 ## 4. Look and feel (game.art_style)
 
 "How should it look? For example: pixel art, hand-drawn, cartoon / stylised low-poly,
-realistic. Name two or three games, films or pictures you love the look of."
-Record the references in the game sheet; they guide every art decision later.
+realistic. Name two or three films, paintings, photos, places or objects you love the look of,
+and any game too." Record the references in the game sheet; they guide every art decision
+later. References from outside games keep the look from copying the genre; the games named
+become the style bible's neighbours, the games we must not be mistaken for (`game-soul`).
 
 ## 5. References they love
 
@@ -127,6 +131,34 @@ Default: free and open first. Do not quote prices; point to each engine's curren
 
 "Is anyone else working with you (artists, musicians, programmers)? Roughly how many hours a
 week can you spend?" Use it to size milestones in `scope-and-milestones`.
+
+## 11. Soul (game-soul)
+
+Asked in both modes, right after the idea, because every later option is built from it. These
+three answers are what makes the game theirs and not the genre's average. Read
+`game-soul` (methods reference) for how each answer is used.
+
+1. **Seed** (open, in their words, `soul.seed`): "Tell me one true thing of yours that this game
+   could grow from. It can be small. For example: something that happened to you and you still
+   think about, something you are obsessed with (a craft, a sound, a collection), or a real
+   place you know well (a kitchen, a bus line, a shop)." Then: "Is there a detail only you would
+   put in, like a name, an object or a phrase?" (`soul.personal_details`, optional). If they say
+   "you decide", ask once: "A place you have been a hundred times?" If they still decline, write
+   a seed from the pitch and store `soul.seed_source: agent`.
+2. **Feeling** (card, `soul.core_emotion`): think of the five emotions anyone would name for this
+   pitch and do not offer them first. Offer three precise ones built from the seed ("the guilt
+   of reading someone's diary", "the calm of a job done right with old tools") / "One of the
+   usual ones on purpose: tell me which" / Other.
+3. **Odd rule** (card, `soul.odd_rule`): "Every memorable game has one strange rule the rest
+   grows from. Which of these fits?" Three rules built from the seed and the feeling, each with
+   one sentence on what the player does differently ("the lamp only burns while you write in
+   the logbook: exploring means leaving the light") / "No strange rule: keep it closer to its
+   genre" / Other.
+4. **Clichés to ban** (open, optional, `soul.banned`): "Is there anything you are tired of
+   seeing in games like this?"
+
+In guided mode, record the answers in `.forjia/decisions.json` and hand them to `game-soul`
+before `design-pillars`.
 
 ## Closing summary
 

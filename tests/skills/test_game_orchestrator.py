@@ -316,3 +316,55 @@ def test_effort_defaults_by_scope_and_dates_must_be_real(tmp_path):
     path = tmp_path / "b.json"
     path.write_text(json.dumps(brief), encoding="utf-8")
     assert run("check-brief", path)[0] == 1
+
+
+@pytest.mark.parametrize("change, expected", [
+    ({"soul": None}, "'soul'"),
+    ({"soul": {"seed": "A real kitchen.", "core_emotion": "Care."}}, "soul.odd_rule"),
+    ({"soul": {"seed": " ", "core_emotion": "Care.", "odd_rule": "x"}}, "soul.seed"),
+    ({"soul": {"seed": "s", "core_emotion": "c", "odd_rule": "r", "banned": "elves"}},
+     "soul.banned"),
+    ({"soul": {"seed": "s", "core_emotion": "c", "odd_rule": "r", "seed_source": "model"}},
+     "soul.seed_source"),
+])
+def test_brief_without_a_soul_is_refused(tmp_path, change, expected):
+    brief = copy.deepcopy(brief_of())
+    brief.update(change)
+    if brief["soul"] is None:
+        del brief["soul"]
+    path = tmp_path / "brief.json"
+    path.write_text(json.dumps(brief), encoding="utf-8")
+    code, out = run("check-brief", path)
+    assert code == 1
+    assert expected in "\n".join(out["data"]["problems"])
+
+
+@pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
+def test_every_plan_guards_the_soul(tmp_path, brief):
+    data = json.loads(brief.read_text(encoding="utf-8"))
+    _, plan_path = init(tmp_path, data)
+    tasks = {t["id"]: t for t in load(plan_path)["tasks"]}
+    assert tasks["soul-bible"]["phase"] == "design"
+    assert "soul-bible" in tasks["pillars"]["depends"]
+    assert tasks["soul-review"]["phase"] == "polish"
+    assert "soul-review" in tasks["final-review"]["depends"]
+    for task_id in ("soul-bible", "pillars", "mechanics", "art-direction", "audio-direction",
+                    "characters", "soul-review"):
+        assert "game-soul" in tasks[task_id]["skills"], task_id
+
+
+def test_report_opens_with_the_soul(tmp_path):
+    brief = copy.deepcopy(brief_of("jam-2d-web"))
+    brief["soul"]["seed_source"] = "agent"
+    brief_path, plan = init(tmp_path, brief)
+    while batch := run("next", plan, "--max", "4")[1]["data"]["batch"]:
+        for task in batch:
+            finish(plan, task)
+    out_md = tmp_path / "report.md"
+    code, out = run("report", plan, "--brief", brief_path, "--decisions", tmp_path / "none.json",
+                    "--out", out_md)
+    assert code == 0, out
+    report = out_md.read_text(encoding="utf-8")
+    assert report.index("## The soul of the game") < report.index("## Acceptance criteria")
+    assert brief["soul"]["odd_rule"] in report
+    assert "You did not give a seed" in report

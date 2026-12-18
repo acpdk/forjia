@@ -76,7 +76,9 @@ send its work to a fresh reviewer.
    generated from the role briefs by `scripts/sync_agents.py`; the same briefs as general
    subagents or sequential steps in other hosts.
 4. **Verify and review**: the orchestrator checks that each worker changed only its paths and
-   runs its checks; a fresh `game-reviewer` accepts or returns a fix list. Three returns fail
+   runs its checks; a fresh `game-reviewer` accepts or returns a fix list, and for creative
+   tasks a fresh `game-guardian` does the same against the person's seed and the style bible
+   (`game-soul`), so generic work is returned even when its checks pass. Three returns fail
    the task, which is split or simplified, never left blocking.
 5. **Checkpoints**: after every batch the plan, `.forjia/progress.md` and a commit are saved;
    milestones in `game.yaml` move as phases finish. A new session resumes from the plan.

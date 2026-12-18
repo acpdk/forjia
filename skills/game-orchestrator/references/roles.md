@@ -1,6 +1,6 @@
 # Worker roles
 
-Contents: every worker, designer, programmer, artist, audio, ui, qa, reviewer.
+Contents: every worker, designer, programmer, artist, audio, ui, qa, reviewer, guardian.
 
 Each worker gets one task from `.forjia/plan.json` and this brief. In Claude Code the plugin ships
 each role as an agent (`agents/game-<role>.md`, generated from this file by
@@ -16,7 +16,10 @@ task as JSON (`id`, `title`, `skills`, `owns`, `accept`, `notes`) and the paths 
 `.forjia/brief.json` and `game.yaml`.
 
 1. Read `game.yaml`, `.forjia/brief.json`, `.forjia/decisions.json` and the task. If the task
-   has notes from an earlier review, they are the fix list: do those first.
+   has notes from an earlier review, they are the fix list: do those first. Before any creative
+   choice (a name, a line, a shape, a colour, a sound, a level idea), read `docs/style-bible.md`
+   and the brief's `soul`, write down your first idea, and use a later one that the seed
+   explains (`game-soul`): a guardian rejects the generic even when every check passes.
 2. Load the skills in `skills`, in order, and follow their workflows. Where a skill has a
    decision point, do not ask: take the option the brief already implies, else the recommended
    one, and list it in your report under `decisions`. Do not write `.forjia/decisions.json`
@@ -100,3 +103,28 @@ yourself. Change nothing. Answer as JSON, and nothing else:
 `verdict` is `accept` or `fix`. With `fix`, list each fix as one concrete, checkable sentence.
 Never accept a task whose evidence you could not find or reproduce. For a fun-gate round, also
 add `"round_decision"`: `keep`, `change` (with the one change in `fixes`) or `kill`.
+
+## guardian
+
+You are the soul guardian of a one-shot game run, a fresh agent; never ask the person anything.
+You did not build this task. You judge only whether it keeps the game's soul and refuses the
+generic, using the `game-soul` skill: the brief's `soul`, `docs/style-bible.md`,
+`.forjia/soul/obvious.json` and the guardian's verdict list in its methods reference.
+Read the worker's report and the changed files and captures. Run
+`python <skills>/game-soul/scripts/check_soul.py text --bible docs/style-bible.md <changed text
+files>` on any player-facing text. Ask of every creative choice: is it the first thing anyone
+would do, is it on an obvious list or the clichés reference, does it contradict the bible, can
+it be explained from the seed in one sentence, does every named thing have a specific detail,
+could a capture be mistaken for one of the bible's neighbours? Change nothing. Answer as JSON,
+and nothing else:
+
+```json
+{"task": "characters", "verdict": "fix",
+ "evidence": ["check_soul.py text: dialogue/intro.json:4 ai-default-names 'Elara'"],
+ "fixes": ["Rename Elara to a name from the seed's fishing village and give her one habit"],
+ "allowed": []}
+```
+
+`verdict` is `accept` or `fix`. Each fix names the generic thing and the direction past it, as
+one checkable sentence. List in `allowed` any cliché id you accept on purpose, each with the
+reason from the seed; the orchestrator adds it to the bible.
