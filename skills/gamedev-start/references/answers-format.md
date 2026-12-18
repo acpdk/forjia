@@ -14,6 +14,8 @@ validates them against `schemas/game.schema.json`. Required: `game.name` (lowerc
     "art_style": "stylized-low-poly",
     "scope": "indie",
     "targets": ["windows", "linux"],
+    "platform": {"profiles": [
+      {"device": "pc", "orientation": "landscape", "resolutions": ["1920x1080"]}]},
     "multiplayer": "none"
   },
   "host": {"os": "linux", "arch": "x64", "gpu": {"vendor": "nvidia", "vram_gb": 8}, "ram_gb": 32},
@@ -41,6 +43,9 @@ Notes:
 - `conventions`: Unreal projects use `"units": "centimeters", "up_axis": "z"`; Godot and Unity
   use meters and `y`; O3DE and CryEngine use meters and `z`. See `asset-conventions`.
 - `budgets`: start values per scope come from `scope-and-milestones`; omit them at jam scope.
+- `game.platform`: one profile per device from the device and screen cards; the default is one
+  PC profile, landscape, `1920x1080`. A mobile profile names its orientation and at least two
+  screen shapes (`platform-profile`).
 - `milestone`: always `concept` for a new game.
 - `collaboration`: `{"mode": "oneshot"}` after a one-shot kickoff, `{"mode": "phased"}` after
   a kickoff that chose stops at the end of each phase; guided mode uses

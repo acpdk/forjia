@@ -162,7 +162,21 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_agents.py::test_orchestrator_dispatches_to_subagents_in_every_host
 - Not tested: a model in OpenCode starting the subagents in parallel during a real run; other hosts get general subagents (D15)
 
-## G19. A phased run asks only at its phase stops, and a trial grows into the full game without rework
+## G19. A game is designed for each device it ships on, and every screen is proved at every resolution
+
+- Test: tests/skills/test_game_orchestrator.py::test_brief_without_a_device_design_is_refused
+- Test: tests/skills/test_game_orchestrator.py::test_every_plan_designs_for_each_device_and_proves_every_screen
+- Test: tests/skills/test_platform_profile_check_platform.py::test_mobile_rules_refuse_a_pc_design
+- Test: tests/skills/test_platform_profile_check_platform.py::test_mobile_copy_of_pc_is_refused
+- Test: tests/skills/test_platform_profile_check_platform.py::test_touch_bindings_and_mechanics_must_be_designed_for_touch
+- Test: tests/skills/test_platform_profile_check_platform.py::test_ui_dumps_pass_and_cover_every_planned_screen_and_resolution
+- Test: tests/skills/test_platform_profile_check_platform.py::test_pc_rules_and_missing_axes
+- Test: tests/skills/test_platform_profile_check_platform.py::test_ui_dump_finds_small_close_unsafe_and_unreadable
+- Test: tests/skills/test_platform_profile_check_platform.py::test_captures_need_every_screen_at_every_resolution_and_true_size
+- Test: tests/test_project.py::test_device_profiles_are_checked
+- Not tested: consoles and TVs, and a real phone in CI; dumps and captures come from a per-game engine script (D24)
+
+## G20. A phased run asks only at its phase stops, and a trial grows into the full game without rework
 
 - Test: tests/skills/test_game_orchestrator.py::test_one_shot_plans_have_no_phase_stops
 - Test: tests/skills/test_game_orchestrator.py::test_phased_run_stops_after_key_phases_and_waits_for_the_answers

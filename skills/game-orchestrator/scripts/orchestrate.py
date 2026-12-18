@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import importlib.util
 import json
 import os
 import posixpath
@@ -222,6 +223,7 @@ def brief_problems(brief) -> list[str]:
         if not isinstance(languages, list) or not languages or \
                 not all(text(x) for x in languages):
             found.append("'content.languages' must list at least one language code")
+    found += platform_problems(brief.get("platform"), targets)
     found += soul_problems(brief.get("soul"))
     found += acceptance_problems(brief.get("acceptance"))
     allowed = brief.get("allowed", {})
@@ -231,6 +233,25 @@ def brief_problems(brief) -> list[str]:
     if not real_date(brief.get("date")):
         found.append("'date' must be the kickoff date, YYYY-MM-DD")
     return found
+
+
+def platform_problems(platform, targets) -> list[str]:
+    """Devices, screens and orientation from the kickoff, checked by platform-profile's script."""
+    script = Path(__file__).resolve().parents[2] / "platform-profile/scripts/check_platform.py"
+    if not script.is_file():
+        raise InputError("check-brief needs the platform-profile skill installed next to this "
+                         "one: its scripts/check_platform.py checks 'platform'")
+    spec = importlib.util.spec_from_file_location("check_platform", script)
+    check_platform = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(check_platform)
+    return check_platform.profile_problems(platform, targets if isinstance(targets, list) else [])
+
+
+def devices(brief: dict) -> set[str]:
+    platform = brief.get("platform")
+    profiles = platform.get("profiles") if isinstance(platform, dict) else None
+    return {p["device"] for p in profiles or [] if isinstance(p, dict)
+            and isinstance(p.get("device"), str)}
 
 
 def soul_problems(soul) -> list[str]:
@@ -286,6 +307,9 @@ def applies(when: dict, brief: dict) -> bool:
                 return False
         elif key == "multiplayer":
             if content.get("multiplayer", "none") not in value:
+                return False
+        elif key == "device":
+            if not devices(brief) & set(value):
                 return False
         elif key == "languages_over_one":
             if (len(set(content.get("languages", ["en"]))) > 1) != value:

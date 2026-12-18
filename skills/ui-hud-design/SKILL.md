@@ -33,6 +33,9 @@ the full accessibility checklist (`accessibility`).
 
 - `game.yaml` (`targets`, `dims`, `art_style`), `docs/design.md` (pillars: Fantasy-first games
   favour diegetic UI).
+- `docs/platform.json` from `platform-profile`: every device and resolution the screens must fit,
+  minimum text and touch target sizes, safe areas and hover rules; check dumps with
+  `check_platform.py ui`.
 - The list of information the player needs, and how often (always, in combat, on demand).
 - `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
   there. Decide sizes, scaling and navigation yourself.
@@ -154,6 +157,7 @@ layout at several screen sizes."
 
 ## Related skills
 
+- `platform-profile`: devices, resolutions and the UI size checks per device.
 - `menu-system`: menu screens, flow, back and focus rules, save slots.
 - `settings-and-options`: settings tabs, graphics presets, rebinding, persistence.
 - `ui-art-direction`: UI style guide, fonts, colours, states, motion.

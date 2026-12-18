@@ -1,7 +1,8 @@
 # One-shot eval briefs
 
 Briefs for testing one-shot runs (`game-orchestrator`). Each is a `.forjia/brief.json` as
-`gamedev-start` writes it after the kickoff round, from a jam web game to an AAA online game.
+`gamedev-start` writes it after the kickoff round, from a jam web game to an AAA online game,
+and a phone-only game (`indie-2d-mobile`).
 
 - In CI, `tests/skills/test_game_orchestrator.py` checks each brief, plans it, and drives the
   plan through the whole state machine to release, so the plan, batches, milestones and report
@@ -19,7 +20,7 @@ skills, or `skills` in this repository):
 python <skills>/game-orchestrator/scripts/orchestrate.py check-brief evals/one-shot/jam-3d-web.json
 # Brief passes.
 python <skills>/game-orchestrator/scripts/orchestrate.py init --brief evals/one-shot/jam-3d-web.json --out /tmp/plan.json
-# Plan with 39 tasks across 8 phases written to /tmp/plan.json.
+# Plan with 41 tasks across 8 phases written to /tmp/plan.json.
 python <skills>/game-orchestrator/scripts/orchestrate.py next /tmp/plan.json --max 4
 # 2 task(s) ready to start together.
 ```

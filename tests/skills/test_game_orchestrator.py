@@ -59,7 +59,8 @@ def finish(plan, task):
 
 def test_eval_briefs_exist():
     names = {b.stem for b in BRIEFS}
-    assert {"jam-2d-web", "indie-2d-godot", "indie-3d-godot", "aaa-3d-unreal"} <= names
+    assert {"jam-2d-web", "indie-2d-godot", "indie-3d-godot", "aaa-3d-unreal",
+            "indie-2d-mobile"} <= names
 
 
 @pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
@@ -87,7 +88,7 @@ def test_scope_grows_tasks_not_stops(tmp_path):
     assert sizes["jam-2d-web"] < sizes["indie-3d-godot"] < sizes["aaa-3d-unreal"]
 
 
-@pytest.mark.parametrize("name", ["jam-2d-web", "aaa-3d-unreal"])
+@pytest.mark.parametrize("name", ["jam-2d-web", "aaa-3d-unreal", "indie-2d-mobile"])
 def test_a_whole_run_reaches_release_without_a_stop(tmp_path, name):
     brief, plan = init(tmp_path, brief_of(name))
     milestones = []
@@ -345,6 +346,55 @@ def test_brief_without_a_soul_is_refused(tmp_path, change, expected):
     code, out = run("check-brief", path)
     assert code == 1
     assert expected in "\n".join(out["data"]["problems"])
+
+
+PC_1080 = {"profiles": [{"device": "pc", "orientation": "landscape",
+                         "resolutions": ["1920x1080"]}]}
+
+
+@pytest.mark.parametrize("change, expected", [
+    ({"platform": None}, "'platform.profiles'"),
+    ({"platform": {"profiles": []}}, "'platform.profiles'"),
+    ({"targets": ["windows", "android"], "platform": PC_1080}, "no mobile profile"),
+    ({"platform": {"profiles": [{"device": "mobile", "orientation": "portrait",
+                                 "resolutions": ["1080x2400"]}]}}, "android, ios or web"),
+    ({"platform": {"profiles": [{"device": "pc", "resolutions": ["1080p"]}]}}, "WIDTHxHEIGHT"),
+    ({"platform": {"profiles": [{"device": "console", "resolutions": ["1920x1080"]}]}},
+     "pc or mobile"),
+])
+def test_brief_without_a_device_design_is_refused(tmp_path, change, expected):
+    brief = copy.deepcopy(brief_of())
+    brief.update(change)
+    if brief["platform"] is None:
+        del brief["platform"]
+    path = tmp_path / "brief.json"
+    path.write_text(json.dumps(brief), encoding="utf-8")
+    code, out = run("check-brief", path)
+    assert code == 1
+    assert expected in "\n".join(out["data"]["problems"])
+
+
+@pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
+def test_every_plan_designs_for_each_device_and_proves_every_screen(tmp_path, brief):
+    data = json.loads(brief.read_text(encoding="utf-8"))
+    _, plan_path = init(tmp_path, data)
+    tasks = {t["id"]: t for t in load(plan_path)["tasks"]}
+    mobile = any(p["device"] == "mobile" for p in data["platform"]["profiles"])
+    assert tasks["platform-plan"]["phase"] == "design" and tasks["platform-plan"]["essential"]
+    assert "platform-plan" in tasks["mechanics"]["depends"]
+    assert "platform-plan" in tasks["hud"]["depends"]
+    assert tasks["platform-review"]["essential"]
+    assert "platform-review" in tasks["final-review"]["depends"]
+    for task_id in ("platform-plan", "mechanics", "core-loop", "level-progression", "hud",
+                    "menus", "onboarding", "performance", "platform-review"):
+        assert "platform-profile" in tasks[task_id]["skills"], task_id
+    accepts = " ".join(tasks["platform-review"]["accept"])
+    assert "check_platform.py ui" in accepts and "check_platform.py captures" in accepts
+    assert ("touch-controls" in tasks) == mobile
+    assert ("mobile-lifecycle" in tasks) == mobile
+    if mobile:
+        assert {"touch-controls", "mobile-lifecycle"} <= set(tasks["integration"]["depends"])
+        assert tasks["touch-controls"]["essential"]
 
 
 @pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)

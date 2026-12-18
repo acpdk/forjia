@@ -38,6 +38,9 @@ prototype is fun and the keep/change/kill gate (`find-the-fun`); lessons from pa
 - `docs/design.md` from `design-pillars`: pillar ids, target aesthetics, core loop.
 - `game.yaml`: `scope`, `genre`, `targets`, `multiplayer`. The genre skill (`platformer`,
   `rpg`, `roguelike`, `puzzle`, `fps-shooter`, `tower-defense`, `card-game`) for its verbs.
+- `docs/platform.json` from `platform-profile`: the devices the game is designed for; give a rule
+  per-device values where the plan changes it (aim help, timing windows, simultaneous actions on
+  mobile).
 - `.forjia/decisions.json`: read first; ask only the cards below not recorded there.
 - Any prototype brief from `prototype-fast` and playtest logs from `playtesting`.
 - Decide yourself and say what you chose: sheet ids, stat names, the order of mechanics,
@@ -186,6 +189,7 @@ and difficulty, upgrades and rewards are fair, with no tricks to push people to 
 
 ## Related skills
 
+- `platform-profile`: what each device (PC, mobile) changes in the rules.
 - `design-pillars`: pillars, aesthetics and the core loop this sheet traces back to.
 - `find-the-fun`: judges each prototype and owns the keep, change or kill gate.
 - `design-lessons`: what past games got right and wrong, to borrow or avoid.

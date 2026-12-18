@@ -38,6 +38,8 @@ space (`ai-behavior-design`); encounter numbers (`combat-design`); light colour 
 - The player controller script or scene: movement speed, jump velocity, gravity, capsule size.
 - `docs/mechanics.json` from `mechanics-design` and `docs/levels/progression.json` (step 0): the
   mechanics the player has at this level and the one this level adds.
+- `docs/platform.json` from `platform-profile`: level length per device (a mobile level fits one
+  short session and ends at a save) and the input the player has.
 - `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
   there. Decide metrics and gating yourself and say what you chose.
 
@@ -194,6 +196,7 @@ the end and can't get stuck."
 
 ## Related skills
 
+- `platform-profile`: level length and input per device.
 - `design-lessons`: level patterns and anti-patterns with sources.
 - `design-pillars`: what the level must serve.
 - `tilemaps`: painting 2D levels from the greybox.

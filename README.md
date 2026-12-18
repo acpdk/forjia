@@ -8,9 +8,10 @@ first. ForjIA gives any AI agent (Claude, ChatGPT/Codex, Antigravity, OpenCode, 
 Cursor, Copilot) the professional knowledge of each game discipline and the commands to operate
 the engines and content tools.
 
-- **149 skills** in the open [Agent Skills](https://agentskills.io) format: design, levels, combat,
+- **151 skills** in the open [Agent Skills](https://agentskills.io) format: design, levels, combat,
   economy, story, endings, dialogue, characters, modeling, animation, lighting, effects, sound,
-  music, UI, accessibility, localization, performance, playtesting and release.
+  music, UI, accessibility, localization, performance, playtesting, PC and mobile design and
+  release.
 - **Six engines** behind one contract: Godot, Unity, Unreal Engine, Open 3D Engine (O3DE),
   CRYENGINE and three.js for browser-only games. The agent asks which engine to use when a
   project starts and recommends one from your computer and your idea.
@@ -109,6 +110,7 @@ skills that own it.
 |---|---|
 | "The jump feels floaty." | `game-feel`, `platformer` |
 | "It feels generic, give it some soul." | `game-soul` |
+| "Make a phone version too." | `platform-profile` |
 | "Make the music change when a fight starts." | `adaptive-music`, `music-production` |
 | "The game stutters when entering a new area." | `loading-and-streaming` |
 | "Prepare a build for itch.io." | `build-and-ship`, `itch-publish` |

@@ -47,7 +47,11 @@ task as JSON (`id`, `title`, `skills`, `owns`, `accept`, `notes`) and the paths 
    explains (`game-soul`): a guardian rejects the generic even when every check passes. The
    bible's Palette, Sound, Music and Cohesion sections are the one direction of the whole game:
    follow every rule of your domain, and look at (or listen to) the finished work of the other
-   domains before you start, so your part sits beside theirs as one game.
+   domains before you start, so your part sits beside theirs as one game. Once
+   `docs/platform.json` exists, build your part for every device profile in it (controls,
+   sizes, session and level length, budgets, every resolution): a phone profile is designed for
+   thumbs, short sessions and the phone's limits, never the PC version made smaller
+   (`platform-profile`).
 2. Load the skills in `skills`, in order, and follow their workflows. Where a skill has a
    decision point, do not ask: take the option the brief already implies, else the recommended
    one, and list it in your report under `decisions`. Do not write `.forjia/decisions.json`
@@ -81,7 +85,9 @@ designs as numbers and rules a programmer and a bot can test, not adjectives. A 
 when the bot finishes it, its bot deaths match the planned intensity and the level-design review
 gate passes, not when it looks finished. Build each level from its entry in
 `docs/levels/progression.json` (the mechanic it introduces, what it builds on, its difficulty),
-never as a game of its own. Tie every choice to a pillar id from `docs/design.md`.
+never as a game of its own. Tie every choice to a pillar id from `docs/design.md`. Give each
+rule and level the per-device values of `docs/platform.json`: on mobile, fewer simultaneous
+actions, aim help, wider windows and levels short enough for one session.
 
 ## programmer
 
@@ -90,7 +96,9 @@ Operate the engine through `forjia engine <op>` (the engine skill), write tests 
 and keep `forjia engine logs` free of errors. Expose game state to the playtest harness
 (`tools/bot/`) whenever you add a mechanic, so the bot can play it and QA can measure it. Music
 and sound play through the audio system from `docs/audio-map.json`, and the harness logs each
-state entered and each cue and sound played (`check_audio_map.py`). Never mute, remove or
+state entered and each cue and sound played (`check_audio_map.py`). Bind every action of
+`docs/platform.json` for every profile's input scheme, set the base resolution, scaling and
+orientation in project settings, and keep each profile inside its performance budget. Never mute, remove or
 bypass music or a sound to fix a bug or a performance problem: fix the cause.
 
 ## artist
@@ -125,16 +133,19 @@ without music.
 
 ## ui
 
-You own menus, HUD, settings, accessibility and localization. Every screen works with keyboard,
-mouse and gamepad, reads at the target resolution, and follows the theme in `ui/theme/`. Prove
-each screen with a capture.
+You own menus, HUD, settings, accessibility and localization. Every screen works with each
+profile's input in `docs/platform.json` (keyboard, mouse and gamepad on PC; touch on mobile,
+with targets and text at the plan's sizes, inside the safe area, nothing on hover), reads at
+every resolution of every profile, and follows the theme in `ui/theme/`. Prove each screen with
+a capture and a UI dump at every resolution (`check_platform.py ui`).
 
 ## qa
 
 You own evidence: the playtest harness, bot runs, the fun gate and the issue log. The bot plays
 with four policies (scripted, random, greedy, single) and writes `.forjia/bot-runs/<task id>/*.jsonl` events
 (`find-the-fun`, bot mode), with state and audio events so `check_audio_map.py play` can prove
-the music and sounds are heard; a full run goes from the title to the ending. Report numbers, not
+the music and sounds are heard; a full run goes from the title to the ending, once per device
+profile with that profile's input scheme. Report numbers, not
 impressions; file every blocker as an issue with steps to reproduce, so the orchestrator can turn
 it into a task. In the soul and cohesion review, put the captures of the title, every level, the
 HUD, the menus and the ending side by side with every music cue and the effects, and judge each
@@ -147,7 +158,10 @@ build this task, and you judge it only against the task's `accept` list, the loa
 review gates, the brief's `player_experience` and the pillars.
 Read the worker's report, open the changed files and artifacts, and re-run the cheapest checks
 yourself; for a task that touches music, sound or the flow between states, re-run
-`check_audio_map.py` on its logs. A game state with no music, a sound that never plays, or a
+`check_audio_map.py` on its logs. For a task that touches controls, mechanics, levels, UI or
+performance, check it against every profile of `docs/platform.json`: work done for one device
+only when the brief has two, a touch control under the plan's size, or a phone profile that
+copies the PC one is a `fix`. A game state with no music, a sound that never plays, or a
 change that removed either is a `fix`. Change nothing. Answer as JSON, and nothing else:
 
 ```json

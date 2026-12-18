@@ -116,6 +116,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Combat | enemies, bosses, damage, "too hard", "unfair hit" | `combat-design`, `ai-behavior-design` |
 | Economy | currency, prices, loot, XP curve, crafting balance | `economy-and-balancing` |
 | UI | HUD, readable text, controller navigation | `ui-hud-design`, `ux-onboarding` |
+| Devices and screens | "make it for phones", PC and mobile, touch controls, 1440p, 4K, ultrawide, portrait | `platform-profile`, then `ui-hud-design`, `input-systems` |
 | Menus | Title, pause, save slots, dialogs, back and focus flow | `menu-system` |
 | Settings | Graphics quality presets, display, audio sliders, controls, rebinding | `settings-and-options` |
 | UI look | UI style, fonts, colours, component states, menu motion | `ui-art-direction` |
@@ -141,6 +142,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Mix | "too loud", volume balance, loudness | `audio-mix` |
 | 3D sound | where sounds come from, walls muffling, room echo, headphones, too many sounds at once | `spatial-audio` |
 | Voices | voice acting, recording lines, AI or synthetic voices, lip sync, subtitle timing | `voice-and-dialogue-audio` |
+| AI in the game | AI NPCs, LLM in the game, local model, llama.cpp, runtime TTS | `local-ai-runtime` |
 | Into the engine | import, export, "model looks wrong in engine" | `blender-to-engine`, `textures-to-engine`, `audio-to-engine`, `asset-conventions` |
 | Assets list | what assets we need, licences, credits | `asset-production-plan` |
 | Free assets | free textures, HDRIs, models, sounds, CC0, "don't make it, find it" | `free-assets`, then `asset-production-plan` |

@@ -33,6 +33,8 @@ transitions (`ui-art-direction`); save file format and cloud sync (`save-systems
 
 - `game.yaml`: `targets` (platforms), `scope`, `multiplayer` (online games cannot pause),
   `genre`.
+- `docs/platform.json` from `platform-profile`: the input and screen sizes of each device; on
+  mobile every menu works by touch and the app pausing goes to the pause menu.
 - `docs/screen-flow.md` from `ui-hud-design` if it exists; reuse its screen list.
 - The save model from `save-systems` if decided (slots or single auto save).
 - `.forjia/decisions.json`: read it first; ask only the cards below not recorded there.
@@ -166,6 +168,7 @@ logos. A checker proves every screen can be reached and left."
 
 ## Related skills
 
+- `platform-profile`: touch and screen sizes per device.
 - `loading-and-streaming`: making loads shorter and hiding shader warm-up.
 - `ui-hud-design`: HUD, text size, contrast, scaling and safe areas used by every menu.
 - `settings-and-options`: what goes inside the settings screen and how options save.

@@ -10,6 +10,7 @@
   "art_style": "stylized low poly, warm lamp light against blue storms",
   "engine": "godot",
   "targets": ["windows", "linux"],
+  "platform": {"profiles": [{"device": "pc", "orientation": "landscape", "resolutions": ["1920x1080", "2560x1440", "1280x720"]}]},
   "effort": "overdrive",
   "content": {"levels": 5, "narrative": true, "combat": false, "enemies": true,
               "economy": false, "multiplayer": "none", "languages": ["en"], "publish": true},

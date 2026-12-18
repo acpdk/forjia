@@ -31,6 +31,8 @@ running the test sessions themselves (`playtesting`).
 
 - `docs/design.md` (pillars, core loop), the level briefs, the list of mechanics and systems.
 - `game.yaml` (`genre`, `scope`, `targets`: touch, pad and keyboard need different prompts).
+- `docs/platform.json` from `platform-profile`: the input scheme of each device; teach the gesture
+  on mobile and the key or button on PC.
 - `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
   there. Decide the teaching plan yourself.
 
@@ -140,6 +142,7 @@ first minutes, without helping them, and fix what confuses them."
 
 ## Related skills
 
+- `platform-profile`: the input scheme of each device.
 - `level-design`: the spaces where mechanics are taught safely and then tested.
 - `ui-hud-design`: prompt placement, glyphs, readability, navigation.
 - `accessibility`: interactive tutorials, recall of controls and objectives, text speed.
