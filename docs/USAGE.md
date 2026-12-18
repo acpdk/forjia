@@ -49,13 +49,14 @@ You can always pick another one on the engine card.
 |---|---|---|
 | Plays only in a web browser, any size | three.js | Plain web tech, no export step, runs on any device with a browser; never chosen when another platform is a target |
 | 2D, any size | Godot | Light, dedicated 2D tools, every engine operation through its CLI |
-| 3D, jam or indie | Godot | Free, fast to iterate, every engine operation through its CLI |
-| 3D, aa or aaa, on a computer with a dedicated GPU and 16 GB RAM or more | Unreal Engine, run with no editor window | High-end 3D pipeline; needs the Epic account step above |
+| 3D, jam, indie or aa | Godot | Free, fast to iterate, every engine operation through its CLI |
+| 3D, aaa, on a computer with a dedicated GPU and 16 GB RAM or more | Unreal Engine, run with no editor window | High-end 3D pipeline; needs the Epic account step above |
 | Phones or web first and a C# team | Unity | Mature mobile and web exports; needs the Unity account step above |
 | You name an engine | That engine | Unless it cannot run on your system; then you get the reason and the best alternative |
 
-Example: a 3D indie game on a Linux laptop with no dedicated GPU gets Godot; the same idea at
-`aaa` on a Windows desktop with 32 GB RAM and an 8 GB GPU gets Unreal.
+Example: a 3D indie or aa game gets Godot, even on a strong Windows desktop; the same idea at
+`aaa` on a Windows desktop with 32 GB RAM and an 8 GB GPU gets Unreal. On a laptop with no
+dedicated GPU, Unreal is ranked lower and an aaa game gets another engine, with the reason.
 
 ## 3. A one-shot run, step by step
 

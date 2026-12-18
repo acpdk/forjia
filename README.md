@@ -108,7 +108,7 @@ see and `gamedev-router` picks the skills that own it.
 | "Prepare a build for itch.io." | `build-and-ship`, `itch-publish` |
 
 Which engine you get: three.js when the game plays only in a browser, Godot for 2D and for 3D
-jam or indie games, Unreal for 3D aa or aaa games on a computer that can run it, Unity for
+jam, indie or aa games, Unreal only for 3D aaa games on a computer that can run it, Unity for
 phone-first C# teams; the engine you name wins when your system can run it.
 
 The full guide, with every kickoff card, good and weak answers, what the run produces, the

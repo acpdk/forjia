@@ -30,6 +30,14 @@ def test_aaa_3d_on_strong_windows_picks_unreal():
     assert report["recommended"] == "unreal"
 
 
+def test_aa_and_indie_3d_on_strong_windows_pick_godot():
+    for scope in ("indie", "aa"):
+        code, report = run("--os", "windows", "--ram-gb", "64", "--gpu", "yes", "--dims", "3d",
+                           "--scope", scope, "--targets", "windows")
+        assert code == 0
+        assert report["recommended"] == "godot", scope
+
+
 def test_cryengine_blocked_on_mac_even_when_preferred():
     _code, report = run("--os", "macos", "--dims", "3d", "--scope", "aa", "--prefer", "cryengine")
     cry = next(r for r in report["ranking"] if r["engine"] == "cryengine")

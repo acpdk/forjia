@@ -127,8 +127,8 @@ is asked again later.
 | Decision | Default | Why |
 |---|---|---|
 | Engine for a game whose only target is the web browser, any scope or dims | three.js (r187 in 2026-12) through `engine-threejs` | Plain web tech, small download, runs on any device with a browser, full CLI so forjia can drive every contract operation; `recommend_engine.py` blocks it for any other target |
-| Engine for jam or indie, 2D or 3D | Godot, latest stable (4.8 in 2026-12) | Free, small download, runs on all three desktop OSs, full CLI so forjia can drive every contract operation |
-| Engine for aa/aaa 3D, Windows with dedicated GPU and 32 GB RAM | Unreal Engine | Highest-end 3D pipeline; Epic recommends 32 GB RAM, 8 GB VRAM, DirectX 12 GPU |
+| Engine for jam, indie or aa (2D or 3D), and 2D at any scope | Godot, latest stable (4.8 in 2026-12) | Free, small download, runs on all three desktop OSs, full CLI so forjia can drive every contract operation |
+| Engine for aaa 3D, Windows with dedicated GPU and 32 GB RAM | Unreal Engine | Highest-end 3D pipeline; Epic recommends 32 GB RAM, 8 GB VRAM, DirectX 12 GPU |
 | Engine when mobile or web is a main target and the team wants C# | Unity | Mature mobile and web exports |
 | Unreal or CryEngine on a machine without dedicated GPU or under 16 GB RAM | Deprioritised, with the reason given | common practice |
 | CryEngine | Only when the person asks for it; Windows only | Editor runs on Windows only |
