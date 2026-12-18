@@ -56,4 +56,7 @@ use runs without a window (Blender `-b`, Inkscape, ImageMagick, `pixel_sprite.py
 CC0 asset with `free-assets` before making one from scratch. Characters, scenery, props, effects
 and UI share the bible's palette, shape language, line weight and detail density: a free asset
 is recoloured and reworked to those rules (one pack per asset family), and an asset that would
-look like it came from another game is redone, however good it is alone.
+look like it came from another game is redone, however good it is alone. Every 3D model is
+game-ready before it is final: `forjia review mesh` (budget, LODs, at most 2 materials, clean
+geometry; meshopt and KTX2 for the browser) and `forjia review palette` on its textures and
+capture both exit 0.

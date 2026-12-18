@@ -346,3 +346,8 @@ tools:
         when: engine:threejs
         purpose: Headless browser that `forjia engine run` and `capture` open the game in.
         commands: ["npx playwright install chromium"]
+      - name: glTF Transform
+        source: https://gltf-transform.dev/cli
+        when: engine:threejs
+        purpose: Compresses every .glb that `forjia export --engine threejs` writes (meshopt geometry, KTX2 textures with toktx).
+        commands: ["npm install -D @gltf-transform/cli@4"]

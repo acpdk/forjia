@@ -101,7 +101,7 @@ def register_tools(server) -> None:
 
     @server.tool()
     def review(gate: str, paths: list[str], options: dict | None = None) -> dict:
-        """Run a review gate: loudness, mesh, texture, narrative-graph or silhouettes."""
+        """Run a review gate: loudness, mesh, texture, narrative-graph, silhouettes or palette."""
         if gate not in GATES:
             return {"ok": False, "summary": f"Unknown gate; use one of {list(GATES)}.",
                     "data": {}, "warnings": [], "next": None}

@@ -98,7 +98,10 @@ use runs without a window (Blender `-b`, Inkscape, ImageMagick, `pixel_sprite.py
 CC0 asset with `free-assets` before making one from scratch. Characters, scenery, props, effects
 and UI share the bible's palette, shape language, line weight and detail density: a free asset
 is recoloured and reworked to those rules (one pack per asset family), and an asset that would
-look like it came from another game is redone, however good it is alone.
+look like it came from another game is redone, however good it is alone. Every 3D model is
+game-ready before it is final: `forjia review mesh` (budget, LODs, at most 2 materials, clean
+geometry; meshopt and KTX2 for the browser) and `forjia review palette` on its textures and
+capture both exit 0.
 
 ## audio
 
@@ -160,7 +163,8 @@ generic, using the `game-soul` skill: the brief's `soul`, `docs/style-bible.md`,
 `.forjia/soul/obvious.json` and the guardian's verdict list in its methods reference.
 Read the worker's report and the changed files and captures. Run
 `python <skills>/game-soul/scripts/check_soul.py text --bible docs/style-bible.md <changed text
-files>` on any player-facing text. Ask of every creative choice: is it the first thing anyone
+files>` on any player-facing text. On art, run `forjia review palette` on the
+captures: below 70 % on the bible palette is a `fix`. Ask of every creative choice: is it the first thing anyone
 would do, is it on an obvious list or the clichés reference, does it contradict the bible, can
 it be explained from the seed in one sentence, does every named thing have a specific detail,
 could a capture be mistaken for one of the bible's neighbours? Then judge cohesion: does it
