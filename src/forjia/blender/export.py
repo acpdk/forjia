@@ -7,8 +7,9 @@ from pathlib import Path
 from forjia.blender.runner import run_script
 from forjia.envelope import BadInput, Envelope, ok
 
-ENGINES = ("godot", "unity", "unreal", "o3de")
-FORMAT_BY_ENGINE = {"godot": "glb", "o3de": "glb", "unity": "fbx", "unreal": "fbx"}
+ENGINES = ("godot", "unity", "unreal", "o3de", "threejs")
+FORMAT_BY_ENGINE = {"godot": "glb", "o3de": "glb", "threejs": "glb", "unity": "fbx",
+                    "unreal": "fbx"}
 
 
 def export(asset: str, engine: str, out: str | None, collection: str | None,

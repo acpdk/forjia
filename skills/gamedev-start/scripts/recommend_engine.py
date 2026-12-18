@@ -3,8 +3,9 @@
 
 Applies the criteria in assets/engine-matrix.md: editor OS support, hardware (Unreal and
 CryEngine deprioritised without a dedicated GPU or under 16 GB RAM), targets, scope, 2D/3D,
-cost preference and an engine the person named. Host data comes from a saved
-`forjia env detect` envelope (--env) or from --os/--ram-gb/--gpu flags.
+cost preference and an engine the person named. A browser-only game (targets: web and
+nothing else) gets three.js first; three.js is blocked for any other target. Host data comes
+from a saved `forjia env detect` envelope (--env) or from --os/--ram-gb/--gpu flags.
 
 Exit codes: 0 at least one engine fits, 1 no engine fits, 2 bad input.
 """
@@ -20,15 +21,15 @@ from pathlib import Path
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-ENGINES = ("godot", "unity", "unreal", "o3de", "cryengine")
+ENGINES = ("godot", "unity", "unreal", "o3de", "cryengine", "threejs")
 EDITOR_OS = {
     "godot": {"windows", "macos", "linux"}, "unity": {"windows", "macos", "linux"},
     "unreal": {"windows", "macos", "linux"}, "o3de": {"windows", "linux"},
-    "cryengine": {"windows"},
+    "cryengine": {"windows"}, "threejs": {"windows", "macos", "linux"},
 }
 HEAVY = {"unreal", "cryengine"}
 MIN_RAM_GB = 16
-OPEN_LICENCE = {"godot", "o3de"}
+OPEN_LICENCE = {"godot", "o3de", "threejs"}
 DESKTOP = {"windows", "linux", "macos", "steamdeck"}
 CONSOLES = {"switch", "playstation", "xbox"}
 # Target support: True ships, None needs checking or a third party, False not available.
@@ -38,8 +39,10 @@ TARGETS = {
     "unreal": {"web": False, "android": True, "ios": True, "console": True, "vr": True},
     "o3de": {"web": False, "android": None, "ios": None, "console": None, "vr": None},
     "cryengine": {"web": False, "android": False, "ios": False, "console": True, "vr": None},
+    "threejs": {"web": True, "android": False, "ios": False, "console": False, "vr": None},
 }
-DESKTOP_TARGETS = {"o3de": {"windows", "linux"}, "cryengine": {"windows"}}
+DESKTOP_TARGETS = {"o3de": {"windows", "linux"}, "cryengine": {"windows"}, "threejs": set()}
+BROWSER_ONLY_BONUS = 8  # outranks every fit score: the person's rule for web-only games
 SCOPES = ("jam", "indie", "aa", "aaa")
 
 
@@ -68,7 +71,8 @@ def score_engine(engine: str, host: dict, answers: dict) -> dict:
     for target in answers["targets"]:
         if target in DESKTOP:
             allowed = DESKTOP_TARGETS.get(engine)
-            if allowed and target not in allowed and target != "steamdeck":
+            if allowed is not None and target not in allowed and (
+                    target != "steamdeck" or not allowed):
                 blockers.append(f"cannot ship to {target}")
             continue
         support = TARGETS[engine].get(target_key(target))
@@ -77,6 +81,8 @@ def score_engine(engine: str, host: dict, answers: dict) -> dict:
         elif support is None:
             score -= 1
             reasons.append(f"{target}: check current support or a porting partner")
+    if engine == "threejs" and not browser_only(answers):
+        blockers.append("three.js is used only for games whose sole target is the web browser")
     score += fit_score(engine, answers, reasons)
     if engine == answers.get("prefer"):
         score += 10
@@ -84,8 +90,18 @@ def score_engine(engine: str, host: dict, answers: dict) -> dict:
     return {"engine": engine, "score": score, "reasons": reasons, "blockers": blockers}
 
 
+def browser_only(answers: dict) -> bool:
+    return answers["targets"] == ["web"]
+
+
 def fit_score(engine: str, answers: dict, reasons: list[str]) -> int:
     scope, dims, score = answers["scope"], answers["dims"], 0
+    if engine == "threejs":
+        if browser_only(answers):
+            score += BROWSER_ONLY_BONUS
+            reasons.append("browser-only game: plain web tech, small download, runs on any "
+                           "device with a browser, full CLI for forjia")
+        return score + (2 if not answers["paid_ok"] else 0)
     big = SCOPES.index(scope) >= SCOPES.index("aa")
     if dims == "2d":
         score += {"godot": 3, "unity": 2}.get(engine, -2)

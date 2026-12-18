@@ -28,8 +28,9 @@ gamedev-router (guided mode, request by request)
    ├─► craft       (design, levels, story, characters, animation, audio, UX, ...)
    ├─► tools       (Blender, Material Maker, ArmorPaint, Krita, GIMP, Tiled, audio tools)
    ├─► bridges     (tool → engine: export, import, packing, build)
-   └─► engines     (engine-godot, engine-unity, engine-unreal, engine-o3de, engine-cryengine
-                    + engine-specific coding skills such as godot-gdscript, unity-physics)
+   └─► engines     (engine-godot, engine-unity, engine-unreal, engine-o3de, engine-cryengine,
+                    engine-threejs + engine-specific coding skills such as godot-gdscript,
+                    unity-physics, threejs-scene-setup)
                          │
                          ▼
                    forjia (CLI / MCP) ──► official engine MCP when present, else engine CLI

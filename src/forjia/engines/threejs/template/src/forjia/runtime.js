@@ -1,0 +1,192 @@
+// ForjIA runtime: builds a three.js scene from src/scenes/*.json, runs the scripts attached
+// to its nodes and reports its state on window.__forjia for `forjia engine run|capture`.
+// Owned by forjia: regenerate it with `forjia engine project.create` rather than editing it.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createInput } from './input.js';
+import inputMap from '../input-map.json';
+
+const SCENES = import.meta.glob('../scenes/*.json', { eager: true, import: 'default' });
+const SCRIPTS = import.meta.glob('../scripts/**/*.js');
+const ASSETS = import.meta.glob('../assets/**/*', { eager: true, query: '?url', import: 'default' });
+const MAX_DT = 0.1;
+const FIXED_DT = 1 / 60;
+const DEG = Math.PI / 180;
+
+const status = { ready: false, frames: 0, scene: null, state: {}, error: null };
+window.__forjia = status;
+
+export function assetUrl(path) {
+  const key = '../' + path.replace(/^src\//, '');
+  const url = ASSETS[key];
+  if (!url) throw new Error(`Asset not found: ${path} (import it with forjia engine asset.import)`);
+  return url;
+}
+
+function sceneData(name) {
+  const data = SCENES[`../scenes/${name}.json`];
+  if (!data) throw new Error(`Scene not found: src/scenes/${name}.json`);
+  return data;
+}
+
+function material(node) {
+  const color = new THREE.Color(node.color || '#9aa4b2');
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.8 });
+}
+
+const GEOMETRY = {
+  box: () => new THREE.BoxGeometry(1, 1, 1),
+  sphere: () => new THREE.SphereGeometry(0.5, 32, 16),
+  capsule: () => new THREE.CapsuleGeometry(0.5, 1, 8, 16),
+  cylinder: () => new THREE.CylinderGeometry(0.5, 0.5, 1, 32),
+  plane: () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+};
+
+async function buildNode(node, game) {
+  const type = node.type || 'group';
+  if (GEOMETRY[type]) {
+    const mesh = new THREE.Mesh(GEOMETRY[type](), material(node));
+    mesh.castShadow = mesh.receiveShadow = Boolean(game.shadows);
+    return mesh;
+  }
+  if (type === 'camera') {
+    if (game.kind === '2d') {
+      const half = (node.size || 10) / 2;
+      return new THREE.OrthographicCamera(-half, half, half, -half, 0.1, 1000);
+    }
+    return new THREE.PerspectiveCamera(node.fov || 60, 1, node.near || 0.1, node.far || 500);
+  }
+  if (type === 'light') {
+    if (node.light === 'ambient') return new THREE.HemisphereLight(0xffffff, 0x444455, node.intensity ?? 1);
+    const light = new THREE.DirectionalLight(node.color || 0xffffff, node.intensity ?? 2.5);
+    light.castShadow = Boolean(game.shadows);
+    return light;
+  }
+  if (type === 'asset') {
+    const gltf = await game.loader.loadAsync(assetUrl(node.asset));
+    const root = gltf.scene;
+    root.userData.animations = gltf.animations;
+    if (gltf.animations.length) {
+      const mixer = new THREE.AnimationMixer(root);
+      root.userData.mixer = mixer;
+      game.mixers.push(mixer);
+    }
+    return root;
+  }
+  if (type === 'sprite') {
+    const texture = await new THREE.TextureLoader().loadAsync(assetUrl(node.asset));
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.Sprite(new THREE.SpriteMaterial({ map: texture }));
+  }
+  return new THREE.Group();
+}
+
+function place(object, node) {
+  object.name = node.name;
+  if (node.position) object.position.fromArray(node.position);
+  if (node.rotation) object.rotation.set(...node.rotation.map((v) => v * DEG));
+  if (node.scale) object.scale.fromArray(node.scale);
+  if (node.target && object.lookAt) object.lookAt(new THREE.Vector3(...node.target));
+  object.userData.props = node.props || {};
+}
+
+async function attachScript(name, object, game) {
+  const load = SCRIPTS[`../scripts/${name}.js`];
+  if (!load) throw new Error(`Script not found: src/scripts/${name}.js`);
+  const module = await load();
+  const instance = module.default(object, game) || {};
+  game.scripts.push(instance);
+}
+
+export async function loadScene(name, game) {
+  const data = sceneData(name);
+  const scene = new THREE.Scene();
+  scene.name = name;
+  if (data.background) scene.background = new THREE.Color(data.background);
+  game.kind = data.kind || '3d';
+  game.shadows = Boolean(data.shadows);
+  game.renderer.shadowMap.enabled = game.shadows;
+  const byName = new Map([['root', scene]]);
+  const built = [];
+  for (const node of data.nodes || []) {
+    if (byName.has(node.name)) throw new Error(`Duplicate node name in ${name}: ${node.name}`);
+    const object = await buildNode(node, game);
+    place(object, node);
+    byName.set(node.name, object);
+    built.push([node, object]);
+  }
+  for (const [node, object] of built) {
+    const parent = byName.get(node.parent || 'root');
+    if (!parent) throw new Error(`Node ${node.name}: parent ${node.parent} not found`);
+    parent.add(object);
+  }
+  game.scene = scene;
+  game.camera = built.find(([, o]) => o.isCamera)?.[1] || defaultCamera(game.kind);
+  game.find = (nodeName) => byName.get(nodeName);
+  for (const [node, object] of built) if (node.script) await attachScript(node.script, object, game);
+  for (const script of data.scripts || []) await attachScript(script, scene, game);
+  status.scene = name;
+  return scene;
+}
+
+function defaultCamera(kind) {
+  if (kind === '2d') return new THREE.OrthographicCamera(-5, 5, 5, -5, 0.1, 1000);
+  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
+  camera.position.set(0, 2, 6);
+  camera.lookAt(0, 0, 0);
+  return camera;
+}
+
+function resize(game) {
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  game.renderer.setSize(width, height, false);
+  const camera = game.camera;
+  if (camera.isPerspectiveCamera) {
+    camera.aspect = width / height;
+  } else if (camera.isOrthographicCamera) {
+    const half = (camera.top - camera.bottom) / 2;
+    camera.left = -half * (width / height);
+    camera.right = half * (width / height);
+  }
+  camera.updateProjectionMatrix();
+}
+
+export async function startGame(options = {}) {
+  const params = new URLSearchParams(window.location.search);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  document.body.appendChild(renderer.domElement);
+  const game = {
+    THREE, renderer, mixers: [], scripts: [], state: status.state,
+    loader: new GLTFLoader(), input: createInput(inputMap, renderer.domElement),
+  };
+  game.loadScene = async (name) => {
+    for (const script of game.scripts) script.dispose?.();
+    game.scripts = [];
+    game.mixers = [];
+    await loadScene(name, game);
+    resize(game);
+  };
+  try {
+    await game.loadScene(params.get('scene') || options.scene || 'main');
+  } catch (error) {
+    status.error = String(error);
+    console.error(error);
+    throw error;
+  }
+  window.addEventListener('resize', () => resize(game));
+  const fixed = params.has('fixed');
+  let last = performance.now();
+  renderer.setAnimationLoop((now) => {
+    const dt = fixed ? FIXED_DT : Math.min((now - last) / 1000, MAX_DT);
+    last = now;
+    for (const script of game.scripts) script.update?.(dt);
+    for (const mixer of game.mixers) mixer.update(dt);
+    game.input.endFrame();
+    renderer.render(game.scene, game.camera);
+    status.frames += 1;
+    status.ready = true;
+  });
+  return game;
+}

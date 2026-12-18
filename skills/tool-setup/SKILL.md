@@ -152,8 +152,8 @@ are stored with Git LFS, which keeps the project history fast and safe."
 - `gamedev-start`: chooses the tools this skill installs.
 - `asset-conventions`: the rules the tool settings serve.
 - `verify`: final checks.
-- Engine skills (`engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`, `engine-cryengine`):
-  how forjia reaches each engine once installed.
+- Engine skills (`engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`,
+  `engine-cryengine`, `engine-threejs`): how forjia reaches each engine once installed.
 - `decision-cards`: how every question here is asked.
 
 ## Sources

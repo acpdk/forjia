@@ -36,7 +36,8 @@ offers "you decide" on every card.
 - The person's answers to [the interview](assets/interview.md), asked as decision cards. Never
   ask them to choose an engine version, a file format or a folder layout.
 - An existing folder: if it already holds `project.godot`, `Assets/` + `ProjectSettings/`,
-  `*.uproject` or an O3DE `project.json`, keep that engine and skip the engine choice.
+  `*.uproject`, an O3DE `project.json` or a `package.json` that depends on `three`, keep that
+  engine and skip the engine choice.
 
 ## Decision points
 
@@ -114,6 +115,7 @@ is asked again later.
 
 | Decision | Default | Why |
 |---|---|---|
+| Engine for a game whose only target is the web browser, any scope or dims | three.js (r187 in 2026-12) through `engine-threejs` | Plain web tech, small download, runs on any device with a browser, full CLI so forjia can drive every contract operation; `recommend_engine.py` blocks it for any other target |
 | Engine for jam or indie, 2D or 3D | Godot, latest stable (4.8 in 2026-12) | Free, small download, runs on all three desktop OSs, full CLI so forjia can drive every contract operation |
 | Engine for aa/aaa 3D, Windows with dedicated GPU and 32 GB RAM | Unreal Engine | Highest-end 3D pipeline; Epic recommends 32 GB RAM, 8 GB VRAM, DirectX 12 GPU |
 | Engine when mobile or web is a main target and the team wants C# | Unity | Mature mobile and web exports |
@@ -134,7 +136,7 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
 
 | Scope | What changes |
 |---|---|
-| jam | Short interview: the pitch and the *Always* cards; skip references, paid tools and team. Engine the person already has, else Godot. Guided: hand to `game-jam` (it owns the deadline) after step 6. One shot: continue to step 10 like any scope. |
+| jam | Short interview: the pitch and the *Always* cards; skip references, paid tools and team. Engine the person already has, else three.js for a browser-only game, else Godot. Guided: hand to `game-jam` (it owns the deadline) after step 6. One shot: continue to step 10 like any scope. |
 | indie | Full interview. Game sheet and asset list. Tests set up with the project. |
 | aa | Full interview plus team size and roles. Reference hardware written down. CI planned at start. Engine version pinned in its own commit. |
 | aaa | As aa, plus platform holders' developer programs named early and a reviewer agent checking the engine choice. In one shot the milestones are checkpoints of the same run, not pauses. |
@@ -204,6 +206,7 @@ The empty project opens without errors; next we make the first playable piece."
 
 - Epic, hardware and software specifications for Unreal Engine: https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine
 - Godot download and supported platforms: https://godotengine.org/download
+- three.js releases: https://github.com/mrdoob/three.js/releases
 - Unity system requirements: https://docs.unity3d.com/Manual/system-requirements.html
 - O3DE system requirements: https://docs.o3de.org/docs/welcome-guide/requirements/
 - CRYENGINE: https://www.cryengine.com/

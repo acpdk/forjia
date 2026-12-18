@@ -8,7 +8,8 @@ Each operation is reached at the best available access level, in this order:
 
 1. **MCP**: the engine's official MCP server when present (Unreal MCP, Unity MCP).
 2. **CLI**: the engine's headless command line (`godot --headless`, `Unity -batchmode`,
-   `UnrealEditor-Cmd`, O3DE `AssetProcessorBatch`).
+   `UnrealEditor-Cmd`, O3DE `AssetProcessorBatch`; for three.js, Node with Vite, Vitest and
+   headless Chromium through Playwright).
 3. **Manual**: numbered steps for the user, followed by a check the agent can run.
 
 An engine skill documents, in its `references/contract.md`, how it implements each operation at
@@ -41,26 +42,26 @@ Every operation prints the `forjia` JSON envelope described in [`TOOLKIT.md`](TO
 
 ## Support matrix
 
-| Operation | Godot | Unity | Unreal | O3DE | CryEngine |
-|---|---|---|---|---|---|
-| project.create | CLI | CLI | CLI | CLI | Manual |
-| project.info | CLI | CLI | CLI | CLI | CLI |
-| asset.import | CLI | MCP, CLI | MCP, CLI | CLI | Manual |
-| scene.create | CLI | MCP, Manual | MCP, Manual | Manual | Manual |
-| scene.add | CLI | MCP, Manual | MCP, Manual | Manual | Manual |
-| script.add | CLI | MCP, CLI | MCP, Manual | Manual | Manual |
-| input.map | CLI | Manual | Manual | Manual | Manual |
-| run | CLI | CLI | CLI | CLI | Manual |
-| capture | CLI | MCP, Manual | MCP, Manual | Manual | Manual |
-| logs | CLI | MCP, CLI | MCP, CLI | CLI | CLI |
-| test | CLI | CLI | CLI | CLI | Manual |
-| build | CLI | CLI | CLI | CLI | Manual |
+| Operation | Godot | Unity | Unreal | O3DE | CryEngine | three.js |
+|---|---|---|---|---|---|---|
+| project.create | CLI | CLI | CLI | CLI | Manual | CLI |
+| project.info | CLI | CLI | CLI | CLI | CLI | CLI |
+| asset.import | CLI | MCP, CLI | MCP, CLI | CLI | Manual | CLI |
+| scene.create | CLI | MCP, Manual | MCP, Manual | Manual | Manual | CLI |
+| scene.add | CLI | MCP, Manual | MCP, Manual | Manual | Manual | CLI |
+| script.add | CLI | MCP, CLI | MCP, Manual | Manual | Manual | CLI |
+| input.map | CLI | Manual | Manual | Manual | Manual | CLI |
+| run | CLI | CLI | CLI | CLI | Manual | CLI |
+| capture | CLI | MCP, Manual | MCP, Manual | Manual | Manual | CLI |
+| logs | CLI | MCP, CLI | MCP, CLI | CLI | CLI | CLI |
+| test | CLI | CLI | CLI | CLI | Manual | CLI |
+| build | CLI | CLI | CLI | CLI | Manual | CLI (web only) |
 
 "Manual" means `forjia engine OP` returns numbered steps and the check to run afterwards
 (`ok: false`, exit 1), so the agent does the step in the editor or with an engine script. The
 engine skills give those scripts: Unity editor methods run with `-executeMethod`, Unreal and O3DE
 Editor Python. They are candidates for CLI support in later versions.
 
-`forjia` ships a working CLI implementation for Godot and command builders for Unity, Unreal and
-O3DE. Operations marked MCP are routed to the official server when `game.yaml` lists `mcp` in
+`forjia` ships a working CLI implementation for Godot and three.js and command builders for
+Unity, Unreal and O3DE. Operations marked MCP are routed to the official server when `game.yaml` lists `mcp` in
 `engine.access`.

@@ -41,10 +41,28 @@ def test_web_target_blocks_unreal_and_env_file(tmp_path):
     env = {"ok": True, "data": {"host": {"os": "windows", "ram_gb": 32, "gpus": [{"name": "x"}]}}}
     path = tmp_path / "env.json"
     path.write_text(json.dumps(env))
-    _code, report = run("--env", path, "--dims", "3d", "--scope", "aa", "--targets", "web")
+    _code, report = run("--env", path, "--dims", "3d", "--scope", "aa", "--targets",
+                        "web,windows")
     unreal = next(r for r in report["ranking"] if r["engine"] == "unreal")
     assert unreal["blockers"]
     assert report["recommended"] in {"godot", "unity"}
+
+
+def test_browser_only_game_picks_threejs():
+    for dims, scope in (("3d", "jam"), ("2d", "indie"), ("3d", "aaa")):
+        code, report = run("--os", "linux", "--ram-gb", "16", "--gpu", "yes", "--dims", dims,
+                           "--scope", scope, "--targets", "web")
+        assert code == 0
+        assert report["recommended"] == "threejs", (dims, scope)
+
+
+def test_threejs_blocked_unless_web_is_the_only_target():
+    for targets in ("web,android", "windows", "steamdeck", ""):
+        _code, report = run("--os", "windows", "--dims", "3d", "--scope", "jam", "--targets",
+                            targets, "--prefer", "threejs")
+        three = next(r for r in report["ranking"] if r["engine"] == "threejs")
+        assert three["blockers"], targets
+        assert report["recommended"] != "threejs"
 
 
 def test_preferred_engine_wins_when_possible():

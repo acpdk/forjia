@@ -8,7 +8,7 @@
   "dims": "2d",
   "genre": "arcade",
   "art_style": "flat vector shapes, three colours",
-  "engine": "godot",
+  "engine": "threejs",
   "targets": ["web"],
   "effort": "arcade",
   "content": {"levels": 1, "narrative": false, "combat": false, "enemies": false,

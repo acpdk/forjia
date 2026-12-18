@@ -33,6 +33,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 - Test: tests/test_engines.py::test_project_create_uses_name_not_current_folder
 - Test: tests/test_engines.py::test_godot_create_keeps_existing_files
+- Test: tests/test_threejs.py::test_template_keeps_existing_files
+- Test: tests/test_threejs.py::test_create_refuses_a_folder_with_package_json
 
 ## G5. The MCP server runs no code the user did not ship
 

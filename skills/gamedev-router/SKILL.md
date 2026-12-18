@@ -74,7 +74,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    going", ask the next-task card (Decision points) instead of picking silently. When the request
    is not in the current milestone, ask the new-work card before routing it.
 3. **Add the engine binding.** For engine work load `engine-<engine>` for the contract
-   (`forjia engine <op>`), then the coding skill for the API (`godot-*`, `unity-*`, `unreal-*`).
+   (`forjia engine <op>`), then the coding skill for the API (`godot-*`, `unity-*`, `unreal-*`,
+   `threejs-*`).
    O3DE and CRYENGINE have no coding skills; use `engine-o3de` / `engine-cryengine` with
    `game-code-quality`. Other engines: [upstream routing](references/upstream-routing.md).
 4. **Fun gate before production.** While `game.yaml` has `milestone: concept` or `prototype`,

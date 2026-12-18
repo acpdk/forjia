@@ -36,7 +36,7 @@ by `forjia mcp`.
 | `forjia audio report PATH...` | Integrated loudness (LUFS), true peak, loudness range per file via `ffmpeg ebur128` |
 | `forjia audio normalize IN --target -16 [--peak -1] --out OUT` | Two-pass `loudnorm`, trims silence, converts to the target format |
 | `forjia blender run SCRIPT [--blend FILE] [-- ARGS]` | Runs a Python script in Blender without a UI and returns the script's JSON result |
-| `forjia export ASSET.blend --engine godot\|unity\|unreal\|o3de [--out DIR]` | Exports with the engine's preset and naming conventions |
+| `forjia export ASSET.blend --engine godot\|unity\|unreal\|o3de\|threejs [--out DIR]` | Exports with the engine's preset and naming conventions |
 | `forjia engine OP [ARGS]` | The [engine contract](ENGINE-CONTRACT.md) for the engine in `game.yaml` |
 | `forjia budget [PATH]` | Triangles, texture memory and build size against `game.yaml` budgets |
 | `forjia review GATE PATH` | Runs a craft review gate: `loudness`, `mesh`, `texture`, `narrative-graph`, `silhouettes` |

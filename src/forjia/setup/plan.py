@@ -14,8 +14,9 @@ from forjia.project.game_file import load_game_or_empty
 
 TOOLS_FILE = "env/tools.yaml"
 ENGINE_TOOLS = {"godot": "godot", "unity": "unity-hub", "unreal": "unreal", "o3de": "o3de",
+                "threejs": "node",
                 "cryengine": "cryengine"}
-TEMPLATE_ENGINES = ("godot", "unity", "unreal", "o3de")
+TEMPLATE_ENGINES = ("godot", "unity", "unreal", "o3de", "threejs")
 BASE_TOOLS = ("git", "git-lfs")
 
 

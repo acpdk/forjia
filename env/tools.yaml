@@ -327,3 +327,19 @@ tools:
       macos:
         brew: ["brew install uv"]
       linux: manual
+
+  node:
+    label: Node.js LTS
+    download: https://nodejs.org/en/download
+    install:
+      windows:
+        winget: ["winget install -e --id OpenJS.NodeJS.LTS --accept-source-agreements --accept-package-agreements --disable-interactivity"]
+      macos:
+        brew: ["brew install node"]
+      linux: manual
+    plugins:
+      - name: Chromium for Playwright
+        source: https://playwright.dev/docs/browsers
+        when: engine:threejs
+        purpose: Headless browser that `forjia engine run` and `capture` open the game in.
+        steps: ["In the three.js project folder, after npm install: npx playwright install chromium"]

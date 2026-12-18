@@ -9,6 +9,7 @@ from forjia.engines.cryengine import CryengineBackend
 from forjia.engines.godot.backend import GodotBackend
 from forjia.engines.o3de import O3deBackend
 from forjia.engines.routing import mcp_route
+from forjia.engines.threejs.backend import ThreejsBackend
 from forjia.engines.unity import UnityBackend
 from forjia.engines.unreal import UnrealBackend
 from forjia.envelope import BadInput, Envelope
@@ -17,7 +18,7 @@ from forjia.project.game_file import load_game_or_empty
 
 BACKENDS: dict[str, type[EngineBackend]] = {
     "godot": GodotBackend, "unity": UnityBackend, "unreal": UnrealBackend,
-    "o3de": O3deBackend, "cryengine": CryengineBackend,
+    "o3de": O3deBackend, "cryengine": CryengineBackend, "threejs": ThreejsBackend,
 }
 DEFAULT_ACCESS = ["cli", "manual"]
 
