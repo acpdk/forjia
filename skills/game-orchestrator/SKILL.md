@@ -37,7 +37,7 @@ project (`gamedev-router`); a single test of one mechanic (`prototype-fast`).
 - `.forjia/decisions.json`: every kickoff answer and every automatic decision.
 - [The autonomy contract](references/autonomy-contract.md): the rules every skill follows in a
   one-shot run. Read it before the first task and give it to every worker.
-- Decide yourself and record: batch size, task splits, replans, tool fallbacks, when an `ultra`
+- Decide yourself and record: worker count, task splits, replans, tool fallbacks, when an `ultra`
   run adds passes.
 
 ## Decision points
@@ -62,24 +62,30 @@ it asks none: it answers each one itself with the recommended option and records
    ended with the session) and send each `review` task to a fresh reviewer again; never set a
    `review` task to `todo` on resume, which would count a review round. Never re-init over a
    plan.
-3. **Take a batch.** `orchestrate.py next .forjia/plan.json --max 4 --json`. Batch tasks own
-   disjoint paths, so they run in parallel safely. Use `--max 1` when the host has no
-   subagents.
-4. **Dispatch.** For each task `set ID doing`, then start the role worker: in Claude Code the
+3. **Fill the free slots.** `orchestrate.py next .forjia/plan.json --max 4 --json`. It returns
+   only tasks whose owned paths overlap nothing running, longest remaining chain first, and
+   counts only workers building (`doing`): a task in review keeps its paths but frees its slot.
+   Never wait for a whole batch: call `next` again every time a worker or a judge returns, and
+   start what it gives. Use `--max 1` when the host has no subagents.
+4. **Dispatch.** For each task `set ID doing`, then start the role worker, all of them in one
+   message so they run at once: in Claude Code the
    plugin agent `game-<role>` (or a general subagent with the role brief); elsewhere the host's
    subagent tool, or the main session, with the "Every worker" and role sections of
    [roles](references/roles.md). Give it the task JSON, the paths of `game.yaml`,
    `.forjia/brief.json` and the autonomy contract, nothing else. Workers return JSON reports.
+   Each role's model and effort are in the Models table of [roles](references/roles.md); a task
+   on its last review round gets the strongest model for its worker and its reviewer.
 5. **Verify.** For each report: every path in `changed` lies under the task's `owns` (a task
    with no `owns` runs alone and may change any path), and `git status --porcelain`, leaving
-   out `.forjia/`, shows nothing outside the batch's owned paths. Run the cheap `accept`
+   out `.forjia/`, shows nothing outside the owned paths of the tasks running. Run the cheap `accept`
    commands yourself. Append the report's `decisions` to `.forjia/decisions.json` with today's
    `date`, `"auto": true` and a `reason` (only you write that file), and turn `requests` into
    new tasks (`orchestrate.py add`). Then `set ID review`.
 6. **Review.** Start a fresh `game-reviewer` (never the worker that built it) with the task, the
    report and the changed paths. For a designer, artist, audio or ui task, and for
    `soul-review`, also start a fresh `game-guardian` (the guardian role in
-   [roles](references/roles.md)) with the same inputs; both must answer `accept`. Add each
+   [roles](references/roles.md)) with the same inputs, in the same message as the reviewer so
+   both judge at once; both must answer `accept`. Go back to step 3 while they judge. Add each
    cliché id in the guardian's `allowed` to the bible's "Allowed on purpose" section with its
    reason. All accept: `set ID done --note "<evidence>"`. Any `fix`:
    `set ID todo --note "<both fix lists>"`; the next worker gets the list. A guardian `fix` on
@@ -90,13 +96,15 @@ it asks none: it answers each one itself with the recommended option and records
    for ID now also waits for the new task), then `set ID skipped --note "<replaced by ...>"`.
    A worker result `blocked` is handled the same way. `set ID todo` on a `failed` task resets its
    review rounds.
-7. **Checkpoint.** After each batch: `orchestrate.py status .forjia/plan.json --progress
-   .forjia/progress.md`, commit with message `checkpoint: <tasks done>`. When
+7. **Checkpoint.** Each time a task reaches `done`, `skipped` or `handoff`:
+   `orchestrate.py status .forjia/plan.json --progress .forjia/progress.md`, then commit only
+   that task's owned paths and `.forjia/` with message `checkpoint: <task id>`, since other
+   workers are still writing theirs (a task with no `owns` ran alone: commit everything). When
    `milestone_reached` is past the milestone in `game.yaml`, run
    `python <skills>/scope-and-milestones/scripts/set_milestone.py --to NEXT` one step at a time
    until `game.yaml` matches (the vertical slice is passed on the way to alpha), where
-   `<skills>` is the folder that holds this skill's folder. Go back to step 3 until `next` says
-   the plan is complete.
+   `<skills>` is the folder that holds this skill's folder. Keep going from step 3 until `next`
+   says the plan is complete.
 8. **Phase rules.** `fun-gate`: `find-the-fun` in bot mode; it owns no paths, so it runs alone
    and each round's one change may touch the core code and `docs/mechanics.json`; a `kill`
    verdict replans the prototype and the production tasks around the lesson, it never ends the
@@ -116,12 +124,13 @@ it asks none: it answers each one itself with the recommended option and records
 
 | Item | Default | Source |
 |---|---|---|
-| Parallel workers | 4; 1 without subagents | common practice |
+| Workers building at once | 4; 1 without subagents; reviews and guardians run on top | common practice |
+| Model and effort per role | the Models table in [roles](references/roles.md) | common practice |
 | Review rounds before a task fails | 3 | common practice |
 | Improvement passes | quick 3, arcade 8, overdrive 16, insane 32, ultra 32 then open-ended | `game-loop` effort table |
 | Effort by scope when the person did not choose | jam arcade, indie overdrive, aa insane, aaa ultra | common practice |
 | Levels when the brief has no number | jam 1, indie 5, aa 12, aaa 30 | common practice |
-| Checkpoint | after every batch: progress file and a commit | common practice |
+| Checkpoint | after every finished task: progress file and a commit of its paths | common practice |
 | Context per worker | the task, its skills and its owned files only | common practice |
 | Soul guardian | every designer, artist, audio and ui task, and `soul-review` | `game-soul` |
 
@@ -151,11 +160,13 @@ it asks none: it answers each one itself with the recommended option and records
 | Symptom | Cause | Fix |
 |---|---|---|
 | The run stops to ask "should I continue?" | Habit from guided mode | The autonomy contract: never ask after kickoff; continue |
-| Two workers overwrite the same scene | Shared file not owned by one task | Only tasks from one `next` batch run together; shared files go through `requests` |
+| Two workers overwrite the same scene | Shared file not owned by one task | Start only what `next` returns: it never starts a task whose paths overlap a running one; shared files go through `requests` |
+| Workers sit idle while one slow task finishes | Waiting for the whole batch | Call `next` each time anything returns; reviews do not hold a slot |
+| Every worker runs on the most expensive model | No model per role | The plugin agents carry the Models table; pass it in other hosts |
 | The orchestrator's context fills up | It read assets and code itself | Read only plan, reports and check output; workers read files |
 | A task passes on "looks good" | The worker reviewed itself | A fresh reviewer for every task, with evidence |
 | The same task loops forever | No attempt limit | `set ... todo` counts attempts; at 3 it fails and is replanned |
-| A crash loses an hour of work | No checkpoint | Status, progress file and a commit after every batch |
+| A crash loses an hour of work | No checkpoint | Status, progress file and a commit after every finished task |
 | A store upload blocks the run | Outside-world step | `human` task, `handoff`, keep going |
 | Levels repeat each other or the difficulty zigzags | Each level designed alone | `level-progression` first; integration reruns its checker with `--levels` |
 | The fun gate passes a loop where mashing wins | Only learnability measured | The bot gate requires skill gap and single-action wins in band |
@@ -174,7 +185,7 @@ people play before you spend money on it."
 ## Resources
 
 - [brief format](references/brief-format.md): the kickoff contract. Read at step 1.
-- [plan format](references/plan-format.md): tasks, owned paths, states and batches. Read at step 2.
+- [plan format](references/plan-format.md): tasks, owned paths, states, slots and the critical path. Read at step 2.
 - [roles](references/roles.md): worker and reviewer briefs. Give the right sections at steps 4
   and 6.
 - [autonomy contract](references/autonomy-contract.md): one-shot rules for every skill. Read
