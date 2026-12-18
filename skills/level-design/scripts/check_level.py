@@ -6,7 +6,11 @@ Reads the JSON written from assets/level-spec.json:
   `grants` on a room (a key or ability, never consumed);
 - beats in play order with type (teach, develop, twist, test, combat, rest, story, explore,
   climax), intensity 0..1 and the mechanic they use;
-- traversals (gap or ledge sizes) checked against the measured jump metrics.
+- traversals (gap or ledge sizes, or any kind named in metrics.limits) checked against the
+  measured metrics;
+- with --bot-log, bot playthroughs of this level (JSONL from the playtest harness, with `room`
+  on fail and stuck events) against the planned intensity: no unplanned death spike in a calm
+  room, no room where bots get stuck, no planned peak that nobody fails.
 
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """
@@ -27,6 +31,9 @@ BEAT_TYPES = {"teach", "develop", "twist", "test", "combat", "rest", "story", "e
               "climax"}
 PRESSURE = {"test", "combat", "climax"}
 MAX_STATES = 100_000
+CALM = 0.4  # beats below this intensity are calm; common practice
+SPIKE_FAILS_PER_RUN = 0.5  # fails per run in a calm room that count as a spike; common practice
+STUCK_SHARE = 0.1  # share of runs stuck in one room that fails the level; common practice
 
 
 class InputError(Exception):
@@ -162,6 +169,10 @@ def check_metrics(spec: dict, required_ratio: float, optional_ratio: float) -> t
     if traversals and not metrics.get("measured"):
         warnings.append("metrics are not marked measured; measure the real controller")
     limits = {"gap": metrics.get("jump_reach"), "ledge": metrics.get("jump_height")}
+    extra = metrics.get("limits") or {}
+    if isinstance(extra, dict):
+        limits |= {k: v for k, v in extra.items() if isinstance(v, int | float)
+                   and not isinstance(v, bool)}
     for item in traversals:
         kind, size = item.get("kind"), float(item.get("size", 0))
         limit = limits.get(kind)
@@ -176,6 +187,60 @@ def check_metrics(spec: dict, required_ratio: float, optional_ratio: float) -> t
     return problems, warnings
 
 
+def read_bot_log(path: Path) -> tuple[int, dict[str, int], dict[str, set]]:
+    files = sorted(path.rglob("*.jsonl")) if path.is_dir() else [path]
+    if not files or not all(f.is_file() for f in files):
+        raise InputError(f"no bot log at {path}")
+    runs, fails, stuck = set(), {}, {}
+    for file in files:
+        for line in file.read_text(encoding="utf-8-sig").splitlines():
+            try:
+                event = json.loads(line) if line.strip() else None
+            except ValueError:
+                continue
+            if not isinstance(event, dict):
+                continue
+            run, room = f"{file}#{event.get('run')}", event.get("room")
+            if event.get("event") == "run_start":
+                runs.add(run)
+            elif event.get("event") == "fail" and isinstance(room, str):
+                fails[room] = fails.get(room, 0) + 1
+            elif event.get("event") == "stuck" and isinstance(room, str):
+                stuck.setdefault(room, set()).add(run)
+    if not runs:
+        raise InputError(f"no run_start event in the bot log at {path}")
+    return len(runs), fails, stuck
+
+
+def check_bot_log(spec: dict, path: Path, high: float) -> tuple[list, list, dict]:
+    problems, warnings = [], []
+    runs, fails, stuck = read_bot_log(path)
+    planned: dict[str, float] = {}
+    for beat in spec.get("beats") or []:
+        room = beat.get("room")
+        if room is not None:
+            planned[room] = max(planned.get(room, 0.0), float(beat.get("intensity", 0)))
+    if not fails and not stuck:
+        warnings.append("the bot log has no fail or stuck event with a 'room'; pacing was not "
+                        "compared with play")
+    for room, count in sorted(fails.items()):
+        rate = count / runs
+        if room in planned and planned[room] < CALM and rate > SPIKE_FAILS_PER_RUN:
+            problems.append(f"room '{room}' is planned calm ({planned[room]:g}) but bots fail "
+                            f"there {rate:.2f} times per run; ease it or plan it as a peak")
+    for room, which in sorted(stuck.items()):
+        if len(which) / runs > STUCK_SHARE:
+            problems.append(f"bots get stuck in '{room}' in {len(which)} of {runs} runs; add "
+                            "guidance (light, landmark, sightline) there")
+    for room, intensity in sorted(planned.items()):
+        if intensity >= high and not fails.get(room):
+            warnings.append(f"room '{room}' is a planned peak ({intensity:g}) but no bot "
+                            "failed there; it may be trivial")
+    return problems, warnings, {"bot_runs": runs,
+                                "fails_per_run": {r: round(c / runs, 2)
+                                                  for r, c in sorted(fails.items())}}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("path", help="level spec JSON")
@@ -186,10 +251,13 @@ def main(argv: list[str] | None = None) -> int:
                         help="largest required gap as a share of measured reach")
     parser.add_argument("--optional-ratio", type=float, default=0.95,
                         help="largest optional gap as a share of measured reach")
+    parser.add_argument("--bot-log", help="JSONL bot log (file or folder) of this level")
     parser.add_argument("--json", action="store_true", help="print one JSON object")
     args = parser.parse_args(argv)
     try:
         spec = load(Path(args.path))
+        play = (check_bot_log(spec, Path(args.bot_log), args.high) if args.bot_log
+                else ([], [], None))
     except InputError as exc:
         print(json.dumps({"ok": False, "summary": str(exc), "data": {}, "warnings": []})
               if args.json else f"error: {exc}")
@@ -201,6 +269,10 @@ def main(argv: list[str] | None = None) -> int:
     p, w = check_metrics(spec, args.required_ratio, args.optional_ratio)
     problems += p
     warnings += w
+    problems += play[0]
+    warnings += play[1]
+    if play[2] is not None:
+        data["play"] = play[2]
     ok = not problems
     summary = ("Level passes: goal reachable, no soft-locks, pacing and metrics in range."
                if ok else f"{len(problems)} level problem(s).")

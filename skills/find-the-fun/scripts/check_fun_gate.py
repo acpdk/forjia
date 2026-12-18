@@ -19,7 +19,8 @@ Bot mode ("mode": "bot", used by one-shot runs, see references/bot-fun-gate.md) 
 testers with bot playthroughs: each round needs at least the scope minimum of bot runs (jam 20,
 indie 50, aa 100, aaa 200; common practice), a bot log path and, for "passed", the core bot
 measures inside their bands (completion 0.2-0.95, stuck at most 0.1, action variety at least
-0.5; common practice) and "reviewer_confirmed": true from a fresh reviewer agent.
+0.5, skill gap at least 0.1, single-action wins at most 0.1, no unbalanced choice when choices
+were logged; common practice) and "reviewer_confirmed": true from a fresh reviewer agent.
 
 With --require-passed (for the router, before content production) it also fails unless the
 verdict is "passed" and owner_confirmed is true (people mode) or reviewer_confirmed is true
@@ -58,10 +59,14 @@ CORE_MEASURES = ("voluntary_replay_rate", "median_minutes_played", "explained_go
 MODES = ("people", "bot")
 MIN_BOT_RUNS = {"jam": 20, "indie": 50, "aa": 100, "aaa": 200}  # per round; common practice
 BOT_CORE = ("completion_rate", "stuck_rate", "action_variety_rate",
-            "median_seconds_to_first_success")
+            "median_seconds_to_first_success", "skill_gap", "single_action_win_rate")
 # Bands a passing bot round stays inside (common practice proxies for "learnable, not trivial").
 BOT_BANDS = {"completion_rate": (0.2, 0.95), "stuck_rate": (0.0, 0.1),
-             "action_variety_rate": (0.5, 1.0)}
+             "action_variety_rate": (0.5, 1.0),
+             # depth: playing well beats playing at random, pressing one action does not win,
+             # and no choice is always or never taken (summarize_bot_runs.py)
+             "skill_gap": (0.1, 1.0), "single_action_win_rate": (0.0, 0.1),
+             "unbalanced_choices": (0, 0)}
 COUNT_MEASURES = ("explained_goal", "asked_to_play_again", "finished_test")
 MAX_COUNT = 1_000_000  # more testers than this in one round is a typing error
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -177,6 +182,13 @@ def check_measures(label: str, measures, testers: int | None, problems: list[str
             found = number(value)
             if found is None or not 0 <= found <= 1:
                 problems.append(f"{label}: {key} must be a number from 0 to 1")
+        elif key == "skill_gap":
+            found = number(value)
+            if found is None or not -1 <= found <= 1:
+                problems.append(f"{label}: skill_gap must be a number from -1 to 1")
+        elif key == "unbalanced_choices":
+            if whole(value) is None:
+                problems.append(f"{label}: unbalanced_choices must be a whole number >= 0")
         elif "seconds" in key:
             found = number(value)
             if found is None or found < 0:

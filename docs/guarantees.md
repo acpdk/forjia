@@ -91,3 +91,14 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_soul_check_soul.py::test_text_scan_finds_cliches_and_respects_the_bible
 - Test: tests/skills/test_game_soul_check_soul.py::test_lookalike_fails_the_screenshot_test
 - Not tested: whether the guardian's verdicts match what people find generic (D17)
+
+## G13. A one-shot game's levels follow one progression, and the bot gate measures depth
+
+- Test: tests/skills/test_game_orchestrator.py::test_designs_live_where_their_skills_write_them
+- Test: tests/skills/test_level_design_check_progression.py::test_one_new_mechanic_per_level_taught_before_use
+- Test: tests/skills/test_level_design_check_progression.py::test_core_mechanics_must_each_get_a_level
+- Test: tests/skills/test_level_design_check_progression.py::test_difficulty_rises_in_waves
+- Test: tests/skills/test_level_design_check_level.py::test_bot_log_finds_spikes_stuck_rooms_and_trivial_peaks
+- Test: tests/skills/test_find_the_fun_bot_mode.py::test_bot_pass_needs_the_depth_measures
+- Test: tests/skills/test_find_the_fun_bot_mode.py::test_summarizer_measures_depth_by_policy
+- Not tested: whether bot measures predict what people find fun (D14)

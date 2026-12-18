@@ -97,8 +97,12 @@ it asks none: it answers each one itself with the recommended option and records
    until `game.yaml` matches (the vertical slice is passed on the way to alpha), where
    `<skills>` is the folder that holds this skill's folder. Go back to step 3 until `next` says
    the plan is complete.
-8. **Phase rules.** `fun-gate`: `find-the-fun` in bot mode; a `kill` verdict replans the
-   prototype and the production tasks around the lesson, it never ends the run. `polish`:
+8. **Phase rules.** `fun-gate`: `find-the-fun` in bot mode; it owns no paths, so it runs alone
+   and each round's one change may touch the core code and `docs/mechanics.json`; a `kill`
+   verdict replans the prototype and the production tasks around the lesson, it never ends the
+   run. `level-progression` runs before every `level` task, so levels built in parallel share
+   one plan of mechanics and difficulty; a level that needs another mechanic or difficulty asks
+   for it in `requests`, never changes the progression itself. `polish`:
    each pass follows `game-loop` (play, pick the weakest moment, change one thing, replay); two
    passes in a row that the reviewer finds not worth keeping end the passes early (mark the rest
    `skipped`); in `ultra` add passes while they still pay off, each with
@@ -153,6 +157,8 @@ it asks none: it answers each one itself with the recommended option and records
 | The same task loops forever | No attempt limit | `set ... todo` counts attempts; at 3 it fails and is replanned |
 | A crash loses an hour of work | No checkpoint | Status, progress file and a commit after every batch |
 | A store upload blocks the run | Outside-world step | `human` task, `handoff`, keep going |
+| Levels repeat each other or the difficulty zigzags | Each level designed alone | `level-progression` first; integration reruns its checker with `--levels` |
+| The fun gate passes a loop where mashing wins | Only learnability measured | The bot gate requires skill gap and single-action wins in band |
 | AAA stops after the vertical slice | Milestones treated as pauses | Milestones are checkpoints; run every phase |
 | The game works but feels like every other one | Workers took each skill's recommended option, which is the genre default | The guardian judges every creative task against the seed and the style bible; generic is a `fix` |
 | The seed shows up only in the intro | The bible was written and then ignored | `soul-bible` comes first, every creative task loads `game-soul`, and `soul-review` checks the whole game |

@@ -49,6 +49,10 @@ def test_bot_pass_needs_the_reviewer(tmp_path):
     ("stuck_rate", 0.3, "stuck_rate from 0.0 to 0.1"),
     ("action_variety_rate", 0.2, "action_variety_rate from 0.5 to 1.0"),
     ("median_seconds_to_first_success", -1, "seconds >= 0"),
+    ("skill_gap", 0.02, "skill_gap from 0.1 to 1.0"),
+    ("skill_gap", 3, "skill_gap must be a number from -1 to 1"),
+    ("single_action_win_rate", 0.4, "single_action_win_rate from 0.0 to 0.1"),
+    ("unbalanced_choices", 2, "unbalanced_choices from 0 to 0"),
 ])
 def test_bot_pass_needs_measures_inside_the_bands(tmp_path, key, value, expected):
     gate = copy.deepcopy(EXAMPLE)
@@ -81,9 +85,15 @@ def test_unknown_mode_is_a_problem(tmp_path):
     assert "mode: must be people or bot" in "\n".join(result["data"]["problems"])
 
 
-def events(run_id, result, actions, success_at=None, stuck=False, length=60.0):
-    lines = [{"run": run_id, "t": 0, "event": "run_start",
-              "actions_available": ["jump", "dash", "lamp", "climb"]}]
+def events(run_id, result, actions, success_at=None, stuck=False, length=60.0, policy=None,
+           choices=()):
+    start = {"run": run_id, "t": 0, "event": "run_start",
+             "actions_available": ["jump", "dash", "lamp", "climb"]}
+    if policy:
+        start["policy"] = policy
+    lines = [start]
+    lines += [{"run": run_id, "t": 2, "event": "choice", "group": "wick", "option": c,
+               "options": ["long", "bright", "steady"]} for c in choices]
     lines += [{"run": run_id, "t": 1 + i, "event": "action", "action": a}
               for i, a in enumerate(actions)]
     if success_at is not None:
@@ -125,8 +135,11 @@ def test_summarizer_computes_the_bot_measures(tmp_path):
 
 def test_summarizer_measures_pass_the_gate_checker(tmp_path):
     logs = tmp_path / "logs.jsonl"
-    runs = [events(f"r{i}", "win" if i % 2 else "lose", ["jump", "dash", "lamp"],
-                   success_at=15) for i in range(60)]
+    runs = [events(f"r{i}", "win" if i % 3 else "lose", ["jump", "dash", "lamp"],
+                   success_at=15, policy="greedy") for i in range(30)]
+    runs += [events(f"q{i}", "win" if i % 3 == 0 else "lose", ["jump", "dash", "lamp"],
+                    success_at=15, policy="random") for i in range(30)]
+    runs += [events(f"s{i}", "lose", ["jump"], policy="single") for i in range(4)]
     logs.write_text("\n".join(runs), encoding="utf-8")
     measures = json.loads(run(SUMMARY, logs, "--json")[1])["data"]["measures"]
     gate = copy.deepcopy(EXAMPLE)
@@ -152,3 +165,48 @@ def test_summarizer_keeps_runs_from_different_folders_apart(tmp_path):
                                                       encoding="utf-8")
     measures = json.loads(run(SUMMARY, tmp_path, "--json")[1])["data"]["measures"]
     assert measures["bot_runs"] == 2
+
+
+def test_summarizer_measures_depth_by_policy(tmp_path):
+    logs = tmp_path / "depth.jsonl"
+    runs = [events(f"g{i}", "win" if i < 8 else "lose", ["jump", "lamp"], policy="greedy",
+                   choices=["long"]) for i in range(10)]
+    runs += [events(f"r{i}", "win" if i < 3 else "lose", ["jump", "dash"], policy="random",
+                    choices=["long", "bright"]) for i in range(10)]
+    runs += [events("s1", "win", ["jump"], policy="single"),
+             events("s2", "lose", ["dash"], policy="single")]
+    logs.write_text("\n".join(runs), encoding="utf-8")
+    data = json.loads(run(SUMMARY, logs, "--json")[1])["data"]
+    measures = data["measures"]
+    assert measures["bot_runs"] == 20  # single runs probe, they are not players
+    assert measures["completion_rate"] == 0.55
+    assert measures["skill_gap"] == 0.5
+    assert measures["single_action_win_rate"] == 0.5
+    # 30 picks: long 20 (0.667), bright 10 (0.333), steady 0 (offered, never taken)
+    assert measures["unbalanced_choices"] == 1
+    assert data["choices"] == [{"group": "wick", "option": "steady", "share": 0.0,
+                                "problem": "ignored"}]
+    assert data["policies"] == {"greedy": 10, "random": 10, "single": 2}
+
+
+def test_summarizer_rejects_bad_policies_and_choices(tmp_path):
+    logs = tmp_path / "bad.jsonl"
+    lines = [{"run": "a", "t": 0, "event": "run_start", "policy": "cheater"},
+             {"run": "a", "t": 1, "event": "choice", "group": "wick", "option": "gold",
+              "options": ["long"]},
+             {"run": "a", "t": 2, "event": "run_end", "result": "win"}]
+    logs.write_text("\n".join(json.dumps(x) for x in lines), encoding="utf-8")
+    data = json.loads(run(SUMMARY, logs, "--json")[1])["data"]
+    problems = "\n".join(data["problems"])
+    assert "'policy' must be one of" in problems
+    assert "a choice needs" in problems
+    assert "skill_gap" not in data["measures"]
+
+
+def test_bot_pass_needs_the_depth_measures(tmp_path):
+    gate = copy.deepcopy(EXAMPLE)
+    del gate["rounds"][-1]["measures"]["skill_gap"]
+    del gate["rounds"][-1]["measures"]["single_action_win_rate"]
+    code, result = check(tmp_path, gate)
+    assert code == 1
+    assert "skill_gap, single_action_win_rate" in "\n".join(result["data"]["problems"])

@@ -1,6 +1,6 @@
 # Pacing, gating and blockout
 
-Contents: measuring metrics; derived sizes; the tension curve; critical path, golden path and
+Contents: measuring metrics; metrics by genre; derived sizes; the tension curve; critical path, golden path and
 branches; gating tools; the greybox workflow; 2D vs 3D; blockout review.
 
 ## Measuring metrics
@@ -21,6 +21,21 @@ Measurement scene, engine-neutral:
 Run it with `forjia engine script.add` (the measuring script), `forjia engine run --scene
 res://tools/measure_jump.tscn --seconds 10` and read the line from `forjia engine logs`. The engine
 skill shows the exact script for its engine. Re-measure after every movement change.
+
+## Metrics by genre
+
+Measure the limits the genre's traversal depends on and write the ones that are not jumps in
+the spec's `metrics.limits` (`{"dash": 6.0}`); a traversal of that `kind` is then checked with
+the same ratios as gaps (common practice).
+
+| Genre | Measure | Spec kind |
+|---|---|---|
+| Platformer | jump reach, jump height, dash or glide distance | `gap`, `ledge`, `dash` |
+| Top-down action, twin-stick | dash distance, dodge invulnerability length, sight range | `dash`, `sightline` |
+| Shooter | weapon effective range, sprint speed, cover height | `range`, `cover` |
+| Racing | tightest turn radius at speed | `turn` |
+| Tower defense | tower range against path length; the genre script checks the wave curve | `range` |
+| Board puzzle (Sokoban, grids) | no space metric: the solver from the `puzzle` skill proves each level solvable and gives its minimum moves, which become its difficulty | none |
 
 ## Derived sizes (common practice, from the measured controller)
 
