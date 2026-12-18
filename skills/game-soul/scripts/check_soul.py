@@ -1,0 +1,391 @@
+#!/usr/bin/env python3
+"""Check that a game keeps its soul: no obvious choices, a style bible, no clichés, no look-alikes.
+
+Subcommands (each prints one JSON object with --json):
+  obvious FILE              .forjia/soul/obvious.json: every key decision discarded the five most
+                            obvious options and explains its choice from the seed
+  bible FILE                docs/style-bible.md: every section filled, references from outside
+                            video games, a palette that is not all grey, a seed trace
+  text PATH... [--bible F]  player-facing text with no vetoed cliché (assets/cliches.json) and
+                            none of the bible's own banned phrases
+  screenshots FILE          .forjia/soul/screenshot-test.json: every capture, text and track was
+                            described blind and none is mistaken for a known game of the genre
+
+Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import colorsys
+import json
+import re
+import sys
+from pathlib import Path
+
+# Windows consoles default to a legacy code page; game text may be in any language.
+for stream in (sys.stdout, sys.stderr):
+    if hasattr(stream, "reconfigure"):
+        stream.reconfigure(encoding="utf-8")
+
+CLICHES = Path(__file__).resolve().parents[1] / "assets" / "cliches.json"
+KEY_DECISIONS = ("premise", "protagonist", "mechanic", "palette", "music", "title")
+OBVIOUS_MIN = 5
+BIBLE_SECTIONS = ("seed", "core emotion", "odd rule", "tone", "palette", "writing voice",
+                  "sound", "references outside games", "neighbours", "seed trace")
+MEDIA = ("film", "painting", "photography", "music", "literature", "poetry", "comics",
+         "architecture", "craft", "place", "theatre", "dance", "design", "science", "food",
+         "fashion", "sculpture", "radio", "board game", "other")
+GAME_MEDIA = ("game", "games", "juego", "juegos")  # board games are welcome; video games are not
+TEXT_SUFFIXES = {".md", ".txt", ".json", ".csv", ".tsv", ".po", ".pot", ".yaml", ".yml",
+                 ".ink", ".yarn", ".dialogue", ".xliff", ".html"}
+HEX_RE = re.compile(r"#([0-9a-fA-F]{6})\b")
+LIST_RE = re.compile(r"^\s*(?:[-*]|\d+[.)])\s+(.*\S)\s*$")
+COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+PLACEHOLDER_RE = re.compile(r"<[a-z][^>\n]*>", re.IGNORECASE)
+ALLOWED_RE = re.compile(r"^\s*(?:[-*]\s+)?`?([A-Za-z0-9-]+)`?\s*[:—]\s*(\S.*)$")
+GREY_SATURATION = 0.2  # common practice: below this an HSV colour reads as grey or brown-grey
+MAX_BYTES = 2_000_000
+
+
+class InputError(Exception):
+    pass
+
+
+def text(value) -> str | None:
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def read_json(path: Path, what: str):
+    try:
+        if path.stat().st_size > MAX_BYTES:
+            raise InputError(f"{path} is too large for a {what}")
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise InputError(f"{path}: no such {what} file") from None
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise InputError(f"{path}: cannot read the {what}: {error}") from None
+
+
+def words(value: str) -> set[str]:
+    return set(re.findall(r"\w+", value.lower()))
+
+
+def same_idea(choice: str, obvious: str) -> bool:
+    a, b = words(choice), words(obvious)
+    if not a or not b:
+        return False
+    return a == b or len(a & b) / len(a | b) >= 0.6
+
+
+# ---------------------------------------------------------------- obvious
+
+
+def obvious_problems(data) -> list[str]:
+    if not isinstance(data, dict) or not isinstance(data.get("decisions"), list):
+        return ["the file must be an object with a 'decisions' list"]
+    found, seen = [], set()
+    for index, item in enumerate(data["decisions"]):
+        if not isinstance(item, dict) or text(item.get("decision")) is None:
+            found.append(f"decisions[{index}]: needs a 'decision' name")
+            continue
+        name = item["decision"].strip().lower()
+        seen.add(name)
+        obvious = item.get("obvious")
+        if not isinstance(obvious, list) or not all(text(o) for o in obvious):
+            found.append(f"{name}: 'obvious' must list the options anyone would think of first")
+            continue
+        distinct = {o.strip().lower() for o in obvious}
+        if len(distinct) < OBVIOUS_MIN:
+            found.append(f"{name}: list at least {OBVIOUS_MIN} different obvious options before "
+                         f"choosing; got {len(distinct)}")
+        choice = text(item.get("choice"))
+        if choice is None:
+            found.append(f"{name}: 'choice' is empty")
+        else:
+            close = [o for o in obvious if same_idea(choice, o)]
+            if close:
+                found.append(f"{name}: the choice '{choice}' is one of the discarded obvious "
+                             f"options ('{close[0]}'); push past it")
+        link = text(item.get("seed_link"))
+        if link is None or len(words(link)) < 6:
+            found.append(f"{name}: 'seed_link' must say in a full sentence how the choice "
+                         "comes from the seed")
+    missing = [d for d in KEY_DECISIONS if d not in seen]
+    if missing:
+        found.append(f"missing key decisions: {', '.join(missing)}")
+    return found
+
+
+# ---------------------------------------------------------------- bible
+
+
+def sections(markdown: str) -> dict[str, list[str]]:
+    found: dict[str, list[str]] = {}
+    current = None
+    for line in markdown.splitlines():
+        heading = re.match(r"^##\s+(.+?)\s*$", line)
+        if heading:
+            current = heading.group(1).strip().lower()
+            found[current] = []
+        elif current is not None:
+            found[current].append(line)
+    return found
+
+
+def list_items(lines: list[str]) -> list[str]:
+    return [m.group(1) for m in (LIST_RE.match(line) for line in lines) if m]
+
+
+def table_rows(lines: list[str]) -> list[list[str]]:
+    rows = []
+    for line in lines:
+        if not line.strip().startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if all(re.fullmatch(r":?-{3,}:?", c) for c in cells if c):
+            continue
+        rows.append(cells)
+    return rows[1:] if rows else []
+
+
+def is_grey(hex_value: str) -> bool:
+    r, g, b = (int(hex_value[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    return colorsys.rgb_to_hsv(r, g, b)[1] < GREY_SATURATION
+
+
+def bible_problems(markdown: str) -> tuple[list[str], dict]:
+    found = []
+    parts = sections(COMMENT_RE.sub("", markdown))
+    for name in BIBLE_SECTIONS:
+        body = "\n".join(parts.get(name, [])).strip()
+        if not body:
+            found.append(f"section '## {name.capitalize()}' is missing or empty")
+    if PLACEHOLDER_RE.search(COMMENT_RE.sub("", markdown)):
+        found.append("a template placeholder <...> is left")
+    for name, least in (("tone", 3), ("writing voice", 3), ("sound", 3), ("neighbours", 3)):
+        if parts.get(name) is not None and len(list_items(parts[name])) < least:
+            found.append(f"'{name}' needs at least {least} list items")
+    if parts.get("writing voice") is not None and \
+            not any(line.lstrip().startswith(">") for line in parts["writing voice"]):
+        found.append("'writing voice' needs a sample line as a quote (> ...)")
+    colours = HEX_RE.findall("\n".join(parts.get("palette", [])))
+    if parts.get("palette") is not None:
+        if len(colours) < 4:
+            found.append("'palette' needs at least 4 colours as #rrggbb")
+        elif all(is_grey(c) for c in colours):
+            found.append("every palette colour is grey or brown-grey (the post-apocalyptic "
+                         "grey cliché); add a colour that comes from the seed")
+    refs = table_rows(parts.get("references outside games", []))
+    if parts.get("references outside games") is not None:
+        media = set()
+        for row in refs:
+            medium = row[1].strip().lower() if len(row) > 1 else ""
+            if medium in GAME_MEDIA or any(v in medium for v in ("video game", "videogame",
+                                                                 "videojuego")):
+                found.append(f"reference '{row[0]}' is a game; references come from outside "
+                             "games (games go under Neighbours)")
+            elif medium:
+                media.add(medium if medium in MEDIA else "other")
+            if len(row) < 3 or not row[2].strip():
+                found.append(f"reference '{row[0]}' must say what we take from it")
+        if len(refs) < 4 or len(media) < 3:
+            found.append("'references outside games' needs at least 4 rows from at least 3 "
+                         f"media ({', '.join(MEDIA[:8])}, ...)")
+    trace = table_rows(parts.get("seed trace", []))
+    if parts.get("seed trace") is not None:
+        if len(trace) < 5:
+            found.append("'seed trace' needs at least 5 systems, each explained from the seed")
+        for row in trace:
+            if len(row) < 2 or len(words(row[1])) < 4:
+                found.append(f"seed trace: '{row[0]}' does not say how it comes from the seed")
+    allowed = {}
+    for line in parts.get("allowed on purpose", []):
+        match = ALLOWED_RE.match(line)
+        if match:
+            allowed[match.group(1).lower()] = match.group(2).strip()
+    banned = []
+    for line in parts.get("banned", []):
+        phrase = re.sub(r"^\s*(?:[-*]|\d+[.)])\s+", "", line).strip(" `\"'")
+        phrase = re.sub(r"^(?:no|never|nunca|sin)\s+", "", phrase, flags=re.IGNORECASE)
+        if phrase and not phrase.startswith(("|", "#", ">")):
+            banned.append(phrase)
+    return found, {"colours": len(colours), "references": len(refs), "trace": len(trace),
+                   "allowed": allowed, "banned": banned}
+
+
+# ---------------------------------------------------------------- text
+
+
+def readable(path: Path) -> bool:
+    try:
+        path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return False
+    return True
+
+
+def text_files(paths: list[Path]) -> tuple[list[Path], list[str]]:
+    """Text files under the paths. A missing path is bad input, so a typo never passes."""
+    files, warnings = [], []
+    for path in paths:
+        if path.is_file():
+            candidates = [path]
+        elif path.is_dir():
+            candidates = sorted(p for p in path.rglob("*")
+                                if p.is_file() and p.suffix.lower() in TEXT_SUFFIXES)
+        else:
+            raise InputError(f"{path} does not exist; pass only folders and files that exist")
+        for candidate in candidates:
+            if readable(candidate):
+                files.append(candidate)
+            else:
+                warnings.append(f"{candidate} is not UTF-8 text; skipped")
+    return files, warnings
+
+
+def text_hits(files: list[Path], allowed: dict, banned: list[str]) -> list[dict]:
+    rules = [(c["id"], re.compile(c["pattern"], 0 if c.get("case_sensitive") else re.IGNORECASE))
+             for c in read_json(CLICHES, "cliché list")["cliches"] if c["id"] not in allowed]
+    rules += [("banned", re.compile(re.escape(b), re.IGNORECASE)) for b in banned]
+    hits = []
+    for path in files:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for number, line in enumerate(lines, 1):
+            for rule_id, pattern in rules:
+                match = pattern.search(line)
+                if match:
+                    hits.append({"file": str(path), "line": number, "cliche": rule_id,
+                                 "match": match.group(0)})
+    return hits
+
+
+# ---------------------------------------------------------------- screenshots
+
+
+def artifact_exists(root: Path, artifact: str) -> bool:
+    try:
+        return (root / artifact).exists()
+    except (OSError, ValueError):
+        return False
+
+
+def screenshot_problems(data, root: Path) -> list[str]:
+    if not isinstance(data, dict):
+        return ["the file must be a JSON object"]
+    found = []
+    neighbours = data.get("neighbours")
+    if not isinstance(neighbours, list) or len({str(n).lower() for n in neighbours}) < 3:
+        found.append("'neighbours' must list at least 3 well-known games of the genre")
+    items = data.get("items")
+    if not isinstance(items, list) or not items:
+        return [*found, "'items' must list every capture, text excerpt and track judged"]
+    if not any(isinstance(i, dict) and i.get("kind") == "image" for i in items):
+        found.append("judge at least one capture (kind image)")
+    for index, item in enumerate(items):
+        if not isinstance(item, dict):
+            found.append(f"items[{index}] must be an object")
+            continue
+        name = text(item.get("artifact")) or f"items[{index}]"
+        if item.get("kind") not in ("image", "text", "audio"):
+            found.append(f"{name}: 'kind' must be image, text or audio")
+        if text(item.get("artifact")) and not artifact_exists(root, item["artifact"]):
+            found.append(f"{name}: the artifact does not exist")
+        if text(item.get("blind_description")) is None:
+            found.append(f"{name}: needs the 'blind_description' written before comparing")
+        confused = text(item.get("confused_with"))
+        verdict = item.get("verdict")
+        if verdict not in ("pass", "fail"):
+            found.append(f"{name}: 'verdict' must be pass or fail")
+        elif verdict == "fail" or confused:
+            found.append(f"{name}: could be mistaken for {confused or 'a known game'}; change "
+                         "it toward the style bible and judge it again")
+    return found
+
+
+# ---------------------------------------------------------------- command line
+
+
+def emit(args, ok: bool, summary: str, data: dict, warnings: list[str] | None = None) -> int:
+    if args.json:
+        print(json.dumps({"ok": ok, "summary": summary, "data": data,
+                          "warnings": warnings or [], "next": None},
+                         indent=2, ensure_ascii=False))
+    else:
+        print(summary)
+        for line in data.get("problems", []):
+            print(f"  problem: {line}")
+        for hit in data.get("hits", []):
+            print(f"  {hit['file']}:{hit['line']}: {hit['cliche']}: {hit['match']}")
+        for line in warnings or []:
+            print(f"  warning: {line}")
+    return 0 if ok else 1
+
+
+def read_bible(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        raise InputError(f"{path}: cannot read the style bible: {error}") from None
+
+
+def run(args) -> int:
+    if args.command == "obvious":
+        found = obvious_problems(read_json(Path(args.file), "obvious-options"))
+        return emit(args, not found, "Every key decision pushed past the obvious." if not found
+                    else f"{len(found)} problem(s) with the obvious options.",
+                    {"problems": found})
+    if args.command == "bible":
+        found, info = bible_problems(read_bible(Path(args.file)))
+        return emit(args, not found, "Style bible passes." if not found
+                    else f"{len(found)} problem(s) in the style bible.",
+                    {"problems": found, **info})
+    if args.command == "text":
+        allowed, banned = {}, []
+        if args.bible:
+            _, info = bible_problems(read_bible(Path(args.bible)))
+            allowed, banned = info["allowed"], info["banned"]
+        files, warnings = text_files([Path(p) for p in args.paths])
+        if not files:
+            return emit(args, True, "No player-facing text file found; nothing to check.",
+                        {"files": 0, "hits": [], "allowed": sorted(allowed)},
+                        [*warnings, "no text file found: keep player-facing text in data "
+                         "files (localization) so it can be checked"])
+        hits = text_hits(files, allowed, banned)
+        return emit(args, not hits, f"{len(files)} file(s) checked, {len(hits)} cliché(s) found.",
+                    {"files": len(files), "hits": hits, "allowed": sorted(allowed)}, warnings)
+    found = screenshot_problems(read_json(Path(args.file), "screenshot test"), Path(args.root))
+    return emit(args, not found, "Nothing could be mistaken for a known game." if not found
+                else f"{len(found)} problem(s) in the screenshot test.", {"problems": found})
+
+
+def parser() -> argparse.ArgumentParser:
+    main = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    main.add_argument("--json", action="store_true", help="print one JSON object")
+    sub = main.add_subparsers(dest="command", required=True)
+    sub.add_parser("obvious", help="check .forjia/soul/obvious.json").add_argument("file")
+    sub.add_parser("bible", help="check docs/style-bible.md").add_argument("file")
+    scan = sub.add_parser("text", help="scan player-facing text for clichés")
+    scan.add_argument("paths", nargs="+")
+    scan.add_argument("--bible", help="style bible: its allowed ids and banned phrases apply")
+    shots = sub.add_parser("screenshots", help="check .forjia/soul/screenshot-test.json")
+    shots.add_argument("file")
+    shots.add_argument("--root", default=".", help="folder the artifact paths are relative to")
+    return main
+
+
+def main(argv: list[str]) -> int:
+    args = parser().parse_args(argv)
+    try:
+        return run(args)
+    except InputError as error:
+        if args.json:
+            print(json.dumps({"ok": False, "summary": str(error), "data": {}, "warnings": [],
+                              "next": None}, ensure_ascii=False))
+        else:
+            print(f"error: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

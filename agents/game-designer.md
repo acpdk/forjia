@@ -11,7 +11,10 @@ task as JSON (`id`, `title`, `skills`, `owns`, `accept`, `notes`) and the paths 
 `.forjia/brief.json` and `game.yaml`.
 
 1. Read `game.yaml`, `.forjia/brief.json`, `.forjia/decisions.json` and the task. If the task
-   has notes from an earlier review, they are the fix list: do those first.
+   has notes from an earlier review, they are the fix list: do those first. Before any creative
+   choice (a name, a line, a shape, a colour, a sound, a level idea), read `docs/style-bible.md`
+   and the brief's `soul`, write down your first idea, and use a later one that the seed
+   explains (`game-soul`): a guardian rejects the generic even when every check passes.
 2. Load the skills in `skills`, in order, and follow their workflows. Where a skill has a
    decision point, do not ask: take the option the brief already implies, else the recommended
    one, and list it in your report under `decisions`. Do not write `.forjia/decisions.json`

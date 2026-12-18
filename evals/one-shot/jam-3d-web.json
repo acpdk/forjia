@@ -13,6 +13,7 @@
   "effort": "arcade",
   "content": {"levels": 1, "narrative": false, "combat": false, "enemies": false,
               "economy": false, "multiplayer": "none", "languages": ["en"], "publish": true},
+  "soul": {"seed": "Every spring my father and I flew a kite made from a newspaper on the hill behind the school.", "core_emotion": "The thrill of almost losing something you are holding by a thread.", "odd_rule": "You do not steer the kite, you steer your hand on the string: pull, give slack, run.", "personal_details": ["newspaper headlines readable on the kite"], "banned": ["wind spirit"]},
   "acceptance": [
     {"id": "A1", "criterion": "The web build loads and plays in desktop and phone browsers.", "check": "forjia engine run and a web-game-playtest route at 1280x720 and 390x844 reach game over"},
     {"id": "A2", "criterion": "The first scene is playable within 5 seconds and the build is under 20 MB.", "check": "forjia engine build data.bytes and the playtest timing"}

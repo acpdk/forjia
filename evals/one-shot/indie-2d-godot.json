@@ -14,6 +14,7 @@
   "effort": "overdrive",
   "content": {"levels": 6, "narrative": true, "combat": false, "enemies": false,
               "economy": false, "multiplayer": "none", "languages": ["en", "es"], "publish": true},
+  "soul": {"seed": "My aunt kept a greenhouse where she talked to each plant by a name and apologised when she pruned it.", "core_emotion": "Tender guilt: helping something grow means cutting part of it away.", "odd_rule": "You can only open a door by giving up one vine you grew; the greenhouse keeps what you cut.", "personal_details": ["plant labels in old handwriting", "a cracked watering can"], "banned": ["magic seed of life"]},
   "acceptance": [
     {"id": "A1", "criterion": "The game runs from the title screen to the ending.", "check": "scripted bot full run ends with result=win"},
     {"id": "A2", "criterion": "No room leaves a bot stuck.", "check": "stuck_rate 0 in the final full playtest"},

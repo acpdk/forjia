@@ -13,6 +13,7 @@
   "effort": "arcade",
   "content": {"levels": 1, "narrative": false, "combat": false, "enemies": false,
               "economy": false, "multiplayer": "none", "languages": ["en"], "publish": true},
+  "soul": {"seed": "As a kid I floated paper boats in the gutter after rain and ran beside them to the drain.", "core_emotion": "Breathless, silly loyalty to something tiny that is obviously doomed.", "odd_rule": "The boat is made of paper: every wave it survives makes it softer, so playing well slowly ends the run.", "personal_details": ["a boat folded from a bus ticket"], "banned": ["pirates"]},
   "acceptance": [
     {"id": "A1", "criterion": "The web build loads and plays in a browser.", "check": "Playwright run of the exported build reaches game over"},
     {"id": "A2", "criterion": "A round lasts between 30 and 120 seconds.", "check": "median_seconds_played in the final bot round"}

@@ -1,7 +1,7 @@
 # Autonomy contract
 
-Contents: questions, decisions, gates that name the person, outside-world steps, blockers,
-milestones, scope, honesty.
+Contents: questions, decisions, soul, gates that name the person, outside-world steps,
+blockers, milestones, scope, honesty.
 
 These rules apply to every skill while `game.yaml` has `collaboration.mode: oneshot`. They
 override a skill's own "ask", "wait" or "the person confirms" steps; everything else in the skill
@@ -20,6 +20,15 @@ still applies.
   recommended option. Append it to `.forjia/decisions.json` with `"auto": true` and the reason.
 - Never ask about a decision already in the log.
 - The final report lists every automatic decision so the person can change any of them later.
+
+## Soul
+
+- The brief's `soul` (seed, core emotion, odd rule) is the person's voice in the run. Every
+  creative decision follows it and `docs/style-bible.md`; when the recommended option of a card
+  is generic or on the obvious list, take the option the seed explains instead, and say so in
+  the reason.
+- Designer, artist, audio and ui tasks pass the soul guardian as well as the reviewer
+  (`game-soul`). A cliché is kept only when the guardian records it as allowed on purpose.
 
 ## Gates that name the person
 

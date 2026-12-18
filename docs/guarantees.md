@@ -82,3 +82,12 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_find_the_fun_bot_mode.py::test_bot_pass_needs_the_reviewer
 - Test: tests/skills/test_game_orchestrator.py::test_a_whole_run_reaches_release_without_a_stop
 - Not tested: whether bot measures predict what people find fun (D14)
+
+## G12. A one-shot run cannot start without the person's soul, and generic work is caught
+
+- Test: tests/skills/test_game_orchestrator.py::test_brief_without_a_soul_is_refused
+- Test: tests/skills/test_game_orchestrator.py::test_every_plan_guards_the_soul
+- Test: tests/skills/test_game_soul_check_soul.py::test_choice_on_the_obvious_list_fails
+- Test: tests/skills/test_game_soul_check_soul.py::test_text_scan_finds_cliches_and_respects_the_bible
+- Test: tests/skills/test_game_soul_check_soul.py::test_lookalike_fails_the_screenshot_test
+- Not tested: whether the guardian's verdicts match what people find generic (D17)

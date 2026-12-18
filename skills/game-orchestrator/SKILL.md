@@ -2,9 +2,9 @@
 name: game-orchestrator
 description: >
   Runs a whole game from brief to release build in one go, with no stops for the person: turns
-  .forjia/brief.json into a phased task plan, sends each task to a role subagent (designer,
-  programmer, artist, audio, ui, qa) with the files it owns, verifies it, has a fresh reviewer
-  accept or return it, checkpoints and resumes on its own, and ends with a report. Use after the
+  .forjia/brief.json into a phased task plan, sends each task to a role subagent with the files
+  it owns, verifies it, has a fresh reviewer and a soul guardian accept or return it,
+  checkpoints and resumes on its own, and ends with a report. Use after the
   one-shot kickoff in gamedev-start, for "make the whole game", "continue the run" or resuming.
   Not for one change in a guided project (use gamedev-router) or the kickoff questions (use
   gamedev-start).
@@ -14,7 +14,8 @@ description: >
 
 Take a finished kickoff (a validated `game.yaml` with `collaboration.mode: oneshot` and a checked
 `.forjia/brief.json`) to a released, verified game without asking the person anything more. You
-plan, dispatch, verify and decide; role workers build; fresh reviewers judge. The outcome is every
+plan, dispatch, verify and decide; role workers build; fresh reviewers judge, and a soul guardian
+rejects anything generic, so the game keeps the person's seed (`game-soul`). The outcome is every
 task in `.forjia/plan.json` finished, release builds that start, `docs/final-review.md` with
 evidence for each acceptance criterion, and `docs/one-shot-report.md` for the person.
 
@@ -76,8 +77,14 @@ it asks none: it answers each one itself with the recommended option and records
    `date`, `"auto": true` and a `reason` (only you write that file), and turn `requests` into
    new tasks (`orchestrate.py add`). Then `set ID review`.
 6. **Review.** Start a fresh `game-reviewer` (never the worker that built it) with the task, the
-   report and the changed paths. `accept`: `set ID done --note "<evidence>"`. `fix`:
-   `set ID todo --note "<fix list>"`; the next worker gets the list. A task that reaches
+   report and the changed paths. For a designer, artist, audio or ui task, and for
+   `soul-review`, also start a fresh `game-guardian` (the guardian role in
+   [roles](references/roles.md)) with the same inputs; both must answer `accept`. Add each
+   cliché id in the guardian's `allowed` to the bible's "Allowed on purpose" section with its
+   reason. All accept: `set ID done --note "<evidence>"`. Any `fix`:
+   `set ID todo --note "<both fix lists>"`; the next worker gets the list. A guardian `fix` on
+   `soul-review` names files other tasks own: for each, `orchestrate.py add` a fix task with that
+   task's role and owned paths and `--feeds soul-review`, then `set soul-review todo`. A task that reaches
    `failed`: add its split or simplified version with
    `orchestrate.py add .forjia/plan.json --task '<json>' --replaces ID` (everything that waited
    for ID now also waits for the new task), then `set ID skipped --note "<replaced by ...>"`.
@@ -112,6 +119,7 @@ it asks none: it answers each one itself with the recommended option and records
 | Levels when the brief has no number | jam 1, indie 5, aa 12, aaa 30 | common practice |
 | Checkpoint | after every batch: progress file and a commit | common practice |
 | Context per worker | the task, its skills and its owned files only | common practice |
+| Soul guardian | every designer, artist, audio and ui task, and `soul-review` | `game-soul` |
 
 ## Depth by scope
 
@@ -131,6 +139,7 @@ it asks none: it answers each one itself with the recommended option and records
 | Plan finished | `python scripts/orchestrate.py status .forjia/plan.json --json` | `data.complete` true, `data.failed` empty |
 | Fun gate | `python <skills>/find-the-fun/scripts/check_fun_gate.py .forjia/fun-gate.json --require-passed` | exit 0 |
 | Acceptance | `docs/final-review.md` from the reviewer | every criterion in the brief has evidence that passes |
+| Soul | `python <skills>/game-soul/scripts/check_soul.py screenshots .forjia/soul/screenshot-test.json` and the guardian on `soul-review` | exit 0 and `accept` |
 | Report | `python scripts/orchestrate.py report ... --out docs/one-shot-report.md` | exit 0 |
 
 ## Gotchas
@@ -145,10 +154,13 @@ it asks none: it answers each one itself with the recommended option and records
 | A crash loses an hour of work | No checkpoint | Status, progress file and a commit after every batch |
 | A store upload blocks the run | Outside-world step | `human` task, `handoff`, keep going |
 | AAA stops after the vertical slice | Milestones treated as pauses | Milestones are checkpoints; run every phase |
+| The game works but feels like every other one | Workers took each skill's recommended option, which is the genre default | The guardian judges every creative task against the seed and the style bible; generic is a `fix` |
+| The seed shows up only in the intro | The bible was written and then ignored | `soul-bible` comes first, every creative task loads `game-soul`, and `soul-review` checks the whole game |
 
 ## Explain to the user
 
-"I built the whole game from your answers. Every task was checked by a separate reviewer, and the
+"I built the whole game from your answers and from the true thing you told me at the start.
+Every task was checked by a separate reviewer, a second one threw out anything generic, and the
 report lists each decision I took for you, the steps that need your own accounts (like uploading
 to a store), and anything I had to cut. The fun was tested by bots playing it; watch two or three
 people play before you spend money on it."
@@ -169,6 +181,7 @@ people play before you spend money on it."
 ## Related skills
 
 - `gamedev-start`: the kickoff round and the brief.
+- `game-soul`: the seed, the style bible, the cliché checks and the guardian.
 - `decision-cards`: how automatic decisions are recorded.
 - `find-the-fun`: the fun gate, in bot mode here.
 - `game-loop`: each improvement pass.
