@@ -14,7 +14,7 @@ soul. Check: python <skills>/game-soul/scripts/check_soul.py bible docs/style-bi
 ## Odd rule
 
 <The rule from soul.odd_rule, then three lines: what it does to the mechanics, to the levels and
-to the story.>
+to the story. If the person chose no odd rule, write "none" and the genre convention it keeps.>
 
 ## Tone
 
@@ -66,8 +66,10 @@ to the story.>
 
 ## Allowed on purpose
 
-<Cliché ids from assets/cliches.json used on purpose, each with its reason. Leave empty when none.>
+<Cliché ids from assets/cliches.json used on purpose, one per line as `id: reason`, for example
+`hurry-urgency: the radio warning is a real broadcast phrase`. Leave empty when none.>
 
 ## Banned
 
-<The person's own banned clichés from soul.banned, one phrase per line.>
+<The person's own banned clichés from soul.banned, one phrase per line as it would appear in the
+game's text, for example `sea monster`.>

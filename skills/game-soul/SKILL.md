@@ -77,9 +77,11 @@ with `"auto": true`, and the guardian agent replaces every "the person approves"
    [clichés](references/cliches.md) against the changed design, art and sound.
 6. **Fix or allow.** A flagged cliché is replaced, or, when it serves the seed, listed under
    "Allowed on purpose" with its id and reason (one-shot: the guardian decides and records it).
-7. **Screenshot test.** On the style test render, and again before release on the title screen,
-   one capture per level, the ending, one text excerpt and one music clip, run the screenshot
-   test and `python scripts/check_soul.py screenshots .forjia/soul/screenshot-test.json`.
+7. **Screenshot test.** On the style test render (`.forjia/soul/style-test.json`), and again
+   before release on the title screen, one capture per level, the ending, one text excerpt and
+   one music clip (`.forjia/soul/screenshot-test.json`), run the screenshot test and
+   `python scripts/check_soul.py screenshots <file>`. Each failed item becomes a fix task for the
+   task that owns the artifact.
 8. **Report.** The final report opens with the seed, the core emotion and the odd rule, and
    lists every cliché allowed on purpose.
 
@@ -87,7 +89,7 @@ with `"auto": true`, and the guardian agent replaces every "the person approves"
 
 | Item | Default | Source |
 |---|---|---|
-| Obvious options discarded per key decision | 5 | common practice (the person's request for ForjIA) |
+| Obvious options discarded per key decision | 5 | common practice |
 | Key decisions | premise, protagonist, mechanic, palette, music, title | common practice |
 | References outside games | at least 4, from at least 3 media | common practice |
 | Neighbours named | at least 3 | common practice |
@@ -99,10 +101,10 @@ with `"auto": true`, and the guardian agent replaces every "the person approves"
 
 | Scope | What changes |
 |---|---|
-| jam | Seed, emotion and odd rule; a one-page bible; text scan; one screenshot test at the end. |
+| jam | Seed, emotion and odd rule; a one-page bible; text scan; screenshot test on the style test and at the end. |
 | indie | Full bible and obvious list; guardian on every creative task; screenshot test twice. |
 | aa | As indie, plus every named character and place passes the specificity rules. |
-| aaa | As aa, plus the screenshot test at every milestone checkpoint and a separate guardian per discipline. |
+| aaa | As aa, plus a capture of every cinematic and every character in the final screenshot test. |
 
 ## Review gate
 
@@ -110,8 +112,8 @@ with `"auto": true`, and the guardian agent replaces every "the person approves"
 |---|---|---|
 | Past the obvious | `python scripts/check_soul.py obvious .forjia/soul/obvious.json` | exit 0 |
 | Style bible | `python scripts/check_soul.py bible docs/style-bible.md` | exit 0 |
-| No clichés in text | `python scripts/check_soul.py text --bible docs/style-bible.md dialogue/ quests/ locale/ docs/story.md docs/store/` | exit 0, `data.hits` empty |
-| Not a look-alike | `python scripts/check_soul.py screenshots .forjia/soul/screenshot-test.json` | exit 0 |
+| No clichés in text | `python scripts/check_soul.py text --bible docs/style-bible.md <every existing folder or file with player-facing text>` | exit 0, `data.hits` empty; a missing path is exit 2 |
+| Not a look-alike | `python scripts/check_soul.py screenshots .forjia/soul/style-test.json`, then `.forjia/soul/screenshot-test.json` | exit 0 |
 | Guardian | the `game-guardian` verdict JSON for each creative task | `accept` |
 
 ## Gotchas
@@ -125,6 +127,7 @@ with `"auto": true`, and the guardian agent replaces every "the person approves"
 | Quirks everywhere and the game stops making sense | Oddness for its own sake | One odd rule; specificity serves the core emotion |
 | A cliché was the person's own idea | The check cannot know | "Allowed on purpose" with the reason; it is a choice then |
 | The run stops to ask about a cliché | Guided habit | One shot: the guardian decides and records it |
+| The text scan finds nothing to check | Lines are hard-coded in scripts | Keep player-facing text in data files (`localization`); the scan reads data, not code |
 
 ## Explain to the user
 

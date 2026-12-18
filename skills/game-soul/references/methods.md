@@ -33,10 +33,12 @@ writing of the Oulipo. Build three from the seed and the core emotion. A good od
 
 1. Changes what the player does with their hands, not only the story.
 2. Can be said in one sentence a child understands.
-3. Produces level ideas by itself (list three in the bible).
+3. Produces level ideas by itself (the bible's Odd rule section says what it does to the
+   mechanics, the levels and the story).
 4. Is not a known game's signature mechanic.
 
-Examples of the shape: "time only moves while you look at it", "you cannot speak, only show
+If the person picks "no odd rule", store `"odd_rule": "none"`; the guardian then skips the
+odd-rule questions and judges the rest. Examples of the shape: "time only moves while you look at it", "you cannot speak, only show
 objects", "every tool you use wears out and you must repair it by hand".
 
 ## Past the five obvious options
@@ -85,7 +87,8 @@ first level, a busy moment, the ending), one text excerpt and one music clip:
 ```
 
 5. `check_soul.py screenshots .forjia/soul/screenshot-test.json` passes only when every item
-   passes. A failed item becomes a fix task for its owner.
+   passes. A failed item becomes a fix task for the task that owns the artifact. The style test
+   render is judged the same way, early, in `.forjia/soul/style-test.json`.
 
 ## The guardian's verdict
 

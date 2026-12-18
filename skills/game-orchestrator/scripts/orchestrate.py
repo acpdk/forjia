@@ -332,7 +332,8 @@ def build_plan(brief: dict, template: dict) -> dict:
                 "owns": [rooted(p.replace("{n}", number), content_root(brief))
                          for p in row["owns"]],
                 "depends": list(dict.fromkeys(depends)),
-                "accept": [a.replace("{n}", number) for a in row["accept"]],
+                "accept": [a.replace("{n}", number).replace("{content}", content_root(brief))
+                           for a in row["accept"]],
                 "human": bool(row.get("human", False)),
                 "status": "todo", "attempts": 0, "notes": [],
             })

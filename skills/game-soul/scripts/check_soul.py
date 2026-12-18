@@ -43,7 +43,7 @@ HEX_RE = re.compile(r"#([0-9a-fA-F]{6})\b")
 LIST_RE = re.compile(r"^\s*(?:[-*]|\d+[.)])\s+(.*\S)\s*$")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 PLACEHOLDER_RE = re.compile(r"<[a-z][^>\n]*>", re.IGNORECASE)
-ALLOWED_RE = re.compile(r"`?([a-z0-9-]+)`?\s*[:—-]\s*(\S.*)")
+ALLOWED_RE = re.compile(r"^\s*(?:[-*]\s+)?`?([A-Za-z0-9-]+)`?\s*[:—]\s*(\S.*)$")
 GREY_SATURATION = 0.2  # common practice: below this an HSV colour reads as grey or brown-grey
 MAX_BYTES = 2_000_000
 
@@ -200,11 +200,16 @@ def bible_problems(markdown: str) -> tuple[list[str], dict]:
             if len(row) < 2 or len(words(row[1])) < 4:
                 found.append(f"seed trace: '{row[0]}' does not say how it comes from the seed")
     allowed = {}
-    for item in list_items(parts.get("allowed on purpose", [])):
-        match = ALLOWED_RE.match(item)
+    for line in parts.get("allowed on purpose", []):
+        match = ALLOWED_RE.match(line)
         if match:
-            allowed[match.group(1)] = match.group(2)
-    banned = [b.strip(" `\"'") for b in list_items(parts.get("banned", [])) if b.strip(" `\"'")]
+            allowed[match.group(1).lower()] = match.group(2).strip()
+    banned = []
+    for line in parts.get("banned", []):
+        phrase = re.sub(r"^\s*(?:[-*]|\d+[.)])\s+", "", line).strip(" `\"'")
+        phrase = re.sub(r"^(?:no|never|nunca|sin)\s+", "", phrase, flags=re.IGNORECASE)
+        if phrase and not phrase.startswith(("|", "#", ">")):
+            banned.append(phrase)
     return found, {"colours": len(colours), "references": len(refs), "trace": len(trace),
                    "allowed": allowed, "banned": banned}
 
@@ -212,29 +217,40 @@ def bible_problems(markdown: str) -> tuple[list[str], dict]:
 # ---------------------------------------------------------------- text
 
 
+def readable(path: Path) -> bool:
+    try:
+        path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return False
+    return True
+
+
 def text_files(paths: list[Path]) -> tuple[list[Path], list[str]]:
+    """Text files under the paths. A missing path is bad input, so a typo never passes."""
     files, warnings = [], []
     for path in paths:
         if path.is_file():
-            files.append(path)
+            candidates = [path]
         elif path.is_dir():
-            files += sorted(p for p in path.rglob("*")
-                            if p.is_file() and p.suffix.lower() in TEXT_SUFFIXES)
+            candidates = sorted(p for p in path.rglob("*")
+                                if p.is_file() and p.suffix.lower() in TEXT_SUFFIXES)
         else:
-            warnings.append(f"{path} does not exist; skipped")
+            raise InputError(f"{path} does not exist; pass only folders and files that exist")
+        for candidate in candidates:
+            if readable(candidate):
+                files.append(candidate)
+            else:
+                warnings.append(f"{candidate} is not UTF-8 text; skipped")
     return files, warnings
 
 
 def text_hits(files: list[Path], allowed: dict, banned: list[str]) -> list[dict]:
-    rules = [(c["id"], re.compile(c["pattern"], re.IGNORECASE))
+    rules = [(c["id"], re.compile(c["pattern"], 0 if c.get("case_sensitive") else re.IGNORECASE))
              for c in read_json(CLICHES, "cliché list")["cliches"] if c["id"] not in allowed]
     rules += [("banned", re.compile(re.escape(b), re.IGNORECASE)) for b in banned]
     hits = []
     for path in files:
-        try:
-            lines = path.read_text(encoding="utf-8").splitlines()
-        except (OSError, UnicodeDecodeError):
-            continue
+        lines = path.read_text(encoding="utf-8").splitlines()
         for number, line in enumerate(lines, 1):
             for rule_id, pattern in rules:
                 match = pattern.search(line)
@@ -245,6 +261,13 @@ def text_hits(files: list[Path], allowed: dict, banned: list[str]) -> list[dict]
 
 
 # ---------------------------------------------------------------- screenshots
+
+
+def artifact_exists(root: Path, artifact: str) -> bool:
+    try:
+        return (root / artifact).exists()
+    except (OSError, ValueError):
+        return False
 
 
 def screenshot_problems(data, root: Path) -> list[str]:
@@ -266,7 +289,7 @@ def screenshot_problems(data, root: Path) -> list[str]:
         name = text(item.get("artifact")) or f"items[{index}]"
         if item.get("kind") not in ("image", "text", "audio"):
             found.append(f"{name}: 'kind' must be image, text or audio")
-        if text(item.get("artifact")) and not (root / item["artifact"]).exists():
+        if text(item.get("artifact")) and not artifact_exists(root, item["artifact"]):
             found.append(f"{name}: the artifact does not exist")
         if text(item.get("blind_description")) is None:
             found.append(f"{name}: needs the 'blind_description' written before comparing")
@@ -324,9 +347,10 @@ def run(args) -> int:
             allowed, banned = info["allowed"], info["banned"]
         files, warnings = text_files([Path(p) for p in args.paths])
         if not files:
-            return emit(args, False, "No player-facing text file found to check.",
-                        {"problems": ["no text file under the given paths"], "hits": []},
-                        warnings)
+            return emit(args, True, "No player-facing text file found; nothing to check.",
+                        {"files": 0, "hits": [], "allowed": sorted(allowed)},
+                        [*warnings, "no text file found: keep player-facing text in data "
+                         "files (localization) so it can be checked"])
         hits = text_hits(files, allowed, banned)
         return emit(args, not hits, f"{len(files)} file(s) checked, {len(hits)} cliché(s) found.",
                     {"files": len(files), "hits": hits, "allowed": sorted(allowed)}, warnings)

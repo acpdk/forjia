@@ -324,6 +324,8 @@ def test_effort_defaults_by_scope_and_dates_must_be_real(tmp_path):
     ({"soul": {"seed": " ", "core_emotion": "Care.", "odd_rule": "x"}}, "soul.seed"),
     ({"soul": {"seed": "s", "core_emotion": "c", "odd_rule": "r", "banned": "elves"}},
      "soul.banned"),
+    ({"soul": {"seed": "s", "core_emotion": "c", "odd_rule": "", "seed_source": "agent"}},
+     "soul.odd_rule"),
     ({"soul": {"seed": "s", "core_emotion": "c", "odd_rule": "r", "seed_source": "model"}},
      "soul.seed_source"),
 ])
@@ -368,3 +370,13 @@ def test_report_opens_with_the_soul(tmp_path):
     assert report.index("## The soul of the game") < report.index("## Acceptance criteria")
     assert brief["soul"]["odd_rule"] in report
     assert "You did not give a seed" in report
+
+
+def test_soul_checks_follow_the_engine_content_folder(tmp_path):
+    brief = copy.deepcopy(brief_of())
+    brief["engine"] = "unity"
+    _, plan = init(tmp_path, brief)
+    dialogue = next(t for t in load(plan)["tasks"] if t["id"] == "dialogue")
+    assert "Assets/_Game/dialogue/" in dialogue["owns"]
+    assert any("Assets/_Game/dialogue/ Assets/_Game/quests/" in a for a in dialogue["accept"])
+    assert not any("{content}" in a for t in load(plan)["tasks"] for a in t["accept"])

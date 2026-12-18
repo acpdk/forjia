@@ -153,9 +153,10 @@ three answers are what makes the game theirs and not the genre's average. Read
    grows from. Which of these fits?" Three rules built from the seed and the feeling, each with
    one sentence on what the player does differently ("the lamp only burns while you write in
    the logbook: exploring means leaving the light") / "No strange rule: keep it closer to its
-   genre" / Other.
+   genre" (store `"none"`) / Other.
 4. **Clichés to ban** (open, optional, `soul.banned`): "Is there anything you are tired of
-   seeing in games like this?"
+   seeing in games like this?" Store each as the words that would appear in the game
+   ("sea monster", not "no sea monster").
 
 In guided mode, record the answers in `.forjia/decisions.json` and hand them to `game-soul`
 before `design-pillars`.

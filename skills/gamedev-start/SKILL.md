@@ -81,7 +81,8 @@ is asked again later.
    never offer the genre's most common choice as the recommended one without a reason. In one shot, ask every card of the
    [one-shot round](assets/interview.md#one-shot-round) back to back, grouped up to three or
    four per prompt when the tool allows, and do no other work in between. Record each answer
-   with `"kickoff": true`. Only the pitch, the loved references and team and time are open questions. Accept "you decide" and take the
+   with `"kickoff": true`. Only the pitch, the seed and its details, the banned clichés, the loved references and team
+   and time are open questions. Accept "you decide" and take the
    recommended option. Explain scope tiers with the table in the script, then confirm the tier.
    Record each answer in `.forjia/decisions.json` (`decision-cards`).
 3. **Recommend the engine.** Run

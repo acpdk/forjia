@@ -82,7 +82,9 @@ it asks none: it answers each one itself with the recommended option and records
    [roles](references/roles.md)) with the same inputs; both must answer `accept`. Add each
    cliché id in the guardian's `allowed` to the bible's "Allowed on purpose" section with its
    reason. All accept: `set ID done --note "<evidence>"`. Any `fix`:
-   `set ID todo --note "<both fix lists>"`; the next worker gets the list. A task that reaches
+   `set ID todo --note "<both fix lists>"`; the next worker gets the list. A guardian `fix` on
+   `soul-review` names files other tasks own: for each, `orchestrate.py add` a fix task with that
+   task's role and owned paths and `--feeds soul-review`, then `set soul-review todo`. A task that reaches
    `failed`: add its split or simplified version with
    `orchestrate.py add .forjia/plan.json --task '<json>' --replaces ID` (everything that waited
    for ID now also waits for the new task), then `set ID skipped --note "<replaced by ...>"`.

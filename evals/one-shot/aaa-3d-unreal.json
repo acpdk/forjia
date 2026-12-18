@@ -14,7 +14,7 @@
   "content": {"levels": 30, "narrative": true, "combat": true, "enemies": true,
               "economy": true, "multiplayer": "online", "languages": ["en", "es", "fr", "de", "ja"],
               "publish": true},
-  "soul": {"seed": "I grew up next to a freight yard and fell asleep counting the couplings banging at night.", "core_emotion": "The stubborn pride of keeping something heavy running for people who will never thank you.", "odd_rule": "Every rail you lay is permanent: the map remembers every mistake and the trains use it.", "personal_details": ["coupling bangs as a rhythm", "a thermos with a dented lid"], "banned": ["no evil corporation"]},
+  "soul": {"seed": "I grew up next to a freight yard and fell asleep counting the couplings banging at night.", "core_emotion": "The stubborn pride of keeping something heavy running for people who will never thank you.", "odd_rule": "Every rail you lay is permanent: the map remembers every mistake and the trains use it.", "personal_details": ["coupling bangs as a rhythm", "a thermos with a dented lid"], "banned": ["evil corporation"]},
   "acceptance": [
     {"id": "A1", "criterion": "The campaign runs from the first station to the ending.", "check": "bot full run of the campaign"},
     {"id": "A2", "criterion": "Two players finish a co-op route online.", "check": "multiplayer session log"},

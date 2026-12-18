@@ -79,11 +79,12 @@ The lamp only burns while you write in the logbook.
 
 ## Allowed on purpose
 
-- `hurry-urgency`: the storm warning on the radio is a real broadcast phrase
+Hurry-Urgency: the storm warning on the radio is a real broadcast phrase
 
 ## Banned
 
-- sea monster
+- no sea monster
+kraken
 """
 
 
@@ -125,6 +126,7 @@ def test_choice_on_the_obvious_list_fails(tmp_path):
 def test_filled_bible_passes_and_template_fails(tmp_path):
     code, out = run("bible", write(tmp_path / "bible.md", BIBLE))
     assert code == 0, out
+    assert out["data"]["banned"] == ["sea monster", "kraken"]
     assert out["data"]["allowed"] == {"hurry-urgency":
                                       "the storm warning on the radio is a real broadcast phrase"}
     code, out = run("bible", SKILL / "assets/style-bible.md")
@@ -154,14 +156,31 @@ def test_text_scan_finds_cliches_and_respects_the_bible(tmp_path):
         "Wrote Santa Clara twice."]}, ensure_ascii=False, indent=1))
     write(folder / "notes.gd", "var enemy1 = 'NPC 1'")
     bible = write(tmp_path / "bible.md", BIBLE)
-    code, out = run("text", "--bible", bible, folder, tmp_path / "missing")
+    (folder / "picture.txt").write_bytes(b"\x89PNG\x00\xff\xfe")
+    code, out = run("text", "--bible", bible, folder)
     assert code == 1
     found = {h["cliche"] for h in out["data"]["hits"]}
     assert found == {"npc-greeting", "ai-default-names", "chosen-one", "banned", "all-a-dream"}
     assert out["data"]["files"] == 1
-    assert any("does not exist" in w for w in out["warnings"])
-    code, out = run("text", tmp_path / "missing")
-    assert code == 1
+    assert any("not UTF-8" in w for w in out["warnings"])
+    assert run("text", folder, tmp_path / "missing")[0] == 2
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    code, out = run("text", empty)
+    assert code == 0 and out["data"]["files"] == 0
+
+
+def test_ordinary_text_is_not_a_cliche(tmp_path):
+    path = write(tmp_path / "lines.json", json.dumps([
+        "Hit them to attack the gate.", "Tap twice to continue.", "After the war we moved.",
+        "Tras la guerra volvimos.", "Echoes of the bell.", "enemy2 waits by the door.",
+        "<input placeholder=\"name\">", "Todo está listo."], ensure_ascii=False))
+    code, out = run("text", path)
+    assert code == 0, out["data"]["hits"]
+    write(path, json.dumps(["Press A to jump.", "Pulsa X para saltar.", "Guard 2 says hi."],
+                           indent=1))
+    found = [h["cliche"] for h in run("text", path)[1]["data"]["hits"]]
+    assert found == ["tutorial-prompt", "tutorial-prompt", "placeholder-names"]
 
 
 def test_clean_text_passes(tmp_path):
@@ -192,6 +211,15 @@ def test_lookalike_fails_the_screenshot_test(tmp_path):
     assert "does not exist" in found
     assert "blind_description" in found
     assert "'neighbours'" in found
+
+
+def test_long_artifact_path_is_a_problem_not_a_crash(tmp_path):
+    data = {"neighbours": ["A", "B", "C"],
+            "items": [{"artifact": "x" * 5000, "kind": "image", "blind_description": "d",
+                       "confused_with": None, "verdict": "pass"}]}
+    code, out = run("screenshots", write(tmp_path / "s.json", data), "--root", tmp_path)
+    assert code == 1
+    assert "does not exist" in "\n".join(out["data"]["problems"])
 
 
 def test_bad_input_exit_2(tmp_path):

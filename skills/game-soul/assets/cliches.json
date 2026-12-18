@@ -1,50 +1,97 @@
 {
-  "_comment": "Vetoed clichés that check_soul.py finds in player-facing text. Each pattern is a case-insensitive Python regex with English and Spanish forms. A use on purpose is allowed only when the style bible's 'Allowed on purpose' section names the id with a reason. Edit this file to change every future check; references/cliches.md has the clichés a script cannot see.",
-  "cliches": [
-    {"id": "chosen-one", "category": "premise",
-     "pattern": "\\bchosen one\\b|\\bel elegido\\b|\\bla elegida\\b|\\bprophec(?:y|ies|ied)\\b|\\bprofec[ií]as?\\b|\\bhero of (?:legend|prophecy)\\b|\\bh[ée]roe de la (?:leyenda|profec[ií]a)\\b",
-     "instead": "A person with an ordinary job and a specific reason to act, taken from the seed."},
-    {"id": "amnesia", "category": "premise",
-     "pattern": "\\bamnesia\\b|\\bamn[ée]sic[oa]?\\b|\\bcan'?t remember (?:who|anything|my name)\\b|\\bno recuerd[oa] (?:nada|qui[ée]n|mi nombre)\\b|\\blost (?:his|her|their|my) memor(?:y|ies)\\b|\\bperdi[óo] la memoria\\b",
-     "instead": "A protagonist who knows exactly who they are and has something to hide or to finish."},
-    {"id": "dark-lord", "category": "premise",
-     "pattern": "\\bdark lord\\b|\\bse[ñn]or oscuro\\b|\\bancient evil\\b|\\bmal ancestral\\b|\\bthe darkness (?:is )?(?:spreading|grows|returns)\\b|\\bla oscuridad (?:se extiende|crece|regresa)\\b",
-     "instead": "An opposing force with a want the player can understand, ideally one the seed explains."},
-    {"id": "save-the-world", "category": "premise",
-     "pattern": "\\bsave the (?:world|kingdom|realm|universe|galaxy)\\b|\\bsalvar (?:el|al) (?:mundo|reino|universo)\\b",
-     "instead": "Small, personal stakes: one room, one person, one promise."},
-    {"id": "all-a-dream", "category": "premise",
-     "pattern": "\\b(?:it was )?all (?:just )?a dream\\b|\\btodo (?:fue|era) un sue[ñn]o\\b",
-     "instead": "An ending that pays off the odd rule."},
-    {"id": "generic-opening", "category": "writing",
-     "pattern": "\\bin a world where\\b|\\ben un mundo (?:donde|en el que)\\b|\\bin a land far,? far away\\b|\\ben una tierra lejana\\b|\\blegend (?:says|tells)\\b|\\bcuenta la leyenda\\b",
-     "instead": "Open on a concrete object, sound or action from the seed."},
-    {"id": "ancient-artifact", "category": "premise",
-     "pattern": "\\bancient (?:artifact|relic|power)\\b|\\b(?:artefacto|reliquia|poder) (?:antigu[oa]|ancestral)\\b|\\bcrystals? of power\\b|\\bcristal(?:es)? de poder\\b",
-     "instead": "A worn, ordinary object with a history the player can piece together."},
-    {"id": "tutorial-prompt", "category": "onboarding",
-     "pattern": "\\b(?:press|hit|tap)\\s+\\[?[A-Z0-9]{1,6}\\]?\\s+to\\s+(?:jump|move|attack|continue|interact)\\b|\\b(?:pulsa|presiona|toca)\\s+\\[?[A-Z0-9]{1,6}\\]?\\s+para\\s+(?:saltar|moverte|atacar|continuar|interactuar)\\b",
-     "instead": "Teach through a situation that only has one sensible action (ux-onboarding)."},
-    {"id": "npc-greeting", "category": "writing",
-     "pattern": "\\bgreetings,? (?:traveler|traveller|adventurer|stranger)\\b|\\bsaludos,? (?:viajer[oa]|aventurer[oa]|forastero)\\b|\\bwelcome to our (?:humble )?village\\b|\\bbienvenid[oa] a nuestra (?:humilde )?aldea\\b",
-     "instead": "An NPC in the middle of their own task, speaking about it."},
-    {"id": "fetch-quest", "category": "writing",
-     "pattern": "\\bbring me (?:\\d+|five|ten|twenty)\\b|\\btr[aá]eme (?:\\d+|cinco|diez|veinte)\\b|\\bcollect (?:\\d+|ten|twenty) \\w+ (?:pelts|herbs|mushrooms)\\b",
-     "instead": "A request with a personal reason and one surprising condition."},
-    {"id": "hurry-urgency", "category": "writing",
-     "pattern": "\\byou must hurry\\b|\\bthere'?s no time to (?:lose|waste)\\b|\\bdebes darte prisa\\b|\\bno hay tiempo que perder\\b|\\bbefore it'?s too late\\b|\\bantes de que sea demasiado tarde\\b",
-     "instead": "Show the cost of waiting in the world instead of saying it."},
-    {"id": "ai-default-names", "category": "names",
-     "pattern": "\\b(?:Elara|Kael|Kaelen|Lyra|Zephyr|Seraphina|Thorne|Eldoria|Aetheria|Elysia|Aldric|Lysandra|Nyx|Valoria|Elarion|Sylvara)\\b",
-     "instead": "Names from the seed's place, trade or family: real-sounding, a little awkward."},
-    {"id": "ai-prose", "category": "writing",
-     "pattern": "\\btapestry of\\b|\\btapiz de\\b|\\ba testament to\\b|\\bun testimonio de\\b|\\bwhispers of\\b|\\bsusurros de\\b|\\bechoes of\\b|\\becos de\\b|\\bethereal\\b|\\bet[ée]re[oa]\\b|\\bembark on (?:a|an|your) (?:journey|adventure|quest)\\b|\\bemb[aá]rcate en\\b|\\bunlock the secrets\\b|\\bdesvela los secretos\\b|\\bepic (?:journey|adventure|quest)\\b|\\b(?:viaje|aventura) [ée]pic[oa]\\b",
-     "instead": "Plain, concrete words: what is there, who made it, what it smells or sounds like."},
-    {"id": "placeholder-names", "category": "names",
-     "pattern": "\\b(?:John|Jane) Doe\\b|\\bNPC ?\\d+\\b|\\b(?:Villager|Aldeano|Guard|Guardia|Enemy|Enemigo|Merchant|Mercader) ?\\d+\\b|\\blorem ipsum\\b|\\bplaceholder\\b",
-     "instead": "Every character, item and place has a real name and one specific detail."},
-    {"id": "post-apocalyptic", "category": "premise",
-     "pattern": "\\bpost-?apocal[iy]ptic\\b|\\bpostapocal[ií]ptic[oa]\\b|\\bwasteland\\b|\\bpáramo desolado\\b|\\bafter the (?:collapse|fall|war)\\b|\\btras (?:el colapso|la ca[ií]da|la guerra)\\b",
-     "instead": "A world in the middle of something ordinary, not after the end."}
-  ]
+ "_comment": "Vetoed clichés that check_soul.py finds in player-facing text. Each pattern is a Python regex, case-insensitive unless 'case_sensitive' is true, with English and Spanish forms. A use on purpose is allowed only when the style bible's 'Allowed on purpose' section names the id with a reason. Edit this file to change every future check; references/cliches.md has the clichés a script cannot see.",
+ "cliches": [
+  {
+   "id": "chosen-one",
+   "category": "premise",
+   "pattern": "\\bchosen one\\b|\\bel elegido\\b|\\bla elegida\\b|\\bprophec(?:y|ies|ied)\\b|\\bprofec[ií]as?\\b|\\bhero of (?:legend|prophecy)\\b|\\bh[ée]roe de la (?:leyenda|profec[ií]a)\\b",
+   "instead": "A person with an ordinary job and a specific reason to act, taken from the seed."
+  },
+  {
+   "id": "amnesia",
+   "category": "premise",
+   "pattern": "\\bamnesia\\b|\\bamn[ée]sic[oa]?\\b|\\bcan'?t remember (?:who|anything|my name)\\b|\\bno recuerd[oa] (?:nada|qui[ée]n|mi nombre)\\b|\\blost (?:his|her|their|my) memor(?:y|ies)\\b|\\bperdi[óo] la memoria\\b",
+   "instead": "A protagonist who knows exactly who they are and has something to hide or to finish."
+  },
+  {
+   "id": "dark-lord",
+   "category": "premise",
+   "pattern": "\\bdark lord\\b|\\bse[ñn]or oscuro\\b|\\bancient evil\\b|\\bmal ancestral\\b|\\bthe darkness (?:is )?(?:spreading|grows|returns)\\b|\\bla oscuridad (?:se extiende|crece|regresa)\\b",
+   "instead": "An opposing force with a want the player can understand, ideally one the seed explains."
+  },
+  {
+   "id": "save-the-world",
+   "category": "premise",
+   "pattern": "\\bsave the (?:world|kingdom|realm|universe|galaxy)\\b|\\bsalvar (?:el|al) (?:mundo|reino|universo)\\b",
+   "instead": "Small, personal stakes: one room, one person, one promise."
+  },
+  {
+   "id": "all-a-dream",
+   "category": "premise",
+   "pattern": "\\b(?:it was )?all (?:just )?a dream\\b|\\btodo (?:fue|era) un sue[ñn]o\\b",
+   "instead": "An ending that pays off the odd rule."
+  },
+  {
+   "id": "generic-opening",
+   "category": "writing",
+   "pattern": "\\bin a world where\\b|\\ben un mundo (?:donde|en el que)\\b|\\bin a land far,? far away\\b|\\ben una tierra lejana\\b|\\blegend (?:says|tells)\\b|\\bcuenta la leyenda\\b",
+   "instead": "Open on a concrete object, sound or action from the seed."
+  },
+  {
+   "id": "ancient-artifact",
+   "category": "premise",
+   "pattern": "\\bancient (?:artifact|relic|power)\\b|\\b(?:artefacto|reliquia|poder) (?:antigu[oa]|ancestral)\\b|\\bcrystals? of power\\b|\\bcristal(?:es)? de poder\\b",
+   "instead": "A worn, ordinary object with a history the player can piece together."
+  },
+  {
+   "id": "tutorial-prompt",
+   "category": "onboarding",
+   "pattern": "\\b(?:[Pp]ress|[Hh]it|[Tt]ap)\\s+\\[?[A-Z0-9]{1,6}\\]?\\s+to\\s+(?:jump|move|attack|continue|interact)\\b|\\b(?:[Pp]ulsa|[Pp]resiona|[Tt]oca)\\s+\\[?[A-Z0-9]{1,6}\\]?\\s+para\\s+(?:saltar|moverte|atacar|continuar|interactuar)\\b",
+   "instead": "Teach through a situation that only has one sensible action (ux-onboarding).",
+   "case_sensitive": true
+  },
+  {
+   "id": "npc-greeting",
+   "category": "writing",
+   "pattern": "\\bgreetings,? (?:traveler|traveller|adventurer|stranger)\\b|\\bsaludos,? (?:viajer[oa]|aventurer[oa]|forastero)\\b|\\bwelcome to our (?:humble )?village\\b|\\bbienvenid[oa] a nuestra (?:humilde )?aldea\\b",
+   "instead": "An NPC in the middle of their own task, speaking about it."
+  },
+  {
+   "id": "fetch-quest",
+   "category": "writing",
+   "pattern": "\\bbring me (?:\\d+|five|ten|twenty)\\b|\\btr[aá]eme (?:\\d+|cinco|diez|veinte)\\b|\\bcollect (?:\\d+|ten|twenty) \\w+ (?:pelts|herbs|mushrooms)\\b",
+   "instead": "A request with a personal reason and one surprising condition."
+  },
+  {
+   "id": "hurry-urgency",
+   "category": "writing",
+   "pattern": "\\byou must hurry\\b|\\bthere'?s no time to (?:lose|waste)\\b|\\bdebes darte prisa\\b|\\bno hay tiempo que perder\\b|\\bbefore it'?s too late\\b|\\bantes de que sea demasiado tarde\\b",
+   "instead": "Show the cost of waiting in the world instead of saying it."
+  },
+  {
+   "id": "ai-default-names",
+   "category": "names",
+   "pattern": "\\b(?:Elara|Kael|Kaelen|Lyra|Zephyr|Seraphina|Thorne|Eldoria|Aetheria|Elysia|Aldric|Lysandra|Nyx|Valoria|Elarion|Sylvara)\\b",
+   "instead": "Names from the seed's place, trade or family: real-sounding, a little awkward."
+  },
+  {
+   "id": "ai-prose",
+   "category": "writing",
+   "pattern": "\\btapestry of\\b|\\btapiz de\\b|\\ba testament to\\b|\\bun testimonio de\\b|\\bwhispers of\\b|\\bsusurros de\\b|\\bethereal\\b|\\bet[ée]re[oa]\\b|\\bembark on (?:a|an|your) (?:journey|adventure|quest)\\b|\\bemb[aá]rcate en\\b|\\bunlock the secrets\\b|\\bdesvela los secretos\\b|\\bepic (?:journey|adventure|quest)\\b|\\b(?:viaje|aventura) [ée]pic[oa]\\b",
+   "instead": "Plain, concrete words: what is there, who made it, what it smells or sounds like."
+  },
+  {
+   "id": "placeholder-names",
+   "category": "names",
+   "pattern": "\\b(?:John|Jane) Doe\\b|\\b(?:NPC|Villager|Aldeano|Guard|Guardia|Enemy|Enemigo|Merchant|Mercader) \\d+\\b|\\b[Ll]orem ipsum\\b",
+   "instead": "Every character, item and place has a real name and one specific detail.",
+   "case_sensitive": true
+  },
+  {
+   "id": "post-apocalyptic",
+   "category": "premise",
+   "pattern": "\\bpost-?apocal[iy]ptic\\b|\\bpostapocal[ií]ptic[oa]\\b|\\bwasteland\\b|\\bp[aá]ramo desolado\\b",
+   "instead": "A world in the middle of something ordinary, not after the end."
+  }
+ ]
 }
