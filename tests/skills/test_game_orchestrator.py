@@ -300,7 +300,8 @@ def test_engine_content_folder_prefixes_game_content(tmp_path):
     _, plan = init(tmp_path, brief_of("aaa-3d-unreal"))
     tasks = {t["id"]: t for t in load(plan)["tasks"]}
     assert load(plan)["content_root"] == "Content/IronMeridian/"
-    assert tasks["level-01"]["owns"] == ["Content/IronMeridian/levels/level-01/"]
+    assert tasks["level-01"]["owns"] == ["Content/IronMeridian/levels/level-01/",
+                                         "docs/levels/level-01.json"]
     assert tasks["pillars"]["owns"] == ["docs/design.md"]
     assert tasks["playtest-harness"]["owns"] == ["tests/", "tools/bot/"]
 
@@ -380,3 +381,22 @@ def test_soul_checks_follow_the_engine_content_folder(tmp_path):
     assert "Assets/_Game/dialogue/" in dialogue["owns"]
     assert any("Assets/_Game/dialogue/ Assets/_Game/quests/" in a for a in dialogue["accept"])
     assert not any("{content}" in a for t in load(plan)["tasks"] for a in t["accept"])
+
+
+def test_designs_live_where_their_skills_write_them(tmp_path):
+    """The mechanics sheet and level specs are owned at the paths the skills write, levels wait
+    for a game-wide progression, and the fun gate may change the core code (it runs alone)."""
+    _, plan = init(tmp_path, brief_of("indie-2d-godot"))
+    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    assert "docs/mechanics.json" in tasks["mechanics"]["owns"]
+    assert any("lessons.py review" in a for a in tasks["mechanics"]["accept"])
+    assert tasks["fun-gate"]["owns"] == []
+    progression = tasks["level-progression"]
+    assert "docs/levels/progression.json" in progression["owns"]
+    assert "fun-gate" in progression["depends"]
+    levels = [t for t in tasks.values() if t["id"].startswith("level-0")]
+    assert levels
+    for level in levels:
+        assert level["depends"] == ["level-progression"]
+        assert f"docs/levels/{level['id']}.json" in level["owns"]
+        assert any("--bot-log" in a for a in level["accept"])

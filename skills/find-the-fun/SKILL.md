@@ -98,7 +98,9 @@ with `"auto": true` ([bot fun gate](references/bot-fun-gate.md)).
     limit is the scope's; at step 8 the reviewer's `round_decision` (keep, change, kill) is the
     decision, and at the round limit without a keep it is kill. Each round: the bot plays the greybox at least the scope minimum of times, then
     `python scripts/summarize_bot_runs.py .forjia/bot-runs/<round>/ --json` gives the measures,
-    and one change per round as usual. The verdict comes from a fresh reviewer agent:
+    and one change per round as usual. The task runs alone in the plan, so a change may edit the
+    core code and must update `docs/mechanics.json` (and rerun its checker) in the same round.
+    The verdict comes from a fresh reviewer agent:
     `reviewer_confirmed: true`, `owner_confirmed` stays false. Example:
     [bot gate](assets/fun-gate-bot.json).
 12. **Confirm the gate:** `python scripts/check_fun_gate.py .forjia/fun-gate.json
@@ -114,7 +116,7 @@ with `"auto": true` ([bot fun gate](references/bot-fun-gate.md)).
 | Art and content before the gate | placeholder only | common practice |
 | Testers per round | jam 3, indie 5, aa 8, aaa 12, at least one first-time | common practice; Nielsen 2000 is about usability problems, not fun |
 | Bot runs per round (bot mode) | jam 20, indie 50, aa 100, aaa 200 | common practice |
-| Bot bands for a pass | completion 0.2–0.95, stuck at most 0.1, action variety at least 0.5 | common practice |
+| Bot bands for a pass | completion 0.2–0.95, stuck at most 0.1, action variety at least 0.5, skill gap at least 0.1, single-action wins at most 0.1, no unbalanced choice | common practice |
 | Rounds before re-deciding | jam 2, indie 4, aa 6, aaa 6 | common practice |
 | Changes per round | one | common practice; RITE fixes as soon as a problem is clear (Medlock et al. 2002) |
 | Session | 15–30 min of play, then 5 min of questions | common practice |
@@ -156,6 +158,7 @@ with `"auto": true` ([bot fun gate](references/bot-fun-gate.md)).
 | Verdict written by the AI | Skipped the card | Ask the verdict card; `owner_confirmed` stays false until they choose |
 | Bot gate passes, people find it dull | Bots measure learnability, not fun | Report says so; watch people play after the run |
 | Bot always wins | Bot reads state a player cannot see, or the loop is trivial | Random-with-goal policy; completion band tops at 0.95 |
+| Bot bands pass, the loop is shallow | Only learnability was measured | Skill gap (greedy vs random), single-action wins and choice balance are required too |
 
 ## Explain to the user
 

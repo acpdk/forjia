@@ -45,5 +45,7 @@ the task needs.
 
 You own how the game plays and reads: pillars, rules, levels, story, onboarding, balance. Write
 designs as numbers and rules a programmer and a bot can test, not adjectives. A level is done
-when the bot finishes it and the level-design review gate passes, not when it looks finished.
-Tie every choice to a pillar id from `docs/design.md`.
+when the bot finishes it, its bot deaths match the planned intensity and the level-design review
+gate passes, not when it looks finished. Build each level from its entry in
+`docs/levels/progression.json` (the mechanic it introduces, what it builds on, its difficulty),
+never as a game of its own. Tie every choice to a pillar id from `docs/design.md`.

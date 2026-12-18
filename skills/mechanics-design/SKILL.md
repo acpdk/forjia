@@ -90,11 +90,15 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    spreadsheet turn), then a greybox with `prototype-fast`: one room, boxes, the verb only.
    Update `test` to `paper`, `greybox` or `playtested`. Hand the build to `find-the-fun` for
    the keep, change or kill gate; on kill, remove the mechanic from the sheet.
-8. **Run the checker**: `python scripts/check_mechanics.py docs/mechanics.json`. Fix every
-   problem; read every warning.
+8. **Run the checkers**: `python scripts/check_mechanics.py docs/mechanics.json`, then tag the
+   mechanics' risky features and run the `design-lessons` review (`python
+   <skills>/design-lessons/scripts/lessons.py review docs/design-review.json`) for known
+   anti-patterns such as grind, cheap deaths or pay-to-win. Fix every problem; read every
+   warning.
 9. **Record decisions.** Append each card answer to `.forjia/decisions.json` (`decision-cards`)
    and note sheet changes with a date in `notes`. Pass difficulty options to `accessibility`,
-   combat numbers to `combat-design` and currency flows to `economy-and-balancing`.
+   combat numbers to `combat-design`, currency flows to `economy-and-balancing` and the
+   order in which mechanics are introduced to `level-design` (its level progression).
 
 ## Defaults
 
@@ -133,6 +137,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Core mechanic tested | the paper test notes or a greybox capture (`forjia engine capture`) | every core mechanic at `paper` or beyond; `find-the-fun` verdict recorded |
 | Choices are real | playtest log from `playtesting` with pick counts per option | no option almost never or almost always picked without a reason recorded |
 | Difficulty is fair | playtest log of deaths, retries and quits per section | no unexplained spike; every failure cause was visible |
+| No known anti-pattern | `python <skills>/design-lessons/scripts/lessons.py review docs/design-review.json --json` | exit 0; every hit fixed or accepted with a reason |
 | Decisions recorded | `python <skills>/decision-cards/scripts/check_decisions.py .forjia/decisions.json` | exit 0; the *Always* cards are present |
 
 ## Gotchas

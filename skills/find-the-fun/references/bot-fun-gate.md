@@ -15,9 +15,17 @@ The `playtest-harness` task of the plan builds it before the core loop:
 - A debug readout of game state (position, health, resources, goal progress) the bot reads each
   frame: a global object for web games, an autoload or singleton in an engine.
 - Named test scenes that start at useful points (first room, boss, last floor).
-- A bot that plays with two policies: scripted (follows the intended route, proves the level can
-  be finished) and random-with-goal (presses available actions with a bias toward the goal,
-  shows what an unskilled player meets). Each run has a time limit; reaching it is a `timeout`.
+- A bot that plays with four policies, named in `policy` on `run_start`:
+  - `scripted`: follows the intended route; proves the level can be finished.
+  - `random`: random-with-goal, presses available actions with a bias toward the goal; shows
+    what an unskilled player meets.
+  - `greedy`: a simple player that reads only what the screen shows (the debug readout minus
+    hidden state) and takes the action that looks best one step ahead. The gap between its
+    wins and the random wins is the skill gap: if thinking does not beat mashing, the loop has
+    no mastery to offer.
+  - `single`: presses one action over and over (one run per action). A win here is a
+    degenerate strategy that empties every choice.
+  Each run has a time limit; reaching it is a `timeout`.
 - Headless runs: `forjia engine run --scene <scene> --seconds N` with the bot enabled, or
   Playwright for web builds (`web-game-playtest`).
 
@@ -29,17 +37,20 @@ One JSON object per line in `.forjia/bot-runs/<round>/*.jsonl`:
 |---|---|---|
 | `run_start` | `run`, `t`, `actions_available` | A playthrough starts; lists every action the player has. |
 | `action` | `run`, `t`, `action` | The bot used an action. |
+| `choice` | `run`, `t`, `group`, `option`, `options` | The bot picked `option` from the `options` offered in a choice (upgrade, route, card, wick). |
 | `success` | `run`, `t`, `what` | A goal moment: secret found, enemy beaten, level part cleared. |
-| `fail` | `run`, `t`, `what` | A setback: death, resource out, puzzle reset. |
+| `fail` | `run`, `t`, `what` | A setback: death, resource out, puzzle reset. Add `room` (a room id of the level spec) so `level-design` can compare deaths with the planned intensity. |
 | `stuck` | `run`, `t`, `where` | No progress for the harness's stuck time (common practice: 20 s). |
 | `run_end` | `run`, `t`, `result` | `win`, `lose`, `quit` or `timeout`. |
 
-`t` is seconds since the run started.
+`t` is seconds since the run started. `run_start` also carries `policy`; `stuck` may carry
+`room` like `fail`.
 
 ## A round
 
 1. Run at least the scope minimum of bot playthroughs (jam 20, indie 50, aa 100, aaa 200;
-   common practice), both policies.
+   common practice), split between `scripted`, `random` and `greedy`, plus one `single` run per
+   available action (these do not count toward the minimum).
 2. `python scripts/summarize_bot_runs.py .forjia/bot-runs/<round>/ --json` gives the measures.
    `action_variety_rate` needs `actions_available` on `run_start`, and
    `median_seconds_to_first_success` needs `success` events; without them the gate cannot pass,
@@ -54,6 +65,14 @@ One JSON object per line in `.forjia/bot-runs/<round>/*.jsonl`:
 | `stuck_rate` | Readable spaces and goals | at most 0.1 |
 | `action_variety_rate` | Every verb earns its place | at least 0.5 |
 | `median_seconds_to_first_success` | Time to the first fun moment | recorded; lower is better between rounds |
+| `skill_gap` | Mastery: playing well pays off | at least 0.1 (greedy wins minus random wins) |
+| `single_action_win_rate` | No degenerate strategy | at most 0.1 |
+| `unbalanced_choices` | Every option is a real choice | 0 when the game logs choices (no option above 80% or below 5% of a group's picks once it has 20) |
+
+A low skill gap is fixed in the mechanics, not the bot: add a trade-off, a readable threat or a
+choice whose best answer depends on the situation (`mechanics-design`, step 5). A single-action
+win means one verb solves everything: give it a cost or a counter. An unbalanced choice gets a
+trade-off or is cut.
 
 ## The verdict
 
@@ -65,6 +84,7 @@ A `kill` verdict replans the core loop around the lesson; the run continues.
 
 ## Limits
 
-Bots measure whether the loop is learnable, readable and varied. They do not feel fun. The
+Bots measure whether the loop is learnable, readable, varied, rewards skill and has no
+degenerate strategy. They do not feel fun. The
 checker warns on every bot pass, and the one-shot report tells the person to watch two or three
 first-time players before spending money on the game.

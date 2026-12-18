@@ -77,14 +77,19 @@ Bot mode measures, from `scripts/summarize_bot_runs.py` (keys with `seconds` mus
 | `action_variety_rate` | mean share of available actions each run used; at least 0.5 for `passed` (required) |
 | `median_seconds_to_first_success` | median seconds to the first success event (required) |
 | `median_seconds_played` | median run length |
+| `skill_gap` | win rate of `greedy` runs minus `random` runs, -1 to 1; at least 0.1 for `passed` (required): playing well must pay off |
+| `single_action_win_rate` | share of `single` runs (one action pressed over and over) that won; at most 0.1 for `passed` (required) |
+| `unbalanced_choices` | options taken in over 80% or under 5% of a choice group's picks; 0 for `passed` when the game logs choices |
+
+Runs of the `single` policy are left out of every other measure.
 
 ## Rules for the verdict
 
 - `passed` (people): last round decision `keep`; the three required measures in the last round;
   at least one round not tested only by the author. `--require-passed` also needs
   `owner_confirmed: true`.
-- `passed` (bot): last round decision `keep`; the four bot measures in the last round, inside
-  their bands. Always warns that no person has played. `--require-passed` also needs
+- `passed` (bot): last round decision `keep`; the six required bot measures in the last round,
+  inside their bands. Always warns that no person has played. `--require-passed` also needs
   `reviewer_confirmed: true`.
 - `killed`: last round decision `kill` and a `verdict_reason`.
 - `open`: any state; warns when the last round already decided keep or kill.

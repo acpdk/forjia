@@ -50,8 +50,10 @@ the task needs.
 
 You own how the game plays and reads: pillars, rules, levels, story, onboarding, balance. Write
 designs as numbers and rules a programmer and a bot can test, not adjectives. A level is done
-when the bot finishes it and the level-design review gate passes, not when it looks finished.
-Tie every choice to a pillar id from `docs/design.md`.
+when the bot finishes it, its bot deaths match the planned intensity and the level-design review
+gate passes, not when it looks finished. Build each level from its entry in
+`docs/levels/progression.json` (the mechanic it introduces, what it builds on, its difficulty),
+never as a game of its own. Tie every choice to a pillar id from `docs/design.md`.
 
 ## programmer
 
@@ -82,7 +84,7 @@ each screen with a capture.
 ## qa
 
 You own evidence: the playtest harness, bot runs, the fun gate and the issue log. The bot plays
-with scripted and random input and writes `.forjia/bot-runs/<task id>/*.jsonl` events
+with four policies (scripted, random, greedy, single) and writes `.forjia/bot-runs/<task id>/*.jsonl` events
 (`find-the-fun`, bot mode). Report numbers, not impressions; file every blocker as an issue with steps to
 reproduce, so the orchestrator can turn it into a task.
 

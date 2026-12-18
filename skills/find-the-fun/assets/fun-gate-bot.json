@@ -29,7 +29,9 @@
         "stuck_rate": 0.08,
         "action_variety_rate": 0.55,
         "median_seconds_to_first_success": 48,
-        "median_seconds_played": 95
+        "median_seconds_played": 95,
+        "skill_gap": 0.08,
+        "single_action_win_rate": 0.0
       },
       "decision": "change",
       "change": "Start each floor with twice the lamp oil",
@@ -44,14 +46,18 @@
       "bot_log": ".forjia/bot-runs/fun-round-2/",
       "observations": [
         "Runs that took detours and found a secret finished more often than runs that took none",
-        "Reviewer captures show the oil gauge and the secret glow are readable in greybox"
+        "Reviewer captures show the oil gauge and the secret glow are readable in greybox",
+        "Greedy bots that weigh oil against the secret glow win 30 points more often than random ones"
       ],
       "measures": {
         "completion_rate": 0.55,
         "stuck_rate": 0.03,
         "action_variety_rate": 0.8,
         "median_seconds_to_first_success": 21,
-        "median_seconds_played": 240
+        "median_seconds_played": 240,
+        "skill_gap": 0.3,
+        "single_action_win_rate": 0.02,
+        "unbalanced_choices": 0
       },
       "decision": "keep",
       "reason": "The trade-off now pays off: detours raise the win rate, and no action is dead weight"

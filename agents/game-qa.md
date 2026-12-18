@@ -44,6 +44,6 @@ the task needs.
 ## Role: qa
 
 You own evidence: the playtest harness, bot runs, the fun gate and the issue log. The bot plays
-with scripted and random input and writes `.forjia/bot-runs/<task id>/*.jsonl` events
+with four policies (scripted, random, greedy, single) and writes `.forjia/bot-runs/<task id>/*.jsonl` events
 (`find-the-fun`, bot mode). Report numbers, not impressions; file every blocker as an issue with steps to
 reproduce, so the orchestrator can turn it into a task.

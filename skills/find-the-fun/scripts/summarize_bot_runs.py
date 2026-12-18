@@ -4,8 +4,11 @@
 Reads one or more JSONL files (or folders of them) written by the playtest harness. One event per
 line (format: references/bot-fun-gate.md):
 
-  {"run": "r1", "t": 0.0, "event": "run_start", "actions_available": ["jump", "dash", "lamp"]}
+  {"run": "r1", "t": 0.0, "event": "run_start", "policy": "random",
+   "actions_available": ["jump", "dash", "lamp"]}
   {"run": "r1", "t": 2.4, "event": "action", "action": "jump"}
+  {"run": "r1", "t": 5.0, "event": "choice", "group": "wick", "option": "long",
+   "options": ["long", "bright", "steady"]}
   {"run": "r1", "t": 9.1, "event": "success", "what": "found secret"}
   {"run": "r1", "t": 15.0, "event": "fail", "what": "oil ran out"}
   {"run": "r1", "t": 40.2, "event": "stuck", "where": "floor 2 east door"}
@@ -15,6 +18,13 @@ Prints the measures to paste into the round: bot_runs, completion_rate (runs tha
 stuck_rate (runs with a stuck event or a timeout), action_variety_rate (mean share of the
 available actions each run used), median_seconds_to_first_success, median_seconds_played and
 fails_per_run, plus the places where bots got stuck most.
+
+Depth measures, from the bot policy on run_start (scripted, random, greedy, single):
+skill_gap (win rate of greedy runs minus random runs: playing well must pay off),
+single_action_win_rate (single runs press one action only and should almost never win), and
+unbalanced_choices (choice groups where one option is taken in more than 80% of picks or an
+offered option in under 5%, once a group has 20 picks; common practice). Core measures leave
+single runs out, because they probe for a degenerate strategy, not for how players play.
 
 Usage: summarize_bot_runs.py PATH [PATH ...] [--json]
 Exit codes: 0 measures printed, 1 no complete run found, 2 bad input.
@@ -36,8 +46,12 @@ for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
 
 MAX_BYTES = 200_000_000  # bot logs for a large game stay well under this
-EVENTS = {"run_start", "action", "success", "fail", "stuck", "run_end"}
+EVENTS = {"run_start", "action", "choice", "success", "fail", "stuck", "run_end"}
 RESULTS = {"win", "lose", "quit", "timeout"}
+POLICIES = {"scripted", "random", "greedy", "single"}
+CHOICE_MIN_PICKS = 20  # picks in a group before its balance is judged; common practice
+CHOICE_TOP = 0.8  # one option above this share of picks dominates; common practice
+CHOICE_FLOOR = 0.05  # an offered option below this share is dead weight; common practice
 
 
 class InputError(Exception):
@@ -92,13 +106,29 @@ def read_runs(paths: list[Path]) -> tuple[dict[str, dict], list[str]]:
             key = f"{path}#{event['run']}"
             run = runs.setdefault(key, {"start": None, "end": None, "result": None,
                                         "available": set(), "used": set(), "first_success":
-                                        None, "fails": 0, "stuck": []})
+                                        None, "fails": 0, "stuck": [], "policy": None,
+                                        "choices": []})
             kind, when = event["event"], float(event["t"])
             if kind == "run_start":
                 run["start"] = when
                 available = event.get("actions_available", [])
                 if isinstance(available, list):
                     run["available"] |= {a for a in available if isinstance(a, str)}
+                policy = event.get("policy")
+                if policy is not None and policy not in POLICIES:
+                    problems.append(f"{where}: 'policy' must be one of "
+                                    f"{', '.join(sorted(POLICIES))}")
+                run["policy"] = policy if policy in POLICIES else None
+            elif kind == "choice":
+                group, option = event.get("group"), event.get("option")
+                options = event.get("options")
+                if not isinstance(group, str) or not isinstance(option, str) or \
+                        not isinstance(options, list) or option not in options:
+                    problems.append(f"{where}: a choice needs 'group', 'option' and the "
+                                    "'options' offered, with the option among them")
+                else:
+                    run["choices"].append((group, option,
+                                           tuple(o for o in options if isinstance(o, str))))
             elif kind == "action" and isinstance(event.get("action"), str):
                 run["used"].add(event["action"])
             elif kind == "success" and run["first_success"] is None:
@@ -117,8 +147,49 @@ def read_runs(paths: list[Path]) -> tuple[dict[str, dict], list[str]]:
     return runs, problems
 
 
+def win_rate(runs: list[dict]) -> float | None:
+    return sum(r["result"] == "win" for r in runs) / len(runs) if runs else None
+
+
+def choice_balance(runs: list[dict]) -> list[dict]:
+    """Groups where one option dominates or an offered option is almost never taken."""
+    picks: dict[str, Counter] = {}
+    offered: dict[str, Counter] = {}
+    for run in runs:
+        for group, option, options in run["choices"]:
+            picks.setdefault(group, Counter())[option] += 1
+            offered.setdefault(group, Counter()).update(set(options))
+    found = []
+    for group, counter in sorted(picks.items()):
+        total = sum(counter.values())
+        if total < CHOICE_MIN_PICKS:
+            continue
+        for option in sorted(offered[group]):
+            share = counter[option] / total
+            if share > CHOICE_TOP or share < CHOICE_FLOOR:
+                found.append({"group": group, "option": option, "share": round(share, 3),
+                              "problem": "dominant" if share > CHOICE_TOP else "ignored"})
+    return found
+
+
+def depth(complete: list[dict]) -> tuple[dict, list[dict]]:
+    by_policy = {p: [r for r in complete if r["policy"] == p] for p in POLICIES}
+    result = {}
+    greedy, random = win_rate(by_policy["greedy"]), win_rate(by_policy["random"])
+    if greedy is not None and random is not None:
+        result["skill_gap"] = round(greedy - random, 3)
+    single = win_rate(by_policy["single"])
+    if single is not None:
+        result["single_action_win_rate"] = round(single, 3)
+    balance = choice_balance([r for r in complete if r["policy"] != "single"])
+    if any(r["choices"] for r in complete):
+        result["unbalanced_choices"] = len({(c["group"], c["option"]) for c in balance})
+    return result, balance
+
+
 def measures(runs: dict[str, dict]) -> dict:
-    complete = [r for r in runs.values() if r["start"] is not None and r["end"] is not None]
+    every = [r for r in runs.values() if r["start"] is not None and r["end"] is not None]
+    complete = [r for r in every if r["policy"] != "single"]
     if not complete:
         return {"bot_runs": 0}
     count = len(complete)
@@ -140,8 +211,12 @@ def measures(runs: dict[str, dict]) -> dict:
         result["action_variety_rate"] = round(statistics.fmean(variety), 3)
     if firsts:
         result["median_seconds_to_first_success"] = round(statistics.median(firsts), 1)
+    extra, balance = depth(every)
+    result.update(extra)
     return {"measures": result, "stuck_places": stuck_places.most_common(5),
-            "incomplete_runs": len(runs) - count}
+            "choices": balance, "policies": dict(sorted(Counter(
+                r["policy"] or "unset" for r in every).items())),
+            "incomplete_runs": len(runs) - len(every)}
 
 
 def main(argv: list[str] | None = None) -> int:
