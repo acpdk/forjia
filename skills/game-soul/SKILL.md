@@ -67,7 +67,8 @@ with `"auto": true`, and the guardian agent replaces every "the person approves"
    `docs/style-bible.md` and fill it: tone, palette, writing voice with a sample line, sound,
    music (one score: 2 to 8 instruments, key and mode, tempo range, a motif every cue quotes),
    cohesion rules (one checkable rule per domain at least for art, scenery, ui, music and sfx,
-   so every part looks and sounds like the same game), at least four references from three
+   so every part looks and sounds like the same game; art rules build on the brief's
+   `style_family` profile from `art-style-profiles`), at least four references from three
    media outside video games, the neighbours (best-known games of the genre and look, never
    copied), a seed trace for every system, the person's banned phrases. Run
    `python scripts/check_soul.py bible docs/style-bible.md`.

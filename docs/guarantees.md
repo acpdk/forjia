@@ -188,3 +188,14 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_orchestrator.py::test_extend_keeps_a_replaced_level_and_a_cut_task
 - Test: tests/skills/test_decision_cards_scripts.py::test_one_shot_run_asks_nothing_after_the_kickoff
 - Not tested: whether the levels a model builds after `extend` fit the trial's look and feel; the guardian and the soul review judge that in a real run (D13)
+
+## G21. Every art task follows one style family, and a capture that drifts from it is caught
+
+- Test: tests/skills/test_game_orchestrator.py::test_brief_without_a_fitting_style_family_is_refused
+- Test: tests/skills/test_game_orchestrator.py::test_every_art_task_follows_the_style_profile
+- Test: tests/skills/test_art_style_profiles_style_profile.py::test_every_profile_is_complete
+- Test: tests/skills/test_art_style_profiles_style_profile.py::test_smoothed_pixel_art_fails_the_grid
+- Test: tests/skills/test_art_style_profiles_style_profile.py::test_washed_out_cartoon_fails_saturation
+- Test: tests/skills/test_skill_gamedev_start.py::test_realistic_style_leans_to_unreal_at_aa_on_strong_windows
+- Test: tests/skills/test_skill_gamedev_start.py::test_realistic_style_never_overrides_weak_hardware
+- Not tested: shapes, outlines, light bands and taste; the capture check measures colour, saturation, value spread and the pixel grid only (D25)

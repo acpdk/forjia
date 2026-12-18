@@ -3,9 +3,11 @@
 
 Applies the criteria in assets/engine-matrix.md: editor OS support, hardware (Unreal and
 CryEngine deprioritised without a dedicated GPU or under 16 GB RAM), targets, scope, 2D/3D,
-cost preference and an engine the person named. A browser-only game (targets: web and
-nothing else) gets three.js first; three.js is blocked for any other target. Host data comes
-from a saved `forjia env detect` envelope (--env) or from --os/--ram-gb/--gpu flags.
+cost preference, the art style family and an engine the person named. Realistic 3D at aa
+or aaa scope leans to Unreal; an engine the style family's profile advises against loses
+points. A browser-only game (targets: web and nothing else) gets three.js first; three.js is
+blocked for any other target. Host data comes from a saved `forjia env detect` envelope
+(--env) or from --os/--ram-gb/--gpu flags.
 
 Exit codes: 0 at least one engine fits, 1 no engine fits, 2 bad input.
 """
@@ -44,6 +46,15 @@ TARGETS = {
 DESKTOP_TARGETS = {"o3de": {"windows", "linux"}, "cryengine": {"windows"}, "threejs": set()}
 BROWSER_ONLY_BONUS = 8  # outranks every fit score: the person's rule for web-only games
 SCOPES = ("jam", "indie", "aa", "aaa")
+# Style families from art-style-profiles/assets/profiles.json; kept here so this script runs alone.
+STYLES = ("pixel-art", "illustrated-2d", "low-poly", "cartoon", "toon", "hand-painted", "voxel",
+          "retro-3d", "realistic")
+STYLE_AVOID = {"pixel-art": {"unreal", "cryengine", "o3de"},
+               "illustrated-2d": {"cryengine", "o3de"},
+               "low-poly": {"cryengine"}, "cartoon": {"cryengine"}, "toon": {"cryengine"},
+               "hand-painted": {"cryengine"}, "voxel": {"cryengine"},
+               "retro-3d": {"unreal", "cryengine"}, "realistic": {"threejs"}}
+REALISTIC_BONUS = {"unreal": 5, "unity": 1}  # common practice: Lumen, Nanite, scanned libraries
 
 
 def host_from_env(path: Path) -> dict:
@@ -60,13 +71,14 @@ def target_key(target: str) -> str:
 
 
 def score_engine(engine: str, host: dict, answers: dict) -> dict:
-    score, reasons, blockers = 0, [], []
+    score, reasons, blockers, weak_host = 0, [], [], False
     if host["os"] not in EDITOR_OS[engine]:
         blockers.append(f"editor does not run on {host['os']}")
     if engine in HEAVY:
         ram = host.get("ram_gb")
         if not host.get("dedicated_gpu") or (ram is not None and ram < MIN_RAM_GB):
             score -= 4
+            weak_host = True
             reasons.append(f"deprioritised: needs a dedicated GPU and {MIN_RAM_GB}+ GB RAM")
     for target in answers["targets"]:
         if target in DESKTOP:
@@ -84,6 +96,7 @@ def score_engine(engine: str, host: dict, answers: dict) -> dict:
     if engine == "threejs" and not browser_only(answers):
         blockers.append("three.js is used only for games whose sole target is the web browser")
     score += fit_score(engine, answers, reasons)
+    score += style_score(engine, answers, reasons, weak_host)
     if engine == answers.get("prefer"):
         score += 10
         reasons.append("named by the person")
@@ -128,6 +141,24 @@ def fit_score(engine: str, answers: dict, reasons: list[str]) -> int:
     return score
 
 
+def style_score(engine: str, answers: dict, reasons: list[str], weak_host: bool) -> int:
+    style = answers.get("style")
+    if not style:
+        return 0
+    score = 0
+    if style == "realistic" and answers["dims"] == "3d" and answers["scope"] in ("aa", "aaa"):
+        if weak_host:
+            reasons.append("realistic look wanted, but this computer cannot run it well; offer "
+                           "grounded, stylised realism in the first engine instead")
+        elif engine in REALISTIC_BONUS:
+            score += REALISTIC_BONUS[engine]
+            reasons.append("realistic 3D at aa or aaa: real-time GI and dense geometry")
+    if engine in STYLE_AVOID.get(style, set()):
+        score -= 2
+        reasons.append(f"a poor fit for the {style} look (art-style-profiles)")
+    return score
+
+
 def rank(host: dict, answers: dict) -> list[dict]:
     results = [score_engine(e, host, answers) for e in ENGINES]
     return sorted(results, key=lambda r: (bool(r["blockers"]), -r["score"], r["engine"]))
@@ -145,6 +176,7 @@ def parse_args(argv):
     parser.add_argument("--paid-ok", choices=["yes", "no"], default="yes",
                         help="revenue-based or subscription licences acceptable")
     parser.add_argument("--prefer", choices=ENGINES, help="engine the person named")
+    parser.add_argument("--style", choices=STYLES, help="art style family (art-style-profiles)")
     parser.add_argument("--json", action="store_true", help="print JSON")
     return parser.parse_args(argv)
 
@@ -162,7 +194,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {error}", file=sys.stderr)
         return 2
     answers = {"dims": args.dims, "scope": args.scope, "paid_ok": args.paid_ok == "yes",
-               "prefer": args.prefer,
+               "prefer": args.prefer, "style": args.style,
                "targets": [t.strip() for t in args.targets.split(",") if t.strip()]}
     ranking = rank(host, answers)
     fits = [r for r in ranking if not r["blockers"]]

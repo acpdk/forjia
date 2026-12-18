@@ -739,3 +739,30 @@ def test_extend_keeps_a_replaced_level_and_a_cut_task(tmp_path):
     assert tasks["level-02"]["status"] == "skipped" and tasks["vfx"]["status"] == "skipped"
     assert tasks["level-02-small"]["status"] == "done"
     drive(plan)
+
+
+@pytest.mark.parametrize("change, expected", [
+    ({"style_family": None}, "'style_family' must be one of"),
+    ({"style_family": "anime"}, "'style_family' must be one of"),
+    ({"style_family": "voxel", "dims": "2d"}, "suits 3d, not 2d"),
+])
+def test_brief_without_a_fitting_style_family_is_refused(tmp_path, change, expected):
+    brief = copy.deepcopy(brief_of())
+    brief.update(change)
+    if brief["style_family"] is None:
+        del brief["style_family"]
+    path = tmp_path / "brief.json"
+    path.write_text(json.dumps(brief), encoding="utf-8")
+    code, out = run("check-brief", path)
+    assert code == 1
+    assert expected in "\n".join(out["data"]["problems"])
+
+
+@pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
+def test_every_art_task_follows_the_style_profile(tmp_path, brief):
+    _, plan = init(tmp_path, json.loads(brief.read_text(encoding="utf-8")))
+    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    for tid in ("art-direction", "characters", "environment-art", "vfx", "hud"):
+        assert "art-style-profiles" in tasks[tid]["skills"], tid
+    accepts = " ".join(tasks["art-direction"]["accept"])
+    assert "style_profile.py check" in accepts

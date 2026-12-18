@@ -8,6 +8,7 @@
   "dims": "2d",
   "genre": "puzzle",
   "art_style": "cut paper and stamp ink, sea greens and postbox red",
+  "style_family": "illustrated-2d",
   "references": ["Matisse cut-outs (shapes)", "Mini Metro (one gesture, rising pressure)"],
   "engine": "godot",
   "targets": ["android", "ios"],

@@ -135,6 +135,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Materials | textures, PBR, procedural materials, painting | `materials-procedural`, `texture-painting` |
 | 2D art | sprites, pixel art, icons, tiles | `art-2d`, `tilemaps` |
 | Look | lighting, mood, "too dark", colour | `lighting-and-mood`, `game-visuals` |
+| Art style | pixel art game, low poly, cartoon, cel shading, toon, hand-painted, voxel, retro, realistic, "doesn't look like the style" | `art-style-profiles` |
 | Effects | particles, explosions, magic | `vfx`, then the engine particle skill |
 | Camera | cutscenes, shots, camera follow | `cinematics-and-camera`, `camera-systems` |
 | Sound | sound effects, footsteps, hits | `audio-sfx`, `audio-design` |

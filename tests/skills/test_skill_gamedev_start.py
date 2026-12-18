@@ -1,5 +1,6 @@
 """Tests for skills/gamedev-start/scripts/recommend_engine.py."""
 
+import importlib.util
 import json
 import subprocess
 import sys
@@ -83,3 +84,47 @@ def test_bad_input_exit_2():
     result = subprocess.run([sys.executable, str(SCRIPT), "--dims", "3d", "--scope", "jam"],
                             capture_output=True, text=True)
     assert result.returncode == 2
+
+
+def test_realistic_style_leans_to_unreal_at_aa_on_strong_windows():
+    code, report = run("--os", "windows", "--ram-gb", "32", "--gpu", "yes", "--dims", "3d",
+                       "--scope", "aa", "--targets", "windows", "--style", "realistic")
+    assert code == 0
+    assert report["recommended"] == "unreal"
+
+
+def test_realistic_style_never_overrides_weak_hardware():
+    code, report = run("--os", "windows", "--ram-gb", "16", "--gpu", "no", "--dims", "3d",
+                       "--scope", "aaa", "--targets", "windows", "--style", "realistic")
+    assert code == 0
+    assert report["recommended"] != "unreal"
+    unreal = next(r for r in report["ranking"] if r["engine"] == "unreal")
+    assert any("stylised realism" in reason for reason in unreal["reasons"])
+
+
+def test_realistic_style_at_indie_keeps_godot():
+    code, report = run("--os", "windows", "--ram-gb", "64", "--gpu", "yes", "--dims", "3d",
+                       "--scope", "indie", "--targets", "windows", "--style", "realistic")
+    assert code == 0
+    assert report["recommended"] == "godot"
+
+
+def test_style_the_profile_advises_against_loses_points():
+    _, plain = run("--os", "windows", "--ram-gb", "64", "--gpu", "yes", "--dims", "2d",
+                   "--scope", "aaa", "--targets", "windows")
+    _, pixel = run("--os", "windows", "--ram-gb", "64", "--gpu", "yes", "--dims", "2d",
+                   "--scope", "aaa", "--targets", "windows", "--style", "pixel-art")
+    score = {r["engine"]: r["score"] for r in plain["ranking"]}
+    styled = {r["engine"]: r["score"] for r in pixel["ranking"]}
+    assert styled["unreal"] == score["unreal"] - 2
+    assert styled["godot"] == score["godot"]
+
+
+def test_style_list_matches_the_profiles():
+    profiles = json.loads((SCRIPT.parents[2] / "art-style-profiles/assets/profiles.json")
+                          .read_text(encoding="utf-8"))["families"]
+    spec = importlib.util.spec_from_file_location("recommend_engine", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert set(module.STYLES) == set(profiles)
+    assert {k: set(v["engine"]["avoid"]) for k, v in profiles.items()} == module.STYLE_AVOID

@@ -8,6 +8,7 @@
   "dims": "2d",
   "genre": "arcade",
   "art_style": "flat vector shapes, three colours",
+  "style_family": "illustrated-2d",
   "engine": "threejs",
   "targets": ["web"],
   "platform": {"profiles": [{"device": "pc", "orientation": "landscape", "resolutions": ["1920x1080"]}]},

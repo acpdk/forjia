@@ -62,7 +62,7 @@ starts, and none is asked again later; a phased run only adds the key cards of i
 | Which odd rule defines the game? | three rules built from the seed and the feeling, each with what it does to play / no odd rule, closer to the genre / Other | *Always*, after the feeling; store as `soul.odd_rule` |
 | 2D, 3D or 2.5D? | 2D (cheapest for a first game) / 3D / 2.5D (3D seen from a fixed angle) | *Always* |
 | Genre | 3 genres closest to their pitch, each with an example game | *Always* |
-| Look | 3 styles that fit the pitch, the seed and 2D/3D, each with a reference from outside games (a film, a painter, a craft) and none the genre's default look | *Always* |
+| Look | 3 styles that fit the pitch, the seed and 2D/3D, each a style family from `art-style-profiles` (pixel art, illustrated 2D, low poly, colourful cartoon, toon, hand-painted, voxel, retro 3D, realistic) with one trait sentence and a reference from outside games (a film, a painter, a craft), and none the genre's default look | *Always*; store the person's words as `art_style` and the family as `style_family` |
 | Size of the project | indie / jam / aa / aaa, using the size table | *Always* |
 | Which device is it for? | PC: a computer with a 1920x1080 screen, keyboard, mouse and gamepad (recommended unless the pitch is a phone game) / mobile: phones and tablets, played by touch / both, each designed for its own device (two control schemes, UI sizes and level lengths: more work) | *Always*, after the size; store as `platform.profiles` (`platform-profile`) |
 | Which screens must it support? | PC: 1920x1080 / 1080p plus 1440p, 4K and ultrawide; mobile: tall phones and tablets / phones only | *Always*, right after the device; the first resolution is the base the UI is laid out at |
@@ -99,8 +99,10 @@ starts, and none is asked again later; a phased run only adds the key cards of i
    recommended option. Explain scope tiers with the table in the script, then confirm the tier.
    Record each answer in `.forjia/decisions.json` (`decision-cards`).
 3. **Recommend the engine.** Run
-   `python scripts/recommend_engine.py --env .forjia/env.json --dims 3d --scope indie --targets windows,linux --paid-ok yes`
-   (fill in their answers; add `--prefer ENGINE` when they named one). It applies the criteria in
+   `python scripts/recommend_engine.py --env .forjia/env.json --dims 3d --scope indie --targets windows,linux --paid-ok yes --style low-poly`
+   (fill in their answers; add `--prefer ENGINE` when they named one). `--style` takes the look
+   card's family: realistic 3D at aa or aaa leans to Unreal when the computer can run it, and an
+   engine the family's profile advises against loses points. It applies the criteria in
    [the engine matrix](assets/engine-matrix.md) and returns a ranked list with reasons and
    blockers. Ask the engine card: the first choice (recommended) and one or two alternatives, one
    sentence each, plus "Other". Their named engine wins unless it is blocked on their OS; then
