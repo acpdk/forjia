@@ -22,8 +22,9 @@ sentence which skill you are using and why, and do the work.
 - The person asks "what next", "continue", "keep going" or "where are we".
 - A skill finished and the next step belongs to another discipline.
 
-**Not this skill:** no project and no `game.yaml` (`gamedev-start`); "just make me any game now"
-with no setup (`game-loop`); one throwaway mechanic test (`prototype-fast`).
+**Not this skill:** no project and no `game.yaml`, including "make me a game" (`gamedev-start`,
+which runs the one-shot kickoff); a one-shot run in progress (`game-orchestrator`); one
+throwaway mechanic test (`prototype-fast`).
 
 ## Inputs
 
@@ -34,6 +35,8 @@ with no setup (`game-loop`); one throwaway mechanic test (`prototype-fast`).
   engine; offer `gamedev-start` to write the missing `game.yaml`.
 - `docs/game-sheet.md`, `docs/milestones.md` and `docs/status.md` when the question is "what next".
 - `.forjia/decisions.json`: choices already taken; never ask again what is recorded there.
+- `collaboration.mode` in `game.yaml`: `oneshot` hands the whole request to `game-orchestrator`
+  (step 1); missing or `guided` routes request by request as below.
 - Each skill you load lists its own `## Decision points`; ask them as cards when its workflow
   reaches them. `collaboration.questions` in `game.yaml` (`few`, `normal`, `many`; missing means
   `normal`) sets how many cards to ask. Vendored upstream skills have no Decision points and keep
@@ -43,6 +46,12 @@ with no setup (`game-loop`); one throwaway mechanic test (`prototype-fast`).
 
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
+
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -54,7 +63,10 @@ free "Other" option.
 ## Workflow
 
 1. **Locate the project.** Read `game.yaml`. If it is missing and there are no engine files, hand
-   off to `gamedev-start`. If it is missing but engine files exist, keep that engine.
+   off to `gamedev-start`. If it is missing but engine files exist, keep that engine. If it has
+   `collaboration.mode: oneshot` and `.forjia/brief.json` exists, hand off to
+   `game-orchestrator`: it resumes the run, or adds the request to the plan as new tasks
+   without asking anything.
 2. **Name the stage.** Match the request to a row in [Route by stage](#route-by-stage). A request
    about how something *feels or reads to the player* is a design or craft skill; a request about
    *making it work in the engine* is an engine skill. Many requests need one of each: load the
@@ -91,7 +103,8 @@ free "Other" option.
 
 | Stage | The person says | Skill |
 |---|---|---|
-| Start | "new game", "which engine", "what tools do I need" | `gamedev-start`, `tool-setup` |
+| Start | "new game", "make me a game", "which engine", "what tools do I need" | `gamedev-start`, `tool-setup` |
+| Whole game | "build all of it", "continue the run", a one-shot project | `game-orchestrator` |
 | Plan | "how big", "milestones", "cut features", "what next" | `scope-and-milestones`, `game-sheet-template` |
 | Vision | "what is the game about", pillars, core loop | `design-pillars` |
 | Mechanics | rules, player actions, choices, difficulty, progression, rewards | `mechanics-design`, `design-lessons` |

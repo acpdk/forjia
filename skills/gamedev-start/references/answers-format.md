@@ -26,7 +26,7 @@ validates them against `schemas/game.schema.json`. Required: `game.name` (lowerc
   "conventions": {"units": "meters", "up_axis": "y", "exchange_3d": "gltf", "exchange_audio": "ogg"},
   "budgets": {"triangles_hero_character": 30000, "texture_memory_mb": 1024, "build_size_mb": 2000},
   "milestone": "concept",
-  "collaboration": {"questions": "normal"}
+  "collaboration": {"mode": "oneshot"}
 }
 ```
 
@@ -41,3 +41,5 @@ Notes:
   use meters and `y`; O3DE and CryEngine use meters and `z`. See `asset-conventions`.
 - `budgets`: start values per scope come from `scope-and-milestones`; omit them at jam scope.
 - `milestone`: always `concept` for a new game.
+- `collaboration`: `{"mode": "oneshot"}` after a one-shot kickoff; guided mode uses
+  `{"mode": "guided", "questions": "normal"}` (`few`, `normal` or `many`).

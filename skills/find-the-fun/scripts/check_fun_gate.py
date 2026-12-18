@@ -15,8 +15,15 @@ assets/fun-gate.json) and checks that:
   least one round tested by someone other than the author;
 - verdict "killed" needs the last round's decision "kill" and a verdict reason.
 
+Bot mode ("mode": "bot", used by one-shot runs, see references/bot-fun-gate.md) replaces
+testers with bot playthroughs: each round needs at least the scope minimum of bot runs (jam 20,
+indie 50, aa 100, aaa 200; common practice), a bot log path and, for "passed", the core bot
+measures inside their bands (completion 0.2-0.95, stuck at most 0.1, action variety at least
+0.5; common practice) and "reviewer_confirmed": true from a fresh reviewer agent.
+
 With --require-passed (for the router, before content production) it also fails unless the
-verdict is "passed" and owner_confirmed is true.
+verdict is "passed" and owner_confirmed is true (people mode) or reviewer_confirmed is true
+(bot mode).
 
 Usage: check_fun_gate.py [GATE.json] [--json] [--require-passed]
 Default path: .forjia/fun-gate.json. Exit codes: 0 pass, 1 problems, 2 bad input.
@@ -48,6 +55,13 @@ DECISIONS = {"keep", "change", "kill"}
 VERDICTS = {"open", "passed", "killed"}
 SOURCES = {"self", "team", "friends_family", "community", "audience", "colleagues"}
 CORE_MEASURES = ("voluntary_replay_rate", "median_minutes_played", "explained_goal")
+MODES = ("people", "bot")
+MIN_BOT_RUNS = {"jam": 20, "indie": 50, "aa": 100, "aaa": 200}  # per round; common practice
+BOT_CORE = ("completion_rate", "stuck_rate", "action_variety_rate",
+            "median_seconds_to_first_success")
+# Bands a passing bot round stays inside (common practice proxies for "learnable, not trivial").
+BOT_BANDS = {"completion_rate": (0.2, 0.95), "stuck_rate": (0.0, 0.1),
+             "action_variety_rate": (0.5, 1.0)}
 COUNT_MEASURES = ("explained_goal", "asked_to_play_again", "finished_test")
 MAX_COUNT = 1_000_000  # more testers than this in one round is a typing error
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -163,6 +177,10 @@ def check_measures(label: str, measures, testers: int | None, problems: list[str
             found = number(value)
             if found is None or not 0 <= found <= 1:
                 problems.append(f"{label}: {key} must be a number from 0 to 1")
+        elif "seconds" in key:
+            found = number(value)
+            if found is None or found < 0:
+                problems.append(f"{label}: {key} must be a number of seconds >= 0")
         elif key.endswith("_minutes") or key.startswith("median_minutes") or \
                 key.startswith("minutes_"):
             found = number(value)
@@ -194,8 +212,20 @@ def check_change(label: str, change, problems: list[str], warnings: list[str]) -
         warnings.append(f"{label}: 'change' contains \"and\"; make sure it is one change")
 
 
+def check_bot_players(label: str, rnd: dict, minimum: int, problems: list[str]) -> None:
+    runs = whole(rnd.get("bot_runs"))
+    if runs is None:
+        problems.append(f"{label}: 'bot_runs' must be a whole number of bot playthroughs")
+    elif runs < minimum:
+        problems.append(f"{label}: {runs} bot run(s); this scope needs at least {minimum} per "
+                        "round (common practice)")
+    if text(rnd.get("bot_log")) is None:
+        problems.append(f"{label}: 'bot_log' must name the JSONL log the measures come from")
+    check_measures(label, rnd.get("measures"), None, problems)
+
+
 def check_round(rnd: dict, expected: int, minimum: int, problems: list[str],
-                warnings: list[str]) -> tuple[str | None, bool]:
+                warnings: list[str], mode: str = "people") -> tuple[str | None, bool]:
     """Check one round; return its decision and whether only the author tested it."""
     label = f"round {expected}"
     if whole(rnd.get("round")) != expected:
@@ -207,6 +237,12 @@ def check_round(rnd: dict, expected: int, minimum: int, problems: list[str],
     if not (isinstance(build, str) and build in BUILDS):
         problems.append(f"{label}: 'build' must be one of {', '.join(sorted(BUILDS))}; "
                         f"got {build!r}")
+    if mode == "bot":
+        if build == "paper":
+            problems.append(f"{label}: a bot cannot play a paper test; use greybox or "
+                            "engine_prototype")
+        check_bot_players(label, rnd, minimum, problems)
+        return check_decision(label, rnd, problems, warnings), False
     testers = whole(rnd.get("testers"))
     first = whole(rnd.get("first_time_testers"))
     if testers is None:
@@ -236,6 +272,11 @@ def check_round(rnd: dict, expected: int, minimum: int, problems: list[str],
                 problems.append(f"{label}: tested only by the author but claims "
                                 f"{first} first-time tester(s)")
     check_measures(label, rnd.get("measures"), testers, problems)
+    return check_decision(label, rnd, problems, warnings), self_only
+
+
+def check_decision(label: str, rnd: dict, problems: list[str],
+                   warnings: list[str]) -> str | None:
     for key in ("observations",):
         value = rnd.get(key)
         if value is not None and not (isinstance(value, list)
@@ -249,7 +290,7 @@ def check_round(rnd: dict, expected: int, minimum: int, problems: list[str],
         problems.append(f"{label}: needs a 'reason' for its decision")
     if decision == "change":
         check_change(label, rnd.get("change"), problems, warnings)
-    return decision, self_only
+    return decision
 
 
 def check(gate: dict) -> tuple[list[str], list[str], dict]:
@@ -259,7 +300,11 @@ def check(gate: dict) -> tuple[list[str], list[str], dict]:
     if not (isinstance(scope, str) and scope in SCOPES):
         problems.append(f"scope: must be one of {', '.join(SCOPES)}; got {scope!r}")
         scope = "indie"
-    minimum = MIN_TESTERS[scope]
+    mode = gate.get("mode", "people")
+    if mode not in MODES:
+        problems.append(f"mode: must be people or bot; got {mode!r}")
+        mode = "people"
+    minimum = MIN_BOT_RUNS[scope] if mode == "bot" else MIN_TESTERS[scope]
     if text(gate.get("game")) is None:
         warnings.append("game: no name; add it so the gate file is easy to recognise")
     hypotheses = check_hypotheses(gate, problems, warnings)
@@ -272,7 +317,7 @@ def check(gate: dict) -> tuple[list[str], list[str], dict]:
             problems.append(f"round {index}: must be an object")
             decisions.append(None)
             continue
-        decision, self_only = check_round(rnd, index, minimum, problems, warnings)
+        decision, self_only = check_round(rnd, index, minimum, problems, warnings, mode)
         decisions.append(decision)
         self_only_rounds += self_only
         when = parse_date(rnd.get("date"))
@@ -285,16 +330,23 @@ def check(gate: dict) -> tuple[list[str], list[str], dict]:
     rounds = len(gate["rounds"])
     if rounds > ROUND_LIMIT[scope]:
         warnings.append(f"{rounds} rounds, above the {ROUND_LIMIT[scope]} planned for {scope} "
-                        "(common practice): ask whether to keep iterating or try another idea")
+                        "(common practice): " + ("the reviewer decides keep or kill now"
+                                                 if mode == "bot" else
+                                                 "ask whether to keep iterating or try another "
+                                                 "idea"))
 
     verdict = gate.get("verdict")
     if not (isinstance(verdict, str) and verdict in VERDICTS):
         problems.append(f"verdict: must be open, passed or killed; got {verdict!r}")
         verdict = None
-    confirmed = gate.get("owner_confirmed")
+    confirmed = gate.get("owner_confirmed", False if mode == "bot" else None)
     if not isinstance(confirmed, bool):
         problems.append("owner_confirmed: must be true or false")
         confirmed = False
+    reviewed = gate.get("reviewer_confirmed", False)
+    if not isinstance(reviewed, bool):
+        problems.append("reviewer_confirmed: must be true or false")
+        reviewed = False
     last = decisions[-1] if decisions else None
     if verdict == "passed":
         if last != "keep":
@@ -302,15 +354,21 @@ def check(gate: dict) -> tuple[list[str], list[str], dict]:
                             f"got {last!r}")
         last_round = gate["rounds"][-1] if rounds else None
         measures = last_round.get("measures") if isinstance(last_round, dict) else None
-        missing = [m for m in CORE_MEASURES
-                   if not isinstance(measures, dict) or m not in measures]
+        core = BOT_CORE if mode == "bot" else CORE_MEASURES
+        missing = [m for m in core if not isinstance(measures, dict) or m not in measures]
         if rounds and missing:
             problems.append("verdict 'passed' needs these measures in the last round: "
                             + ", ".join(missing))
-        if rounds and self_only_rounds == rounds:
+        if mode == "bot":
+            problems += band_problems(measures if isinstance(measures, dict) else {})
+            warnings.append("passed by bot playthroughs and a reviewer agent, not by people; "
+                            "watch first-time players before spending money on the game")
+            if not reviewed:
+                warnings.append("bot verdict 'passed' is not confirmed by a fresh reviewer yet")
+        elif rounds and self_only_rounds == rounds:
             problems.append("verdict 'passed' but every round was tested only by the author; "
                             "test with people who have not seen the game")
-        if not confirmed:
+        if mode == "people" and not confirmed:
             warnings.append("verdict 'passed' is not confirmed by the owner yet; ask the "
                             "verdict card before content production")
     elif verdict == "killed":
@@ -320,16 +378,28 @@ def check(gate: dict) -> tuple[list[str], list[str], dict]:
         if text(gate.get("verdict_reason")) is None:
             problems.append("verdict 'killed' needs a 'verdict_reason': what was learned")
     elif verdict == "open" and last in {"keep", "kill"}:
-        warnings.append(f"last round decided '{last}' but the verdict is still open; ask the "
-                        "verdict card")
+        warnings.append(f"last round decided '{last}' but the verdict is still open; "
+                        + ("write the reviewer's verdict" if mode == "bot"
+                           else "ask the verdict card"))
     if verdict == "passed" and text(gate.get("verdict_reason")) is None:
         warnings.append("verdict 'passed' has no 'verdict_reason'")
 
     data = {"game": gate.get("game") if isinstance(gate.get("game"), str) else None,
             "scope": scope, "min_testers": minimum, "hypotheses": hypotheses,
             "rounds": rounds, "last_decision": last, "verdict": verdict,
-            "owner_confirmed": confirmed}
+            "owner_confirmed": confirmed, "mode": mode, "reviewer_confirmed": reviewed,
+            "confirmed": confirmed if mode == "people" else reviewed}
     return problems, warnings, data
+
+
+def band_problems(measures: dict) -> list[str]:
+    found = []
+    for key, (low, high) in BOT_BANDS.items():
+        value = number(measures.get(key))
+        if value is not None and not low <= value <= high:
+            found.append(f"verdict 'passed' needs {key} from {low} to {high} (common "
+                         f"practice); the last round has {value}")
+    return found
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -338,7 +408,8 @@ def main(argv: list[str] | None = None) -> int:
                         help=f"fun gate file (default {DEFAULT_PATH})")
     parser.add_argument("--json", action="store_true", help="print one JSON object")
     parser.add_argument("--require-passed", action="store_true",
-                        help="also fail unless the verdict is passed and owner_confirmed is true")
+                        help="also fail unless the verdict is passed and confirmed (owner in "
+                             "people mode, reviewer in bot mode)")
     args = parser.parse_args(argv)
     try:
         gate = load(Path(args.path))
@@ -347,13 +418,14 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"ok": False, "summary": str(exc), "data": {}, "warnings": [],
                           "next": None}) if args.json else f"error: {exc}")
         return 2
-    if args.require_passed and not (data["verdict"] == "passed" and data["owner_confirmed"]):
-        problems.append(f"gate not passed: verdict {data['verdict']!r}, owner_confirmed "
-                        f"{data['owner_confirmed']}; content production waits for a passed, "
-                        "owner-confirmed gate (find-the-fun)")
+    if args.require_passed and not (data["verdict"] == "passed" and data["confirmed"]):
+        who = "owner_confirmed" if data["mode"] == "people" else "reviewer_confirmed"
+        problems.append(f"gate not passed: verdict {data['verdict']!r}, {who} "
+                        f"{data['confirmed']}; content production waits for a passed, "
+                        "confirmed gate (find-the-fun)")
     ok = not problems
     summary = (f"Fun gate checks pass: verdict {data['verdict']}, {data['rounds']} round(s), "
-               f"owner confirmed: {str(data['owner_confirmed']).lower()}." if ok
+               f"{data['mode']} mode, confirmed: {str(data['confirmed']).lower()}." if ok
                else f"{len(problems)} fun-gate problem(s).")
     data["problems"] = problems
     if args.json:

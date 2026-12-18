@@ -1,0 +1,22 @@
+{
+  "game": "lantern-keeper",
+  "date": "2026-12-17",
+  "pitch": "A lighthouse keeper defends the coast from storms that carry memories.",
+  "player_experience": "Calm tension: every detour into the dark might pay off.",
+  "core_loop": "Explore a floor, ration lamp oil, find secrets that refill it, climb.",
+  "scope": "indie",
+  "dims": "3d",
+  "genre": "platformer",
+  "art_style": "stylized low poly, warm lamp light against blue storms",
+  "engine": "godot",
+  "targets": ["windows", "linux"],
+  "effort": "overdrive",
+  "content": {"levels": 5, "narrative": true, "combat": false, "enemies": true,
+              "economy": false, "multiplayer": "none", "languages": ["en"], "publish": true},
+  "acceptance": [
+    {"id": "A1", "criterion": "The game runs from the title screen to the ending.", "check": "bot full run ends with result=win"},
+    {"id": "A2", "criterion": "Steady 60 fps on the reference machine.", "check": "performance-budgets frame stats report"}
+  ],
+  "allowed": {"install_tools": true, "paid_tools": false, "network": true},
+  "constraints": []
+}

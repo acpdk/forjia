@@ -43,6 +43,12 @@ by the engine skills.
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | What style should the effects have? | Match the game's art style (consistent) / Stylised, bold shapes and colours / Realistic smoke, sparks and fire / Pixel-art flipbooks | *Always*, before step 1; ask for one reference game and show one sample effect when cheap |

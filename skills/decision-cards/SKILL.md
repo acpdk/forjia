@@ -31,8 +31,10 @@ explicit yes (`gamedev-start`, `tool-setup`, `release-checklist`).
 ## Inputs
 
 - The decision point and its options from the skill you are running.
-- `game.yaml`: `game.scope`, `game.art_style`, `game.genre`, and `collaboration.questions`
-  (`few`, `normal` or `many`; missing means `normal`).
+- `game.yaml`: `game.scope`, `game.art_style`, `game.genre`, `collaboration.mode` (`oneshot` or
+  `guided`; missing means `guided`) and `collaboration.questions` (`few`, `normal` or `many`;
+  missing means `normal`).
+- `.forjia/brief.json` in a one-shot run: the kickoff answers that settle most later choices.
 - `.forjia/decisions.json`: decisions already taken. Never ask again what is recorded there unless
   the person reopens it.
 
@@ -42,37 +44,42 @@ This skill (`decision-cards`) is the format. Its own choice is how many cards to
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How involved do you want to be? | normal: I ask at each creative choice / many: also ask about details and technical trade-offs / few: only the big choices, you decide the rest | *Always*, at the start of a new game (`gamedev-start`), or when the person says "ask me more" or "ask me less" |
+| How involved do you want to be? | normal: I ask at each creative choice / many: also ask about details and technical trade-offs / few: only the big choices, you decide the rest | *Always* in guided mode, at the start of a new game (`gamedev-start`), or when the person says "ask me more" or "ask me less". In one shot the kickoff round replaces it |
 
 ## Workflow
 
-1. **Decide whether to ask.** Ask when the choice is on the skill's decision list or changes what
+1. **One shot: answer it yourself.** With `collaboration.mode: oneshot`, cards are shown only in
+   the kickoff round (`gamedev-start`), and their entries carry `"kickoff": true`. After `.forjia/brief.json` exists, never show a card:
+   take the option the brief or the pillars imply, else the recommended one, record it with
+   `"auto": true` and a `reason` (step 7), and keep working. In a parallel run, workers put the
+   decision in their report and the orchestrator records it (`game-orchestrator`).
+2. **Decide whether to ask (guided).** Ask when the choice is on the skill's decision list or changes what
    the player experiences, scope, time or money. With `collaboration.questions: few`, ask only the
    decisions marked *Always*; with `many`, also offer cards for detail choices (exact colours,
    timings, names) and visible technical trade-offs (resolution, frame rate target, online service).
-2. **Build the card.** One question, verb first, in the person's language, no jargon (explain a
+3. **Build the card.** One question, verb first, in the person's language, no jargon (explain a
    needed term in four words). Two to four options, each with a short label, one plain sentence
    on what it means for the game, and a known example when it helps ("like *Hades*"). Put the
    recommended option first, marked "(recommended)", with a one-line reason tied to their game.
    Options must really differ; never pad to reach four.
-3. **Always offer the free option last:** "Other: describe what you want in your own words."
+4. **Always offer the free option last:** "Other: describe what you want in your own words."
    In a text card it is the last numbered line. In a built-in choice prompt that already shows its
    own free-text field (Claude Code's `AskUserQuestion` does), that field is the free option; if
    the prompt has no free-text field, make the last choice "Other" and ask for their words after.
-4. **Show it.** If the AI tool has a built-in choice prompt, use it: the card question as the
+5. **Show it.** If the AI tool has a built-in choice prompt, use it: the card question as the
    question, a short header (Claude Code allows 12 characters), options as choices (2–4 each), the
    consequence and reason as each option's description, "(recommended)" in the first label.
    Otherwise print the [text card](assets/card-template.md) exactly. One card per message; a
    prompt that shows several questions at once (Claude Code: up to 4) may take up to three
    related cards. Check a text card with `python scripts/check_card.py card.md` when unsure.
-5. **Read the answer.** A number or label picks that option. "You decide", "whatever" or no
+6. **Read the answer.** A number or label picks that option. "You decide", "whatever" or no
    preference picks the recommended one; say so. A free answer: restate it as a concrete choice
    in one sentence ("So: pixel art at 32 px, warm palette, like *Eastward*. Right?") and ask one
    follow-up card only if a part that matters is still open.
-6. **Record it.** Append to `.forjia/decisions.json` (see [decision log](references/decision-log.md)),
+7. **Record it.** Append to `.forjia/decisions.json` (see [decision log](references/decision-log.md)),
    then run `python scripts/check_decisions.py .forjia/decisions.json`. Write the result where the
    skill keeps it too (`game.yaml`, `docs/game-sheet.md`, the design doc).
-7. **Keep going.** Continue the work with the choice; do not wait on decisions that are not needed
+8. **Keep going.** Continue the work with the choice; do not wait on decisions that are not needed
    yet. Group later decisions into the next card when their turn comes.
 
 ## Defaults
@@ -100,6 +107,7 @@ This skill (`decision-cards`) is the format. Its own choice is how many cards to
 |---|---|---|
 | Card format (text cards) | `python scripts/check_card.py card.md` | exit 0: one question, 2–4 options, one recommended, free option last |
 | Decisions recorded | `python scripts/check_decisions.py .forjia/decisions.json` | exit 0: every entry has question, choice and source skill |
+| No card after the kickoff (one shot) | `python scripts/check_decisions.py .forjia/decisions.json --oneshot-since YYYY-MM-DD` with the brief's date | exit 0: every entry from the kickoff on is `kickoff` or `auto` |
 
 ## Gotchas
 
@@ -109,6 +117,7 @@ This skill (`decision-cards`) is the format. Its own choice is how many cards to
 | The person keeps typing long answers | The options missed what they wanted | Use their words to shape the next card's options |
 | Cards about engine versions or formats | Asking what the skill should decide | Decide, say what you chose in one line |
 | The same question asked twice | Decision not recorded | Read `.forjia/decisions.json` before every card |
+| A card appears in the middle of a one-shot run | Guided habit | After the kickoff, decide, record with `"auto": true`, continue |
 | Four options that barely differ | Padding | Drop to two or three real choices |
 | Work stops while waiting for an answer | Card asked too early | Ask only when the choice is needed; continue other work meanwhile |
 | No free option because "the tool adds one" | The tool did not | Add the "Other" line yourself unless it is visible |
@@ -130,7 +139,8 @@ words. If you'd like more or fewer questions, just say so."
 
 ## Related skills
 
-- `gamedev-start`: the first interview, asked as cards.
+- `gamedev-start`: the first interview, asked as cards; in one shot, the only round of cards.
+- `game-orchestrator`: records the automatic decisions of a one-shot run.
 - `gamedev-router`: routes the work; each skill it loads lists its decision points.
 - `design-pillars`: pillars are the tie-breaker when recommending an option.
 

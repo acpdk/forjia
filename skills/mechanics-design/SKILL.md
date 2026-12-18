@@ -48,6 +48,12 @@ prototype is fun and the keep/change/kill gate (`find-the-fun`); lessons from pa
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always
 a free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | How hard should the game be? | fair challenge with assists: hard but readable, assists for anyone who wants them, like *Celeste* / relaxed: little failure, like cosy farming games / punishing: failure costs a lot and mastery is the reward, like *Dark Souls* (narrower audience) | *Always*, at step 6, unless `combat-design` already recorded its difficulty card (then reuse that answer) |

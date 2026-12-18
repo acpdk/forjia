@@ -1,0 +1,22 @@
+{
+  "game": "tide-tapper",
+  "date": "2026-12-17",
+  "pitch": "Tap to keep a tiny boat afloat between waves that grow with every beat of the music.",
+  "player_experience": "A minute of panic that always ends in a laugh and one more try.",
+  "core_loop": "Read the next wave, tap to time the hop, survive, score, retry instantly.",
+  "scope": "jam",
+  "dims": "2d",
+  "genre": "arcade",
+  "art_style": "flat vector shapes, three colours",
+  "engine": "godot",
+  "targets": ["web"],
+  "effort": "arcade",
+  "content": {"levels": 1, "narrative": false, "combat": false, "enemies": false,
+              "economy": false, "multiplayer": "none", "languages": ["en"], "publish": true},
+  "acceptance": [
+    {"id": "A1", "criterion": "The web build loads and plays in a browser.", "check": "Playwright run of the exported build reaches game over"},
+    {"id": "A2", "criterion": "A round lasts between 30 and 120 seconds.", "check": "median_seconds_played in the final bot round"}
+  ],
+  "allowed": {"install_tools": true, "paid_tools": false, "network": true},
+  "constraints": ["Only free tools"]
+}

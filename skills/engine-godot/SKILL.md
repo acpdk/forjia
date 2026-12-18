@@ -41,6 +41,12 @@ default engine for jam and indie scope: free, small, text-based scenes, and a fu
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Install Godot's export templates now (needed to make a playable build)? | Yes, for your exact Godot version (recommended: builds work right away) / later, when we make the first build | *Always*, at step 8 when the build reports no export template |

@@ -53,6 +53,12 @@ multiplayer or an open world should plan one tier up.
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | How big should this game be? | The tier that fits your time and team from the table (recommended) / one tier smaller: finish sooner, fewer features / one tier larger: more content, months longer | *Always*, at step 1 |
@@ -79,7 +85,9 @@ free "Other" option.
 7. **Review at the end.** Check each exit criterion with its artifact; run
    `python <skills>/gamedev-method/scripts/check_debt.py docs/debt.md --closing CURRENT`;
    play the build (or ask the person to) with a concrete task; from vertical slice on, run
-   `playtesting` with people outside the project.
+   `playtesting` with people outside the project. In a one-shot run the review is a checkpoint,
+   not a pause: `game-orchestrator` moves the milestone when every task of the phase is done
+   and reviewed, bot playtests replace people, and the run continues.
 8. **Move on.** Only when the review passes (if a criterion fails, ask the failed-review card):
    `python scripts/set_milestone.py --to NEXT --dry-run`, then without `--dry-run`, then
    `forjia project validate`. Write the next milestone's exit criteria before starting it.

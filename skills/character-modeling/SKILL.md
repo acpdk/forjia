@@ -45,6 +45,12 @@ environments (`blender-modeling`), rigging (`blender-rigging-anim`), motion (`an
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Where do the reference images come from? | You give me front, side and back images (matches your idea exactly) / I make concept art for you to approve (`create-game-assets`) / Start from a generated or kitbashed base mesh you approve | *Always*, before step 1, when no approved reference exists |

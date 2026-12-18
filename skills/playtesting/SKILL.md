@@ -40,6 +40,12 @@ tracking process and audits (`gamedev-method`).
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Who should play? | People who match your audience and have not seen the game (most useful findings) / Friends and family (easiest to find, kinder answers) / Strangers from an online community (wider mix, harder to watch) | *Always*, before step 3 |
@@ -61,7 +67,10 @@ free "Other" option.
    - Where the engine skill offers scripted input, play the critical path and fail on timeout (a
      soft-lock). See [AI playtests](references/ai-playtests.md).
 3. **Recruit 3–5 participants per round** (ask the who and rounds cards) who match the audience and
-   have not seen the game.
+   have not seen the game. In a one-shot run there are no participants: steps 3–5 become bot
+   rounds (scripted and random-with-goal playthroughs logged as in `find-the-fun` bot mode),
+   the issue log is filled from bot logs and captures, and the report states that no person
+   has played yet.
 4. **Run each session** (ask the how-to-watch card) with the
    [observer sheet](assets/observer-sheet.md): give the task, ask them to think aloud, do not explain, do not
    help (except to unblock a crash after noting it), record screen and voice, timestamp every

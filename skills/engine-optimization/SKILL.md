@@ -49,6 +49,12 @@ changes the look. The weakest-device, smoothness and "too slow: what gives?" car
 `performance-budgets`; read their answers from `.forjia/decisions.json` and ask them through that
 skill only if they are missing (steps 1 and 5).
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Should the game use the engine's heaviest lighting and detail features? | only where the weakest target holds its budget, with a cheaper preset for the rest / everywhere, and drop weaker hardware / off: baked lighting and classic LODs (runs on most hardware, more set-up work) | *Always* for 3D games, at step 5, when Nanite, Lumen, SDFGI or ray tracing is on or proposed |
@@ -135,7 +141,7 @@ rate; fixing the other side changes nothing (upstream `performance-optimization`
 | Route passes | `python ../performance-budgets/scripts/frame_stats.py runs/<route>/*.csv --json` | exit 0 on every target device |
 | Log is honest | `python scripts/check_perf_log.py docs/perf-log.json --json` | exit 0; every kept entry improved or held both numbers |
 | Bottleneck shown | profiler capture or screenshot per log entry, saved next to the runs | the named cost is visible in it |
-| Look kept | `forjia engine capture` before and after for visible changes | the person approved each visible loss |
+| Look kept | `forjia engine capture` before and after for visible changes | the person approved each visible loss (one-shot run: a fresh reviewer accepted it against the art direction) |
 | Memory stable | `soak` section in the log | growth within `allowed_growth_pct` |
 | Content budgets | `forjia budget` | `data.problems` empty |
 

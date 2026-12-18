@@ -38,6 +38,12 @@ packing and compressing textures (`textures-to-engine`), engine-side scene setup
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | How should the player bump into this object? | Simple shapes like boxes and capsules (recommended: smooth movement, cheap) / an exact shape that follows the model (precise, but the player can snag on details) | At step 1 when the asset has no collision mesh yet |

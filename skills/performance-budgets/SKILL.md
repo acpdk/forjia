@@ -41,6 +41,12 @@ streaming (`loading-and-streaming`); asset optimisation in the tools
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | What is the weakest device the game must run well on? | Your own computer (recommended for indie) / an older or cheaper computer too (more players, less detail) / a handheld or phone (strict memory and heat limits) | *Always*, at step 1 |

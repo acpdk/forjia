@@ -38,6 +38,12 @@ scope (`scope-and-milestones`), Git LFS installation (`tool-setup`).
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | How sharp should 3D textures be across the game? | 512 px per metre (third-person PC, balanced size) / 1024 px per metre (first person or close-ups, sharper, more memory and download) / 128–256 px per metre (mobile or stylised, smallest download) | *Always*, before step 1, for 3D games |

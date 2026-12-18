@@ -45,6 +45,12 @@ upstream); frame budgets and the benchmark route (`performance-budgets`); bus la
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | How much control over graphics do players get? | presets plus full options and Custom (PC players expect it) / presets plus a few key options: resolution, frame cap, upscaler / presets only, like most console games | *Always*, at step 1 |
@@ -83,7 +89,8 @@ free "Other" option.
 9. **Implement persistence** with the [engine API map](references/engine-api-map.md): one user
    config file per device, `schema_version` field, unknown keys ignored, invalid values clamped
    to range or reset to default, written on Apply and on menu close.
-10. **Test the gates** below and show the person the menu captures.
+10. **Test the gates** below and show the person the menu captures (in a one-shot run, save them
+    for the reviewer and the final report).
 
 ## Defaults
 

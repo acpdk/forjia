@@ -1,6 +1,6 @@
 """Run the same checks as CI locally: `uv run python scripts/ci.py fast|full`.
 
-fast: lint, file sizes, guarantees, skills, catalog and the test suite. No network.
+fast: lint, file sizes, guarantees, skills, catalog, plugin agents and the test suite. No network.
 full: fast, plus the dependency audit (needs network). The ci-full workflow also runs the tests
 on Linux, macOS and Windows and with Godot; locally, engine tests run when GODOT_BIN and
 FORJIA_GODOT point to a Godot binary.
@@ -23,6 +23,7 @@ FAST = [
     ("guarantees", [PY, "scripts/check_guarantees.py"]),
     ("skills", ["forjia", "skills", "validate", "--strict"]),
     ("catalog", [PY, "scripts/check_catalog.py"]),
+    ("agents", [PY, "scripts/sync_agents.py", "--check"]),
     ("tests", [PY, "-m", "pytest", "-q"]),
 ]
 

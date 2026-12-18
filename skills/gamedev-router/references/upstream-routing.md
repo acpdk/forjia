@@ -148,7 +148,7 @@ gives no detail.
 | Workflow skill | `says:` / `files:` triggers |
 |----------------|------------------------------|
 | `game-jam` | game jam, 48-hour game, Ludum Dare, GMTK, Global Game Jam, Brackeys, itch.io jam, jam rules, "we're behind, what do we cut" |
-| `game-loop` | "make me a game", "surprise me", "build and playtest it yourself", autonomous game iteration, Ultra effort. Leads whole-game delivery and calls specialists one phase at a time. Frame loops and single fixes stay with the engine. |
+| `game-loop` | "build and playtest it yourself", "keep improving it", autonomous iteration on an existing game, Ultra effort. In a one-shot run it drives each improvement pass of the `polish` phase; a new game ("make me a game", "surprise me") starts in `gamedev-start` and is led by `game-orchestrator`. Frame loops and single fixes stay with the engine. |
 | `prototype-fast` | "prototype this", "just get something playable to test an idea", "rough it in", "is this fun", greybox a mechanic, keep or kill the prototype |
 | `steam-publish` | publish on Steam, SteamPipe, depots, `app_build` `.vdf`, `steamcmd` upload, ContentBuilder, beta branch, SetLive, store review, Coming Soon, Steam Deck Verified, "Failed to get application info"; `steam_appid.txt` |
 | `itch-publish` | upload to itch, `butler push`, channels, HTML5 game downloads instead of playing, blank or 403 web build, "invalid target", `--userversion`; `.itch.toml` |

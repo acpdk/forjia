@@ -42,6 +42,12 @@ rules (`accessibility`); store-page text and release (`release-checklist`).
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option.
 
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
+Any step that waits on the person (a confirmation, a listen or play test, a second
+reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
+`game-orchestrator`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Which languages at launch? | English only, ready for more later (string table from day one) / a few big Latin-script languages (e.g. French, German, Spanish, Portuguese) / also languages with other scripts (Russian, Chinese, Japanese, Arabic; needs new fonts, Arabic needs mirrored menus) | *Always*, before step 1 |

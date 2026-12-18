@@ -8,7 +8,7 @@ first. ForjIA gives any AI agent (Claude, ChatGPT/Codex, Antigravity, OpenCode, 
 Cursor, Copilot) the professional knowledge of each game discipline and the commands to operate
 the engines and content tools.
 
-- **145 skills** in the open [Agent Skills](https://agentskills.io) format: design, levels, combat,
+- **146 skills** in the open [Agent Skills](https://agentskills.io) format: design, levels, combat,
   economy, story, endings, dialogue, characters, modeling, animation, lighting, effects, sound,
   music, UI, accessibility, localization, performance, playtesting and release.
 - **Five engines** behind one contract: Godot, Unity, Unreal Engine, Open 3D Engine (O3DE) and
@@ -21,6 +21,9 @@ the engines and content tools.
   engine operations and check the results. Every command answers in JSON for the agent.
 - **Review gates**: every skill ends with a check that produces an artifact (a render, a report,
   a log), so "done" means verified, not "the model thinks so".
+- **One shot**: you answer one round of questions, then an orchestrator and seven role agents
+  (design, code, art, audio, UI, QA and a reviewer) build the whole game, start to finish,
+  without stopping to ask.
 
 ## Install
 
@@ -47,15 +50,19 @@ Open your AI agent in an empty folder and say what you want:
 
 > I want to make a small 3D game about a lighthouse keeper.
 
-The `gamedev-start` skill checks your computer, asks a few plain questions (2D or 3D, style,
-size, platforms), recommends an engine and the tools to install, and creates the project. From
-then on, ask for what you want to see ("add a boss", "the jump feels floaty", "make the music
-change in combat") and `gamedev-router` picks the skills that own it.
+The `gamedev-start` skill checks your computer and asks every question once, as decision cards:
+2D or 3D, look, size, platforms, engine, tools, what the game should contain, how much polish,
+and what "finished" means. Each card has a few concrete options, one recommended, and always a
+last option to say exactly what you want in your own words; "you decide" works on every card.
 
-Every choice that shapes your game comes as a decision card: a few concrete options with what
-each means, one recommended, and always a last option to say exactly what you want in your own
-words. Say "ask me more" or "ask me less" at any time to change how many cards you get
-(`collaboration.questions` in `game.yaml`: `few`, `normal` or `many`).
+Then it builds the whole game in one go (`game-orchestrator`): it plans every phase from setup
+to release, sends each task to a role agent, checks the result, has a separate reviewer accept
+it, saves its progress after every step and resumes on its own if the session ends. A bigger
+game only takes longer. At the end you get the builds, captures and a report of every decision
+it took for you, plus the steps only you can do, such as uploading to a store.
+
+Prefer to steer each step? Choose "guided" on the first card: then you ask for what you want to
+see ("add a boss", "the jump feels floaty") and `gamedev-router` picks the skills that own it.
 
 ## How it is organised
 

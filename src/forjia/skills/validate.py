@@ -38,6 +38,7 @@ ALLOWED_FRONTMATTER = frozenset({"name", "description"})
 REQUIRED_HEADINGS = ("When to use", "Decision points", "Workflow", "Review gate", "Gotchas")
 DECISION_HEADING = "Decision points"
 TABLE_ROW_RE = re.compile(r"^\|.*\|$")
+ONE_SHOT_RE = re.compile(r"one[- ]shot", re.IGNORECASE)
 TABLE_SEPARATOR_RE = re.compile(r"^\|(?:\s*:?-+:?\s*\|)+$")
 
 
@@ -143,6 +144,9 @@ def _decision_point_warnings(body: str) -> list[str]:
                 "(see decision-cards)"]
     if "decision-cards" not in section:
         return [f"'## {DECISION_HEADING}' must say the questions are asked with decision-cards"]
+    if not ONE_SHOT_RE.search(section):
+        return [f"'## {DECISION_HEADING}' must say what happens in a one-shot run (no "
+                "questions after the kickoff; see game-orchestrator)"]
     return []
 
 

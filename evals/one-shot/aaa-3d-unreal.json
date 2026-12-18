@@ -1,0 +1,24 @@
+{
+  "game": "iron-meridian",
+  "date": "2026-12-17",
+  "pitch": "A rail engineer crosses a frozen continent, rebuilding a line between rival cities.",
+  "player_experience": "The weight of keeping people alive with a machine you understand.",
+  "core_loop": "Scout, plan the line, defend the train, trade at stations, push further.",
+  "scope": "aaa",
+  "dims": "3d",
+  "genre": "survival-crafting",
+  "art_style": "grounded realism, cold palette, warm interiors",
+  "engine": "unreal",
+  "targets": ["windows", "playstation", "xbox"],
+  "effort": "ultra",
+  "content": {"levels": 30, "narrative": true, "combat": true, "enemies": true,
+              "economy": true, "multiplayer": "online", "languages": ["en", "es", "fr", "de", "ja"],
+              "publish": true},
+  "acceptance": [
+    {"id": "A1", "criterion": "The campaign runs from the first station to the ending.", "check": "bot full run of the campaign"},
+    {"id": "A2", "criterion": "Two players finish a co-op route online.", "check": "multiplayer session log"},
+    {"id": "A3", "criterion": "Inside the performance budgets on the reference machine.", "check": "performance-budgets report"}
+  ],
+  "allowed": {"install_tools": true, "paid_tools": true, "network": true},
+  "constraints": ["Console builds need the person's platform developer accounts"]
+}

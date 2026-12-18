@@ -12,6 +12,15 @@
     "recommended": "Pixel art",
     "free_text": false,
     "reopen": false
+  },
+  {
+    "date": "2026-12-18",
+    "skill": "lighting-and-mood",
+    "question": "Which mood for level 03?",
+    "choice": "Warm key light against blue fog",
+    "recommended": "Warm key light",
+    "auto": true,
+    "reason": "Pillar P1-light-is-life; the brief asks for warm lamp light against storms"
   }
 ]
 ```
@@ -25,6 +34,9 @@
 | `recommended` | The option recommended on the card. |
 | `free_text` | `true` when the person used the free option. |
 | `reopen` | `true` when this entry replaces an earlier decision on the same question. |
+| `kickoff` | `true` for a card answered in the one-shot kickoff round (`gamedev-start`). |
+| `auto` | `true` when the AI took it during a one-shot run without asking. An `auto` question may repeat without `reopen`. The final report lists these so the person can change any. |
+| `reason` | Why that option, in one sentence (required in spirit for `auto` entries). |
 
 Read the log before asking; an entry with the same question means the decision is taken. When the
 person changes their mind, append a new entry with `reopen: true`; never edit old entries, so the

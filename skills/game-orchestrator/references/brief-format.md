@@ -1,0 +1,63 @@
+# Brief format
+
+`.forjia/brief.json` is written once, at the end of the kickoff round in `gamedev-start`, and is
+the contract for the whole run: every task, review and the final report are judged against it.
+Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
+
+```json
+{
+  "game": "lantern-keeper",
+  "date": "2026-12-17",
+  "pitch": "A lighthouse keeper defends the coast from storms that carry memories.",
+  "player_experience": "Calm tension: every detour into the dark might pay off.",
+  "core_loop": "Explore a floor, ration lamp oil, find secrets that refill it, climb.",
+  "scope": "indie",
+  "dims": "3d",
+  "genre": "platformer",
+  "art_style": "stylized low poly, warm lamp light against blue storms",
+  "references": ["Return of the Obra Dinn (mood)", "A Short Hike (scale)"],
+  "engine": "godot",
+  "targets": ["windows", "linux"],
+  "effort": "overdrive",
+  "content": {
+    "levels": 5,
+    "narrative": true,
+    "combat": false,
+    "enemies": true,
+    "economy": false,
+    "multiplayer": "none",
+    "languages": ["en", "es"],
+    "publish": true
+  },
+  "acceptance": [
+    {"id": "A1", "criterion": "The game runs from the title screen to the ending.",
+     "check": "bot full run: .forjia/bot-runs/full-*.jsonl ends with run_end result=win"},
+    {"id": "A2", "criterion": "A first session lasts at least 20 minutes.",
+     "check": "median bot session minutes in docs/playtests/final.md"},
+    {"id": "A3", "criterion": "Steady 60 fps on the reference machine.",
+     "check": "performance-budgets frame stats report"}
+  ],
+  "allowed": {"install_tools": true, "paid_tools": false, "network": true},
+  "constraints": ["Only free and open tools", "No gore"],
+  "notes": "Anything the person said that does not fit a field, in their words."
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `game`, `pitch`, `scope`, `dims`, `engine`, `targets` | Same values as `game.yaml`. |
+| `player_experience` | One sentence: what the player should feel. Reviewers test every task against it. |
+| `core_loop` | The loop the fun gate tests. |
+| `effort` | `quick`, `arcade`, `overdrive`, `insane` or `ultra`: the number of improvement passes (game-loop effort table). It changes how long the run takes, never whether it finishes. |
+| `content` | What the plan template expands: number of levels (default by scope: jam 1, indie 5, aa 12, aaa 30; common practice), story, combat, enemies, economy, multiplayer, languages, and whether store pages are prepared. |
+| `acceptance` | Measurable criteria with the command or artifact that proves each. The final review fills `evidence`. At least one. |
+| `allowed` | What the person approved at kickoff. `install_tools: false` means only tools already installed. |
+| `constraints`, `notes` | The person's own limits and words, kept verbatim. |
+
+Rules:
+
+- Every kickoff answer lands in the brief or in `game.yaml`; nothing is left in the conversation.
+- Acceptance criteria are things a script, a capture or a bot log can show. "Feels good" becomes
+  "bot measures from the fun gate stay at or above round 1" plus the reviewer's verdict.
+- The brief is not edited during the run. A change the person asks for later is appended to
+  `notes` with the date, and the orchestrator adds the tasks it needs.
