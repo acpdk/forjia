@@ -27,4 +27,8 @@ python <skills>/game-orchestrator/scripts/orchestrate.py next /tmp/plan.json --m
 The briefs are also good examples of kickoff answers: each has a specific `soul.seed`, a
 measurable `acceptance` list and the content the person asked for.
 
+To try a phased run or a trial, add `"mode": "phased"` or `"reach": "one-level"` to a copy of a
+brief: the plan gets the four phase stops, or builds level 1 only, and `orchestrate.py extend`
+grows the finished trial into the full game.
+
 The games are fictional.

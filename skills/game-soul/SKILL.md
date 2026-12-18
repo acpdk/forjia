@@ -43,7 +43,7 @@ direction (`game-visuals`), dialogue craft (`dialogue-writing`), story structure
 ## Decision points
 
 Ask each as a decision card (`decision-cards`), recommended first, always with a free "Other".
-In guided mode ask them at the step named. In a one-shot run (`collaboration.mode: oneshot`) the
+In guided mode ask them at the step named. In a one-shot run (`collaboration.mode: oneshot` or `phased`) the
 seed, core emotion and odd rule were asked in the `gamedev-start` kickoff round and nothing is
 asked after it: take the option the brief's soul implies, else the recommended one, record it
 with `"auto": true`, and the guardian agent replaces every "the person approves" step.

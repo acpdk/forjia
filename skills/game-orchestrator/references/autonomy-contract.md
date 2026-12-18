@@ -3,14 +3,17 @@
 Contents: questions, decisions, soul, one game (music, sound and style), gates that name the
 person, outside-world steps, blockers, milestones, scope, honesty.
 
-These rules apply to every skill while `game.yaml` has `collaboration.mode: oneshot`. They
-override a skill's own "ask", "wait" or "the person confirms" steps; everything else in the skill
-still applies.
+These rules apply to every skill while `game.yaml` has `collaboration.mode: oneshot` or
+`phased`. They override a skill's own "ask", "wait" or "the person confirms" steps; everything
+else in the skill still applies. Every "one-shot run" in a skill means both modes.
 
 ## Questions
 
-- All questions are asked in the kickoff round (`gamedev-start`). After `.forjia/brief.json`
-  exists, no skill, worker or orchestrator asks the person anything.
+- All questions are asked in the kickoff round (`gamedev-start`). The one exception is the
+  phase stops of a `phased` run: only the orchestrator asks, only at a stop task of the plan,
+  and only that stop's key questions (`game-orchestrator` step 3). Workers never ask.
+- Outside those stops, once `.forjia/brief.json` exists, no skill, worker or orchestrator asks
+  the person anything.
 - A message from the person during the run is new input, not an interruption: record it in the
   brief's `notes`, add the tasks it needs with `orchestrate.py add`, and keep going.
 

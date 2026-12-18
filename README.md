@@ -22,9 +22,11 @@ the engines and content tools.
   engine operations and check the results. Every command answers in JSON for the agent.
 - **Review gates**: every skill ends with a check that produces an artifact (a render, a report,
   a log), so "done" means verified, not "the model thinks so".
-- **One shot**: you answer one round of questions, then an orchestrator and eight role agents
-  (design, code, art, audio, UI, QA, a reviewer and a soul guardian) build the whole game,
-  start to finish, without stopping to ask.
+- **One shot or by phases**: you answer one round of questions, then an orchestrator and eight
+  role agents (design, code, art, audio, UI, QA, a reviewer and a soul guardian) build the whole
+  game, start to finish, without stopping to ask; or by phases, stopping only to ask a few key
+  choices as cards at the end of each phase. You can also build one finished test level (or a
+  few) first and say "extend to the full game" later.
 - **Games with a soul**: the first questions ask for one true thing of yours, the feeling and an
   odd rule; every key choice discards the five obvious ones, a style bible takes its references
   from outside games, and the soul guardian rejects clichés and anything that looks like a known
@@ -96,8 +98,12 @@ agent in the same folder and say "continue the run"). A bigger game only takes l
 end you get the builds, captures and `docs/one-shot-report.md`: every decision it took for you,
 plus the steps only you can do, such as uploading to a store.
 
-Prefer to steer each step? Choose "guided" on the first card: then you ask for what you want to
-see and `gamedev-router` picks the skills that own it.
+Want to see it grow? Choose "by phases" on the first card: the same run stops after design, the
+first playable, the whole game and the polish, and asks you only the key choices. Not sure about
+the idea yet? Choose "one test level" on the second card: you get one finished level, and "extend
+to the full game" builds the rest from the same design without redoing it. Prefer to steer every
+step? Choose "step by step": then you ask for what you want to see and `gamedev-router` picks the
+skills that own it.
 
 | You say | Skills it uses |
 |---|---|

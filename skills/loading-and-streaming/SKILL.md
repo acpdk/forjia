@@ -48,7 +48,7 @@ Ask each as a decision card (`decision-cards`): the options below, recommended f
 a free "Other" option. Times in the options are common practice, not published limits; the
 platform limits live in `menu-system`.
 
-In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
 brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
 Any step that waits on the person (a confirmation, a listen or play test, a second
 reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in

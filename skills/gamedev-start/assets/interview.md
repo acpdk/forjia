@@ -23,11 +23,21 @@ Contents: rules, one-shot round, questions 0–11, closing summary.
 
 Ask the mode card first: "How do you want to build it?" Options: "One shot (recommended): you
 answer everything now and I build the whole game, start to finish, without stopping to ask" /
-"Guided: we go step by step and I ask you at each creative choice" / Other. Store as
-`collaboration.mode: oneshot` or `guided`.
+"By phases: I build each phase on my own and, at its end, show you what I made and ask only the
+key choices (about four stops: design, first playable, whole game, polish)" / "Step by step: I ask
+you at each creative choice" / Other. Store as `collaboration.mode: oneshot`, `phased` or
+`guided`, and as the brief's `mode`.
 
-In one shot, ask everything in this order, back to back, before building anything. Group up to
-three or four cards per prompt when the tool shows several at once. Skip question 0 and 10.
+Then, in one shot or by phases, the reach card: "How much should I build first?" Options: "The
+whole game (recommended): every level, start to finish" / "One test level: a single level,
+finished with art, music and polish, so you can see if it convinces you before the rest" / "A few
+levels: the first three, to show how the game grows" / Other. Say plainly that with a test the
+whole game is still designed, and that "extend to the full game" later continues from there
+without redoing anything. Store as the brief's `reach`: `full`, `one-level` or `few-levels`.
+
+In one shot or by phases, ask everything in this order, back to back, before building anything.
+Group up to three or four cards per prompt when the tool shows several at once. Skip question 0
+and 10. Phased mode asks the same round; its only later cards are the phase stops' key ones.
 
 1. The idea (question 1), then the soul (11: seed, feeling, odd rule), then 2D or 3D, genre
    and look (2–4), references (5). Build the genre, look and content options from the soul.
@@ -48,15 +58,18 @@ three or four cards per prompt when the tool shows several at once. Skip questio
 7. Store card: "Should I prepare store pages?" "Yes, for itch.io (free, easiest)" / "Yes, for
    Steam (you pay Valve's fee and upload yourself)" / "No, just the builds" / Other.
 8. Start card (closing summary): read back the answers in one short paragraph, starting with
-   the seed in their words, the feeling and the odd rule, then "Build the
-   whole game now (recommended): I won't ask anything else" / "Change an answer" / Other.
+   the seed in their words, the feeling and the odd rule, then the mode and the reach, then
+   "Start now (recommended)", worded for the answers ("I build the whole game and won't ask
+   anything else", "I build the test level and won't ask anything else", "I build the design and
+   show it to you") / "Change an answer" / Other.
 
-After the start card nothing else is asked: every later choice is taken by `game-orchestrator`
-and listed in its final report.
+After the start card nothing else is asked in one shot: every later choice is taken by
+`game-orchestrator` and listed in its final report. By phases, the only later questions are the
+key cards at the end of each phase.
 
 ## 0. How involved to be (collaboration.questions)
 
-Guided mode only.
+Step-by-step (`guided`) mode only.
 
 Card: "How often should I ask you to choose?" Options: "At each creative choice
 (recommended): you shape how the game looks, sounds and plays" / "Also the details: colours,

@@ -3,11 +3,12 @@
 
 The log is a JSON list of objects with non-empty `date` (YYYY-MM-DD), `skill`, `question` and
 `choice` strings, and optional `recommended` and `reason` (strings), `free_text`, `reopen`,
-`kickoff` and `auto` (booleans). A question repeated without `reopen: true` is reported, because
-it was asked twice, unless it is `auto` (the same question can come back in a long run). With
---oneshot-since DATE (the brief's kickoff date), every entry from that day on must be
-`kickoff: true` (a card of the kickoff round) or `auto: true`: a one-shot run asks nothing after
-the kickoff round. An `auto` entry without a `reason` is a warning.
+`kickoff`, `auto` and `phase_stop` (booleans). A question repeated without `reopen: true` is
+reported, because it was asked twice, unless it is `auto` (the same question can come back in a
+long run). With --oneshot-since DATE (the brief's kickoff date), every entry from that day on
+must be `kickoff: true` (a card of the kickoff round), `auto: true`, or `phase_stop: true` (a
+key card the orchestrator asked at a phase stop of a phased run): an orchestrated run asks
+nothing else after the kickoff round. An `auto` entry without a `reason` is a warning.
 
 Usage: check_decisions.py LOG.json [--json] [--oneshot-since YYYY-MM-DD]
 Exit codes: 0 the log passes, 1 the log has problems, 2 bad input.
@@ -27,7 +28,7 @@ for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
 
 REQUIRED = ("date", "skill", "question", "choice")
-BOOLEANS = ("free_text", "reopen", "auto", "kickoff")
+BOOLEANS = ("free_text", "reopen", "auto", "kickoff", "phase_stop")
 STRINGS = ("recommended", "reason")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -49,11 +50,12 @@ def entry_problems(index: int, entry: object) -> list[str]:
 def oneshot_problems(log: list, since: str) -> list[str]:
     """Entries after the kickoff day that were asked instead of decided."""
     return [f"entry {index}: dated {entry['date']}, after the one-shot kickoff on {since}, "
-            "but neither 'kickoff' nor 'auto': a one-shot run asks nothing after the kickoff round"
+            "but not 'kickoff', 'auto' or 'phase_stop': an orchestrated run asks only at the "
+            "kickoff and, when phased, at its phase stops"
             for index, entry in enumerate(log)
             if isinstance(entry, dict) and isinstance(entry.get("date"), str)
             and DATE_RE.match(entry["date"]) and entry["date"] >= since
-            and entry.get("auto") is not True and entry.get("kickoff") is not True]
+            and not any(entry.get(key) is True for key in ("auto", "kickoff", "phase_stop"))]
 
 
 def warnings_of(log: object) -> list[str]:

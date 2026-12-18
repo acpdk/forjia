@@ -1,19 +1,23 @@
 ---
 name: game-orchestrator
 description: >
-  Runs a whole game from brief to release build in one go, with no stops for the person: turns
-  .forjia/brief.json into a phased task plan, sends each task to a role subagent with the files
+  Runs a whole game from brief to release build, with no stops for the person (one shot) or a
+  few key cards at the end of each phase (phased): turns .forjia/brief.json into a phased task plan, sends each task to a role subagent with the files
   it owns, verifies it, has a fresh reviewer and a soul guardian accept or return it,
-  checkpoints and resumes on its own, and ends with a report. Use after the
-  one-shot kickoff in gamedev-start, for "make the whole game", "continue the run" or resuming.
+  checkpoints and resumes on its own, and ends with a report. Use after the kickoff in
+  gamedev-start, for "make the whole game", "continue the run", resuming, or "extend to the full
+  game" after a trial of one level or a few.
   Not for one change in a guided project (use gamedev-router) or the kickoff questions (use
   gamedev-start).
 ---
 
 # Game orchestrator
 
-Take a finished kickoff (a validated `game.yaml` with `collaboration.mode: oneshot` and a checked
-`.forjia/brief.json`) to a released, verified game without asking the person anything more. You
+Take a finished kickoff (a validated `game.yaml` with `collaboration.mode: oneshot` or `phased`
+and a checked `.forjia/brief.json`) to a released, verified game. In one shot you ask the person
+nothing more; in a phased run you stop only at the phase stops of the plan and ask their key
+cards, nothing else. The brief's `reach` says how much to build now: the full game, or a finished
+trial of one level or a few whose whole design is written so it grows later without rework. You
 plan, dispatch, verify and decide; role workers build; fresh reviewers judge, and a soul guardian
 rejects anything generic, so the game keeps the person's seed (`game-soul`). The outcome is every
 task in `.forjia/plan.json` finished, release builds that start, `docs/final-review.md` with
@@ -22,8 +26,10 @@ evidence for each acceptance criterion, and `docs/one-shot-report.md` for the pe
 ## When to use
 
 - `gamedev-start` finished a one-shot kickoff and handed over.
-- `game.yaml` has `collaboration.mode: oneshot` and `.forjia/plan.json` has unfinished tasks
-  (a new session, a crash, "continue", "keep going"): resume.
+- `game.yaml` has `collaboration.mode: oneshot` or `phased` and `.forjia/plan.json` has
+  unfinished tasks (a new session, a crash, "continue", "keep going"): resume.
+- A finished trial (`reach` `one-level` or `few-levels`) and the person says "extend to the full
+  game": step 10.
 - The person asks to build the whole game from an existing brief.
 
 **Not this skill:** the kickoff questions and the brief (`gamedev-start`); one change in a guided
@@ -42,14 +48,15 @@ project (`gamedev-router`); a single test of one mechanic (`prototype-fast`).
 
 ## Decision points
 
-This skill runs only in one-shot mode, after the person answered every question at kickoff, so
-it asks none: it answers each one itself with the recommended option and records it with
-`"auto": true` (`decision-cards`).
+This skill runs after the person answered every question at kickoff. In a one-shot run it asks
+none. The table's last row is the only one ever asked, and only in a phased run; every other one it answers itself with the
+recommended option and records with `"auto": true` (`decision-cards`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | A task failed review three times: what now? | split it into smaller tasks / simplify it to the smallest version that meets the brief / cut it and record the cut (never an essential task: music, sound, art, integration) | Never asked: decided at step 6 and listed in the report |
 | Keep adding improvement passes in an ultra run? | add one more pass while the last two found real gains / stop when two passes in a row found nothing worth changing | Never asked: decided at step 8 |
+| A phase stop's key questions (the `ask` list of an `ask-*` task: direction after design, the prototype's feel, the whole game playable, the polished build) | keep going as it is / change one thing, in their words / Other | Only in a phased run, at step 3 when `next` returns the stop; one to three cards, never a detail |
 
 ## Workflow
 
@@ -67,6 +74,15 @@ it asks none: it answers each one itself with the recommended option and records
    counts only workers building (`doing`): a task in review keeps its paths but frees its slot.
    Never wait for a whole batch: call `next` again every time a worker or a judge returns, and
    start what it gives. Use `--max 1` when the host has no subagents.
+   **Phase stop (phased only).** When `next` returns a task with role `orchestrator`, nothing
+   else is running. `set ID doing`, show the person what the phase made (captures, the build to
+   try, the style bible), then ask each question in its `ask` list as a decision card
+   (`decision-cards`), all in one prompt: "keep going as it is" first and recommended, one or two
+   concrete changes built from what was made, and "Other". Record each answer in
+   `.forjia/decisions.json` with `"phase_stop": true`. Turn each change into a task with
+   `orchestrate.py add ... --feeds <a task that waits for this stop>` for every task that must
+   build on it, then `set ID done --note "<the answers>"` and go on. Never ask anything else, and
+   never ask a detail: the rest you decide and record.
 4. **Dispatch.** For each task `set ID doing`, then start its role worker as a subagent, all of
    them in one message so they run at once. Never build a task in your own session while the
    host has a subagent tool: that runs the plan one task at a time and fills your context.
@@ -118,7 +134,7 @@ it asks none: it answers each one itself with the recommended option and records
 8. **Phase rules.** `fun-gate`: `find-the-fun` in bot mode; it owns no paths, so it runs alone
    and each round's one change may touch the core code and `docs/mechanics.json`; a `kill`
    verdict replans the prototype and the production tasks around the lesson, it never ends the
-   run. `level-progression` runs before every `level` task, so levels built in parallel share
+   run. `level-progression` plans every level of the whole game, also in a trial, and runs before every `level` task, so levels built in parallel share
    one plan of mechanics and difficulty; a level that needs another mechanic or difficulty asks
    for it in `requests`, never changes the progression itself. `polish`:
    each pass follows `game-loop` (play, pick the weakest moment, change one thing, replay) and
@@ -129,7 +145,15 @@ it asks none: it answers each one itself with the recommended option and records
    everything, then `set ID handoff --note "<what the person does>"` instead of the review.
 9. **Finish.** After `final-review`, run `orchestrate.py report .forjia/plan.json --brief
    .forjia/brief.json --out docs/one-shot-report.md`, commit, and tell the person with
-   Explain to the user.
+   Explain to the user. After a trial, add that the whole game is designed and "extend to the
+   full game" continues from there.
+10. **Extend a trial.** Append "extended to the full game" and the date to the brief's `notes`,
+    then `orchestrate.py extend .forjia/plan.json --brief .forjia/brief.json --dry-run`, then
+    without `--dry-run`. It adds the missing levels (from the progression already written for
+    every level), a new set of improvement passes and the store page when the brief asks for
+    one, and reopens only what must replay with the bigger game: integration, reviews, builds,
+    and in a phased run the later phase stops. Finished levels, art, music and passes stay done.
+    Continue from step 3.
 
 ## Defaults
 
@@ -141,6 +165,9 @@ it asks none: it answers each one itself with the recommended option and records
 | Improvement passes | quick 3, arcade 8, overdrive 16, insane 32, ultra 32 then open-ended | `game-loop` effort table |
 | Effort by scope when the person did not choose | jam arcade, indie overdrive, aa insane, aaa ultra | common practice |
 | Levels when the brief has no number | jam 1, indie 5, aa 12, aaa 30 | common practice |
+| Mode when the brief has none | `oneshot`: no stops after the kickoff | the kickoff's recommended option |
+| Phase stops in a phased run | after design, after the fun gate, after production and systems, after polish; one to three key cards each | common practice |
+| Reach | `full`; `one-level` builds level 1, `few-levels` the first 3; both design every level and build every system, the art, music and polish, so the trial is a finished game | common practice |
 | Checkpoint | after every finished task: progress file and a commit of its paths | common practice |
 | Context per worker | the task, its skills and its owned files only | common practice |
 | Soul guardian | every designer, artist, audio and ui task, and `soul-review` | `game-soul` |
@@ -175,6 +202,9 @@ it asks none: it answers each one itself with the recommended option and records
 | Symptom | Cause | Fix |
 |---|---|---|
 | The run stops to ask "should I continue?" | Habit from guided mode | The autonomy contract: never ask after kickoff; continue |
+| A phased run asks about colours, names or timings | Treating a phase stop like guided mode | Ask only the stop's `ask` list, one to three cards; decide every detail and record it |
+| Extending a trial rebuilds the first level or the art | The plan was re-initialised | `orchestrate.py extend`, never `init --force`: it keeps every finished task and reopens only what must replay |
+| The trial's levels do not fit the later ones | The progression covered only the trial | `level-progression` always plans every level of `content.levels`; a trial builds the first ones from it |
 | Two workers overwrite the same scene | Shared file not owned by one task | Start only what `next` returns: it never starts a task whose paths overlap a running one; shared files go through `requests` |
 | Workers sit idle while one slow task finishes | Waiting for the whole batch | Call `next` each time anything returns; reviews do not hold a slot |
 | Every worker runs on the most expensive model | No model per role | The role agents carry the Models table; in OpenCode `forjia install --fast-model provider/model` sets it; elsewhere pass it |
@@ -211,8 +241,8 @@ people play before you spend money on it."
   before step 3 and pass to every worker.
 - [plan template](assets/plan-template.json): the tasks a brief expands into; edit it to change
   every future plan.
-- `scripts/orchestrate.py`: `check-brief`, `init`, `check`, `next`, `set`, `add`, `status`,
-  `report`. `--help` on each; `--json`; exit 0 ok, 1 problems or unfinished, 2 bad input.
+- `scripts/orchestrate.py`: `check-brief`, `init`, `check`, `next`, `set`, `add`, `extend`,
+  `status`, `report`. `--help` on each; `--json`; exit 0 ok, 1 problems or unfinished, 2 bad input.
 - `<skills>/audio-to-engine/scripts/check_audio_map.py`: the audio map, its files and bot
   proof that music and sounds are heard.
 

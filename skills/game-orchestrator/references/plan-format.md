@@ -1,8 +1,9 @@
 # Plan format
 
 `.forjia/plan.json` is made by `orchestrate.py init` from the brief and
-[the template](../assets/plan-template.json), and changed only through `orchestrate.py set` and
-`orchestrate.py add`, so every change is checked and logged.
+[the template](../assets/plan-template.json), and changed only through `orchestrate.py set`,
+`orchestrate.py add` and `orchestrate.py extend`, so every change is checked and logged. The plan
+records the brief's `mode`, its `reach` and `levels_total`, the levels of the whole game.
 
 ```json
 {
@@ -29,7 +30,8 @@
 | Field | Meaning |
 |---|---|
 | `phase` | One of the eight phases. Every phase has at least one task: the run goes from setup to release in one go. |
-| `role` | `designer`, `programmer`, `artist`, `audio`, `ui`, `qa` or `reviewer`; picks the worker brief in `references/roles.md`. |
+| `role` | `designer`, `programmer`, `artist`, `audio`, `ui`, `qa` or `reviewer`; picks the worker brief in `references/roles.md`. `orchestrator` marks a phase stop of a phased run: no worker, the orchestrator asks the person its `ask` list. |
+| `ask` | Phase stops only: the key questions, one to three. A stop owns no paths, so it runs alone, and every task of a later phase waits for it. |
 | `skills` | Skills the worker loads, in order. Only these: a small context per worker keeps long runs sharp. |
 | `owns` | Paths relative to the repository root that only this task may change. `init` puts game content under the engine's content folder (Unity `Assets/_Game/`, Unreal `Content/<GameName>/`, `asset-conventions`, recorded as `content_root`); `docs/`, `art-source/`, `tests/`, `tools/`, `build/` and `.github/` stay at the root. An empty list means the task may touch anything and runs alone. Paths compare with forward slashes and without case. |
 | `depends` | Task ids that must be `done`, `skipped` or `handoff` first. |
@@ -50,6 +52,8 @@ todo ──► doing ──► review ──► done
 ```
 
 - `done` from `review` needs a note naming the evidence that passed.
+- A phase stop goes `todo` → `doing` → `done`, with no review; `done` needs a note with the
+  person's answers.
 - `skipped`, `failed` and `handoff` need a note; the final report quotes it.
 - A task whose dependency `failed` is not offered by `next` until the failure is replanned.
 
@@ -83,3 +87,14 @@ split a failed task, add a fix found by a playtest, or add improvement passes in
   pieces of a failed task, then mark ID `skipped`, so nothing downstream starts early.
 - `--feeds ID` (repeatable): ID also waits for the new task, for example an extra improvement
   pass that `full-playtest` must wait for.
+
+## Extending a trial
+
+`orchestrate.py extend .forjia/plan.json --brief .forjia/brief.json` turns a trial plan
+(`reach` `one-level` or `few-levels`) into the full game: it adds the missing `level-NN` tasks and
+the store page from the full template, a new chain of improvement passes after the trial's
+(`polish-17` on, for an overdrive trial), and adds them to the dependencies of the tasks that need
+them. Then every `done` or `handoff` task that waits for something new goes back to `todo`
+(integration, soul review, playtest, performance, builds, final review and later phase stops),
+with a note. Finished levels, design, art, music and the trial's passes are never reopened, and a
+`skipped` task stays cut. `--dry-run` checks without writing.

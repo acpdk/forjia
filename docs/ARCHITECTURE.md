@@ -62,10 +62,15 @@ from start to release without stopping. Modelled on long autonomous runs with a 
 (Codex persistent mode) and on orchestrators that give each worker a file-ownership contract and
 send its work to a fresh reviewer.
 
-1. **Kickoff** (`gamedev-start`): one round of decision cards: idea, look, size, platforms,
-   engine, tools, content, polish (`effort`), what "finished" means (acceptance criteria) and
-   store pages. The answers become `game.yaml` (`collaboration.mode: oneshot`) and
-   `.forjia/brief.json`. Nothing is asked after the start card.
+1. **Kickoff** (`gamedev-start`): one round of decision cards: build mode, reach, idea, look,
+   size, platforms, engine, tools, content, polish (`effort`), what "finished" means (acceptance
+   criteria) and store pages. The answers become `game.yaml` (`collaboration.mode: oneshot` or
+   `phased`) and `.forjia/brief.json`. In one shot nothing is asked after the start card; a
+   phased run adds four phase stops to the plan (after design, the fun gate, production and
+   polish), tasks the orchestrator handles itself by asking one to three key cards, and every
+   later task waits for the answers. The brief's `reach` builds the full game or a finished trial
+   of one level or a few; `orchestrate.py extend` later grows the trial into the full game from
+   the same design, reopening only what must replay.
 2. **Plan** (`game-orchestrator`, `orchestrate.py init`): the brief expands the
    [plan template](../skills/game-orchestrator/assets/plan-template.json) into
    `.forjia/plan.json`: eight phases (setup, design, prototype, fun gate, production, systems,

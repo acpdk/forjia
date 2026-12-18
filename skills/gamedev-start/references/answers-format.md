@@ -42,5 +42,6 @@ Notes:
   use meters and `y`; O3DE and CryEngine use meters and `z`. See `asset-conventions`.
 - `budgets`: start values per scope come from `scope-and-milestones`; omit them at jam scope.
 - `milestone`: always `concept` for a new game.
-- `collaboration`: `{"mode": "oneshot"}` after a one-shot kickoff; guided mode uses
+- `collaboration`: `{"mode": "oneshot"}` after a one-shot kickoff, `{"mode": "phased"}` after
+  a kickoff that chose stops at the end of each phase; guided mode uses
   `{"mode": "guided", "questions": "normal"}` (`few`, `normal` or `many`).

@@ -81,7 +81,8 @@ What should the player feel?
   4. Other: say it in your own words
 ```
 
-The round, in order: build mode (one shot or guided), the idea, your seed (one true thing of
+The round, in order: build mode (one shot, by phases or step by step), how much to build first
+(the whole game, one test level or a few levels), the idea, your seed (one true thing of
 yours), the feeling, an odd rule, clichés to ban (optional), 2D or 3D, genre, look, references you
 love, size, platforms, playing together, money, engine, tools to install, online asset services,
 account steps (Unreal or Unity only), what goes in the game, how much polish, what "finished"
@@ -105,6 +106,36 @@ means, store pages, and finally "Start building?".
 
 **4. Wait.** A jam game takes hours; an indie game longer; aa and aaa take days. A bigger game
 only takes longer, it never adds stops.
+
+### By phases instead of one shot
+
+Choose "by phases" on the first card when you want to see the game grow and steer it without
+answering every small choice. The kickoff and the run are the same; the run just stops four times,
+shows you what it made, and asks only the key choices as cards:
+
+| Stop | What you see | What it asks |
+|---|---|---|
+| After design | The style bible, the pillars, the core mechanic and the odd rule | Keep this direction or change one thing? |
+| After the fun gate | A playable prototype of the core loop | Does it feel right, or change one thing first? |
+| After production | The whole game, from the title screen to the ending | Should a level, character, sound or song change? Is the length and difficulty right? |
+| After polish | The polished build | Release it as it is, or one last change? |
+
+Each card offers "keep going as it is" first, one or two concrete changes and your own words.
+Every other choice is still taken for you and listed in the report. Step-by-step mode (the third
+option) is the old guided way: you ask for each piece and answer a card at each creative choice.
+
+### Try one level first
+
+On the second card, "one test level" builds a single level finished like the real game: art,
+music, sounds, menus, polish and an ending. "A few levels" builds the first three, to show the
+progression. Either way the whole game is designed (every level is planned in
+`docs/levels/progression.json`), so if you like it, say:
+
+> Extend to the full game.
+
+The run adds the missing levels from that design and a new round of polish, replays only what
+the bigger game changes (integration, reviews, builds), and keeps everything already made. A trial
+prepares no store page; the full game does, if you asked for one.
 
 ## 4. Good kickoff answers
 
@@ -166,7 +197,7 @@ three people play before you spend money on the game.
 
 ## 7. Guided mode
 
-Choose "guided" on the first card to steer each step yourself. Then say what you want to see in
+Choose "step by step" on the first card (`collaboration.mode: guided`) to steer each step yourself. Then say what you want to see in
 your own words and `gamedev-router` loads the skills that own it. Some examples:
 
 | You say | Skills it uses |

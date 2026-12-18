@@ -161,3 +161,14 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_install.py::test_fast_model_must_name_a_provider
 - Test: tests/test_agents.py::test_orchestrator_dispatches_to_subagents_in_every_host
 - Not tested: a model in OpenCode starting the subagents in parallel during a real run; other hosts get general subagents (D15)
+
+## G19. A phased run asks only at its phase stops, and a trial grows into the full game without rework
+
+- Test: tests/skills/test_game_orchestrator.py::test_one_shot_plans_have_no_phase_stops
+- Test: tests/skills/test_game_orchestrator.py::test_phased_run_stops_after_key_phases_and_waits_for_the_answers
+- Test: tests/skills/test_game_orchestrator.py::test_stop_without_questions_breaks_the_plan
+- Test: tests/skills/test_game_orchestrator.py::test_trial_designs_the_whole_game_but_builds_a_few_levels
+- Test: tests/skills/test_game_orchestrator.py::test_extend_grows_a_finished_trial_without_redoing_it
+- Test: tests/skills/test_game_orchestrator.py::test_mode_and_reach_are_checked
+- Test: tests/skills/test_decision_cards_scripts.py::test_one_shot_run_asks_nothing_after_the_kickoff
+- Not tested: whether the levels a model builds after `extend` fit the trial's look and feel; the guardian and the soul review judge that in a real run (D13)

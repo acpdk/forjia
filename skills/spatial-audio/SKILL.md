@@ -48,7 +48,7 @@ Ask each as a decision card (`decision-cards`): the options below, recommended f
 a free "Other" option. When it is cheap, attach a 10–20 s listening clip per option (an
 in-engine recording of the same corridor with each setting) so the person hears the difference.
 
-In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
 brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
 Any step that waits on the person (a confirmation, a listen or play test, a second
 reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in

@@ -83,9 +83,9 @@
     },
     "collaboration": {
       "type": "object",
-      "description": "How the AI works with the person. mode: oneshot asks every question in one kickoff round, writes .forjia/brief.json and builds the whole game without stopping (game-orchestrator); guided works request by request. Missing means guided. questions: how many decision cards to ask in guided mode (few: only the big choices; normal: each creative choice; many: also details and visible technical trade-offs). Missing means normal.",
+      "description": "How the AI works with the person. mode: oneshot asks every question in one kickoff round, writes .forjia/brief.json and builds the whole game without stopping (game-orchestrator); phased does the same kickoff and run but stops after the key phases to ask the person a few key cards; guided works request by request. Missing means guided. questions: how many decision cards to ask in guided mode (few: only the big choices; normal: each creative choice; many: also details and visible technical trade-offs). Missing means normal.",
       "properties": {
-        "mode": {"type": "string", "enum": ["oneshot", "guided"]},
+        "mode": {"type": "string", "enum": ["oneshot", "phased", "guided"]},
         "questions": {"type": "string", "enum": ["few", "normal", "many"]}
       }
     }

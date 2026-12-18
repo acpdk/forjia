@@ -141,7 +141,12 @@ def test_one_shot_run_asks_nothing_after_the_kickoff(tmp_path):
     bad = write(tmp_path, "bad.json", json.dumps([kickoff, auto, asked]))
     code, out = run(LOG, bad, "--oneshot-since", "2026-12-17", "--json")
     assert code == 1
-    assert "neither 'kickoff' nor 'auto'" in json.loads(out)["problems"][0]
+    assert "not 'kickoff', 'auto' or 'phase_stop'" in json.loads(out)["problems"][0]
+    stop = dict(ENTRY, date="2026-12-19", question="Keep this direction?", phase_stop=True)
+    phased = write(tmp_path, "phased.json", json.dumps([kickoff, auto, stop]))
+    assert run(LOG, phased, "--oneshot-since", "2026-12-17")[0] == 0
+    typed = write(tmp_path, "typed.json", json.dumps([dict(stop, phase_stop="yes")]))
+    assert run(LOG, typed)[0] == 1
     same_day = dict(ENTRY, date="2026-12-17", question="Which font?")
     late = write(tmp_path, "late.json", json.dumps([kickoff, same_day]))
     assert run(LOG, late, "--oneshot-since", "2026-12-17")[0] == 1
