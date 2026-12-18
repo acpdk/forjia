@@ -67,8 +67,11 @@ def test_every_agent_runs_on_the_model_its_role_needs():
                               .split("---")[1])
         assert fields["model"] == model in {"inherit", "sonnet", "opus", "haiku", "fable"}
         assert fields["effort"] == effort in {"low", "medium", "high", "xhigh", "max"}
-    # Judges check written criteria, so they run on the faster model.
-    assert table["reviewer"][0] == table["guardian"][0] == "sonnet"
+    # Design, code and taste keep the strong tier; the rest follow written criteria.
+    assert {r for r, (m, _) in table.items() if m in {"opus", "fable"}} == {
+        "designer", "programmer", "guardian"}
+    # Opus defaults to medium effort: every row names its effort, and judgement is high or more.
+    assert table["reviewer"][1] in {"high", "xhigh"} and table["guardian"][1] in {"high", "xhigh"}
 
 
 def test_missing_model_row_is_refused(tmp_path, monkeypatch):

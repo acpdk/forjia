@@ -159,6 +159,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_install.py::test_claude_code_install_matches_the_plugin_agents
 - Test: tests/test_install.py::test_source_without_role_briefs_warns
 - Test: tests/test_install.py::test_fast_model_must_name_a_provider
+- Test: tests/test_install.py::test_strong_model_must_name_a_provider
+- Test: tests/test_agents.py::test_every_agent_runs_on_the_model_its_role_needs
 - Test: tests/test_agents.py::test_orchestrator_dispatches_to_subagents_in_every_host
 - Not tested: a model in OpenCode starting the subagents in parallel during a real run; other hosts get general subagents (D15)
 

@@ -13,10 +13,12 @@ SKILL_ACTIONS = ("linked", "copied", "refreshed", "present")
 def install(agents: str = "auto", scope: str = "user", copy: bool = False,
             source_dir: str | None = None, project_dir: str | None = None,
             mcp: bool = True, dry_run: bool = False,
-            fast_model: str | None = None) -> Envelope:
-    if fast_model is not None and "/" not in fast_model.strip("/"):
-        raise BadInput(f"--fast-model {fast_model!r} is not provider/model, e.g. "
-                       "anthropic/claude-sonnet-5-5 (`opencode models` lists yours).")
+            fast_model: str | None = None, strong_model: str | None = None) -> Envelope:
+    for flag, value, example in (("--fast-model", fast_model, "anthropic/claude-sonnet-5-5"),
+                                 ("--strong-model", strong_model, "anthropic/claude-opus-5-5")):
+        if value is not None and "/" not in value.strip("/"):
+            raise BadInput(f"{flag} {value!r} is not provider/model, e.g. {example} "
+                           "(`opencode models` lists yours).")
     project = Path(project_dir or Path.cwd()).resolve()
     skills_src, repo = source.resolve(source_dir, dry_run)
     chosen = registry.resolve(agents)
@@ -42,7 +44,7 @@ def install(agents: str = "auto", scope: str = "user", copy: bool = False,
             agent_report["skills"] = f"shared with {done_dirs[dest_root]}"
         roles, entries, more = role_agents.install(
             agent.id, agent.role_agents, agent.role_agents_dir(scope, project), skills_src,
-            scope, existing, fast_model, dry_run)
+            scope, existing, fast_model, dry_run, strong_model)
         if roles:
             agent_report["role_agents"] = roles
         added += entries

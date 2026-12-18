@@ -47,9 +47,11 @@ A one-shot run (`game-orchestrator`) sends each task to a role subagent (`game-d
 | OpenCode | `~/.config/opencode/agents` | `.opencode/agents` | `mode: subagent`; judges get `edit: deny`; no worker starts subagents (`task: deny`) |
 
 The Claude Code plugin carries the same agents (as `forjia:game-<role>`). OpenCode has no model
-aliases, so its role agents use the session's model; give the faster model for judges, art,
-audio, ui and qa with `forjia install --fast-model provider/model` (for example
-`anthropic/claude-sonnet-5-5`; `opencode models` lists yours). The files use OpenCode's V1
+aliases, so its role agents use the session's model unless you give one per tier: `forjia
+install --strong-model provider/model` for design, code and the guardian, and `--fast-model
+provider/model` for the reviewer, art, audio, ui and qa (for example
+`anthropic/claude-opus-5-5` and `anthropic/claude-sonnet-5-5`; `opencode models` lists yours).
+Which model suits each role, and why, is in [MODELS.md](MODELS.md). The files use OpenCode's V1
 frontmatter, which V2 still reads ([migration guide](https://opencode.ai/docs/migrate-v1/)).
 Check with `opencode agent list`: the eight `game-*` entries show as `(subagent)`. A file you
 wrote yourself at the same path is never replaced. Other agents run the roles as general
@@ -66,7 +68,8 @@ forjia install --agents claude-code,codex   # only these agents
 forjia install --scope project              # into the current project instead of your user folder
 forjia install --copy                       # copy instead of symlink (Windows without developer mode)
 forjia install --no-mcp                     # skills only
-forjia install --fast-model anthropic/claude-sonnet-5-5   # OpenCode: model of the faster roles
+forjia install --strong-model anthropic/claude-opus-5-5   # OpenCode: design, code, guardian
+forjia install --fast-model anthropic/claude-sonnet-5-5   # OpenCode: the other roles
 forjia uninstall                            # remove exactly what install added (copied skill
                                             # folders go too, including any edits in them)
 ```

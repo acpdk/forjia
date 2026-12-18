@@ -70,16 +70,20 @@ def target_key(target: str) -> str:
     return "console" if target in CONSOLES else target
 
 
+def is_weak(host: dict) -> bool:
+    """True when the computer cannot run a high-end 3D pipeline well."""
+    ram = host.get("ram_gb")
+    return not host.get("dedicated_gpu") or (ram is not None and ram < MIN_RAM_GB)
+
+
 def score_engine(engine: str, host: dict, answers: dict) -> dict:
-    score, reasons, blockers, weak_host = 0, [], [], False
+    score, reasons, blockers = 0, [], []
+    weak_host = is_weak(host)
     if host["os"] not in EDITOR_OS[engine]:
         blockers.append(f"editor does not run on {host['os']}")
-    if engine in HEAVY:
-        ram = host.get("ram_gb")
-        if not host.get("dedicated_gpu") or (ram is not None and ram < MIN_RAM_GB):
-            score -= 4
-            weak_host = True
-            reasons.append(f"deprioritised: needs a dedicated GPU and {MIN_RAM_GB}+ GB RAM")
+    if engine in HEAVY and weak_host:
+        score -= 4
+        reasons.append(f"deprioritised: needs a dedicated GPU and {MIN_RAM_GB}+ GB RAM")
     for target in answers["targets"]:
         if target in DESKTOP:
             allowed = DESKTOP_TARGETS.get(engine)
@@ -95,7 +99,7 @@ def score_engine(engine: str, host: dict, answers: dict) -> dict:
             reasons.append(f"{target}: check current support or a porting partner")
     if engine == "threejs" and not browser_only(answers):
         blockers.append("three.js is used only for games whose sole target is the web browser")
-    score += fit_score(engine, answers, reasons)
+    score += fit_score(engine, answers, reasons, weak_host)
     score += style_score(engine, answers, reasons, weak_host)
     if engine == answers.get("prefer"):
         score += 10
@@ -107,7 +111,7 @@ def browser_only(answers: dict) -> bool:
     return answers["targets"] == ["web"]
 
 
-def fit_score(engine: str, answers: dict, reasons: list[str]) -> int:
+def fit_score(engine: str, answers: dict, reasons: list[str], weak_host: bool = False) -> int:
     scope, dims, score = answers["scope"], answers["dims"], 0
     if engine == "threejs":
         if browser_only(answers):
@@ -115,8 +119,9 @@ def fit_score(engine: str, answers: dict, reasons: list[str]) -> int:
             reasons.append("browser-only game: plain web tech, small download, runs on any "
                            "device with a browser, full CLI for forjia")
         return score + (2 if not answers["paid_ok"] else 0)
-    # Unreal leads only at aaa; jam, indie and aa 3D favour light, fully automated engines.
-    big = scope == "aaa"
+    # Unreal leads only at aaa on a computer that runs it; jam, indie and aa 3D, and aaa on a
+    # weak computer, favour light, fully automated engines (Godot first).
+    big = scope == "aaa" and not weak_host
     if dims == "2d":
         score += {"godot": 3, "unity": 2}.get(engine, -2)
         reasons.append("2D: Godot and Unity have dedicated 2D tools")
@@ -125,7 +130,8 @@ def fit_score(engine: str, answers: dict, reasons: list[str]) -> int:
         reasons.append(f"{dims} at {scope} scope favours high-end 3D pipelines")
     else:
         score += {"godot": 3, "unity": 2}.get(engine, 0)
-        reasons.append(f"{dims} at {scope} scope favours light, fast-iteration engines")
+        why = "on this computer" if scope == "aaa" else "scope"
+        reasons.append(f"{dims} at {scope} {why} favours light, fast-iteration engines")
     if not answers["paid_ok"]:
         if engine in OPEN_LICENCE:
             score += 2
