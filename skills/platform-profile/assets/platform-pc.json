@@ -1,0 +1,75 @@
+{
+  "profiles": [
+    {
+      "device": "pc",
+      "orientation": "landscape",
+      "resolutions": [
+        "1920x1080",
+        "2560x1440",
+        "3840x2160",
+        "1280x720",
+        "2560x1080"
+      ],
+      "scaling": "UI laid out at 1920x1080; the world view expands to wider screens, the HUD stays anchored to the corners",
+      "input": {
+        "schemes": [
+          "keyboard_mouse",
+          "gamepad"
+        ],
+        "actions": [
+          {
+            "action": "move",
+            "keyboard_mouse": "WASD",
+            "gamepad": "left stick"
+          },
+          {
+            "action": "aim",
+            "keyboard_mouse": "mouse",
+            "gamepad": "right stick with aim assist"
+          },
+          {
+            "action": "throw-lantern",
+            "keyboard_mouse": "left click",
+            "gamepad": "right trigger"
+          },
+          {
+            "action": "write-logbook",
+            "keyboard_mouse": "E",
+            "gamepad": "X"
+          },
+          {
+            "action": "pause",
+            "keyboard_mouse": "Esc",
+            "gamepad": "Menu"
+          }
+        ]
+      },
+      "ui": {
+        "min_text_px": 18,
+        "hover": true,
+        "notes": "tooltips on hover also open on focus for gamepad"
+      },
+      "session": {
+        "minutes": [
+          30,
+          90
+        ],
+        "interruptible": false,
+        "save": "checkpoint at each floor and from the pause menu"
+      },
+      "performance": {
+        "fps": 60,
+        "frame_ms": 16.6,
+        "memory_mb": 4096,
+        "download_mb": 2000
+      },
+      "levels": {
+        "minutes": [
+          10,
+          20
+        ]
+      },
+      "mechanics": []
+    }
+  ]
+}

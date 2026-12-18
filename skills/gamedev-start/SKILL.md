@@ -3,8 +3,9 @@ name: gamedev-start
 description: >
   Starts a new game from nothing for a person who knows no game tools: detects the computer,
   asks every question in one kickoff round (a personal seed, the feeling, an odd rule, 2D or 3D,
-  genre, style, size, platforms, content, what "done" means), recommends an engine, writes game.yaml and the brief, creates the
-  project and hands a one-shot run to game-orchestrator, or works guided step by step. Use for
+  genre, style, size, PC or mobile and screens, content, what "done" means), recommends an
+  engine, writes game.yaml and the brief, creates the project and hands a one-shot run to
+  game-orchestrator, or works guided step by step. Use for
   "I want to make a game", "make me a game", "which engine". Not for an existing project (use
   gamedev-router) or a quick throwaway test (use prototype-fast).
 ---
@@ -58,7 +59,10 @@ is asked again later.
 | Genre | 3 genres closest to their pitch, each with an example game | *Always* |
 | Look | 3 styles that fit the pitch, the seed and 2D/3D, each with a reference from outside games (a film, a painter, a craft) and none the genre's default look | *Always* |
 | Size of the project | indie / jam / aa / aaa, using the size table | *Always* |
-| Where people will play | their own OS + Windows / web browser / phones / consoles later | *Always* |
+| Which device is it for? | PC: a computer with a 1920x1080 screen, keyboard, mouse and gamepad (recommended unless the pitch is a phone game) / mobile: phones and tablets, played by touch / both, each designed for its own device (two control schemes, UI sizes and level lengths: more work) | *Always*, after the size; store as `platform.profiles` (`platform-profile`) |
+| Which screens must it support? | PC: 1920x1080 / 1080p plus 1440p, 4K and ultrawide; mobile: tall phones and tablets / phones only | *Always*, right after the device; the first resolution is the base the UI is laid out at |
+| How is the phone held? | portrait, one hand (puzzle, casual) / landscape, two thumbs (action, racing) | *Always* when a mobile profile is chosen |
+| Where will people get it? | PC: their own OS + Windows / also a web browser / also Steam Deck; mobile: Android and iPhone / Android only; consoles later | *Always*, after the screens; store as `targets` |
 | Playing together | single-player / local co-op / online | *Always* |
 | Paid tools | only free and open / free to start, pay if it earns | When the engine choice depends on it |
 | Engine | first and second from `recommend_engine.py`, each with one reason | *Always*, after the interview |
@@ -83,7 +87,9 @@ is asked again later.
    never offer the genre's most common choice as the recommended one without a reason. In one shot, ask every card of the
    [one-shot round](assets/interview.md#one-shot-round) back to back, grouped up to three or
    four per prompt when the tool allows, and do no other work in between. Record each answer
-   with `"kickoff": true`. Only the pitch, the seed and its details, the banned clichés, the loved references and team
+   with `"kickoff": true`. The device card decides the whole design, not only the builds: PC
+   at 1920x1080 is the default, and a mobile game is designed for touch, short sessions and the
+   phone's limits from the first mechanic (`platform-profile`). Only the pitch, the seed and its details, the banned clichés, the loved references and team
    and time are open questions. Accept "you decide" and take the
    recommended option. Explain scope tiers with the table in the script, then confirm the tier.
    Record each answer in `.forjia/decisions.json` (`decision-cards`).
@@ -100,7 +106,8 @@ is asked again later.
    and ask the tools card (install all / only the essentials / show me each, plus "Other").
    **Install nothing until the person says yes.** On yes: `forjia setup apply --dry-run`, then
    `forjia setup apply --yes`. Steps marked for the user go to them as a numbered list.
-5. **Write `game.yaml`.** Fill an answers file as in [answers format](references/answers-format.md),
+5. **Write `game.yaml`.** Fill an answers file as in [answers format](references/answers-format.md)
+   (with `game.platform` from the device and screen cards),
    then `forjia project init --answers .forjia/answers.json --dry-run`, then without `--dry-run`.
    Validate: `forjia project validate`. Fix every problem before continuing.
 6. **Create the engine project.** `forjia engine project.create --name NAME --template 2d|3d --version VERSION`.
@@ -116,7 +123,7 @@ is asked again later.
 10. **One-shot handoff.** Write `.forjia/brief.json` from the answers
     (format in the `game-orchestrator` skill, `brief-format` reference), with today's date and
     the `soul` object (seed verbatim, core emotion, odd rule, the person's details and banned
-    clichés, `seed_source`), then
+    clichés, `seed_source`) and the `platform` profiles from the device and screen cards, then
     `python <skills>/game-orchestrator/scripts/orchestrate.py check-brief .forjia/brief.json`
     (`<skills>` is the folder that holds this skill's folder) and fix every problem. Commit, say
     in one sentence that the build starts now and nothing more will be asked, and continue with
@@ -130,6 +137,7 @@ is asked again later.
 | Engine for jam, indie or aa (2D or 3D), and 2D at any scope | Godot, latest stable (4.8 in 2026-12) | Free, small download, runs on all three desktop OSs, full CLI so forjia can drive every contract operation |
 | Engine for aaa 3D, Windows with dedicated GPU and 32 GB RAM | Unreal Engine | Highest-end 3D pipeline; Epic recommends 32 GB RAM, 8 GB VRAM, DirectX 12 GPU |
 | Engine when mobile or web is a main target and the team wants C# | Unity | Mature mobile and web exports |
+| Device and screen when the person says "you decide" | PC, landscape, 1920x1080; mobile only when the pitch names phones or touch | 1920x1080 is the most common primary display in the Steam Hardware Survey |
 | Unreal or CryEngine on a machine without dedicated GPU or under 16 GB RAM | Deprioritised, with the reason given | common practice |
 | CryEngine | Only when the person asks for it; Windows only | Editor runs on Windows only |
 | 3D modelling | Blender | Free, scriptable through `forjia blender run` |
@@ -188,6 +196,9 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
   `seed_source: agent`.
 - **Asking more questions after the kickoff in one shot** → the person expects no stops → put
   every question in the round; after the start card, `game-orchestrator` decides and records.
+- **Treating "for phones too" as an export setting** → the phone build is the PC game with
+  tiny text, too many buttons and hour-long levels → ask the device card, record one profile
+  per device, and let `platform-profile` change controls, mechanics, UI, sessions and levels.
 - **Treating "online multiplayer" as a small feature** → it changes architecture, testing and cost →
   confirm it explicitly and raise the scope tier by one if the team is small.
 - **Overwriting an existing `game.yaml`** → `project init` refuses without `--force` → read it,
@@ -220,6 +231,7 @@ The empty project opens without errors; next we make the first playable piece."
 - `game-sheet-template`, `gamedev-method`: the sheet and working method.
 - `scope-and-milestones`: tiers and the milestone plan.
 - `asset-conventions`: units, axes, naming before the first asset.
+- `platform-profile`: what each device and screen changes in the design.
 - Upstream workflows: `prototype-fast`, `game-jam`, `game-loop`.
 
 ## Sources
@@ -231,4 +243,5 @@ The empty project opens without errors; next we make the first playable piece."
 - O3DE system requirements: https://docs.o3de.org/docs/welcome-guide/requirements/
 - CRYENGINE: https://www.cryengine.com/
 - Godot console support (through third-party publishers): https://docs.godotengine.org/en/stable/tutorials/platform/consoles.html
-- Last verified: 2026-12 (Unreal hardware page for 5.9); other engine requirements change with each release, re-check before quoting numbers.
+- Steam Hardware and Software Survey, primary display resolution: https://store.steampowered.com/hwsurvey
+- Last verified: 2026-12 (Unreal hardware page for 5.9, Steam survey); other engine requirements change with each release, re-check before quoting numbers.

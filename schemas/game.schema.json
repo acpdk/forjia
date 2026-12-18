@@ -23,6 +23,30 @@
                      "playstation", "xbox", "steamdeck", "vr"]
           }
         },
+        "platform": {
+          "type": "object",
+          "description": "One profile per device the game is designed for (platform-profile).",
+          "required": ["profiles"],
+          "additionalProperties": false,
+          "properties": {
+            "profiles": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["device", "resolutions"],
+                "additionalProperties": false,
+                "properties": {
+                  "device": {"type": "string", "enum": ["pc", "mobile"]},
+                  "orientation": {"type": "string", "enum": ["landscape", "portrait"]},
+                  "resolutions": {
+                    "type": "array",
+                    "items": {"type": "string", "pattern": "^[1-9][0-9]{2,4}x[1-9][0-9]{2,4}$"}
+                  }
+                }
+              }
+            }
+          }
+        },
         "multiplayer": {"type": "string", "enum": ["none", "local", "online"]}
       }
     },

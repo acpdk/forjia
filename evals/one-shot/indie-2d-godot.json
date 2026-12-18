@@ -11,6 +11,7 @@
   "references": ["Celeste (readable rooms)", "Baba Is You (one rule per room)"],
   "engine": "godot",
   "targets": ["windows", "linux", "macos"],
+  "platform": {"profiles": [{"device": "pc", "orientation": "landscape", "resolutions": ["1920x1080"]}]},
   "effort": "overdrive",
   "content": {"levels": 6, "narrative": true, "combat": false, "enemies": false,
               "economy": false, "multiplayer": "none", "languages": ["en", "es"], "publish": true},

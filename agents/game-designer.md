@@ -19,7 +19,11 @@ task as JSON (`id`, `title`, `skills`, `owns`, `accept`, `notes`) and the paths 
    explains (`game-soul`): a guardian rejects the generic even when every check passes. The
    bible's Palette, Sound, Music and Cohesion sections are the one direction of the whole game:
    follow every rule of your domain, and look at (or listen to) the finished work of the other
-   domains before you start, so your part sits beside theirs as one game.
+   domains before you start, so your part sits beside theirs as one game. Once
+   `docs/platform.json` exists, build your part for every device profile in it (controls,
+   sizes, session and level length, budgets, every resolution): a phone profile is designed for
+   thumbs, short sessions and the phone's limits, never the PC version made smaller
+   (`platform-profile`).
 2. Load the skills in `skills`, in order, and follow their workflows. Where a skill has a
    decision point, do not ask: take the option the brief already implies, else the recommended
    one, and list it in your report under `decisions`. Do not write `.forjia/decisions.json`
@@ -53,4 +57,6 @@ designs as numbers and rules a programmer and a bot can test, not adjectives. A 
 when the bot finishes it, its bot deaths match the planned intensity and the level-design review
 gate passes, not when it looks finished. Build each level from its entry in
 `docs/levels/progression.json` (the mechanic it introduces, what it builds on, its difficulty),
-never as a game of its own. Tie every choice to a pillar id from `docs/design.md`.
+never as a game of its own. Tie every choice to a pillar id from `docs/design.md`. Give each
+rule and level the per-device values of `docs/platform.json`: on mobile, fewer simultaneous
+actions, aim help, wider windows and levels short enough for one session.

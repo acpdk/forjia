@@ -148,3 +148,15 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_asset_gates.py::test_shading_of_a_palette_colour_counts_but_another_hue_does_not
 - Test: tests/test_asset_gates.py::test_palette_gate_on_images
 - Not tested: `palette_atlas.py` and the new `mesh_report.py` fields in CI, which has no Blender; both were run by hand with the bpy 5.0.1 module (D22)
+
+## G19. A game is designed for each device it ships on, and every screen is proved at every resolution
+
+- Test: tests/skills/test_game_orchestrator.py::test_brief_without_a_device_design_is_refused
+- Test: tests/skills/test_game_orchestrator.py::test_every_plan_designs_for_each_device_and_proves_every_screen
+- Test: tests/skills/test_platform_profile_check_platform.py::test_mobile_rules_refuse_a_pc_design
+- Test: tests/skills/test_platform_profile_check_platform.py::test_mobile_copy_of_pc_is_refused
+- Test: tests/skills/test_platform_profile_check_platform.py::test_pc_rules_and_missing_axes
+- Test: tests/skills/test_platform_profile_check_platform.py::test_ui_dump_finds_small_close_unsafe_and_unreadable
+- Test: tests/skills/test_platform_profile_check_platform.py::test_captures_need_every_screen_at_every_resolution_and_true_size
+- Test: tests/test_project.py::test_device_profiles_are_checked
+- Not tested: consoles and TVs, and a real phone in CI; dumps and captures come from a per-game engine script (D24)

@@ -18,6 +18,8 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
   "references": ["Return of the Obra Dinn (mood)", "A Short Hike (scale)"],
   "engine": "godot",
   "targets": ["windows", "linux"],
+  "platform": {"profiles": [
+    {"device": "pc", "orientation": "landscape", "resolutions": ["1920x1080", "2560x1440"]}]},
   "effort": "overdrive",
   "content": {
     "levels": 5,
@@ -54,6 +56,7 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
 | Field | Meaning |
 |---|---|
 | `game`, `pitch`, `scope`, `dims`, `engine`, `targets` | Same values as `game.yaml`. |
+| `platform` | Required. One profile per device the game is designed for: `device` (`pc` or `mobile`), `orientation` (`landscape`, or `portrait` for a phone game held upright) and `resolutions` (`WIDTHxHEIGHT`, the first is the base the UI is laid out at). Default when the person did not choose: one PC profile, landscape, `1920x1080`. A phone target (`android`, `ios`) needs a mobile profile, and each profile is designed for its device, not ported (`platform-profile`). The `platform-plan` task turns it into `docs/platform.json`. |
 | `player_experience` | One sentence: what the player should feel. Reviewers test every task against it. |
 | `core_loop` | The loop the fun gate tests. |
 | `effort` | `quick`, `arcade`, `overdrive`, `insane` or `ultra`: the number of improvement passes (game-loop effort table). It changes how long the run takes, never whether it finishes. |

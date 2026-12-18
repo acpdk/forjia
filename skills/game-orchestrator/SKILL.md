@@ -35,6 +35,8 @@ project (`gamedev-router`); a single test of one mechanic (`prototype-fast`).
   ([brief format](references/brief-format.md)).
 - `.forjia/plan.json` and `.forjia/progress.md` when resuming.
 - `.forjia/decisions.json`: every kickoff answer and every automatic decision.
+- The brief's `platform`: the devices (PC, mobile) and screens the whole game is designed for;
+  `platform-plan` turns it into `docs/platform.json`, which every later task builds to.
 - [The autonomy contract](references/autonomy-contract.md): the rules every skill follows in a
   one-shot run. Read it before the first task and give it to every worker.
 - Decide yourself and record: worker count, task splits, replans, tool fallbacks, when an `ultra`
@@ -116,7 +118,12 @@ it asks none: it answers each one itself with the recommended option and records
    must keep every cue and sound (`check_audio_map.py play` on its replay); two
    passes in a row that the reviewer finds not worth keeping end the passes early (mark the rest
    `skipped`); in `ultra` add passes while they still pay off, each with
-   `--feeds full-playtest` and depending on the last pass. `human` tasks: the worker prepares
+   `--feeds full-playtest` and depending on the last pass. `platform-plan` runs before
+   `mechanics` and `hud`, so rules, levels and screens are designed per device from the start;
+   a brief with a mobile profile adds `touch-controls` and `mobile-lifecycle`, and
+   `platform-review` proves every screen at every resolution of every profile before the final
+   review. A mobile profile is never the PC game with buttons added: a reviewer returns any
+   task that ignores `docs/platform.json`. `human` tasks: the worker prepares
    everything, then `set ID handoff --note "<what the person does>"` instead of the review.
 9. **Finish.** After `final-review`, run `orchestrate.py report .forjia/plan.json --brief
    .forjia/brief.json --out docs/one-shot-report.md`, commit, and tell the person with
@@ -137,6 +144,7 @@ it asks none: it answers each one itself with the recommended option and records
 | Soul guardian | every designer, artist, audio and ui task, and `soul-review` | `game-soul` |
 | Music and sound | a cue for every game state and a sound for every event, proved by bot logs; essential, never cut | common practice |
 | Style | one direction in the style bible (palette, music, sound, cohesion rules) for every domain | `game-soul` |
+| Device and screen | the brief's `platform`; when absent at kickoff, PC, landscape, 1920x1080 | `platform-profile` |
 
 ## Depth by scope
 
@@ -158,6 +166,7 @@ it asks none: it answers each one itself with the recommended option and records
 | Acceptance | `docs/final-review.md` from the reviewer | every criterion in the brief has evidence that passes |
 | Soul | `python <skills>/game-soul/scripts/check_soul.py screenshots .forjia/soul/screenshot-test.json` and the guardian on `soul-review` | exit 0 and `accept` |
 | Music and sound heard | `python <skills>/audio-to-engine/scripts/check_audio_map.py play docs/audio-map.json <full bot run logs>` | exit 0: every state visited with its music, every sound played |
+| Built for each device | `python <skills>/platform-profile/scripts/check_platform.py plan docs/platform.json --brief .forjia/brief.json`, then `ui` and `captures` on `.forjia/platform/` | exit 0: every profile planned on every axis, every screen at every resolution |
 | One style | `python <skills>/game-soul/scripts/check_soul.py cohesion .forjia/soul/cohesion.json --bible docs/style-bible.md --levels docs/levels/progression.json` | exit 0 |
 | Report | `python scripts/orchestrate.py report ... --out docs/one-shot-report.md` | exit 0 |
 
@@ -180,6 +189,7 @@ it asks none: it answers each one itself with the recommended option and records
 | The game works but feels like every other one | Workers took each skill's recommended option, which is the genre default | The guardian judges every creative task against the seed and the style bible; generic is a `fix` |
 | The seed shows up only in the intro | The bible was written and then ignored | `soul-bible` comes first, every creative task loads `game-soul`, and `soul-review` checks the whole game |
 | The game ships with no music | The music task was cut after a tool failed, or the tracks were made but never played in a state | Music, sfx and the audio system are essential (replaced, never cut); `midi_song.py --synth builtin` needs no tool; integration, every polish pass and the final review run `check_audio_map.py play` on bot logs |
+| The phone version is the PC game with on-screen buttons | Device treated as an export setting | `platform-plan` designs each device (controls, mechanics, UI sizes, sessions, levels, budgets); its check refuses identical profiles; reviewers check every task against `docs/platform.json` |
 | Levels, UI and music look and sound like different games | Each task followed its own skill's defaults, or free assets came from many packs | The bible's Music and Cohesion sections bind every domain; the guardian compares each task with the finished work of the others; `soul-review` judges every capture and cue with `check_soul.py cohesion` |
 
 ## Explain to the user
@@ -210,6 +220,7 @@ people play before you spend money on it."
 
 - `gamedev-start`: the kickoff round and the brief.
 - `game-soul`: the seed, the style bible, the cliché checks and the guardian.
+- `platform-profile`: what each device and screen changes, and the checks that prove it.
 - `decision-cards`: how automatic decisions are recorded.
 - `find-the-fun`: the fun gate, in bot mode here.
 - `game-loop`: each improvement pass.
