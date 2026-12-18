@@ -98,7 +98,23 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  cinematography:
+    layer: craft
+    source: forjia
+    review: forjia
+  color-grading-and-post:
+    layer: craft
+    source: forjia
+    review: forjia
+  color-theory:
+    layer: craft
+    source: forjia
+    review: forjia
   combat-design:
+    layer: craft
+    source: forjia
+    review: forjia
+  composition-and-framing:
     layer: craft
     source: forjia
     review: forjia
@@ -172,6 +188,10 @@ skills:
     review: forjia
   engine-unreal:
     layer: engines
+    source: forjia
+    review: forjia
+  facial-animation:
+    layer: craft
     source: forjia
     review: forjia
   find-the-fun:
@@ -533,6 +553,10 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/workflows/steam-publish
     review: adopted
+  storyboard-and-previs:
+    layer: craft
+    source: forjia
+    review: forjia
   survival-crafting:
     layer: genres
     source: "upstream@70affc7"

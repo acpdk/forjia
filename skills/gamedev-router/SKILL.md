@@ -134,9 +134,15 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | UV and bake | UVs, normal map, AO | `blender-uv-bake` |
 | Materials | textures, PBR, procedural materials, painting | `materials-procedural`, `texture-painting` |
 | 2D art | sprites, pixel art, icons, tiles | `art-2d`, `tilemaps` |
-| Look | lighting, mood, "too dark", colour | `lighting-and-mood`, `game-visuals` |
+| Look | lighting, mood, "too dark" | `lighting-and-mood`, `game-visuals` |
+| Colour | palette, "colours clash", colour script, colour-blind palette | `color-theory` |
+| Grade | colour grading, LUT, bloom, film look, post effects | `color-grading-and-post` |
+| Framing | composition, "where should the eye go", key art, screenshots | `composition-and-framing` |
 | Effects | particles, explosions, magic | `vfx`, then the engine particle skill |
 | Camera | cutscenes, shots, camera follow | `cinematics-and-camera`, `camera-systems` |
+| Cinematic look | lenses, depth of field, "make it cinematic", camera moves, photo mode | `cinematography` |
+| Storyboard | storyboard, animatic, previs, editing a scene | `storyboard-and-previs` |
+| Faces | lip sync, expressions, blinking, "faces look dead" | `facial-animation` |
 | Sound | sound effects, footsteps, hits | `audio-sfx`, `audio-design` |
 | Music | soundtrack, loops, adaptive music | `music-production`, `adaptive-music` |
 | Mix | "too loud", volume balance, loudness | `audio-mix` |

@@ -147,6 +147,10 @@ hands back smoothly so you know where you are when play resumes."
 - `endings`: playable climaxes and digest space.
 - `dialogue-writing`: lines and subtitle timing for the scene.
 - `lighting-and-mood`: lighting each shot.
+- `cinematography`: lens, focus, shutter and camera moves per shot (the lens plan).
+- `storyboard-and-previs`: boards, animatic and previs before the shot list is built.
+- `composition-and-framing`: what goes where inside each frame.
+- `facial-animation`: lip sync and expressions in dialogue close-ups.
 - `animation`: performance in the scene.
 - `decision-cards`: how every question here is asked.
 

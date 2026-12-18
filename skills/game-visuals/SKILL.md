@@ -74,7 +74,9 @@ Report what was seen, the target tested and any missing device or renderer check
 
 ## Related skills
 
-- ForjIA companions: `lighting-and-mood` (key, fill, value checks), `vfx` (readable effects).
+- ForjIA companions: `lighting-and-mood` (key, fill, value checks), `vfx` (readable effects),
+  `color-theory` (palettes, colour script), `color-grading-and-post` (grade, LUTs, post stack),
+  `cinematography` (lenses, depth of field, motion blur).
 
 ## Version notes
 
