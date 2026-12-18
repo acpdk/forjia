@@ -11,7 +11,8 @@ validates them against `schemas/game.schema.json`. Required: `game.name` (lowerc
     "pitch": "A lighthouse keeper defends the coast from storms that carry memories.",
     "dims": "3d",
     "genre": "action-adventure",
-    "art_style": "stylized-low-poly",
+    "art_style": "stylized low poly, warm lamp light against blue storms",
+    "style_family": "low-poly",
     "scope": "indie",
     "targets": ["windows", "linux"],
     "platform": {"profiles": [
@@ -46,6 +47,8 @@ Notes:
 - `game.platform`: one profile per device from the device and screen cards; the default is one
   PC profile, landscape, `1920x1080`. A mobile profile names its orientation and at least two
   screen shapes (`platform-profile`).
+- `game.style_family`: one family from `art-style-profiles` that suits `game.dims`; `art_style`
+  keeps the person's own words.
 - `milestone`: always `concept` for a new game.
 - `collaboration`: `{"mode": "oneshot"}` after a one-shot kickoff, `{"mode": "phased"}` after
   a kickoff that chose stops at the end of each phase; guided mode uses

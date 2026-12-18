@@ -8,6 +8,7 @@
   "dims": "3d",
   "genre": "arcade",
   "art_style": "low poly paper craft, soft daylight",
+  "style_family": "low-poly",
   "engine": "threejs",
   "targets": ["web"],
   "platform": {"profiles": [{"device": "pc", "orientation": "landscape", "resolutions": ["1920x1080"]}]},

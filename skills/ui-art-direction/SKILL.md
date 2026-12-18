@@ -36,6 +36,9 @@ the person approves, and the theme applied once in the engine so every menu inhe
 - `docs/hud-spec.csv` and the screen list from `ui-hud-design`.
 - `.forjia/decisions.json`: read it first. If `ui-hud-design` already recorded the UI style
   card, reuse it. Decide token names, spacing units, file layout and engine wiring yourself.
+- The style family's profile for this stage: `docs/art-direction.md`, or `python
+  <skills>/art-style-profiles/scripts/style_profile.py show STYLE_FAMILY --device DEVICE` before it
+  exists (`art-style-profiles`). Follow its rules and budgets; record any change with its reason.
 
 ## Decision points
 

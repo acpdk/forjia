@@ -37,6 +37,9 @@ streaming (`loading-and-streaming`); asset optimisation in the tools
 - The reference hardware for each target (the weakest machine the game promises to run on).
 - `.forjia/decisions.json`: choices already taken. Ask the cards in Decision points that are not
   recorded there. Decide every other number yourself.
+- The style family's profile for this stage: `docs/art-direction.md`, or `python
+  <skills>/art-style-profiles/scripts/style_profile.py show STYLE_FAMILY --device DEVICE` before it
+  exists (`art-style-profiles`). Follow its rules and budgets; record any change with its reason.
 
 ## Decision points
 

@@ -99,8 +99,13 @@ strategy, role-playing, simulation, horror, visual novel." Accept a mix ("puzzle
 
 "How should it look? For example: pixel art, hand-drawn, cartoon / stylised low-poly,
 realistic. Name two or three films, paintings, photos, places or objects you love the look of,
-and any game too." Record the references in the game sheet; they guide every art decision
-later. References from outside games keep the look from copying the genre; the games named
+and any game too." Offer three style families from `art-style-profiles` that fit the idea
+(`python <skills>/art-style-profiles/scripts/style_profile.py list`), each with one sentence of
+traits ("bright saturated colours, soft round shapes, everything readable at a glance"), never
+another game's characters or art. Store their words as `game.art_style` and the family as
+`game.style_family`. If they ask for realistic, say plainly what a run can reach (one small,
+dense space at indie or aa quality, not a large studio's open world). Record the references in
+the game sheet; they guide every art decision later. References from outside games keep the look from copying the genre; the games named
 become the style bible's neighbours, the games we must not be mistaken for (`game-soul`).
 
 ## 5. References they love

@@ -1,0 +1,104 @@
+{
+  "_about": "Starting values per art style family. Every number is common practice unless a source is named; tune it in docs/art-direction.md and record why. Budgets are per visible asset at the base resolution of each device profile.",
+  "families": {
+    "pixel-art": {
+      "label": "Pixel art",
+      "dims": ["2d", "2.5d"],
+      "traits": "a fixed low base resolution scaled by whole numbers, a limited palette, hand-placed pixels, crisp edges",
+      "budgets": {
+        "pc": {"base_resolution": "320x180 or 640x360, integer scale to 1920x1080", "character_px": "16-32 tall at 16 px tiles", "palette_colours": "16-32 for the whole game"},
+        "mobile": {"base_resolution": "a short side of 180-360 px, integer scale per screen with letterbox", "character_px": "16-32 tall; larger sprites when the phone is held upright", "palette_colours": "16-32 for the whole game"}
+      },
+      "engine": {"prefer": ["godot", "unity"], "avoid": ["unreal", "cryengine", "o3de"], "why": "dedicated 2D renderers with pixel snapping and nearest filtering"},
+      "checks": {"pixel_grid": true, "max_colours": 64}
+    },
+    "illustrated-2d": {
+      "label": "Illustrated 2D (vector, hand-drawn, cut paper)",
+      "dims": ["2d", "2.5d"],
+      "traits": "drawn shapes at full resolution, a consistent line weight or none, flat or lightly shaded colour, a visible material such as paper, ink or brush",
+      "budgets": {
+        "pc": {"source_resolution": "draw at 2x the 1920x1080 display size or as vectors", "atlas_px": 4096, "line_weight": "one weight per layer at the base resolution"},
+        "mobile": {"source_resolution": "draw for the phone's largest target and downscale", "atlas_px": 2048, "line_weight": "thicker than PC by about a third for small screens"}
+      },
+      "engine": {"prefer": ["godot", "unity", "threejs"], "avoid": ["cryengine", "o3de"], "why": "2D tools and vector or atlas import"},
+      "checks": {"min_value_spread": 60}
+    },
+    "low-poly": {
+      "label": "Low poly",
+      "dims": ["3d", "2.5d"],
+      "traits": "visible facets, simple silhouettes, colour from a small palette atlas instead of detailed textures, atmosphere from fog and light",
+      "budgets": {
+        "pc": {"hero_triangles": "1,500-5,000", "prop_triangles": "50-800", "texture_px": "a 256 px palette atlas shared by most assets", "materials_per_asset": 1},
+        "mobile": {"hero_triangles": "800-3,000", "prop_triangles": "30-500", "texture_px": "a 128-256 px palette atlas", "materials_per_asset": 1}
+      },
+      "engine": {"prefer": ["godot", "threejs", "unity"], "avoid": ["cryengine"], "why": "light scenes; a high-end renderer adds cost without adding to the look"},
+      "checks": {"min_value_spread": 70}
+    },
+    "cartoon": {
+      "label": "Colourful cartoon (saturated, rounded, readable)",
+      "dims": ["3d", "2.5d", "2d"],
+      "traits": "saturated colour, soft rounded shapes with big readable silhouettes, exaggerated proportions, friendly clear lighting, every interactive thing readable at a glance",
+      "budgets": {
+        "pc": {"hero_triangles": "10,000-30,000", "prop_triangles": "300-3,000", "texture_px": "1024-2048, mostly flat colour with soft gradients", "materials_per_asset": "1-3"},
+        "mobile": {"hero_triangles": "4,000-12,000", "prop_triangles": "100-1,500", "texture_px": "512-1024", "materials_per_asset": "1-2"}
+      },
+      "engine": {"prefer": ["godot", "unity", "unreal"], "avoid": ["cryengine"], "why": "any modern renderer holds the look; pick on scope and device"},
+      "checks": {"min_saturation": 0.35, "min_value_spread": 80}
+    },
+    "toon": {
+      "label": "Toon and cel shading",
+      "dims": ["3d", "2.5d"],
+      "traits": "light in 2-3 hard bands, outlines, flat colour fills, drawn-looking shadows, often anime or comic influenced",
+      "budgets": {
+        "pc": {"hero_triangles": "15,000-40,000", "prop_triangles": "300-3,000", "texture_px": "1024-2048 flat colour plus a shadow-tint map", "outline": "inverted hull on characters, screen-space edges on the world"},
+        "mobile": {"hero_triangles": "6,000-15,000", "prop_triangles": "100-1,500", "texture_px": "512-1024", "outline": "inverted hull on characters only"}
+      },
+      "engine": {"prefer": ["godot", "unity", "unreal"], "avoid": ["cryengine"], "why": "needs a custom lit shader; all three allow one"},
+      "checks": {"min_value_spread": 80}
+    },
+    "hand-painted": {
+      "label": "Hand-painted",
+      "dims": ["3d", "2.5d"],
+      "traits": "light, shade and wear painted into the colour texture, soft brush strokes, chunky stylised shapes, little or no specular",
+      "budgets": {
+        "pc": {"hero_triangles": "5,000-15,000", "prop_triangles": "200-2,000", "texture_px": "1024-2048 colour only, painted light", "materials_per_asset": 1},
+        "mobile": {"hero_triangles": "3,000-8,000", "prop_triangles": "100-1,000", "texture_px": "512-1024", "materials_per_asset": 1}
+      },
+      "engine": {"prefer": ["godot", "unity", "threejs"], "avoid": ["cryengine"], "why": "unlit or simple lit shaders; the painting carries the look"},
+      "checks": {"min_value_spread": 70}
+    },
+    "voxel": {
+      "label": "Voxel",
+      "dims": ["3d"],
+      "traits": "everything built from cubes on one grid, a small palette, ambient occlusion in the corners, often an editable world",
+      "budgets": {
+        "pc": {"voxel_size": "one voxel size for the whole game", "chunk": "16 or 32 voxels a side, greedy-meshed", "character_voxels": "16-32 tall", "palette_colours": "32-64"},
+        "mobile": {"voxel_size": "one voxel size for the whole game", "chunk": "16 voxels a side, fewer chunks in view", "character_voxels": "12-24 tall", "palette_colours": "32-64"}
+      },
+      "engine": {"prefer": ["godot", "unity", "threejs"], "avoid": ["cryengine"], "why": "chunk meshing in code; a light renderer is enough"},
+      "checks": {"max_colours": 4096, "min_value_spread": 70}
+    },
+    "retro-3d": {
+      "label": "Retro 3D (late-1990s lo-fi)",
+      "dims": ["3d", "2.5d"],
+      "traits": "a low internal resolution, small textures without filtering, wobbling vertices, dithered colour, heavy fog",
+      "budgets": {
+        "pc": {"internal_resolution": "320x240 or 640x480 shown with nearest scaling", "hero_triangles": "300-1,500", "texture_px": "64-256, nearest filter"},
+        "mobile": {"internal_resolution": "a short side of 240 px, nearest scaling", "hero_triangles": "300-1,000", "texture_px": "64-128, nearest filter"}
+      },
+      "engine": {"prefer": ["godot", "threejs", "unity"], "avoid": ["unreal", "cryengine"], "why": "a low internal resolution and custom vertex shaders are simple there"},
+      "checks": {"min_value_spread": 60}
+    },
+    "realistic": {
+      "label": "Realistic (PBR, photogrammetry, advanced lighting)",
+      "dims": ["3d"],
+      "traits": "physically based materials, scanned or sculpted detail, global illumination, believable scale and wear, a camera that behaves like a real lens",
+      "budgets": {
+        "pc": {"hero_triangles": "50,000-150,000 (Nanite or LODs for the world)", "prop_triangles": "2,000-20,000 per LOD0, or Nanite", "texture_px": "2048-4096, base colour, normal, ORM", "texel_density": "10.24 px/cm for close assets"},
+        "mobile": {"hero_triangles": "10,000-30,000", "prop_triangles": "500-5,000", "texture_px": "1024-2048", "texel_density": "5.12 px/cm"}
+      },
+      "engine": {"prefer": ["unreal", "unity", "godot"], "avoid": ["threejs"], "why": "real-time GI, virtualised geometry and scanned libraries; Unreal at aa and aaa with a dedicated GPU"},
+      "checks": {"min_value_spread": 90}
+    }
+  }
+}

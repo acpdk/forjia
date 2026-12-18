@@ -1,0 +1,177 @@
+---
+name: art-style-profiles
+description: >
+  Specialises the whole art pipeline for one art style family: pixel art, illustrated 2D, low
+  poly, colourful cartoon, toon or cel shading, hand-painted, voxel, retro 3D or realistic PBR.
+  Gives modelling, texture, shader, lighting, animation, UI and post-processing rules, budgets
+  per device, the engines that fit, and capture checks. Use for "pixel art game", "low poly",
+  "cartoon like a Nintendo game", "cel shaded", "realistic like a AAA game", or any asset or
+  scene that must match the chosen style. Not for the game's palette and tone (use game-soul)
+  or effect recipes per renderer (use game-visuals).
+---
+
+# Art style profiles
+
+Turns the kickoff's look into one style family (`style_family` in the brief and `game.yaml`) and
+gives every art task the same concrete rules for it: how to model, texture, shade, light,
+animate, lay out UI and post-process, what each asset may cost on each device, which engine
+fits, and which checks a capture must pass. The style bible (`game-soul`) says what this game's
+look means; the profile says how that family is built well.
+
+## When to use
+
+- The kickoff's look card, to turn the chosen style into a family and check it suits 2D/3D, the
+  engine and the device.
+- The art direction task, before the style test render: start `docs/art-direction.md` from the
+  profile.
+- Any art, lighting, UI, VFX or animation task: read the profile before making a choice.
+- "It doesn't look like pixel art", "it looks washed out", "the outlines flicker", "it doesn't
+  look realistic".
+
+**Not this skill:** the game's own palette, tone and cohesion rules (`game-soul`), effect recipes
+and renderer features (`game-visuals`), drawing sprites (`art-2d`), 3D modelling steps
+(`blender-modeling`, `character-modeling`), shader code (`shader-programming`, `godot-shaders`).
+
+## Inputs
+
+1. `.forjia/brief.json` or `game.yaml`: `style_family`, `art_style` (the person's words),
+   `dims`, `engine`, `scope`, `platform.profiles` (devices).
+2. `docs/style-bible.md` (`game-soul`): palette, references from outside games, neighbours the
+   game must not be mistaken for.
+3. `.forjia/decisions.json`: choices already made.
+4. The profile: `python scripts/style_profile.py show FAMILY --device pc|mobile --engine ENGINE
+   --dims DIMS`.
+
+## Decision points
+
+Ask each as a decision card (`decision-cards`): the options below, recommended first, and always
+a free "Other" option.
+
+In a one-shot run (`collaboration.mode: oneshot`) ask none of these after the kickoff: the family
+comes from the brief, any other choice takes the recommended option and is recorded with
+`"auto": true`, and a review that waits on the person goes to a fresh reviewer agent.
+
+| Question | Options (recommended first) | Ask when |
+|---|---|---|
+| Which style family is closest? | the family that matches their words, with one trait sentence / the next closest family / a mix: name the base family and the one trait taken from another | *Always*, at the kickoff look card (`gamedev-start`), when the person's words do not name a family |
+| Realistic is beyond this computer or size: what gives? | grounded, stylised realism in the recommended engine (same mood, simpler materials and light) / realistic in one small space only / another family | At step 2, when the family is `realistic` and the engine check warns or the scope is jam or indie |
+| A profile rule fights the bible: which wins? | the bible's rule for this game, written into the art direction with the reason / the profile's default | At step 3, when the style bible asks for something the profile advises against |
+
+## Workflow
+
+1. **Pick the family.** Map the person's look words to one family with
+   `python scripts/style_profile.py list`; write it as `style_family` next to their words in
+   `art_style`. A mix keeps one base family; traits from a second are named in the art direction.
+2. **Check the fit.** `python scripts/style_profile.py brief .forjia/brief.json`. Fix problems
+   (a family that does not suit `dims`); report warnings (an engine to avoid) at the engine card.
+   `gamedev-start` passes `--style FAMILY` to `recommend_engine.py`, so realistic 3D at aa or aaa
+   leans to Unreal when the hardware allows it.
+3. **Write the art direction from the profile.** Read the family's section in the reference
+   below and `show` its budgets for every device in the brief. Copy into `docs/art-direction.md`
+   one rule per stage (modelling, textures, shaders, lighting, animation, UI, post-processing)
+   and the budgets, then adjust each to the bible and record every change with its reason.
+4. **Describe traits, never sources.** Write the look as traits ("saturated primaries, rounded
+   shapes, big heads, every hazard readable in grayscale"), never as another game's characters,
+   art, logos or names. Games the person named stay the bible's neighbours, which the screenshot
+   test keeps the game apart from.
+5. **Style test render.** Build one small scene with the player, one enemy or prop, the ground
+   and the HUD, in the target engine, at the base resolution of each device. Capture it with
+   `forjia engine capture --scene SCENE --camera CAMERA --out style-test.png`.
+6. **Check the capture.** `python scripts/style_profile.py check style-test.png --family FAMILY`
+   (add `--region X,Y,W,H` to leave the HUD out of a pixel-grid test), then `lighting-and-mood`'s
+   `value_report.py` and `game-soul`'s screenshot test. Fix the cause the script names.
+7. **Hand the profile to every art task.** Characters, environment, VFX, HUD and animation tasks
+   read `docs/art-direction.md` and re-run step 6 on their own captures.
+
+## Defaults
+
+| Decision | Default | Source |
+|---|---|---|
+| Family when the person says "you decide" | 2D: illustrated 2D or pixel art; 3D: low poly or cartoon; whichever the bible's references suggest | common practice: cheapest families to make well |
+| Budgets per family and device | `assets/profiles.json`, shown by `style_profile.py show` | common practice |
+| Pixel art grid | every colour edge on one whole-number grid, scale 2 to 12, 90 % of edges | this skill's check, common practice |
+| Pixel art colours in a capture | 64 or fewer | common practice; palettes are 16 to 32 colours |
+| Cartoon mean saturation | 0.35 or more (HSV) | this skill's starting point, common practice |
+| Value spread (5th to 95th percentile luma) | 60 to 90 by family | this skill's starting points, common practice |
+| Toon light bands | 2 or 3 | common practice |
+| Realistic texel density, close assets | 10.24 px/cm on PC, 5.12 on phones | common practice |
+| Engine for realistic 3D, aa or aaa, dedicated GPU and 32 GB RAM | Unreal Engine | Epic's hardware recommendation; `recommend_engine.py --style realistic` |
+
+## Depth by scope
+
+| Scope | Deliver |
+|---|---|
+| jam | Family picked, one rule per stage, one style test capture checked. |
+| indie | Full art direction from the profile, budgets per device, every key capture checked by the script. |
+| aa | As indie, plus a look-development scene kept in the project and re-captured after every art task. |
+| aaa | As aa, plus per-device quality presets tested on the weakest target and an art reviewer agent on every asset batch. |
+
+## Review gate
+
+- **Fit:** `python scripts/style_profile.py brief .forjia/brief.json` exits 0.
+- **Style test:** `python scripts/style_profile.py check CAPTURE.png --family FAMILY` exits 0 on
+  the style test render and on one capture per level. Pass: `problems` is empty.
+- **Art direction:** `docs/art-direction.md` holds a rule for each stage and the budgets for each
+  device in the brief; a reviewer agent compares it with the profile and lists every change with
+  its reason.
+- **Not a look-alike:** `game-soul`'s screenshot test passes.
+
+## Gotchas
+
+- Blurry or shimmering pixel art → linear filtering, mipmaps, non-integer scale or a camera
+  between pixels → nearest filter, integer scale, pixel snapping (`art-2d`).
+- Cartoon colours look grey on screen → a filmic tonemapper or fog desaturates them → compare the
+  capture with the palette swatch; choose a gentler curve or lower exposure.
+- Toon outlines flicker or vanish in the distance → width in world units or TAA smearing →
+  outline width in screen pixels; MSAA or FXAA.
+- Low poly looks cheap instead of designed → detail spread evenly, random colours → spend
+  triangles on silhouettes, colour from one palette atlas.
+- Hand-painted assets look lit twice → painted light plus strong real-time light → unlit or soft
+  wrap lighting and one light direction for painting and scene.
+- "Realistic" from one person means "detailed and serious" → building toward a AAA open world
+  stalls → confirm with the realistic card; build one dense space first.
+- A style named after another game → copied characters or logos → write traits only (step 4).
+- Mixed families across assets (a realistic rock in a low-poly world) → the game looks
+  assembled → every asset from `free-assets` is restyled or rejected against the profile.
+
+## Explain to the user
+
+"I picked the style family that matches what you described and set one set of rules for it:
+how models, textures, light, animation and menus are made, and how much each may cost on your
+devices. A check on screenshots makes sure the whole game keeps that look; it describes the look
+in its own words and never copies another game's characters or art."
+
+## Resources
+
+- `assets/profiles.json`: budgets, engine fit and capture checks per family; edit only with a
+  source or "common practice".
+- `scripts/style_profile.py`: `list`, `show`, `brief`, `check`; run at steps 1, 2 and 6.
+- `references/2d-styles.md`: read for pixel art and illustrated 2D.
+- `references/stylized-3d.md`: read for low poly, cartoon, toon and hand-painted.
+- `references/voxel-and-retro.md`: read for voxel and retro 3D.
+- `references/realistic.md`: read for realistic, including what a run can reach and the engine.
+
+## Related skills
+
+- `game-soul`: the style bible, palette and the screenshot test against look-alikes.
+- `gamedev-start`: the look card and engine recommendation that use the family.
+- `art-2d`, `blender-modeling`, `character-modeling`, `texture-painting`,
+  `materials-procedural`: make the assets the profile describes.
+- `lighting-and-mood`, `game-visuals`: lighting and renderer features for the family.
+- `animation`, `vfx`, `ui-art-direction`: their stages of the profile.
+- `performance-budgets`, `platform-profile`: frame-time budgets and device rules.
+- `decision-cards`: how every question here is asked.
+
+## Sources
+
+- Epic Games, hardware and software specifications for Unreal Engine (32 GB RAM, 8 GB VRAM
+  recommendation): https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine
+- Godot documentation, multiple resolutions (stretch mode and integer scaling):
+  https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html
+- Godot documentation, BaseMaterial3D (toon diffuse and specular, per-vertex shading):
+  https://docs.godotengine.org/en/stable/classes/class_basematerial3d.html
+- three.js documentation, MeshToonMaterial: https://threejs.org/docs/#api/en/materials/MeshToonMaterial
+- Frank Thomas and Ollie Johnston, *The Illusion of Life* (1981): the twelve principles of
+  animation used by the cartoon profile.
+- Budgets, thresholds and band counts are common practice unless named above.
+- Last verified: 2026-12-18.

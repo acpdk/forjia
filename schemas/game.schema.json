@@ -14,6 +14,11 @@
         "dims": {"type": "string", "enum": ["2d", "2.5d", "3d"]},
         "genre": {"type": "string"},
         "art_style": {"type": "string"},
+        "style_family": {
+          "type": "string",
+          "description": "Art style family whose profile every art task follows (art-style-profiles).",
+          "enum": ["pixel-art", "illustrated-2d", "low-poly", "cartoon", "toon", "hand-painted", "voxel", "retro-3d", "realistic"]
+        },
         "scope": {"type": "string", "enum": ["jam", "indie", "aa", "aaa"]},
         "targets": {
           "type": "array",

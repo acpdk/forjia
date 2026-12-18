@@ -39,6 +39,10 @@ combat timing design (`combat-design`), pixel-art animation (`art-2d`), cutscene
    control-return frame and the animation principles.
 5. `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that are
    still open.
+6. The style family's profile for this stage: `docs/art-direction.md`, or `python
+   <skills>/art-style-profiles/scripts/style_profile.py show STYLE_FAMILY --device DEVICE` before
+   it exists (`art-style-profiles`). Follow its rules and budgets; record any change with its
+   reason.
 
 ## Decision points
 

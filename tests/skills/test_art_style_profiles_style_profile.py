@@ -1,0 +1,150 @@
+"""Tests for skills/art-style-profiles/scripts/style_profile.py."""
+
+import json
+import struct
+import subprocess
+import sys
+import zlib
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "skills/art-style-profiles/scripts/style_profile.py"
+PROFILES = json.loads((ROOT / "skills/art-style-profiles/assets/profiles.json")
+                      .read_text(encoding="utf-8"))["families"]
+
+
+def run(*args):
+    result = subprocess.run([sys.executable, str(SCRIPT), *map(str, args), "--json"],
+                            capture_output=True, text=True, encoding="utf-8", check=False)
+    return result.returncode, json.loads(result.stdout)
+
+
+def png(path, rows):
+    """Write RGB rows; odd rows use the Sub filter to exercise decoding."""
+    raw = b""
+    for index, row in enumerate(rows):
+        line = bytes(c for px in row for c in px)
+        if index % 2:
+            raw += b"\x01" + bytes((line[i] - (line[i - 3] if i >= 3 else 0)) & 0xFF
+                                   for i in range(len(line)))
+        else:
+            raw += b"\x00" + line
+
+    def chunk(kind, body):
+        return (struct.pack(">I", len(body)) + kind + body
+                + struct.pack(">I", zlib.crc32(kind + body) & 0xFFFFFFFF))
+
+    header = struct.pack(">IIBBBBB", len(rows[0]), len(rows), 8, 2, 0, 0, 0)
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
+                     + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+    return path
+
+
+PALETTE = [(20, 24, 46), (240, 200, 80), (200, 60, 60), (90, 180, 120), (250, 250, 240)]
+
+
+def pixel_art(scale, size=16):
+    """A size x size sprite of palette colours, each pixel drawn as a scale x scale block."""
+    art = [[PALETTE[(x * 3 + y * 5 + x * y) % len(PALETTE)] for x in range(size)]
+           for y in range(size)]
+    return [[art[y // scale][x // scale] for x in range(size * scale)]
+            for y in range(size * scale)]
+
+
+def test_every_profile_is_complete():
+    for name, profile in PROFILES.items():
+        assert profile["dims"] and set(profile["dims"]) <= {"2d", "2.5d", "3d"}, name
+        assert set(profile["budgets"]) == {"pc", "mobile"}, name
+        assert profile["engine"]["prefer"] and "why" in profile["engine"], name
+        assert profile["checks"], name
+
+
+def test_list_names_every_family():
+    code, out = run("list")
+    assert code == 0 and set(out["families"]) == set(PROFILES)
+
+
+def test_show_gives_device_budgets_and_warns_on_a_poor_engine():
+    code, out = run("show", "pixel-art", "--device", "mobile", "--engine", "unreal")
+    assert code == 0
+    assert out["budgets"] == PROFILES["pixel-art"]["budgets"]["mobile"]
+    assert "unreal" in out["warnings"][0]
+
+
+def test_show_unknown_family_is_bad_input():
+    code, out = run("show", "anime")
+    assert code == 2 and "must be one of" in out["error"]
+
+
+@pytest.mark.parametrize("brief, code, text", [
+    ({"dims": "3d", "style_family": "realistic", "engine": "unreal"}, 0, None),
+    ({"dims": "2d", "style_family": "realistic"}, 1, "not 2d"),
+    ({"dims": "3d"}, 1, "must be one of"),
+    ({"game": {"dims": "2d", "style_family": "pixel-art"}, "engine": {"name": "godot"}}, 0, None),
+])
+def test_brief_family_must_suit_dims(tmp_path, brief, code, text):
+    path = tmp_path / "brief.json"
+    path.write_text(json.dumps(brief), encoding="utf-8")
+    got, out = run("brief", path)
+    assert got == code, out
+    if text:
+        assert text in out["problems"][0]
+
+
+def test_realistic_in_threejs_is_a_warning_not_a_problem(tmp_path):
+    path = tmp_path / "brief.json"
+    path.write_text(json.dumps({"dims": "3d", "style_family": "realistic",
+                                "engine": "threejs"}), encoding="utf-8")
+    code, out = run("brief", path)
+    assert code == 0 and "threejs" in out["warnings"][0]
+
+
+def test_clean_pixel_art_passes(tmp_path):
+    code, out = run("check", png(tmp_path / "a.png", pixel_art(4)), "--family", "pixel-art")
+    assert code == 0, out
+    assert out["measures"]["grid_scale"] == 4
+    assert out["measures"]["colours"] == len(PALETTE)
+
+
+def test_smoothed_pixel_art_fails_the_grid(tmp_path):
+    rows = pixel_art(4)
+    # Linear filtering: every pixel blends with its right neighbour, so edges leave the grid.
+    blurred = [[tuple((a + b) // 2 for a, b in zip(row[x], row[min(x + 1, len(row) - 1)]))
+                for x in range(len(row))] for row in rows]
+    blurred = [[tuple((a + b) // 2 for a, b in zip(row[x], row[max(x - 1, 0)]))
+                for x in range(len(row))] for row in blurred]
+    code, out = run("check", png(tmp_path / "b.png", blurred), "--family", "pixel-art")
+    assert code == 1
+    assert any("pixel grid" in p for p in out["problems"])
+
+
+def test_region_leaves_the_hud_out(tmp_path):
+    rows = pixel_art(4)
+    for y in range(len(rows) - 6, len(rows)):  # a smooth HUD strip along the bottom
+        rows[y] = [(x * 7 % 256, x * 3 % 256, 128) for x in range(len(rows[y]))]
+    path = png(tmp_path / "c.png", rows)
+    assert run("check", path, "--family", "pixel-art")[0] == 1
+    code, out = run("check", path, "--family", "pixel-art", "--region", "0,0,1,0.875")
+    assert code == 0, out
+
+
+def test_washed_out_cartoon_fails_saturation(tmp_path):
+    grey = [[(v, v, v + 10) for v in range(0, 250, 5)] for _ in range(20)]
+    code, out = run("check", png(tmp_path / "d.png", grey), "--family", "cartoon")
+    assert code == 1
+    assert any("saturation" in p for p in out["problems"])
+
+
+def test_bright_cartoon_passes(tmp_path):
+    rows = [[PALETTE[(x // 5) % 4 + 1] if y > 2 else PALETTE[0] for x in range(50)]
+            for y in range(20)]
+    code, out = run("check", png(tmp_path / "e.png", rows), "--family", "cartoon")
+    assert code == 0, out
+
+
+def test_bad_png_is_bad_input(tmp_path):
+    path = tmp_path / "x.png"
+    path.write_bytes(b"not a png")
+    assert run("check", path, "--family", "toon")[0] == 2

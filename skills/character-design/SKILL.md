@@ -34,6 +34,10 @@ personality and arc (`worldbuilding-and-story`), voice (`dialogue-writing`).
    or foe, what it does, what it is about to do).
 4. `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
    there. Games or artists the person names go into the style card's options.
+5. The style family's profile for this stage: `docs/art-direction.md`, or `python
+   <skills>/art-style-profiles/scripts/style_profile.py show STYLE_FAMILY --device DEVICE` before
+   it exists (`art-style-profiles`). Follow its rules and budgets; record any change with its
+   reason.
 
 ## Decision points
 
