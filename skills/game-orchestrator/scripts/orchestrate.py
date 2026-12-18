@@ -56,7 +56,7 @@ NOTE_REQUIRED = {"skipped", "failed", "handoff"}
 SCOPES = ("jam", "indie", "aa", "aaa")
 DIMS = ("2d", "2.5d", "3d")
 EFFORTS = ("quick", "arcade", "overdrive", "insane", "ultra")
-ENGINES = ("godot", "unity", "unreal", "o3de", "cryengine", "other")
+ENGINES = ("godot", "unity", "unreal", "o3de", "cryengine", "threejs", "other")
 # Improvement passes per effort, from the game-loop skill's effort table; ultra has no cap there,
 # so the plan starts with 32 and the run adds passes while the reviewer still finds real gains.
 PASSES = {"quick": 3, "arcade": 8, "overdrive": 16, "insane": 32, "ultra": 32}
@@ -65,7 +65,9 @@ DEFAULT_EFFORT = {"jam": "arcade", "indie": "overdrive", "aa": "insane", "aaa": 
 MAX_ATTEMPTS = 3  # review rounds before a task fails and the orchestrator replans it
 CODE_SKILLS = {"godot": ["godot-gdscript", "godot-nodes-scenes"],
                "unity": ["unity-csharp-scripting"],
-               "unreal": ["unreal-cpp-gameplay", "unreal-blueprints"]}
+               "unreal": ["unreal-cpp-gameplay", "unreal-blueprints"],
+               "threejs": ["threejs-scene-setup", "threejs-gltf-loading",
+                           "threejs-materials-lighting"]}
 TEST_SKILLS = {"godot": ["godot-gdscript-headless-testing"]}
 ART_SKILLS = {"2d": ["art-2d", "tilemaps"],
               "2.5d": ["blender-modeling", "materials-procedural", "blender-to-engine"],
@@ -246,7 +248,7 @@ def expand_skills(skills: list[str], brief: dict) -> list[str]:
     genre = (brief.get("genre") or "").strip().lower().replace(" ", "-")
     web = "web" in brief.get("targets", [])
     values = {
-        "{engine}": [f"engine-{engine}"] if engine in ENGINES[:5] else [],
+        "{engine}": [f"engine-{engine}"] if engine != "other" else [],
         "{code}": CODE_SKILLS.get(engine, []),
         "{test}": TEST_SKILLS.get(engine, []) + (["web-game-playtest"] if web else []),
         "{art}": ART_SKILLS[dims],
@@ -270,6 +272,8 @@ def content_root(brief: dict) -> str:
     """Folder that holds game content inside the engine project (asset-conventions)."""
     if brief["engine"] == "unity":
         return "Assets/_Game/"
+    if brief["engine"] == "threejs":
+        return "src/"
     if brief["engine"] == "unreal":
         return "Content/" + "".join(w.capitalize() for w in brief["game"].split("-")) + "/"
     return ""

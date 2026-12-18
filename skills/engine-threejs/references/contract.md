@@ -1,0 +1,141 @@
+# three.js: the twelve contract operations
+
+Contents: access levels · operation table · scene JSON · scripts · input bindings · run and
+capture · test · build · logs · raw commands
+
+Every operation runs at CLI level through `forjia engine <op> --engine threejs` (or with
+`engine.name: threejs` in `game.yaml`). There is no MCP level: the browser is the editor.
+Manual steps are only for installing Node and Chromium.
+
+## Access levels
+
+| Level | When | How |
+|---|---|---|
+| MCP | Not used | — |
+| CLI | Every operation | `forjia engine <op>`; it calls Node, Vite, Vitest and Playwright from the project |
+| Manual | Installing Node.js or Chromium | Numbered steps, then `forjia engine project.info` |
+
+## Operation table
+
+| Operation | forjia | What forjia does | Verified by |
+|---|---|---|---|
+| project.create | `project.create --path DIR --name N --template 3d/2d --version r187` | copies the template, writes `package.json` and `src/scenes/main.json`, `npm install`, `vite build` | build has no errors |
+| project.info | `project.info` | reads `package.json`, installed `three`, scenes, scripts, actions | — |
+| asset.import | `asset.import --file F [--dest src/assets/...]` | checks the file (glTF 2.0 header and JSON, image and audio signatures), copies it and any `.gltf` buffers and images | `data.asset` path exists |
+| scene.create | `scene.create --name N --kind 3d/2d/ui` | writes `src/scenes/N.json` with a camera (and lights in 3D) | file exists; `run --scene N` clean |
+| scene.add | `scene.add --scene N (--asset src/assets/... or --primitive box/sphere/capsule/cylinder/plane/camera/light/group) [--name] [--parent] [--position x,y,z]` | appends a node; images become sprites | node in the file; `run` clean |
+| script.add | `script.add --name player (--code or --code-file) [--scene N] [--parent NODE]` | writes `src/scripts/player.js`, `node --check`, attaches to the node or the scene | `compiles: true`; a failed check keeps the previous file |
+| input.map | `input.map --actions JSON-or-file` | merges canonical bindings into `src/input-map.json` | `project.info` lists the actions |
+| run | `run [--scene N] [--seconds 5]` | `vite build --sourcemap` to `.forjia/preview`, serves it on 127.0.0.1, opens headless Chromium, waits | `ok`, frames advanced, no console errors, no failed requests |
+| capture | `capture [--scene N] [--resolution 1280x720] [--out F]` | as run, waits 30 frames, screenshots the viewport | PNG exists, `blank` false |
+| logs | `logs [--since 30m]` | latest `.forjia/logs/threejs-*.log` in the project | — |
+| test | `test [--suite tests/x.test.js]` | `vitest run --reporter=json` | `failed` = 0, `passed` > 0 |
+| build | `build [--out dist]` | `vite build` | `dist/index.html` exists; `data.bytes` |
+
+`--platform` other than `web` is refused: three.js has no native export.
+
+## Scene JSON
+
+`src/scenes/NAME.json`; the runtime opens `?scene=NAME` (default `main`).
+
+```json
+{
+  "name": "level-01", "kind": "3d", "background": "#1d2330", "shadows": false,
+  "nodes": [
+    {"name": "camera", "type": "camera", "position": [0, 3, 8], "target": [0, 0, 0], "fov": 60},
+    {"name": "sky", "type": "light", "light": "ambient", "intensity": 1},
+    {"name": "sun", "type": "light", "position": [5, 10, 5], "intensity": 2.5},
+    {"name": "hero", "type": "asset", "asset": "src/assets/models/hero.glb",
+     "position": [0, 0, 0], "rotation": [0, 90, 0], "scale": [1, 1, 1], "script": "player",
+     "props": {"speed": 4}},
+    {"name": "lamp", "type": "box", "parent": "hero", "color": "#f2c14e", "position": [0, 2, 0]}
+  ],
+  "scripts": ["level-rules"]
+}
+```
+
+Rules:
+
+- `name` is unique in the scene; `parent` names an earlier or later node, default the scene.
+- `type`: `box`, `sphere`, `capsule`, `cylinder`, `plane` (1 × 1, lying flat), `camera`,
+  `light`, `asset` (glTF), `sprite` (image), `group`.
+- `rotation` is in degrees (XYZ order); `target` makes a camera or light look at a point.
+- The first `camera` node is the active camera. In `kind: 2d` a camera is orthographic and
+  `size` is the visible height in units.
+- `light` is directional unless `"light": "ambient"` (hemisphere).
+- `props` is free data a script reads as `node.userData.props`.
+- `scripts` at the top level run on the scene itself (level rules, spawners, UI).
+- Never put an asset path outside `src/assets/`; the build only includes files the runtime
+  finds there.
+
+## Scripts
+
+```js
+// src/scripts/player.js
+export default function player(node, game) {
+  const speed = node.userData.props.speed ?? 4;
+  game.state.score = 0;                      // read by run, bots and tests
+  return {
+    update(dt) {
+      node.position.x += game.input.axis('left', 'right') * speed * dt;
+      if (game.input.justPressed('jump')) game.state.jumps = (game.state.jumps ?? 0) + 1;
+    },
+    dispose() {},
+  };
+}
+```
+
+`game` holds `THREE`, `renderer`, `scene`, `camera`, `input`, `state`, `find(name)`,
+`loadScene(name)`, `loader` (a `GLTFLoader`) and `mixers`. A glTF node keeps its clips in
+`node.userData.animations` and its `AnimationMixer` in `node.userData.mixer`; the runtime
+updates every mixer. Pure logic (scoring, rules) goes in modules without `three` imports so
+Vitest can test it directly.
+
+## Input bindings
+
+`input.map` accepts friendly names and stores canonical ids:
+
+| Given | Stored |
+|---|---|
+| `space`, `enter`, `escape`, `tab`, `shift`, `ctrl`, `alt`, `left`, `right`, `up`, `down` | `key:Space`, `key:ArrowLeft`, ... |
+| a letter `w` or digit `1` | `key:KeyW`, `key:Digit1` |
+| a `KeyboardEvent.code` such as `KeyW`, `F5`, `NumpadEnter` | `key:KeyW` |
+| `mouse:left`, `mouse:middle`, `mouse:right` | `mouse:0`, `mouse:1`, `mouse:2` |
+| `joy:a` `b` `x` `y` `lb` `rb` `lt` `rt` `select` `start` `ls` `rs` `up` `down` `left` `right` | `pad:0` ... `pad:15` (standard gamepad mapping) |
+
+Keys use physical positions (`code`), so WASD works on AZERTY keyboards.
+
+## Run and capture
+
+- The runtime sets `window.__forjia = {ready, frames, scene, state, error}`. The driver waits
+  up to 30 s for `ready`, then for run waits `--seconds` of wall time and checks that `frames`
+  grew; for capture it waits 30 frames.
+- Problems: console errors, uncaught exceptions, failed requests, HTTP 4xx/5xx, a scene that
+  never became ready, or a stopped loop. Each appears as an `ERROR:` line in the log.
+- Chromium runs WebGL on SwiftShader (software), so frame counts say nothing about speed on a
+  real GPU. Measure performance in a normal browser.
+- `FORJIA_CHROMIUM=/path/to/chrome` uses that binary instead of Playwright's download.
+
+## Test
+
+`tests/scenes.test.js` ships with the template: unique node names, known parents, assets and
+scripts on disk. Add logic tests next to it (`tests/score.test.js`). A run with no tests fails,
+on purpose.
+
+## Build
+
+`vite build` writes `dist/` with hashed file names and `base: './'`, so `dist/index.html` works
+from any folder. Zip the folder for itch.io or similar portals. Source maps are only in the
+preview build.
+
+## Raw commands
+
+When forjia is missing, from the project folder:
+
+```bash
+npm install
+npx vite build --outDir .forjia/preview --sourcemap
+npx vite preview                       # open http://127.0.0.1:4173/?scene=main
+npx vitest run
+npx vite build                         # release build in dist/
+```

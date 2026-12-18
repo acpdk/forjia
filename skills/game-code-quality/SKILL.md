@@ -25,8 +25,9 @@ audit checklist, with logic covered by headless tests.
 - Frame time spikes caused by code in per-frame functions.
 
 **Not this skill:** the PR cycle, audits and CI (`gamedev-method`), how to call a specific engine
-API (`engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`, `engine-cryengine` and the
-upstream engine coding skills), frame budgets per platform (`performance-budgets`).
+API (`engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`, `engine-cryengine`,
+`engine-threejs` and the upstream engine coding skills), frame budgets per platform
+(`performance-budgets`).
 
 ## Inputs
 

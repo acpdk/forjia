@@ -12,6 +12,7 @@ linked pages before quoting them to a person, and never quote prices or royalty 
 | Unreal | yes | yes | yes | Windows through the Epic Games Launcher; Linux and macOS have their own setup pages |
 | O3DE | yes | no | yes | Builds from source or installers per the O3DE site |
 | CryEngine | yes | no | no | Windows only |
+| three.js | yes | yes | yes | No editor: Node.js and a browser; any code editor |
 
 ## Hardware rule (common practice)
 
@@ -22,12 +23,12 @@ linked pages before quoting them to a person, and never quote prices or royalty 
 
 ## Targets (where the game can ship)
 
-| Target | Godot | Unity | Unreal | O3DE | CryEngine |
-|---|---|---|---|---|---|
-| Windows / Linux / macOS | yes | yes | yes | Windows, Linux | Windows |
-| Web browser | yes | yes | no official export | no | no |
-| Android / iOS | yes | yes | yes | check current docs | no |
-| Consoles | through third-party porting partners | through the platform holder's developer program | through the platform holder's developer program | check current docs | through the platform holder's developer program |
+| Target | Godot | Unity | Unreal | O3DE | CryEngine | three.js |
+|---|---|---|---|---|---|---|
+| Windows / Linux / macOS | yes | yes | yes | Windows, Linux | Windows | no (browser only) |
+| Web browser | yes | yes | no official export | no | no | yes, natively |
+| Android / iOS | yes | yes | yes | check current docs | no | only in the phone's browser |
+| Consoles | through third-party porting partners | through the platform holder's developer program | through the platform holder's developer program | check current docs | through the platform holder's developer program | no |
 
 Console development always requires an approved developer account with Sony, Microsoft or
 Nintendo and their own tools under NDA; no engine removes that step.
@@ -36,6 +37,7 @@ Nintendo and their own tools under NDA; no engine removes that step.
 
 | Situation | First choice | Why |
 |---|---|---|
+| The only target is the web browser | three.js | Native web tech: no export step, small download, plays on any device with a browser. Blocked for every other target. |
 | 2D at any scope | Godot | Dedicated 2D engine, pixel-perfect tools, light |
 | 3D jam or indie | Godot | Free, fast iteration, full CLI for forjia |
 | 3D aa/aaa with strong hardware | Unreal | High-end rendering, animation and world tools built in |
@@ -52,10 +54,11 @@ Nintendo and their own tools under NDA; no engine removes that step.
 | Unity | Free tier up to a revenue limit, paid plans above | https://unity.com/products/compare-plans |
 | Unreal | Free to use; royalty above a revenue threshold | https://www.unrealengine.com/license |
 | CryEngine | Free to use; royalty model | https://www.cryengine.com |
+| three.js | MIT, free | https://github.com/mrdoob/three.js/blob/dev/LICENSE |
 
 ## ForjIA access per engine
 
-From `docs/ENGINE-CONTRACT.md`: Godot has a working CLI for every operation; Unity and Unreal
+From `docs/ENGINE-CONTRACT.md`: Godot and three.js have a working CLI for every operation; Unity and Unreal
 use the CLI plus their official MCP servers; O3DE has CLI for most operations; CryEngine is
 mostly manual steps. Prefer engines where more of the contract is automated when the person has
 no preference, because the agent can then check its own work.

@@ -8,12 +8,12 @@ first. ForjIA gives any AI agent (Claude, ChatGPT/Codex, Antigravity, OpenCode, 
 Cursor, Copilot) the professional knowledge of each game discipline and the commands to operate
 the engines and content tools.
 
-- **146 skills** in the open [Agent Skills](https://agentskills.io) format: design, levels, combat,
+- **147 skills** in the open [Agent Skills](https://agentskills.io) format: design, levels, combat,
   economy, story, endings, dialogue, characters, modeling, animation, lighting, effects, sound,
   music, UI, accessibility, localization, performance, playtesting and release.
-- **Five engines** behind one contract: Godot, Unity, Unreal Engine, Open 3D Engine (O3DE) and
-  CRYENGINE. The agent asks which engine to use when a project starts and recommends one from
-  your computer and your idea.
+- **Six engines** behind one contract: Godot, Unity, Unreal Engine, Open 3D Engine (O3DE),
+  CRYENGINE and three.js for browser-only games. The agent asks which engine to use when a
+  project starts and recommends one from your computer and your idea.
 - **Open-source content tools**: Blender, Material Maker, ArmorPaint, Krita, Inkscape, GIMP,
   LibreSprite, Tiled, LDtk, Audacity, LMMS, ffmpeg and sox.
 - **The `forjia` toolkit**: a command line and an MCP server that detect your computer, validate
@@ -90,6 +90,7 @@ Every skill and its layer is listed in [catalog.yaml](catalog.yaml). Design:
 | Unreal Engine 5 | Built-in MCP (experimental), editor command line, RunUAT | Commands built, not yet run against Unreal |
 | O3DE | `o3de` CLI, Editor Python | Experimental |
 | CRYENGINE | Manual steps with checks | Experimental; Windows only, no public updates since 2022 |
+| three.js (browser only) | Node, Vite, Vitest and headless Chromium through Playwright | Every operation through the CLI; run and capture tested by hand, not yet in CI |
 
 ## Principles
 

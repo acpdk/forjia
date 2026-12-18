@@ -1,0 +1,22 @@
+{
+  "game": "kite-runner",
+  "date": "2026-12-18",
+  "pitch": "Steer a paper kite through a windy canyon, riding gusts and dodging rocks.",
+  "player_experience": "Light, breezy flow that turns tense when the wind changes.",
+  "core_loop": "Read the wind, steer into a gust, collect ribbons, avoid rocks, beat the best distance.",
+  "scope": "jam",
+  "dims": "3d",
+  "genre": "arcade",
+  "art_style": "low poly paper craft, soft daylight",
+  "engine": "threejs",
+  "targets": ["web"],
+  "effort": "arcade",
+  "content": {"levels": 1, "narrative": false, "combat": false, "enemies": false,
+              "economy": false, "multiplayer": "none", "languages": ["en"], "publish": true},
+  "acceptance": [
+    {"id": "A1", "criterion": "The web build loads and plays in desktop and phone browsers.", "check": "forjia engine run and a web-game-playtest route at 1280x720 and 390x844 reach game over"},
+    {"id": "A2", "criterion": "The first scene is playable within 5 seconds and the build is under 20 MB.", "check": "forjia engine build data.bytes and the playtest timing"}
+  ],
+  "allowed": {"install_tools": true, "paid_tools": false, "network": true},
+  "constraints": ["Only free tools"]
+}

@@ -204,8 +204,8 @@ times we agreed on and that no stutter is left during play."
 - `textures-to-engine`: GPU compression, mipmaps and import settings that streaming depends on.
 - `audio-to-engine`: audio load types and streaming audio.
 - `build-and-ship`: packaging, compression settings in the build, build size.
-- `engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`, `engine-cryengine`: running
-  builds and captures in each engine.
+- `engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`, `engine-cryengine`,
+  `engine-threejs`: running builds and captures in each engine.
 - `decision-cards`: how every question here is asked.
 
 ## Sources

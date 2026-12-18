@@ -1,0 +1,6 @@
+# three.js (Vite)
+node_modules/
+dist/
+*.local
+# forjia caches, logs, captures and the preview build
+.forjia/

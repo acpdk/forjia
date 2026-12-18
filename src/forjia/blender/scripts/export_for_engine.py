@@ -78,7 +78,8 @@ def export_fbx(path: str, engine: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--engine", choices=("godot", "o3de", "unity", "unreal"), required=True)
+    parser.add_argument("--engine", choices=("godot", "o3de", "threejs", "unity", "unreal"),
+                        required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--collection")
     args = script_args(parser)
@@ -88,7 +89,7 @@ def main() -> None:
     warnings = scene_warnings() + naming_warnings(args.engine, objects)
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     select_only(objects)
-    if args.engine in ("godot", "o3de"):
+    if args.engine in ("godot", "o3de", "threejs"):
         export_gltf(args.out)
     else:
         export_fbx(args.out, args.engine)

@@ -204,8 +204,9 @@ overheat."
 - `settings-and-options`: quality presets, upscalers and frame caps that carry the fixes.
 - `blender-to-engine`: LOD meshes and export settings for geometry fixes.
 - `textures-to-engine`: texture compression, sizes and mipmaps for memory fixes.
-- `engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`, `engine-cryengine`: the
-  `forjia engine` operations (`run`, `capture`, `logs`, `build`) used to reproduce and measure.
+- `engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`, `engine-cryengine`,
+  `engine-threejs`: the `forjia engine` operations (`run`, `capture`, `logs`, `build`) used to
+  reproduce and measure.
 - `decision-cards`: how every question here is asked.
 
 ## Sources

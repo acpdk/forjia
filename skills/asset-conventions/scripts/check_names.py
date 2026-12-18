@@ -94,7 +94,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("paths", nargs="+", help="files or folders to check")
     parser.add_argument("--engine", required=True,
-                        choices=["godot", "unity", "unreal", "o3de", "cryengine", "other"])
+                        choices=["godot", "unity", "unreal", "o3de", "cryengine", "threejs",
+                                 "other"])
     parser.add_argument("--json", action="store_true", help="print JSON")
     args = parser.parse_args(argv)
     roots = [Path(p) for p in args.paths]

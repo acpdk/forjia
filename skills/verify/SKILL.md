@@ -163,8 +163,9 @@ and that nothing is called finished until the check passes.
 - `gamedev-method`: what must be tested, audits, performance method.
 - `tool-setup`: missing tools (exit 3).
 - `release-checklist`: the full sign-off before shipping.
-- Engine skills (`engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`, `engine-cryengine`):
-  how each contract operation is implemented and its manual fallback.
+- Engine skills (`engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`,
+  `engine-cryengine`, `engine-threejs`): how each contract operation is implemented and its
+  manual fallback.
 - `decision-cards`: how every question here is asked.
 
 ## Sources
