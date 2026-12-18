@@ -102,3 +102,13 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_find_the_fun_bot_mode.py::test_bot_pass_needs_the_depth_measures
 - Test: tests/skills/test_find_the_fun_bot_mode.py::test_summarizer_measures_depth_by_policy
 - Not tested: whether bot measures predict what people find fun (D14)
+
+## G14. A one-shot run keeps its workers busy on the critical path
+
+- Test: tests/skills/test_game_orchestrator.py::test_reviews_free_their_slot_but_keep_their_paths
+- Test: tests/skills/test_game_orchestrator.py::test_longest_chain_starts_first
+- Test: tests/skills/test_game_orchestrator.py::test_check_reports_the_critical_path
+- Test: tests/skills/test_game_orchestrator.py::test_systems_build_alongside_production
+- Test: tests/test_agents.py::test_every_agent_runs_on_the_model_its_role_needs
+- Test: tests/test_agents.py::test_missing_model_row_is_refused
+- Not tested: the wall-clock time of a real run with a model (D13)

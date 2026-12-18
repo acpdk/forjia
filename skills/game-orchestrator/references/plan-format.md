@@ -53,11 +53,25 @@ todo ──► doing ──► review ──► done
 - `skipped`, `failed` and `handoff` need a note; the final report quotes it.
 - A task whose dependency `failed` is not offered by `next` until the failure is replanned.
 
-## Parallel batches
+## Parallel slots
 
 `orchestrate.py next --max N` returns ready tasks whose owned paths do not overlap each other or
 any task still running. Two paths overlap when one is the other or lies inside it
 (`levels/` and `levels/level-01/` overlap). A task with no owned paths runs alone.
+
+`N` counts workers building (`doing`). A task in `review` keeps its owned paths, because a fix
+comes back to them, but not a slot, so the next task builds while the last one is judged. Call
+`next` whenever anything returns instead of waiting for a whole batch.
+
+## Critical path
+
+Ready tasks come longest remaining chain first: the chain is the task plus the longest line of
+unfinished tasks waiting on it, one after another. `check` and `status` print the critical path,
+the longest such chain in the plan, which is the least number of steps the rest of the run can
+take however many workers run. To make a run faster, shorten that chain (narrower dependencies,
+splitting a long task), not the others. In the template, `systems` tasks wait only for the
+production tasks they use, so they build alongside production; improvement passes stay one after
+another, since each one replays the game the last one left.
 
 ## Adding tasks
 

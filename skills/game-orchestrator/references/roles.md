@@ -1,12 +1,32 @@
 # Worker roles
 
-Contents: every worker, designer, programmer, artist, audio, ui, qa, reviewer, guardian.
+Contents: models, every worker, designer, programmer, artist, audio, ui, qa, reviewer, guardian.
 
 Each worker gets one task from `.forjia/plan.json` and this brief. In Claude Code the plugin ships
 each role as an agent (`agents/game-<role>.md`, generated from this file by
 `scripts/sync_agents.py` in the ForjIA repository); in any other host, start a general subagent
 with the "Every worker" section plus the role section as its instructions, or run the task in the
 main session with the same text. A section starts at its `## ` heading and ends at the next one.
+
+## Models
+
+Each role runs on the model and effort below; `inherit` is the orchestrator's own model. The
+roles whose mistakes cost the most rework (design and code) keep the strongest model; judges and
+evidence runs use a faster one, since they check against written criteria. In Claude Code the
+plugin agents carry these values; in another host, pass them when starting the subagent if it
+can. Escalation: when a task comes back for its last review round (`attempts` is
+`max_attempts - 1`), start that worker and its reviewer on the strongest model.
+
+| Role | Model | Effort | Why |
+|---|---|---|---|
+| designer | inherit | high | Pillars, rules and levels every other task builds on |
+| programmer | inherit | high | Code that every later task runs |
+| artist | sonnet | high | Follows the art direction and the style bible |
+| audio | sonnet | high | Follows the audio direction and the style bible |
+| ui | sonnet | high | Follows the HUD and menu skills |
+| qa | sonnet | medium | Runs bots and reports numbers |
+| reviewer | sonnet | medium | Checks against the task's `accept` list and review gates |
+| guardian | sonnet | high | Judges creative choices against the seed and the bible |
 
 ## Every worker
 

@@ -5,7 +5,8 @@ Subcommands (each prints one JSON object with --json):
   check-brief BRIEF            check .forjia/brief.json (format: references/brief-format.md)
   init --brief B --out PLAN    expand assets/plan-template.json for the brief into a plan
   check PLAN                   ids, roles, phases, dependencies, ownership and statuses
-  next PLAN [--max N]          the next batch of ready tasks whose owned paths never overlap
+  next PLAN [--max N]          ready tasks to start now: owned paths never overlap, at most N
+                               workers building at once, longest remaining chain first
   set PLAN ID STATUS [--note]  move a task: todo, doing, review, done, failed, skipped, handoff
   add PLAN --task JSON         add a task the run discovered (a split, a fix, an extra pass)
   status PLAN [--progress MD]  counts per phase, milestone reached, and the progress file
@@ -459,6 +460,36 @@ def plan_problems(plan) -> tuple[list[str], list[str]]:
 # ---------------------------------------------------------------- next, set, add
 
 
+def chains(plan: dict) -> dict[str, list[str]]:
+    """For each unfinished task, the longest chain of unfinished tasks that starts with it and
+    follows the tasks waiting for it. Its length is how many steps the run still needs after
+    the task starts, so the longest chains go first."""
+    open_ids = {t["id"] for t in plan["tasks"] if t["status"] not in FINISHED}
+    waiting_for: dict[str, list[str]] = {tid: [] for tid in open_ids}
+    for task in plan["tasks"]:
+        if task["id"] in open_ids:
+            for dep in task["depends"]:
+                if dep in waiting_for:
+                    waiting_for[dep].append(task["id"])
+    found: dict[str, list[str]] = {}
+
+    def walk(tid: str) -> list[str]:
+        if tid not in found:
+            found[tid] = [tid]  # guards a cycle in a hand-edited plan; check reports it
+            longest = max((walk(n) for n in waiting_for[tid]), key=len, default=[])
+            found[tid] = [tid, *longest]
+        return found[tid]
+
+    for tid in sorted(open_ids):
+        walk(tid)
+    return found
+
+
+def critical_path(plan: dict) -> list[str]:
+    """The longest chain of unfinished tasks: the least time the rest of the run can take."""
+    return max(chains(plan).values(), key=len, default=[])
+
+
 def ready(plan: dict) -> tuple[list[dict], list[str]]:
     by_id = {t["id"]: t for t in plan["tasks"]}
     waiting, blocked = [], []
@@ -470,19 +501,25 @@ def ready(plan: dict) -> tuple[list[dict], list[str]]:
             blocked.append(task["id"])
         elif all(d["status"] in FINISHED for d in deps):
             waiting.append(task)
+    found = chains(plan)
+    waiting.sort(key=lambda t: -len(found.get(t["id"], [])))  # stable: plan order breaks ties
     return waiting, blocked
 
 
 def batch(plan: dict, limit: int) -> list[dict]:
-    """Ready tasks to run in parallel: owned paths never overlap, with each other or with
-    tasks already running, and an ownerless task runs alone."""
+    """Ready tasks to start now. Owned paths never overlap, with each other or with tasks
+    already running, and an ownerless task runs alone. `limit` counts workers building
+    (`doing`); a task in `review` keeps its paths, since a fix comes back to them, but not a
+    worker slot, so the next task builds while the last one is reviewed. Ready tasks come
+    longest remaining chain first, so the critical path never waits for a free slot."""
     running = [t for t in plan["tasks"] if t["status"] in ("doing", "review")]
+    building = sum(t["status"] == "doing" for t in running)
     taken = [p for t in running for p in t["owns"]]
     if any(not t["owns"] for t in running):
         return []
     chosen: list[dict] = []
     for task in ready(plan)[0]:
-        if len(chosen) + len(running) >= limit:
+        if len(chosen) + building >= limit:
             break
         if not task["owns"]:
             if not chosen and not running:
@@ -588,7 +625,7 @@ def summary(plan: dict) -> dict:
             "ready": [t["id"] for t in waiting], "blocked_by_failed": blocked,
             "failed": [t["id"] for t in plan["tasks"] if t["status"] == "failed"],
             "running": [t["id"] for t in plan["tasks"] if t["status"] in ("doing", "review")],
-            "phases": phases}
+            "critical_path": critical_path(plan), "phases": phases}
 
 
 def progress_markdown(plan: dict, data: dict) -> str:
@@ -599,6 +636,8 @@ def progress_markdown(plan: dict, data: dict) -> str:
              f"- Milestone reached: {data['milestone_reached'] or 'none yet'}",
              f"- Running: {', '.join(data['running']) or 'none'}",
              f"- Ready next: {', '.join(data['ready'][:8]) or 'none'}",
+             f"- Critical path ({len(data['critical_path'])} tasks): "
+             f"{' -> '.join(data['critical_path'][:12]) or 'none'}",
              f"- Failed, to replan: {', '.join(data['failed']) or 'none'}", "",
              "## Resume", "",
              "Run `orchestrate.py status .forjia/plan.json`, set every `doing` task back to "
@@ -710,9 +749,13 @@ def run(args) -> int:
                      "dry_run": args.dry_run}, warnings)
     plan_path = Path(args.plan)
     if args.command == "check":
-        problems, warnings = plan_problems(read_json(plan_path, "plan"))
-        return emit(args, not problems, "Plan passes." if not problems
-                    else f"{len(problems)} plan problem(s).", {"problems": problems}, warnings)
+        raw = read_json(plan_path, "plan")
+        problems, warnings = plan_problems(raw)
+        path = [] if problems else critical_path(raw)
+        return emit(args, not problems, (f"Plan passes; its critical path is {len(path)} tasks."
+                                         if not problems else
+                                         f"{len(problems)} plan problem(s)."),
+                    {"problems": problems, "critical_path": path}, warnings)
     plan = load_plan(plan_path)
     if args.command == "next":
         chosen = batch(plan, args.max)
@@ -768,7 +811,9 @@ def parser() -> argparse.ArgumentParser:
         cmd = sub.add_parser(name)
         cmd.add_argument("plan")
         if name == "next":
-            cmd.add_argument("--max", type=int, default=4, help="parallel workers (default 4)")
+            cmd.add_argument("--max", type=int, default=4,
+                             help="workers building at once; tasks in review do not count "
+                                  "(default 4)")
         elif name == "set":
             cmd.add_argument("id")
             cmd.add_argument("status", choices=STATUSES)

@@ -400,3 +400,70 @@ def test_designs_live_where_their_skills_write_them(tmp_path):
         assert level["depends"] == ["level-progression"]
         assert f"docs/levels/{level['id']}.json" in level["owns"]
         assert any("--bot-log" in a for a in level["accept"])
+
+
+def set_status(plan, ids, status):
+    data = load(plan)
+    for task in data["tasks"]:
+        if task["id"] in ids:
+            task["status"] = status
+    plan.write_text(json.dumps(data), encoding="utf-8")
+
+
+def test_reviews_free_their_slot_but_keep_their_paths(tmp_path):
+    _, plan = init(tmp_path, brief_of("indie-2d-godot"))
+    done = {t["id"] for t in load(plan)["tasks"]
+            if t["phase"] in ("setup", "design", "prototype", "fun-gate")}
+    set_status(plan, done, "done")
+    code, out = run("next", plan, "--max", "2")
+    first = [t["id"] for t in out["data"]["batch"]]
+    assert code == 0 and len(first) == 2
+    set_status(plan, first, "review")
+    code, out = run("next", plan, "--max", "2")
+    second = out["data"]["batch"]
+    assert len(second) == 2, "tasks in review must not hold a worker slot"
+    held = [p for t in load(plan)["tasks"] if t["id"] in first for p in t["owns"]]
+    assert not set(held) & {p for t in second for p in t["owns"]}
+    set_status(plan, [t["id"] for t in second], "doing")
+    assert run("next", plan, "--max", "2")[1]["data"]["batch"] == []
+
+
+def test_longest_chain_starts_first(tmp_path):
+    _, plan = init(tmp_path, brief_of("jam-2d-web"))
+    code, out = run("next", plan, "--max", "1")
+    assert code == 0
+    # soul-bible -> pillars -> mechanics -> core-loop is longer than setup-project's chain.
+    assert [t["id"] for t in out["data"]["batch"]] == ["soul-bible"]
+    code, out = run("status", plan)
+    path = out["data"]["critical_path"]
+    assert path[0] == "soul-bible" and path[-1] in ("final-review", "store-page")
+    depends = {t["id"]: t["depends"] for t in load(plan)["tasks"]}
+    assert all(path[i] in depends[path[i + 1]] for i in range(len(path) - 1))
+
+
+def test_check_reports_the_critical_path(tmp_path):
+    _, plan = init(tmp_path, brief_of("indie-3d-godot"))
+    code, out = run("check", plan)
+    assert code == 0
+    path = out["data"]["critical_path"]
+    assert len(path) == len(set(path)) > 10
+    assert "critical path" in out["summary"]
+    set_status(plan, path[:3], "done")
+    assert run("status", plan)[1]["data"]["critical_path"][0] not in path[:3]
+
+
+def test_systems_build_alongside_production(tmp_path):
+    """Systems wait only for the production tasks they use, not for the whole phase."""
+    _, plan = init(tmp_path, brief_of("indie-2d-godot"))
+    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    done = {i for i, t in tasks.items() if t["phase"] in ("setup", "design", "prototype",
+                                                           "fun-gate")}
+    set_status(plan, done, "done")
+    _, out = run("next", plan, "--max", "40")
+    started = {t["id"] for t in out["data"]["batch"]}
+    assert "save" in started and "level-progression" in started
+    production = {i for i, t in tasks.items() if t["phase"] == "production"}
+    assert production <= set(tasks["integration"]["depends"])
+    # Performance runs beside the full playtest; the release build waits for both.
+    assert "full-playtest" not in tasks["performance"]["depends"]
+    assert {"performance", "full-playtest"} <= set(tasks["release-build"]["depends"])
