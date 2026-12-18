@@ -120,6 +120,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Bark variations | 3–5 per event, no immediate repeat, cooldown per event | common practice |
 | Takes | 2–3 per line, chosen take marked in the line list | common practice |
 | TTS voice | licence chain read to the root; commercial-use list first | Piper LICENSING and COMMERCIAL_USE |
+| TTS engine | Piper; Kokoro-82M (Apache-2.0) or Chatterbox v3 (MIT, GPU, watermarked) when Piper's voices fall short; never XTTS or F5-TTS weights in a sold game | Kokoro and Chatterbox model cards; CodeSOTA licence guide |
 | Cloned voice | never without written consent | ForjIA rule; SAG-AFTRA IMA 2025 for union performers |
 
 ## Depth by scope
@@ -180,7 +181,8 @@ with its licence so it can be declared to the store or replaced by an actor."
   step 2; the format also describes the cue file.
 - [Recording and cleanup](references/recording-and-cleanup.md): read at steps 5–6 for the
   room, microphone, takes, naming, ffmpeg/sox chain and levelling.
-- [TTS and consent](references/tts-and-consent.md): read at steps 3–4 for Piper, licence chains,
+- [TTS and consent](references/tts-and-consent.md): read at steps 3–4 for Piper, Kokoro,
+  Chatterbox, licence chains,
   commercial services, consent, union rules and store disclosure.
 - [Lip sync and subtitles](references/lip-sync-and-subtitles.md): read at steps 7–8 for
   Rhubarb, mouth flaps, cue timing, reading speed and other languages.
@@ -201,6 +203,7 @@ with its licence so it can be declared to the store or replaced by an actor."
 - `audio-to-engine`: import settings, streaming versus memory, per-engine load types.
 - `spatial-audio`: placing voices and barks in 3D space, attenuation and occlusion.
 - `character-design`: who each character is, which the voice must match.
+- `local-ai-runtime`: speech or text generated while the game runs (left out by default).
 - `decision-cards`: how every question here is asked.
 
 ## Sources
@@ -218,6 +221,13 @@ with its licence so it can be declared to the store or replaced by an actor."
   https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/LICENSING.md,
   https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md,
   https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/CLI.md
+- Kokoro-82M (Apache-2.0, voices and lang codes): https://huggingface.co/hexgrad/Kokoro-82M,
+  https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
+- Chatterbox (MIT, multilingual quickstart, PerTh watermark):
+  https://huggingface.co/ResembleAI/chatterbox/blob/main/README.md,
+  https://www.resemble.ai/resources/chatterbox-multilingual-v3-tts-with-embedded-watermarking-for-25-languages
+- CodeSOTA TTS licence guide (XTTS v2 and F5-TTS weights non-commercial):
+  https://codesota.com/guides/tts-models
 - Rhubarb Lip Sync (MIT; mouth shapes, recognisers, export formats):
   https://github.com/DanielSWolf/rhubarb-lip-sync and its LICENSE.md
 - SAG-AFTRA 2025 Interactive Media Agreement, summary of digital replica consent:
@@ -236,5 +246,5 @@ with its licence so it can be declared to the store or replaced by an actor."
   https://docs.o3de.org/docs/user-guide/gems/reference/audio/miniaudio/miniaudio/
 - CRYENGINE Audio Translation Layer:
   https://www.cryengine.com/docs/static/engines/cryengine-3/categories/1114113/pages/15749361
-- Last verified: 2026-12-17 (Piper piper1-gpl docs, Rhubarb master README and licence, Steamworks
+- Last verified: 2026-12-18 for Kokoro and Chatterbox; 2026-12-17 (Piper piper1-gpl docs, Rhubarb master README and licence, Steamworks
   Content Survey, XAG 104, Netflix style guide, Unreal Engine 5.9 docs, FFmpeg 6.1 filters).

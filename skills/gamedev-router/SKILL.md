@@ -142,6 +142,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Mix | "too loud", volume balance, loudness | `audio-mix` |
 | 3D sound | where sounds come from, walls muffling, room echo, headphones, too many sounds at once | `spatial-audio` |
 | Voices | voice acting, recording lines, AI or synthetic voices, lip sync, subtitle timing | `voice-and-dialogue-audio` |
+| AI in the game | AI NPCs, LLM in the game, local model, llama.cpp, runtime TTS | `local-ai-runtime` |
 | Into the engine | import, export, "model looks wrong in engine" | `blender-to-engine`, `textures-to-engine`, `audio-to-engine`, `asset-conventions` |
 | Assets list | what assets we need, licences, credits | `asset-production-plan` |
 | Free assets | free textures, HDRIs, models, sounds, CC0, "don't make it, find it" | `free-assets`, then `asset-production-plan` |
