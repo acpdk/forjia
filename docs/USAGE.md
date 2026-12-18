@@ -84,7 +84,7 @@ What should the player feel?
 The round, in order: build mode (one shot, by phases or step by step), how much to build first
 (the whole game, one test level or a few levels), the idea, your seed (one true thing of
 yours), the feeling, an odd rule, clichés to ban (optional), 2D or 3D, genre, look, references you
-love, size, platforms, playing together, money, engine, tools to install, online asset services,
+love, size, device (PC or phone), screens and stores, playing together, money, engine, tools to install, online asset services,
 account steps (Unreal or Unity only), what goes in the game, how much polish, what "finished"
 means, store pages, and finally "Start building?".
 
