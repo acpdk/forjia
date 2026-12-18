@@ -17,6 +17,9 @@ def register(sub) -> None:
     parser.add_argument("--source", help="checkout or skills folder to install from")
     parser.add_argument("--project-dir", help="project root for --scope project (default: cwd)")
     parser.add_argument("--no-mcp", action="store_true", help="do not register the MCP server")
+    parser.add_argument("--fast-model", metavar="PROVIDER/MODEL",
+                        help="OpenCode model for the role agents that do not need the strongest "
+                             "one (judges, art, audio, ui, qa); default: the session's model")
 
     parser = leaf(sub, "uninstall", "Remove only what `forjia install` added.", _uninstall,
                   dry_run=True)
@@ -26,7 +29,7 @@ def register(sub) -> None:
 
 def _install(args):
     return install(args.agents, args.scope, args.copy, args.source, args.project_dir,
-                   not args.no_mcp, args.dry_run)
+                   not args.no_mcp, args.dry_run, args.fast_model)
 
 
 def _uninstall(args):

@@ -16,8 +16,9 @@ What it does:
 1. Installs [uv](https://docs.astral.sh/uv/) if it is missing.
 2. `uv tool install "forjia[mcp,images] @ git+https://github.com/acpdk/forjia"` (Python 3.11+ is
    fetched by uv when needed).
-3. `forjia install`: links every skill into each detected agent and registers the `forjia` MCP
-   server with it.
+3. `forjia install`: links every skill into each detected agent, registers the `forjia` MCP
+   server with it and, in Claude Code and OpenCode, writes the eight role agents of a one-shot
+   run (see below).
 4. `forjia doctor`: checks that the skills, the MCP registration and the tools respond.
 
 ## Where the skills go
@@ -33,6 +34,27 @@ What it does:
 | VS Code (Copilot) | `~/.copilot/skills` | `.github/skills` | `.vscode/mcp.json` |
 | Any other agent | `~/.agents/skills` | `.agents/skills` | add `forjia mcp` as a stdio server |
 
+## Role agents for one-shot runs
+
+A one-shot run (`game-orchestrator`) sends each task to a role subagent (`game-designer`,
+`game-programmer`, `game-artist`, `game-audio`, `game-ui`, `game-qa`, `game-reviewer`,
+`game-guardian`) so several run at once. `forjia install` writes them, generated from
+`skills/game-orchestrator/references/roles.md`, where the agent reads custom subagents:
+
+| Agent | Folder (user) | Folder (project) | Format |
+|---|---|---|---|
+| Claude Code | `~/.claude/agents` | `.claude/agents` | `model` and `effort` per role; judges get read-only tools |
+| OpenCode | `~/.config/opencode/agents` | `.opencode/agents` | `mode: subagent`; judges get `edit: deny`; no worker starts subagents (`task: deny`) |
+
+The Claude Code plugin carries the same agents (as `forjia:game-<role>`). OpenCode has no model
+aliases, so its role agents use the session's model; give the faster model for judges, art,
+audio, ui and qa with `forjia install --fast-model provider/model` (for example
+`anthropic/claude-sonnet-5-5`; `opencode models` lists yours). The files use OpenCode's V1
+frontmatter, which V2 still reads ([migration guide](https://opencode.ai/docs/migrate-v1/)).
+Check with `opencode agent list`: the eight `game-*` entries show as `(subagent)`. A file you
+wrote yourself at the same path is never replaced. Other agents run the roles as general
+subagents with the role briefs.
+
 Paths marked unverified in `src/forjia/install/agents.json` come from incomplete vendor
 documentation; `forjia install` warns when it uses one.
 
@@ -44,6 +66,7 @@ forjia install --agents claude-code,codex   # only these agents
 forjia install --scope project              # into the current project instead of your user folder
 forjia install --copy                       # copy instead of symlink (Windows without developer mode)
 forjia install --no-mcp                     # skills only
+forjia install --fast-model anthropic/claude-sonnet-5-5   # OpenCode: model of the faster roles
 forjia uninstall                            # remove exactly what install added (copied skill
                                             # folders go too, including any edits in them)
 ```

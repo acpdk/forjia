@@ -2,11 +2,14 @@
 
 import json
 import os
+import shutil
+from pathlib import Path
 
 import pytest
 
 from conftest import write_skill
-from forjia.install import manifest
+from forjia import yamlio
+from forjia.install import manifest, role_agents
 
 CODEX_CONFIG = 'model = "o3"\n\n[mcp_servers.other]\ncommand = "foo"\n'
 GEMINI_SETTINGS = {"theme": "Dark", "mcpServers": {"other": {"command": "bar"}}}
@@ -134,3 +137,117 @@ def test_damaged_manifest_is_bad_input(forjia):
     code, envelope = forjia("uninstall")
     assert code == 2
     assert "damaged" in envelope["summary"]
+
+
+def roles_source(tmp_path):
+    """A skills source with the real game-orchestrator role briefs."""
+    root = Path(__file__).resolve().parents[1] / "skills" / "game-orchestrator"
+    source = tmp_path / "src-roles"
+    write_skill(source, "alpha")
+    shutil.copytree(root, source / "game-orchestrator")
+    return source
+
+
+def frontmatter(path):
+    return yamlio.loads(path.read_text(encoding="utf-8").split("---")[1])
+
+
+def test_opencode_gets_the_role_agents_as_subagents(isolated_home, forjia, tmp_path):
+    source = roles_source(tmp_path)
+    code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp",
+                            "--fast-model", "anthropic/claude-sonnet-5-5")
+    assert code == 0, envelope
+    folder = isolated_home / ".config" / "opencode" / "agents"
+    assert sorted(p.stem for p in folder.glob("game-*.md")) == sorted(
+        f"game-{r}" for r in role_agents.DESCRIPTIONS)
+    for path in folder.glob("game-*.md"):
+        fields = frontmatter(path)
+        assert fields["mode"] == "subagent"
+        assert fields["permission"]["task"] == "deny"  # workers never start subagents
+        assert "name" not in fields and "effort" not in fields  # Claude Code only
+    # Design and code keep the session's model; the rest run on the faster one.
+    assert "model" not in frontmatter(folder / "game-designer.md")
+    assert frontmatter(folder / "game-reviewer.md")["model"] == "anthropic/claude-sonnet-5-5"
+    assert frontmatter(folder / "game-reviewer.md")["permission"]["edit"] == "deny"
+    assert "edit" not in frontmatter(folder / "game-programmer.md")["permission"]
+    assert envelope["data"]["agents"]["opencode"]["role_agents"]["agents"] == {"written": 8}
+
+    code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp")
+    # Only the six roles that lose --fast-model change; design and code are already current.
+    counts = envelope["data"]["agents"]["opencode"]["role_agents"]["agents"]
+    assert counts == {"refreshed": 6, "present": 2}
+    assert "model" not in frontmatter(folder / "game-reviewer.md")  # inherit without the flag
+    forjia("uninstall")
+    assert not any(folder.iterdir())
+
+
+def test_claude_code_install_matches_the_plugin_agents(isolated_home, forjia, tmp_path):
+    source = roles_source(tmp_path)
+    code, _ = forjia("install", "--agents", "claude-code", "--source", source, "--no-mcp")
+    assert code == 0
+    plugin = Path(__file__).resolve().parents[1] / "agents"
+    for path in (isolated_home / ".claude" / "agents").glob("game-*.md"):
+        assert frontmatter(path) == frontmatter(plugin / path.name)
+
+
+def test_foreign_role_agent_is_never_replaced(isolated_home, forjia, tmp_path):
+    source = roles_source(tmp_path)
+    mine = isolated_home / ".config" / "opencode" / "agents" / "game-qa.md"
+    mine.parent.mkdir(parents=True)
+    mine.write_text("my own qa agent")
+    code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp")
+    assert code == 0
+    assert mine.read_text() == "my own qa agent"
+    assert any("game-qa.md" in w and "not a forjia role agent" in w
+               for w in envelope["warnings"])
+    forjia("uninstall")
+    assert mine.read_text() == "my own qa agent"
+    assert [p.name for p in mine.parent.iterdir()] == ["game-qa.md"]
+
+
+def test_role_agents_dry_run_writes_nothing(isolated_home, forjia, tmp_path):
+    source = roles_source(tmp_path)
+    code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp",
+                            "--dry-run")
+    assert code == 0
+    assert envelope["data"]["agents"]["opencode"]["role_agents"]["agents"] == {"written": 8}
+    assert not (isolated_home / ".config" / "opencode" / "agents").exists()
+
+
+def test_source_without_role_briefs_warns(agents_home, forjia):
+    _, source = agents_home
+    code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp")
+    assert code == 0
+    assert any("role agents not installed" in w for w in envelope["warnings"])
+
+
+def test_role_agent_replaced_by_the_user_survives_reinstall(isolated_home, forjia, tmp_path):
+    source = roles_source(tmp_path)
+    forjia("install", "--agents", "opencode", "--source", source, "--no-mcp")
+    mine = isolated_home / ".config" / "opencode" / "agents" / "game-qa.md"
+    mine.write_text("my own qa agent")
+    code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp")
+    assert code == 0
+    assert mine.read_text() == "my own qa agent"
+    assert envelope["data"]["agents"]["opencode"]["role_agents"]["agents"]["skipped"] == 1
+    forjia("uninstall")
+    assert mine.read_text() == "my own qa agent"
+
+
+def test_broken_role_briefs_warn_and_keep_the_manifest(isolated_home, forjia, tmp_path):
+    source = roles_source(tmp_path)
+    roles = source / role_agents.ROLES_PATH
+    roles.write_text(roles.read_text().replace("## guardian", "## guard"), encoding="utf-8")
+    code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp")
+    assert code == 0
+    assert any("guardian" in w for w in envelope["warnings"])
+    assert {e["kind"] for e in manifest.read()} == {"skill"}  # skills stay removable
+    forjia("uninstall")
+    assert not (isolated_home / ".config" / "opencode" / "skills" / "alpha").exists()
+
+
+def test_fast_model_must_name_a_provider(forjia):
+    code, envelope = forjia("install", "--agents", "opencode", "--fast-model", "sonnet",
+                            "--dry-run")
+    assert code == 2
+    assert "provider/model" in envelope["summary"]
