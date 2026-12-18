@@ -170,7 +170,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | Item | Default | Source |
 |---|---|---|
 | Workers building at once | 4; 1 without subagents; reviews and guardians run on top | common practice |
-| Model and effort per role | the Models table in [roles](references/roles.md) | Claude Code subagent docs (aliases, effort order); Anthropic's effort guidance (`xhigh` for coding and agentic work, `high` as the floor for judgement), checked 2026-12 |
+| Model and effort per role | the Models table in [roles](references/roles.md) | Claude Code subagent docs (aliases, effort order); Anthropic's effort guidance for the current families (`xhigh` for coding and agentic work, `high` as the floor for judgement), checked 2026-12 |
 | Review rounds before a task fails | 3 | common practice |
 | Improvement passes | quick 3, arcade 8, overdrive 16, insane 32, ultra 32 then open-ended | `game-loop` effort table |
 | Effort by scope when the person did not choose | jam arcade, indie overdrive, aa insane, aaa ultra | common practice |

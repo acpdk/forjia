@@ -172,6 +172,8 @@ def test_opencode_gets_the_role_agents_as_subagents(isolated_home, forjia, tmp_p
     assert frontmatter(folder / "game-reviewer.md")["model"] == "anthropic/claude-sonnet-5-5"
     assert frontmatter(folder / "game-reviewer.md")["permission"]["edit"] == "deny"
     assert "edit" not in frontmatter(folder / "game-programmer.md")["permission"]
+    assert envelope["data"]["agents"]["opencode"]["role_agents"]["model"] == {
+        "strong": "anthropic/claude-opus-5-5", "fast": "anthropic/claude-sonnet-5-5"}
     assert envelope["data"]["agents"]["opencode"]["role_agents"]["agents"] == {"written": 8}
 
     code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp",

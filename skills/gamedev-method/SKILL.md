@@ -138,6 +138,8 @@ Guarantee examples and how to test them are in [saves and guarantees](references
 
 ## Models, effort and tokens
 
+Working in one session (a one-shot run follows the Models table of `game-orchestrator`):
+
 - Strongest available model, high effort: architecture, save and network formats, netcode,
   rendering and performance work, audits, attacker reviews, phase-closing decisions.
 - Mid-tier model: gameplay features, UI, tools, routine fixes.

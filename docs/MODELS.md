@@ -27,7 +27,8 @@ Three set-ups, from most to least spent:
 
 - **Best result:** orchestrator on Fable 5.2 at `high`, the role agents as in the table.
 - **Balanced (recommended):** orchestrator on Opus 5.5 at `high`, the role agents as in the
-  table. Opus is half Fable's price and close to it on agentic coding benchmarks.
+  table. Opus is half Fable's price and scored the same on the official Terminal-Bench 4.0 board
+  (65.76 %, December 2026 ranking below).
 - **Lowest cost:** orchestrator on Sonnet 5.5 at `high`; keep `opus` for designer, programmer
   and guardian, and lower the effort level of the game (`game-loop` effort, chosen at kickoff)
   before lowering the models.
@@ -42,7 +43,8 @@ Three set-ups, from most to least spent:
 | Claude Haiku 5.5 | `haiku` | `claude-haiku-5-5` | 1M | 128K | 0.10 / 0.50 (up to 100K prompt; 0.50 / 2.50 above) | **medium** |
 
 Sources: Anthropic's models overview and pricing pages; the Claude Code sub-agents page for the
-aliases. Cached input costs about a tenth of the input price, so a long run that keeps its
+aliases. Cached input costs a twentieth of the input price on Opus and Sonnet and a fortieth on
+Fable ($0.20, $0.10 and $0.20 per 1M), so a long run that keeps its
 skills and brief at the start of every prompt pays much less than the list price.
 
 Effort, from Anthropic's guidance for these models:
@@ -55,7 +57,7 @@ Effort, from Anthropic's guidance for these models:
   better, and `max` almost never.
 - Opus 5.5 and Haiku 5.5 default to `medium`, one level lower than the others: always set the
   effort for them, as the role agents do.
-- Fast mode (Opus 5.5 and Fable 5.2, about 2.5 times faster output at twice the price) is only
+- Fast mode (Opus 5.5 and Fable 5.2, up to 2.5 times faster output at twice the price) is only
   worth it when a person is waiting; a one-shot run has no one waiting.
 
 ## Claude Code
@@ -117,7 +119,7 @@ relying on them.
 ## Spending less
 
 - Keep the run going in one session: the skills, brief and plan are cached after the first
-  call and cost about a tenth on every later one.
+  call and cost a twentieth or less on every later one.
 - Workers get only their task, `game.yaml`, the brief and the contract; never paste the whole
   plan or logs into them (`game-orchestrator`, Dispatch).
 - An orchestrator on the strongest model with workers on cheaper ones spends less of the
@@ -135,6 +137,7 @@ relying on them.
 - OpenCode models and agents (`provider/model#variant`, subagents inherit the session model):
   https://opencode.ai/docs/models, https://opencode.ai/docs/agents
 - OpenCode Zen prices: https://opencode.ai/docs/zen
+- Fast mode: https://platform.claude.com/docs/en/build-with-claude/fast-mode
 - Coding model ranking and prices, December 2026 (vendor and board figures):
   https://www.morphllm.com/best-ai-model-for-coding
 - GPT-6.3 Astra (release 2026-12-11, $8 / $40, Persistent mode):

@@ -43,7 +43,9 @@ and 10. Phased mode asks the same round; its only later cards are the phase stop
    and look (2–4), references (5). Build the genre, look and content options from the soul.
 2. Size (6), device, screens and stores (7), playing together (8), money (9).
 3. Engine card and tools card (gamedev-start steps 3–4). The tools answer becomes
-   `allowed.install_tools`; money becomes `allowed.paid_tools`.
+   `allowed.install_tools`; money becomes `allowed.paid_tools`. Then the online asset services
+   card (`allowed.asset_keys`, keys only as environment variables) and, when the engine is Unreal
+   or Unity, the one-time account steps card (gamedev-start Decision points).
 4. Content card: "What should the game have?" Build the options from the pitch and the size,
    for example "5 levels, a short story, enemies, no shop (recommended)" / "fewer levels, no
    story, done sooner" / "more levels and a full story, takes longer" / Other. Then
@@ -181,7 +183,7 @@ week can you spend?" Use it to size milestones in `scope-and-milestones`.
 
 ## 11. Soul (game-soul)
 
-Asked in both modes, right after the idea, because every later option is built from it. These
+Asked in every mode, right after the idea, because every later option is built from it. These
 three answers are what makes the game theirs and not the genre's average. Read
 `game-soul` (methods reference) for how each answer is used.
 

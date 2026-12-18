@@ -87,9 +87,9 @@ starts, and none is asked again later; a phased run only adds the key cards of i
 2. **Interview.** Follow [the interview](assets/interview.md): one decision card per topic, plain
    words, an example game for each option, the recommended option first and always a free
    "Other" option. Ask the mode card first, then (one shot or phased) the reach card. Right after the idea, ask the
-   [soul questions](assets/interview.md#11-soul-game-soul) (seed, feeling, odd rule) in both modes:
+   [soul questions](assets/interview.md#11-soul-game-soul) (seed, feeling, odd rule) in every mode:
    they shape every later card, so build the genre, look and content options from them and
-   never offer the genre's most common choice as the recommended one without a reason. In one shot, ask every card of the
+   never offer the genre's most common choice as the recommended one without a reason. In one shot or by phases, ask every card of the
    [one-shot round](assets/interview.md#one-shot-round) back to back, grouped up to three or
    four per prompt when the tool allows, and do no other work in between. Record each answer
    with `"kickoff": true`. The device card decides the whole design, not only the builds: PC
