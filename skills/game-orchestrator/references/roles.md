@@ -2,20 +2,25 @@
 
 Contents: models, every worker, designer, programmer, artist, audio, ui, qa, reviewer, guardian.
 
-Each worker gets one task from `.forjia/plan.json` and this brief. In Claude Code the plugin ships
-each role as an agent (`agents/game-<role>.md`, generated from this file by
-`scripts/sync_agents.py` in the ForjIA repository); in any other host, start a general subagent
-with the "Every worker" section plus the role section as its instructions, or run the task in the
-main session with the same text. A section starts at its `## ` heading and ends at the next one.
+Each worker gets one task from `.forjia/plan.json` and this brief, and runs as a subagent of the
+orchestrator. Each role ships as an agent `game-<role>` generated from this file: the Claude Code
+plugin carries them in `agents/`, and `forjia install` writes them for Claude Code
+(`~/.claude/agents/`) and OpenCode (`~/.config/opencode/agents/`, `mode: subagent`). In any other
+host, start a general subagent with the "Every worker" section plus the role section as its
+instructions; only a host with no subagents runs the task in the main session with the same
+text. A section starts at its `## ` heading and ends at the next one.
 
 ## Models
 
 Each role runs on the model and effort below; `inherit` is the orchestrator's own model. The
 roles whose mistakes cost the most rework (design and code) keep the strongest model; judges and
-evidence runs use a faster one, since they check against written criteria. In Claude Code the
-plugin agents carry these values; in another host, pass them when starting the subagent if it
-can. Escalation: when a task comes back for its last review round (`attempts` is
-`max_attempts - 1`), start that worker and its reviewer on the strongest model.
+evidence runs use a faster one, since they check against written criteria. The Claude Code
+agents carry these values. The OpenCode agents inherit the session's model unless `forjia install
+--fast-model provider/model` set it on every role whose model is not `inherit`. In another host,
+pass them when starting the subagent if it can. Escalation: when a task comes back for its last
+review round (`attempts` is `max_attempts - 1`), start that worker and its reviewer on the
+strongest model (in OpenCode, whose task tool takes no model, start the `general` subagent with
+the role's sections, which runs on the session's model).
 
 | Role | Model | Effort | Why |
 |---|---|---|---|

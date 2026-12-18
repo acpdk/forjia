@@ -69,12 +69,21 @@ it asks none: it answers each one itself with the recommended option and records
    counts only workers building (`doing`): a task in review keeps its paths but frees its slot.
    Never wait for a whole batch: call `next` again every time a worker or a judge returns, and
    start what it gives. Use `--max 1` when the host has no subagents.
-4. **Dispatch.** For each task `set ID doing`, then start the role worker, all of them in one
-   message so they run at once: in Claude Code the
-   plugin agent `game-<role>` (or a general subagent with the role brief); elsewhere the host's
-   subagent tool, or the main session, with the "Every worker" and role sections of
-   [roles](references/roles.md). Give it the task JSON, the paths of `game.yaml`,
-   `.forjia/brief.json` and the autonomy contract, nothing else. Workers return JSON reports.
+4. **Dispatch.** For each task `set ID doing`, then start its role worker as a subagent, all of
+   them in one message so they run at once. Never build a task in your own session while the
+   host has a subagent tool: that runs the plan one task at a time and fills your context.
+   - Claude Code: the agent `game-<role>` (`forjia:game-<role>` from the plugin) through the
+     Agent tool.
+   - OpenCode: the subagent `game-<role>` that `forjia install` writes to
+     `~/.config/opencode/agents/`, through the `task` tool (V1) or the `subagent` tool (V2,
+     which returns at once; a `<subagent>` message arrives when each worker ends, so go back to
+     step 3 meanwhile).
+   - Any other host, or `game-<role>` missing: the host's general subagent, with the "Every
+     worker" and role sections of [roles](references/roles.md) as its prompt.
+   - Only a host with no subagent tool at all runs the task in the main session, with `--max 1`;
+     record that as an automatic decision.
+   Give the worker the task JSON, the paths of `game.yaml`, `.forjia/brief.json` and the
+   autonomy contract, nothing else. Workers return JSON reports.
    Each role's model and effort are in the Models table of [roles](references/roles.md); a task
    on its last review round gets the strongest model for its worker and its reviewer.
 5. **Verify.** For each report: every path in `changed` lies under the task's `owns` (a task
@@ -83,7 +92,7 @@ it asks none: it answers each one itself with the recommended option and records
    commands yourself. Append the report's `decisions` to `.forjia/decisions.json` with today's
    `date`, `"auto": true` and a `reason` (only you write that file), and turn `requests` into
    new tasks (`orchestrate.py add`). Then `set ID review`.
-6. **Review.** Start a fresh `game-reviewer` (never the worker that built it) with the task, the
+6. **Review.** Start a fresh `game-reviewer` subagent (never the worker that built it) with the task, the
    report and the changed paths. For a designer, artist, audio or ui task, and for
    `soul-review`, also start a fresh `game-guardian` (the guardian role in
    [roles](references/roles.md)) with the same inputs, in the same message as the reviewer so
@@ -177,7 +186,8 @@ it asks none: it answers each one itself with the recommended option and records
 | The run stops to ask "should I continue?" | Habit from guided mode | The autonomy contract: never ask after kickoff; continue |
 | Two workers overwrite the same scene | Shared file not owned by one task | Start only what `next` returns: it never starts a task whose paths overlap a running one; shared files go through `requests` |
 | Workers sit idle while one slow task finishes | Waiting for the whole batch | Call `next` each time anything returns; reviews do not hold a slot |
-| Every worker runs on the most expensive model | No model per role | The plugin agents carry the Models table; pass it in other hosts |
+| Every worker runs on the most expensive model | No model per role | The role agents carry the Models table; in OpenCode `forjia install --fast-model provider/model` sets it; elsewhere pass it |
+| Everything runs in the main session, one task after another | The host has no `game-<role>` agents, or the orchestrator did the work itself | `forjia install` writes them for Claude Code and OpenCode; step 4 always starts a subagent when the host has one |
 | The orchestrator's context fills up | It read assets and code itself | Read only plan, reports and check output; workers read files |
 | A task passes on "looks good" | The worker reviewed itself | A fresh reviewer for every task, with evidence |
 | The same task loops forever | No attempt limit | `set ... todo` counts attempts; at 3 it fails and is replanned |
@@ -237,4 +247,7 @@ people play before you spend money on it."
 - Building games with Astra (debug state interface, named test scenes, browser-driven tests):
   https://developers.openai.com/ja-JP/blog/how-to-build-games-with-astra
 - Claude Code plugin agents (`agents/` folder): https://code.claude.com/docs/en/plugins-reference
-- Last verified: 2026-12-17.
+- OpenCode agents (`mode: subagent`, the `subagent` tool, V1 frontmatter still read):
+  https://opencode.ai/docs/agents/, https://opencode.ai/docs/tools/,
+  https://opencode.ai/docs/migrate-v1/
+- Last verified: 2026-12-18.

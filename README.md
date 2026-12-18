@@ -171,7 +171,7 @@ uv run python scripts/ci.py fast   # lint, sizes, guarantees, skills, catalog, t
 | `skills/<name>/` | One folder per skill ([AUTHORING.md](docs/AUTHORING.md)) |
 | `src/forjia/` | The toolkit: CLI and MCP server |
 | `schemas/`, `env/` | `game.yaml` schema; tool install recipes and engine git settings |
-| `agents/` | The eight role agents of a one-shot run (Claude Code plugin) |
+| `agents/` | The eight role agents of a one-shot run (Claude Code plugin; `forjia install` writes them for Claude Code and OpenCode) |
 | `evals/one-shot/` | Example briefs, from a jam web game to an AAA online game |
 | `tests/` | Toolkit, skill scripts and vendored upstream tests |
 | `scripts/` | CI checks and the repository settings script |

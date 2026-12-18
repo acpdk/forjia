@@ -227,10 +227,17 @@ Every command and option: [TOOLKIT.md](TOOLKIT.md). Engine operations: [ENGINE-C
 ## 9. Agents other than Claude Code
 
 The skills work in every agent the installer supports (Codex, Antigravity, OpenCode, Gemini CLI,
-Cursor, Copilot). The eight role agents ship only with the Claude Code plugin; in other agents
-the orchestrator starts general subagents with the same role briefs, or runs the tasks one after
-another when the agent has no subagents. The run is the same, only slower. Agents that do not
-read skill folders reach everything through the `forjia mcp` server.
+Cursor, Copilot). The eight role agents of a one-shot run ship with the Claude Code plugin and
+`forjia install` writes them for Claude Code and OpenCode, so in both the orchestrator starts
+several role subagents at once. In OpenCode you can watch each worker in its own child session
+(Leader+Down enters one, Right and Left move between them, Up goes back). In other agents the
+orchestrator starts general subagents with the same role briefs, or runs the tasks one after
+another when the agent has no subagents. Agents that do not read skill folders reach everything
+through the `forjia mcp` server.
+
+If a one-shot run in OpenCode does everything in one thread, run `forjia install --agents
+opencode` again and check that `opencode agent list` shows the `game-*` subagents, then restart
+OpenCode and say "continue the run".
 
 ## 10. Mistakes to avoid
 
