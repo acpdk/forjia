@@ -1,0 +1,26 @@
+{
+  "game": "tide-letters",
+  "date": "2026-12-18",
+  "pitch": "A postal worker on a tidal island sorts letters between tides before the causeway floods.",
+  "player_experience": "Brisk, warm focus: a short shift that always ends with one letter you remember.",
+  "core_loop": "Swipe letters into the right bags before the tide, deliver, read the one that stands out.",
+  "scope": "indie",
+  "dims": "2d",
+  "genre": "puzzle",
+  "art_style": "cut paper and stamp ink, sea greens and postbox red",
+  "references": ["Matisse cut-outs (shapes)", "Mini Metro (one gesture, rising pressure)"],
+  "engine": "godot",
+  "targets": ["android", "ios"],
+  "platform": {"profiles": [{"device": "mobile", "orientation": "portrait", "resolutions": ["1080x2400", "1170x2532", "1536x2048"]}]},
+  "effort": "overdrive",
+  "content": {"levels": 8, "narrative": true, "combat": false, "enemies": false,
+              "economy": false, "multiplayer": "none", "languages": ["en", "es"], "publish": false},
+  "soul": {"seed": "My mother sorted mail in a coastal town and memorised which houses got letters only at Christmas.", "core_emotion": "Quiet attention: noticing who is waiting for news.", "odd_rule": "The tide clock only moves while you hold a letter; reading one stops time but costs a delivery.", "personal_details": ["rubber bands on the wrist", "a house that only gets postcards"], "banned": ["magic letter"]},
+  "acceptance": [
+    {"id": "A1", "criterion": "The game runs from the title screen to the ending with touch only.", "check": "bot full run with touch actions ends with run_end result=win"},
+    {"id": "A2", "criterion": "One shift fits a short break.", "check": "median bot shift under 4 minutes in docs/playtests/final.md"},
+    {"id": "A3", "criterion": "Steady 30 fps after 15 minutes on the reference phone.", "check": "performance-budgets soak report"}
+  ],
+  "allowed": {"install_tools": true, "paid_tools": false, "network": true},
+  "constraints": ["Free and open tools only"]
+}

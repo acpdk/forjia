@@ -10,6 +10,7 @@
   "art_style": "grounded realism, cold palette, warm interiors",
   "engine": "unreal",
   "targets": ["windows", "playstation", "xbox"],
+  "platform": {"profiles": [{"device": "pc", "orientation": "landscape", "resolutions": ["1920x1080", "2560x1440", "3840x2160", "3440x1440"]}]},
   "effort": "ultra",
   "content": {"levels": 30, "narrative": true, "combat": true, "enemies": true,
               "economy": true, "multiplayer": "online", "languages": ["en", "es", "fr", "de", "ja"],

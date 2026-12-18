@@ -32,6 +32,8 @@ streaming (`loading-and-streaming`); asset optimisation in the tools
 ## Inputs
 
 - `game.yaml`: `scope`, `targets`, `dims`, existing `budgets`.
+- `docs/platform.json` from `platform-profile`: the frame rate, memory and download budget of each
+  device profile; mobile adds the soak and headroom.
 - The reference hardware for each target (the weakest machine the game promises to run on).
 - `.forjia/decisions.json`: choices already taken. Ask the cards in Decision points that are not
   recorded there. Decide every other number yourself.
@@ -144,6 +146,7 @@ is what players notice. New models and textures are checked against the limits a
 
 ## Related skills
 
+- `platform-profile`: the per-device budgets this skill measures.
 - `engine-optimization`: profiling and fixing per engine when a budget fails.
 - `loading-and-streaming`: load times, streaming and shader stutter.
 - `performance-optimization` (upstream): the generic profile-and-fix loop.

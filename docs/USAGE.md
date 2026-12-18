@@ -116,6 +116,7 @@ specific answer gives a game nobody else would make; a vague one gives the genre
 | Seed: one true thing of yours | "I like the sea" | "My grandfather kept a radio on all night in case a boat called; it never did." |
 | Feeling | "Fun", "exciting" | "The calm of keeping something alive through the night" |
 | Odd rule | "There are upgrades" | "The light only turns when you stop moving" |
+| Device | "Everywhere" | "PC first at 1080p; a phone version later" (the default is PC at 1920x1080; a phone game is designed for touch and short sessions, not shrunk) |
 | What "finished" means | "It works" | "A full run from title to ending in under 40 minutes, 60 fps on a mid-range laptop" |
 
 More examples from the eval briefs: "every spring my father and I flew a kite made from a
@@ -175,6 +176,7 @@ your own words and `gamedev-router` loads the skills that own it. Some examples:
 | "Add a boss for the end of level 3." | `combat-design`, `ai-behavior-design`, `level-design` |
 | "Players get lost in the caves." | `level-design` |
 | "It feels generic, give it some soul." | `game-soul` |
+| "Make a phone version too, and support 4K on PC." | `platform-profile`, `ui-hud-design`, `input-systems` |
 | "Make the music change when a fight starts." | `adaptive-music`, `music-production`, `audio-to-engine` |
 | "Footsteps should sound muffled behind walls." | `spatial-audio` |
 | "Add a pause menu and graphics settings." | `menu-system`, `settings-and-options` |

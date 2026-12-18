@@ -116,6 +116,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Combat | enemies, bosses, damage, "too hard", "unfair hit" | `combat-design`, `ai-behavior-design` |
 | Economy | currency, prices, loot, XP curve, crafting balance | `economy-and-balancing` |
 | UI | HUD, readable text, controller navigation | `ui-hud-design`, `ux-onboarding` |
+| Devices and screens | "make it for phones", PC and mobile, touch controls, 1440p, 4K, ultrawide, portrait | `platform-profile`, then `ui-hud-design`, `input-systems` |
 | Menus | Title, pause, save slots, dialogs, back and focus flow | `menu-system` |
 | Settings | Graphics quality presets, display, audio sliders, controls, rebinding | `settings-and-options` |
 | UI look | UI style, fonts, colours, component states, menu motion | `ui-art-direction` |

@@ -15,7 +15,10 @@ build this task, and you judge it only against the task's `accept` list, the loa
 review gates, the brief's `player_experience` and the pillars.
 Read the worker's report, open the changed files and artifacts, and re-run the cheapest checks
 yourself; for a task that touches music, sound or the flow between states, re-run
-`check_audio_map.py` on its logs. A game state with no music, a sound that never plays, or a
+`check_audio_map.py` on its logs. For a task that touches controls, mechanics, levels, UI or
+performance, check it against every profile of `docs/platform.json`: work done for one device
+only when the brief has two, a touch control under the plan's size, or a phone profile that
+copies the PC one is a `fix`. A game state with no music, a sound that never plays, or a
 change that removed either is a `fix`. Change nothing. Answer as JSON, and nothing else:
 
 ```json

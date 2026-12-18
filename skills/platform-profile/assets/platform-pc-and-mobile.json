@@ -1,0 +1,53 @@
+{
+  "screens": ["title", "hud", "pause", "settings", "ending"],
+  "profiles": [
+    {
+      "device": "pc",
+      "orientation": "landscape",
+      "resolutions": ["1920x1080", "2560x1440", "3840x2160", "1280x720", "2560x1080"],
+      "scaling": "UI laid out at 1920x1080; the world view expands to wider screens, the HUD stays anchored to the corners",
+      "input": {
+        "schemes": ["keyboard_mouse", "gamepad"],
+        "actions": [
+          {"action": "move", "keyboard_mouse": "WASD", "gamepad": "left stick"},
+          {"action": "aim", "keyboard_mouse": "mouse", "gamepad": "right stick with aim assist"},
+          {"action": "throw-lantern", "keyboard_mouse": "left click", "gamepad": "right trigger"},
+          {"action": "write-logbook", "keyboard_mouse": "E", "gamepad": "X"},
+          {"action": "pause", "keyboard_mouse": "Esc", "gamepad": "Menu"}
+        ]
+      },
+      "ui": {"min_text_px": 18, "hover": true, "notes": "tooltips on hover also open on focus for gamepad"},
+      "session": {"minutes": [30, 90], "interruptible": false, "save": "checkpoint at each floor and from the pause menu"},
+      "performance": {"fps": 60, "frame_ms": 16.6, "memory_mb": 4096, "download_mb": 2000},
+      "levels": {"minutes": [10, 20]},
+      "mechanics": []
+    },
+    {
+      "device": "mobile",
+      "orientation": "portrait",
+      "resolutions": ["1080x2400", "1170x2532", "1536x2048"],
+      "scaling": "UI laid out at 1080x2400; the play area keeps its width, the extra height of tall phones shows more sky; every control inside the safe area",
+      "safe_area": true,
+      "reference_screen": {"resolution": "1080x2400", "dpi": 400},
+      "input": {
+        "schemes": ["touch"],
+        "actions": [
+          {"action": "move", "touch": "drag on the lower half (floating stick where the thumb lands)", "touches": 1},
+          {"action": "aim", "touch": "automatic toward the nearest dark corner", "touches": 0},
+          {"action": "throw-lantern", "touch": "tap the lantern button", "touches": 1},
+          {"action": "write-logbook", "touch": "tap the logbook button", "touches": 1},
+          {"action": "pause", "touch": "pause button at the top, or the app leaving the screen", "touches": 1}
+        ]
+      },
+      "ui": {"min_target_dp": 48, "min_spacing_dp": 8, "min_text_px": 72, "hover": false},
+      "session": {"minutes": [3, 8], "interruptible": true, "save": "autosave at every room and when the app goes to the background"},
+      "performance": {"fps": 30, "headroom_pct": 25, "soak_minutes": 15, "memory_mb": 1024, "download_mb": 200},
+      "levels": {"minutes": [2, 4]},
+      "mechanics": [
+        "aiming is automatic; the player only chooses when to throw",
+        "each floor is split into rooms of 2-4 minutes with a save between them",
+        "the lamp oil timer pauses while the logbook is open, since writing takes longer by thumb"
+      ]
+    }
+  ]
+}

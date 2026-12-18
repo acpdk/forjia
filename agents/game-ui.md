@@ -19,7 +19,11 @@ task as JSON (`id`, `title`, `skills`, `owns`, `accept`, `notes`) and the paths 
    explains (`game-soul`): a guardian rejects the generic even when every check passes. The
    bible's Palette, Sound, Music and Cohesion sections are the one direction of the whole game:
    follow every rule of your domain, and look at (or listen to) the finished work of the other
-   domains before you start, so your part sits beside theirs as one game.
+   domains before you start, so your part sits beside theirs as one game. Once
+   `docs/platform.json` exists, build your part for every device profile in it (controls,
+   sizes, session and level length, budgets, every resolution): a phone profile is designed for
+   thumbs, short sessions and the phone's limits, never the PC version made smaller
+   (`platform-profile`).
 2. Load the skills in `skills`, in order, and follow their workflows. Where a skill has a
    decision point, do not ask: take the option the brief already implies, else the recommended
    one, and list it in your report under `decisions`. Do not write `.forjia/decisions.json`
@@ -48,6 +52,8 @@ the task needs.
 
 ## Role: ui
 
-You own menus, HUD, settings, accessibility and localization. Every screen works with keyboard,
-mouse and gamepad, reads at the target resolution, and follows the theme in `ui/theme/`. Prove
-each screen with a capture.
+You own menus, HUD, settings, accessibility and localization. Every screen works with each
+profile's input in `docs/platform.json` (keyboard, mouse and gamepad on PC; touch on mobile,
+with targets and text at the plan's sizes, inside the safe area, nothing on hover), reads at
+every resolution of every profile, and follows the theme in `ui/theme/`. Prove each screen with
+a capture and a UI dump at every resolution (`check_platform.py ui`).

@@ -31,7 +31,7 @@ three or four cards per prompt when the tool shows several at once. Skip questio
 
 1. The idea (question 1), then the soul (11: seed, feeling, odd rule), then 2D or 3D, genre
    and look (2–4), references (5). Build the genre, look and content options from the soul.
-2. Size (6), platforms (7), playing together (8), money (9).
+2. Size (6), device, screens and stores (7), playing together (8), money (9).
 3. Engine card and tools card (gamedev-start steps 3–4). The tools answer becomes
    `allowed.install_tools`; money becomes `allowed.paid_tools`.
 4. Content card: "What should the game have?" Build the options from the pitch and the size,
@@ -43,12 +43,15 @@ three or four cards per prompt when the tool shows several at once. Skip questio
    longer"). Say plainly that polish changes how long the run takes, not whether it finishes.
 6. Finished card: "When is it finished?" Propose three checks from the pitch, each measurable:
    "plays from the title screen to the ending", "a first session lasts about N minutes",
-   "runs smoothly at 60 frames per second on this computer". Options: "These three
+   "runs smoothly at 60 frames per second on this computer". Build them for the device: on a
+   phone, "one session fits a short break (under 10 minutes)" and "holds 30 (or 60) frames per
+   second after 15 minutes on a mid-range phone"; with both devices, one line per device. Options: "These three
    (recommended)" / "Add one of mine" / Other.
 7. Store card: "Should I prepare store pages?" "Yes, for itch.io (free, easiest)" / "Yes, for
    Steam (you pay Valve's fee and upload yourself)" / "No, just the builds" / Other.
 8. Start card (closing summary): read back the answers in one short paragraph, starting with
-   the seed in their words, the feeling and the odd rule, then "Build the
+   the seed in their words, the feeling and the odd rule, and naming the device and screens
+   ("for PC at 1920x1080"), then "Build the
    whole game now (recommended): I won't ask anything else" / "Change an answer" / Other.
 
 After the start card nothing else is asked: every later choice is taken by `game-orchestrator`
@@ -108,12 +111,38 @@ Say clearly: "The AI does the technical work. A bigger size means many more task
 much longer, and some things only you can do (store accounts, voice actors, paid assets)."
 Default: indie, or jam for a first game.
 
-## 7. Where people will play (game.targets)
+## 7. Device, screens and stores (game.platform, game.targets)
 
-"Where should people play it? Windows, Mac, Linux, Steam Deck, in a web browser, Android
-phones, iPhones, consoles (Switch, PlayStation, Xbox), VR?" Default: the person's own computer's
-system plus Windows. Explain that consoles need approval from the console maker, which takes
-time and a company account.
+Four cards, in this order, because the device changes the whole design, not only the build:
+controls, how the rules work, the size of buttons and text, how long a session and a level last,
+and what the game can afford to draw (`platform-profile`).
+
+1. Device: "What will people play it on?" Options: "A computer (PC) (recommended): a 1920x1080
+   screen, keyboard and mouse, and a gamepad, like *Hades*" / "Phones and tablets, by touch,
+   like *Mini Metro* or *Alto's Odyssey*" / "Both, each designed for its own device: two control
+   schemes, two UI sizes, shorter levels on the phone; more work" / Other. Recommend phones
+   first only when the pitch names phones, touch or playing on the go. Say plainly that a phone
+   game is not the computer game made smaller: it is played with thumbs, in short breaks, often
+   with the sound off.
+2. Screens: for PC, "Which screens must it look right on?" "1920x1080, the most common
+   (recommended)" / "Also 1440p, 4K and ultrawide" / Other: the sizes they need (Steam Deck
+   1280x800, a TV). For phones, "Tall phones and tablets (recommended)" / "Phones only" / Other.
+   The first size is the base the UI is laid out at.
+3. Orientation, phones only: "How do people hold the phone?" "Upright, one hand (recommended
+   for puzzle and casual games)" / "Sideways, two thumbs (recommended for action, racing and
+   platformers)" / Other. It stays locked for the whole game.
+4. Stores: "Where will people get it?" PC: "Windows and your own system (recommended)" / "Also
+   in a web browser" / "Also Steam Deck"; phones: "Android and iPhone (recommended)" / "Android
+   only" (an iPhone build needs a Mac and an Apple developer account). Explain that consoles need
+   approval from the console maker, which takes time and a company account.
+
+Ask the device card alone in its prompt, then build the other three from its answer, so each
+card names the device it is about. With "both", ask the screens and stores cards once per
+device ("Screens on PC?", "Screens on phones?") and the orientation card for the phones.
+
+Store them as `game.platform.profiles` (one per device: `device` `pc` or `mobile`,
+`orientation`, `resolutions`) and `game.targets`; the brief gets the same `platform`. "You
+decide" gives one PC profile, landscape, `1920x1080`.
 
 ## 8. Playing together (game.multiplayer)
 

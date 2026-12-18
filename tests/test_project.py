@@ -45,6 +45,20 @@ def test_collaboration_questions_level_is_checked():
     assert "$.collaboration.questions" in "\n".join(validate(chosen, schema()))
 
 
+def test_device_profiles_are_checked():
+    chosen = json.loads(json.dumps(GAME))
+    chosen["game"]["platform"] = {"profiles": [
+        {"device": "pc", "orientation": "landscape", "resolutions": ["1920x1080", "3840x2160"]},
+        {"device": "mobile", "orientation": "portrait", "resolutions": ["1080x2400"]}]}
+    assert validate(chosen, schema()) == []
+    chosen["game"]["platform"]["profiles"][1] = {"device": "tv", "resolutions": ["4k"],
+                                                 "dpi": 400}
+    errors = "\n".join(validate(chosen, schema()))
+    assert "profiles[1].device" in errors
+    assert "profiles[1].resolutions[0]" in errors
+    assert "dpi" in errors
+
+
 def test_init_then_validate(tmp_path, forjia):
     answers = tmp_path / "answers.json"
     answers.write_text(json.dumps(GAME), encoding="utf-8")
