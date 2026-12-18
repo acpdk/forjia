@@ -60,7 +60,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 2. **Library first.** Ask the surface-look card. For realistic or semi-realistic styles, look for a
    CC0 match on Poly Haven or ambientCG before authoring. Steps and checks:
    [sources and licences](references/sources-and-licences.md). Record source URL and licence in the
-   asset plan.
+   asset plan. Tint its base colour to the bible colour of that surface
+   (`magick in.png -fill "#rrggbb" -tint 70 out.png`): the same scans are in thousands of games.
 3. **Author what the library lacks** (wear level from the new-or-weathered card) in Material Maker
    (stylised styles, trim sheets, specific variants). One `.ptex` graph per material family; expose
    parameters (colour, wear, scale, seed) on a Remote node so variants differ only by parameters.
@@ -112,6 +113,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Every map exported | `mm_export.py ...` | exit 0, `missing` empty |
 | Texture files valid | `forjia review texture DIR` | exit 0 |
 | PBR ranges | sample PNGs as in [PBR values](references/pbr-values.md) | base colour and metal values within range |
+| On the bible palette | `forjia review palette art/materials/<engine>` (base colour maps) | exit 0: 70 % or more near a palette colour |
 | Tiling | tiled preview PNG (contact sheet or engine capture) | no visible seams; repetition not obvious at gameplay distance |
 | Licence | asset plan entry | source and licence recorded for every library material |
 

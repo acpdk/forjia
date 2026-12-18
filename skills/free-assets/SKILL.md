@@ -69,6 +69,9 @@ match is judged by the soul guardian and a fresh reviewer from captures, not by 
    ImageMagick (`magick in.png -resize 1024x1024 out.png`); convert sounds with ffmpeg and
    `sfx_batch.py` (`audio-sfx`) through the same processing as the game's own effects. Every
    asset ends following the bible's cohesion rules; the guardian rejects one that does not.
+   A colour map is tinted to its bible colour (`magick in.png -fill "#rrggbb" -tint 70 out.png`)
+   and a model gets the palette atlas (`blender-modeling` step 7), then both pass
+   `forjia review palette`: a stock CC0 look is the first thing players recognise.
    Keep the original download in `art-source/free/`.
 6. **Check.** `python <skills>/asset-production-plan/scripts/check_asset_list.py
    docs/assets.csv --commercial`.
@@ -98,6 +101,7 @@ match is judged by the soul guardian and a fresh reviewer from captures, not by 
 |---|---|---|
 | Ledger complete | `python <skills>/asset-production-plan/scripts/check_asset_list.py docs/assets.csv --commercial` | exit 0 |
 | Files present | `fetch_free_assets.py get ...` output `data.files` | every file exists |
+| On the bible palette | `forjia review palette art/textures` and on a capture | exit 0 |
 | Style match | captures in the game, judged by the reviewer and the soul guardian | `accept` |
 
 ## Gotchas

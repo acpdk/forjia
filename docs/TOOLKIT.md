@@ -39,7 +39,7 @@ by `forjia mcp`.
 | `forjia export ASSET.blend --engine godot\|unity\|unreal\|o3de\|threejs [--out DIR]` | Exports with the engine's preset and naming conventions |
 | `forjia engine OP [ARGS]` | The [engine contract](ENGINE-CONTRACT.md) for the engine in `game.yaml` |
 | `forjia budget [PATH]` | Triangles, texture memory and build size against `game.yaml` budgets |
-| `forjia review GATE PATH` | Runs a craft review gate: `loudness`, `mesh`, `texture`, `narrative-graph`, `silhouettes` |
+| `forjia review GATE PATH` | Runs a craft review gate: `loudness`, `mesh` (budget, LODs, draw calls, clean geometry, texel density, web compression), `texture`, `narrative-graph`, `silhouettes`, `palette` (colours against the style bible) |
 | `forjia skills list\|validate\|catalog` | Lists skills, validates them against the authoring standard, regenerates `catalog.yaml` |
 | `forjia mcp` | Starts the MCP server on stdio |
 

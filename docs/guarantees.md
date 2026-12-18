@@ -134,3 +134,17 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_soul_check_soul.py::test_bible_needs_one_score_and_cohesion_rules
 - Test: tests/skills/test_game_soul_check_soul.py::test_cohesion_review_finds_outliers_gaps_and_unjudged_levels
 - Not tested: whether the music is good or the cohesion verdicts match what people hear and see (D21)
+
+## G17. Every 3D asset is game-ready and drawn from the bible
+
+- Test: tests/test_asset_gates.py::test_lods_are_required_above_the_minimum
+- Test: tests/test_asset_gates.py::test_small_meshes_collision_and_godot_need_no_lods
+- Test: tests/test_asset_gates.py::test_default_triangle_budget_by_scope_and_override
+- Test: tests/test_asset_gates.py::test_too_many_materials_and_degenerate_geometry
+- Test: tests/test_asset_gates.py::test_texel_density_too_high_or_off_target
+- Test: tests/test_asset_gates.py::test_web_glb_must_be_compressed
+- Test: tests/test_asset_gates.py::test_export_web_command_keeps_names
+- Test: tests/test_asset_gates.py::test_quantized_glb_reads_true_size_without_scale_warning
+- Test: tests/test_asset_gates.py::test_shading_of_a_palette_colour_counts_but_another_hue_does_not
+- Test: tests/test_asset_gates.py::test_palette_gate_on_images
+- Not tested: `palette_atlas.py` and the new `mesh_report.py` fields in CI, which has no Blender; both were run by hand with the bpy 5.0.1 module (D22)

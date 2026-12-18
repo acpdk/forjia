@@ -80,7 +80,9 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    the feet, facing the engine's forward axis.
 9. **Deformation test**: bind to a test rig (or the final rig) and pose the extremes (arms up,
    deep crouch, fist). Fix collapsing volumes with loops or corrective shapes.
-10. **LODs** if the scope uses them; check each LOD keeps the silhouette.
+10. **LODs, always** (`blender-modeling` step 8; Godot makes them on import); check each LOD
+    keeps the silhouette and the joints that still animate. `forjia review mesh` fails a
+    character of 500 triangles or more without LOD1 and LOD2.
 11. **Export and check**: export through `blender-to-engine`, then
     `forjia asset check EXPORT.glb --budget triangles_hero_character`.
 
@@ -101,7 +103,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 
 | Scope | Deliver |
 |---|---|
-| jam | Low-poly or kitbashed character, clean scale, budget check. Simple rig or none. |
+| jam | Low-poly or kitbashed character reworked to the bible's shapes, clean scale, budget check, LOD1 and LOD2. Simple rig or none. |
 | indie | Reference sheet, model brief, deformation test poses, mesh gate and asset check. |
 | aa | Sculpt → retopology → bake pipeline; LODs; texel density audit across the cast; art review of deformation. |
 | aaa | Modular outfits, facial topology for blendshapes, LOD chain with screen-size targets per platform, automated mesh gate in CI on every asset change. |

@@ -17,6 +17,10 @@ MODE_TRIANGLES, MODE_STRIP, MODE_FAN = 4, 5, 6
 LARGE_EXTENT_M = 1000.0
 SMALL_EXTENT_M = 0.01
 SCALE_TOLERANCE = 1e-4
+QUANTIZATION = "KHR_mesh_quantization"
+# Normalised integer accessors keep raw min/max; divide by the type's largest value (glTF 2.0
+# spec, "Animations" and KHR_mesh_quantization: byte 127, ubyte 255, short 32767, ushort 65535).
+NORMALIZED_MAX = {5120: 127.0, 5121: 255.0, 5122: 32767.0, 5123: 65535.0}
 
 
 def read_document(path: Path) -> dict:
@@ -97,8 +101,11 @@ def _bounds(document: dict, instances) -> tuple[list[float], list[float]] | None
             accessor = accessors[position] if position is not None else None
             if not accessor or "min" not in accessor or "max" not in accessor:
                 continue
+            unit = NORMALIZED_MAX.get(accessor.get("componentType"), 1.0) \
+                if accessor.get("normalized") else 1.0
             for axis in range(3):
-                ends = [accessor["min"][axis] * scale[axis], accessor["max"][axis] * scale[axis]]
+                ends = [accessor["min"][axis] / unit * scale[axis],
+                        accessor["max"][axis] / unit * scale[axis]]
                 low[axis] = min(low[axis], min(ends) + move[axis])
                 high[axis] = max(high[axis], max(ends) + move[axis])
     return (low, high) if low[0] != float("inf") else None
@@ -130,7 +137,8 @@ def analyse(path: Path) -> dict:
     instances = _node_instances(document)
     scene_tris = sum(per_mesh[m] for m, _, _ in instances) if instances else sum(per_mesh)
     warnings = _uv_warnings(document)
-    for node in document.get("nodes", []):
+    quantized = QUANTIZATION in document.get("extensionsUsed", [])
+    for node in [] if quantized else document.get("nodes", []):  # quantizers scale nodes
         scale = node.get("scale")
         if scale and any(abs(s - 1.0) > SCALE_TOLERANCE for s in scale):
             warnings.append(f"node '{node.get('name', '?')}' has unapplied scale {scale}")
@@ -141,6 +149,7 @@ def analyse(path: Path) -> dict:
     if size and 0 < max(size) < SMALL_EXTENT_M:
         warnings.append(f"largest extent is {max(size)} m: model is tiny, check export units")
     images = document.get("images", [])
+    draw_calls = [len(mesh.get("primitives", [])) for mesh in document.get("meshes", [])]
     return {
         "kind": "mesh", "format": "glb" if "_glb_length" in document else "gltf",
         "triangles": scene_tris, "meshes": len(per_mesh), "mesh_triangles": per_mesh,
@@ -148,4 +157,8 @@ def analyse(path: Path) -> dict:
         "textures": len(document.get("textures", [])), "nodes": len(document.get("nodes", [])),
         "animations": len(document.get("animations", [])), "skins": len(document.get("skins", [])),
         "size_m": size, "warnings": warnings,
+        "primitives_per_mesh": draw_calls,
+        "extensions_used": sorted(document.get("extensionsUsed", [])),
+        "image_types": sorted({image.get("mimeType", Path(image.get("uri", "")).suffix.lstrip("."))
+                               for image in images} - {""}),
     }

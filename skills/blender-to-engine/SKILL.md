@@ -85,7 +85,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Unity rigged | FBX, as above without baked space transform, deform bones only, all actions | Humanoid/Generic rig set in Unity | `unity-rigged` preset |
 | Unreal | FBX, scale none (metres in; Unreal converts to cm), forward −Z, up Y, tangent space, no leaf bones | 1 Blender m = 100 Unreal cm | `forjia export` preset |
 | Unreal rigged | FBX, as above, deform bones only, all actions | root bone at origin | `unreal-rigged` preset |
-| Web / three.js / Babylon | glTF with Draco compression | 1 unit = 1 m | `gltf-web` preset |
+| Web / three.js / Babylon | GLB with meshopt geometry and KTX2 textures | 1 unit = 1 m | `forjia export --engine threejs` (runs glTF Transform when installed: `npm install -D @gltf-transform/cli@4`, KTX2 needs `toktx`); `gltf-web` preset for Draco only |
 | Smoothing | Face smoothing written in FBX (`mesh_smooth_type="FACE"`) | avoids "no smoothing group" warnings | common practice |
 | Names | ASCII, `_` and `-`; prefixes `SM_`, `SK_` for Unreal | Unreal asset naming | Epic FBX pipeline docs |
 
@@ -105,6 +105,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Names | `naming_report.py --engine ENGINE` | exit 0, warnings understood |
 | Export | `forjia export ...` or `export_with_preset.py ...` | `ok: true`, file written |
 | glTF content | `forjia asset check FILE.glb --strict` | exit 0; `animations` equals clip count for rigged assets |
+| Game-ready | `forjia review mesh FILE.glb` | exit 0: within budget, ≤ 2 primitives per mesh, meshopt and KTX2 for web targets |
 | Import | `forjia engine asset.import ...` then `forjia engine logs --since 10m` | no errors or warnings for the asset |
 | Size and orientation | `forjia engine capture` next to a 1 m cube | the asset's height matches the asset plan, front faces the camera's forward |
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from forjia.cli_common import leaf
-from forjia.review import asset_gates, loudness_gate, silhouettes
+from forjia.review import asset_gates, loudness_gate, palette, silhouettes
 from forjia.review.budget import budget
 from forjia.review.dispatch import GATES, run_gate
 
@@ -20,6 +20,9 @@ def register(sub) -> None:
     parser.add_argument("--max-px", type=int, default=asset_gates.DEFAULT_MAX_TEXTURE_PX)
     parser.add_argument("--threshold", type=float, default=silhouettes.SIMILAR_IOU,
                         help="silhouettes: IoU at which two shapes count as the same")
+    parser.add_argument("--bible", help="palette: style bible (default docs/style-bible.md)")
+    parser.add_argument("--near", type=float, default=palette.NEAR_DELTA_E,
+                        help="palette: CIELAB distance that still counts as a palette colour")
 
     parser = leaf(sub, "budget", "Triangles, texture memory and build size against budgets.",
                   lambda a: budget(a.path, a.build))
@@ -29,5 +32,6 @@ def register(sub) -> None:
 
 def _review(args):
     options = {"platform": args.platform, "budget": args.budget, "collection": args.collection,
-               "max_px": args.max_px, "threshold": args.threshold}
+               "max_px": args.max_px, "threshold": args.threshold,
+               "bible": args.bible, "near": args.near}
     return run_gate(args.gate, args.paths, options)
