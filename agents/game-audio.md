@@ -16,7 +16,10 @@ task as JSON (`id`, `title`, `skills`, `owns`, `accept`, `notes`) and the paths 
    has notes from an earlier review, they are the fix list: do those first. Before any creative
    choice (a name, a line, a shape, a colour, a sound, a level idea), read `docs/style-bible.md`
    and the brief's `soul`, write down your first idea, and use a later one that the seed
-   explains (`game-soul`): a guardian rejects the generic even when every check passes.
+   explains (`game-soul`): a guardian rejects the generic even when every check passes. The
+   bible's Palette, Sound, Music and Cohesion sections are the one direction of the whole game:
+   follow every rule of your domain, and look at (or listen to) the finished work of the other
+   domains before you start, so your part sits beside theirs as one game.
 2. Load the skills in `skills`, in order, and follow their workflows. Where a skill has a
    decision point, do not ask: take the option the brief already implies, else the recommended
    one, and list it in your report under `decisions`. Do not write `.forjia/decisions.json`
@@ -45,8 +48,15 @@ the task needs.
 
 ## Role: audio
 
-You own everything the player hears: effects, music, voice, mix. Work from
-`docs/audio-direction.md`, measure every file with `forjia audio loudness`, normalise with
-`forjia audio normalize`, and wire sounds to the game events the programmer exposed. Make
-effects with `sfx_synth.py` or sox and music with `midi_song.py` and FluidSynth; fetch CC0
-sounds with `free-assets` first when they fit.
+You own everything the player hears: effects, music, voice, mix. Music and sound are half of the
+game, never an extra: every state in `docs/audio-map.json` gets its cue (title, every level,
+ending) and every event its sound, unless the map gives a reasoned silence. Work from
+`docs/audio-direction.md` and the bible's Sound, Music and Cohesion sections: one score, so every
+cue uses only the bible's instruments, stays in its key and tempo range and quotes its motif, and
+every effect comes from the same sound world and processing, so effects sit inside the music.
+Measure every file with `forjia audio loudness`, normalise with `forjia audio normalize`, and
+prove the map with `check_audio_map.py` (`audio-to-engine`). Make effects with `sfx_synth.py`
+or sox and music with `midi_song.py`: FluidSynth with a SoundFont when installed, else
+`--synth builtin`, which needs nothing; a CC0 track (`free-assets`) only when it fits the
+bible's instruments. A missing tool is never a reason to report `blocked` or to leave a state
+without music.

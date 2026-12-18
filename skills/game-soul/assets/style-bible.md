@@ -42,6 +42,31 @@ to the story. If the person chose no odd rule, write "none" and the genre conven
 - <what is never heard (for example, no epic choir)>
 - <how silence is used>
 
+## Music
+
+<One score for the whole game: every cue (title, each level, ending) uses only these, so the
+music sounds like one game and not a playlist. Each line comes from the seed.>
+
+- Instruments: <2 to 8, comma-separated, for example nylon guitar, harmonium, fog horn>
+- Key and mode: <for example D dorian for play, D minor for the ending>
+- Tempo: <a range in BPM, for example 70-96; faster only for named moments>
+- Motif: <the short melody or rhythm every cue quotes, as notes or words, and where it comes from>
+
+## Cohesion
+
+<The rules that make every part of the game look and sound like the same game. One row per rule,
+at least one for art, scenery, ui, music and sfx; add characters, vfx, voice and writing when the
+game has them. A rule is checkable from a capture or a listen. Rules are numbered per domain in
+order (art-1, art-2, music-1...) by the cohesion check.>
+
+| Domain | Rule | From the seed |
+|---|---|---|
+| art | <shape language, line weight, detail density, how the palette is used> | <...> |
+| scenery | <how places are built: materials, light, what is always in frame> | <...> |
+| ui | <type, frames and icons drawn with the same hand as the world> | <...> |
+| music | <instruments, motif and mix shared by every cue> | <...> |
+| sfx | <sources and processing shared by every effect, so effects sit in the music's world> | <...> |
+
 ## References outside games
 
 | Reference | Medium | What we take |

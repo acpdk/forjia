@@ -7,7 +7,9 @@ Subcommands (each prints one JSON object with --json):
   check PLAN                   ids, roles, phases, dependencies, ownership and statuses
   next PLAN [--max N]          ready tasks to start now: owned paths never overlap, at most N
                                workers building at once, longest remaining chain first
-  set PLAN ID STATUS [--note]  move a task: todo, doing, review, done, failed, skipped, handoff
+  set PLAN ID STATUS [--note]  move a task: todo, doing, review, done, failed, skipped, handoff;
+                               an essential task (music, sound, art, integration...) is skipped
+                               only after a smaller version replaces it (add --replaces)
   add PLAN --task JSON         add a task the run discovered (a split, a fix, an extra pass)
   status PLAN [--progress MD]  counts per phase, milestone reached, and the progress file
   report PLAN --brief B [--decisions D] --out MD   the final report for the person
@@ -336,6 +338,7 @@ def build_plan(brief: dict, template: dict) -> dict:
                 "accept": [a.replace("{n}", number).replace("{content}", content_root(brief))
                            for a in row["accept"]],
                 "human": bool(row.get("human", False)),
+                "essential": bool(row.get("essential", False)),
                 "status": "todo", "attempts": 0, "notes": [],
             })
     return {"game": brief["game"], "scope": brief["scope"], "effort": effort_of(brief),
@@ -438,7 +441,11 @@ def plan_problems(plan) -> tuple[list[str], list[str]]:
             problems.append(f"{label}: 'attempts' must be a whole number >= 0")
         if task.get("status") == "handoff" and not task.get("human"):
             problems.append(f"{label}: only a task marked human can be handed off")
+        if not isinstance(task.get("essential", False), bool):
+            problems.append(f"{label}: 'essential' must be true or false")
     for tid, task in tasks.items():
+        if "replaces" in task and task["replaces"] not in tasks:
+            problems.append(f"task {tid}: replaces unknown task {task['replaces']!r}")
         for dep in task["depends"]:
             if dep not in tasks:
                 problems.append(f"task {tid}: depends on unknown task {dep!r}")
@@ -546,6 +553,11 @@ def set_status(plan: dict, tid: str, status: str, note: str | None) -> dict:
         raise InputError(f"task {tid}: '{status}' needs --note saying why")
     if status == "handoff" and not task.get("human"):
         raise InputError(f"task {tid}: only a task marked human can be handed off")
+    if status == "skipped" and task.get("essential") and \
+            not any(t.get("replaces") == tid for t in plan["tasks"]):
+        raise InputError(f"task {tid} is essential (the game is not finished without it): "
+                         f"never cut it; add a smaller version with `add --replaces {tid}` "
+                         "first, then skip it")
     if status == "done" and current == "review" and not text(note):
         raise InputError(f"task {tid}: 'done' needs --note naming the evidence that passed")
     if current == "failed" and status == "todo":
@@ -575,6 +587,7 @@ def add_task(plan: dict, raw: str, replaces: str | None = None,
     task.setdefault("attempts", 0)
     task.setdefault("notes", [])
     task.setdefault("human", False)
+    task.setdefault("essential", False)
     for key in ("skills", "owns", "depends", "accept"):
         task.setdefault(key, [])
     by_id = {t["id"]: t for t in plan["tasks"]}
@@ -583,6 +596,9 @@ def add_task(plan: dict, raw: str, replaces: str | None = None,
         if replaces not in by_id:
             raise InputError(f"--replaces: no task {replaces!r}")
         targets += [t["id"] for t in plan["tasks"] if replaces in t["depends"]]
+        task["replaces"] = replaces
+        # the smaller version of an essential task is essential too: music stays music
+        task["essential"] = bool(task.get("essential") or by_id[replaces].get("essential"))
     unknown = [t for t in targets if t not in by_id]
     if unknown:
         raise InputError("--feeds: unknown task(s) " + ", ".join(unknown))
@@ -684,8 +700,10 @@ def report_markdown(plan: dict, brief: dict, decisions: list) -> str:
         or ["- None."]
     skipped = [t for t in tasks if t["status"] == "skipped"]
     lines += ["", "## Skipped or cut", ""]
-    lines += [f"- {t['id']}: {t['notes'][-1] if t['notes'] else ''}" for t in skipped] \
-        or ["- Nothing."]
+    replaced = {t["replaces"]: t["id"] for t in tasks if t.get("replaces")}
+    lines += [f"- {t['id']}: {t['notes'][-1] if t['notes'] else ''}"
+              + (f" (replaced by {replaced[t['id']]})" if t["id"] in replaced else "")
+              for t in skipped] or ["- Nothing."]
     lines += ["", "## Limits to know", "",
               "- The fun gate was passed by bot playthroughs and a reviewer agent, not by "
               "people. Watch two or three people play before spending money on the game "

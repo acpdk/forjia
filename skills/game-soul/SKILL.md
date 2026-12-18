@@ -65,14 +65,18 @@ with `"auto": true`, and the guardian agent replaces every "the person approves"
    `python scripts/check_soul.py obvious .forjia/soul/obvious.json`.
 3. **Write the style bible.** Copy [the template](assets/style-bible.md) to
    `docs/style-bible.md` and fill it: tone, palette, writing voice with a sample line, sound,
-   at least four references from three media outside video games, the neighbours (best-known
-   games of the genre and look, never copied), a seed trace for every system, the person's
-   banned phrases. Run `python scripts/check_soul.py bible docs/style-bible.md`.
+   music (one score: 2 to 8 instruments, key and mode, tempo range, a motif every cue quotes),
+   cohesion rules (one checkable rule per domain at least for art, scenery, ui, music and sfx,
+   so every part looks and sounds like the same game), at least four references from three
+   media outside video games, the neighbours (best-known games of the genre and look, never
+   copied), a seed trace for every system, the person's banned phrases. Run
+   `python scripts/check_soul.py bible docs/style-bible.md`.
 4. **Hand it to every creative task.** Workers read the bible before any creative choice and
    name their first idea before using a later one ([methods](references/methods.md),
    specificity).
 5. **Guard each task.** As the guardian, judge every designer, artist, audio and ui task with
-   the guardian's verdict list in [methods](references/methods.md). Run
+   the guardian's verdict list in [methods](references/methods.md), and its cohesion: the rules
+   of its domain, and whether it sits beside the finished work of the other domains as one game. Run
    `python scripts/check_soul.py text --bible docs/style-bible.md <changed text files>` and read
    [clichés](references/cliches.md) against the changed design, art and sound.
 6. **Fix or allow.** A flagged cliché is replaced, or, when it serves the seed, listed under
@@ -82,7 +86,13 @@ with `"auto": true`, and the guardian agent replaces every "the person approves"
    one music clip (`.forjia/soul/screenshot-test.json`), run the screenshot test and
    `python scripts/check_soul.py screenshots <file>`. Each failed item becomes a fix task for the
    task that owns the artifact.
-8. **Report.** The final report opens with the seed, the core emotion and the odd rule, and
+8. **Cohesion review.** Before release, list the title, every level, HUD, menus and ending
+   captures, every music cue and the effects as artifacts in `.forjia/soul/cohesion.json`
+   ([example](assets/cohesion.json)), judge each against every cohesion rule of its domains with
+   the evidence seen, and run `python scripts/check_soul.py cohesion .forjia/soul/cohesion.json
+   --bible docs/style-bible.md --levels docs/levels/progression.json`. Each broken rule becomes a
+   fix task for the task that owns the artifact.
+9. **Report.** The final report opens with the seed, the core emotion and the odd rule, and
    lists every cliché allowed on purpose.
 
 ## Defaults
@@ -96,6 +106,8 @@ with `"auto": true`, and the guardian agent replaces every "the person approves"
 | Palette | 4 to 8 colours; never all below 0.2 HSV saturation | common practice |
 | Seed trace | at least 5 systems | common practice |
 | Screenshot test set | style test render; then title, one capture per level, ending, one text, one music clip | common practice |
+| Music in the bible | 2 to 8 instruments, a key and mode, a tempo range, one motif | common practice |
+| Cohesion rules | at least one per domain for art, scenery, ui, music, sfx; numbered `art-1`, `music-1`... | common practice |
 
 ## Depth by scope
 
@@ -114,6 +126,7 @@ with `"auto": true`, and the guardian agent replaces every "the person approves"
 | Style bible | `python scripts/check_soul.py bible docs/style-bible.md` | exit 0 |
 | No clichés in text | `python scripts/check_soul.py text --bible docs/style-bible.md <every existing folder or file with player-facing text>` | exit 0, `data.hits` empty; a missing path is exit 2 |
 | Not a look-alike | `python scripts/check_soul.py screenshots .forjia/soul/style-test.json`, then `.forjia/soul/screenshot-test.json` | exit 0 |
+| One game, one style | `python scripts/check_soul.py cohesion .forjia/soul/cohesion.json --bible docs/style-bible.md --levels docs/levels/progression.json` | exit 0 |
 | Guardian | the `game-guardian` verdict JSON for each creative task | `accept` |
 
 ## Gotchas
@@ -128,6 +141,7 @@ with `"auto": true`, and the guardian agent replaces every "the person approves"
 | A cliché was the person's own idea | The check cannot know | "Allowed on purpose" with the reason; it is a choice then |
 | The run stops to ask about a cliché | Guided habit | One shot: the guardian decides and records it |
 | The text scan finds nothing to check | Lines are hard-coded in scripts | Keep player-facing text in data files (`localization`); the scan reads data, not code |
+| Each level, the HUD and the music look or sound like a different game | Every task followed its own skill's defaults; free assets from many packs | The bible's Music and Cohesion sections bind every domain; the guardian judges cohesion; step 8 judges the whole game |
 
 ## Explain to the user
 
@@ -143,9 +157,10 @@ anything generic or that looked like a well-known game."
 - [clichés](references/cliches.md): the clichés seen in choices. Read at step 5.
 - [style bible template](assets/style-bible.md): copy at step 3.
 - [obvious options example](assets/obvious.json): the format of step 2.
+- [cohesion review example](assets/cohesion.json): the format of step 8.
 - [vetoed clichés](assets/cliches.json): the patterns the text scan uses; edit to change them.
-- `scripts/check_soul.py`: `obvious`, `bible`, `text`, `screenshots`. `--json`; exit 0 pass,
-  1 problems, 2 bad input.
+- `scripts/check_soul.py`: `obvious`, `bible`, `text`, `screenshots`, `cohesion`. `--json`;
+  exit 0 pass, 1 problems, 2 bad input.
 
 ## Related skills
 

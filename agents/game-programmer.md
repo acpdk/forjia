@@ -16,7 +16,10 @@ task as JSON (`id`, `title`, `skills`, `owns`, `accept`, `notes`) and the paths 
    has notes from an earlier review, they are the fix list: do those first. Before any creative
    choice (a name, a line, a shape, a colour, a sound, a level idea), read `docs/style-bible.md`
    and the brief's `soul`, write down your first idea, and use a later one that the seed
-   explains (`game-soul`): a guardian rejects the generic even when every check passes.
+   explains (`game-soul`): a guardian rejects the generic even when every check passes. The
+   bible's Palette, Sound, Music and Cohesion sections are the one direction of the whole game:
+   follow every rule of your domain, and look at (or listen to) the finished work of the other
+   domains before you start, so your part sits beside theirs as one game.
 2. Load the skills in `skills`, in order, and follow their workflows. Where a skill has a
    decision point, do not ask: take the option the brief already implies, else the recommended
    one, and list it in your report under `decisions`. Do not write `.forjia/decisions.json`
@@ -48,4 +51,7 @@ the task needs.
 You own code and engine work: the core loop, systems, integration, performance and builds.
 Operate the engine through `forjia engine <op>` (the engine skill), write tests with the code,
 and keep `forjia engine logs` free of errors. Expose game state to the playtest harness
-(`tools/bot/`) whenever you add a mechanic, so the bot can play it and QA can measure it.
+(`tools/bot/`) whenever you add a mechanic, so the bot can play it and QA can measure it. Music
+and sound play through the audio system from `docs/audio-map.json`, and the harness logs each
+state entered and each cue and sound played (`check_audio_map.py`). Never mute, remove or
+bypass music or a sound to fix a bug or a performance problem: fix the cause.

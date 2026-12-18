@@ -467,3 +467,47 @@ def test_systems_build_alongside_production(tmp_path):
     # Performance runs beside the full playtest; the release build waits for both.
     assert "full-playtest" not in tasks["performance"]["depends"]
     assert {"performance", "full-playtest"} <= set(tasks["release-build"]["depends"])
+
+
+@pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
+def test_every_plan_makes_music_and_sound_and_proves_them_in_game(tmp_path, brief):
+    _, plan = init(tmp_path, json.loads(brief.read_text(encoding="utf-8")))
+    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    for task_id in ("soul-bible", "art-direction", "audio-direction", "music", "sfx",
+                    "audio-system", "integration", "soul-review", "final-review"):
+        assert tasks[task_id]["essential"], task_id
+    assert "docs/audio-map.json" in tasks["audio-direction"]["owns"]
+    assert "level-progression" in tasks["music"]["depends"]
+    assert any("check_audio_map.py files" in a and "--only music" in a
+               for a in tasks["music"]["accept"])
+    assert any("check_audio_map.py play" in a for a in tasks["integration"]["accept"])
+    assert any("check_audio_map.py play" in a for a in tasks["final-review"]["accept"])
+    assert all(any("check_audio_map.py play" in a for a in t["accept"])
+               for t in tasks.values() if t["id"].startswith("polish-"))
+    assert any("check_soul.py cohesion" in a for a in tasks["soul-review"]["accept"])
+    assert "{content}" not in json.dumps(tasks["audio-direction"])
+
+
+def test_essential_tasks_are_replaced_never_cut(tmp_path):
+    brief, plan = init(tmp_path, brief_of("jam-2d-web"))
+    code, out = run("set", plan, "music", "skipped", "--note", "fluidsynth missing")
+    assert code == 2
+    assert "essential" in out["summary"] and "--replaces music" in out["summary"]
+    smaller = {"id": "music-one-loop", "phase": "production", "role": "audio",
+               "title": "One looping cue for every state, built-in synth",
+               "owns": ["audio/music/"], "depends": ["audio-direction"],
+               "accept": ["check_audio_map.py files docs/audio-map.json --only music exits 0"]}
+    code, out = run("add", plan, "--task", json.dumps(smaller), "--replaces", "music")
+    assert code == 0, out
+    added = next(t for t in load(plan)["tasks"] if t["id"] == "music-one-loop")
+    assert added["essential"] and added["replaces"] == "music"
+    assert run("set", plan, "music", "skipped", "--note", "replaced by music-one-loop")[0] == 0
+    code, out = run("set", plan, "music-one-loop", "skipped", "--note", "no time")
+    assert code == 2
+    assert run("set", plan, "vfx", "skipped", "--note", "not essential")[0] == 0
+    while batch := run("next", plan, "--max", "4")[1]["data"]["batch"]:
+        for task in batch:
+            finish(plan, task)
+    code, out = run("report", plan, "--brief", brief, "--out", tmp_path / "report.md")
+    assert code == 0, out
+    assert "replaced by music-one-loop" in (tmp_path / "report.md").read_text(encoding="utf-8")

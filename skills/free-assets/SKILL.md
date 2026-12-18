@@ -59,13 +59,17 @@ match is judged by the soul guardian and a fresh reviewer from captures, not by 
    creak"` (needs `FREESOUND_API_KEY`, a free key). Packs with no API (Kenney, Quaternius) are
    listed in [sources](references/sources.md) with their direct download pages.
 3. **Pick by style.** Prefer assets whose palette and detail match the art direction; reject
-   photo-real textures in a stylised game. Note the pick and the reason in the task report.
+   photo-real textures in a stylised game. Take each asset family (props, textures, UI, effects)
+   from one pack or author, so mixed sources never look like a collage, and a sound only when
+   it fits the bible's sound world. Note the pick and the reason in the task report.
 4. **Download.** `python scripts/fetch_free_assets.py get polyhaven wood_planks --res 2k
    --format png --out art-source/free --ledger docs/assets.csv`. It saves the files and appends
    the ledger row (source `external`, licence, author, URL).
 5. **Adapt.** Resize, recolour toward the palette and pack channels with `forjia texture` or
    ImageMagick (`magick in.png -resize 1024x1024 out.png`); convert sounds with ffmpeg and
-   `sfx_batch.py` (`audio-sfx`). Keep the original download in `art-source/free/`.
+   `sfx_batch.py` (`audio-sfx`) through the same processing as the game's own effects. Every
+   asset ends following the bible's cohesion rules; the guardian rejects one that does not.
+   Keep the original download in `art-source/free/`.
 6. **Check.** `python <skills>/asset-production-plan/scripts/check_asset_list.py
    docs/assets.csv --commercial`.
 

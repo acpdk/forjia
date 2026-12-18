@@ -1,7 +1,7 @@
 # Autonomy contract
 
-Contents: questions, decisions, soul, gates that name the person, outside-world steps,
-blockers, milestones, scope, honesty.
+Contents: questions, decisions, soul, one game (music, sound and style), gates that name the
+person, outside-world steps, blockers, milestones, scope, honesty.
 
 These rules apply to every skill while `game.yaml` has `collaboration.mode: oneshot`. They
 override a skill's own "ask", "wait" or "the person confirms" steps; everything else in the skill
@@ -29,6 +29,22 @@ still applies.
   the reason.
 - Designer, artist, audio and ui tasks pass the soul guardian as well as the reviewer
   (`game-soul`). A cliché is kept only when the guardian records it as allowed on purpose.
+
+## One game: music, sound and style
+
+- Music and sound are half of the game. Every game state in `docs/audio-map.json` has its music
+  (title, every level, ending) unless the map gives a reasoned silence, and every event has its
+  sound. No skill's depth table, scope or effort level makes music optional.
+- The style bible is the one direction for everything the player sees and hears: art, scenery,
+  characters, effects, UI, music and sound follow its Palette, Sound, Music and Cohesion
+  sections. A part that is good alone but looks or sounds like another game is redone.
+- Essential tasks (`"essential": true` in the plan: the bible, art and audio direction, music,
+  sound effects, the audio system, characters, scenery, HUD, menus, integration, the soul and
+  cohesion review, the release build, the final review) are never cut. When one fails, a smaller
+  version replaces it (`orchestrate.py add --replaces`); `orchestrate.py` refuses to skip it
+  before that.
+- A missing tool never removes music: `midi_song.py --synth builtin` renders with nothing
+  installed. Never mute or remove music or a sound to fix a bug or a frame-time problem.
 
 ## Gates that name the person
 
@@ -62,7 +78,8 @@ blocker: use the sources that need none.
 ## Blockers
 
 1. A task fails review `max_attempts` times: split it into smaller tasks or simplify it
-   (`orchestrate.py add`), mark the original `skipped` with the reason, continue.
+   (`orchestrate.py add --replaces`), mark the original `skipped` with the reason, continue. An
+   essential task is always replaced this way, never cut.
 2. A tool or engine operation fails: use the next option from the skill's defaults or
    `recommend_engine.py`, record the switch as an automatic decision, continue.
 3. Something needs the person and has no workaround: make it a `handoff` task and continue with

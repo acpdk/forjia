@@ -10,6 +10,10 @@ Subcommands (each prints one JSON object with --json):
                             none of the bible's own banned phrases
   screenshots FILE          .forjia/soul/screenshot-test.json: every capture, text and track was
                             described blind and none is mistaken for a known game of the genre
+  cohesion FILE --bible F   .forjia/soul/cohesion.json: every artifact of the finished game was
+                            judged against each cohesion rule of its domain in the bible, every
+                            domain has artifacts, and nothing breaks a rule (one game, not a
+                            collage of styles)
 
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """
@@ -32,7 +36,13 @@ CLICHES = Path(__file__).resolve().parents[1] / "assets" / "cliches.json"
 KEY_DECISIONS = ("premise", "protagonist", "mechanic", "palette", "music", "title")
 OBVIOUS_MIN = 5
 BIBLE_SECTIONS = ("seed", "core emotion", "odd rule", "tone", "palette", "writing voice",
-                  "sound", "references outside games", "neighbours", "seed trace")
+                  "sound", "music", "cohesion", "references outside games", "neighbours",
+                  "seed trace")
+MUSIC_LINES = ("instruments", "key", "tempo", "motif")
+MAX_INSTRUMENTS = 8  # a short list keeps every cue sounding like one game; common practice
+COHESION_DOMAINS = ("art", "characters", "scenery", "ui", "vfx", "music", "sfx", "voice",
+                    "writing")
+COHESION_REQUIRED = ("art", "scenery", "ui", "music", "sfx")
 MEDIA = ("film", "painting", "photography", "music", "literature", "poetry", "comics",
          "architecture", "craft", "place", "theatre", "dance", "design", "science", "food",
          "fashion", "sculpture", "radio", "board game", "other")
@@ -192,6 +202,8 @@ def bible_problems(markdown: str) -> tuple[list[str], dict]:
         if len(refs) < 4 or len(media) < 3:
             found.append("'references outside games' needs at least 4 rows from at least 3 "
                          f"media ({', '.join(MEDIA[:8])}, ...)")
+    found += music_problems(parts.get("music"))
+    found += cohesion_rules(parts.get("cohesion"))[1]
     trace = table_rows(parts.get("seed trace", []))
     if parts.get("seed trace") is not None:
         if len(trace) < 5:
@@ -211,7 +223,52 @@ def bible_problems(markdown: str) -> tuple[list[str], dict]:
         if phrase and not phrase.startswith(("|", "#", ">")):
             banned.append(phrase)
     return found, {"colours": len(colours), "references": len(refs), "trace": len(trace),
-                   "allowed": allowed, "banned": banned}
+                   "allowed": allowed, "banned": banned,
+                   "cohesion_rules": sorted(cohesion_rules(parts.get("cohesion"))[0])}
+
+
+def music_problems(lines: list[str] | None) -> list[str]:
+    if lines is None:
+        return []
+    found = []
+    items = {}
+    for item in list_items(lines):
+        key, _, value = item.partition(":")
+        items[key.strip(" *`").lower().split(" ")[0]] = value.strip()
+    for key in MUSIC_LINES:
+        if not items.get(key):
+            found.append(f"'music' needs a '{key.capitalize()}: ...' line")
+    instruments = [i for i in items.get("instruments", "").split(",") if i.strip()]
+    if items.get("instruments") and not 2 <= len(instruments) <= MAX_INSTRUMENTS:
+        found.append(f"'music' instruments: list 2 to {MAX_INSTRUMENTS}, comma-separated; every "
+                     "cue uses only these, so the whole score sounds like one game")
+    return found
+
+
+def cohesion_rules(lines: list[str] | None) -> tuple[dict[str, str], list[str]]:
+    """Rules of the bible's Cohesion table as {"art-1": rule}, numbered per domain in order."""
+    if lines is None:
+        return {}, []
+    rules: dict[str, str] = {}
+    found = []
+    counts: dict[str, int] = {}
+    for row in table_rows(lines):
+        domain = row[0].strip(" *`").lower()
+        if domain not in COHESION_DOMAINS:
+            found.append(f"cohesion: domain '{row[0]}' must be one of "
+                         f"{', '.join(COHESION_DOMAINS)}")
+            continue
+        if len(row) < 3 or len(words(row[1])) < 4 or not row[2].strip():
+            found.append(f"cohesion: a '{domain}' rule needs a checkable rule of 4 or more words "
+                         "and where it comes from in the seed")
+            continue
+        counts[domain] = counts.get(domain, 0) + 1
+        rules[f"{domain}-{counts[domain]}"] = row[1].strip()
+    missing = [d for d in COHESION_REQUIRED if d not in counts]
+    if missing:
+        found.append("cohesion: needs at least one rule for " + ", ".join(missing)
+                     + " (every part of the game follows the same direction)")
+    return rules, found
 
 
 # ---------------------------------------------------------------- text
@@ -303,6 +360,69 @@ def screenshot_problems(data, root: Path) -> list[str]:
     return found
 
 
+# ---------------------------------------------------------------- cohesion
+
+
+def cohesion_problems(data, rules: dict[str, str], root: Path, levels: list[str]) -> list[str]:
+    if not isinstance(data, dict) or not isinstance(data.get("artifacts"), list) \
+            or not isinstance(data.get("verdicts"), list):
+        return ["the file must be an object with 'artifacts' and 'verdicts' lists"]
+    found = []
+    artifacts: dict[str, list[str]] = {}
+    for index, item in enumerate(data["artifacts"]):
+        name = text(item.get("id")) if isinstance(item, dict) else None
+        if name is None:
+            found.append(f"artifacts[{index}] needs an 'id'")
+            continue
+        domains = item.get("domains")
+        if not isinstance(domains, list) or not domains or \
+                any(d not in COHESION_DOMAINS for d in domains):
+            found.append(f"{name}: 'domains' must list domains from {', '.join(COHESION_DOMAINS)}")
+            domains = []
+        files = item.get("files")
+        if not isinstance(files, list) or not files:
+            found.append(f"{name}: 'files' must list the captures or audio files judged")
+        else:
+            found += [f"{name}: {f} does not exist" for f in files
+                      if not (isinstance(f, str) and artifact_exists(root, f))]
+        artifacts[name] = domains
+    used = {d for domains in artifacts.values() for d in domains}
+    ruled = {rule.rsplit("-", 1)[0] for rule in rules}
+    for domain in sorted(ruled - used):
+        found.append(f"no artifact judged for the '{domain}' rules of the bible")
+    for level in levels:
+        if "scenery" not in artifacts.get(level, []):
+            found.append(f"level {level}: needs an artifact with id {level} in domain scenery")
+    verdicts: dict[tuple[str, str], dict] = {}
+    for index, verdict in enumerate(data["verdicts"]):
+        if not isinstance(verdict, dict) or verdict.get("rule") not in rules \
+                or verdict.get("artifact") not in artifacts:
+            found.append(f"verdicts[{index}]: 'artifact' and 'rule' must name an artifact here "
+                         "and a rule id of the bible (art-1, music-2, ...)")
+            continue
+        verdicts[(verdict["artifact"], verdict["rule"])] = verdict
+        if not isinstance(verdict.get("fits"), bool) or text(verdict.get("evidence")) is None:
+            found.append(f"{verdict['artifact']} {verdict['rule']}: needs 'fits' true or false "
+                         "and the 'evidence' seen")
+        elif not verdict["fits"]:
+            found.append(f"{verdict['artifact']} breaks {verdict['rule']} "
+                         f"('{rules[verdict['rule']]}'): {verdict['evidence']}; change it "
+                         "toward the rule and judge it again")
+    for name, domains in artifacts.items():
+        for rule in rules:
+            if rule.rsplit("-", 1)[0] in domains and (name, rule) not in verdicts:
+                found.append(f"{name}: no verdict for {rule}")
+    return found
+
+
+def level_ids(path: Path) -> list[str]:
+    data = read_json(path, "level progression")
+    levels = data.get("levels") if isinstance(data, dict) else None
+    if not isinstance(levels, list):
+        raise InputError(f"{path} needs a 'levels' list")
+    return [str(level["id"]) for level in levels if isinstance(level, dict) and level.get("id")]
+
+
 # ---------------------------------------------------------------- command line
 
 
@@ -354,6 +474,19 @@ def run(args) -> int:
         hits = text_hits(files, allowed, banned)
         return emit(args, not hits, f"{len(files)} file(s) checked, {len(hits)} cliché(s) found.",
                     {"files": len(files), "hits": hits, "allowed": sorted(allowed)}, warnings)
+    if args.command == "cohesion":
+        bible = read_bible(Path(args.bible))
+        bible_found, _ = bible_problems(bible)
+        rules, _ = cohesion_rules(sections(COMMENT_RE.sub("", bible)).get("cohesion"))
+        if not rules:
+            raise InputError(f"{args.bible} has no cohesion rules; run the bible check first")
+        levels = level_ids(Path(args.levels)) if args.levels else []
+        found = cohesion_problems(read_json(Path(args.file), "cohesion review"), rules,
+                                  Path(args.root), levels)
+        return emit(args, not found, "Every artifact follows the bible's cohesion rules."
+                    if not found else f"{len(found)} cohesion problem(s).",
+                    {"problems": found, "rules": sorted(rules)},
+                    [f"bible: {p}" for p in bible_found])
     found = screenshot_problems(read_json(Path(args.file), "screenshot test"), Path(args.root))
     return emit(args, not found, "Nothing could be mistaken for a known game." if not found
                 else f"{len(found)} problem(s) in the screenshot test.", {"problems": found})
@@ -371,6 +504,11 @@ def parser() -> argparse.ArgumentParser:
     shots = sub.add_parser("screenshots", help="check .forjia/soul/screenshot-test.json")
     shots.add_argument("file")
     shots.add_argument("--root", default=".", help="folder the artifact paths are relative to")
+    together = sub.add_parser("cohesion", help="check .forjia/soul/cohesion.json")
+    together.add_argument("file")
+    together.add_argument("--bible", required=True, help="docs/style-bible.md: its cohesion rules")
+    together.add_argument("--levels", help="docs/levels/progression.json: every level judged")
+    together.add_argument("--root", default=".", help="folder the file paths are relative to")
     return main
 
 

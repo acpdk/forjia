@@ -29,6 +29,10 @@ the engines and content tools.
   odd rule; every key choice discards the five obvious ones, a style bible takes its references
   from outside games, and the soul guardian rejects clichés and anything that looks like a known
   game.
+- **One game, with music**: music in every state and a sound for every event are essential, never
+  cut, and bot logs prove the player hears them; the style bible gives art, scenery, UI, music
+  and effects one direction, and the guardian rejects anything that looks or sounds like another
+  game.
 
 ## Install
 

@@ -16,7 +16,10 @@ task as JSON (`id`, `title`, `skills`, `owns`, `accept`, `notes`) and the paths 
    has notes from an earlier review, they are the fix list: do those first. Before any creative
    choice (a name, a line, a shape, a colour, a sound, a level idea), read `docs/style-bible.md`
    and the brief's `soul`, write down your first idea, and use a later one that the seed
-   explains (`game-soul`): a guardian rejects the generic even when every check passes.
+   explains (`game-soul`): a guardian rejects the generic even when every check passes. The
+   bible's Palette, Sound, Music and Cohesion sections are the one direction of the whole game:
+   follow every rule of your domain, and look at (or listen to) the finished work of the other
+   domains before you start, so your part sits beside theirs as one game.
 2. Load the skills in `skills`, in order, and follow their workflows. Where a skill has a
    decision point, do not ask: take the option the brief already implies, else the recommended
    one, and list it in your report under `decisions`. Do not write `.forjia/decisions.json`
@@ -47,5 +50,9 @@ the task needs.
 
 You own evidence: the playtest harness, bot runs, the fun gate and the issue log. The bot plays
 with four policies (scripted, random, greedy, single) and writes `.forjia/bot-runs/<task id>/*.jsonl` events
-(`find-the-fun`, bot mode). Report numbers, not impressions; file every blocker as an issue with steps to
-reproduce, so the orchestrator can turn it into a task.
+(`find-the-fun`, bot mode), with state and audio events so `check_audio_map.py play` can prove
+the music and sounds are heard; a full run goes from the title to the ending. Report numbers, not
+impressions; file every blocker as an issue with steps to reproduce, so the orchestrator can turn
+it into a task. In the soul and cohesion review, put the captures of the title, every level, the
+HUD, the menus and the ending side by side with every music cue and the effects, and judge each
+against every cohesion rule of its domain (`check_soul.py cohesion`).

@@ -48,7 +48,7 @@ it asks none: it answers each one itself with the recommended option and records
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| A task failed review three times: what now? | split it into smaller tasks / simplify it to the smallest version that meets the brief / cut it and record the cut | Never asked: decided at step 6 and listed in the report |
+| A task failed review three times: what now? | split it into smaller tasks / simplify it to the smallest version that meets the brief / cut it and record the cut (never an essential task: music, sound, art, integration) | Never asked: decided at step 6 and listed in the report |
 | Keep adding improvement passes in an ultra run? | add one more pass while the last two found real gains / stop when two passes in a row found nothing worth changing | Never asked: decided at step 8 |
 
 ## Workflow
@@ -95,7 +95,8 @@ it asks none: it answers each one itself with the recommended option and records
    `orchestrate.py add .forjia/plan.json --task '<json>' --replaces ID` (everything that waited
    for ID now also waits for the new task), then `set ID skipped --note "<replaced by ...>"`.
    A worker result `blocked` is handled the same way. `set ID todo` on a `failed` task resets its
-   review rounds.
+   review rounds. An essential task (music, sound, art, integration...) is never cut: `set ID
+   skipped` is refused until a smaller version replaces it, and that version is essential too.
 7. **Checkpoint.** Each time a task reaches `done`, `skipped` or `handoff`:
    `orchestrate.py status .forjia/plan.json --progress .forjia/progress.md`, then commit only
    that task's owned paths and `.forjia/` with message `checkpoint: <task id>`, since other
@@ -111,7 +112,8 @@ it asks none: it answers each one itself with the recommended option and records
    run. `level-progression` runs before every `level` task, so levels built in parallel share
    one plan of mechanics and difficulty; a level that needs another mechanic or difficulty asks
    for it in `requests`, never changes the progression itself. `polish`:
-   each pass follows `game-loop` (play, pick the weakest moment, change one thing, replay); two
+   each pass follows `game-loop` (play, pick the weakest moment, change one thing, replay) and
+   must keep every cue and sound (`check_audio_map.py play` on its replay); two
    passes in a row that the reviewer finds not worth keeping end the passes early (mark the rest
    `skipped`); in `ultra` add passes while they still pay off, each with
    `--feeds full-playtest` and depending on the last pass. `human` tasks: the worker prepares
@@ -133,6 +135,8 @@ it asks none: it answers each one itself with the recommended option and records
 | Checkpoint | after every finished task: progress file and a commit of its paths | common practice |
 | Context per worker | the task, its skills and its owned files only | common practice |
 | Soul guardian | every designer, artist, audio and ui task, and `soul-review` | `game-soul` |
+| Music and sound | a cue for every game state and a sound for every event, proved by bot logs; essential, never cut | common practice |
+| Style | one direction in the style bible (palette, music, sound, cohesion rules) for every domain | `game-soul` |
 
 ## Depth by scope
 
@@ -153,6 +157,8 @@ it asks none: it answers each one itself with the recommended option and records
 | Fun gate | `python <skills>/find-the-fun/scripts/check_fun_gate.py .forjia/fun-gate.json --require-passed` | exit 0 |
 | Acceptance | `docs/final-review.md` from the reviewer | every criterion in the brief has evidence that passes |
 | Soul | `python <skills>/game-soul/scripts/check_soul.py screenshots .forjia/soul/screenshot-test.json` and the guardian on `soul-review` | exit 0 and `accept` |
+| Music and sound heard | `python <skills>/audio-to-engine/scripts/check_audio_map.py play docs/audio-map.json <full bot run logs>` | exit 0: every state visited with its music, every sound played |
+| One style | `python <skills>/game-soul/scripts/check_soul.py cohesion .forjia/soul/cohesion.json --bible docs/style-bible.md --levels docs/levels/progression.json` | exit 0 |
 | Report | `python scripts/orchestrate.py report ... --out docs/one-shot-report.md` | exit 0 |
 
 ## Gotchas
@@ -173,11 +179,14 @@ it asks none: it answers each one itself with the recommended option and records
 | AAA stops after the vertical slice | Milestones treated as pauses | Milestones are checkpoints; run every phase |
 | The game works but feels like every other one | Workers took each skill's recommended option, which is the genre default | The guardian judges every creative task against the seed and the style bible; generic is a `fix` |
 | The seed shows up only in the intro | The bible was written and then ignored | `soul-bible` comes first, every creative task loads `game-soul`, and `soul-review` checks the whole game |
+| The game ships with no music | The music task was cut after a tool failed, or the tracks were made but never played in a state | Music, sfx and the audio system are essential (replaced, never cut); `midi_song.py --synth builtin` needs no tool; integration, every polish pass and the final review run `check_audio_map.py play` on bot logs |
+| Levels, UI and music look and sound like different games | Each task followed its own skill's defaults, or free assets came from many packs | The bible's Music and Cohesion sections bind every domain; the guardian compares each task with the finished work of the others; `soul-review` judges every capture and cue with `check_soul.py cohesion` |
 
 ## Explain to the user
 
 "I built the whole game from your answers and from the true thing you told me at the start.
-Every task was checked by a separate reviewer, a second one threw out anything generic, and the
+Every task was checked by a separate reviewer, a second one threw out anything generic or out of
+style, bots proved the music and sounds play in every part of the game, and the
 report lists each decision I took for you, the steps that need your own accounts (like uploading
 to a store), and anything I had to cut. The fun was tested by bots playing it; watch two or three
 people play before you spend money on it."
@@ -194,6 +203,8 @@ people play before you spend money on it."
   every future plan.
 - `scripts/orchestrate.py`: `check-brief`, `init`, `check`, `next`, `set`, `add`, `status`,
   `report`. `--help` on each; `--json`; exit 0 ok, 1 problems or unfinished, 2 bad input.
+- `<skills>/audio-to-engine/scripts/check_audio_map.py`: the audio map, its files and bot
+  proof that music and sounds are heard.
 
 ## Related skills
 

@@ -52,6 +52,23 @@ The lamp only burns while you write in the logbook.
 - Pencil scratching as rhythm.
 - Never a choir.
 
+## Music
+
+- Instruments: harmonium, nylon guitar, fog horn, pencil percussion
+- Key and mode: D dorian
+- Tempo: 70-96
+- Motif: four notes, the rhythm of a name written in pencil
+
+## Cohesion
+
+| Domain | Rule | From the seed |
+|---|---|---|
+| art | graphite outlines with one ink colour per scene | the logbook pages |
+| scenery | every room has a window toward the sea | the keeper's watch |
+| ui | icons drawn as pencil marks in margins | the margin notes |
+| music | every cue quotes the four-note name motif | the names written down |
+| sfx | effects recorded from paper, wood and brass only | the lighthouse desk |
+
 ## References outside games
 
 | Reference | Medium | What we take |
@@ -225,3 +242,65 @@ def test_long_artifact_path_is_a_problem_not_a_crash(tmp_path):
 def test_bad_input_exit_2(tmp_path):
     assert run("obvious", tmp_path / "none.json")[0] == 2
     assert run("screenshots", write(tmp_path / "x.json", "{not json"))[0] == 2
+
+
+def test_bible_needs_one_score_and_cohesion_rules(tmp_path):
+    bible = BIBLE.replace("- Motif: four notes, the rhythm of a name written in pencil\n", "")
+    bible = bible.replace("| sfx | effects recorded from paper, wood and brass only | "
+                          "the lighthouse desk |\n", "")
+    bible = bible.replace("| ui | icons drawn as pencil marks in margins |",
+                          "| menus | icons drawn as pencil marks in margins |")
+    code, out = run("bible", write(tmp_path / "bible.md", bible))
+    found = "\n".join(out["data"]["problems"])
+    assert code == 1
+    assert "'Motif: ...' line" in found
+    assert "domain 'menus'" in found
+    assert "needs at least one rule for ui, sfx" in found
+    code, out = run("bible", write(tmp_path / "ok.md", BIBLE))
+    assert out["data"]["cohesion_rules"] == ["art-1", "music-1", "scenery-1", "sfx-1", "ui-1"]
+
+
+def cohesion(tmp_path):
+    for name in ("title.png", "level-01.png", "mus_title.ogg", "sfx.wav"):
+        (tmp_path / name).write_bytes(b"x")
+    return {"artifacts": [
+        {"id": "title", "domains": ["art", "ui"], "files": ["title.png"]},
+        {"id": "level-01", "domains": ["scenery", "art"], "files": ["level-01.png"]},
+        {"id": "music", "domains": ["music"], "files": ["mus_title.ogg"]},
+        {"id": "effects", "domains": ["sfx"], "files": ["sfx.wav"]}],
+        "verdicts": [{"artifact": a, "rule": r, "fits": True, "evidence": "seen in the capture"}
+                     for a, r in (("title", "art-1"), ("title", "ui-1"), ("level-01", "art-1"),
+                                  ("level-01", "scenery-1"), ("music", "music-1"),
+                                  ("effects", "sfx-1"))]}
+
+
+def test_cohesion_review_passes_when_every_artifact_follows_its_rules(tmp_path):
+    bible = write(tmp_path / "bible.md", BIBLE)
+    levels = write(tmp_path / "progression.json", {"levels": [{"id": "level-01"}]})
+    data = cohesion(tmp_path)
+    code, out = run("cohesion", write(tmp_path / "c.json", data), "--bible", bible,
+                    "--levels", levels, "--root", tmp_path)
+    assert code == 0, out
+
+
+def test_cohesion_review_finds_outliers_gaps_and_unjudged_levels(tmp_path):
+    bible = write(tmp_path / "bible.md", BIBLE)
+    levels = write(tmp_path / "progression.json", {"levels": [{"id": "level-01"},
+                                                              {"id": "level-02"}]})
+    data = cohesion(tmp_path)
+    data["verdicts"][4] = {"artifact": "music", "rule": "music-1", "fits": False,
+                           "evidence": "the boss cue drops the motif for an epic choir"}
+    data["verdicts"].pop(1)
+    data["artifacts"].pop(3)
+    data["verdicts"].pop()
+    data["artifacts"][0]["files"].append("missing.png")
+    code, out = run("cohesion", write(tmp_path / "c.json", data), "--bible", bible,
+                    "--levels", levels, "--root", tmp_path)
+    found = "\n".join(out["data"]["problems"])
+    assert code == 1
+    assert "music breaks music-1" in found and "epic choir" in found
+    assert "title: no verdict for ui-1" in found
+    assert "no artifact judged for the 'sfx' rules" in found
+    assert "level level-02: needs an artifact" in found
+    assert "missing.png does not exist" in found
+    assert run("cohesion", tmp_path / "c.json", "--bible", tmp_path / "none.md")[0] == 2

@@ -1,0 +1,19 @@
+{
+  "_comment": "Cohesion review of the whole game (.forjia/soul/cohesion.json). Rules are the rows of the bible's Cohesion table, numbered per domain in order: art-1, art-2, scenery-1, ui-1, music-1, sfx-1. Every artifact gets a verdict for every rule of each of its domains. Check: python <skills>/game-soul/scripts/check_soul.py cohesion .forjia/soul/cohesion.json --bible docs/style-bible.md --levels docs/levels/progression.json",
+  "artifacts": [
+    {"id": "title", "domains": ["art", "ui"], "files": ["docs/captures/title.png"]},
+    {"id": "level-01", "domains": ["art", "scenery"], "files": ["docs/captures/level-01.png"]},
+    {"id": "hud", "domains": ["ui"], "files": ["docs/captures/hud.png"]},
+    {"id": "score", "domains": ["music"], "files": ["audio/music/mus_title.ogg", "audio/music/mus_harbour.ogg"]},
+    {"id": "effects", "domains": ["sfx"], "files": ["audio/sfx/"]}
+  ],
+  "verdicts": [
+    {"artifact": "title", "rule": "art-1", "fits": true, "evidence": "graphite outlines, violet ink only on the title"},
+    {"artifact": "title", "rule": "ui-1", "fits": true, "evidence": "menu icons are pencil ticks in the margin"},
+    {"artifact": "level-01", "rule": "art-1", "fits": true, "evidence": "outlines match the title; green lamp ink only"},
+    {"artifact": "level-01", "rule": "scenery-1", "fits": true, "evidence": "the window to the sea is in every room capture"},
+    {"artifact": "hud", "rule": "ui-1", "fits": false, "evidence": "the oil gauge is a glossy stock bar; redraw it as a pencil scale"},
+    {"artifact": "score", "rule": "music-1", "fits": true, "evidence": "both cues quote the four-note name motif in the first bar"},
+    {"artifact": "effects", "rule": "sfx-1", "fits": true, "evidence": "every effect is paper, wood or brass, through the same room reverb"}
+  ]
+}

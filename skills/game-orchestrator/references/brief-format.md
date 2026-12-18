@@ -65,6 +65,10 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
 
 Rules:
 
+- Some checks hold for every game whatever the brief says, so they are not acceptance rows: the
+  plan's integration and final review prove music in every state and a sound for every event
+  (`check_audio_map.py play`), and the soul review proves one style (`check_soul.py cohesion`).
+
 - Every kickoff answer lands in the brief or in `game.yaml`; nothing is left in the conversation.
 - Acceptance criteria are things a script, a capture or a bot log can show. "Feels good" becomes
   "bot measures from the fun gate stay at or above round 1" plus the reviewer's verdict.

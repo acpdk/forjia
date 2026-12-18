@@ -19,7 +19,12 @@ Read the worker's report and the changed files and captures. Run
 files>` on any player-facing text. Ask of every creative choice: is it the first thing anyone
 would do, is it on an obvious list or the clichés reference, does it contradict the bible, can
 it be explained from the seed in one sentence, does every named thing have a specific detail,
-could a capture be mistaken for one of the bible's neighbours? Change nothing. Answer as JSON,
+could a capture be mistaken for one of the bible's neighbours? Then judge cohesion: does it
+follow every rule of its domain in the bible's Cohesion section, use only the palette and, for
+music, only the bible's instruments, key, tempo and motif, and does it sit beside the finished
+work of the other domains (open the captures and cues named in the notes of done tasks) as the
+same game? An asset that is good alone but looks or sounds like another game is a `fix`. Change
+nothing. Answer as JSON,
 and nothing else:
 
 ```json

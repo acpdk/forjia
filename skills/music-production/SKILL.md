@@ -33,8 +33,11 @@ import and streaming (`audio-to-engine`).
   transitions). Without one, read `.forjia/decisions.json`, ask the open cards in Decision points
   plus one or two reference tracks, then decide the rest.
 - `game.yaml`: `game.genre`, `game.art_style` (chiptune, orchestral, synth), `targets`.
-- FluidSynth and a SoundFont on the machine (`forjia env detect`, tool `fluidsynth`); exit 3 →
-  `tool-setup`.
+- The style bible's Music section (`game-soul`): instruments, key and mode, tempo range and the
+  motif every cue quotes, so the whole score sounds like one game.
+- FluidSynth and a SoundFont on the machine (`forjia env detect`, tool `fluidsynth`) for the
+  best instruments; without them `midi_song.py` renders with its built-in synthesiser
+  (`--synth builtin`), so music is never missing for lack of a tool.
 
 ## Decision points
 
@@ -60,7 +63,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    beat.
 2. **Compose as a song file** (`music/src/<cue>.json`): tempo, metre, `bars`, and one track per
    instrument with General MIDI program and notes (beat, length, pitch, velocity); name tracks for
-   their stem group (`drums` on channel 9, `bass`, `harmony`, `melody`, `fx`). Write the melody
+   their stem group (`drums` on channel 9, `bass`, `harmony`, `melody`, `fx`). Use only the
+   bible's instruments, key and tempo range, and quote its motif in every cue; write the melody
    from the seed's mood (`game-soul`), not a stock progression. For richer synths, an LMMS
    project (`.mmp` XML the agent writes) rendered by LMMS's command line:
    [LMMS guide](references/lmms-guide.md).
@@ -68,7 +72,9 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    should continue across the seam are written into the start of the loop (the "tail wrap").
 4. **Render the full mix.** `python skills/music-production/scripts/midi_song.py
    music/src/level1.json --out music/src/level1.mid --render music/render/level1_loop.wav
-   --soundfont SOUNDFONT.sf2` (every track ends on the loop end, from `bars`). LMMS projects:
+   --soundfont SOUNDFONT.sf2` (every track ends on the loop end, from `bars`). Without
+   `--soundfont` it looks for `FORJIA_SOUNDFONT` and the usual system paths; with no FluidSynth
+   or SoundFont it renders with the built-in synthesiser and says so in `warnings`. LMMS projects:
    `lmms render music/src/level1.mmp -f wav -o music/render/level1_loop.wav -l -s 48000`.
 5. **Render stems** when layering: add `--stems music/render/level1_stems/` (one WAV per track,
    same length as the mix); LMMS: `lmms rendertracks ...` (the output folder must exist).
@@ -133,6 +139,11 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   short sketch and example games, plus "Other".
 - **Renders differ between machines** → a different SoundFont or missing samples → name the
   SoundFont in the song's notes and keep project-relative samples in the repository.
+- **The game has no music because FluidSynth or a SoundFont is missing** → the render stopped
+  at exit 3 and the task was dropped → the default `--synth auto` falls back to the built-in
+  synthesiser; install FluidSynth later and render again for richer instruments.
+- **Each level's music sounds like a different game** → every cue picked its own instruments
+  and style → one instrument list, key, tempo range and motif from the bible for every cue.
 - **The music sounds like a MIDI demo** → default programs, flat velocities, quantised to the
   grid → vary velocity on accents, pick programs that fit the style, layer two programs for the
   lead, and add reverb in the mix (`audio-mix`).
@@ -145,8 +156,8 @@ rendered separate layers so the game can add drums or melody as things get tense
 
 ## Resources
 
-- `scripts/midi_song.py`: steps 2, 4 and 5; song JSON to MIDI, checks, FluidSynth render and
-  stems.
+- `scripts/midi_song.py`: steps 2, 4 and 5; song JSON to MIDI, checks, FluidSynth or built-in
+  render, and stems.
 - [LMMS guide](references/lmms-guide.md): read at steps 2–5 when using LMMS (project structure,
   editing `.mmp`, instruments, render commands, version differences).
 - `scripts/loop_check.py`: seam, length against tempo, tail silence, clipping; reads WAV, and
