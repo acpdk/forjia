@@ -53,6 +53,19 @@ into every AI agent it finds and registers the MCP server. From a clone, run `./
 `.\install.ps1 -Local`). Details, other agents and
 uninstalling: [docs/INSTALL.md](docs/INSTALL.md).
 
+## Before you start
+
+Only these steps need you, and only once, because they need your own accounts:
+
+- **Unreal Engine** (large 3D games): create an Epic Games account, accept the EULA and install
+  Unreal Engine 5. Every later step runs from the command line with no editor window.
+- **Unity**: sign in to Unity Hub, activate a licence and install an editor.
+- **Optional, more free sounds**: set a free Freesound key as `FREESOUND_API_KEY` in the terminal
+  before you open the agent. Never paste keys into the chat.
+
+Godot and three.js need no account; after you agree, the kickoff installs most tools itself and
+gives you a numbered step for any it cannot. Details: [docs/USAGE.md](docs/USAGE.md#1-before-you-start).
+
 ## Use
 
 Open your AI agent in an empty folder and say what you want:
@@ -60,18 +73,46 @@ Open your AI agent in an empty folder and say what you want:
 > I want to make a small 3D game about a lighthouse keeper.
 
 The `gamedev-start` skill checks your computer and asks every question once, as decision cards:
-2D or 3D, look, size, platforms, engine, tools, what the game should contain, how much polish,
-and what "finished" means. Each card has a few concrete options, one recommended, and always a
-last option to say exactly what you want in your own words; "you decide" works on every card.
+a true thing of yours (the seed), the feeling, an odd rule, 2D or 3D, look, size, platforms,
+engine, tools, what the game should contain, how much polish, and what "finished" means. Each
+card has a few concrete options, one recommended, and always a last option to say exactly what
+you want in your own words; "you decide" works on every card.
+
+```text
+What should the player feel?
+  1. The calm of keeping something alive through the night (recommended)
+  2. The guilt of a light you cannot keep on for everyone
+  3. The pride of a small job nobody sees
+  4. Other: say it in your own words
+```
+
+A specific seed makes a game nobody else would make: "my grandfather kept a radio on all night
+in case a boat called" gives far more than "I like the sea".
 
 Then it builds the whole game in one go (`game-orchestrator`): it plans every phase from setup
 to release, sends each task to a role agent, checks the result, has a separate reviewer accept
-it, saves its progress after every step and resumes on its own if the session ends. A bigger
-game only takes longer. At the end you get the builds, captures and a report of every decision
-it took for you, plus the steps only you can do, such as uploading to a store.
+it, saves its progress after every step and resumes on its own if the session ends (open the
+agent in the same folder and say "continue the run"). A bigger game only takes longer. At the
+end you get the builds, captures and `docs/one-shot-report.md`: every decision it took for you,
+plus the steps only you can do, such as uploading to a store.
 
 Prefer to steer each step? Choose "guided" on the first card: then you ask for what you want to
-see ("add a boss", "the jump feels floaty") and `gamedev-router` picks the skills that own it.
+see and `gamedev-router` picks the skills that own it.
+
+| You say | Skills it uses |
+|---|---|
+| "The jump feels floaty." | `game-feel`, `platformer` |
+| "It feels generic, give it some soul." | `game-soul` |
+| "Make the music change when a fight starts." | `adaptive-music`, `music-production` |
+| "The game stutters when entering a new area." | `loading-and-streaming` |
+| "Prepare a build for itch.io." | `build-and-ship`, `itch-publish` |
+
+Which engine you get: three.js when the game plays only in a browser, Godot for 2D and for 3D
+jam, indie or aa games, Unreal only for 3D aaa games on a computer that can run it, Unity for
+phone-first C# teams; the engine you name wins when your system can run it.
+
+The full guide, with every kickoff card, good and weak answers, what the run produces, the
+toolkit by hand and troubleshooting: **[docs/USAGE.md](docs/USAGE.md)**.
 
 ## How it is organised
 
@@ -86,7 +127,8 @@ see ("add a boss", "the jump feels floaty") and `gamedev-router` picks the skill
 | engines | Each engine through the common contract, plus coding skills | `engine-godot`, `engine-unreal`, `godot-physics` |
 | genres | Whole-game structure for known genres | `platformer`, `rpg`, `visual-novel` |
 
-Every skill and its layer is listed in [catalog.yaml](catalog.yaml). Design:
+Every skill and its layer is listed in [catalog.yaml](catalog.yaml). Guide:
+[docs/USAGE.md](docs/USAGE.md). Design:
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Engine operations:
 [docs/ENGINE-CONTRACT.md](docs/ENGINE-CONTRACT.md). Commands: [docs/TOOLKIT.md](docs/TOOLKIT.md).
 
@@ -127,9 +169,11 @@ uv run python scripts/ci.py fast   # lint, sizes, guarantees, skills, catalog, t
 | `skills/<name>/` | One folder per skill ([AUTHORING.md](docs/AUTHORING.md)) |
 | `src/forjia/` | The toolkit: CLI and MCP server |
 | `schemas/`, `env/` | `game.yaml` schema; tool install recipes and engine git settings |
+| `agents/` | The eight role agents of a one-shot run (Claude Code plugin) |
+| `evals/one-shot/` | Example briefs, from a jam web game to an AAA online game |
 | `tests/` | Toolkit, skill scripts and vendored upstream tests |
 | `scripts/` | CI checks and the repository settings script |
-| `docs/` | Architecture, contract, toolkit, foundations, guarantees, debt, roadmap |
+| `docs/` | Usage guide, architecture, contract, toolkit, foundations, guarantees, debt, roadmap |
 
 Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 

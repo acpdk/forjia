@@ -1,7 +1,8 @@
 # Architecture
 
 ForjIA lets a person with no knowledge of game tools build a game with any AI agent,
-from a game-jam prototype to a AAA production run by milestones. It has three parts:
+from a game-jam prototype to a AAA production run by milestones. How to use it, with examples:
+[USAGE.md](USAGE.md). It has three parts:
 
 1. **Skills** (`skills/`): Agent Skills (`SKILL.md` folders) that hold the knowledge and the
    procedures. They work in any agent that reads the open format.
@@ -19,7 +20,7 @@ gamedev-start (detect host, one kickoff round of questions, pick engine, write g
    ├─► one shot (default) ──► .forjia/brief.json ──► game-orchestrator ──► role agents
    │                                                    (plan, batches,      (designer, programmer,
    │                                                     review, checkpoints) artist, audio, ui, qa,
-   │                                                                          reviewer)
+   │                                                                          reviewer, guardian)
    ▼
 gamedev-router (guided mode, request by request)
    │
@@ -113,7 +114,7 @@ host:
   gpu: {vendor: nvidia, vram_gb: 8}
   ram_gb: 32
 engine:
-  name: godot              # godot | unity | unreal | o3de | cryengine | other
+  name: godot              # godot | unity | unreal | o3de | cryengine | threejs | other
   version: "4.8"
   language: gdscript
   access: [cli, mcp]       # how forjia reaches it, best first

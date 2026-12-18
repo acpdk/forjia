@@ -39,8 +39,8 @@ Nintendo and their own tools under NDA; no engine removes that step.
 |---|---|---|
 | The only target is the web browser | three.js | Native web tech: no export step, small download, plays on any device with a browser. Blocked for every other target. |
 | 2D at any scope | Godot | Dedicated 2D engine, pixel-perfect tools, light |
-| 3D jam or indie | Godot | Free, fast iteration, full CLI for forjia |
-| 3D aa/aaa with strong hardware | Unreal | High-end rendering, animation and world tools built in |
+| 3D jam, indie or aa | Godot | Free, fast iteration, full CLI for forjia |
+| 3D aaa with strong hardware | Unreal | High-end rendering, animation and world tools built in |
 | Mobile or web first, C# team | Unity | Mature mobile and web exports, large asset store |
 | Person asks only for open-source tools | Godot (O3DE for large 3D on Windows/Linux) | Open licences |
 | Person names an engine | That engine | Unless blocked on their OS; then explain |

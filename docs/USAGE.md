@@ -1,0 +1,254 @@
+# Using ForjIA
+
+A walk through ForjIA with examples: what to prepare, how to start a game, what to answer at
+kickoff, what the run produces, how to resume it, how to steer a game by hand and how to call the
+toolkit yourself. The games here are fictional.
+
+Contents: [before you start](#1-before-you-start), [which engine you get](#2-which-engine-you-get),
+[a one-shot run](#3-a-one-shot-run-step-by-step), [good kickoff answers](#4-good-kickoff-answers),
+[following and resuming a run](#5-following-and-resuming-a-run), [what you get](#6-what-you-get-at-the-end),
+[guided mode](#7-guided-mode), [the toolkit by hand](#8-the-toolkit-by-hand),
+[other agents](#9-agents-other-than-claude-code), [mistakes to avoid](#10-mistakes-to-avoid),
+[troubleshooting](#11-troubleshooting).
+
+## 1. Before you start
+
+Everything after the kickoff is done by agents. The only steps that need you come before it,
+because they need your own accounts or keys:
+
+| Step | When you need it | How |
+|---|---|---|
+| Install ForjIA | Always, once | `curl -LsSf https://raw.githubusercontent.com/acpdk/forjia/main/install.sh \| sh` (Windows: `irm https://raw.githubusercontent.com/acpdk/forjia/main/install.ps1 \| iex`), see [INSTALL.md](INSTALL.md) |
+| Check the install | Always, once | `forjia doctor` answers `ok: true`, or lists what is missing |
+| Unreal Engine | Only if the game will use Unreal (large 3D games) | Create an Epic Games account, accept the Unreal Engine EULA and install Unreal Engine 5. After that every step runs from the command line with no editor window. |
+| Unity | Only if the game will use Unity | Sign in to Unity Hub, activate a licence and install an editor version. After that forjia runs the editor in batch mode. |
+| Freesound key | Optional, for more CC0 sound effects | Get a free API key on freesound.org and set it as an environment variable before you open the agent (below). |
+
+Godot and three.js need no account. After you say yes on the tools card, the kickoff installs
+most of what the game needs (the engine, Blender, ffmpeg and the other content tools); any tool it
+cannot install on your system comes back as a numbered step with its download page.
+
+Set the Freesound key in the terminal that starts your agent. Never paste it into the chat or a
+file; ForjIA reads it from the environment and never writes it down.
+
+```sh
+export FREESOUND_API_KEY=your-key        # macOS, Linux
+$env:FREESOUND_API_KEY = "your-key"      # Windows PowerShell
+```
+
+You do not need to prepare anything else. `forjia setup plan` lists any missing one-time step for
+the engine you choose, and `gamedev-start` asks the account card before the run starts.
+
+## 2. Which engine you get
+
+`gamedev-start` recommends an engine from your answers and your computer
+(`recommend_engine.py`, criteria in the [engine matrix](../skills/gamedev-start/assets/engine-matrix.md)).
+You can always pick another one on the engine card.
+
+| Your game | First choice | Why |
+|---|---|---|
+| Plays only in a web browser, any size | three.js | Plain web tech, no export step, runs on any device with a browser; never chosen when another platform is a target |
+| 2D, any size | Godot | Light, dedicated 2D tools, every engine operation through its CLI |
+| 3D, jam, indie or aa | Godot | Free, fast to iterate, every engine operation through its CLI |
+| 3D, aaa, on a computer with a dedicated GPU and 16 GB RAM or more | Unreal Engine, run with no editor window | High-end 3D pipeline; needs the Epic account step above |
+| Phones or web first and a C# team | Unity | Mature mobile and web exports; needs the Unity account step above |
+| You name an engine | That engine | Unless it cannot run on your system; then you get the reason and the best alternative |
+
+Example: a 3D indie or aa game gets Godot, even on a strong Windows desktop; the same idea at
+`aaa` on a Windows desktop with 32 GB RAM and an 8 GB GPU gets Unreal. On a laptop with no
+dedicated GPU, Unreal is ranked lower and an aaa game gets another engine, with the reason.
+
+## 3. A one-shot run, step by step
+
+One shot is the default: you answer one round of questions, then the game is built from start to
+release without another question.
+
+**1. Open your agent in an empty folder and say what you want.**
+
+> I want to make a small 3D game about a lighthouse keeper.
+
+Short is fine. "Make me a game" with no details works too: every card offers "you decide".
+
+**2. Answer the kickoff round.** The agent checks your computer (`forjia env detect`) and asks
+every question once, as decision cards. Each card has a few concrete options, the recommended
+one first, and always a last option to answer in your own words. A card looks like this:
+
+```text
+What should the player feel?
+  1. The calm of keeping something alive through the night (recommended)
+  2. The guilt of a light you cannot keep on for everyone
+  3. The pride of a small job nobody sees
+  4. Other: say it in your own words
+```
+
+The round, in order: build mode (one shot or guided), the idea, your seed (one true thing of
+yours), the feeling, an odd rule, clichés to ban (optional), 2D or 3D, genre, look, references you
+love, size, platforms, playing together, money, engine, tools to install, online asset services,
+account steps (Unreal or Unity only), what goes in the game, how much polish, what "finished"
+means, store pages, and finally "Start building?".
+
+**3. Say "build the whole game now" on the last card.** From here nothing is asked. The agent:
+
+- writes `game.yaml` and `.forjia/brief.json` (your answers), creates the engine project and
+  checks it opens with no errors;
+- plans every phase into `.forjia/plan.json`: setup, design, prototype, fun gate, production,
+  systems, polish and release (a jam game is about 40 tasks, an indie game about 55);
+- writes the style bible first (`docs/style-bible.md`): one palette, one musical direction and
+  one set of rules for art, scenery, UI, music and effects, all built from your seed;
+- sends each task to a role agent (designer, programmer, artist, audio, UI, QA) up to four at a
+  time, each on the model that fits its role, and starts the next task as soon as one finishes;
+- has a fresh reviewer check every task, and a soul guardian check every creative task against
+  your seed and the style bible; generic or off-style work goes back with a fix list;
+- runs the fun gate with bots, plans the levels as one progression, and proves with bot logs
+  that music plays in every game state and every event makes a sound;
+- commits after every finished task, so it can resume if the session ends.
+
+**4. Wait.** A jam game takes hours; an indie game longer; aa and aaa take days. A bigger game
+only takes longer, it never adds stops.
+
+## 4. Good kickoff answers
+
+The seed, the feeling and the odd rule shape every later card and every creative task. A
+specific answer gives a game nobody else would make; a vague one gives the genre's default.
+
+| Question | Weak answer | Strong answer |
+|---|---|---|
+| Seed: one true thing of yours | "I like the sea" | "My grandfather kept a radio on all night in case a boat called; it never did." |
+| Feeling | "Fun", "exciting" | "The calm of keeping something alive through the night" |
+| Odd rule | "There are upgrades" | "The light only turns when you stop moving" |
+| What "finished" means | "It works" | "A full run from title to ending in under 40 minutes, 60 fps on a mid-range laptop" |
+
+More examples from the eval briefs: "every spring my father and I flew a kite made from a
+newspaper" became [kite-runner](../evals/one-shot/jam-3d-web.json), where you steer your hand on
+the string, not the kite. Say "you decide" on any card you do not care about; on the seed card
+the agent asks once more before writing a seed itself.
+
+To ban something you are tired of seeing, say so when the round asks what you are tired of
+seeing (for example "chosen-one story", "wind spirit"). The guardian rejects it for the whole run.
+
+## 5. Following and resuming a run
+
+Read `.forjia/progress.md` at any time to see the phase, what is done and what is running. For
+the full picture:
+
+```sh
+python <skills>/game-orchestrator/scripts/orchestrate.py status .forjia/plan.json
+# 12 of 39 tasks finished; phase prototype.
+```
+
+`<skills>` is the folder where your agent keeps skills (for Claude Code, `~/.claude/skills`).
+
+If the session ends (a crash, a closed laptop, a usage limit), open the agent in the same folder
+and say:
+
+> Continue the run.
+
+The orchestrator reads the plan, puts unfinished tasks back in the queue and carries on from the
+last checkpoint. It never re-plans over an existing plan.
+
+## 6. What you get at the end
+
+| File | What it holds |
+|---|---|
+| The builds | One per target, started and checked |
+| `docs/one-shot-report.md` | Your seed, the evidence for each "finished" criterion, every decision taken for you, the cuts and the steps only you can do |
+| `docs/final-review.md` | The reviewer's evidence for each acceptance criterion |
+| `docs/style-bible.md` | The direction every art, scenery, UI, music and effect choice followed |
+| `docs/levels/progression.json` | How each level adds a mechanic or raises the difficulty |
+| `docs/audio-map.json` | The music cue for each game state and the sound for each event |
+| `docs/playtests/` | Bot playthrough logs and the fun gate verdict |
+| `docs/store/` | Store page text and images, if you asked for store pages |
+| `.forjia/decisions.json` | Every kickoff answer and every automatic decision with its reason |
+
+The steps left for you are listed at the end of the report as handoffs, for example "upload the
+build to itch.io with butler" or "record the voice lines". Bots tested the fun; watch two or
+three people play before you spend money on the game.
+
+## 7. Guided mode
+
+Choose "guided" on the first card to steer each step yourself. Then say what you want to see in
+your own words and `gamedev-router` loads the skills that own it. Some examples:
+
+| You say | Skills it uses |
+|---|---|
+| "The jump feels floaty." | `game-feel`, `platformer` |
+| "Add a boss for the end of level 3." | `combat-design`, `ai-behavior-design`, `level-design` |
+| "Players get lost in the caves." | `level-design` |
+| "It feels generic, give it some soul." | `game-soul` |
+| "Make the music change when a fight starts." | `adaptive-music`, `music-production`, `audio-to-engine` |
+| "Footsteps should sound muffled behind walls." | `spatial-audio` |
+| "Add a pause menu and graphics settings." | `menu-system`, `settings-and-options` |
+| "The game stutters when entering a new area." | `loading-and-streaming` |
+| "Will it run on a Steam Deck?" | `performance-budgets`, `engine-optimization` |
+| "Find free stone textures instead of making them." | `free-assets` |
+| "Prepare a build for itch.io." | `build-and-ship`, `release-checklist`, `itch-publish` |
+
+In guided mode each creative choice comes as a card. Ask "what next?" to get the next task of the
+current milestone.
+
+## 8. The toolkit by hand
+
+Agents call `forjia` for you, but every command also works in a terminal. Each one prints one
+JSON object (`ok`, `summary`, `data`, `warnings`, `next`) and exits 0 when everything passed, 1
+when a check found problems, 2 on bad input and 3 when a tool is missing. Every command that
+writes accepts `--dry-run`.
+
+```sh
+forjia env detect                                   # your OS, RAM, GPU, tools and agents
+forjia project validate                             # game.yaml against its schema
+forjia setup plan                                   # what this game still needs installed
+forjia asset check art/ --budget triangles_hero_character  # meshes, textures, audio
+forjia audio report audio/music/*.ogg               # loudness (LUFS) and true peak
+forjia export art/lantern.blend --engine godot      # export with the engine's settings
+forjia engine run --seconds 10                      # start the game headless and read the log
+forjia engine capture --scene main --resolution 1280x720 --out captures/main.png
+forjia review palette captures/main.png --bible docs/style-bible.md
+forjia budget --build build/web                     # triangles, texture memory, build size
+```
+
+Example output of `forjia asset check rock_albedo.png kite_paper.png`, shortened:
+
+```json
+{
+  "ok": true,
+  "summary": "2 asset(s) checked, no problems.",
+  "data": {"assets": [{"path": "kite_paper.png", "kind": "texture", "width": 300, "height": 200,
+            "warnings": ["300x200 is not a power of two: no mipmaps or block compression on some platforms"]}],
+           "problems": []},
+  "warnings": ["kite_paper.png: 300x200 is not a power of two: no mipmaps or block compression on some platforms"],
+  "next": null
+}
+```
+
+Every command and option: [TOOLKIT.md](TOOLKIT.md). Engine operations: [ENGINE-CONTRACT.md](ENGINE-CONTRACT.md).
+
+## 9. Agents other than Claude Code
+
+The skills work in every agent the installer supports (Codex, Antigravity, OpenCode, Gemini CLI,
+Cursor, Copilot). The eight role agents ship only with the Claude Code plugin; in other agents
+the orchestrator starts general subagents with the same role briefs, or runs the tasks one after
+another when the agent has no subagents. The run is the same, only slower. Agents that do not
+read skill folders reach everything through the `forjia mcp` server.
+
+## 10. Mistakes to avoid
+
+| Mistake | What happens | Instead |
+|---|---|---|
+| Answering the seed card with something generic | The game drifts to the genre's default look and story | Give one specific memory, place or obsession |
+| Pasting an API key into the chat | It ends up in the conversation history | Set it as an environment variable before opening the agent |
+| Choosing Unreal or Unity without the account step | The run cannot create the project and switches engine | Do the one-time account step first, or pick Godot or three.js |
+| Asking "aaa" and expecting it in an hour | The run takes days | Start with jam or indie to learn the flow |
+| Editing files while a one-shot run is working | Workers own their files; your edit may be overwritten | Wait for the report, then use guided mode for changes |
+| Starting a new kickoff in a folder that already has a game | `forjia project init` refuses to overwrite `game.yaml` | Say "continue the run", or start in a new folder |
+| Treating the bot fun gate as proof the game is fun | Bots measure learnability, variety and skill gap, not enjoyment | Watch real people play before you publish |
+
+## 11. Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| A command exits 3 | A tool it needs is missing | The envelope names the tool and the install command; or run `forjia setup plan` |
+| Your agent is missing from `data.mcp_registered` in `forjia doctor` | The agent was installed after ForjIA | Run the installer again; it registers new agents |
+| Freesound returns 401 | The key is missing or wrong in this terminal | Set `FREESOUND_API_KEY` and restart the agent; other CC0 sources still work without it |
+| The run stopped and nothing happens | The session ended | Open the agent in the same folder and say "continue the run" |
+| The engine project fails to open | Wrong engine version or missing export templates | `forjia setup apply --dry-run`, then `forjia setup apply --yes` |
+| A step needs you (store upload, voice actors) | It needs your account or money | It is listed as a handoff in `docs/one-shot-report.md`; the run continued without it |

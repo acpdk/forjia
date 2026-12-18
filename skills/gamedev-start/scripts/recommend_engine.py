@@ -102,7 +102,8 @@ def fit_score(engine: str, answers: dict, reasons: list[str]) -> int:
             reasons.append("browser-only game: plain web tech, small download, runs on any "
                            "device with a browser, full CLI for forjia")
         return score + (2 if not answers["paid_ok"] else 0)
-    big = SCOPES.index(scope) >= SCOPES.index("aa")
+    # Unreal leads only at aaa; jam, indie and aa 3D favour light, fully automated engines.
+    big = scope == "aaa"
     if dims == "2d":
         score += {"godot": 3, "unity": 2}.get(engine, -2)
         reasons.append("2D: Godot and Unity have dedicated 2D tools")

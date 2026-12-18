@@ -12,4 +12,19 @@ Briefs for testing one-shot runs (`game-orchestrator`). Each is a `.forjia/brief
   (`check_decisions.py --oneshot-since DATE`), the plan is complete, the builds start, and
   `docs/final-review.md` shows evidence for every acceptance criterion.
 
+For example, to check and plan the jam web brief (`<skills>` is the folder that holds the
+skills, or `skills` in this repository):
+
+```sh
+python <skills>/game-orchestrator/scripts/orchestrate.py check-brief evals/one-shot/jam-3d-web.json
+# Brief passes.
+python <skills>/game-orchestrator/scripts/orchestrate.py init --brief evals/one-shot/jam-3d-web.json --out /tmp/plan.json
+# Plan with 39 tasks across 8 phases written to /tmp/plan.json.
+python <skills>/game-orchestrator/scripts/orchestrate.py next /tmp/plan.json --max 4
+# 2 task(s) ready to start together.
+```
+
+The briefs are also good examples of kickoff answers: each has a specific `soul.seed`, a
+measurable `acceptance` list and the content the person asked for.
+
 The games are fictional.
