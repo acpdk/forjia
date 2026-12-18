@@ -47,5 +47,6 @@ Notes:
   PC profile, landscape, `1920x1080`. A mobile profile names its orientation and at least two
   screen shapes (`platform-profile`).
 - `milestone`: always `concept` for a new game.
-- `collaboration`: `{"mode": "oneshot"}` after a one-shot kickoff; guided mode uses
+- `collaboration`: `{"mode": "oneshot"}` after a one-shot kickoff, `{"mode": "phased"}` after
+  a kickoff that chose stops at the end of each phase; guided mode uses
   `{"mode": "guided", "questions": "normal"}` (`few`, `normal` or `many`).

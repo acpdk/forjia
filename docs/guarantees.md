@@ -175,3 +175,16 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_platform_profile_check_platform.py::test_captures_need_every_screen_at_every_resolution_and_true_size
 - Test: tests/test_project.py::test_device_profiles_are_checked
 - Not tested: consoles and TVs, and a real phone in CI; dumps and captures come from a per-game engine script (D24)
+
+## G20. A phased run asks only at its phase stops, and a trial grows into the full game without rework
+
+- Test: tests/skills/test_game_orchestrator.py::test_one_shot_plans_have_no_phase_stops
+- Test: tests/skills/test_game_orchestrator.py::test_phased_run_stops_after_key_phases_and_waits_for_the_answers
+- Test: tests/skills/test_game_orchestrator.py::test_stop_without_questions_breaks_the_plan
+- Test: tests/skills/test_game_orchestrator.py::test_trial_designs_the_whole_game_but_builds_a_few_levels
+- Test: tests/skills/test_game_orchestrator.py::test_extend_grows_a_finished_trial_without_redoing_it
+- Test: tests/skills/test_game_orchestrator.py::test_mode_and_reach_are_checked
+- Test: tests/skills/test_game_orchestrator.py::test_extend_needs_a_trial
+- Test: tests/skills/test_game_orchestrator.py::test_extend_keeps_a_replaced_level_and_a_cut_task
+- Test: tests/skills/test_decision_cards_scripts.py::test_one_shot_run_asks_nothing_after_the_kickoff
+- Not tested: whether the levels a model builds after `extend` fit the trial's look and feel; the guardian and the soul review judge that in a real run (D13)

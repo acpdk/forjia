@@ -40,7 +40,7 @@ game; anything else is recorded with what its licence demands.
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always
 a free "Other" option.
 
-In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the brief
+In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the brief
 or the pillars imply, else the recommended one, and record it with `"auto": true`. The style
 match is judged by the soul guardian and a fresh reviewer from captures, not by the person.
 

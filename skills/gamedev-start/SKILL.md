@@ -2,10 +2,11 @@
 name: gamedev-start
 description: >
   Starts a new game from nothing for a person who knows no game tools: detects the computer,
-  asks every question in one kickoff round (a personal seed, the feeling, an odd rule, 2D or 3D,
-  genre, style, size, PC or mobile and screens, content, what "done" means), recommends an
-  engine, writes game.yaml and the brief, creates the project and hands a one-shot run to
-  game-orchestrator, or works guided step by step. Use for
+  asks every question in one kickoff round (build mode, reach, a personal seed, the feeling, an
+  odd rule, 2D or 3D, genre, style, size, PC or mobile and screens, content, what "done"
+  means), recommends an engine, writes game.yaml and the brief, creates the project and hands
+  the run to game-orchestrator (one shot, or phased with key cards after each phase), or works
+  step by step. Use for
   "I want to make a game", "make me a game", "which engine". Not for an existing project (use
   gamedev-router) or a quick throwaway test (use prototype-fast).
 ---
@@ -17,7 +18,9 @@ without errors, and a tool chain the person agreed to install. The person decide
 you decide everything technical and explain each choice in one plain sentence. In one-shot mode
 (the default) this is the only time the person is asked anything: every question goes into one
 kickoff round, the answers become `.forjia/brief.json`, and `game-orchestrator` builds the whole
-game from it without stopping.
+game from it without stopping. Phased mode has the same kickoff and run, plus a stop after each
+key phase where the person answers only a few key cards. The reach card decides whether the run
+builds the whole game or first a finished trial of one level or a few.
 
 ## When to use
 
@@ -45,13 +48,15 @@ offers "you decide" on every card.
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option. The full wording and examples are in [the interview](assets/interview.md).
 
-In one-shot mode all of them are asked in the kickoff round, before any building starts, and none
-is asked again later.
+In one-shot and phased mode all of them are asked in the kickoff round, before any building
+starts, and none is asked again later; a phased run only adds the key cards of its phase stops
+(`game-orchestrator`). Every "*Always* in one shot" row below holds for phased mode too.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How do you want to build it? | one shot: you answer everything now and I build the whole game without stopping / guided: we go step by step and I ask at each creative choice | *Always*, first; store in `game.yaml` `collaboration.mode` (`oneshot` or `guided`) |
-| How involved do you want to be? | normal: a card at each creative choice / many: also details and visible trade-offs / few: only the big choices | *Always* in guided mode, second; store in `collaboration.questions`. Not asked in one shot |
+| How do you want to build it? | one shot: you answer everything now and I build the whole game without stopping / by phases: I build each phase alone and at its end ask you only the key choices, as cards / step by step: I ask at each creative choice | *Always*, first; store in `game.yaml` `collaboration.mode` (`oneshot`, `phased` or `guided`) and the brief's `mode` |
+| How much should I build first? | the whole game, every level start to finish / one test level, finished with art, music and polish, so you see if it convinces you / a few levels (the first 3) that show the progression | *Always* in one shot and by phases, right after the mode card; store as the brief's `reach` (`full`, `one-level`, `few-levels`) |
+| How involved do you want to be? | normal: a card at each creative choice / many: also details and visible trade-offs / few: only the big choices | *Always* in step-by-step (`guided`) mode, second; store in `collaboration.questions`. Not asked in one shot or by phases |
 | What true thing of yours is the seed? | open answer, with three prompts: something you lived / something you are obsessed with / a real place you know well | *Always*, right after the idea; store as the brief's `soul.seed` in their words |
 | What should the player feel? | three emotions past the five obvious ones for the pitch, built from the seed / Other | *Always*, after the seed; store as `soul.core_emotion` |
 | Which odd rule defines the game? | three rules built from the seed and the feeling, each with what it does to play / no odd rule, closer to the genre / Other | *Always*, after the feeling; store as `soul.odd_rule` |
@@ -73,7 +78,7 @@ is asked again later.
 | How much polish? | the effort for the scope (jam arcade, indie overdrive, aa insane, aaa ultra) / one level less, done sooner / one level more, takes longer | *Always* in one shot; store as the brief's `effort` |
 | What does "finished" mean? | three measurable criteria proposed from the pitch (runs start to end, session length, frame rate) / add your own | *Always* in one shot; store as the brief's `acceptance` |
 | Prepare store pages? | yes, prepare Steam or itch.io pages and builds; you upload / no, just the builds | *Always* in one shot; store as `content.publish` |
-| Start building? | build the whole game now / change an answer first | *Always* in one shot, last card of the round |
+| Start building? | build the whole game now (or the trial, or the first phase) / change an answer first | *Always* in one shot and by phases, last card of the round |
 
 ## Workflow
 
@@ -81,7 +86,7 @@ is asked again later.
    `ram_gb`, `gpus` (empty list means no dedicated GPU found), installed tools and package managers.
 2. **Interview.** Follow [the interview](assets/interview.md): one decision card per topic, plain
    words, an example game for each option, the recommended option first and always a free
-   "Other" option. Ask the mode card first. Right after the idea, ask the
+   "Other" option. Ask the mode card first, then (one shot or phased) the reach card. Right after the idea, ask the
    [soul questions](assets/interview.md#11-soul-game-soul) (seed, feeling, odd rule) in both modes:
    they shape every later card, so build the genre, look and content options from them and
    never offer the genre's most common choice as the recommended one without a reason. In one shot, ask every card of the
@@ -115,18 +120,20 @@ is asked again later.
    contract (CryEngine), give the numbered steps and then check that the project file exists.
 7. **Repository.** `git init` if needed; `forjia setup apply --yes` writes `.gitattributes` and
    `.gitignore` for the engine (Git LFS for binaries). Hand LFS details to `tool-setup`.
-8. **Method and plan.** Guided: for indie and above, fill the game sheet with
+8. **Method and plan.** Step by step (`guided`): for indie and above, fill the game sheet with
    `game-sheet-template` and set the first milestone with `scope-and-milestones`; for jam, write
-   the one-page pitch only. One shot: skip this step; those are tasks in the plan.
+   the one-page pitch only. One shot or phased: skip this step; those are tasks in the plan.
 9. **Verify.** Run `verify` steps 2–5 on the empty project (it must open headless and log no
    errors), then `forjia doctor`. Report with the plain-language summary below.
-10. **One-shot handoff.** Write `.forjia/brief.json` from the answers
-    (format in the `game-orchestrator` skill, `brief-format` reference), with today's date and
-    the `soul` object (seed verbatim, core emotion, odd rule, the person's details and banned
-    clichés, `seed_source`) and the `platform` profiles from the device and screen cards, then
+10. **Handoff (one shot or phased).** Write `.forjia/brief.json` from the answers
+    (format in the `game-orchestrator` skill, `brief-format` reference), with today's date,
+    `mode` and `reach`, the `soul` object (seed verbatim, core emotion, odd rule, the person's
+    details and banned clichés, `seed_source`) and the `platform` profiles from the device and
+    screen cards, then
     `python <skills>/game-orchestrator/scripts/orchestrate.py check-brief .forjia/brief.json`
     (`<skills>` is the folder that holds this skill's folder) and fix every problem. Commit, say
-    in one sentence that the build starts now and nothing more will be asked, and continue with
+    in one sentence that the build starts now and what will be asked (nothing more in one shot;
+    a few key cards at the end of each phase when phased), and continue with
     `game-orchestrator` in the same session.
 
 ## Defaults
@@ -196,6 +203,12 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
   `seed_source: agent`.
 - **Asking more questions after the kickoff in one shot** → the person expects no stops → put
   every question in the round; after the start card, `game-orchestrator` decides and records.
+  By phases, the only later cards are the key ones at each phase stop.
+- **A trial built as a throwaway prototype** → the person judges a rough level, and extending
+  means starting over → a trial is a finished slice (art, music, polish, an ending) of a game
+  designed in full; "extend to the full game" continues the same plan (`game-orchestrator`).
+- **Confusing the reach with the size** → "one test level" is not a jam game → keep the size the
+  person chose; the reach only says how much of it is built first.
 - **Treating "for phones too" as an export setting** → the phone build is the PC game with
   tiny text, too many buttons and hour-long levels → ask the device card, record one profile
   per device, and let `platform-profile` change controls, mechanics, UI, sessions and levels.

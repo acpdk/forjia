@@ -43,7 +43,7 @@ Ask each as a decision card (`decision-cards`): the options below, recommended f
 always a free "Other" option. Show a rendered sample with every card here: the mock-up SVG,
 a font specimen, or colour swatches. People choose looks by seeing them.
 
-In a one-shot run (`collaboration.mode: oneshot`) ask none of these: take the option the
+In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
 brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
 Any step that waits on the person (a confirmation, a listen or play test, a second
 reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in

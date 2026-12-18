@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Plan and track a one-shot game run: brief in, finished game out, no stops in between.
+"""Plan and track a game run: brief in, finished game out, no stops in between (one shot) or a
+few key questions at the end of each phase (phased).
 
 Subcommands (each prints one JSON object with --json):
   check-brief BRIEF            check .forjia/brief.json (format: references/brief-format.md)
@@ -11,6 +12,9 @@ Subcommands (each prints one JSON object with --json):
                                an essential task (music, sound, art, integration...) is skipped
                                only after a smaller version replaces it (add --replaces)
   add PLAN --task JSON         add a task the run discovered (a split, a fix, an extra pass)
+  extend PLAN --brief B        grow a trial (one level or a few) into the full game: add the
+                               missing levels and passes, reopen what must replay; nothing
+                               finished is rebuilt
   status PLAN [--progress MD]  counts per phase, milestone reached, and the progress file
   report PLAN --brief B [--decisions D] --out MD   the final report for the person
 
@@ -44,7 +48,9 @@ PHASES = ("setup", "design", "prototype", "fun-gate", "production", "systems", "
 # Milestone reached when every task of the phase and of the phases before it is finished.
 PHASE_MILESTONE = {"design": "concept", "fun-gate": "prototype", "production": "alpha",
                    "polish": "beta", "release": "release"}
-ROLES = ("designer", "programmer", "artist", "audio", "ui", "qa", "reviewer", "guardian")
+# "orchestrator": a phase stop the orchestrator handles itself (it asks the person), no worker.
+ROLES = ("designer", "programmer", "artist", "audio", "ui", "qa", "reviewer", "guardian",
+         "orchestrator")
 STATUSES = ("todo", "doing", "review", "done", "failed", "skipped", "handoff")
 FINISHED = {"done", "skipped", "handoff"}  # a dependency on these is satisfied
 TRANSITIONS = {
@@ -58,6 +64,14 @@ TRANSITIONS = {
 }
 NOTE_REQUIRED = {"skipped", "failed", "handoff"}
 SCOPES = ("jam", "indie", "aa", "aaa")
+# oneshot: no stops after the kickoff; phased: a stop with a few key cards after some phases.
+MODES = ("oneshot", "phased")
+# full: every level; one-level and few-levels: a finished trial, extended later with `extend`.
+REACHES = ("full", "one-level", "few-levels")
+TRIAL_LEVELS = {"one-level": 1, "few-levels": 3}  # few: enough to show the progression
+PASS_RE = re.compile(r"^polish-(\d+)$")
+LEVEL_RE = re.compile(r"^level-\d+$")
+EXTEND_REOPEN = ("environment-art",)  # built for the trial's levels, redone for the new ones
 SOUL_KEYS = ("seed", "core_emotion", "odd_rule")
 DIMS = ("2d", "2.5d", "3d")
 EFFORTS = ("quick", "arcade", "overdrive", "insane", "ultra")
@@ -157,6 +171,14 @@ def effort_of(brief: dict) -> str:
     return brief.get("effort") or DEFAULT_EFFORT[brief["scope"]]
 
 
+def mode_of(brief: dict) -> str:
+    return brief.get("mode") or "oneshot"
+
+
+def reach_of(brief: dict) -> str:
+    return brief.get("reach") or "full"
+
+
 def brief_problems(brief) -> list[str]:
     if not isinstance(brief, dict):
         return ["the brief must be a JSON object"]
@@ -168,6 +190,16 @@ def brief_problems(brief) -> list[str]:
         found.append("'game' must be lowercase words joined by hyphens, as in game.yaml")
     if "effort" in brief and brief["effort"] not in EFFORTS:
         found.append(f"'effort' must be one of {', '.join(EFFORTS)}; got {brief['effort']!r}")
+    for key, allowed in (("mode", MODES), ("reach", REACHES)):
+        if key in brief and brief[key] not in allowed:
+            found.append(f"'{key}' must be one of {', '.join(allowed)}; got {brief[key]!r}")
+    trial = TRIAL_LEVELS.get(brief.get("reach"))
+    if trial and brief.get("scope") in SCOPES and isinstance(brief.get("content", {}), dict):
+        levels = brief.get("content", {}).get("levels")
+        whole = levels if isinstance(levels, int) else DEFAULT_LEVELS[brief["scope"]]
+        if whole <= trial:
+            found.append(f"'reach' {brief['reach']} builds {trial} level(s) but the game has "
+                         f"{whole}: use reach full")
     for key, allowed in (("scope", SCOPES), ("dims", DIMS), ("engine", ENGINES)):
         if brief.get(key) not in allowed:
             found.append(f"'{key}' must be one of {', '.join(allowed)}; got {brief.get(key)!r}")
@@ -282,6 +314,9 @@ def applies(when: dict, brief: dict) -> bool:
         elif key == "languages_over_one":
             if (len(set(content.get("languages", ["en"]))) > 1) != value:
                 return False
+        elif key == "full_game":
+            if (reach_of(brief) == "full") != value:
+                return False
         elif bool(content.get(key, False)) != value:
             return False
     return True
@@ -306,9 +341,15 @@ def expand_skills(skills: list[str], brief: dict) -> list[str]:
     return result
 
 
+def total_levels(brief: dict) -> int:
+    """Levels of the whole game, designed in every reach."""
+    return brief.get("content", {}).get("levels") or DEFAULT_LEVELS[brief["scope"]]
+
+
 def counts(brief: dict) -> dict[str, int]:
-    content = brief.get("content", {})
-    return {"levels": content.get("levels") or DEFAULT_LEVELS[brief["scope"]],
+    """Levels built now (a trial builds the first ones of the full design) and passes."""
+    total = total_levels(brief)
+    return {"levels": min(total, TRIAL_LEVELS.get(reach_of(brief), total)),
             "passes": PASSES[effort_of(brief)]}
 
 
@@ -327,14 +368,51 @@ def rooted(path: str, root: str) -> str:
     return path if not root or path.startswith(PROJECT_LEVEL) else root + path
 
 
+def make_task(row: dict, task_id: str, number: str, depends: list[str], brief: dict) -> dict:
+    return {
+        "id": task_id, "phase": row["phase"], "role": row["role"],
+        "title": row["title"].replace("{n}", number),
+        "skills": expand_skills(row["skills"], brief),
+        "owns": [rooted(p.replace("{n}", number), content_root(brief)) for p in row["owns"]],
+        "depends": list(dict.fromkeys(depends)),
+        "accept": [a.replace("{n}", number).replace("{content}", content_root(brief))
+                   for a in row["accept"]],
+        "human": bool(row.get("human", False)),
+        "essential": bool(row.get("essential", False)),
+        "status": "todo", "attempts": 0, "notes": [],
+    }
+
+
+def add_stops(tasks: list[dict], stops: list[dict]) -> list[dict]:
+    """Phased mode: after the phases a stop names, the orchestrator asks the person a few key
+    cards; every task of a later phase waits for the answers."""
+    result = list(tasks)
+    for stop in stops:
+        after = [t["id"] for t in result if t["phase"] in stop["after"]
+                 and t["role"] != "orchestrator"]
+        ask = {"id": stop["id"], "phase": stop["phase"], "role": "orchestrator",
+               "title": stop["title"], "skills": ["decision-cards"], "owns": [],
+               "depends": after, "accept": [stop["accept"]], "ask": list(stop["questions"]),
+               "human": False, "essential": False, "status": "todo", "attempts": 0,
+               "notes": []}
+        later = PHASES.index(stop["phase"])
+        for task in result:
+            if PHASES.index(task["phase"]) > later and ask["id"] not in task["depends"]:
+                task["depends"].append(ask["id"])
+        result.append(ask)
+    return result
+
+
 def build_plan(brief: dict, template: dict) -> dict:
     rows = [row for row in template["tasks"] if applies(row.get("when", {}), brief)]
     every = {row["id"] for row in template["tasks"]}
     repeat = counts(brief)
+    widths = {"levels": total_levels(brief), "passes": repeat["passes"]}
     instances: dict[str, list[str]] = {}
     for row in rows:
         total = repeat[row["repeat"]] if "repeat" in row else 0
-        width = max(2, len(str(total)))
+        # ids are sized for the whole game, so a trial's level-01 is the full game's level-01
+        width = max(2, len(str(widths[row["repeat"]]))) if "repeat" in row else 2
         instances[row["id"]] = ([f"{row['id']}-{n:0{width}d}" for n in range(1, total + 1)]
                                 if total else [row["id"]])
     tasks = []
@@ -352,23 +430,87 @@ def build_plan(brief: dict, template: dict) -> dict:
                 # a dependency on a template task this brief does not need is dropped
             if row.get("chain") and index:
                 depends.append(instances[row["id"]][index - 1])
-            tasks.append({
-                "id": task_id, "phase": row["phase"], "role": row["role"],
-                "title": row["title"].replace("{n}", number),
-                "skills": expand_skills(row["skills"], brief),
-                "owns": [rooted(p.replace("{n}", number), content_root(brief))
-                         for p in row["owns"]],
-                "depends": list(dict.fromkeys(depends)),
-                "accept": [a.replace("{n}", number).replace("{content}", content_root(brief))
-                           for a in row["accept"]],
-                "human": bool(row.get("human", False)),
-                "essential": bool(row.get("essential", False)),
-                "status": "todo", "attempts": 0, "notes": [],
-            })
+            tasks.append(make_task(row, task_id, number, depends, brief))
+    if mode_of(brief) == "phased":
+        tasks = add_stops(tasks, template.get("stops", []))
     return {"game": brief["game"], "scope": brief["scope"], "effort": effort_of(brief),
-            "content_root": content_root(brief),
+            "mode": mode_of(brief), "reach": reach_of(brief),
+            "levels_total": total_levels(brief), "content_root": content_root(brief),
             "created": now(), "max_attempts": MAX_ATTEMPTS, "phases": list(PHASES),
             "tasks": tasks, "log": []}
+
+
+def extend_plan(plan: dict, brief: dict, template: dict) -> dict:
+    """Grow a trial into the full game. The full design was written for every level, so only
+    the missing levels, a new set of improvement passes and the store page are added; tasks
+    that must replay with the bigger game (integration, reviews, builds, later phase stops)
+    go back to todo. Finished levels, art, music and the trial's passes stay as they are."""
+    if plan.get("reach", "full") == "full":
+        raise InputError("the plan already builds the full game; nothing to extend")
+    full = build_plan(dict(brief, reach="full", mode=plan.get("mode", "oneshot")), template)
+    by_id = {t["id"]: t for t in plan["tasks"]}
+    added = [t for t in full["tasks"] if t["id"] not in by_id and not PASS_RE.match(t["id"])]
+    final_ids = set(by_id) | {t["id"] for t in added}
+    for task in full["tasks"]:
+        if task["id"] in by_id:
+            mine = by_id[task["id"]]
+            mine["depends"] += [d for d in task["depends"]
+                                if d in final_ids and d not in mine["depends"]]
+    # a new set of improvement passes for the new content, after the trial's passes
+    passes = sorted((t for t in plan["tasks"] if PASS_RE.match(t["id"])),
+                    key=lambda t: int(PASS_RE.match(t["id"]).group(1)))
+    row = next(r for r in template["tasks"] if r["id"] == "polish")
+    width = len(PASS_RE.match(passes[-1]["id"]).group(1)) if passes else 2
+    start = int(PASS_RE.match(passes[-1]["id"]).group(1)) if passes else 0
+    previous = passes[-1]["id"] if passes else None
+    new_passes = []
+    for n in range(start + 1, start + PASSES[plan.get("effort") or effort_of(brief)] + 1):
+        number = f"{n:0{width}d}"
+        depends = [d for d in row["depends"] if d in final_ids] + ([previous] if previous else [])
+        # a phased run asks at the reopened stops before any new pass starts
+        depends += [t["id"] for t in plan["tasks"] if t.get("role") == "orchestrator"
+                    and PHASES.index(t["phase"]) < PHASES.index(row["phase"])]
+        task = make_task(row, f"polish-{number}", number, depends, brief)
+        new_passes.append(task)
+        previous = task["id"]
+    if passes:
+        for task in plan["tasks"]:
+            if passes[-1]["id"] in task["depends"] and not PASS_RE.match(task["id"]):
+                task["depends"] += [p["id"] for p in new_passes]
+    plan["tasks"] += added + new_passes
+    reopen = {t["id"] for t in added + new_passes}
+    # scenery is made per level by environment-art, not by the level tasks
+    for task in plan["tasks"]:
+        if task["id"] in EXTEND_REOPEN and task["status"] in ("done", "handoff"):
+            task["depends"] += [t["id"] for t in added if t["phase"] == task["phase"]
+                                and t["id"] not in task["depends"] and LEVEL_RE.match(t["id"])]
+    stamp = now()
+    changed = True
+    while changed:
+        changed = False
+        for task in plan["tasks"]:
+            # a skipped task was cut on purpose and stays cut
+            if task["id"] in reopen or PASS_RE.match(task["id"]) \
+                    or task["status"] not in ("done", "handoff"):
+                continue
+            if any(d in reopen for d in task["depends"]):
+                note = "reopened: the trial grows into the full game"
+                plan["log"].append({"at": stamp, "task": task["id"], "from": task["status"],
+                                    "to": "todo", "note": note})
+                task.update(status="todo", attempts=0)
+                task["notes"].append(note)
+                reopen.add(task["id"])
+                changed = True
+    for task in added + new_passes:
+        plan["log"].append({"at": stamp, "task": task["id"], "from": None, "to": "todo",
+                            "note": "added: the trial grows into the full game"})
+    plan["reach"] = "full"
+    plan["levels_total"] = total_levels(brief)
+    problems, _ = plan_problems(plan)
+    if problems:
+        raise InputError("extending broke the plan: " + "; ".join(problems[:5]))
+    return {"added": [t["id"] for t in added + new_passes],
+            "reopened": sorted(reopen - {t["id"] for t in added + new_passes})}
 
 
 # ---------------------------------------------------------------- check
@@ -467,6 +609,13 @@ def plan_problems(plan) -> tuple[list[str], list[str]]:
             problems.append(f"{label}: only a task marked human can be handed off")
         if not isinstance(task.get("essential", False), bool):
             problems.append(f"{label}: 'essential' must be true or false")
+        if task.get("role") == "orchestrator":
+            ask = task.get("ask")
+            if not isinstance(ask, list) or not ask or not all(text(q) for q in ask):
+                problems.append(f"{label}: a phase stop needs 'ask', the key questions to put "
+                                "to the person")
+            if task["owns"]:
+                problems.append(f"{label}: a phase stop owns no paths")
     for tid, task in tasks.items():
         if "replaces" in task and task["replaces"] not in tasks:
             problems.append(f"task {tid}: replaces unknown task {task['replaces']!r}")
@@ -570,7 +719,13 @@ def set_status(plan: dict, tid: str, status: str, note: str | None) -> dict:
     if status not in STATUSES:
         raise InputError(f"status must be one of {', '.join(STATUSES)}")
     current = task["status"]
-    if status not in TRANSITIONS[current]:
+    stop = task.get("role") == "orchestrator"
+    if stop and status == "review":
+        raise InputError(f"task {tid}: a phase stop has no review; set it done with the answers")
+    if stop and status == "done" and current == "doing":
+        if not text(note):
+            raise InputError(f"task {tid}: 'done' needs --note with the person's answers")
+    elif status not in TRANSITIONS[current]:
         raise InputError(f"task {tid}: cannot go from {current} to {status}; allowed: "
                          + ", ".join(sorted(TRANSITIONS[current])))
     if status in NOTE_REQUIRED and not text(note):
@@ -683,7 +838,9 @@ def progress_markdown(plan: dict, data: dict) -> str:
              "Run `orchestrate.py status .forjia/plan.json`, set every `doing` task back to "
              "`todo` (its worker stopped with the session), send every `review` task to a fresh "
              "reviewer again (never set it to `todo`, which would count a review round), then "
-             "continue the loop in game-orchestrator. Never ask the person anything to resume.",
+             "continue the loop in game-orchestrator. Never ask the person anything to resume"
+             + (" except the cards of a phase stop that is not done yet." if
+                plan.get("mode") == "phased" else "."),
              "",
              "## Last events", ""]
     for event in plan.get("log", [])[-10:]:
@@ -695,9 +852,17 @@ def progress_markdown(plan: dict, data: dict) -> str:
 def report_markdown(plan: dict, brief: dict, decisions: list) -> str:
     data = summary(plan)
     tasks = plan["tasks"]
-    lines = [f"# {brief.get('game')}: one-shot report", "", brief.get("pitch", ""), "",
+    kind = "phased" if plan.get("mode") == "phased" else "one-shot"
+    lines = [f"# {brief.get('game')}: {kind} report", "", brief.get("pitch", ""), "",
              f"Scope {brief.get('scope')}, effort {plan.get('effort')}, engine "
              f"{brief.get('engine')}. {data['finished']} of {data['total']} tasks finished.", ""]
+    if plan.get("reach", "full") != "full":
+        built = sum(1 for t in tasks if t["phase"] == "production"
+                    and re.match(r"^level-\d+$", t["id"]))
+        lines += [f"This is a trial: {built} of {plan.get('levels_total')} levels, finished "
+                  "with art, music and polish. The whole game is already designed. Say "
+                  "\"extend to the full game\" and the run adds the other levels from that "
+                  "design without redoing anything.", ""]
     soul = brief.get("soul") if isinstance(brief.get("soul"), dict) else {}
     lines += ["## The soul of the game", "",
               f"- Seed: {soul.get('seed', '')}",
@@ -719,6 +884,14 @@ def report_markdown(plan: dict, brief: dict, decisions: list) -> str:
         lines.append(f"- {entry.get('question')} **{entry.get('choice')}** "
                      f"({entry.get('skill')})")
     handoffs = [t for t in tasks if t["status"] == "handoff"]
+    stops = [t for t in tasks if t.get("role") == "orchestrator"]
+    if stops:
+        lines += ["", "## Your answers at each phase", ""]
+        for stop in stops:
+            answers = [n for n in stop["notes"] if not n.startswith("reopened:")]
+            lines.append(f"- {stop['title']}: "
+                         + (answers[-1] if answers and stop["status"] == "done"
+                            else "not asked yet"))
     lines += ["", "## Steps that are yours", ""]
     lines += [f"- {t['title']}: {t['notes'][-1] if t['notes'] else ''}" for t in handoffs] \
         or ["- None."]
@@ -799,9 +972,27 @@ def run(args) -> int:
                                          f"{len(problems)} plan problem(s)."),
                     {"problems": problems, "critical_path": path}, warnings)
     plan = load_plan(plan_path)
+    if args.command == "extend":
+        brief = read_json(Path(args.brief), "brief")
+        found = brief_problems(brief)
+        if found:
+            return emit(args, False, "The brief has problems; fix them first.",
+                        {"problems": found})
+        result = extend_plan(plan, brief, read_json(TEMPLATE, "template"))
+        if not args.dry_run:
+            save_plan(plan_path, plan)
+        return emit(args, True, f"Extended to the full game: {len(result['added'])} task(s) "
+                    f"added, {len(result['reopened'])} reopened"
+                    + (" (dry run, nothing written)." if args.dry_run else "."),
+                    dict(result, dry_run=args.dry_run))
     if args.command == "next":
         chosen = batch(plan, args.max)
         data = summary(plan)
+        if chosen and chosen[0].get("role") == "orchestrator":
+            return emit(args, True, f"Phase stop {chosen[0]['id']}: ask the person its cards, "
+                        "then set it done with the answers.",
+                        {"batch": chosen, "running": data["running"],
+                         "blocked_by_failed": data["blocked_by_failed"], "complete": False})
         return emit(args, True, f"{len(chosen)} task(s) ready to start together."
                     if chosen else ("Plan complete." if data["complete"] else
                                     "Nothing new to start: wait for running tasks or replan "
@@ -849,7 +1040,7 @@ def parser() -> argparse.ArgumentParser:
     init.add_argument("--out", required=True)
     init.add_argument("--force", action="store_true", help="replace an existing plan")
     init.add_argument("--dry-run", action="store_true", help="build and check, write nothing")
-    for name in ("check", "next", "set", "add", "status", "report"):
+    for name in ("check", "next", "set", "add", "extend", "status", "report"):
         cmd = sub.add_parser(name)
         cmd.add_argument("plan")
         if name == "next":
@@ -867,6 +1058,10 @@ def parser() -> argparse.ArgumentParser:
                                   "(a split or simplified version of a failed task)")
             cmd.add_argument("--feeds", metavar="ID", action="append",
                              help="this task also waits for the new task (repeatable)")
+        elif name == "extend":
+            cmd.add_argument("--brief", required=True)
+            cmd.add_argument("--dry-run", action="store_true", help="extend and check, write "
+                             "nothing")
         elif name == "status":
             cmd.add_argument("--progress", help="also write this progress file")
         elif name == "report":

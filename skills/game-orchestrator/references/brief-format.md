@@ -21,6 +21,8 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
   "platform": {"profiles": [
     {"device": "pc", "orientation": "landscape", "resolutions": ["1920x1080", "2560x1440"]}]},
   "effort": "overdrive",
+  "mode": "oneshot",
+  "reach": "full",
   "content": {
     "levels": 5,
     "narrative": true,
@@ -59,6 +61,8 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
 | `platform` | Required. One profile per device the game is designed for: `device` (`pc` or `mobile`), `orientation` (`landscape`, or `portrait` for a phone game held upright) and `resolutions` (`WIDTHxHEIGHT`, the first is the base the UI is laid out at). Default when the person did not choose: one PC profile, landscape, `1920x1080`. A phone target (`android`, `ios`) needs a mobile profile, a mobile profile needs `android`, `ios` or `web` (a phone browser game), and each profile is designed for its device, not ported (`platform-profile`). The `platform-plan` task turns it into `docs/platform.json`. |
 | `player_experience` | One sentence: what the player should feel. Reviewers test every task against it. |
 | `core_loop` | The loop the fun gate tests. |
+| `mode` | `oneshot` (default): nothing is asked after the kickoff. `phased`: the same run, with a stop after design, the fun gate, production and polish where the orchestrator asks one to three key cards. Same value as `game.yaml` `collaboration.mode`. |
+| `reach` | `full` (default): every level. `one-level` or `few-levels` (the first 3): a trial finished with art, music and polish, while every level is still designed; `orchestrate.py extend` grows it into the full game later. A trial prepares no store page, and needs a game with more levels than it builds. |
 | `effort` | `quick`, `arcade`, `overdrive`, `insane` or `ultra`: the number of improvement passes (game-loop effort table). It changes how long the run takes, never whether it finishes. |
 | `content` | What the plan template expands: number of levels (default by scope: jam 1, indie 5, aa 12, aaa 30; common practice), story, combat, enemies, economy, multiplayer, languages, and whether store pages are prepared. |
 | `soul` | Required. The person's own truth and what grows from it (`game-soul`): `seed` (something lived, an obsession or a real place, in their words), `core_emotion` (what the player feels, past the obvious), `odd_rule` (the one constraint the game grows from, or `none` when the person chose none), optional `personal_details` and `banned` (their own clichés, as the words that would appear in the game), and `seed_source` (`person`, or `agent` when they declined and the agent wrote one). The guardian judges every creative task against it. |

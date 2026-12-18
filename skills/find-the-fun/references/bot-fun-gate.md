@@ -4,7 +4,7 @@ Contents: when, the harness, the log format, a round, the verdict, limits.
 
 ## When
 
-`game.yaml` has `collaboration.mode: oneshot`. Nobody plays during the run, so the gate uses
+`game.yaml` has `collaboration.mode: oneshot` or `phased`. Nobody plays during the run, so the gate uses
 bot playthroughs plus a fresh reviewer agent instead of first-time testers and the owner's card.
 In guided mode use people; a bot gate never replaces people when they are available.
 

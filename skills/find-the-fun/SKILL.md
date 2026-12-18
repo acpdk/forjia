@@ -55,7 +55,7 @@ a free "Other" option.
 | When do we stop iterating? | after the planned rounds for this size, then decide (keeps the project moving) / as soon as one round meets the success signal / when it feels right (warning: easy to go round in circles) | At step 3; again at step 8 when the round limit is reached |
 | Is the core fun enough to start building the game? | keep: move to the vertical slice (recommended when the last round met the signal) / change one more thing and test again / kill or pivot: stop this idea and record what we learned | *Always*, at step 10 |
 
-In a one-shot run (`collaboration.mode: oneshot`) none of these is asked: the gate runs in bot
+In a one-shot run (`collaboration.mode: oneshot` or `phased`) none of these is asked: the gate runs in bot
 mode, the success signal is the bot bands, and a fresh reviewer agent gives the verdict, recorded
 with `"auto": true` ([bot fun gate](references/bot-fun-gate.md)).
 
