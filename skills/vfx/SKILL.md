@@ -154,6 +154,8 @@ mean danger. I also checked that the number of particles fits what your target h
 - `game-feel`: shake, hit-stop and juice around effects.
 - `game-visuals`: weather and renderer looks.
 - `lighting-and-mood`: exposure and emissive interplay.
+- `color-theory`: the value band and accent colours gameplay effects must keep.
+- `color-grading-and-post`: bloom and post effects that change how effects read.
 - `shader-programming`: custom effect shaders.
 - `unreal-niagara`, `engine-godot`, `engine-unity`: building the effects.
 - `performance-budgets`: budgets and profiling.

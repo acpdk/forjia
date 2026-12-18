@@ -158,6 +158,9 @@ confirmed nothing important is lost in pure black or pure white."
 - `cinematics-and-camera`: lighting per shot.
 - `vfx`: emissive effects that interact with exposure.
 - `shader-programming`: custom lighting models.
+- `color-theory`: the palette and colour script the light temperatures carry.
+- `color-grading-and-post`: the grade and post stack applied after lighting.
+- `cinematography`: exposure, lenses and depth of field per shot.
 - `decision-cards`: how every question here is asked.
 
 ## Sources

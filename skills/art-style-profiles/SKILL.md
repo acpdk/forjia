@@ -158,6 +158,8 @@ in its own words and never copies another game's characters or art."
 - `art-2d`, `blender-modeling`, `character-modeling`, `texture-painting`,
   `materials-procedural`: make the assets the profile describes.
 - `lighting-and-mood`, `game-visuals`: lighting and renderer features for the family.
+- `color-theory`, `color-grading-and-post`: the palette, colour script and post stack within the
+  family's rules.
 - `animation`, `vfx`, `ui-art-direction`: their stages of the profile.
 - `performance-budgets`, `platform-profile`: frame-time budgets and device rules.
 - `decision-cards`: how every question here is asked.

@@ -163,6 +163,7 @@ enemy attack can be answered and that you get control back before each animation
 - `game-feel`: hit-stop, shake and impact feedback around these timings.
 - `character-design`: personality and proportions the motion expresses.
 - `character-modeling`: deformation the rig depends on.
+- `facial-animation`: expressions, lip sync, blinks and gaze on top of body acting.
 - `vfx`: telegraph and impact effects synced to frame data.
 - Engine animation skills (`godot-animation`, `unity-animation`, and others): state machines and
   animation events.

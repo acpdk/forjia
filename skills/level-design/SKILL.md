@@ -203,6 +203,7 @@ the end and can't get stuck."
 - `procedural-gen`: generated variety; author the beats that need intent.
 - `combat-design`: encounter tables placed in the level's beats.
 - `lighting-and-mood`: final lighting that keeps the guidance the greybox established.
+- `composition-and-framing`: framing vistas and landmarks so the eye finds the goal.
 - `narrative-structure`, `quest-design`: story beats and objectives placed in the level.
 - `playtesting`: the observation sessions that validate guidance.
 - Upstream `platformer`, `camera-systems`: jump tuning and what the camera shows.
