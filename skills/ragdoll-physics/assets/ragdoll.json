@@ -1,0 +1,141 @@
+{
+  "_about": "Humanoid ragdoll, 75 kg, no hand or foot bodies (their mass is in the forearm and shin). Copy to docs/ragdoll/<character>.json; checked by scripts/ragdoll_check.py.",
+  "body_mass_kg": 75,
+  "bodies": [
+    {
+      "name": "pelvis",
+      "segment": "trunk",
+      "mass_kg": 15
+    },
+    {
+      "name": "spine",
+      "segment": "trunk",
+      "mass_kg": 11
+    },
+    {
+      "name": "chest",
+      "segment": "trunk",
+      "mass_kg": 11.3
+    },
+    {
+      "name": "head",
+      "segment": "head",
+      "mass_kg": 6.1
+    },
+    {
+      "name": "upper_arm_l",
+      "segment": "upper_arm",
+      "mass_kg": 2.1
+    },
+    {
+      "name": "forearm_l",
+      "segment": "forearm",
+      "mass_kg": 1.65
+    },
+    {
+      "name": "thigh_l",
+      "segment": "thigh",
+      "mass_kg": 7.5
+    },
+    {
+      "name": "shin_l",
+      "segment": "shank",
+      "mass_kg": 4.6
+    },
+    {
+      "name": "upper_arm_r",
+      "segment": "upper_arm",
+      "mass_kg": 2.1
+    },
+    {
+      "name": "forearm_r",
+      "segment": "forearm",
+      "mass_kg": 1.65
+    },
+    {
+      "name": "thigh_r",
+      "segment": "thigh",
+      "mass_kg": 7.5
+    },
+    {
+      "name": "shin_r",
+      "segment": "shank",
+      "mass_kg": 4.6
+    }
+  ],
+  "joints": [
+    {
+      "parent": "pelvis",
+      "child": "spine",
+      "type": "cone",
+      "swing_deg": 30,
+      "twist_deg": 20
+    },
+    {
+      "parent": "spine",
+      "child": "chest",
+      "type": "cone",
+      "swing_deg": 30,
+      "twist_deg": 20
+    },
+    {
+      "parent": "chest",
+      "child": "head",
+      "type": "cone",
+      "swing_deg": 45,
+      "twist_deg": 60
+    },
+    {
+      "parent": "chest",
+      "child": "upper_arm_l",
+      "type": "cone",
+      "swing_deg": 90,
+      "twist_deg": 45
+    },
+    {
+      "parent": "upper_arm_l",
+      "child": "forearm_l",
+      "type": "hinge",
+      "max_deg": 150
+    },
+    {
+      "parent": "pelvis",
+      "child": "thigh_l",
+      "type": "cone",
+      "swing_deg": 90,
+      "twist_deg": 30
+    },
+    {
+      "parent": "thigh_l",
+      "child": "shin_l",
+      "type": "hinge",
+      "max_deg": 140
+    },
+    {
+      "parent": "chest",
+      "child": "upper_arm_r",
+      "type": "cone",
+      "swing_deg": 90,
+      "twist_deg": 45
+    },
+    {
+      "parent": "upper_arm_r",
+      "child": "forearm_r",
+      "type": "hinge",
+      "max_deg": 150
+    },
+    {
+      "parent": "pelvis",
+      "child": "thigh_r",
+      "type": "cone",
+      "swing_deg": 90,
+      "twist_deg": 30
+    },
+    {
+      "parent": "thigh_r",
+      "child": "shin_r",
+      "type": "hinge",
+      "max_deg": 140
+    }
+  ]
+}

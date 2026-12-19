@@ -1,0 +1,85 @@
+{
+  "_about": "Locomotion database for a third-person player (Lantern Keeper). Copy to docs/motion-matching.json; ns_per_float is measured on the weakest target. Checked by scripts/mm_database_check.py.",
+  "sample_rate_hz": 30,
+  "mirror": true,
+  "features": {
+    "bones": 3,
+    "trajectory_points": 3
+  },
+  "required_tags": [
+    "idle",
+    "walk",
+    "jog",
+    "sprint",
+    "start",
+    "stop",
+    "turn_90",
+    "turn_180",
+    "strafe"
+  ],
+  "search_budget_ms": 0.5,
+  "ns_per_float": 0.3,
+  "clips": [
+    {
+      "name": "walk_circles",
+      "duration_s": 120,
+      "tags": [
+        "walk",
+        "turn_90"
+      ],
+      "root_motion": true
+    },
+    {
+      "name": "jog_circles",
+      "duration_s": 120,
+      "tags": [
+        "jog",
+        "turn_90"
+      ],
+      "root_motion": true
+    },
+    {
+      "name": "sprint_lines",
+      "duration_s": 60,
+      "tags": [
+        "sprint"
+      ],
+      "root_motion": true
+    },
+    {
+      "name": "starts_stops_8dir",
+      "duration_s": 150,
+      "tags": [
+        "start",
+        "stop",
+        "idle"
+      ],
+      "root_motion": true
+    },
+    {
+      "name": "plant_turns",
+      "duration_s": 90,
+      "tags": [
+        "turn_180",
+        "plant"
+      ],
+      "root_motion": true
+    },
+    {
+      "name": "strafe_circles",
+      "duration_s": 120,
+      "tags": [
+        "strafe"
+      ],
+      "root_motion": true
+    },
+    {
+      "name": "idle_shifts",
+      "duration_s": 60,
+      "tags": [
+        "idle"
+      ],
+      "root_motion": true
+    }
+  ]
+}
