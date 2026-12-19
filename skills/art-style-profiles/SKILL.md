@@ -1,12 +1,12 @@
 ---
 name: art-style-profiles
 description: >
-  Specialises the whole art pipeline for one art style family: pixel art, illustrated 2D, low
-  poly, colourful cartoon, toon or cel shading, hand-painted, voxel, retro 3D or realistic PBR.
-  Gives modelling, texture, shader, lighting, animation, UI and post-processing rules, budgets
-  per device, the engines that fit, and capture checks. Use for "pixel art game", "low poly",
-  "cartoon like a Nintendo game", "cel shaded", "realistic like a AAA game", or any asset or
-  scene that must match the chosen style. Not for the game's palette and tone (use game-soul)
+  Specialises the whole art pipeline for one of 18 art style families (pixel art, 8 and 16-bit,
+  HD-2D, vector, illustrated, low poly, cartoon, toon, anime 3D, hand-painted, painterly,
+  papercraft, silhouette, noir, voxel, retro 3D, stylised realism, realistic) and gives each a
+  quality target with pillars to score. Rules per stage, device budgets, engines and capture
+  checks. Use for "pixel art game", "low poly", "cel shaded", "anime look", "AAA", or any asset
+  or scene that must match the style. Not for the game's palette and tone (use game-soul)
   or effect recipes per renderer (use game-visuals).
 ---
 
@@ -15,8 +15,10 @@ description: >
 Turns the kickoff's look into one style family (`style_family` in the brief and `game.yaml`) and
 gives every art task the same concrete rules for it: how to model, texture, shade, light,
 animate, lay out UI and post-process, what each asset may cost on each device, which engine
-fits, and which checks a capture must pass. The style bible (`game-soul`) says what this game's
-look means; the profile says how that family is built well.
+fits, and which checks a capture must pass. Each family also has a target: what a top
+production in that style shows, in six pillars a reviewer scores from 0 to 4, so every task
+aims at the best of the style and every review says how far it is. The style bible
+(`game-soul`) says what this game's look means; the profile says how that family is built well.
 
 ## When to use
 
@@ -54,6 +56,8 @@ comes from the brief, any other choice takes the recommended option and is recor
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Which style family is closest? | the family that matches their words, with one trait sentence / the next closest family / a mix: name the base family and the one trait taken from another | *Always*, at the kickoff look card (`gamedev-start`), when the person's words do not name a family |
+| Do you have captures of the look you want? | yes: put three to eight in `docs/style-references/` and the target follows them / no: aim at the family's default target, written from its typical traits | At the kickoff look card, after the family is picked; in a one-shot run, use the folder when it holds images |
+| Free pixel art or a real console's limits? | free pixel art (`pixel-art`) / faithful 8 or 16-bit (`retro-console`) with one machine profile | When the person says "retro", "8-bit", "16-bit" or "like the old consoles" in 2D |
 | Realistic is beyond this computer or size: what gives? | grounded, stylised realism in the recommended engine (same mood, simpler materials and light) / realistic in one small space only / another family | At step 2, when the family is `realistic` and the engine check warns or the scope is jam or indie |
 | A profile rule fights the bible: which wins? | the bible's rule for this game, written into the art direction with the reason / the profile's default | At step 3, when the style bible asks for something the profile advises against |
 
@@ -75,10 +79,13 @@ comes from the brief, any other choice takes the recommended option and is recor
    `show` also lists its `world` skills (terrain, foliage, LOD, streaming and runtime
    animation that carry the look); name them in the matching rule so those tasks keep the
    family's shapes, palette and motion.
-   When the brief sets `visual_target: aaa` (the person asked for a AAA look), add a section
-   `## AAA target` to the art direction: the eight pillars of
-   [the AAA target](references/aaa-target.md), each with this game's own rule and the task that
-   carries it. The target stays the goal even when the run cannot reach it.
+   Add a section `## Style target` to the art direction: the six pillars of the family's
+   target in [the style targets](references/style-targets.md), each with this game's own rule
+   and the task that carries it, and the person's references from `docs/style-references/`
+   described in words when there are any. When the brief sets `visual_target: aaa` (the person
+   asked for a AAA look), the section is `## AAA target` with the eight pillars of
+   [the AAA target](references/aaa-target.md) instead. The target stays the goal even when the
+   run cannot reach it.
 4. **Describe traits, never sources.** Write the look as traits ("saturated primaries, rounded
    shapes, big heads, every hazard readable in grayscale"), never as another game's characters,
    art, logos or names. Games the person named stay the bible's neighbours, which the screenshot
@@ -88,9 +95,10 @@ comes from the brief, any other choice takes the recommended option and is recor
    `forjia engine capture --scene SCENE --camera CAMERA --out style-test.png`.
 6. **Check the capture.** `python scripts/style_profile.py check style-test.png --family FAMILY`
    (add `--region X,Y,W,H` to leave the HUD out of a pixel-grid test), then `lighting-and-mood`'s
-   `value_report.py` and `game-soul`'s screenshot test. Fix the cause the script names. With
-   `visual_target: aaa`, also run `forjia review visual style-test.png --target aaa` and score
-   it (`visual-review`); record the percent in the art direction as the starting point.
+   `value_report.py` and `game-soul`'s screenshot test. Fix the cause the script names. Then
+   run `forjia review visual style-test.png --target T` (T is `visual_target` when set, else
+   the family; add `--references docs/style-references` when it holds images) and score it
+   (`visual-review`); record the percent in the art direction as the starting point.
 7. **Hand the profile to every art task.** Characters, environment, VFX, HUD and animation tasks
    read `docs/art-direction.md` and re-run step 6 on their own captures.
 
@@ -108,12 +116,15 @@ comes from the brief, any other choice takes the recommended option and is recor
 | Realistic texel density, close assets | 10.24 px/cm on PC, 5.12 on phones | common practice |
 | Engine for realistic 3D, aa or aaa, dedicated GPU and 32 GB RAM | Unreal Engine | Epic's hardware recommendation; `recommend_engine.py --style realistic` |
 | Visual target when the person says "AAA", "triple A" or "like a big-studio game" | `visual_target: aaa` with `style_family: realistic`: the eight pillars of `references/aaa-target.md` | the person's six reference captures; this skill |
+| Visual target otherwise | the family's own target, six pillars in `references/style-targets.md` | typical traits of each style; this skill |
+| Person's reference captures | `docs/style-references/`, three to eight images; their measured band replaces the default caps with a 15 % margin | this skill |
+| "Retro" or "8-bit" in 2D with no limits named | `pixel-art`; `retro-console` only when the person wants a real console's limits | common practice: the limits cost time |
 
 ## Depth by scope
 
 | Scope | Deliver |
 |---|---|
-| jam | Family picked, one rule per stage, one style test capture checked. |
+| jam | Family picked, one rule per stage, one style test capture checked and scored against the target. |
 | indie | Full art direction from the profile, budgets per device, every key capture checked by the script. |
 | aa | As indie, plus a look-development scene kept in the project and re-captured after every art task. |
 | aaa | As aa, plus per-device quality presets tested on the weakest target and an art reviewer agent on every asset batch. |
@@ -127,9 +138,9 @@ comes from the brief, any other choice takes the recommended option and is recor
   device in the brief; a reviewer agent compares it with the profile and lists every change with
   its reason.
 - **Not a look-alike:** `game-soul`'s screenshot test passes.
-- **AAA target (when set):** `docs/art-direction.md` has an `## AAA target` section with a rule
-  per pillar, and `forjia review visual-verdict` exits 0 on the scored style test, with the
-  percent reached written down.
+- **Style target:** `docs/art-direction.md` has a `## Style target` section (`## AAA target`
+  with `visual_target: aaa`) with a rule per pillar, and `forjia review visual-verdict` exits 0
+  on the style test scored with `--target`, with the percent reached written down.
 
 ## Gotchas
 
@@ -149,8 +160,14 @@ comes from the brief, any other choice takes the recommended option and is recor
 - AAA asked, a clean empty scene delivered → the model aims at "tidy" instead of the target →
   follow the eight pillars: dress three depth layers, wear on every material, fog and shafts,
   layered plants, a lit sky, particles; score it and report the gap instead of calling it done.
-- The AAA target quietly lowered to what was reached → the next tasks aim lower → the target
+- The target quietly lowered to what was reached → the next tasks aim lower → the target
   text never changes; only the measured percent does.
+- A style "done" because it is tidy → pixel art with mixels, toon with noisy faces, noir with
+  colour leaking → score the family's pillars, which judge its own idea of quality.
+- The person's references are another game's screenshots → the run copies their characters or
+  HUD → describe them as traits in the art direction and score traits only.
+- "Retro" read as free pixel art when the person wanted a real console → the limits arrive too
+  late → ask the free or faithful card at the look card.
 - Mixed families across assets (a realistic rock in a low-poly world) → the game looks
   assembled → every asset from `free-assets` is restyled or rejected against the profile.
 
@@ -166,17 +183,25 @@ in its own words and never copies another game's characters or art."
 - `assets/profiles.json`: budgets, engine fit, capture checks and shader skills per family;
   edit only with a source or "common practice".
 - `scripts/style_profile.py`: `list`, `show`, `brief`, `check`; run at steps 1, 2 and 6.
-- `references/2d-styles.md`: read for pixel art and illustrated 2D.
-- `references/stylized-3d.md`: read for low poly, cartoon, toon and hand-painted.
+- `references/2d-styles.md`: read for pixel art, illustrated 2D, vector and flat, and faithful
+  8 and 16-bit console (with the machine profiles).
+- `references/stylized-3d.md`: read for low poly, cartoon, toon, hand-painted, anime 3D and
+  painterly 3D.
+- `references/graphic-and-hybrid.md`: read for HD-2D, silhouette, papercraft and noir.
 - `references/voxel-and-retro.md`: read for voxel and retro 3D.
-- `references/realistic.md`: read for realistic, including what a run can reach and the engine.
+- `references/realistic.md`: read for realistic and stylised realism, including what a run can
+  reach and the engine.
+- `references/style-targets.md`: read at step 3 and before every scored review: each family's
+  target, six pillars with what a 2 and a 4 look like, the caps, and how the person's own
+  references replace the defaults.
 - `references/aaa-target.md`: read when the brief sets `visual_target: aaa` or the person asks
   for a AAA look: six reference scenes in words, eight pillars with rules, scoring.
 
 ## Related skills
 
 - `game-soul`: the style bible, palette and the screenshot test against look-alikes.
-- `visual-review`: scores captures against the AAA target (`--target aaa`).
+- `visual-review`: scores captures against the family's target (`--target FAMILY`) or the AAA
+  target (`--target aaa`).
 - `gamedev-start`: the look card and engine recommendation that use the family.
 - `art-2d`, `blender-modeling`, `character-modeling`, `texture-painting`,
   `materials-procedural`: make the assets the profile describes.
@@ -204,5 +229,9 @@ in its own words and never copies another game's characters or art."
 - three.js documentation, MeshToonMaterial: https://threejs.org/docs/#api/en/materials/MeshToonMaterial
 - Frank Thomas and Ollie Johnston, *The Illusion of Life* (1981): the twelve principles of
   animation used by the cartoon profile.
+- Console resolutions, palettes and sprite limits: NESdev wiki, PPU
+  (https://www.nesdev.org/wiki/PPU), and Wikipedia, "List of video game console palettes"
+  (https://en.wikipedia.org/wiki/List_of_video_game_console_palettes), "Game Boy", "Sega
+  Genesis" and "Super Nintendo Entertainment System" technical specifications.
 - Budgets, thresholds and band counts are common practice unless named above.
-- Last verified: 2026-12-18.
+- Last verified: 2026-12-19.

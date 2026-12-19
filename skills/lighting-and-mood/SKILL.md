@@ -42,7 +42,9 @@ APIs (engine skills).
    reason.
 6. The brief's `visual_target`. When it is `aaa`, the person asked for a AAA look: read the
    AAA target in `art-style-profiles` (`aaa-target.md` reference, pillars 3, 5 and 7) and
-   light every scene toward it, even when the run cannot reach it.
+   light every scene toward it, even when the run cannot reach it. Otherwise read the style
+   family's target (`style-targets.md` reference) and light toward its light, atmosphere and
+   contrast pillars (for example `atmosphere` in low poly, `contrast` and `light` in noir).
 
 ## Decision points
 

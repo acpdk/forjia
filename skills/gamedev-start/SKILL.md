@@ -62,7 +62,8 @@ starts, and none is asked again later; a phased run only adds the key cards of i
 | Which odd rule defines the game? | three rules built from the seed and the feeling, each with what it does to play / no odd rule, closer to the genre / Other | *Always*, after the feeling; store as `soul.odd_rule` |
 | 2D, 3D or 2.5D? | 2D (cheapest for a first game) / 3D / 2.5D (3D seen from a fixed angle) | *Always* |
 | Genre | 3 genres closest to their pitch, each with an example game | *Always* |
-| Look | 3 styles that fit the pitch, the seed and 2D/3D, each a style family from `art-style-profiles` (pixel art, illustrated 2D, low poly, colourful cartoon, toon, hand-painted, voxel, retro 3D, realistic) with one trait sentence and a reference from outside games (a film, a painter, a craft), and none the genre's default look | *Always*; store the person's words as `art_style` and the family as `style_family` |
+| Look | 3 styles that fit the pitch, the seed and 2D/3D, each a style family from `art-style-profiles` (pixel art, faithful 8 or 16-bit, HD-2D, vector and flat, illustrated 2D, silhouette, low poly, colourful cartoon, toon, anime 3D, hand-painted, painterly 3D, papercraft, noir, voxel, retro 3D, stylised realism, realistic) with one trait sentence and a reference from outside games (a film, a painter, a craft), and none the genre's default look | *Always*; store the person's words as `art_style` and the family as `style_family` |
+| Do you have captures of the look you want? | yes: three to eight in `docs/style-references/`, and the style's target follows them / no: aim at the style's typical best (its six pillars in `art-style-profiles`) / Other | *Always*, after the look card; say in one line that every level is scored against the style's target |
 | Size of the project | indie / jam / aa / aaa, using the size table | *Always* |
 | You asked for a AAA look: aim at it? | aim at the full AAA target (realistic 3D: dense dressing, worn materials, volumetric light and fog, layered plants, a lit sky, depth, wet surfaces and particles, film framing) and report honestly how far each level gets / realistic without the AAA target: lighter scenes, faster / Other | *Always* when the person's words say AAA, triple A or "like a big-studio game", or they pick realistic at aaa size; the first option sets the brief's `visual_target: aaa` with `dims: 3d` and `style_family: realistic` |
 | Which device is it for? | PC: a computer with a 1920x1080 screen, keyboard, mouse and gamepad (recommended unless the pitch is a phone game) / mobile: phones and tablets, played by touch / both, each designed for its own device (two control schemes, UI sizes and level lengths: more work) | *Always*, after the size; store as `platform.profiles` (`platform-profile`) |
@@ -104,8 +105,8 @@ starts, and none is asked again later; a phased run only adds the key cards of i
 3. **Recommend the engine.** Run
    `python scripts/recommend_engine.py --env .forjia/env.json --dims 3d --scope indie --targets windows,linux --paid-ok yes --style low-poly`
    (fill in their answers; add `--prefer ENGINE` when they named one). `--style` takes the look
-   card's family: realistic 3D at aa or aaa leans to Unreal when the computer can run it, and an
-   engine the family's profile advises against loses points. It applies the criteria in
+   card's family: realistic 3D at aa or aaa leans to Unreal when the computer can run it
+   (stylised realism a little), and an engine the family's profile advises against loses points. It applies the criteria in
    [the engine matrix](assets/engine-matrix.md) and returns a ranked list with reasons and
    blockers. Ask the engine card: the first choice (recommended) and one or two alternatives, one
    sentence each, plus "Other". Their named engine wins unless it is blocked on their OS; then

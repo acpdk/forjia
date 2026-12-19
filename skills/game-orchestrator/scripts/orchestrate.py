@@ -1006,6 +1006,13 @@ def report_markdown(plan: dict, brief: dict, decisions: list, tokens: list | Non
                   "and what would close each are in the AAA target section of "
                   "docs/final-review.md. The target is the goal, not a promise; the gap is "
                   "reported as measured."]
+    elif brief.get("style_family"):
+        lines += ["", "## The style target", "",
+                  f"Every art task aimed at the best of the {brief['style_family']} style, and "
+                  "each level was scored against its target: the percent reached, the three "
+                  "widest gaps and what would close each are in the style target section of "
+                  "docs/final-review.md. Put screenshots of the look you want in "
+                  "docs/style-references/ and the next round scores against them."]
     lines += ["", "## Acceptance criteria", ""]
     for item in brief.get("acceptance", []):
         lines.append(f"- **{item.get('id')}** {item.get('criterion')} Evidence: "

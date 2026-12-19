@@ -1,6 +1,6 @@
 # Realistic: PBR, photogrammetry and advanced lighting
 
-Contents: what can be reached · engine · assets · each stage · devices · review.
+Contents: what can be reached · engine · assets · each stage · devices · review · stylised realism.
 
 ## What can be reached
 
@@ -60,3 +60,20 @@ and test there, not only on the development machine (`performance-budgets`).
   the light (common practice in look development).
 - Base colour values inside the measured PBR range (`materials-procedural`).
 - Frame time on the minimum GPU within the budget.
+
+## Stylised realism
+
+Physically based materials and real light under exaggerated, designed shapes: the common look of
+many current action and adventure games. It reaches a finished feel far sooner than realistic,
+because proportions, palette and wear are art-directed instead of measured from life.
+
+| Stage | What to do |
+|---|---|
+| Modelling | Real anatomy pushed: bigger hands, heads and weapons, chunky armour, wide bevels; a silhouette per character class. Props sculpted with exaggerated wear and chipped edges. |
+| Textures | PBR (base colour, normal, ORM) with painted accents: edge highlights, simplified detail, larger noise than in life; texel density 5.12 to 10.24 px/cm (common practice). |
+| Shaders | The engine's standard lit material plus a rim or fresnel term; stylised water and foliage (`water-shaders`). |
+| Lighting | Real-time GI, a strong key, a coloured rim; warm against cool kept stronger than in life. |
+| Colour | A saturated, harmonious palette and colour script; the grade keeps saturation that filmic curves remove (`color-grading-and-post`). |
+| Animation | Motion capture or keyframes with stronger anticipation and holds; readable attack poses. |
+| Post | Filmic tonemapping chosen to keep saturation, bloom, mild depth of field in cutscenes. |
+| Review | Value spread and saturation by `style_profile.py check`; a grayscale capture that separates characters, path and background. |

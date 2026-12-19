@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Read the art style profile of a game and check captures against it.
 
-The profiles live in ../assets/profiles.json: one per style family (pixel-art, illustrated-2d,
-low-poly, cartoon, toon, hand-painted, voxel, retro-3d, realistic), each with the 2D/3D modes it
-suits, budgets per device, the engines that fit it and the measurable checks for a capture.
+The profiles live in ../assets/profiles.json: one per style family (pixel art, illustrated 2D,
+low poly, cartoon, toon, hand-painted, voxel, retro 3D, realistic, stylised realism, anime 3D,
+HD-2D, vector and flat, silhouette, painterly 3D, papercraft, noir, faithful 8 and 16-bit
+console), each with the 2D/3D modes it suits, budgets per device, the engines that fit it and the
+measurable checks for a capture.
 
 Subcommands (each prints one JSON object with --json):
   list                             the families and their one-line traits
@@ -229,6 +231,10 @@ def capture_problems(found: dict, checks: dict) -> list[str]:
         problems.append(f"mean saturation {found['mean_saturation']} under "
                         f"{checks['min_saturation']}: the tonemapper, fog or grading washes "
                         "the palette out")
+    if "max_saturation" in checks and found["mean_saturation"] > checks["max_saturation"]:
+        problems.append(f"mean saturation {found['mean_saturation']} over "
+                        f"{checks['max_saturation']}: colour leaks outside the accent; grade "
+                        "to greyscale and keep colour to the accent mask")
     if "min_value_spread" in checks and found["value_spread"] < checks["min_value_spread"]:
         problems.append(f"value spread {found['value_spread']} under "
                         f"{checks['min_value_spread']}: the frame is flat; separate the "

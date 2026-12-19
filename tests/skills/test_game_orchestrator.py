@@ -875,3 +875,13 @@ def test_aaa_target_is_scored_in_art_levels_and_final_review(tmp_path):
     _, plan = init(tmp_path / "plain", without)
     accepts = " ".join(a for t in load(plan)["tasks"] for a in t["accept"])
     assert "--target aaa" not in accepts
+
+
+def test_every_run_is_scored_against_its_style_target(tmp_path):
+    brief = {k: v for k, v in brief_of("indie-2d-godot").items() if k != "visual_target"}
+    _, plan = init(tmp_path, brief)
+    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    for tid in ("art-direction", "environment-art", "final-review"):
+        text = " ".join(str(a) for a in tasks[tid]["accept"])
+        assert "style target" in text or "Style target" in text, tid
+    assert "style-targets.md" in " ".join(str(a) for a in tasks["art-direction"]["accept"])

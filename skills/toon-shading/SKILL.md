@@ -19,7 +19,8 @@ width in pixels at every distance, and captures at three distances that show cle
 
 ## When to use
 
-- The style family is `toon`, or `cartoon` or `hand-painted` with a toon or wrap-light trait.
+- The style family is `toon` or `anime-3d`, `painterly-3d`, `noir` or `papercraft` (their
+  variants of the ramp), or `cartoon` or `hand-painted` with a toon or wrap-light trait.
 - "Cel shaded", "anime look", "like a comic", "the shading looks smooth, I want hard
   shadows", "outlines flicker", "outlines are too thick far away".
 - Adding rim light, hard specular highlights or hatching to a stylised character.
@@ -145,6 +146,10 @@ confirm the look holds."
 - `scripts/toon_ramp.py`: writes a ramp PNG; `--check` counts bands and flags soft edges.
 - `references/toon-recipes.md`: read when writing the shader: GLSL ramp lighting, hull
   outline vertex shader, edge detection, and the Godot, URP, Unreal and three.js versions.
+- `references/style-variants.md`: read when the family is `anime-3d` (face shadow map, hair
+  band, outline width from vertex colour), `painterly-3d` (edge darkening, bleeding, paper and
+  granulation passes), `noir` (hard ramp and accent grade) or `papercraft` (wrap and
+  transmission).
 
 ## Related skills
 
