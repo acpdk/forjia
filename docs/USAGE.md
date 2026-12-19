@@ -214,6 +214,7 @@ your own words and `gamedev-router` loads the skills that own it. Some examples:
 | "The game stutters when entering a new area." | `loading-and-streaming` |
 | "Will it run on a Steam Deck?" | `performance-budgets`, `engine-optimization` |
 | "Find free stone textures instead of making them." | `free-assets` |
+| "The characters are just capsules and cubes." | `model-sourcing`, `character-modeling` |
 | "Prepare a build for itch.io." | `build-and-ship`, `release-checklist`, `itch-publish` |
 
 In guided mode each creative choice comes as a card. Ask "what next?" to get the next task of the

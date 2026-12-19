@@ -19,7 +19,10 @@ yourself; for a task that touches music, sound or the flow between states, re-ru
 performance, check it against every profile of `docs/platform.json`: work done for one device
 only when the brief has two, a touch control under the plan's size, or a phone profile that
 copies the PC one is a `fix`. A game state with no music, a sound that never plays, or a
-change that removed either is a `fix`. Change nothing. Answer as JSON, and nothing else:
+change that removed either is a `fix`. In a 3D game, a player, character, creature or key object
+shown as an engine primitive (capsule, cube, sphere, cylinder) or built from them is a `fix`,
+whatever the report says; re-run `check_model_map.py files` and `scenes` and look at the
+captures. Change nothing. Answer as JSON, and nothing else:
 
 ```json
 {"task": "level-03", "verdict": "accept",

@@ -53,7 +53,8 @@ match is judged by the soul guardian and a fresh reviewer from captures, not by 
 
 1. **Split the list.** Mark each asset `free` or `original` by the card. Characters, the
    player's own items and key art stay original by default, because a stock hero makes the game
-   look like others (`game-soul`).
+   look like others (`game-soul`). Original never means an engine primitive: in 3D an original
+   model comes from a Blender script or `make_model.py` (`model-sourcing`).
 2. **Search.** `python scripts/fetch_free_assets.py search polyhaven "wood planks" --type
    textures`, `... search ambientcg "rock" --type material`, `... search freesound "door
    creak"` (needs `FREESOUND_API_KEY`, a free key). Packs with no API (Kenney, Quaternius) are
@@ -112,6 +113,7 @@ match is judged by the soul guardian and a fresh reviewer from captures, not by 
 | An asset is "free" but `-NC` | Non-commercial licence | Refused for a sold game; pick a CC0 one |
 | The game looks like a stock demo | Free assets used for the hero and key art | Keep those original; recolour free assets to the palette |
 | Freesound returns 401 | No or wrong `FREESOUND_API_KEY` | Exit 3 says so; use another source or ask at kickoff for the key |
+| A 3D game keeps capsules where characters should be | Characters were kept "original" and nothing made them | `model-sourcing`: Blender script or `make_model.py`, checked by `check_model_map.py` |
 | Textures look too sharp or too real | Photo-scanned CC0 textures in a stylised game | Lower resolution, posterise to the palette, or make them procedurally (`materials-procedural`) |
 
 ## Explain to the user
@@ -131,6 +133,7 @@ key art are made for your game so it does not look like a stock demo."
 - `asset-production-plan`: the asset list, licences and the notices file.
 - `art-2d`, `blender-modeling`, `audio-sfx`, `music-production`: original assets.
 - `textures-to-engine`, `audio-to-engine`, `blender-to-engine`: import.
+- `model-sourcing`: the order every 3D model is sourced in, and the check against primitives.
 - `game-soul`: what must stay original.
 
 ## Sources

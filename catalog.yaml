@@ -446,6 +446,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  model-sourcing:
+    layer: production
+    source: forjia
+    review: forjia
   motion-matching:
     layer: craft
     source: forjia

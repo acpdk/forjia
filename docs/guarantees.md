@@ -207,3 +207,13 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_gamedev_start.py::test_realistic_style_leans_to_unreal_at_aa_on_strong_windows
 - Test: tests/skills/test_skill_gamedev_start.py::test_realistic_style_never_overrides_weak_hardware
 - Not tested: shapes, outlines, light bands and taste; the capture check measures colour, saturation, value spread and the pixel grid only (D25)
+
+## G22. A 3D game never ships an engine primitive as a character or a key object
+
+- Test: tests/skills/test_game_orchestrator.py::test_3d_plans_refuse_engine_primitives_for_models
+- Test: tests/skills/test_skill_model_sourcing.py::test_every_kind_is_a_game_ready_gltf
+- Test: tests/skills/test_skill_model_sourcing.py::test_files_refuses_a_capsule_character_and_accepts_a_generated_one
+- Test: tests/skills/test_skill_model_sourcing.py::test_placeholders_pass_the_prototype_and_fail_final
+- Test: tests/skills/test_skill_model_sourcing.py::test_scenes_finds_engine_primitives_in_every_engine
+- Test: tests/skills/test_skill_model_sourcing.py::test_scenes_reports_a_model_that_nothing_uses
+- Not tested: a primitive deformed past the shape tolerance, compressed glTF and an engine import of the generated models (D30)
