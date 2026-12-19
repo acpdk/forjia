@@ -84,6 +84,7 @@ PASSES = {"quick": 3, "arcade": 8, "overdrive": 16, "insane": 32, "ultra": 32}
 DEFAULT_LEVELS = {"jam": 1, "indie": 5, "aa": 12, "aaa": 30}  # common practice
 DEFAULT_EFFORT = {"jam": "arcade", "indie": "overdrive", "aa": "insane", "aaa": "ultra"}
 MAX_ATTEMPTS = 3  # review rounds before a task fails and the orchestrator replans it
+VISUAL_TARGETS = ("aaa",)  # the brief's visual_target; absent means no target beyond the style
 BUDGETS = ("max", "balanced", "min")  # the brief's token budget; balanced when absent
 ATTEMPTS = {"max": 4, "balanced": 3, "min": 2}  # common practice: fewer rounds spend less
 # Worker and reviewer of a task's last round, by budget (tier, effort).
@@ -246,6 +247,7 @@ def brief_problems(brief) -> list[str]:
         if not isinstance(languages, list) or not languages or \
                 not all(text(x) for x in languages):
             found.append("'content.languages' must list at least one language code")
+    found += visual_target_problems(brief)
     found += platform_problems(brief.get("platform"), targets)
     found += sibling_script("art-style-profiles", "style_profile").family_problems(
         brief.get("style_family"), brief.get("dims"))
@@ -258,6 +260,19 @@ def brief_problems(brief) -> list[str]:
     if not real_date(brief.get("date")):
         found.append("'date' must be the kickoff date, YYYY-MM-DD")
     return found
+
+
+def visual_target_problems(brief: dict) -> list[str]:
+    """The AAA target describes realistic 3D frames (art-style-profiles' aaa-target.md)."""
+    if "visual_target" not in brief:
+        return []
+    if brief["visual_target"] not in VISUAL_TARGETS:
+        return [f"'visual_target' must be one of {', '.join(VISUAL_TARGETS)}; got "
+                f"{brief['visual_target']!r}"]
+    if brief.get("dims") != "3d" or brief.get("style_family") != "realistic":
+        return ["'visual_target' aaa needs dims 3d and style_family realistic: the target is "
+                "a realistic 3D frame"]
+    return []
 
 
 def sibling_script(skill: str, name: str):
@@ -344,6 +359,9 @@ def applies(when: dict, brief: dict) -> bool:
                 return False
         elif key == "languages_over_one":
             if (len(set(content.get("languages", ["en"]))) > 1) != value:
+                return False
+        elif key == "visual_target":
+            if brief.get("visual_target") not in value:
                 return False
         elif key == "full_game":
             if (reach_of(brief) == "full") != value:
@@ -980,7 +998,15 @@ def report_markdown(plan: dict, brief: dict, decisions: list, tokens: list | Non
         lines.append("- You did not give a seed, so I wrote one from your pitch. Tell me one "
                      "true thing of yours and the game can be rebuilt around it.")
     lines += ["- Clichés kept on purpose: see the Allowed on purpose section of "
-              "docs/style-bible.md.", "", "## Acceptance criteria", ""]
+              "docs/style-bible.md."]
+    if brief.get("visual_target") == "aaa":
+        lines += ["", "## The AAA look", "",
+                  "You asked for a AAA look. Every art, lighting and post task aimed at it, and "
+                  "each level was scored against it: the percent reached, the three widest gaps "
+                  "and what would close each are in the AAA target section of "
+                  "docs/final-review.md. The target is the goal, not a promise; the gap is "
+                  "reported as measured."]
+    lines += ["", "## Acceptance criteria", ""]
     for item in brief.get("acceptance", []):
         lines.append(f"- **{item.get('id')}** {item.get('criterion')} Evidence: "
                      f"{item.get('evidence', 'see docs/final-review.md')}")

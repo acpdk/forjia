@@ -41,7 +41,7 @@ and 10. Phased mode asks the same round; its only later cards are the phase stop
 
 1. The idea (question 1), then the soul (11: seed, feeling, odd rule), then 2D or 3D, genre
    and look (2–4), references (5). Build the genre, look and content options from the soul.
-2. Size (6), device, screens and stores (7), playing together (8), money (9).
+2. Size (6), then the AAA look card when they asked for AAA (4, AAA look), device, screens and stores (7), playing together (8), money (9).
 3. Engine card and tools card (gamedev-start steps 3–4). The tools answer becomes
    `allowed.install_tools`; money becomes `allowed.paid_tools`. Then the online asset services
    card (`allowed.asset_keys`, keys only as environment variables) and, when the engine is Unreal
@@ -116,7 +116,16 @@ traits ("bright saturated colours, soft round shapes, everything readable at a g
 another game's characters or art. Store their words as `game.art_style` and the family as
 `game.style_family`. If they ask for realistic, say plainly what a run can reach (one small,
 dense space at indie or aa quality, not a large studio's open world). Record the references in
-the game sheet; they guide every art decision later. References from outside games keep the look from copying the genre; the games named
+the game sheet; they guide every art decision later.
+
+**AAA look.** When the person says AAA, triple A, "like a big-studio game", or picks realistic at
+aaa size, ask: "You asked for a AAA look. Should I aim at it?" Options: "Aim at the full AAA
+target (recommended): realistic 3D with dense, worn, layered scenes, volumetric light and fog,
+plants, a lit sky, wet surfaces and particles, framed like a film; every level is scored against
+it and I tell you honestly how far it gets" / "Realistic without that target: lighter scenes,
+done sooner" / Other. Describe the target in those words, never by naming games. Say plainly that
+it is the goal, not a promise: a run usually reaches part of it, and the report shows the gap per
+level. Yes sets the brief's `visual_target: aaa`, `dims: 3d` and `style_family: realistic`. References from outside games keep the look from copying the genre; the games named
 become the style bible's neighbours, the games we must not be mistaken for (`game-soul`).
 
 ## 5. References they love

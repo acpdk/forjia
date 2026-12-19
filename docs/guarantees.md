@@ -263,3 +263,10 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_model_sourcing.py::test_scenes_finds_engine_primitives_in_every_engine
 - Test: tests/skills/test_skill_model_sourcing.py::test_scenes_reports_a_model_that_nothing_uses
 - Not tested: a primitive deformed past the shape tolerance, compressed glTF and an engine import of the generated models (D34)
+
+## G27. A game asked to look AAA is scored against the AAA target, and no score claims more than the capture shows
+
+- Test: tests/test_play.py::test_visual_target_scores_need_gaps_and_respect_measured_caps
+- Test: tests/skills/test_game_orchestrator.py::test_aaa_target_is_scored_in_art_levels_and_final_review
+- Test: tests/skills/test_game_orchestrator.py::test_a_bad_visual_target_is_refused
+- Not tested: whether a reviewer's 0 to 4 scores match a person's judgement on real captures (D32)

@@ -35,7 +35,9 @@ code for custom effects (`shader-programming`), renderer features such as GI (`g
 1. `game.yaml`: engine and version, `targets`, `art_style` (and `style_family`), `scope`.
 2. The colour script and palettes (`color-theory`) and the lighting briefs (`lighting-and-mood`).
 3. Key captures of each scene, lit and before grading.
-4. `.forjia/decisions.json`. Ask only the open cards below; choose the tonemapper, LUT size and
+4. The brief's `visual_target`: when `aaa`, the AAA target in `art-style-profiles`
+   (`aaa-target.md` reference) sets the post goals below (Workflow step 6).
+5. `.forjia/decisions.json`. Ask only the open cards below; choose the tonemapper, LUT size and
    effect strengths yourself.
 
 ## Decision points
@@ -75,6 +77,13 @@ agent instead (autonomy contract in `game-orchestrator`).
    from true highlights only), vignette (light), then grain, chromatic aberration and lens
    flares only if the look card asks for them. Depth of field and motion blur follow the lens
    plan (`cinematography`).
+   With `visual_target: aaa`, the stack aims at the target's realistic frame: filmic
+   tonemapping, temporal anti-aliasing or upscaling (TSR, DLSS, FSR) so fine detail and
+   foliage do not shimmer, ambient occlusion, screen-space plus probe or ray-traced
+   reflections, volumetric fog, bloom only from true highlights, a light vignette, a grade with
+   cool shadows and warm highlights held back by the scene's own palette, and lens drops,
+   frost or dirt as switchable options. Distance desaturates toward the sky's colour (aerial
+   perspective) instead of a flat fog tint. All common practice.
 7. **Give toggles**: motion blur, depth of field, chromatic aberration, film grain, lens
    distortion, screen flashes and strong vignette each get a player option
    (`settings-and-options`, `accessibility`). Record `player_toggle` in the stack file.
@@ -104,7 +113,7 @@ agent instead (autonomy contract in `game-orchestrator`).
 | jam | Tonemapper set, one base grade, light bloom; stack file checked. |
 | indie | Grade per act from the colour script, LUTs authored with the neutral strip, toggles for every risky effect, checks rerun after grading. |
 | aa | Grade per area and time of day, per-platform post quality, photo-mode grade presets, art review of every graded key view. |
-| aaa | Colourist pass with HDR and SDR grades, calibrated reference displays, per-platform certification of HDR output, automated graded captures in CI. |
+| aaa | Colourist pass with HDR and SDR grades, calibrated reference displays, per-platform certification of HDR output, automated graded captures in CI. With `visual_target: aaa`, the step 6 stack and graded key views scored with `forjia review visual --target aaa` (`visual-review`). |
 
 ## Review gate
 
@@ -128,6 +137,9 @@ agent instead (autonomy contract in `game-orchestrator`).
   colour script's emotion.
 - LUT graded on a strip that was resized or compressed → banding and wrong colours → keep the
   strip at native size, lossless PNG, no colour management changes.
+- AAA asked, post used to hide an empty scene → heavy grade, bloom and grain over a bare
+  frame → post adds the last 10 %; fill detail, fog and vegetation first, then grade (the AAA
+  score shows which pillar is short).
 - Chromatic aberration and grain on UI → blurry text → apply post before UI, or exclude UI.
 - Motion blur with no toggle → motion sickness complaints → toggles in the stack file, checked by
   the script.

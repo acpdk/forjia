@@ -40,6 +40,9 @@ APIs (engine skills).
    <skills>/art-style-profiles/scripts/style_profile.py show STYLE_FAMILY --device DEVICE` before
    it exists (`art-style-profiles`). Follow its rules and budgets; record any change with its
    reason.
+6. The brief's `visual_target`. When it is `aaa`, the person asked for a AAA look: read the
+   AAA target in `art-style-profiles` (`aaa-target.md` reference, pillars 3, 5 and 7) and
+   light every scene toward it, even when the run cannot reach it.
 
 ## Decision points
 
@@ -81,12 +84,20 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 7. **Exposure and tonemapping**: pick one tonemapper for the project (the engine's filmic or ACES
    option is the usual default) and calibrate exposure so a mid-grey surface in the key light sits
    near the middle of the range; clamp auto-exposure so dark rooms stay dark.
-8. **Capture** each key view: `forjia engine capture --scene SCENE --camera CAMERA --out
+8. **AAA target** (brief `visual_target: aaa`): volumetric fog on in every outdoor scene, with
+   height fog thicker in low ground; light shafts where the key passes through gaps (trees,
+   windows, broken clouds); aerial perspective so the farthest layer has at most half the
+   contrast of the nearest and takes the sky's colour; warm practicals (fires, lamps, low sun)
+   against cool ambient; real-time or baked GI with ambient occlusion and contact shadows; the
+   sky's sun, colour and cloud cover drive key, fill and fog (one time of day, one weather).
+   Wet scenes: lower roughness and darker base colour on wet ground, stable reflections. All
+   values common practice.
+9. **Capture** each key view: `forjia engine capture --scene SCENE --camera CAMERA --out
    view.png`.
-9. **Check values**: `python scripts/value_report.py view.png --out view-gray.png --focus
+10. **Check values**: `python scripts/value_report.py view.png --out view-gray.png --focus
    X,Y,W,H --min-focus-delta 20`, with the focus region on the goal. Show the grayscale image to
    the user.
-10. **Profile** on the weakest target; hand performance fixes to `performance-budgets` and
+11. **Profile** on the weakest target; hand performance fixes to `performance-budgets` and
     the engine skill.
 
 ## Defaults
@@ -110,7 +121,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | jam | One key light plus ambient; goal lit brighter; one capture checked. |
 | indie | Lighting brief per level, captures of key views checked by the script, a brightness/gamma option for players. |
 | aa | Lighting artist pass per level, time-of-day presets, baked/mixed pipeline, performance budget per target, art review of captures. |
-| aaa | Lighting guidelines document, per-platform profiles, automated capture-and-check in CI for key views, HDR output calibration. |
+| aaa | Lighting guidelines document, per-platform profiles, automated capture-and-check in CI for key views, HDR output calibration. With `visual_target: aaa`, step 8 on every scene and its key views scored with `forjia review visual --target aaa` (`visual-review`). |
 
 ## Review gate
 
@@ -136,6 +147,9 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - "What mood do you want?" asked openly → a non-expert stalls → ask the mood card with concrete
   options and a reference, plus "Other".
 - Different tonemappers per level → inconsistent look → one tonemapper for the project.
+- AAA asked, scene lit like a clean test room → no fog, no shafts, the far layer as sharp as
+  the near → step 8: volumetric and height fog, aerial perspective, warm practicals against
+  cool ambient; the AAA score on atmosphere says how far it still is.
 
 ## Explain to the user
 

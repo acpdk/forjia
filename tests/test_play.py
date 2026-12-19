@@ -381,3 +381,40 @@ def test_visual_review_measures_against_concept_and_keeps_verdicts(tmp_path, for
     code, envelope = forjia("review", "visual", shots, "--concept", concept, "--out", out)
     assert envelope["data"]["kept_verdicts"] == 1
     assert (out / "sheet-level-01-start.jpg").is_file()
+
+
+def test_visual_target_scores_need_gaps_and_respect_measured_caps(tmp_path, forjia):
+    pytest.importorskip("PIL.Image")
+    shots = tmp_path / "shots"
+    shots.mkdir()
+    _image(shots / "ruins.png", (90, 90, 90), band=(110, 110, 110))
+    out = tmp_path / "visual"
+    code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "aaa")
+    review = out / "review.json"
+    document = json.loads(review.read_text(encoding="utf-8"))
+    entry = document["captures"][0]
+    assert set(entry["target"]["scores"]) == set(document["target"]["dimensions"])
+    assert entry["target"]["measured"]["edge_share"] < 0.18
+    entry["verdicts"] = {item: {"result": "n/a", "note": "test frame"}
+                         for item in ("pose", "proportions", "lighting", "style")}
+    review.write_text(json.dumps(document), encoding="utf-8")
+    code, envelope = forjia("review", "visual-verdict", review)
+    assert code == 1 and any("no detail score" in p for p in envelope["data"]["problems"])
+    scores = {dim: {"score": 1, "evidence": "flat grey frame", "gap": "everything"}
+              for dim in document["target"]["dimensions"]}
+    scores["detail"] = {"score": 4, "evidence": "claimed dense"}
+    scores["sky"] = {"score": 2, "evidence": "plain sky"}
+    entry["target"]["scores"] = scores
+    review.write_text(json.dumps(document), encoding="utf-8")
+    code, envelope = forjia("review", "visual-verdict", review)
+    problems = envelope["data"]["problems"]
+    assert code == 1 and any("detail scored 4" in p for p in problems)
+    assert any("sky score 2 needs the gap" in p for p in problems)
+    scores["detail"] = {"score": 1, "evidence": "two flat bands", "gap": "props, debris, wear"}
+    scores["sky"]["gap"] = "no clouds"
+    review.write_text(json.dumps(document), encoding="utf-8")
+    code, envelope = forjia("review", "visual-verdict", review)
+    assert code == 0 and envelope["data"]["target"]["percent"] == 28
+    code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "aaa")
+    kept = json.loads(review.read_text(encoding="utf-8"))["captures"][0]["target"]["scores"]
+    assert kept["detail"]["score"] == 1

@@ -850,3 +850,28 @@ def test_3d_plans_refuse_engine_primitives_for_models(tmp_path, brief):
     levels = [t for t in tasks if t.startswith("level-") and t != "level-progression"]
     assert set(levels) <= set(tasks["model-swap"]["depends"])
     assert "model-swap" in tasks["integration"]["depends"]
+
+
+@pytest.mark.parametrize("change, expected", [
+    ({"visual_target": "photoreal"}, "'visual_target' must be one of aaa"),
+    ({"visual_target": "aaa", "style_family": "low-poly"}, "needs dims 3d and style_family "
+                                                           "realistic"),
+])
+def test_a_bad_visual_target_is_refused(tmp_path, change, expected):
+    path = tmp_path / "brief.json"
+    path.write_text(json.dumps(dict(brief_of("aaa-3d-unreal"), **change)), encoding="utf-8")
+    code, out = run("check-brief", path)
+    assert code == 1 and expected in "\n".join(out["data"]["problems"])
+
+
+def test_aaa_target_is_scored_in_art_levels_and_final_review(tmp_path):
+    brief = brief_of("aaa-3d-unreal")
+    assert brief["visual_target"] == "aaa"
+    _, plan = init(tmp_path / "aaa", brief)
+    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    for tid in ("art-direction", "environment-art", "final-review"):
+        assert any("--target aaa" in a or "AAA target" in a for a in tasks[tid]["accept"]), tid
+    without = {k: v for k, v in brief.items() if k != "visual_target"}
+    _, plan = init(tmp_path / "plain", without)
+    accepts = " ".join(a for t in load(plan)["tasks"] for a in t["accept"])
+    assert "--target aaa" not in accepts

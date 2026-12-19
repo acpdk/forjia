@@ -45,7 +45,7 @@ Last verified is upstream's own date in each skill's Version notes.
 | `game-docs` | production | — | adopted | ForjIA companions added |
 | `game-jam` | production | 2026-11-30 | adopted | ForjIA companions added |
 | `game-loop` | production | — | adopted | ForjIA companions added |
-| `game-visuals` | craft | — | adopted | ForjIA companions added |
+| `game-visuals` | craft | — | adopted | ForjIA companions added; a "look AAA" row in the words table pointing to the AAA target |
 | `godot-2d-movement` | engines | 2026-12-16 | adopted | unchanged |
 | `godot-3d-essentials` | engines | 2026-12-16 | adopted | unchanged |
 | `godot-animation` | engines | 2026-12-16 | adopted | ForjIA companions added |

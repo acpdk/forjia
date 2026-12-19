@@ -75,6 +75,10 @@ comes from the brief, any other choice takes the recommended option and is recor
    `show` also lists its `world` skills (terrain, foliage, LOD, streaming and runtime
    animation that carry the look); name them in the matching rule so those tasks keep the
    family's shapes, palette and motion.
+   When the brief sets `visual_target: aaa` (the person asked for a AAA look), add a section
+   `## AAA target` to the art direction: the eight pillars of
+   [the AAA target](references/aaa-target.md), each with this game's own rule and the task that
+   carries it. The target stays the goal even when the run cannot reach it.
 4. **Describe traits, never sources.** Write the look as traits ("saturated primaries, rounded
    shapes, big heads, every hazard readable in grayscale"), never as another game's characters,
    art, logos or names. Games the person named stay the bible's neighbours, which the screenshot
@@ -84,7 +88,9 @@ comes from the brief, any other choice takes the recommended option and is recor
    `forjia engine capture --scene SCENE --camera CAMERA --out style-test.png`.
 6. **Check the capture.** `python scripts/style_profile.py check style-test.png --family FAMILY`
    (add `--region X,Y,W,H` to leave the HUD out of a pixel-grid test), then `lighting-and-mood`'s
-   `value_report.py` and `game-soul`'s screenshot test. Fix the cause the script names.
+   `value_report.py` and `game-soul`'s screenshot test. Fix the cause the script names. With
+   `visual_target: aaa`, also run `forjia review visual style-test.png --target aaa` and score
+   it (`visual-review`); record the percent in the art direction as the starting point.
 7. **Hand the profile to every art task.** Characters, environment, VFX, HUD and animation tasks
    read `docs/art-direction.md` and re-run step 6 on their own captures.
 
@@ -101,6 +107,7 @@ comes from the brief, any other choice takes the recommended option and is recor
 | Toon light bands | 2 or 3 | common practice |
 | Realistic texel density, close assets | 10.24 px/cm on PC, 5.12 on phones | common practice |
 | Engine for realistic 3D, aa or aaa, dedicated GPU and 32 GB RAM | Unreal Engine | Epic's hardware recommendation; `recommend_engine.py --style realistic` |
+| Visual target when the person says "AAA", "triple A" or "like a big-studio game" | `visual_target: aaa` with `style_family: realistic`: the eight pillars of `references/aaa-target.md` | the person's six reference captures; this skill |
 
 ## Depth by scope
 
@@ -120,6 +127,9 @@ comes from the brief, any other choice takes the recommended option and is recor
   device in the brief; a reviewer agent compares it with the profile and lists every change with
   its reason.
 - **Not a look-alike:** `game-soul`'s screenshot test passes.
+- **AAA target (when set):** `docs/art-direction.md` has an `## AAA target` section with a rule
+  per pillar, and `forjia review visual-verdict` exits 0 on the scored style test, with the
+  percent reached written down.
 
 ## Gotchas
 
@@ -136,6 +146,11 @@ comes from the brief, any other choice takes the recommended option and is recor
 - "Realistic" from one person means "detailed and serious" → building toward a AAA open world
   stalls → confirm with the realistic card; build one dense space first.
 - A style named after another game → copied characters or logos → write traits only (step 4).
+- AAA asked, a clean empty scene delivered → the model aims at "tidy" instead of the target →
+  follow the eight pillars: dress three depth layers, wear on every material, fog and shafts,
+  layered plants, a lit sky, particles; score it and report the gap instead of calling it done.
+- The AAA target quietly lowered to what was reached → the next tasks aim lower → the target
+  text never changes; only the measured percent does.
 - Mixed families across assets (a realistic rock in a low-poly world) → the game looks
   assembled → every asset from `free-assets` is restyled or rejected against the profile.
 
@@ -155,10 +170,13 @@ in its own words and never copies another game's characters or art."
 - `references/stylized-3d.md`: read for low poly, cartoon, toon and hand-painted.
 - `references/voxel-and-retro.md`: read for voxel and retro 3D.
 - `references/realistic.md`: read for realistic, including what a run can reach and the engine.
+- `references/aaa-target.md`: read when the brief sets `visual_target: aaa` or the person asks
+  for a AAA look: six reference scenes in words, eight pillars with rules, scoring.
 
 ## Related skills
 
 - `game-soul`: the style bible, palette and the screenshot test against look-alikes.
+- `visual-review`: scores captures against the AAA target (`--target aaa`).
 - `gamedev-start`: the look card and engine recommendation that use the family.
 - `art-2d`, `blender-modeling`, `character-modeling`, `texture-painting`,
   `materials-procedural`: make the assets the profile describes.

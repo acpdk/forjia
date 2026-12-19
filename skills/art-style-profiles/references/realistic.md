@@ -10,6 +10,10 @@ it can reach: small, dense spaces (a street, an apartment, a forest clearing) bu
 assets, physically based materials and real-time global illumination, at indie or aa scale.
 Scale up content only after one space passes review.
 
+When the person asks for AAA, the goal is still the full AAA target (this skill's
+`aaa-target.md` reference): aim every task at it and report the gap, even when a small space is
+all the run builds.
+
 ## Engine
 
 - aa or aaa, Windows, dedicated GPU, 32 GB RAM: Unreal Engine (`engine-unreal`). Lumen for global
