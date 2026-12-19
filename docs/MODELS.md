@@ -15,13 +15,17 @@ built, the budget sets how much each step may spend.
 
 | Budget | Orchestrator | Role agents | Review rounds per task | Cost (estimate) | Choose it when |
 |---|---|---|---|---|---|
-| `max` | strongest, `high` | design, code, guardian on strongest; the rest on strong | 4 | about twice balanced | quality matters more than cost, or the game is aa or aaa |
+| `max` | strongest, `high` | design, code, guardian on strongest; qa on fast; the rest on strong | 4 | about twice balanced | quality matters more than cost, or the game is aa or aaa |
 | `balanced` (default) | strongest, `high` | design, code, guardian on strong; the rest on fast | 3 | the reference | most games |
 | `min` | strong, `high` | design, code, guardian on fast; qa on cheap; lower effort for art, audio, ui and review | 2 | about half balanced | a tight plan or quota, a jam, a first test of ForjIA |
 
-The cost column is an estimate from list prices (the tables below) and the share of work each
-role does; a real run depends on the game. Every budget keeps design, code and the soul guardian
-on the strongest tier it uses: their mistakes cost the most rework or let the generic through.
+The cost column is an estimate from Claude list prices (the tables below), the share of work
+each role does and the review rounds (with four rounds, `max` may reach 2.5 times); a real run
+depends on the game. In Codex and Gemini CLI the strongest and strong tiers are the same model,
+so `max` costs less more there. In every budget design, code and the soul guardian never run on
+a weaker tier than another role: their mistakes cost the most rework or let the generic through.
+`max` pays for `xhigh` on the strongest model for code and the last review round, where one
+failure costs most; Anthropic advises measuring before using `xhigh` on Fable widely.
 `min` still finishes the game; it leaves more small flaws for the person to notice.
 
 The full table, role by role, is the Models table in
@@ -53,8 +57,9 @@ each role's model and effort.
 | Gemini 4 Argon | 4 / 20 (from 2026-12-01) | 1M | Thinking `low`, `medium` (default), `high` |
 | Gemini 3.8 Flash | 0.75 / 3.75 (introductory) | 1M in, 64K out | Thinking `low`, `medium`, `high` |
 
-Blank cells were not published on the pages checked. Cached input costs a twentieth of the
-input price on Opus and Sonnet and a fortieth on Fable, so a long run that keeps its skills and
+Blank cells were not published on the pages checked. Cached input (cache reads: $0.20 per 1M on
+Fable and Opus, $0.10 on Sonnet, from the pricing page) costs a twentieth of the input price on
+Opus and Sonnet and a fortieth on Fable, so a long run that keeps its skills and
 brief at the start of every prompt pays far less than the list price.
 
 ## Effort
@@ -96,15 +101,17 @@ forjia install --agents codex --model codex:fast=gpt-6.2-sol   # change one tier
 - Agents are TOML files in `~/.codex/agents/` with `model`, `model_reasoning_effort` and the role
   brief as `developer_instructions`.
 - Start the orchestrator on GPT-6.3 Astra (`codex --model gpt-6.3-astra`; at `min`, GPT-6.2
-  Sol). A spawn can name a model and effort, which win over the agent file.
+  Sol). The agent file's model and effort win over a spawn's, so install the budget of the
+  run (`forjia install --agents codex --budget <budget> --no-mcp`); the orchestrator does this
+  before its first dispatch.
 - `[agents] max_concurrent_threads_per_session` in `~/.codex/config.toml` caps parallel workers.
 
 ### Gemini CLI
 
 - Agents are Markdown files in `~/.gemini/agents/` with `model`, `max_turns` and `timeout_mins`
   (raised from the defaults of 30 turns and 10 minutes, which would stop a worker mid-task).
-- Start the orchestrator on Gemini 4 Argon. Subagents take no model or effort per call, so
-  install the budget you will use.
+- Start the orchestrator on Gemini 4 Argon. Subagents take no model or effort per call, so the
+  orchestrator installs the run's budget before its first dispatch.
 
 ### OpenCode
 

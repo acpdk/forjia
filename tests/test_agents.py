@@ -122,3 +122,18 @@ def test_orchestrator_dispatches_to_subagents_in_every_host():
     for host in ("Claude Code", "OpenCode", "general subagent", "no subagent tool"):
         assert host in step
     assert "`task` tool" in step and "`subagent` tool" in step  # OpenCode V1 and V2
+
+
+def test_tier_table_matches_the_installer_models():
+    """roles.md (read by orchestrate.py) and models.json (read by forjia install) agree."""
+    from forjia.install import role_agents
+    text = (ROOT / "skills/game-orchestrator/references/roles.md").read_text(encoding="utf-8")
+    rows = [[c.strip().strip("`") for c in line.strip().strip("|").split("|")]
+            for line in text.splitlines() if line.startswith("| ")]
+    head = next(r for r in rows if r[0] == "Tier")
+    table = {r[0]: r for r in rows if r[0] in role_agents.tiers()}
+    for host, column in (("claude-code", "Claude Code"), ("codex", "Codex"),
+                         ("gemini-cli", "Gemini CLI")):
+        index = head.index(column)
+        assert {t: table[t][index] for t in role_agents.tiers()} == \
+            role_agents.host_models(host), host

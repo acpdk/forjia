@@ -53,13 +53,14 @@ and 10. Phased mode asks the same round; its only later cards are the phase stop
 5. Polish card: "How much polish?" The effort for the scope first (jam arcade, indie overdrive,
    aa insane, aaa ultra), then one level less ("done sooner") and one level more ("takes
    longer"). Say plainly that polish changes how long the run takes, not whether it finishes.
-6. Token card: "How many tokens should I spend?" (`budget`). "Balanced (recommended): the best
-   model only where a mistake costs most (design, code, the soul check), a faster one for the
-   rest" / "Maximum: the best models and more review rounds everywhere; costs about twice as
-   much" / "Minimum: faster and cheaper models, fewer review rounds; costs about half, with more
-   small flaws left (estimates from list prices, `docs/MODELS.md`)" / Other. Say plainly that polish (card 5) sets how much is built and
-   this card how much each step may spend, and name the model the orchestrator should run on
-   for the choice (`docs/MODELS.md`).
+6. Token card: "How many tokens should I spend?" (`budget`). "Balanced (recommended): a
+   stronger model where a mistake costs most (design, code, the soul check), a faster one for
+   the rest" / "Maximum: the best models and more review rounds everywhere; costs about twice
+   as much" / "Minimum: faster and cheaper models, fewer review rounds; costs about half, with
+   more small flaws left" / Other (cost estimates from Claude list prices). Say plainly that
+   polish (card 5) sets how much is built and this card how much each step may spend, and name
+   the model the orchestrator should run on for the choice (`game-orchestrator`, roles
+   reference, Models).
 7. Finished card: "When is it finished?" Propose three checks from the pitch, each measurable:
    "plays from the title screen to the ending", "a first session lasts about N minutes",
    "runs smoothly at 60 frames per second on this computer". Build them for the device: on a

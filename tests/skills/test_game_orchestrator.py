@@ -777,6 +777,11 @@ def test_token_budget_sets_models_rounds_and_escalation(tmp_path):
         code, out = run("models", plan, "--host", "claude-code")
         assert code == 0, out
         seen[budget] = out["data"]
+        if budget == "max":  # efforts the host's agents cannot take are capped or dropped
+            assert run("models", plan, "--host", "codex")[1]["data"]["roles"]["programmer"][
+                "effort"] == "xhigh"
+            assert run("models", plan, "--host", "gemini-cli")[1]["data"]["roles"][
+                "designer"]["effort"] == "default"
     assert [seen[b]["max_attempts"] for b in ("max", "balanced", "min")] == [4, 3, 2]
     assert seen["balanced"]["roles"]["programmer"] == {"tier": "strong", "effort": "xhigh",
                                                        "model": "opus"}

@@ -148,6 +148,11 @@ def _body(role: str, found: dict[str, str]) -> str:
     return re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
 
 
+def _yaml_text(value: str) -> str:
+    """A plain alias or id as is; anything YAML could misread as a quoted string."""
+    return value if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]*", value) else json.dumps(value)
+
+
 def _markdown(front: list[str], note: str, body: str) -> str:
     return "\n".join(["---", *front, "---", "", note, "", body])
 
@@ -163,27 +168,27 @@ def render(role: str, found: dict[str, str], models: dict[str, tuple[str, str]],
     description = json.dumps(DESCRIPTIONS[role], ensure_ascii=False)
     body = _body(role, found)
     if fmt == "claude-code":
-        front = [f"name: game-{role}", f"description: {description}", f"model: {model}",
-                 f"effort: {level}"]
+        front = [f"name: game-{role}", f"description: {description}",
+                 f"model: {_yaml_text(model)}", f"effort: {level}"]
         front += [f"tools: {CLAUDE_JUDGE_TOOLS}"] if role in JUDGES else []
         return _markdown(front, note, body)
     if fmt == "opencode":
         front = [f"description: {description}", "mode: subagent"]
-        front += [f"model: {json.dumps(model)}"] if model else []
+        front += [f"model: {_yaml_text(model)}"] if model else []
         front += ["permission:", "  task: deny"] + (["  edit: deny"] if role in JUDGES else [])
         return _markdown(front, note, body)
     if fmt == "gemini":
         turns, minutes = GEMINI_LIMITS["judge" if role in JUDGES else "worker"]
         front = [f"name: game-{role}", f"description: {description}", "kind: local"]
-        front += [f"model: {model}"] if model else []
+        front += [f"model: {_yaml_text(model)}"] if model else []
         front += [f"max_turns: {turns}", f"timeout_mins: {minutes}"]
         return _markdown(front, note, body)
+    # TOML basic strings: JSON escapes (ASCII only) are valid TOML escapes.
     lines = [TOML_NOTE, f"name = {json.dumps(f'game-{role}')}",
-             f"description = {json.dumps(DESCRIPTIONS[role], ensure_ascii=False)}"]
+             f"description = {json.dumps(DESCRIPTIONS[role])}"]
     lines += [f"model = {json.dumps(model)}"] if model else []
     lines += [f"model_reasoning_effort = {json.dumps(level)}"] if level else []
-    # A TOML basic string: JSON escapes are valid TOML escapes for this text.
-    lines.append(f"developer_instructions = {json.dumps(body, ensure_ascii=False)}")
+    lines.append(f"developer_instructions = {json.dumps(body)}")
     return "\n".join(lines) + "\n"
 
 

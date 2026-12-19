@@ -124,7 +124,7 @@ your computer is too weak for it.
 
 How many tokens it spends is your choice at kickoff: **maximum**, **balanced** (default) or
 **minimum**. The budget picks the model tier and effort of each role agent and the review
-rounds; design, code and the soul check always keep the stronger tiers. It works the same in
+rounds; design, code and the soul check never run on a weaker model than the rest. It works the same in
 Claude Code, Codex, Gemini CLI and OpenCode (`forjia install` writes the role agents for each),
 and the others run the roles as general subagents. Tiers, prices and set-up per agent:
 **[docs/MODELS.md](docs/MODELS.md)**.

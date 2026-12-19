@@ -91,6 +91,8 @@ ESCALATION = {"max": ("strongest", "xhigh"), "balanced": ("strongest", "xhigh"),
               "min": ("strong", "high")}
 ROLES_FILE = Path(__file__).resolve().parents[1] / "references" / "roles.md"
 HOST_COLUMNS = {"claude-code": "claude code", "codex": "codex", "gemini-cli": "gemini cli"}
+EFFORT_ORDER = ("low", "medium", "high", "xhigh", "max")
+HOST_EFFORTS = {"claude-code": EFFORT_ORDER, "codex": EFFORT_ORDER[:4], "gemini-cli": ()}
 CODE_SKILLS = {"godot": ["godot-gdscript", "godot-nodes-scenes"],
                "unity": ["unity-csharp-scripting"],
                "unreal": ["unreal-cpp-gameplay", "unreal-blueprints"],
@@ -874,19 +876,26 @@ def progress_markdown(plan: dict, data: dict) -> str:
 
 def _table_rows(text: str, first: str) -> tuple[list[str], list[list[str]]]:
     """Header and rows of the first Markdown table whose header holds `first`."""
-    rows = [[c.strip().strip("`") for c in line.strip().strip("|").split("|")]
-            for line in text.splitlines() if line.strip().startswith("|")]
-    for i, row in enumerate(rows):
-        if first in [c.lower() for c in row]:
-            body = [r for r in rows[i + 1:] if not set("".join(r)) <= set("-: ")]
-            end = next((j for j, r in enumerate(body) if len(r) != len(row)), len(body))
-            return [c.lower() for c in row], body[:end]
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        row = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
+        if line.strip().startswith("|") and first in [c.lower() for c in row]:
+            body = []
+            for nxt in lines[i + 1:]:  # the table ends at its first line that is not a row
+                if not nxt.strip().startswith("|"):
+                    break
+                cells = [c.strip().strip("`") for c in nxt.strip().strip("|").split("|")]
+                if not set("".join(cells)) <= set("-: "):
+                    body.append(cells)
+            return [c.lower() for c in row], body
     raise InputError(f"{ROLES_FILE.name} has no table with a '{first}' column")
 
 
 def role_models(plan: dict, host: str | None = None) -> dict:
     """Tier and effort of each role for the plan's budget, from the roles.md Models table."""
     budget = plan.get("budget") or "balanced"
+    if budget not in BUDGETS:
+        raise InputError(f"the plan's budget {budget!r} must be one of {', '.join(BUDGETS)}")
     if not ROLES_FILE.is_file():
         raise InputError(f"{ROLES_FILE} not found; the models need references/roles.md")
     text = ROLES_FILE.read_text(encoding="utf-8")
@@ -896,13 +905,16 @@ def role_models(plan: dict, host: str | None = None) -> dict:
         tier_head, tier_rows = _table_rows(text, "tier")
         column = tier_head.index(HOST_COLUMNS[host])
         names = {r[0]: r[column] for r in tier_rows}
-    roles = {}
-    for row in rows:
-        tier, effort = row[header.index(budget)].split()
-        roles[row[0]] = {"tier": tier, "effort": effort,
-                         **({"model": names[tier]} if host else {})}
-    tier, effort = ESCALATION[budget]
-    last = {"tier": tier, "effort": effort, **({"model": names[tier]} if host else {})}
+    def entry(tier: str, effort: str) -> dict:
+        if not host:
+            return {"tier": tier, "effort": effort}
+        allowed = HOST_EFFORTS[host]  # the levels the host's agents take, weakest first
+        while allowed and effort not in allowed:
+            effort = EFFORT_ORDER[EFFORT_ORDER.index(effort) - 1]
+        return {"tier": tier, "effort": effort if allowed else "default", "model": names[tier]}
+
+    roles = {row[0]: entry(*row[header.index(budget)].split()) for row in rows}
+    last = entry(*ESCALATION[budget])
     return {"budget": budget, "max_attempts": plan.get("max_attempts", MAX_ATTEMPTS),
             "roles": roles, "last_round": last}
 

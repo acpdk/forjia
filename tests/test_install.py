@@ -292,6 +292,9 @@ def test_model_flag_needs_host_and_tier(forjia):
     for bad in ("fast=gpt-6.2-sol", "codex:fastest=gpt-6.2-sol", "cursor:fast=x"):
         code, _ = forjia("install", "--agents", "codex", "--model", bad, "--dry-run")
         assert code == 2, bad
+    code, envelope = forjia("install", "--agents", "codex", "--model",
+                            "gemini-cli:fast=gemini-x", "--dry-run", "--no-mcp")
+    assert code == 0 and any("gemini-cli ignored" in w for w in envelope["warnings"])
 
 
 def test_strong_model_must_name_a_provider(forjia):

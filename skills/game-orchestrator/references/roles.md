@@ -25,9 +25,9 @@ Each role runs on a model tier and an effort that depend on the run's token budg
 | cheap | `haiku` | `gpt-6-luna` | `gemini-3.8-flash` | the small, fast model |
 
 Effort is `low`, `medium`, `high`, `xhigh` or `max`; a host that has fewer levels takes its
-highest one at or below the cell, and a host with no effort setting ignores it. Design, code and
-the soul guardian keep the stronger tiers in every budget because their mistakes cost the most
-rework or let the generic through. The orchestrator runs in the main session on the model and
+highest one at or below the cell, and a host with no effort setting ignores it. In every budget, design,
+code and the soul guardian never run on a weaker tier than any other role and keep `high` effort
+or more, because their mistakes cost the most rework or let the generic through. The orchestrator runs in the main session on the model and
 effort the person starts it with: the strongest tier at `high` for `max` and `balanced`, the
 strong tier at `high` for `min`.
 
@@ -49,18 +49,21 @@ balanced) or `strong high` (min). `orchestrate.py models PLAN` prints the table 
 How each host gets these values:
 
 - `forjia install --budget max|balanced|min` writes the role agents with that column (the
-  Claude Code plugin ships `balanced`) for Claude Code, OpenCode, Codex and Gemini CLI. When the
-  brief's budget differs from the installed one, pass the model and effort on each start where
-  the host allows it.
-- Claude Code: the Agent call takes `model` (an alias) and `effort`. Do not set
+  Claude Code plugin ships `balanced`) for Claude Code, OpenCode, Codex and Gemini CLI.
+- Claude Code: the Agent call takes `model` (an alias) and `effort`, which win over the agent
+  file: pass them when the brief's budget is not `balanced` and for the last round. Do not set
   `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` or `CLAUDE_CODE_EFFORT_LEVEL` during a run: either one
   overrides every row of this table.
-- Codex: a spawn takes a model and effort, which win over the agent file.
-- OpenCode has no aliases and no per-call model: `forjia install --model opencode:TIER=provider/model`
-  (or `--strong-model`, `--fast-model`) writes each tier's model into the agents; without it they
-  run on the session's model. For escalation start the `general` subagent, which runs on the
-  session's model.
-- Gemini CLI has no per-call model and no effort setting: the agents carry the tier's model.
+- Codex, Gemini CLI and OpenCode: the agent file's model wins over anything passed when
+  starting it, so before the first dispatch run `forjia install --agents <host> --budget
+  <brief budget> --no-mcp` (it rewrites only forjia's own agent files). If a worker still runs
+  on the old model, the host reads agents only at start: save progress, restart it and continue
+  the run. For the last round, start the host's general subagent with the role's sections and
+  the escalation model (Codex: a spawn of the default agent with that model and effort;
+  Gemini CLI and OpenCode: the session's model).
+- OpenCode has no default ids: `forjia install --model opencode:TIER=provider/model` (or
+  `--strong-model`, `--fast-model`) writes each tier's model; without it the agents run on the
+  session's model. Gemini CLI and OpenCode agent files have no effort setting.
 - Another host: pass the model and effort when starting the subagent, if it can.
 
 ## Every worker

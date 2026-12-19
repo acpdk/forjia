@@ -55,6 +55,9 @@ def install(agents: str = "auto", scope: str = "user", copy: bool = False,
     chosen = registry.resolve(agents)
     existing = manifest.read()
     warnings: list[str] = []
+    hosts = {role_agents.HOST_OF_FORMAT.get(a.role_agents.get("format", "")) for a in chosen}
+    warnings += [f"--model for {host} ignored: {host} is not among the agents installed now."
+                 for host in sorted(set(overrides) - hosts)]
     added: list[dict] = []
     report: dict[str, dict] = {}
     done_dirs: dict[Path, str] = {}
