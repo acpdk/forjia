@@ -49,7 +49,11 @@ def test_problems_are_found(tmp_path):
 def test_ordinary_words_are_not_input(tmp_path):
     path = tmp_path / "text.csv"
     path.write_text("id,kind,text\na.1,tutorial,{jump} to press a lever with your weight.\n"
-                    "a.2,item_desc,A map. Worth a lot to someone.\n", encoding="utf-8")
+                    "a.2,item_desc,A map. Worth a lot to someone.\n"
+                    "a.3,item_flavor,The lock gives a soft click.\n"
+                    "a.4,objective,Hit 2 enemies with the lantern\n"
+                    "a.5,codex,Release control of the boat and drift.\n"
+                    "a.6,tutorial,{push} to push the square stone.\n", encoding="utf-8")
     assert check(path)[0] == 0
 
 
@@ -65,3 +69,13 @@ def test_missing_column_exits_2(tmp_path):
     path = tmp_path / "text.csv"
     path.write_text("id,text\na,b\n", encoding="utf-8")
     assert check(path)[0] == 2
+
+
+def test_device_words_in_instructions_are_found(tmp_path):
+    path = tmp_path / "text.csv"
+    path.write_text("id,kind,text\na.1,tutorial,Click on the door to open it.\n"
+                    "a.2,prompt,Press the Square button to block.\na.3,prompt,Press Tab.\n",
+                    encoding="utf-8")
+    code, out = check(path)
+    assert code == 1
+    assert len(out["data"]["problems"]) == 3

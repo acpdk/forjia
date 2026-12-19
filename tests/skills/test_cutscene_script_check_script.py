@@ -61,3 +61,15 @@ def test_no_scene_is_bad_input(tmp_path):
     script = tmp_path / "empty.fountain"
     script.write_text("Title: nothing\n", encoding="utf-8")
     assert run(script)[0] == 2
+
+
+def test_wrapped_dialogue_is_one_line_and_block_notes_apply(tmp_path):
+    script = tmp_path / "act.fountain"
+    script.write_text(
+        "INT. CABIN - NIGHT\n\n[[goal: g]]\n[[skip: yes]]\n\n"
+        "HARBOUR MASTER\nThree days and not one crossing.\n"
+        "Boats don't sit still for no reason. [[line: ferry.intro.001]]\n[[control: none]]\n\n"
+        "[[hold: 3s]]\n[[control: full]]\n", encoding="utf-8")
+    code, out = run(script, "--lines", LINES)
+    assert code == 0, out
+    assert out["data"]["lines"] == 1 and out["data"]["longest_no_control_s"] == 3

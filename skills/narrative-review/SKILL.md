@@ -34,7 +34,7 @@ bot logs.
 
 - Line tables (`dialogue-writing` format), cutscene scripts (`cutscene-script`), the game-text
   table (`game-text`), the story bible and `docs/style-bible.md` (writing voice).
-- Bot logs in `.forjia/bot-runs/` with `line`, `control` and `objective` events
+- Bot logs in `.forjia/bot-runs/` (one folder per run, `forjia play run --out`) with `line`, `control` and `objective` events
   (`playthrough-bot`, bridge reference).
 - `.forjia/decisions.json`. Thresholds are yours: take the defaults below and say what you chose.
 
@@ -55,10 +55,11 @@ agent or a bot run instead (autonomy contract in `game-orchestrator`).
 
 ## Workflow
 
-1. **Measure.** `python scripts/narrative_review.py prepare dialogue/lines.csv text/game-text.csv
-   --out .forjia/narrative/review.json`. It records measures, the flags (walls of text, thin bark
-   sets, stated feelings, "as you know" exposition, flat voices, lopsided choices) and caps each
-   flagged dimension at 2. Scores already written are kept.
+1. **Measure.** `python scripts/narrative_review.py prepare dialogue/lines.csv
+   cinematics/lines.csv text/game-text.csv --out .forjia/narrative/review.json`. It records
+   measures and the flags (walls of text, thin bark sets, stated feelings, "as you know"
+   exposition, flat voices, lopsided choices). `verdict` caps each flagged dimension at 2 from
+   the flags. Scores already written are kept.
 2. **Start a fresh reviewer.** An agent that did not write the text: in a one-shot run, the
    `reviewer` role; otherwise a new subagent with only this skill, the rubric and the files.
    The writer never scores its own text, because a writer reads what it meant, not what it wrote.
@@ -98,7 +99,7 @@ agent or a bot run instead (autonomy contract in `game-orchestrator`).
 
 | Scope | What changes |
 |---|---|
-| jam | `prepare` and `play` only; the reviewer scores voice, brevity and flow; floor 1. |
+| jam | `prepare` and `play` only; the reviewer writes notes on voice, brevity and flow and skips `verdict`. |
 | indie | All dimensions, floor 2, one fresh reviewer per round. |
 | aa | Floor 2, and 3 on voice and flow; a second reviewer on any score of 4; review per act. |
 | aaa | Floor 3; review per chapter and per localised language; scores tracked per build. |

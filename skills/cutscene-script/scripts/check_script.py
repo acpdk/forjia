@@ -65,6 +65,26 @@ def normal(text: str) -> str:
     return " ".join(text.split()).strip().lower()
 
 
+def note(scene: dict, key: str, value: str, problems: list[str], beats: list[dict]) -> None:
+    """Apply one [[key: value]] note: scene notes go on the scene, play notes onto beats."""
+    if key in ("goal", "skip"):
+        scene["notes"][key] = value
+    elif key == "control":
+        if value not in CONTROLS:
+            problems.append(f"{scene['heading']}: control must be one of "
+                            f"{', '.join(CONTROLS)}, got '{value}'")
+        else:
+            beats.append({"kind": "control", "value": value})
+    elif key == "interactive":
+        beats.append({"kind": "interactive", "value": value})
+    elif key == "hold":
+        match = HOLD_RE.match(value)
+        if not match:
+            problems.append(f"{scene['heading']}: hold must look like 4s, got '{value}'")
+        else:
+            beats.append({"kind": "hold", "seconds": float(match.group(1))})
+
+
 def parse(text: str) -> tuple[list[dict], list[str]]:
     """Return scenes (each a dict of notes and beats) and parse problems."""
     scenes: list[dict] = []
@@ -86,42 +106,33 @@ def parse(text: str) -> tuple[list[dict], list[str]]:
             continue
         only_note = NOTE_RE.fullmatch(stripped)
         if only_note:
-            key, value = only_note.group(1), only_note.group(2)
-            if key in ("goal", "skip"):
-                scene["notes"][key] = value
-            elif key == "control":
-                if value not in CONTROLS:
-                    problems.append(f"{scene['heading']}: control must be one of "
-                                    f"{', '.join(CONTROLS)}, got '{value}'")
-                scene["beats"].append({"kind": "control", "value": value})
-            elif key == "interactive":
-                scene["beats"].append({"kind": "interactive", "value": value})
-            elif key == "hold":
-                match = HOLD_RE.match(value)
-                if not match:
-                    problems.append(f"{scene['heading']}: hold must look like 4s, got '{value}'")
-                else:
-                    scene["beats"].append({"kind": "hold", "seconds": float(match.group(1))})
+            note(scene, only_note.group(1), only_note.group(2), problems, scene["beats"])
             index += 1
             continue
         next_line = lines[index + 1].strip() if index + 1 < len(lines) else ""
         if stripped and blank_before and CUE_RE.match(stripped) and next_line:
             speaker = speaker_key(stripped)
             index += 1
+            spoken: list[str] = []
+            line_id = ""
+            after: list[dict] = []  # notes inside the block take effect after the line
             while index < len(lines) and lines[index].strip():
                 body = lines[index].strip()
                 index += 1
                 if body.startswith("(") and body.endswith(")"):
                     continue
-                notes = dict(NOTE_RE.findall(body))
-                spoken = NOTE_RE.sub("", body).strip()
-                if not spoken and "line" in notes and scene["beats"] and \
-                        scene["beats"][-1]["kind"] == "line" and not scene["beats"][-1]["id"]:
-                    scene["beats"][-1]["id"] = notes["line"]
-                    continue
-                if spoken:
-                    scene["beats"].append({"kind": "line", "speaker": speaker, "text": spoken,
-                                           "id": notes.get("line", "")})
+                for key, value in NOTE_RE.findall(body):
+                    if key == "line":
+                        line_id = value
+                    else:
+                        note(scene, key, value, problems, after)
+                text_part = NOTE_RE.sub("", body).strip()
+                if text_part:
+                    spoken.append(text_part)
+            if spoken:
+                scene["beats"].append({"kind": "line", "speaker": speaker,
+                                       "text": " ".join(spoken), "id": line_id})
+            scene["beats"] += after
             continue
         if stripped and not NOTE_RE.fullmatch(stripped):
             scene["beats"].append({"kind": "action", "text": stripped})
@@ -201,11 +212,14 @@ def check(scenes: list[dict], table: dict[str, dict] | None, wpm: float,
 def load_table(path: Path) -> dict[str, dict]:
     if not path.is_file():
         raise InputError(f"line table not found: {path}")
-    with path.open(encoding="utf-8-sig", newline="") as handle:
-        reader = csv.DictReader(handle)
-        if not {"id", "speaker", "text"} <= set(reader.fieldnames or []):
-            raise InputError(f"{path}: needs the columns id, speaker, text")
-        return {(row.get("id") or "").strip(): row for row in reader}
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle)
+            if not {"id", "speaker", "text"} <= set(reader.fieldnames or []):
+                raise InputError(f"{path}: needs the columns id, speaker, text")
+            return {(row.get("id") or "").strip(): row for row in reader}
+    except UnicodeDecodeError as exc:
+        raise InputError(f"{path}: not UTF-8 text") from exc
 
 
 def emit(as_json: bool, ok: bool, summary: str, data: dict, code: int) -> int:
@@ -241,7 +255,11 @@ def main(argv: list[str] | None = None) -> int:
             raise InputError(f"{path}: larger than 5 MB")
         if args.wpm <= 0:
             raise InputError("--wpm must be positive")
-        scenes, problems = parse(path.read_text(encoding="utf-8-sig"))
+        try:
+            source = path.read_text(encoding="utf-8-sig")
+        except UnicodeDecodeError as exc:
+            raise InputError(f"{path}: not UTF-8 text") from exc
+        scenes, problems = parse(source)
         if not scenes:
             raise InputError(f"{path}: no scene heading (INT. / EXT. / .NAME) found")
         table = load_table(Path(args.lines)) if args.lines else None

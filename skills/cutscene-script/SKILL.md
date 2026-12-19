@@ -11,7 +11,8 @@ description: >
 
 # Cutscene script
 
-Delivers one `.fountain` script per story scene group (`cinematics/scripts/<act>.fountain`), in
+Delivers one `.fountain` script per story scene group (`cinematics/scripts/<act>.fountain`) and
+the line table of its scenes (`cinematics/lines.csv`, `dialogue-writing` format), in
 the plain-text screenplay format Fountain with ForjIA notes for the game: what each speaker wants,
 whether the scene can be skipped, when the player has control, playable beats and a line id on
 every line. `check_script.py` proves every scene has a goal and a skip rule, every line is in the
@@ -65,10 +66,12 @@ agent or a bot run instead (autonomy contract in `game-orchestrator`).
 4. **Mark play.** Put `[[interactive: ...]]` where the player acts, `[[control: none]]` where
    control is lost, `[[control: walk]]` or `[[control: full]]` where it comes back, and
    `[[hold: Ns]]` on action beats that take time.
-5. **Tie the lines.** Give each line `[[line: id]]` and add the same id, speaker and text to the
-   line table, so voice, subtitles and translation share one source.
+5. **Tie the lines.** Give each line `[[line: id]]` and add the same id, speaker and text to
+   `cinematics/lines.csv` (`dialogue-writing` format, ids prefixed with the scene, never reused
+   from `dialogue/lines.csv`), so voice, subtitles and translation share one source. Run
+   `dialogue-writing`'s `check_lines.py` on it too.
 6. **Check**: `python scripts/check_script.py cinematics/scripts/act1.fountain --lines
-   dialogue/lines.csv`. Fix and rerun. Ask the long-scene card when it reports a long stretch.
+   cinematics/lines.csv`. Fix and rerun. Ask the long-scene card when it reports a long stretch.
 7. **Hand off** the script to `storyboard-and-previs` (shots and animatic),
    `cinematics-and-camera` (in-engine sequence), `voice-and-dialogue-audio` (recording) and
    `narrative-review` (quality score).
@@ -97,7 +100,7 @@ agent or a bot run instead (autonomy contract in `game-orchestrator`).
 ## Review gate
 
 - **Script check** (always): `python scripts/check_script.py SCRIPT.fountain --lines
-  dialogue/lines.csv [--wpm 150] [--max-no-control 120] [--json]`. Pass: exit 0; every scene has
+  cinematics/lines.csv [--wpm 150] [--max-no-control 120] [--json]`. Pass: exit 0; every scene has
   a goal and a skip note, every line has a unique id found in the line table with the same speaker
   and text, no stretch without control over the limit, control returned before the end.
 - **Quality** (indie and up): `narrative-review` scores `flow`, `exposition` and `ludonarrative`
@@ -134,7 +137,7 @@ no scene keeps the player waiting too long."
 
 ## Related skills
 
-- `dialogue-writing`: voice, subtext and the line table the script points to.
+- `dialogue-writing`: voice, subtext and the line table format the script's lines use.
 - `storyboard-and-previs`: shots and animatic from the script.
 - `cinematics-and-camera`, `cinematography`: the in-engine sequence and the camera.
 - `voice-and-dialogue-audio`: recording the lines by id.

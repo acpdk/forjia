@@ -131,3 +131,36 @@ def test_play_without_line_events_fails_and_bad_log_is_exit_2(tmp_path):
     bad = tmp_path / "bad.jsonl"
     bad.write_text("{not json\n", encoding="utf-8")
     assert run("play", bad)[0] == 2
+
+
+def test_runs_in_different_folders_are_kept_apart(tmp_path):
+    for name in ("run-a", "run-b"):
+        (tmp_path / name).mkdir()
+        write_log(tmp_path / name / "events.jsonl", [
+            {"t": 0, "event": "run_start"},
+            {"t": 1, "event": "objective", "id": "o1", "state": "active", "text": "Go"},
+            {"t": 10, "event": "line", "id": "bark.guard.alert.01"},
+            {"t": 20, "event": "run_end"}])
+    code, env = run("play", tmp_path)
+    assert code == 0, env
+    assert len(env["data"]["runs"]) == 2
+
+
+def test_caps_come_from_flags_not_from_the_file(tmp_path):
+    table = tmp_path / "lines.csv"
+    table.write_text("id,speaker,text\nbark.guard.spotted.01,guard,There!\n", encoding="utf-8")
+    out = tmp_path / "review.json"
+    run("prepare", table, "--out", out)
+    scored(out, score=3)
+    data = json.loads(out.read_text(encoding="utf-8"))
+    data["caps"] = {"barks": "9"}
+    out.write_text(json.dumps(data), encoding="utf-8")
+    code, env = run("verdict", out)
+    assert code == 1
+    assert any(p.startswith("barks: score 3 is above the cap 2") for p in env["data"]["problems"])
+
+
+def test_non_utf8_table_is_exit_2(tmp_path):
+    table = tmp_path / "lines.csv"
+    table.write_bytes(b"id,speaker,text\na.1,x,\xff\xfe\n")
+    assert run("prepare", table, "--out", tmp_path / "r.json")[0] == 2

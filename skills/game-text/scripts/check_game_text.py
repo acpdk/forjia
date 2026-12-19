@@ -38,7 +38,7 @@ for stream in (sys.stdout, sys.stderr):
 KINDS = {
     "button": 24, "menu_item": 32, "menu_title": 32, "tab": 20, "setting": 40,
     "setting_desc": 140, "prompt": 60, "tutorial": 140, "objective": 80, "quest_name": 40,
-    "quest_log": 300, "item_name": 28, "item_desc": 160, "item_flavor": 200,
+    "quest_log": 400, "item_name": 28, "item_desc": 160, "item_flavor": 200,
     "tooltip": 140, "notification": 60, "achievement_name": 32, "achievement_desc": 100,
     "loading_tip": 140, "error": 120, "credits": 200, "codex": 1200, "note": 1200,
 }
@@ -47,15 +47,23 @@ MAX_TUTORIAL_SENTENCES = 2  # one instruction and one reason; common practice
 MAX_BYTES = 20_000_000
 ID_RE = re.compile(r"^[a-z0-9_]+(?:\.[a-z0-9_]+)*$")
 POSITIONAL_RE = re.compile(r"\{\}|\{\d+\}|%\d*\$?[sdif]")
-KEYS = (r"space(?:bar)?|enter|return|shift|ctrl|control|alt|tab|esc(?:ape)?|backspace|"
-        r"lmb|rmb|mmb|left[- ]click|right[- ]click|left mouse(?: button)?|"
-        r"right mouse(?: button)?|mouse ?wheel|"
-        r"r1|r2|l1|l2|r3|l3|rb|lb|rt|lt|zl|zr|triangle|square|circle|cross|"
-        r"d-?pad|(?-i:[A-Z0-9])")
+# Key names that only mean a key or button (no ordinary English word).
+NAMED_KEYS = (r"space(?:bar)?|enter|shift|ctrl|alt|esc(?:ape)?|backspace|"
+              r"lmb|rmb|mmb|left[- ]click|right[- ]click|left mouse(?: button)?|"
+              r"right mouse(?: button)?|mouse ?wheel|"
+              r"r1|r2|l1|l2|r3|l3|rb|lb|rt|lt|zl|zr|d-?pad")
+# Words that are keys only right after an input verb and before "to", a comma or the end.
+AMBIGUOUS_KEYS = r"tab|return|control|triangle|square|circle|cross|(?-i:[A-Z0-9])"
+END = r"(?=\s+(?:to|and|or|then)\b|\s*[.,!?:;]|\s*$)"
 HARD_INPUT_RE = re.compile(
-    rf"\b(?:press|hold|tap|push|release|click|hit)\s+(?:the\s+)?\[?(?:{KEYS})\]?(?=[\s.,!?:;]|$)"
-    rf"|\[(?:{KEYS})\]|\b(?:lmb|rmb|left[- ]click|right[- ]click)\b|\bclick\b",
+    rf"\b(?:press|hold|tap|push|release|click|hit)\s+(?:the\s+)?\[?(?:{NAMED_KEYS})\]?(?!\w)"
+    rf"|\b(?:press|hold|tap|push|release|hit)\s+(?:the\s+)?\[?(?:{AMBIGUOUS_KEYS})\]?(?:\s+button)?{END}"
+    rf"|\[(?:{NAMED_KEYS}|{AMBIGUOUS_KEYS})\]"
+    rf"|\b(?:lmb|rmb|left[- ]click|right[- ]click)\b",
     re.IGNORECASE)
+# In instructions, "click" names the mouse; in flavour text it is a sound.
+CLICK_RE = re.compile(r"\bclick(?:ing)?\s+(?:on|to|the|a|an)\b", re.IGNORECASE)
+INSTRUCTION_KINDS = ("prompt", "tutorial", "button", "tooltip", "notification", "objective")
 SENTENCE_RE = re.compile(r"[.!?]+(?:\s|$)")
 
 
@@ -68,12 +76,16 @@ def load(path: Path) -> list[dict]:
         raise InputError(f"file not found: {path}")
     if path.stat().st_size > MAX_BYTES:
         raise InputError(f"{path}: larger than 20 MB")
-    with path.open(encoding="utf-8-sig", newline="") as handle:
-        reader = csv.DictReader(handle)
-        missing = {"id", "kind", "text"} - set(reader.fieldnames or [])
-        if missing:
-            raise InputError(f"missing column(s): {', '.join(sorted(missing))}")
-        return [{k: (v or "").strip() for k, v in row.items() if k} for row in reader]
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle)
+            missing = {"id", "kind", "text"} - set(reader.fieldnames or [])
+            if missing:
+                raise InputError(f"missing column(s): {', '.join(sorted(missing))}")
+            return [{k: (v or "").strip() for k, v in row.items()
+                     if isinstance(k, str) and isinstance(v, str | None)} for row in reader]
+    except UnicodeDecodeError as exc:
+        raise InputError(f"{path}: not UTF-8 text") from exc
 
 
 def limit_of(row: dict) -> int | None:
@@ -120,7 +132,8 @@ def analyse(rows: list[dict], expansion: float) -> tuple[list[str], list[str], d
             elif len(text) * expansion > limit:
                 warnings.append(f"{where}: {len(text)} characters may not fit {limit} after "
                                 f"translation (x{expansion:g})")
-        hard = HARD_INPUT_RE.search(text)
+        hard = HARD_INPUT_RE.search(text) or \
+            (CLICK_RE.search(text) if kind in INSTRUCTION_KINDS else None)
         if hard:
             problems.append(f"{where}: hard-coded input '{hard.group(0).strip()}'; use an "
                             "action token like {jump} so the active device's glyph shows")

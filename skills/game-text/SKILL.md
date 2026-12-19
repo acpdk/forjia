@@ -65,14 +65,14 @@ agent or a bot run instead (autonomy contract in `game-orchestrator`).
    lore card. Information first, then voice; jokes only in flavour rungs.
 5. **Check**: `python scripts/check_game_text.py text/game-text.csv`. Fix and rerun.
 6. **Hand off**: `python scripts/check_game_text.py text/game-text.csv --strings >
-   locale/game-text.en.csv` for `localization`; the table to `narrative-review` (dimension
+   text/game-text.strings.csv` for `localization`; the table to `narrative-review` (dimension
    `systems_text`) and to the UI tasks that show it.
 
 ## Defaults
 
 | Decision | Default | Source |
 |---|---|---|
-| Length per kind | button 24, menu item 32, prompt 60, objective 80, tutorial 140, tooltip 140, item name 28, item description 160, quest log 300, achievement name 32 and description 100, loading tip 140 characters (full list in the script) | common practice for UI text that must survive translation |
+| Length per kind | button 24, menu item 32, prompt 60, objective 80, tutorial 140, tooltip 140, item name 28, item description 160, quest log 400 (the `quest-design` journal limit), achievement name 32 and description 100, loading tip 140 characters (full list in the script) | common practice for UI text that must survive translation |
 | Translation growth | warn when the text times 1.3 does not fit | common practice; many languages run about 30% longer than English |
 | Input in text | action tokens (`{jump}`) resolved to the active device's glyph | `ux-onboarding` default; Xbox Accessibility Guideline 107 (remapping) |
 | Tutorial prompt | one instruction, at most 2 sentences | common practice |

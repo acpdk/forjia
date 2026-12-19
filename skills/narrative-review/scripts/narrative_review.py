@@ -86,17 +86,22 @@ def read_table(path: Path) -> list[dict]:
         raise InputError(f"file not found: {path}")
     if path.stat().st_size > MAX_BYTES:
         raise InputError(f"{path}: larger than 50 MB")
-    with path.open(encoding="utf-8-sig", newline="") as handle:
-        reader = csv.DictReader(handle)
-        fields = set(reader.fieldnames or [])
-        if not {"id", "text"} <= fields:
-            raise InputError(f"{path}: needs at least the columns id and text")
-        rows = []
-        for row in reader:
-            row = {k: (v or "").strip() for k, v in row.items() if k}
-            row["_file"] = path.name
-            rows.append(row)
-        return rows
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle)
+            fields = set(reader.fieldnames or [])
+            if not {"id", "text"} <= fields:
+                raise InputError(f"{path}: needs at least the columns id and text")
+            rows = []
+            for row in reader:
+                row = {k: (v or "").strip() for k, v in row.items()
+                       if isinstance(k, str) and isinstance(v, str | None)}
+                row.setdefault("id", "")
+                row.setdefault("text", "")
+                rows.append(row)
+            return rows
+    except UnicodeDecodeError as exc:
+        raise InputError(f"{path}: not UTF-8 text") from exc
 
 
 def words(text: str) -> list[str]:
@@ -213,12 +218,14 @@ def verdict(args) -> tuple[bool, str, dict, list[str]]:
         raise InputError(f"file not found: {path}")
     try:
         review = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         raise InputError(f"{path}: not JSON ({exc})") from exc
     scores = review.get("scores") if isinstance(review, dict) else None
     if not isinstance(scores, dict):
         raise InputError(f"{path}: no scores object; run prepare first")
-    caps = review.get("caps") or {}
+    # Caps come from the measured flags, never from a value the reviewer could edit.
+    flags = review.get("flags") if isinstance(review.get("flags"), dict) else {}
+    caps = {dim: CAP for dim in flags if dim in DIMENSIONS}
     problems, gaps, total, reached, not_applicable = [], [], 0, 0, 0
     for dim in DIMENSIONS:
         entry = scores.get(dim)
@@ -274,7 +281,11 @@ def read_events(paths: list[str]) -> dict[str, list[dict]]:
     for path in found:
         if path.stat().st_size > MAX_BYTES:
             raise InputError(f"{path}: larger than 50 MB")
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError as exc:
+            raise InputError(f"{path}: not UTF-8 text") from exc
+        for number, line in enumerate(text.splitlines(), 1):
             if not line.strip():
                 continue
             try:
@@ -284,7 +295,7 @@ def read_events(paths: list[str]) -> dict[str, list[dict]]:
             t = event.get("t") if isinstance(event, dict) else None
             if isinstance(t, bool) or not isinstance(t, int | float):
                 raise InputError(f"{path}:{number}: event needs a numeric t")
-            runs[f"{path.name}:{event.get('run', '?')}"].append(event)
+            runs[f"{path}:{event.get('run', '?')}"].append(event)
     for events in runs.values():
         events.sort(key=lambda e: e["t"])
     return runs
