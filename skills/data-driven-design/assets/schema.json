@@ -1,0 +1,26 @@
+{
+  "_about": "Schema for two tables of an action RPG. Copy to data/schema.json; checked by scripts/data_lint.py.",
+  "tables": {
+    "ammo": {
+      "file": "ammo.json",
+      "key": "id",
+      "fields": {
+        "name_key": {"type": "string", "required": true},
+        "stack": {"type": "integer", "required": true, "min": 1, "max": 999}
+      }
+    },
+    "weapons": {
+      "file": "weapons.json",
+      "key": "id",
+      "fields": {
+        "name_key": {"type": "string", "required": true},
+        "damage": {"type": "number", "required": true, "min": 0, "max": 500},
+        "rate_per_s": {"type": "number", "required": true, "min": 0.1, "max": 30},
+        "kind": {"type": "string", "required": true, "enum": ["melee", "bow", "gun"]},
+        "ammo": {"type": "ref", "table": "ammo"},
+        "upgrades_to": {"type": "list", "items": "ref", "table": "weapons"},
+        "two_handed": {"type": "bool"}
+      }
+    }
+  }
+}

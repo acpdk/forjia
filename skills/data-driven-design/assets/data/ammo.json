@@ -1,0 +1,4 @@
+[
+  {"id": "ammo.arrow", "name_key": "AMMO_ARROW", "stack": 50},
+  {"id": "ammo.bolt", "name_key": "AMMO_BOLT", "stack": 30}
+]

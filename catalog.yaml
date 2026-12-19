@@ -135,6 +135,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  data-driven-design:
+    layer: craft
+    source: forjia
+    review: forjia
   decision-cards:
     layer: core
     source: forjia
@@ -175,6 +179,10 @@ skills:
     upstream_path: skills/ebitengine/ebitengine-game
     review: adopted
   economy-and-balancing:
+    layer: craft
+    source: forjia
+    review: forjia
+  ecs-architecture:
     layer: craft
     source: forjia
     review: forjia
@@ -405,6 +413,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  lod-hlod:
+    layer: craft
+    source: forjia
+    review: forjia
   love2d-core:
     layer: engines
     source: "upstream@70affc7"
@@ -419,6 +431,10 @@ skills:
     source: forjia
     review: forjia
   menu-system:
+    layer: craft
+    source: forjia
+    review: forjia
+  modding-support:
     layer: craft
     source: forjia
     review: forjia
@@ -439,6 +455,10 @@ skills:
     source: forjia
     review: forjia
   netcode-authoritative:
+    layer: craft
+    source: forjia
+    review: forjia
+  open-world-streaming:
     layer: craft
     source: forjia
     review: forjia
@@ -618,6 +638,10 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/genres/survival-crafting
     review: adopted
+  terrain-systems:
+    layer: craft
+    source: forjia
+    review: forjia
   texture-painting:
     layer: tools
     source: forjia
@@ -755,6 +779,10 @@ skills:
     upstream_path: skills/unreal/unreal-packaging
     review: adopted
   ux-onboarding:
+    layer: craft
+    source: forjia
+    review: forjia
+  vegetation-foliage:
     layer: craft
     source: forjia
     review: forjia
