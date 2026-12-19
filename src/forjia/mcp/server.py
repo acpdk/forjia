@@ -15,8 +15,11 @@ from forjia.envelope import Envelope, ForjiaError, ToolMissing
 SERVER_NAME = "forjia"
 MCP_HINT = "uv tool install --force 'forjia[mcp,images]'  (or: pip install mcp)"
 INSTRUCTIONS = (
-    "Game-development toolkit. Start with skills_list and skill_read('gamedev-router') to pick "
-    "the right procedure; every tool returns {ok, summary, data, warnings, next}."
+    "ForjIA game-development skills and toolkit. When the person wants to make a new game, "
+    "load the gamedev-start skill first; for any request about an existing game (game.yaml or "
+    ".forjia/ in the folder), load gamedev-router first, which names the next skills. If your "
+    "skill tool does not list a skill, read it with skill_read(name). Follow a loaded skill's "
+    "workflow step by step. Every tool returns {ok, summary, data, warnings, next}."
 )
 log = logging.getLogger("forjia")
 

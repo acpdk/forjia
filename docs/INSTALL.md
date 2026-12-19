@@ -56,7 +56,8 @@ What it does:
    fetched by uv when needed).
 3. `forjia install`: links every skill into each detected agent, registers the `forjia` MCP
    server with it and, in Claude Code, OpenCode, Codex and Gemini CLI, writes the eight role
-   agents of a one-shot run (see below).
+   agents of a one-shot run (see below), and adds a short ForjIA block to the always-loaded
+   instructions file of Claude Code and Codex (see [The instructions block](#the-instructions-block)).
 4. `forjia doctor`: checks that the skills, the MCP registration and the tools respond.
 
 ## Where the skills go
@@ -71,6 +72,34 @@ What it does:
 | Cursor | `~/.cursor/skills` | `.cursor/skills` | `~/.cursor/mcp.json` |
 | VS Code (Copilot) | `~/.copilot/skills` | `.github/skills` | `.vscode/mcp.json` |
 | Any other agent | `~/.agents/skills` | `.agents/skills` | add `forjia mcp` as a stdio server |
+
+## The instructions block
+
+ForjIA has about 200 skills. Claude Code and Codex do not show every skill description to the
+model, so without help they may not notice that "make me a game" belongs to `gamedev-start`:
+
+- Claude Code fits the skill listing into 1% of the context window and drops the descriptions
+  of the least-used skills first
+  ([docs](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)).
+- Codex CLI 0.176.0 and later list only skill names and locations by default
+  ([docs](https://learn.chatgpt.com/docs/build-skills)).
+
+OpenCode lists every skill with its description at each step, so it needs no block. For Claude
+Code and Codex, `forjia install` adds a block between `<!-- forjia:start ... -->` and
+`<!-- forjia:end -->` to the file the agent reads in every session: it names the entry skills
+(`gamedev-start`, `gamedev-router`, `game-orchestrator`) and how to load any skill by path or
+with the MCP tool `skill_read`.
+
+| Agent | File (user) | File (project) |
+|---|---|---|
+| Claude Code | `~/.claude/CLAUDE.md` | `CLAUDE.md` |
+| Codex CLI, ChatGPT desktop | `~/.codex/AGENTS.md` | `AGENTS.md` |
+
+Your own text in the file is kept; a re-install refreshes only the block and `forjia uninstall`
+removes only the block. If `~/.codex/AGENTS.override.md` exists, Codex reads it instead of
+`AGENTS.md`, and install warns you to copy the block there. `--no-instructions` skips the block.
+In Claude Code you can also raise the listing budget with the `skillListingBudgetFraction`
+setting (for example `0.03`) so more descriptions stay visible.
 
 ## Role agents for one-shot runs
 
@@ -109,6 +138,7 @@ forjia install --agents claude-code,codex   # only these agents
 forjia install --scope project              # into the current project instead of your user folder
 forjia install --copy                       # copy instead of symlink (Windows without developer mode)
 forjia install --no-mcp                     # skills only
+forjia install --no-instructions            # no ForjIA block in CLAUDE.md or AGENTS.md
 forjia install --budget min                 # role agents for the token budget: max, balanced, min
 forjia install --model codex:cheap=gpt-6-luna            # one tier's model in one agent
 forjia install --strong-model anthropic/claude-opus-5-5   # OpenCode: strongest and strong tiers

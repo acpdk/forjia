@@ -5,7 +5,15 @@ from __future__ import annotations
 from pathlib import Path
 
 from forjia.envelope import BadInput, Envelope, ok
-from forjia.install import manifest, mcp_register, registry, role_agents, skills_link, source
+from forjia.install import (
+    instructions,
+    manifest,
+    mcp_register,
+    registry,
+    role_agents,
+    skills_link,
+    source,
+)
 
 SKILL_ACTIONS = ("linked", "copied", "refreshed", "present")
 
@@ -46,7 +54,7 @@ def install(agents: str = "auto", scope: str = "user", copy: bool = False,
             mcp: bool = True, dry_run: bool = False,
             fast_model: str | None = None, strong_model: str | None = None,
             budget: str = role_agents.DEFAULT_BUDGET,
-            models: list[str] | None = None) -> Envelope:
+            models: list[str] | None = None, guide: bool = True) -> Envelope:
     if budget not in role_agents.budgets():
         raise BadInput(f"--budget {budget!r} must be one of {', '.join(role_agents.budgets())}")
     overrides = model_overrides(models, fast_model, strong_model)
@@ -84,6 +92,12 @@ def install(agents: str = "auto", scope: str = "user", copy: bool = False,
             agent_report["role_agents"] = roles
         added += entries
         warnings += more
+        if guide:
+            entry, more = instructions.install(agent, scope, project, dest_root, dry_run)
+            if entry:
+                agent_report["instructions"] = entry["file"]
+                added.append(entry)
+            warnings += more
         if mcp:
             entry, more = mcp_register.register(agent, scope, project,
                                                 mcp_register.forjia_command(), dry_run)
@@ -145,6 +159,8 @@ def uninstall(agents: str | None = None, scope: str | None = None,
 def _undo(entry: dict, dry_run: bool) -> list[str]:
     if entry["kind"] == "role-agent":
         return role_agents.uninstall(entry, dry_run)
+    if entry["kind"] == instructions.KIND:
+        return instructions.uninstall(entry, dry_run)
     if entry["kind"] != "skill":
         return mcp_register.unregister(entry, dry_run)
     path = Path(entry["path"])
