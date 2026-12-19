@@ -6,8 +6,8 @@ description: >
   command per platform, size against the build budget, a check that no source art, secrets or
   editor folders leak into the build, a SHA-256 manifest, and signing notes. Use when the user
   says "make a build", "export the game", "the exe won't start", or "the build is huge". Not for
-  store pages and uploads (use itch-publish or steam-publish) or the full launch list (use
-  release-checklist).
+  store pages and uploads (use the store's publish skill, such as steam-publish) or the full
+  launch list (use release-checklist).
 ---
 
 # Build and ship
@@ -23,8 +23,8 @@ and has a manifest that proves the uploaded files are the ones that were tested.
 - "The export fails", "templates missing", "the exe won't start on another PC", "build too big".
 - Before handing folders to an upload skill.
 
-**Not this skill:** store pages, upload commands and branches (upstream `itch-publish`,
-`steam-publish`), the whole launch checklist (`release-checklist`), choosing and measuring budgets
+**Not this skill:** store pages, upload commands and branches (`itch-publish`, `steam-publish`,
+`epic-publish`, `gog-publish`, `google-play-publish`, `apple-publish`), the whole launch checklist (`release-checklist`), choosing and measuring budgets
 (`performance-budgets`), engine scripting and build scripts' code (engine skills), testing the
 build's gameplay (`verify`, `playtesting`).
 
@@ -82,8 +82,9 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    hidden itch.io page.
 6. **Sign** where the platform needs it (reference, Signing); ask the signing card first. The user runs the signing
    commands with their certificate; then re-run `ship_check.py` and keep the new manifest.
-7. **Hand over.** Give the folders, manifests and version string to `itch-publish` or
-   `steam-publish`. Record the build in the filled build matrix.
+7. **Hand over.** Give the folders, manifests and version string to the store's publish skill
+   (`itch-publish`, `steam-publish`, `epic-publish`, `gog-publish`, `google-play-publish`,
+   `apple-publish`). Record the build in the filled build matrix.
 
 ## Defaults
 
@@ -168,7 +169,8 @@ installed and confirm it reaches the menu."
 - `verify`, `playtesting`: testing the game itself.
 - Engine skills (`engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`): presets, build
   scripts and engine settings.
-- Upstream `itch-publish`, `steam-publish`: uploads, channels, depots and branches.
+- `itch-publish`, `steam-publish`, `epic-publish`, `gog-publish`, `google-play-publish`,
+  `apple-publish`: uploads, tracks, branches and store review.
 - `decision-cards`: how every question here is asked.
 
 ## Sources
