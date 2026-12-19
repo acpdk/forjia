@@ -1,0 +1,382 @@
+"""The playthrough bot: routes, the brain against a simulated game speaking the bridge
+protocol, the completion check, bridge installs, and real Godot and browser runs when those
+tools are installed."""
+
+from __future__ import annotations
+
+import json
+import math
+import shutil
+import socket
+import subprocess
+import threading
+from pathlib import Path
+
+import pytest
+
+from forjia.env.tools import locate
+from forjia.play import route as routes
+from forjia.play.brain import Bot
+from forjia.play.session import BridgeError, Session
+
+FIXTURE = Path(__file__).parent / "fixtures" / "godot_bot"
+ROUTE = {
+    "level": "level-01", "start": "res://level.tscn",
+    "controls": {"move": ["move_left", "move_right", "move_up", "move_down"],
+                 "interact": "interact"},
+    "goal": {"level.complete": True}, "timeout_s": 60, "stuck_s": 3, "reach": 12,
+    "steps": [{"go": "npc:keeper"}, {"talk": "npc:keeper"}, {"capture": "talked"},
+              {"expect": {"quest.keeper": "done"}}, {"go": "exit:door"}],
+}
+
+
+class FakeGame(threading.Thread):
+    """A top-down level speaking the bridge protocol: keeper, door, a wall at x = 300."""
+
+    def __init__(self, address: str, rotate: float = 0.0, cheats: bool = False,
+                 pit: tuple[float, float] | None = None, token: str | None = None):
+        super().__init__(daemon=True)
+        host, port, real_token = address.split(":")
+        self.address = (host, int(port))
+        self.token = token or real_token
+        self.rotate = math.radians(rotate)
+        self.cheats = cheats
+        self.pit = pit
+        self.x = self.y = 0.0
+        self.lines = 0
+        self.talked = self.complete = self.dead = False
+        self.frame = 0
+        self.pressed: set[str] = set()
+
+    def step(self, hold: dict) -> None:
+        if "interact" in hold and "interact" not in self.pressed:
+            if self.lines:
+                self.lines -= 1
+                self.talked = self.lines == 0
+            elif math.dist((self.x, self.y), (160, 40)) < 24:
+                self.lines = 2
+        self.pressed = set(hold)
+        if not self.lines and not self.dead:
+            dx = hold.get("move_right", 0) - hold.get("move_left", 0)
+            dy = hold.get("move_down", 0) - hold.get("move_up", 0)
+            c, s = math.cos(self.rotate), math.sin(self.rotate)
+            nx = self.x + (dx * c - dy * s) * 2
+            ny = self.y + (dx * s + dy * c) * 2
+            if nx < 300:
+                self.x, self.y = nx, ny
+        if self.pit and math.dist((self.x, self.y), self.pit) < 10:
+            self.dead = True
+        if self.talked and math.dist((self.x, self.y), (160, 160)) < 24:
+            self.complete = True
+        self.frame += 1
+
+    def run(self) -> None:
+        conn = socket.create_connection(self.address)
+        reader = conn.makefile("r")
+        send = lambda m: conn.sendall((json.dumps(m) + "\n").encode())  # noqa: E731
+        send({"hello": self.token, "engine": "fake", "fps": 60, "capture": True,
+              "actions": ["move_left", "move_right", "move_up", "move_down", "interact"]})
+        for line in reader:
+            command = json.loads(line)
+            if command.get("quit"):
+                break
+            for _ in range(command["frames"]):
+                self.step(command["hold"])
+            captured = None
+            if command.get("capture"):
+                Path(command["capture"]).write_bytes(b"\x89PNG fake")
+                captured = command["capture"]
+            send({"tick": command["tick"], "t": self.frame / 60,
+                  "state": {"player.position": [self.x, self.y], "dialogue.open": self.lines > 0,
+                            "quest.keeper": "done" if self.talked else "todo",
+                            "level.complete": self.complete, "player.dead": self.dead,
+                            "debug.cheats": self.cheats},
+                  "targets": {"npc:keeper": [160, 40], "exit:door": [160, 160],
+                              "item:beyond-wall": [400, 0]},
+                  "events": [], "captured": captured})
+        conn.close()
+
+
+def play(tmp_path: Path, route: dict, **game) -> dict:
+    session = Session(accept_timeout=10, reply_timeout=10)
+    FakeGame(session.address(), **game).start()
+    try:
+        session.accept()
+        return Bot(session, {**routes.DEFAULTS, **route}, tmp_path / "run").run()
+    finally:
+        session.close()
+
+
+def events(result: dict) -> list[dict]:
+    return [json.loads(line) for line in Path(result["events"]).read_text().splitlines()]
+
+
+def test_valid_route_has_no_problems():
+    assert routes.problems(ROUTE) == []
+
+
+@pytest.mark.parametrize("change, expected", [
+    ({"steps": [{"set": {"level.complete": True}}]}, "not allowed"),
+    ({"steps": [{"teleport": [1, 2]}]}, "not allowed"),
+    ({"steps": [{"fly": "x"}]}, "unknown operation"),
+    ({"goal": None}, "goal is required"),
+    ({"steps": [{"press": "jump"}]}, "not one of the route's controls"),
+    ({"controls": {"move": ["a", "b"]}, "steps": [{"talk": "npc:x"}]}, "talk needs"),
+    ({"policy": "single"}, "single-action route needs"),
+    ({"steps": [{"go": "npc:x", "press": "interact"}]}, "exactly one operation"),
+])
+def test_route_problems(change, expected):
+    route = {**ROUTE, **change}
+    if change.get("goal", 0) is None:
+        route.pop("goal")
+    assert any(expected in p for p in routes.problems(route))
+
+
+def test_validate_command(tmp_path, forjia):
+    good, bad = tmp_path / "good.json", tmp_path / "bad.json"
+    good.write_text(json.dumps(ROUTE), encoding="utf-8")
+    bad.write_text(json.dumps({**ROUTE, "steps": [{"cheat": "god"}]}), encoding="utf-8")
+    assert forjia("play", "validate", good)[0] == 0
+    code, envelope = forjia("play", "validate", good, bad)
+    assert code == 1 and envelope["data"]["routes"][str(bad)]
+
+
+def test_scripted_route_wins_and_logs_the_bot_run_format(tmp_path):
+    result = play(tmp_path, ROUTE)
+    assert result["outcome"] == "win" and result["passed"], result
+    assert result["captures"] and result["captures"][0].endswith("talked.png")
+    log = events(result)
+    assert log[0]["event"] == "run_start" and "interact" in log[0]["actions_available"]
+    assert log[-1] == {**log[-1], "event": "run_end", "result": "win"}
+    assert any(e["event"] == "calibrated" for e in log)
+
+
+def test_rotated_controls_are_learned_by_calibration(tmp_path):
+    result = play(tmp_path, ROUTE, rotate=90)
+    assert result["outcome"] == "win", result
+
+
+def test_a_wall_makes_the_bot_stuck_with_the_failed_step(tmp_path):
+    result = play(tmp_path, {**ROUTE, "steps": [{"go": "item:beyond-wall"}]})
+    assert result["outcome"] == "stuck" and not result["passed"]
+    assert result["failed_step"] == {"index": 1, "op": "go", "arg": "item:beyond-wall"}
+    assert any(e["event"] == "stuck" for e in events(result))
+    assert events(result)[-1]["result"] == "quit"
+
+
+def test_explore_finishes_and_skips_unreachable_targets(tmp_path):
+    route = {**ROUTE, "policy": "explore", "steps": []}
+    result = play(tmp_path, route)
+    assert result["outcome"] == "win", result
+
+
+def test_explore_reports_unreachable_when_the_goal_needs_them(tmp_path):
+    route = {**ROUTE, "policy": "explore", "steps": [], "goal": {"never": True},
+             "timeout_s": 120}
+    result = play(tmp_path, route)
+    assert result["outcome"] == "stuck" and "item:beyond-wall" in result["unreachable"]
+
+
+def test_cheats_never_pass(tmp_path):
+    result = play(tmp_path, ROUTE, cheats=True)
+    assert result["outcome"] == "win" and result["cheats"] and not result["passed"]
+
+
+def test_death_loses_and_timeout_times_out(tmp_path):
+    result = play(tmp_path / "a", ROUTE, pit=(80, 20))
+    assert result["outcome"] == "lose" and result["deaths"] == 1
+    result = play(tmp_path / "b", {**ROUTE, "timeout_s": 2})
+    assert result["outcome"] == "timeout"
+
+
+def test_a_wrong_token_is_refused():
+    session = Session(accept_timeout=10, reply_timeout=10)
+    FakeGame(session.address(), token="intruder").start()
+    with pytest.raises(BridgeError, match="token"):
+        session.accept()
+    session.close()
+
+
+def result_file(folder: Path, **fields) -> Path:
+    folder.mkdir(parents=True)
+    value = {"level": "level-01", "start": "res://l1.tscn", "policy": "scripted",
+             "outcome": "win", "passed": True, "cheats": False, "log_errors": [],
+             "seconds": 30, **fields}
+    (folder / "result.json").write_text(json.dumps(value), encoding="utf-8")
+    return folder
+
+
+def test_check_needs_every_level_from_its_start(tmp_path, forjia):
+    runs = tmp_path / "runs"
+    result_file(runs / "a")
+    result_file(runs / "b", level="level-02", start="res://boss_test.tscn")
+    result_file(runs / "c", level="level-03", outcome="stuck", passed=False,
+                reason="no closer to npc:keeper", failed_step={"index": 2, "op": "go"})
+    result_file(runs / "d", level="level-04", policy="random")
+    progression = tmp_path / "progression.json"
+    progression.write_text(json.dumps({"levels": [
+        {"id": "level-01", "start": "res://l1.tscn"}, {"id": "level-02", "start": "res://l2.tscn"},
+        {"id": "level-03"}, {"id": "level-04"}, {"id": "level-05"}]}), encoding="utf-8")
+    code, envelope = forjia("play", "check", runs, "--levels", progression)
+    rows = {r["level"]: r for r in envelope["data"]["levels"]}
+    assert code == 1 and rows["level-01"]["passed"]
+    assert "level's start" in rows["level-02"]["reason"]
+    assert "step 2 (go)" in rows["level-03"]["reason"]
+    assert rows["level-04"]["reason"] == "no scripted or explore run"
+    assert rows["level-05"]["reason"] == "never run"
+    code, envelope = forjia("play", "check", runs, "--levels", progression, "--first", "1")
+    assert code == 0 and envelope["warnings"] == []
+    code, envelope = forjia("play", "check", runs, "--levels", progression, "--first", "1",
+                            "--full-game")
+    assert code == 1 and envelope["data"]["levels"][-1]["level"] == "game"
+
+
+def test_check_refuses_cheats_and_engine_errors(tmp_path, forjia):
+    result_file(tmp_path / "a", cheats=True, passed=False)
+    result_file(tmp_path / "b", level="level-02", log_errors=["1x ERROR: boom"])
+    code, envelope = forjia("play", "check", tmp_path)
+    reasons = [r["reason"] for r in envelope["data"]["levels"]]
+    assert code == 1 and "cheats" in reasons[0] and "boom" in reasons[1]
+
+
+def test_bridge_install_never_overwrites(tmp_path, forjia):
+    project = tmp_path / "unreal"
+    (project / "Source" / "Lantern").mkdir(parents=True)
+    (project / "Source" / "Lantern" / "Lantern.Build.cs").write_text("//", encoding="utf-8")
+    code, envelope = forjia("play", "bridge", "--engine", "unreal", "--project", project,
+                            "--dry-run")
+    assert code == 0 and len(envelope["data"]["written"]) == 2
+    assert not (project / "Source" / "Lantern" / "ForjiaBot").exists()
+    forjia("play", "bridge", "--engine", "unreal", "--project", project)
+    header = project / "Source" / "Lantern" / "ForjiaBot" / "ForjiaBotBridge.h"
+    header.write_text("// mine", encoding="utf-8")
+    code, envelope = forjia("play", "bridge", "--engine", "unreal", "--project", project)
+    assert len(envelope["data"]["kept"]) == 2 and header.read_text() == "// mine"
+    assert forjia("play", "bridge", "--engine", "unity", "--project", tmp_path / "u",)[0] == 2
+
+
+def test_run_dry_run_hides_the_token_and_launches_nothing(tmp_path, forjia):
+    route = tmp_path / "route.json"
+    route.write_text(json.dumps({**ROUTE, "start": "Level01"}), encoding="utf-8")
+    code, envelope = forjia("play", "run", route, "--engine", "unity", "--project", tmp_path,
+                            "--build", tmp_path / "Game.x86_64", "--out", tmp_path / "o",
+                            "--dry-run")
+    assert code == 0 and "-forjiaBot" in envelope["data"]["command"]
+    assert any(a.endswith(":<token>") for a in envelope["data"]["command"])
+    assert not (tmp_path / "o").exists()
+
+
+def test_unity_and_unreal_need_a_build(tmp_path, forjia):
+    route = tmp_path / "route.json"
+    route.write_text(json.dumps(ROUTE), encoding="utf-8")
+    for engine in ("unity", "unreal"):
+        code, _ = forjia("play", "run", route, "--engine", engine, "--project", tmp_path,
+                         "--dry-run")
+        assert code == 2
+
+
+@pytest.mark.skipif(locate("godot") is None, reason="Godot not found (set FORJIA_GODOT)")
+def test_godot_bot_finishes_the_fixture_level(tmp_path, forjia):
+    project = tmp_path / "game"
+    shutil.copytree(FIXTURE, project)
+    code, envelope = forjia("play", "run", project / "route.json", "--engine", "godot",
+                            "--project", project, "--out", tmp_path / "run")
+    assert code == 0, envelope
+    assert envelope["data"]["outcome"] == "win" and envelope["data"]["log_errors"] == []
+    wall = project / "wall.json"
+    route = json.loads((project / "route.json").read_text(encoding="utf-8"))
+    wall.write_text(json.dumps({**route, "steps": [{"go": "item:beyond-wall"}]}),
+                    encoding="utf-8")
+    code, envelope = forjia("play", "run", wall, "--engine", "godot", "--project", project,
+                            "--out", tmp_path / "wall")
+    assert code == 1 and envelope["data"]["outcome"] == "stuck"
+    code, envelope = forjia("play", "check", tmp_path / "run")
+    assert code == 0, envelope
+
+
+def _global_playwright() -> Path | None:
+    if not shutil.which("npm") or not shutil.which("node"):
+        return None
+    root = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True,
+                          check=False).stdout.strip()
+    found = Path(root) / "playwright"
+    return found if root and found.is_dir() else None
+
+
+WEB_GAME = """<!doctype html><canvas id=c width=320 height=200></canvas><script>
+const g = {x: 0, y: 0, keys: new Set(), done: false};
+addEventListener('keydown', (e) => g.keys.add(e.key));
+addEventListener('keyup', (e) => g.keys.delete(e.key));
+function update(dt) {
+  g.x += ((g.keys.has('ArrowRight') ? 1 : 0) - (g.keys.has('ArrowLeft') ? 1 : 0)) * 120 * dt;
+  g.y += ((g.keys.has('ArrowDown') ? 1 : 0) - (g.keys.has('ArrowUp') ? 1 : 0)) * 120 * dt;
+  if (Math.hypot(g.x - 100, g.y - 50) < 12) g.done = true;
+}
+window.forjia_bot = {state: () => ({'player.position': [g.x, g.y], 'level.complete': g.done}),
+  targets: () => ({'exit:door': [100, 50]}), events: () => [],
+  step: (n) => { for (let i = 0; i < n; i++) update(1 / 60); }};
+</script>"""
+
+
+@pytest.mark.skipif(_global_playwright() is None, reason="node and Playwright not installed")
+def test_web_bot_finishes_a_browser_level(tmp_path, forjia):
+    project = tmp_path / "web"
+    (project / "dist").mkdir(parents=True)
+    (project / "dist" / "index.html").write_text(WEB_GAME, encoding="utf-8")
+    (project / "node_modules").mkdir()
+    (project / "node_modules" / "playwright").symlink_to(_global_playwright())
+    route = project / "route.json"
+    route.write_text(json.dumps({
+        "level": "level-01", "start": "index.html", "goal": {"level.complete": True},
+        "controls": {"move": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]},
+        "timeout_s": 60, "reach": 8, "steps": [{"go": "exit:door"}]}), encoding="utf-8")
+    code, envelope = forjia("play", "run", route, "--engine", "web", "--project", project,
+                            "--out", tmp_path / "run")
+    assert code == 0, envelope
+
+
+def _image(path: Path, colour, size=(320, 180), band=None):
+    Image = pytest.importorskip("PIL.Image")
+    image = Image.new("RGB", size, colour)
+    if band:
+        for x in range(size[0] // 2):
+            for y in range(size[1]):
+                image.putpixel((x, y), band)
+    image.save(path)
+    return path
+
+
+def test_visual_review_measures_against_concept_and_keeps_verdicts(tmp_path, forjia):
+    pytest.importorskip("PIL.Image")
+    shots, concept = tmp_path / "shots", tmp_path / "concept"
+    shots.mkdir()
+    concept.mkdir()
+    _image(concept / "level-01.png", (90, 70, 50), band=(150, 120, 90))
+    _image(shots / "level-01-start.png", (255, 255, 255))
+    out = tmp_path / "visual"
+    code, envelope = forjia("review", "visual", shots, "--concept", concept, "--out", out)
+    flags = envelope["data"]["flags"][str(shots / "level-01-start.png")]
+    assert code == 1 and any("blown highlights" in f for f in flags)
+    assert any("brighter than the concept" in f for f in flags)
+    review = out / "review.json"
+    code, envelope = forjia("review", "visual-verdict", review)
+    assert code == 1 and "no pose verdict" in envelope["data"]["problems"][0]
+    document = json.loads(review.read_text(encoding="utf-8"))
+    document["captures"][0]["verdicts"] = {
+        "pose": {"result": "n/a", "note": "no character in the shot"},
+        "proportions": {"result": "n/a", "note": "no character in the shot"},
+        "lighting": {"result": "fail", "where": "whole frame", "note": "sky blown out"},
+        "style": {"result": "pass"}}
+    review.write_text(json.dumps(document), encoding="utf-8")
+    code, envelope = forjia("review", "visual-verdict", review)
+    assert code == 1 and "lighting fails at whole frame" in envelope["data"]["problems"][0]
+    document["captures"][0]["verdicts"]["lighting"] = {"result": "pass"}
+    review.write_text(json.dumps(document), encoding="utf-8")
+    code, envelope = forjia("review", "visual-verdict", review)
+    assert code == 1 and "no reason" in envelope["data"]["problems"][0]
+    document["captures"][0]["verdicts"]["lighting"]["note"] = "snow level: white is intended"
+    review.write_text(json.dumps(document), encoding="utf-8")
+    assert forjia("review", "visual-verdict", review)[0] == 0
+    code, envelope = forjia("review", "visual", shots, "--concept", concept, "--out", out)
+    assert envelope["data"]["kept_verdicts"] == 1
+    assert (out / "sheet-level-01-start.jpg").is_file()

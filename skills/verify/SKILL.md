@@ -173,6 +173,8 @@ and that nothing is called finished until the check passes.
 - `gamedev-method`: what must be tested, audits, performance method.
 - `tool-setup`: missing tools (exit 3).
 - `release-checklist`: the full sign-off before shipping.
+- `playthrough-bot`: a bot plays a level through its controls and proves it can be finished.
+- `visual-review`: captures judged against the concept art and the style bible.
 - Engine skills (`engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`,
   `engine-cryengine`, `engine-threejs`): how each contract operation is implemented and its
   manual fallback.

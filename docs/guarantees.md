@@ -35,6 +35,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_lean.py::test_shot_reduce_dry_run_writes_nothing
 - Test: tests/test_lean.py::test_map_dry_run_writes_nothing
 - Test: tests/test_lean.py::test_tokens_estimate_and_dry_run
+- Test: tests/test_play.py::test_run_dry_run_hides_the_token_and_launches_nothing
+- Test: tests/test_play.py::test_bridge_install_never_overwrites
 
 ## G4. Creating an engine project never overwrites existing files
 
@@ -221,3 +223,25 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_lean.py::test_map_indexes_symbols_refreshes_only_changes_and_finds
 - Test: tests/test_lean.py::test_tokens_meter_compares_phases_with_the_budget
 - Not tested: that the allowances per budget fit real runs, and that hosts report usage the same way; the allowances are starting points (D30)
+
+## G23. A level counts as finishable only when the bot finished it from its start, through the controls, without cheats or engine errors
+
+- Test: tests/test_play.py::test_route_problems
+- Test: tests/test_play.py::test_scripted_route_wins_and_logs_the_bot_run_format
+- Test: tests/test_play.py::test_rotated_controls_are_learned_by_calibration
+- Test: tests/test_play.py::test_a_wall_makes_the_bot_stuck_with_the_failed_step
+- Test: tests/test_play.py::test_explore_reports_unreachable_when_the_goal_needs_them
+- Test: tests/test_play.py::test_cheats_never_pass
+- Test: tests/test_play.py::test_death_loses_and_timeout_times_out
+- Test: tests/test_play.py::test_a_wrong_token_is_refused
+- Test: tests/test_play.py::test_check_needs_every_level_from_its_start
+- Test: tests/test_play.py::test_check_refuses_cheats_and_engine_errors
+- Test: tests/test_play.py::test_godot_bot_finishes_the_fixture_level
+- Test: tests/test_play.py::test_web_bot_finishes_a_browser_level
+- Not tested: the Unity and Unreal bridges against a real editor or player build (D31)
+
+## G24. A visual review fails until every capture has a verdict on pose, proportions, lighting and style, and every failure says where
+
+- Test: tests/test_play.py::test_visual_review_measures_against_concept_and_keeps_verdicts
+- Not tested: whether the reviewer's eye is right; the measures are proxies and the verdict is an agent's (D32)
+

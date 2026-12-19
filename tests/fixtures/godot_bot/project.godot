@@ -1,0 +1,15 @@
+; A tiny top-down level for the forjia bot test: walk to the keeper, talk, walk to the door.
+config_version=5
+
+[application]
+
+config/name="Bot Fixture"
+run/main_scene="res://level.tscn"
+
+[input]
+
+move_left={"deadzone": 0.2, "events": []}
+move_right={"deadzone": 0.2, "events": []}
+move_up={"deadzone": 0.2, "events": []}
+move_down={"deadzone": 0.2, "events": []}
+interact={"deadzone": 0.2, "events": []}

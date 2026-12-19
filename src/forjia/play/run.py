@@ -1,0 +1,208 @@
+"""`forjia play run`: start the game with its bot bridge and let the bot play one route.
+
+Godot needs nothing in the project but the hook node (the bridge is a `-s` script). The web
+bridge drives a built folder or a local URL in headless Chromium through the project's own
+Playwright. Unity and Unreal take a player build with the bridge source installed
+(`forjia play bridge`). The engine's output goes to a log; its distinct errors are counted,
+and a run with errors does not pass.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import time
+from pathlib import Path
+
+from forjia.engines.godot.common import GD_DIR
+from forjia.engines.godot.runtime import _display_prefix
+from forjia.envelope import BadInput, Envelope, ToolMissing, checked, ok
+from forjia.lean.logdigest import digest_lines
+from forjia.locations import STATE_DIR_NAME, find_project
+from forjia.play import route as routes
+from forjia.play.brain import Bot
+from forjia.play.session import BridgeError, Session
+from forjia.proc import which
+from forjia.project.game_file import load_game_or_empty
+
+HERE = Path(__file__).resolve().parent
+ENGINES = ("godot", "threejs", "web", "unity", "unreal")
+EXIT_GRACE_S = 30
+
+
+def godot_command(project: Path, route: dict, address: str, render: bool, record: Path | None,
+                  build: str | None) -> list[str]:
+    from forjia.engines.godot.backend import GodotBackend
+
+    binary = build or GodotBackend(project).require_binary("let the bot play")
+    args = [binary, "--path", str(project), "--fixed-fps", str(route["fps"])]
+    prefix: list[str] = []
+    if render:
+        prefix = _display_prefix()
+        args += ["--rendering-driver", "opengl3", "--audio-driver", "Dummy"]
+        if record:
+            args += ["--write-movie", str(record.with_suffix(".avi"))]
+    else:
+        args.append("--headless")
+    return [*prefix, *args, "-s", str(GD_DIR / "bot_bridge.gd"), "--", route["start"], address]
+
+
+def web_command(project: Path, route: dict, address: str, render: bool, record: Path | None,
+                build: str | None) -> list[str]:
+    node = which("node")
+    if not node:
+        raise ToolMissing("node", "https://nodejs.org/ (LTS), then `npm install -D playwright` "
+                          "in the project", "let the bot play a web game")
+    args = [node, str(HERE / "bridges" / "web_bridge.mjs"), "--project", str(project),
+            "--start", route["start"], "--address", address, "--fps", str(route["fps"])]
+    dist = build or (str(project / "dist") if (project / "dist").is_dir() else None)
+    if dist:
+        args += ["--dist", dist]
+    if record:
+        args += ["--video", str(record.parent)]
+    return args
+
+
+def unity_command(project: Path, route: dict, address: str, render: bool, record: Path | None,
+                  build: str | None) -> list[str]:
+    if not build:
+        raise BadInput("Unity: pass --build with the player executable built with the bridge "
+                       "(forjia play bridge --engine unity).")
+    args = [build, "-forjiaBot", address, "-forjiaStart", route["start"], "-logFile", "-"]
+    return args + ([] if render else ["-batchmode", "-nographics"])
+
+
+def unreal_command(project: Path, route: dict, address: str, render: bool, record: Path | None,
+                   build: str | None) -> list[str]:
+    if not build:
+        raise BadInput("Unreal: pass --build with the packaged game executable, or the "
+                       "UnrealEditor executable to play the project with -game; either built "
+                       "with the bridge (forjia play bridge --engine unreal).")
+    args = [build]
+    if Path(build).stem.startswith("UnrealEditor"):
+        uprojects = sorted(project.glob("*.uproject"))
+        if not uprojects:
+            raise BadInput(f"No .uproject in {project}; pass --project.")
+        args += [str(uprojects[0]), "-game"]
+    args += [route["start"], f"-ForjiaBot={address}", "-unattended", "-stdout",
+             "-FullStdOutLogOutput", "-UseFixedTimeStep", f"-FPS={route['fps']}"]
+    return args + ([] if render else ["-nullrhi"])
+
+
+COMMANDS = {"godot": godot_command, "threejs": web_command, "web": web_command,
+            "unity": unity_command, "unreal": unreal_command}
+
+
+def _engine_and_project(engine: str | None, project: str | None) -> tuple[str, Path]:
+    game = load_game_or_empty()
+    name = engine or (game.get("engine") or {}).get("name")
+    if name not in COMMANDS:
+        raise BadInput(f"The bot plays {', '.join(ENGINES)}; got '{name}'. Pass --engine.",
+                       {"engines": list(ENGINES)})
+    root = Path(project).resolve() if project else (find_project() or Path.cwd())
+    sub = (game.get("engine") or {}).get("path")
+    if not project and sub:
+        root = (root / sub).resolve()
+    return name, root
+
+
+def _out_dir(out: str | None, route: dict) -> Path:
+    if out:
+        folder = Path(out)
+    else:
+        base = (find_project() or Path.cwd()) / STATE_DIR_NAME / "bot-runs"
+        folder = base / f"{route['level']}-{route['policy']}-{time.strftime('%Y%m%d-%H%M%S')}"
+    if folder.exists() and any(folder.iterdir()):
+        raise BadInput(f"{folder} already holds a run; give a new --out folder.")
+    return folder
+
+
+def _missing_controls(route: dict, hello: dict) -> list[str]:
+    known = hello.get("actions")
+    if not isinstance(known, list) or not known:
+        return []
+    return sorted(n for n in routes.control_names(route["controls"])
+                  if n not in known and not n.startswith("/"))
+
+
+def play(route_path: str, engine: str | None = None, project: str | None = None,
+         out: str | None = None, render: bool = False, record: bool = False,
+         build: str | None = None, dry_run: bool = False) -> Envelope:
+    route = routes.load(route_path)
+    name, root = _engine_and_project(engine, project)
+    folder = _out_dir(out, route)
+    session = Session()
+    try:
+        recording = (folder / "replay") if record else None
+        command = COMMANDS[name](root, route, session.address(), render, recording, build)
+        if dry_run:
+            shown = [a.replace(session.token, "<token>") for a in command]
+            return ok(f"Would start {name} and play {route['level']} ({route['policy']}).",
+                      {"command": shown, "out": str(folder), "dry_run": True})
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "route.json").write_text(json.dumps(route, indent=1), encoding="utf-8")
+        log_path = folder / "engine.log"
+        with log_path.open("w", encoding="utf-8", errors="replace") as log_file:
+            process = subprocess.Popen(command, cwd=root, stdin=subprocess.DEVNULL,
+                                       stdout=log_file, stderr=subprocess.STDOUT)
+            try:
+                result = _play(session, process, route, folder)
+            finally:
+                session.close()
+                try:
+                    process.wait(timeout=EXIT_GRACE_S)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+    finally:
+        session.close(quit_game=False)
+    return _finish(result, folder, log_path)
+
+
+def _play(session: Session, process, route: dict, folder: Path) -> dict:
+    try:
+        hello = session.accept(process)
+    except BridgeError as exc:
+        return {"level": route["level"], "outcome": "error", "passed": False,
+                "reason": exc.summary, "policy": route["policy"], "cheats": False}
+    missing = _missing_controls(route, hello)
+    if missing:
+        return {"level": route["level"], "outcome": "error", "passed": False,
+                "policy": route["policy"], "cheats": False,
+                "reason": f"the game has no input action named {', '.join(missing)}"}
+    bot = Bot(session, route, folder)
+    try:
+        return bot.run()
+    except BridgeError as exc:
+        return {**bot.result(_error(exc.summary), folder / "events.jsonl")}
+
+
+def _error(reason: str):
+    from forjia.play.brain import Outcome
+
+    return Outcome("error", reason)
+
+
+def _finish(result: dict, folder: Path, log_path: Path) -> Envelope:
+    groups: dict = {}
+    with log_path.open(encoding="utf-8", errors="replace") as handle:
+        digest_lines(handle, log_path.name, groups)
+    errors = [g for g in groups.values() if g["severity"] == "error"]
+    result["log"] = str(log_path)
+    result["log_errors"] = [f"{g['count']}x {g['sample']}" for g in errors[:5]]
+    if errors and result.get("passed"):
+        result["passed"] = False
+        result["reason"] += f"; the engine logged {len(errors)} distinct errors"
+    (folder / "result.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
+    problems = [] if result.get("passed") else [_explain(result)]
+    return checked(problems, f"The bot finished {result['level']} in {result.get('seconds')} s "
+                   "without cheats or errors.", _explain(result),
+                   {**result, "result": str(folder / "result.json")},
+                   next=None if result.get("passed") else
+                   "Open data.captures (the _failure capture) and data.events at the end.")
+
+
+def _explain(result: dict) -> str:
+    step = result.get("failed_step")
+    where = f" at step {step['index']} ({step['op']} {json.dumps(step['arg'])})" if step else ""
+    return f"{result['level']}: {result['outcome']}{where}: {result['reason']}."

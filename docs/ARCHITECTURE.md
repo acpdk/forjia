@@ -89,7 +89,10 @@ send its work to a fresh reviewer.
 5. **Checkpoints**: after every batch the plan, `.forjia/progress.md` and a commit are saved;
    milestones in `game.yaml` move as phases finish. A new session resumes from the plan.
 6. **Gates without people**: the fun gate runs in bot mode (bot playthroughs measured from
-   JSONL logs plus a reviewer verdict); every "the person confirms" step goes to a reviewer agent.
+   JSONL logs plus a reviewer verdict); a bot plays every level through the game's own controls
+   in any engine and the build passes only when every level is finished from its start without
+   cheats (`playthrough-bot`); captures are judged beside the concept art by a reviewer with
+   vision (`visual-review`); every "the person confirms" step goes to a reviewer agent.
    Steps that need the person's own accounts or money (store uploads) become handoffs.
 7. **Report**: `docs/one-shot-report.md` lists the acceptance evidence, every decision taken
    without asking, the handoffs and the cuts.

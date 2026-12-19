@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from forjia.envelope import BadInput, Envelope
-from forjia.review import asset_gates, loudness_gate, narrative, palette, silhouettes
+from forjia.review import asset_gates, loudness_gate, narrative, palette, silhouettes, visual
 
-GATES = ("loudness", "mesh", "texture", "narrative-graph", "silhouettes", "palette")
+GATES = ("loudness", "mesh", "texture", "narrative-graph", "silhouettes", "palette", "visual",
+         "visual-verdict")
 
 
 def _single(gate: str, paths: list[str]) -> str:
@@ -31,4 +32,9 @@ def run_gate(gate: str, paths: list[str], options: dict) -> Envelope:
     if gate == "palette":
         return palette.gate(paths, options.get("bible"),
                             options.get("near") or palette.NEAR_DELTA_E)
+    if gate == "visual":
+        return visual.prepare(paths, options.get("concept"), options.get("bible"),
+                              options.get("out"))
+    if gate == "visual-verdict":
+        return visual.verdict(_single(gate, paths))
     raise BadInput(f"Unknown gate '{gate}'.", {"gates": list(GATES)})

@@ -1,0 +1,50 @@
+# The bridge
+
+Contents: hooks per engine, the protocol, recording, limits.
+
+The bot (one brain, in `forjia`) talks to a small bridge inside the running game over a local
+TCP connection. The bridge only presses input and reads three hook functions; the game decides
+what they return. The bridge is never part of a release build.
+
+## Hooks per engine
+
+| Engine | Where | Shape |
+|---|---|---|
+| Godot 4 | Any node in the group `forjia_bot` (template: `tools/bot/forjia_bot_hooks.gd`) | `forjia_state() -> Dictionary`, `forjia_targets() -> Dictionary` (id -> Vector2/Vector3), `forjia_events() -> Array` |
+| Unity 6 (Input System) | One MonoBehaviour implementing `Forjia.Bot.IForjiaBotHooks` | `ForjiaState()`, `ForjiaTargets()`, `ForjiaEvents()`; the bridge compiles only into development builds and the editor |
+| Unreal 5 (Enhanced Input) | One actor implementing `IForjiaBotHooks` (C++ or Blueprint) | `GetForjiaState()`, `GetForjiaTargets()`, `GetForjiaEvents()` return JSON text; compiled out of Shipping; the module needs `Sockets`, `Networking`, `Json`, `EnhancedInput` |
+| Browser (three.js or any) | `window.forjia_bot` (template: `tools/bot/forjia_bot.js`) | `state()`, `targets()`, `events()`, optional `step(frames)` for lockstep |
+
+State keys the bot reads: `player.position` (required: `[x, y]` or `[x, y, z]`, or
+`player.x`/`player.y`/`player.z`), the goal keys, `player.dead`, `dialogue.open`,
+`game.state` (logged as `state` events for the audio map check), `room.id` (added to `fail`
+and `stuck` events for `level-design`), and `debug.cheats` (true once any cheat or debug command
+was used: the run cannot pass).
+
+## Protocol
+
+`forjia play run` listens on 127.0.0.1 with a random port and a one-time token, and starts the
+game with the address (Godot: `-s bot_bridge.gd -- SCENE HOST:PORT:TOKEN`; Unity:
+`-forjiaBot HOST:PORT:TOKEN -forjiaStart SCENE`; Unreal: `MAP -ForjiaBot=HOST:PORT:TOKEN`; web:
+the bridge script opens the page). The bridge says hello with the token and the input actions it
+knows; then each tick forjia sends the controls to hold and how many frames to advance, and the
+bridge answers with the state, targets, new events and any capture. The game is paused between
+ticks, so game time does not depend on the machine and a run replays the same way. A connection
+without the token is refused.
+
+## Recording
+
+- `events.jsonl`: every action, state change, game event, stuck and the run end, in the
+  bot-run format of `find-the-fun`; the route and seed replay it.
+- `captures/`: `capture` steps and `_failure.png`, with `--render`.
+- Video with `--render --record`: Godot writes `replay.avi` through Movie Maker; the browser
+  bridge records WebM. Unity and Unreal: use the engine's own recorder in the development build.
+
+## Limits
+
+- `go` steers in the plane the move controls cover; height (ledges, ladders) needs `jump` or
+  scripted steps.
+- The Unity bridge presses keyboard keys through the Input System; games on the old Input
+  Manager cannot be driven. The Unreal bridge injects Enhanced Input actions.
+- The Unity and Unreal bridges follow the vendors' documentation and have not been run against an
+  editor in CI (debt D31); Godot and browser runs are tested.

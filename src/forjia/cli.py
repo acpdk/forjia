@@ -17,6 +17,7 @@ from forjia.envelope import EXIT_FAILED, Envelope, ForjiaError, emit
 from forjia.install import cli as install_cli
 from forjia.lean import cli as lean_cli
 from forjia.mcp import cli as mcp_cli
+from forjia.play import cli as play_cli
 from forjia.project import cli as project_cli
 from forjia.review import cli as review_cli
 from forjia.setup import cli as setup_cli
@@ -24,7 +25,8 @@ from forjia.skills import cli as skills_cli
 from forjia.texture import cli as texture_cli
 
 DOMAINS = (env_cli, install_cli, project_cli, setup_cli, assets_cli, texture_cli, audio_cli,
-           blender_cli, engines_cli, review_cli, lean_cli, skills_cli, mcp_cli)
+           blender_cli, engines_cli, review_cli, lean_cli, play_cli, skills_cli,
+           mcp_cli)
 
 
 def build_parser() -> argparse.ArgumentParser:

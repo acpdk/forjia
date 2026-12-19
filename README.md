@@ -8,7 +8,7 @@ first. ForjIA gives any AI agent (Claude, ChatGPT/Codex, Antigravity, OpenCode, 
 Cursor, Copilot) the professional knowledge of each game discipline and the commands to operate
 the engines and content tools.
 
-- **189 skills** in the open [Agent Skills](https://agentskills.io) format: design, levels, combat,
+- **191 skills** in the open [Agent Skills](https://agentskills.io) format: design, levels, combat,
   economy, story, endings, dialogue, characters, modeling, animation, facial animation,
   lighting, colour, composition, cinematography, storyboards, colour grading, effects, shaders
   (toon, water, volumes, GPU compute, Unity, Unreal and three.js), sound, music, UI,
@@ -32,6 +32,10 @@ the engines and content tools.
   the token budget you chose. Every summary keeps a `--full` view.
 - **Review gates**: every skill ends with a check that produces an artifact (a render, a report,
   a log), so "done" means verified, not "the model thinks so".
+- **A bot that plays it**: in Godot, Unity, Unreal or the browser, a bot uses the game's own
+  controls to walk each level, talk to the characters and finish the quest; a build passes only
+  when every level is finished from its start without cheats. A reviewer with vision compares
+  the screenshots with the concept art for odd poses, wrong proportions and lighting.
 - **One shot or by phases**: you answer one round of questions, then an orchestrator and eight
   role agents (design, code, art, audio, UI, QA, a reviewer and a soul guardian) build the whole
   game, start to finish, without stopping to ask; or by phases, stopping only to ask a few key

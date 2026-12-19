@@ -100,7 +100,8 @@ interaction. Stop only the local servers you started.
 
 ## Related skills
 
-- ForjIA companions: `playtesting`, `verify`.
+- ForjIA companions: `playtesting`, `verify`, `playthrough-bot` (a bot that finishes levels
+  through the controls in any engine, browser included).
 
 ## Version notes
 

@@ -26,8 +26,11 @@ The `playtest-harness` task of the plan builds it before the core loop:
   - `single`: presses one action over and over (one run per action). A win here is a
     degenerate strategy that empties every choice.
   Each run has a time limit; reaching it is a `timeout`.
-- Headless runs: `forjia engine run --scene <scene> --seconds N` with the bot enabled, or
-  Playwright for web builds (`web-game-playtest`).
+- Headless runs: `forjia play run ROUTE` (`playthrough-bot`) plays any engine through its
+  controls with the `scripted`, `random` or `single` policy and writes this log format; a
+  `greedy` player needs the game's own knowledge, so the harness writes it. `forjia engine run
+  --scene <scene> --seconds N` with an in-game bot, or Playwright (`web-game-playtest`), also
+  work.
 
 ## The log format
 

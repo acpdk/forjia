@@ -101,7 +101,8 @@ def register_tools(server) -> None:
 
     @server.tool()
     def review(gate: str, paths: list[str], options: dict | None = None) -> dict:
-        """Run a review gate: loudness, mesh, texture, narrative-graph, silhouettes or palette."""
+        """Run a review gate: loudness, mesh, texture, narrative-graph, silhouettes, palette,
+        visual (sheets and measures against concept art; options.concept) or visual-verdict."""
         if gate not in GATES:
             return {"ok": False, "summary": f"Unknown gate; use one of {list(GATES)}.",
                     "data": {}, "warnings": [], "next": None}
@@ -147,6 +148,23 @@ def register_tools(server) -> None:
         from forjia.lean.tokens import report
 
         return call(report, budget, None, full)
+
+    @server.tool()
+    def play_run(route: str, engine: str | None = None, project: str | None = None,
+                 out: str | None = None, render: bool = False, build: str | None = None) -> dict:
+        """A bot plays one route of the game through its own controls (Godot, web, Unity,
+        Unreal) and returns the outcome, where it got stuck and a capture of the failure."""
+        from forjia.play.run import play
+
+        return call(play, route, engine, project, out, render, False, build)
+
+    @server.tool()
+    def play_check(results: list[str], levels: str | None = None, first: int | None = None,
+                   full_game: bool = False) -> dict:
+        """Is every level finishable from its start, without cheats or engine errors?"""
+        from forjia.play.check import check
+
+        return call(check, results, levels, first, full_game)
 
     @server.resource("skill://{name}")
     def skill_resource(name: str) -> str:
