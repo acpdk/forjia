@@ -236,6 +236,9 @@ your own words and `gamedev-router` loads the skills that own it. Some examples:
 | "Find free stone textures instead of making them." | `free-assets` |
 | "The characters are just capsules and cubes." | `model-sourcing`, `character-modeling` |
 | "Prepare a build for itch.io." | `build-and-ship`, `release-checklist`, `itch-publish` |
+| "Put it on Steam, Epic and GOG." | `store-listing`, `steam-publish`, `epic-publish`, `gog-publish` |
+| "Publish it on Google Play and the App Store." | `store-listing`, `google-play-publish`, `apple-publish` |
+| "Can we release it on Switch?" | `console-publish` |
 
 In guided mode each creative choice comes as a card. Ask "what next?" to get the next task of the
 current milestone.

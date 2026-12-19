@@ -22,6 +22,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  apple-publish:
+    layer: production
+    source: forjia
+    review: forjia
   art-2d:
     layer: tools
     source: forjia
@@ -126,6 +130,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  console-publish:
+    layer: production
+    source: forjia
+    review: forjia
   create-game-assets:
     layer: craft
     source: "upstream@70affc7"
@@ -216,6 +224,10 @@ skills:
     review: forjia
   engine-unreal:
     layer: engines
+    source: forjia
+    review: forjia
+  epic-publish:
+    layer: production
     source: forjia
     review: forjia
   facial-animation:
@@ -378,6 +390,14 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/godot/godot-ui-control
     review: adopted
+  gog-publish:
+    layer: production
+    source: forjia
+    review: forjia
+  google-play-publish:
+    layer: production
+    source: forjia
+    review: forjia
   gpu-profiling:
     layer: craft
     source: forjia
@@ -653,6 +673,10 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/workflows/steam-publish
     review: adopted
+  store-listing:
+    layer: production
+    source: forjia
+    review: forjia
   storyboard-and-previs:
     layer: craft
     source: forjia

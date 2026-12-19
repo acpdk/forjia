@@ -176,7 +176,11 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Architecture | ECS outside Bevy, data-driven content, tables and schemas, mods and mod loading | `ecs-architecture`, `data-driven-design`, `modding-support` |
 | Test | playtest of a later build, bug hunt | `playtesting`, `verify` |
 | Translate | languages, translation, fonts | `localization` |
-| Ship | build, export, sign, upload | `build-and-ship`, `release-checklist`, `itch-publish`, `steam-publish` |
+| Ship | build, export, sign, upload, launch checklist | `build-and-ship`, `release-checklist` |
+| Store page | store page, description, screenshots for the store, capsules, icon | `store-listing` |
+| PC stores | Steam, itch.io, Epic Games Store, GOG | `steam-publish`, `itch-publish`, `epic-publish`, `gog-publish` |
+| Phone stores | Google Play, Play Console, AAB, closed test, App Store, TestFlight, App Store Connect | `google-play-publish`, `apple-publish` |
+| Consoles | PlayStation, Xbox, Switch, devkit, ID@Xbox, certification | `console-publish` |
 
 Cross-engine systems (saves, input, physics, AI code, shaders, procedural generation) are in the
 [upstream routing](references/upstream-routing.md) under Disciplines.

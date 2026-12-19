@@ -87,5 +87,9 @@ Some non-project files raise confidence about the *task* (not the engine):
 - `*.yarn` / `*.ink` → `dialogue-systems` (and `visual-novel` if the whole game is one).
 - `steam_appid.txt` / Steamworks SDK → `steam-publish`.
 - `.itch.toml` / `butler` usage → `itch-publish`.
+- `fastlane/` with `supply`, or a `.aab` in `builds/` → `google-play-publish`; `fastlane/` with
+  `pilot`, or `PrivacyInfo.xcprivacy` → `apple-publish`.
+- `BuildPatchTool` usage → `epic-publish`; `GOGGalaxyPipelineBuilder` usage → `gog-publish`.
+- `store/listing.json` → `store-listing`.
 - `*.inputactions` → `unity-input-system`; `IA_`/`IMC_` assets → `unreal-enhanced-input`.
 - `NavMesh.asset` / baked navmesh → `unity-navmesh`; `BT_`/`BB_` assets → `unreal-behavior-trees`.

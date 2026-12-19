@@ -3,10 +3,10 @@ name: release-checklist
 description: >
   Takes a finished game to a releasable state: release builds for every target platform,
   budgets and stability, the basic accessibility tier, localisation, licences and third-party
-  notices, AI-content disclosure, store pages handed to steam-publish or itch-publish, and
-  console certification planning for aa and aaa. Use for "is it ready to ship", "release
-  build", "launch checklist", a demo or an update going public. Not for uploading to a store
-  (use steam-publish or itch-publish) or exporting a single build (use build-and-ship).
+  notices, AI-content disclosure, the store page and the hand-off to each store's publish
+  skill, and console certification planning. Use for "is it ready to ship", "release build",
+  "launch checklist", "which stores", a demo or an update going public. Not for uploading to a
+  store (use that store's publish skill) or exporting a single build (use build-and-ship).
 ---
 
 # Release checklist
@@ -22,7 +22,9 @@ with its artifact or marked not applicable with a reason, and `scripts/check_rel
 - The person asks whether the game is ready to ship or what is missing.
 
 **Not this skill:** exporting and packaging builds (`build-and-ship`, engine skills), uploading
-and store configuration (upstream `steam-publish`, `itch-publish`), accessibility design
+and store configuration (`steam-publish`, `itch-publish`, `epic-publish`, `gog-publish`,
+`google-play-publish`, `apple-publish`, `console-publish`), the store page (`store-listing`),
+accessibility design
 (`accessibility`), translation work (`localization`), performance work (`performance-budgets`).
 
 ## Inputs
@@ -45,7 +47,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| Where will the game be released first? | itch.io (recommended for a first game: free and quick to upload) / Steam (bigger audience; an entry fee and a store review) / both | *Always*, at step 1 |
+| Where will the game be released first? | itch.io (recommended for a first game: free and quick to upload) / Steam, alone or with Epic and GOG (PC; fees and store reviews) / Google Play and the App Store (phones; developer accounts, reviews, a 12-tester test for new personal Play accounts) / consoles (apply to each platform holder; months of lead time) | *Always*, at step 1 |
 | How will players get it? | Free or pay what you want (recommended for a first game: more people try it) / a fixed price / a free demo and a paid full game | At step 1 |
 | When should it go out? | As soon as every check passes (recommended) / on a fixed date you choose (we cut to fit) / after one more round of outside playtests | At step 1 |
 | Does the game collect any data about players? | No data at all (recommended: nothing to disclose) / crash reports only, with the player's consent / gameplay statistics (needs a privacy notice) | At step 7 |
@@ -67,13 +69,16 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 6. **Licences and notices.** `python <skills>/asset-production-plan/scripts/check_asset_list.py docs/assets.csv --commercial --notices THIRD_PARTY_NOTICES.md`.
    Add the engine's licence notice (see [legal](references/legal.md)), font licences, and list
    AI-generated rows for store disclosure.
-7. **Store.** Ask the player-data card if not answered. Hand to upstream `steam-publish` or `itch-publish` with the build folders, the
-   notices, the AI-content rows, the accessibility list and the specs from the game sheet's
-   reference hardware. Other stores: follow their official documentation; never guess fields.
+7. **Store.** Ask the player-data card if not answered. Prepare the page with `store-listing`,
+   then hand to each chosen store's skill with the build folders, the notices, the AI-content
+   rows, the accessibility list and the specs from the game sheet's reference hardware:
+   `steam-publish`, `itch-publish`, `epic-publish`, `gog-publish` (PC), `google-play-publish`,
+   `apple-publish` (mobile and Mac App Store), `console-publish` (consoles). A store without a
+   skill: follow its official documentation; never guess fields.
    In a one-shot run, the store account, fees, page creation and upload are the person's: prepare
    everything (builds, text, captures, the exact upload command) and hand it over as the plan's
    `store-page` task (`game-orchestrator`); never wait on it.
-8. **Platform certification (aa/aaa, consoles).** Follow [certification](references/certification.md):
+8. **Platform certification (consoles).** Plan with `console-publish`; follow [certification](references/certification.md):
    requirements come only from each platform holder's developer program; this skill invents none.
 9. **Check:** `python scripts/check_release.py docs/release-checklist.md --scope SCOPE --require BUILD_PATH ... --require THIRD_PARTY_NOTICES.md`.
    On a failed item, ask the hold-or-ship card.
@@ -97,7 +102,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Scope | What changes |
 |---|---|
 | jam | Untagged items only; the jam's own rules come first (`game-jam`); upload with `itch-publish`. |
-| indie | All `{indie}` items; one clean-machine test per OS; store pages via upstream skills. |
+| indie | All `{indie}` items; one clean-machine test per OS; store pages via `store-listing` and the store skills. |
 | aa | All `{aa}` items: soak tests, trademark check, certification planning if consoles are targeted, release candidate builds with a freeze period. |
 | aaa | All items, plus certification passes per platform and region, rating boards per region, day-one patch plan, staged rollout. |
 
@@ -140,7 +145,9 @@ is left needs you: playing the final build and approving it."
 ## Related skills
 
 - `build-and-ship`: export presets, packaging, signing.
-- Upstream `steam-publish`, `itch-publish`: store pages and uploads.
+- `store-listing`: the store page text and art for every store.
+- `steam-publish`, `itch-publish`, `epic-publish`, `gog-publish`, `google-play-publish`,
+  `apple-publish`: store setup and uploads; `console-publish`: consoles.
 - `accessibility`, `localization`, `performance-budgets`, `playtesting`.
 - `asset-production-plan`: licences and credits; `scope-and-milestones`: the release milestone.
 - `verify`: the evidence for each build.
