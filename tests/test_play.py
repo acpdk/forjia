@@ -418,3 +418,74 @@ def test_visual_target_scores_need_gaps_and_respect_measured_caps(tmp_path, forj
     code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "aaa")
     kept = json.loads(review.read_text(encoding="utf-8"))["captures"][0]["target"]["scores"]
     assert kept["detail"]["score"] == 1
+
+
+def test_every_style_family_is_a_target_with_its_own_caps(tmp_path, forjia):
+    pytest.importorskip("PIL.Image")
+    shots = tmp_path / "shots"
+    shots.mkdir()
+    Image = pytest.importorskip("PIL.Image")
+    sprite = Image.new("RGB", (64, 64), (200, 60, 60))
+    for x in range(64):
+        for y in range(64):
+            if (x // 4 + y // 4) % 2:
+                sprite.putpixel((x, y), (60, 60, 200))
+    sprite.save(shots / "smooth.png")
+    out = tmp_path / "visual"
+    code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "pixel-art")
+    review = out / "review.json"
+    document = json.loads(review.read_text(encoding="utf-8"))
+    entry = document["captures"][0]
+    assert set(entry["target"]["scores"]) == {"grid", "palette", "clusters", "readability",
+                                              "animation", "depth"}
+    assert entry["target"]["measured"]["colours"] == 2
+    assert entry["target"]["measured"]["grid_scale"] == 4
+    entry["verdicts"] = {item: {"result": "n/a", "note": "test frame"}
+                         for item in ("pose", "proportions", "lighting", "style")}
+    scores = {dim: {"score": 3, "evidence": "a two-colour checker", "gap": "everything"}
+              for dim in document["target"]["dimensions"]}
+    entry["target"]["scores"] = scores
+    review.write_text(json.dumps(document), encoding="utf-8")
+    code, envelope = forjia("review", "visual-verdict", review)
+    assert code == 0, envelope["data"]
+    assert envelope["data"]["target"]["percent"] == 75
+    code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "noir")
+    document = json.loads(review.read_text(encoding="utf-8"))
+    entry = document["captures"][0]
+    entry["verdicts"] = {item: {"result": "n/a", "note": "test frame"}
+                         for item in ("pose", "proportions", "lighting", "style")}
+    entry["target"]["scores"] = {dim: {"score": 3, "evidence": "red and blue halves",
+                                       "gap": "no grain"}
+                                 for dim in document["target"]["dimensions"]}
+    review.write_text(json.dumps(document), encoding="utf-8")
+    code, envelope = forjia("review", "visual-verdict", review)
+    problems = envelope["data"]["problems"]
+    assert code == 1 and any("accent scored 3" in p and "over the 0.12" in p
+                             for p in problems)
+
+
+def test_the_persons_references_replace_the_default_caps(tmp_path, forjia):
+    pytest.importorskip("PIL.Image")
+    shots, refs = tmp_path / "shots", tmp_path / "refs"
+    shots.mkdir()
+    refs.mkdir()
+    _image(shots / "level.png", (40, 40, 40), band=(140, 140, 140))
+    _image(refs / "wanted.png", (60, 60, 60), band=(140, 140, 140))
+    out = tmp_path / "visual"
+    code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "silhouette",
+                            "--references", refs)
+    review = out / "review.json"
+    document = json.loads(review.read_text(encoding="utf-8"))
+    assert document["target"]["references"]["images"] == 1
+    entry = document["captures"][0]
+    assert entry["target"]["measured"]["value_spread"] < 0.59
+    entry["verdicts"] = {item: {"result": "n/a", "note": "test frame"}
+                         for item in ("pose", "proportions", "lighting", "style")}
+    entry["target"]["scores"] = {dim: {"score": 3, "evidence": "two grey halves",
+                                       "gap": "no light"}
+                                 for dim in document["target"]["dimensions"]}
+    review.write_text(json.dumps(document), encoding="utf-8")
+    code, envelope = forjia("review", "visual-verdict", review)
+    assert code == 0, envelope["data"]
+    code, envelope = forjia("review", "visual", shots, "--out", out, "--references", refs)
+    assert code == 2

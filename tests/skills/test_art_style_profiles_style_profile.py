@@ -166,3 +166,32 @@ def test_show_lists_world_skills():
     assert code == 0
     assert "terrain-systems" in out["world"]
     assert "motion-matching" in out["world"]
+
+
+def test_noir_fails_when_colour_leaks_past_the_accent(tmp_path):
+    coloured = [[PALETTE[(x // 5) % 4 + 1] if y > 2 else (0, 0, 0) for x in range(50)]
+                for y in range(20)]
+    code, out = run("check", png(tmp_path / "n.png", coloured), "--family", "noir")
+    assert code == 1 and any("saturation" in p and "accent" in p for p in out["problems"])
+    grey = [[(0, 0, 0) if (x // 5) % 2 else (250, 250, 250) for x in range(50)]
+            for _ in range(20)]
+    code, out = run("check", png(tmp_path / "g.png", grey), "--family", "noir")
+    assert code == 0, out
+
+
+def test_every_family_has_a_written_target_with_its_pillars():
+    sys.path.insert(0, str(ROOT / "src"))
+    from forjia.review.style_targets import STYLE_CAPS, STYLE_TARGETS
+
+    text = (ROOT / "skills/art-style-profiles/references/style-targets.md").read_text(
+        encoding="utf-8")
+    assert set(STYLE_TARGETS) == set(PROFILES)
+    for family, pillars in STYLE_TARGETS.items():
+        assert len(pillars) == 6, family
+        section = text.split(f"(`{family}`)", 1)[1].split("\n## ", 1)[0]
+        for pillar in pillars:
+            assert f"| `{pillar}` |" in section, (family, pillar)
+        for pillar, (measure, kind, _) in STYLE_CAPS.get(family, {}).items():
+            assert pillar in pillars and kind in ("min", "max"), (family, pillar)
+            assert measure in ("edge_share", "value_spread", "mean_saturation", "colours",
+                               "grid_scale"), (family, measure)

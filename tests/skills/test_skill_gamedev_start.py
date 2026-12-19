@@ -136,3 +136,13 @@ def test_style_list_matches_the_profiles():
     spec.loader.exec_module(module)
     assert set(module.STYLES) == set(profiles)
     assert {k: set(v["engine"]["avoid"]) for k, v in profiles.items()} == module.STYLE_AVOID
+
+
+def test_new_style_families_reach_the_engine_choice():
+    code, report = run("--os", "windows", "--ram-gb", "32", "--gpu", "yes", "--dims", "3d",
+                       "--scope", "aa", "--targets", "windows", "--style", "stylized-realism")
+    unreal = next(e for e in report["ranking"] if e["engine"] == "unreal")
+    assert code == 0 and any("stylised realism" in r for r in unreal["reasons"])
+    code, report = run("--os", "windows", "--ram-gb", "32", "--gpu", "yes", "--dims", "2d",
+                       "--scope", "indie", "--targets", "windows", "--style", "retro-console")
+    assert code == 0 and report["recommended"] != "unreal"

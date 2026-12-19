@@ -140,10 +140,15 @@ def _sha(path: Path) -> str:
 
 
 def prepare(paths: list[str], concept: str | None, bible: str | None, out: str | None,
-            target: str | None = None) -> Envelope:
+            target: str | None = None, references: str | None = None) -> Envelope:
     if target and target not in visual_target.TARGETS:
         raise BadInput(f"Unknown visual target '{target}'.",
                        {"targets": list(visual_target.TARGETS)})
+    if references and not target:
+        raise BadInput("--references needs --target: the references set the target's band.")
+    reference_files = images([references]) if references else []
+    if references and not reference_files:
+        raise BadInput(f"No reference captures (png, jpg, webp) in {references}.")
     captures = images(paths)
     if not captures:
         raise BadInput("No captures (png, jpg, webp) in the given paths.")
@@ -166,6 +171,7 @@ def prepare(paths: list[str], concept: str | None, bible: str | None, out: str |
         except (json.JSONDecodeError, AttributeError, KeyError):
             old = {}
     concepts = {c: stats(c) for c in concept_files}
+    band = visual_target.band(target, reference_files, SAMPLE_PX) if reference_files else None
     entries, problems, tokens, kept = [], [], 0, 0
     for capture in captures:
         measured = stats(capture)
@@ -190,7 +196,8 @@ def prepare(paths: list[str], concept: str | None, bible: str | None, out: str |
                  "measured": measured, "flags": found, "verdicts": verdicts}
         if target:
             same = previous if previous and previous.get("sha256") == digest else {}
-            entry["target"] = visual_target.empty(target, capture, SAMPLE_PX, same.get("target"))
+            entry["target"] = visual_target.empty(target, capture, SAMPLE_PX,
+                                                  same.get("target"), band)
         entries.append(entry)
         problems += [f"{capture.name}: {f}" for f in found]
     document = {"rubric": RUBRIC, "palette": palette, "captures": entries}
@@ -198,6 +205,9 @@ def prepare(paths: list[str], concept: str | None, bible: str | None, out: str |
         document["target"] = {"name": target, "scale": "0 absent, 1 prototype, 2 competent "
                               "indie, 3 close to the target, 4 matches the target",
                               "dimensions": visual_target.TARGETS[target]}
+        if band:
+            document["target"]["references"] = {"folder": str(references),
+                                                "images": len(reference_files), "band": band}
     review_path.write_text(json.dumps(document, indent=1), encoding="utf-8")
     warnings = [] if concept_files else ["no concept art given: lighting is judged by eye only"]
     data = {"review": str(review_path), "sheets": [e["sheet"] for e in entries],

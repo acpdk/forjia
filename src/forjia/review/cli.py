@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from forjia.cli_common import leaf
-from forjia.review import asset_gates, loudness_gate, palette, silhouettes
+from forjia.review import asset_gates, loudness_gate, palette, silhouettes, visual_target
 from forjia.review.budget import budget
 from forjia.review.dispatch import GATES, run_gate
 
@@ -25,8 +25,11 @@ def register(sub) -> None:
     parser.add_argument("--concept", help="visual: concept art image or folder")
     parser.add_argument("--out", help="visual: folder for sheets and review.json "
                         "(default .forjia/visual)")
-    parser.add_argument("--target", choices=["aaa"],
-                        help="visual: also score each capture against this visual target")
+    parser.add_argument("--target", choices=list(visual_target.TARGETS),
+                        help="visual: also score each capture against this visual target (a "
+                        "style family of art-style-profiles, or aaa)")
+    parser.add_argument("--references", help="visual: folder of the person's reference "
+                        "captures; their measured band replaces the target's default caps")
     parser.add_argument("--near", type=float, default=palette.NEAR_DELTA_E,
                         help="palette: CIELAB distance that still counts as a palette colour")
 
@@ -40,5 +43,5 @@ def _review(args):
     options = {"platform": args.platform, "budget": args.budget, "collection": args.collection,
                "max_px": args.max_px, "threshold": args.threshold,
                "bible": args.bible, "near": args.near, "concept": args.concept,
-               "out": args.out, "target": args.target}
+               "out": args.out, "target": args.target, "references": args.references}
     return run_gate(args.gate, args.paths, options)

@@ -270,3 +270,13 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_orchestrator.py::test_aaa_target_is_scored_in_art_levels_and_final_review
 - Test: tests/skills/test_game_orchestrator.py::test_a_bad_visual_target_is_refused
 - Not tested: whether a reviewer's 0 to 4 scores match a person's judgement on real captures (D32)
+
+## G28. Every style family has a quality target, and its scores follow the person's references
+
+- Test: tests/skills/test_art_style_profiles_style_profile.py::test_every_family_has_a_written_target_with_its_pillars
+- Test: tests/skills/test_art_style_profiles_style_profile.py::test_noir_fails_when_colour_leaks_past_the_accent
+- Test: tests/test_play.py::test_every_style_family_is_a_target_with_its_own_caps
+- Test: tests/test_play.py::test_the_persons_references_replace_the_default_caps
+- Test: tests/skills/test_game_orchestrator.py::test_every_run_is_scored_against_its_style_target
+- Test: tests/skills/test_skill_gamedev_start.py::test_new_style_families_reach_the_engine_choice
+- Not tested: whether the default pillars and caps match what people judge as the best of each style, and the shader recipes for the new families compiled in an engine (D35)

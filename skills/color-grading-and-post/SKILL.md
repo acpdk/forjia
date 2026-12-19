@@ -36,7 +36,9 @@ code for custom effects (`shader-programming`), renderer features such as GI (`g
 2. The colour script and palettes (`color-theory`) and the lighting briefs (`lighting-and-mood`).
 3. Key captures of each scene, lit and before grading.
 4. The brief's `visual_target`: when `aaa`, the AAA target in `art-style-profiles`
-   (`aaa-target.md` reference) sets the post goals below (Workflow step 6).
+   (`aaa-target.md` reference) sets the post goals below (Workflow step 6). Otherwise the style
+   family's target (`style-targets.md` reference) does: keep its colour, palette, accent and
+   grain pillars (saturation in cartoon, one accent in noir, no smoothing in pixel art).
 5. `.forjia/decisions.json`. Ask only the open cards below; choose the tonemapper, LUT size and
    effect strengths yourself.
 

@@ -34,7 +34,8 @@ def run_gate(gate: str, paths: list[str], options: dict) -> Envelope:
                             options.get("near") or palette.NEAR_DELTA_E)
     if gate == "visual":
         return visual.prepare(paths, options.get("concept"), options.get("bible"),
-                              options.get("out"), options.get("target"))
+                              options.get("out"), options.get("target"),
+                              options.get("references"))
     if gate == "visual-verdict":
         return visual.verdict(_single(gate, paths))
     raise BadInput(f"Unknown gate '{gate}'.", {"gates": list(GATES)})

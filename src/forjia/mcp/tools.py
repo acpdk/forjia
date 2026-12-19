@@ -102,8 +102,9 @@ def register_tools(server) -> None:
     @server.tool()
     def review(gate: str, paths: list[str], options: dict | None = None) -> dict:
         """Run a review gate: loudness, mesh, texture, narrative-graph, silhouettes, palette,
-        visual (sheets and measures against concept art; options.concept, options.target "aaa"
-        to score against the AAA look) or visual-verdict."""
+        visual (sheets and measures against concept art; options.concept, options.target a
+        style family or "aaa" to score against its quality target, options.references a folder
+        of the person's reference captures) or visual-verdict."""
         if gate not in GATES:
             return {"ok": False, "summary": f"Unknown gate; use one of {list(GATES)}.",
                     "data": {}, "warnings": [], "next": None}

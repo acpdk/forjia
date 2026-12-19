@@ -168,6 +168,10 @@ void main() {
 - `references/effects.md`: read when you need the GLSL-to-HLSL mapping table, clip-space and
   matrix-order notes for porting, the full 2D outline, vignette and colour-grading shaders,
   per-engine notes (Godot, Unity URP, Unreal, three.js, PixiJS), or the performance checklist.
+- `references/style-effects.md`: read when the game's `style_family` (`art-style-profiles`)
+  is pixel art, faithful 8 or 16-bit, HD-2D, retro 3D, silhouette, papercraft or noir: pixel
+  snap and palette lock, ordered dither, the HD-2D sprite billboard, paper and film grain, and
+  silhouette fog layers, each tied to the pillar of the family's target it serves.
 
 ## Related skills
 

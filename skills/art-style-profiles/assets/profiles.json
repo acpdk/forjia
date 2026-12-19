@@ -105,6 +105,123 @@
       "shaders": ["shader-programming"],
       "world": ["lod-hlod", "inverse-kinematics"]
     },
+    "stylized-realism": {
+      "label": "Stylised realism (exaggerated forms on a PBR base)",
+      "dims": ["3d"],
+      "traits": "physically based materials and real-time light under exaggerated proportions, chunky readable shapes and a saturated, art-directed palette; halfway between cartoon and realistic",
+      "budgets": {
+        "pc": {"hero_triangles": "30,000-80,000", "prop_triangles": "1,000-8,000", "texture_px": "2048, base colour with painted accents, normal, ORM", "texel_density": "5.12-10.24 px/cm for close assets"},
+        "mobile": {"hero_triangles": "8,000-20,000", "prop_triangles": "300-3,000", "texture_px": "1024", "texel_density": "2.56-5.12 px/cm"}
+      },
+      "engine": {"prefer": ["unreal", "unity", "godot"], "avoid": ["cryengine"], "why": "PBR, real-time GI and a post stack for a graded look; any of the three holds it"},
+      "checks": {"min_saturation": 0.25, "min_value_spread": 85},
+      "shaders": ["water-shaders", "gpu-profiling"],
+      "world": ["terrain-systems", "vegetation-foliage", "lod-hlod", "procedural-animation", "inverse-kinematics"]
+    },
+    "anime-3d": {
+      "label": "Anime 3D (cel shading with controlled faces)",
+      "dims": ["3d", "2.5d"],
+      "traits": "cel-shaded characters with hand-controlled face shadows, line art of varying width, big expressive eyes, hair highlights, saturated colour and painted skies",
+      "budgets": {
+        "pc": {"hero_triangles": "30,000-70,000", "prop_triangles": "300-3,000", "texture_px": "1024-2048 flat colour, a shadow-colour map and a face shadow map", "outline": "inverted hull with width from vertex colour on characters, screen-space edges on the world"},
+        "mobile": {"hero_triangles": "10,000-25,000", "prop_triangles": "100-1,500", "texture_px": "512-1024", "outline": "inverted hull on characters only"}
+      },
+      "engine": {"prefer": ["unity", "godot", "unreal"], "avoid": ["cryengine"], "why": "needs custom lit shaders, per-character face shadow data and edited normals; all three allow them"},
+      "checks": {"min_saturation": 0.3, "min_value_spread": 80},
+      "shaders": ["toon-shading", "water-shaders"],
+      "world": ["procedural-animation", "terrain-systems", "vegetation-foliage", "lod-hlod"]
+    },
+    "hd-2d": {
+      "label": "HD-2D (pixel sprites in a lit 3D diorama)",
+      "dims": ["2.5d", "3d"],
+      "traits": "pixel art characters standing in a 3D scene of pixel-textured models, dynamic lights and shadows, bloom, a tilt-shift depth of field that makes the world read as a miniature",
+      "budgets": {
+        "pc": {"sprite_px": "24-48 tall characters, one pixel density for every sprite and texture", "world_triangles": "50-2,000 per prop", "texture_px": "32-256 with nearest filtering", "lights": "8-32 dynamic lights in view with shadows from the key only"},
+        "mobile": {"sprite_px": "24-48 tall", "world_triangles": "30-1,000 per prop", "texture_px": "32-128 nearest", "lights": "4-8 dynamic lights, baked fill"}
+      },
+      "engine": {"prefer": ["unreal", "unity", "godot"], "avoid": ["cryengine", "o3de"], "why": "depth of field, bloom and many lights with billboard sprites that cast shadows"},
+      "checks": {"min_value_spread": 75},
+      "shaders": ["shader-programming", "water-shaders"],
+      "world": ["procedural-animation", "lod-hlod"]
+    },
+    "vector-flat": {
+      "label": "Vector and flat",
+      "dims": ["2d", "2.5d"],
+      "traits": "clean geometric shapes, flat fills without texture, a small bold palette, one corner radius and one stroke rule, lots of negative space; common in mobile and puzzle games",
+      "budgets": {
+        "pc": {"source": "vector shapes or SVG exported per resolution", "palette_colours": "4-8 per screen, 12-24 for the game", "atlas_px": 2048},
+        "mobile": {"source": "vector shapes or SVG exported for the largest phone", "palette_colours": "4-8 per screen", "atlas_px": 2048}
+      },
+      "engine": {"prefer": ["godot", "unity", "threejs"], "avoid": ["unreal", "cryengine", "o3de"], "why": "2D tools, vector import and small builds; a high-end 3D renderer adds weight without adding to the look"},
+      "checks": {"min_value_spread": 70},
+      "shaders": ["shader-programming"],
+      "world": ["procedural-animation"]
+    },
+    "silhouette": {
+      "label": "Silhouette and minimalist",
+      "dims": ["2d", "2.5d", "3d"],
+      "traits": "dark shapes against a lit background or the reverse, two to four colours plus gradients, strong contrast, atmosphere from fog and light, every shape read from its outline alone",
+      "budgets": {
+        "pc": {"palette_colours": "2-4 plus gradients", "layers": "3-6 parallax or fog layers", "hero_triangles": "2,000-10,000 in 3D, the outline matters, not the interior"},
+        "mobile": {"palette_colours": "2-4 plus gradients", "layers": "3-4", "hero_triangles": "1,000-5,000"}
+      },
+      "engine": {"prefer": ["godot", "unity", "threejs"], "avoid": ["cryengine"], "why": "simple shading; the look comes from layers, fog and light"},
+      "checks": {"min_value_spread": 150},
+      "shaders": ["shader-programming"],
+      "world": ["procedural-animation"]
+    },
+    "painterly-3d": {
+      "label": "Watercolour and painterly 3D",
+      "dims": ["3d", "2.5d"],
+      "traits": "3D scenes rendered to look painted: washes that pool and darken at edges, paper grain, brush strokes in the shading, detail lost away from the focus",
+      "budgets": {
+        "pc": {"hero_triangles": "5,000-20,000", "prop_triangles": "200-3,000", "texture_px": "1024-2048 flat colour plus shared paper and stroke textures", "post_passes": "2-4 full-screen passes (edge darkening, pigment, paper)"},
+        "mobile": {"hero_triangles": "3,000-8,000", "prop_triangles": "100-1,000", "texture_px": "512-1024", "post_passes": "1-2 merged passes"}
+      },
+      "engine": {"prefer": ["godot", "unity", "unreal"], "avoid": ["cryengine"], "why": "custom lit shaders and full-screen passes are needed; all three allow them"},
+      "checks": {"min_value_spread": 60},
+      "shaders": ["toon-shading", "shader-programming"],
+      "world": ["terrain-systems", "vegetation-foliage"]
+    },
+    "papercraft": {
+      "label": "Papercraft and diorama",
+      "dims": ["2.5d", "3d", "2d"],
+      "traits": "a world made of paper, card, felt or a miniature model: visible thickness, folds and cut edges, small handmade imperfections, soft miniature lighting and a shallow focus",
+      "budgets": {
+        "pc": {"hero_triangles": "3,000-15,000", "prop_triangles": "50-1,500, card pieces with real thickness", "texture_px": "1024-2048 with paper fibre and print detail", "materials_per_asset": "1-2"},
+        "mobile": {"hero_triangles": "1,500-6,000", "prop_triangles": "30-800", "texture_px": "512-1024", "materials_per_asset": 1}
+      },
+      "engine": {"prefer": ["unity", "godot", "unreal"], "avoid": ["cryengine"], "why": "soft shadows, subsurface on thin paper and depth of field; any of the three holds it"},
+      "checks": {"min_value_spread": 70},
+      "shaders": ["shader-programming", "toon-shading"],
+      "world": ["procedural-animation"]
+    },
+    "noir": {
+      "label": "Noir and high contrast",
+      "dims": ["2d", "2.5d", "3d"],
+      "traits": "black and white with hard light and deep shadows, one accent colour used sparingly, rain, smoke and film grain",
+      "budgets": {
+        "pc": {"palette": "greyscale plus one accent colour", "hero_triangles": "10,000-40,000 in 3D", "texture_px": "1024-2048, value only plus an accent mask", "lights": "1 hard key per shot plus practicals"},
+        "mobile": {"palette": "greyscale plus one accent colour", "hero_triangles": "4,000-12,000", "texture_px": "512-1024", "lights": "1 key plus baked practicals"}
+      },
+      "engine": {"prefer": ["godot", "unity", "unreal"], "avoid": ["cryengine"], "why": "a grading pass and hard shadows; any modern renderer holds it"},
+      "checks": {"max_saturation": 0.12, "min_value_spread": 170},
+      "shaders": ["toon-shading", "shader-programming"],
+      "world": ["procedural-animation"]
+    },
+    "retro-console": {
+      "label": "Faithful 8-bit and 16-bit console",
+      "dims": ["2d", "2.5d"],
+      "traits": "pixel art inside the real limits of one console generation: its resolution, tile size, colours per tile and on screen, sprites per line and frame counts",
+      "budgets": {
+        "pc": {"base_resolution": "the console's own: 256x240 (8-bit home), 160x144 (8-bit handheld), 256x224 or 320x224 (16-bit); integer scale", "tile_px": "8x8, metatiles of 16x16", "colours": "the console's limit per tile and on screen (25 on an 8-bit home console, 4 shades on the handheld, 61 to 256 on 16-bit)"},
+        "mobile": {"base_resolution": "the console's own, integer scale with letterbox or borders", "tile_px": "8x8", "colours": "the console's limit"}
+      },
+      "engine": {"prefer": ["godot", "unity"], "avoid": ["unreal", "cryengine", "o3de"], "why": "2D renderers with pixel snapping; the limits are rules the art and code keep, not a renderer feature"},
+      "checks": {"pixel_grid": true, "max_colours": 256},
+      "shaders": ["shader-programming"],
+      "world": ["procedural-animation"]
+    },
     "realistic": {
       "label": "Realistic (PBR, photogrammetry, advanced lighting)",
       "dims": ["3d"],

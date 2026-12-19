@@ -1,6 +1,8 @@
-# 2D styles: pixel art and illustrated 2D
+# 2D styles: pixel art, illustrated 2D, vector and flat, faithful 8 and 16-bit console
 
-How each stage of the pipeline changes for the two 2D families. Budgets and capture checks are in
+Contents: pixel art · illustrated 2D · vector and flat · faithful 8 and 16-bit console.
+
+How each stage of the pipeline changes for the 2D families. Budgets and capture checks are in
 `assets/profiles.json`; this file says how to build the look.
 
 ## Pixel art
@@ -44,3 +46,48 @@ a visible material and a steady hand.
 
 Mobile: thicken lines by about a third and simplify interior detail so shapes read on a small
 screen (common practice).
+
+## Vector and flat
+
+Clean geometric shapes and flat fills: the look of many mobile, puzzle and casual games. It
+reads instantly and scales to any screen, and it shows every sloppy curve and odd colour.
+
+| Stage | What to do |
+|---|---|
+| Art | Build from primitives (circle, rounded rectangle, triangle) in a vector tool (`art-2d`, Inkscape). One corner radius scale and one stroke rule (one weight or none) for the whole game, written in the art direction. |
+| Palette | 4 to 8 colours per screen from a game palette of 12 to 24; one colour reserved for what the player can touch (common practice). Shade with a second flat tone, never a gradient across a whole shape unless the art direction allows one. |
+| Import | Vectors rasterised per resolution or kept as meshes; linear filtering, premultiplied alpha. Snap shapes to whole pixels at the base resolution so edges stay sharp. |
+| Shaders | Few: flat colour, a soft drop shadow as an offset shape, a dissolve or wipe for transitions. |
+| Lighting | None or flat: depth comes from overlap, offset shadows and value, not from lights. |
+| Animation | Tweens with easing (ease out on entry, overshoot on pops), squash and stretch on soft shapes, short and snappy (0.15 to 0.3 s for UI motion, common practice). |
+| UI | The same shapes and palette as the world; the UI is part of the look. |
+| Post | None, or a subtle vignette. No bloom, grain or depth of field. |
+| Review | Value spread; a grayscale capture where every interactive shape still reads; corner radius and stroke weight checked on a 200 % crop. |
+
+## Faithful 8 and 16-bit console
+
+Pixel art that keeps the real limits of one console generation, not only its feel. Pick one
+machine profile in the art direction and keep every limit below; free pixel art is the
+`pixel-art` family.
+
+| Profile (traits, not a brand) | Screen | Colours | Sprites |
+|---|---|---|---|
+| 8-bit home console, mid-1980s | 256x240 (top and bottom rows often hidden) | 54 in the master palette; 4 background palettes and 4 sprite palettes of 3 colours plus a shared backdrop, 25 on screen; colour set per 16x16 area | 8x8 or 8x16, 64 in all, 8 per line |
+| 8-bit handheld, monochrome | 160x144 | 4 shades of one tint | 8x8 or 8x16, 40 in all, 10 per line |
+| 16-bit console with a 512-colour palette | 320x224 | 4 palettes of 16 (one transparent), 61 on screen | up to 32x32, 80 in all, 20 per line |
+| 16-bit console with a 32,768-colour palette | 256x224 | 8 palettes of 16 for sprites, up to 256 on screen | 8x8 to 64x64, 128 in all, 32 per line |
+
+| Stage | What to do |
+|---|---|
+| Art | Everything on 8x8 tiles; backgrounds as tile maps with reuse, metatiles of 16x16. Each sprite tile uses one palette. Plan sprites as tile assemblies, not free images (`art-2d`). |
+| Palette | The profile's master palette only, split into the per-tile palettes above; write them in `docs/palettes/`. No colour outside them, ever. |
+| Import and camera | As pixel art: nearest filtering, integer scale, pixel snapping, the profile's resolution as the base. |
+| Shaders | Palette swaps and cycling, flashes by palette change, raster effects per line (wavy water, parallax strips). No alpha blending on 8-bit profiles: transparency by flicker or dithering. |
+| Lighting | Painted; time of day by palette swap. |
+| Animation | The era's counts: walk 2 to 4 frames on 8-bit, 6 to 8 on 16-bit; sprites flip instead of drawing both directions (common practice). |
+| Code limits | A check in the game's debug build counts sprites per line and colours per tile against the profile; flicker on overflow is a choice written in the art direction. |
+| UI | A tile font of 8x8, HUD on a fixed strip or window layer. |
+| Post | None; a CRT or scanline filter as a player option only. |
+| Review | `style_profile.py check` (grid and colour count; the art direction lowers the colour limit to the profile's); a capture at 1x beside the palette file. |
+
+Mobile: the profile's resolution with whole-number scale and borders; never stretch.

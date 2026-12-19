@@ -41,7 +41,8 @@ and 10. Phased mode asks the same round; its only later cards are the phase stop
 
 1. The idea (question 1), then the soul (11: seed, feeling, odd rule), then 2D or 3D, genre
    and look (2–4), references (5). Build the genre, look and content options from the soul.
-2. Size (6), then the AAA look card when they asked for AAA (4, AAA look), device, screens and stores (7), playing together (8), money (9).
+2. Size (6), then the AAA look card when they asked for AAA (4, AAA look), the references card
+   (4, style target), device, screens and stores (7), playing together (8), money (9).
 3. Engine card and tools card (gamedev-start steps 3–4). The tools answer becomes
    `allowed.install_tools`; money becomes `allowed.paid_tools`. Then the online asset services
    card (`allowed.asset_keys`, keys only as environment variables) and, when the engine is Unreal
@@ -108,8 +109,8 @@ strategy, role-playing, simulation, horror, visual novel." Accept a mix ("puzzle
 
 ## 4. Look and feel (game.art_style)
 
-"How should it look? For example: pixel art, hand-drawn, cartoon / stylised low-poly,
-realistic. Name two or three films, paintings, photos, places or objects you love the look of,
+"How should it look? For example: pixel art, hand-drawn, cartoon, low poly, anime,
+watercolour, paper diorama, black and white noir, stylised or full realism. Name two or three films, paintings, photos, places or objects you love the look of,
 and any game too." Offer three style families from `art-style-profiles` that fit the idea
 (`python <skills>/art-style-profiles/scripts/style_profile.py list`), each with one sentence of
 traits ("bright saturated colours, soft round shapes, everything readable at a glance"), never
@@ -125,7 +126,19 @@ plants, a lit sky, wet surfaces and particles, framed like a film; every level i
 it and I tell you honestly how far it gets" / "Realistic without that target: lighter scenes,
 done sooner" / Other. Describe the target in those words, never by naming games. Say plainly that
 it is the goal, not a promise: a run usually reaches part of it, and the report shows the gap per
-level. Yes sets the brief's `visual_target: aaa`, `dims: 3d` and `style_family: realistic`. References from outside games keep the look from copying the genre; the games named
+level. Yes sets the brief's `visual_target: aaa`, `dims: 3d` and `style_family: realistic`.
+
+**Style target and their own captures.** Every family has a quality target (six pillars in
+`art-style-profiles`' `style-targets.md`), and every level is scored against it. Say it in one
+line with the card, then ask: "Do you have screenshots or images of the look you want? They set
+the goal I aim at." Options: "Yes: I'll put three to eight in `docs/style-references/`
+(recommended when they named games or art they love)" / "No: aim at the style's typical best" /
+Other. Their captures are measured and replace the target's default thresholds; they are
+described as traits in the art direction and never copied. When they say "retro", "8-bit" or
+"16-bit" in 2D, also ask whether they want free pixel art or a real console's limits
+(`retro-console`).
+
+References from outside games keep the look from copying the genre; the games named
 become the style bible's neighbours, the games we must not be mistaken for (`game-soul`).
 
 ## 5. References they love
