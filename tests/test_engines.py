@@ -34,6 +34,17 @@ def test_cryengine_is_manual(tmp_path, forjia):
     assert envelope["data"]["steps"][0].startswith("1. ")
 
 
+def test_manual_steps_become_computer_use_when_game_yaml_allows_it(tmp_path, forjia,
+                                                                  monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "game.yaml").write_text(
+        "game:\n  name: lantern-keeper\nengine:\n  name: cryengine\n"
+        "  access: [cli, computer-use]\n", encoding="utf-8")
+    code, envelope = forjia("engine", "build", "--project", tmp_path)
+    assert code == 1 and envelope["data"]["access"] == "computer-use"
+    assert "computer use" in envelope["summary"] and envelope["data"]["verify"]
+
+
 def test_no_engine_is_bad_input(forjia):
     code, _ = forjia("engine", "run")
     assert code == EXIT_BAD_INPUT

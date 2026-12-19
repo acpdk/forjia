@@ -39,9 +39,35 @@ by `forjia mcp`.
 | `forjia export ASSET.blend --engine godot\|unity\|unreal\|o3de\|threejs [--out DIR]` | Exports with the engine's preset and naming conventions |
 | `forjia engine OP [ARGS]` | The [engine contract](ENGINE-CONTRACT.md) for the engine in `game.yaml` |
 | `forjia budget [PATH]` | Triangles, texture memory and build size against `game.yaml` budgets |
-| `forjia review GATE PATH` | Runs a craft review gate: `loudness`, `mesh` (budget, LODs, draw calls, clean geometry, texel density, web compression), `texture`, `narrative-graph`, `silhouettes`, `palette` (colours against the style bible) |
+| `forjia review GATE PATH` | Runs a craft review gate: `loudness`, `mesh` (budget, LODs, draw calls, clean geometry, texel density, web compression), `texture`, `narrative-graph`, `silhouettes`, `palette` (colours against the style bible), `visual` (captures beside their concept art, with exposure, contrast, colour temperature and palette measured, and an empty verdict per rubric item) and `visual-verdict` (the reviewer's verdicts are complete and pass) |
+| `forjia play validate ROUTE...` | Checks bot routes: only the game's controls and state reads, never a step that sets state or teleports |
+| `forjia play run ROUTE [--render] [--record] [--build PATH]` | Starts the game (Godot, web, Unity or Unreal) with its bot bridge; the bot learns the move controls, walks, talks and plays the route in lockstep, and writes events, captures, the engine log and `result.json` |
+| `forjia play check RESULTS... --levels PROGRESSION [--first N] [--full-game]` | Every level finished by a scripted or explore run from its start, without cheats or engine errors |
+| `forjia play bridge --engine E` | Copies the bot bridge (Unity, Unreal) or the hooks template (Godot, web) into the project; never overwrites |
+| `forjia digest log PATH... [--top N] [--full]` | The distinct errors and warnings of logs, each with its count, first and last line and the source line under it (Godot `at:`, stacks); a 5,000-line log becomes a few groups |
+| `forjia digest tests PATH... [--full]` | Counts, the first failures with file and line, and the slowest tests from JUnit XML, NUnit 3 XML (Unity) or Unreal's automation `index.json`; zero tests fails |
+| `forjia shot reduce PATH... --out DIR [--max-side 768] [--baseline DIR] [--pixel-art] [--full]` | Small copies of captures, skipping those that look the same as last time (difference hash) and flagging flat single-colour frames |
+| `forjia map [PATH] [--find TEXT] [--full]` | `.forjia/map.json`: every scene, script (classes, functions, signals) and asset, refreshed only where files changed; `--find` answers where something is |
+| `forjia cache run TAG --input PATH... [--force] -- COMMAND...` / `forjia cache status` | Runs a check only when its inputs or command changed since it last passed; failures are never cached |
+| `forjia supervise [--host claude-code\|codex\|gemini-cli\|opencode] [-- COMMAND {prompt}]` | Keeps a one-shot run going without a person: runs the agent's non-interactive command with the resume prompt, and starts a fresh session from `.forjia/plan.json` whenever one ends before the plan is complete; stops on completion, after sessions that finish nothing, or at `--max-sessions` |
+| `forjia tokens add --task ID ...` / `forjia tokens report [--budget B] [--full]` | Records the tokens each task spent and compares each phase with the allowance of the run's budget |
 | `forjia skills list\|validate\|catalog` | Lists skills, validates them against the authoring standard, regenerates `catalog.yaml` |
 | `forjia mcp` | Starts the MCP server on stdio |
+
+## Spending fewer tokens
+
+A model pays for everything it reads, again on every later turn of the same session. The
+`digest`, `shot`, `map`, `cache` and `tokens` commands do the reading in a script and hand the
+model only the result, the same way `blender run` hides Blender's console:
+
+- Each one returns a short envelope with `data.tokens` (estimated tokens of the raw input and of
+  the result) so savings are measured, not assumed.
+- Nothing is lost: `--full` returns every group, case, entry or line number, and the raw file is
+  never changed. A summary that hides something is a bug.
+- Errors are never folded away: every error group is counted, and a digest with an error fails
+  (exit 1) like the check it summarises.
+- Text is estimated at four characters per token (common practice) and images with Claude's
+  28x28-pixel patch formula; other vendors count differently, so the numbers compare sizes.
 
 ## Headless tools
 
@@ -61,11 +87,13 @@ never reaches the model.
 
 ## MCP server
 
-`forjia mcp` exposes fifteen tools, each returning the same envelope as the CLI: `env_detect`,
+`forjia mcp` exposes twenty-two tools, each returning the same envelope as the CLI: `env_detect`,
 `forjia_doctor`, `skills_list`, `skill_read`, `project_init`, `project_validate`, `setup_plan`,
 `asset_check`, `audio_report`, `texture_pack`, `blender_run`, `export_asset`, `engine_op`,
-`budget` and `review`. Each skill is also a resource at `skill://<name>`. Commands that change
-the computer (`install`, `setup apply`) are CLI only, so an agent asks before running them, and
+`budget`, `review`, `log_digest`, `test_digest`, `shot_reduce`, `project_map`,
+`tokens_report`, `play_run` and `play_check`. Each skill is also a resource at `skill://<name>`. Commands that change
+the computer (`install`, `setup apply`), `cache run`, which runs a command, and `supervise`,
+which runs an agent, are CLI only, so an agent asks before running them, and
 `blender_run` over MCP runs only bundled scripts and scripts inside a skill's `scripts/` folder;
 any other Blender script goes through `forjia blender run` in a terminal.
 

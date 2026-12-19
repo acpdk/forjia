@@ -1,0 +1,25 @@
+{
+  "level": "level-01",
+  "start": "res://levels/level_01/level_01.tscn",
+  "policy": "scripted",
+  "controls": {
+    "move": ["move_left", "move_right", "move_up", "move_down"],
+    "interact": "interact",
+    "jump": "jump"
+  },
+  "goal": {"level.complete": true},
+  "timeout_s": 300,
+  "stuck_s": 8,
+  "reach": 1.5,
+  "steps": [
+    {"expect": {"level.complete": false}},
+    {"go": "npc:keeper"},
+    {"talk": "npc:keeper"},
+    {"wait": {"quest.lamp": "given"}, "timeout_s": 10},
+    {"capture": "after-keeper"},
+    {"go": "item:oil-can"},
+    {"press": "interact"},
+    {"go": "exit:lighthouse-door"}
+  ],
+  "notes": "Fictional example (Lantern Keeper). Copy to docs/levels/routes/<level id>.json."
+}

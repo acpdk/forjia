@@ -1,0 +1,13 @@
+{
+  "level": "level-01",
+  "start": "res://level.tscn",
+  "controls": {"move": ["move_left", "move_right", "move_up", "move_down"], "interact": "interact"},
+  "goal": {"level.complete": true},
+  "timeout_s": 60, "stuck_s": 3, "reach": 12,
+  "steps": [
+    {"go": "npc:keeper"},
+    {"talk": "npc:keeper"},
+    {"expect": {"quest.keeper": "done"}},
+    {"go": "exit:door"}
+  ]
+}

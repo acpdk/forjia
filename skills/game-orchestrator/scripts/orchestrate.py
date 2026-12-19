@@ -855,7 +855,10 @@ def summary(plan: dict) -> dict:
     total = len(plan["tasks"])
     finished = sum(t["status"] in FINISHED for t in plan["tasks"])
     waiting, blocked = ready(plan)
+    done_phases = [p for p in PHASES if phases[p]["total"]
+                   and all(t["status"] in FINISHED for t in plan["tasks"] if t["phase"] == p)]
     return {"game": plan.get("game"), "current_phase": current, "milestone_reached": milestone,
+            "finished_phases": done_phases,
             "finished": finished, "total": total, "complete": finished == total,
             "ready": [t["id"] for t in waiting], "blocked_by_failed": blocked,
             "failed": [t["id"] for t in plan["tasks"] if t["status"] == "failed"],
@@ -934,7 +937,26 @@ def role_models(plan: dict, host: str | None = None) -> dict:
             "roles": roles, "last_round": last}
 
 
-def report_markdown(plan: dict, brief: dict, decisions: list) -> str:
+def token_lines(tokens: list) -> list[str]:
+    """The Tokens section: weighted spend per phase from .forjia/tokens.jsonl (forjia tokens)."""
+    if not tokens:
+        return []
+    by_phase: dict[str, float] = {}
+    for row in tokens:
+        cost = (row.get("input", 0) + row.get("output", 0) + row.get("cache_write", 0)
+                + 0.1 * row.get("cache_read", 0))
+        by_phase[row.get("phase") or "unknown"] = by_phase.get(row.get("phase") or "unknown",
+                                                               0) + cost
+    estimated = sum(1 for r in tokens if r.get("estimated"))
+    lines = ["", "## Tokens", "",
+             f"About {sum(by_phase.values()):,.0f} weighted tokens (cache reads count a tenth). "
+             "`forjia tokens report` compares each phase with the budget's allowance."
+             + (f" {estimated} entries were estimated from text size." if estimated else ""), ""]
+    lines += [f"- {phase}: {cost:,.0f}" for phase, cost in by_phase.items()]
+    return lines
+
+
+def report_markdown(plan: dict, brief: dict, decisions: list, tokens: list | None = None) -> str:
     data = summary(plan)
     tasks = plan["tasks"]
     kind = "phased" if plan.get("mode") == "phased" else "one-shot"
@@ -987,6 +1009,7 @@ def report_markdown(plan: dict, brief: dict, decisions: list) -> str:
     lines += [f"- {t['id']}: {t['notes'][-1] if t['notes'] else ''}"
               + (f" (replaced by {replaced[t['id']]})" if t["id"] in replaced else "")
               for t in skipped] or ["- Nothing."]
+    lines += token_lines(tokens or [])
     lines += ["", "## Limits to know", "",
               "- The fun gate was passed by bot playthroughs and a reviewer agent, not by "
               "people. Watch two or three people play before spending money on the game "
@@ -1115,7 +1138,17 @@ def run(args) -> int:
     if not isinstance(decisions, list):
         raise InputError("the decision log must be a JSON list")
     data = summary(plan)
-    write_atomic(Path(args.out), report_markdown(plan, brief, decisions))
+    token_log = Path(args.plan).parent / "tokens.jsonl"
+    tokens = []
+    if token_log.is_file():
+        for line in token_log.read_text(encoding="utf-8").splitlines():
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(row, dict):
+                tokens.append(row)
+    write_atomic(Path(args.out), report_markdown(plan, brief, decisions, tokens))
     unfinished = [t["id"] for t in plan["tasks"] if t["status"] not in FINISHED]
     data["unfinished"] = unfinished
     return emit(args, not unfinished, f"Report written to {args.out}." if not unfinished

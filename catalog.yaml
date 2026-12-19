@@ -520,6 +520,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  playthrough-bot:
+    layer: core
+    source: forjia
+    review: forjia
   procedural-animation:
     layer: craft
     source: forjia
@@ -827,6 +831,10 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/genres/visual-novel
     review: adopted
+  visual-review:
+    layer: craft
+    source: forjia
+    review: forjia
   voice-and-dialogue-audio:
     layer: craft
     source: forjia

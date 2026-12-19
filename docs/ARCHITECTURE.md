@@ -87,9 +87,14 @@ send its work to a fresh reviewer.
    (`game-soul`), so generic work is returned even when its checks pass. Three returns fail
    the task, which is split or simplified, never left blocking.
 5. **Checkpoints**: after every batch the plan, `.forjia/progress.md` and a commit are saved;
-   milestones in `game.yaml` move as phases finish. A new session resumes from the plan.
+   each finished phase gets a git tag and a token report; milestones in `game.yaml` move as
+   phases finish. A new session resumes from the plan, and `forjia supervise` starts that
+   session by itself when one ends early, so a long run continues without a person.
 6. **Gates without people**: the fun gate runs in bot mode (bot playthroughs measured from
-   JSONL logs plus a reviewer verdict); every "the person confirms" step goes to a reviewer agent.
+   JSONL logs plus a reviewer verdict); a bot plays every level through the game's own controls
+   in any engine and the build passes only when every level is finished from its start without
+   cheats (`playthrough-bot`); captures are judged beside the concept art by a reviewer with
+   vision (`visual-review`); every "the person confirms" step goes to a reviewer agent.
    Steps that need the person's own accounts or money (store uploads) become handoffs.
 7. **Report**: `docs/one-shot-report.md` lists the acceptance evidence, every decision taken
    without asking, the handoffs and the cuts.

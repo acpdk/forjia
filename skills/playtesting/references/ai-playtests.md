@@ -30,18 +30,18 @@ image), the logs have zero errors.
 
 ## Scripted critical-path runs
 
-Where the engine skill supports injected input (a test scene that presses actions on a schedule,
-or the engine's automation framework), script the critical path of each level:
+Script the critical path of each level as a route and let the bot play it through the game's
+own controls (`playthrough-bot`, any engine):
 
-1. Load the level at the start point with a fixed seed.
-2. Feed the input sequence for the golden path (move, jump, interact) step by step.
-3. Fail if the goal is not reached within a time limit (soft-lock or broken traversal) or any
-   error is logged.
-4. Capture at each checkpoint.
+1. `docs/levels/routes/<level id>.json` starts at the level's start with a fixed seed.
+2. Its steps are the golden path: `go`, `talk`, `press`, `hold`, `wait`, `expect`, `capture`.
+3. `forjia play run ROUTE` fails when the goal is not reached in time, the bot gets stuck (soft
+   lock or broken traversal), the player dies, cheats were used or the engine logs an error, and
+   saves a capture of the failure with `--render`.
+4. `forjia play check .forjia/bot-runs --levels docs/levels/progression.json` proves every level.
 
-Run it through `forjia engine test --suite playthrough` so it returns the standard envelope. Re-run
-after any geometry or movement change; it complements the level checker, which proves the graph,
-by proving the built level.
+Re-run after any geometry or movement change; it complements the level checker, which proves the
+graph, by proving the built level.
 
 ## Captures to compare
 
