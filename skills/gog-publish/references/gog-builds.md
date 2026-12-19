@@ -30,17 +30,21 @@ The window tool from the Developer Portal. For a first upload:
 
 ## Pipeline Builder
 
-The command-line tool for repeat uploads and CI, for Windows, macOS and Linux. The build step
-reads a JSON project file and writes a local repository:
+The command-line tool for repeat uploads and CI, for Windows, macOS and Linux. `build-game`
+reads a JSON project file and **uploads to GOG by default**; `--offline` builds locally only.
+Do a local dry run first, then upload straight to the staging branch:
 
 ```bash
 # macOS or Linux; on Windows run GOGGalaxyPipelineBuilder.exe
-./GOGGalaxyPipelineBuilder build-game project.json --output "game_repository"
+./GOGGalaxyPipelineBuilder build-game project.json --offline --output "game_repository"
+./GOGGalaxyPipelineBuilder build-game project.json --branch Staging \
+  --branch_password "$GOG_BRANCH_PASSWORD" --version 1.0.0
 ```
 
-Then `publish-build` sends that repository to a branch. Its arguments (account, branch, branch
-password, build ID) are on GOG's `publish-build` page; the branch name and password are on the
-portal's Branches tab, the build ID on the Builds tab. Keep the password in a CI secret.
+Without `--username` and `--password` it uses cached credentials or asks for them; on CI pass
+them from secrets. `--version` overrides the project file's version name. `publish-build`
+publishes an already uploaded build (by build ID) to a branch. The branch name and password
+are on the portal's Branches tab, the build ID on the Builds tab.
 
 Run `--help` on each command for the installed version's arguments.
 

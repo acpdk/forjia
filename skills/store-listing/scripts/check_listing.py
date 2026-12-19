@@ -6,10 +6,11 @@ Image paths are relative to the listing file. Supported stores and what is check
 
 - play: title <= 30, short_description <= 80, full_description <= 4000 characters; icon
   512x512 PNG with alpha, <= 1024 KB; feature_graphic 1024x500 without alpha; 2 to 8
-  screenshots per device type, each side 320-3840 px, long side <= 2x short side, no alpha;
-  fewer than 3 screenshots of at least 1080 px is a warning (games need 3 to be recommended).
+  screenshots per device type, each side 320-3840 px (tablet groups 1080-7680 px), long side
+  <= 2.3x short side, <= 8 MB, no alpha; fewer than 3 screenshots in 16:9 or 9:16 at
+  1920x1080 or larger is a warning (games need 3 to be recommended).
 - apple: name 2-30, subtitle <= 30, promotional_text <= 170, description and whats_new <= 4000
-  characters, keywords <= 100 bytes with each keyword longer than two characters;
+  characters, keywords present, <= 100 bytes, each keyword longer than two characters;
   screenshots 1 to 10 per device group at one of the accepted pixel sizes, no alpha; the
   iphone group is required, ipad when supports_ipad is true, mac when supports_mac is true.
 - steam: header_capsule 920x430, small_capsule 462x174, main_capsule 1232x706,
@@ -45,6 +46,7 @@ APPLE_TEXT = {"name": 30, "subtitle": 30, "promotional_text": 170, "description"
 APPLE_SIZES = {
     "iphone": [(1179, 2556), (1206, 2622)],
     "iphone_large": [(1260, 2736), (1290, 2796), (1320, 2868)],
+    "iphone_65": [(1284, 2778), (1242, 2688)],
     "ipad": [(2064, 2752), (2048, 2732)],
     "mac": [(1280, 800), (1440, 900), (2560, 1600), (2880, 1800)],
 }
@@ -63,10 +65,31 @@ def image_info(path: Path) -> dict:
         data = path.read_bytes()
     except OSError as exc:
         raise FileNotFoundError(str(path)) from exc
+    try:
+        return _parse_image(data)
+    except (struct.error, IndexError):
+        return {"format": "unknown", "width": 0, "height": 0, "alpha": False, "bytes": len(data)}
+
+
+def _png_has_trns(data: bytes) -> bool:
+    """Walk the chunks before the image data and look for a tRNS chunk."""
+    i = 8
+    while i + 8 <= len(data):
+        length = struct.unpack(">I", data[i:i + 4])[0]
+        kind = data[i + 4:i + 8]
+        if kind == b"tRNS":
+            return True
+        if kind in (b"IDAT", b"IEND"):
+            return False
+        i += 12 + length
+    return False
+
+
+def _parse_image(data: bytes) -> dict:
     if data[:8] == b"\x89PNG\r\n\x1a\n":
         width, height = struct.unpack(">II", data[16:24])
         color_type = data[25]
-        alpha = color_type in (4, 6) or b"tRNS" in data[:data.find(b"IDAT")]
+        alpha = color_type in (4, 6) or _png_has_trns(data)
         return {"format": "png", "width": width, "height": height, "alpha": alpha,
                 "bytes": len(data)}
     if data[:2] == b"\xff\xd8":
@@ -76,6 +99,9 @@ def image_info(path: Path) -> dict:
                 i += 1
                 continue
             marker = data[i + 1]
+            if marker == 0xFF:
+                i += 1
+                continue
             if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
                 i += 2
                 continue
@@ -169,15 +195,21 @@ def check_play(c: Checker, block: dict) -> dict:
             low, high = (1080, 7680) if group.startswith("tablet") else (320, 3840)
             if not (low <= w <= high and low <= h <= high):
                 c.problems.append(f"play.{group}: {rel} is {w}x{h} (each side {low}-{high} px)")
-            if max(w, h) > 2 * min(w, h):
-                c.problems.append(f"play.{group}: {rel} long side is more than twice the short")
+            if max(w, h) > 2.3 * min(w, h):
+                c.problems.append(f"play.{group}: {rel} long side is more than 2.3 times the "
+                                  "short side")
+            if info["bytes"] > 8 * 1024 * 1024:
+                c.problems.append(f"play.{group}: {rel} is over 8 MB")
             if info["alpha"]:
                 c.problems.append(f"play.{group}: {rel} has alpha")
-            if min(w, h) >= 1080:
+            if max(w, h) * 9 == min(w, h) * 16 and min(w, h) >= 1080:
                 big += 1
+        if group.startswith("tablet") and 0 < len(paths) < 4:
+            c.warnings.append(f"play.{group}: {len(paths)} images (large screens need at "
+                              "least 4)")
     if big < 3:
-        c.warnings.append(f"play.screenshots: {big} at 1080 px or more (games need 3 to be "
-                          "eligible for recommendations)")
+        c.warnings.append(f"play.screenshots: {big} in 16:9 or 9:16 at 1920x1080 or more "
+                          "(games need 3 to be eligible for recommendations)")
     return {"screenshots": total}
 
 
@@ -190,7 +222,9 @@ def check_apple(c: Checker, block: dict) -> dict:
     c.text("apple", text, APPLE_TEXT)
     if not text.get("description"):
         c.problems.append("apple.description: missing")
-    keywords = text.get("keywords", "")
+    keywords = text.get("keywords") or ""
+    if not keywords:
+        c.problems.append("apple.keywords: missing")
     if len(keywords.encode("utf-8")) > 100:
         c.problems.append(f"apple.keywords: {len(keywords.encode('utf-8'))} bytes (max 100)")
     short = [k.strip() for k in keywords.split(",") if k.strip() and len(k.strip()) <= 2]
@@ -271,6 +305,20 @@ def check(listing: dict, base: Path, only: list[str]) -> tuple[list, list, dict]
             data["skipped"].append(store)
             c.warnings.append(f"{store}: not checked by this script; use the store's portal")
             continue
+        if not isinstance(block, dict):
+            raise InputError(f"{store}: the store block must be an object")
+        for section in ("text", "images"):
+            if not isinstance(block.get(section, {}), dict):
+                raise InputError(f"{store}.{section}: must be an object")
+        for key, value in block.get("text", {}).items():
+            if value is not None and not isinstance(value, str):
+                raise InputError(f"{store}.{key}: must be text")
+        for key, value in block.get("images", {}).items():
+            if key.endswith("screenshots") or store == "apple":
+                if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+                    raise InputError(f"{store}.{key}: must be a list of file paths")
+            elif not isinstance(value, str):
+                raise InputError(f"{store}.{key}: must be a file path")
         if not block.get("privacy_policy_url"):
             c.warnings.append(f"{store}.privacy_policy_url: missing")
         data["stores"][store] = CHECKS[store](c, block)

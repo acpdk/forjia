@@ -140,8 +140,9 @@ Mac itself stay the person's: prepare them as the plan's `store-page` task and n
   uploaded build through TestFlight; no "coming soon" screens.
 - **Rejected 3.1.1** → unlocking content with anything but in-app purchase → use StoreKit for
   digital goods.
-- **Rejected 4.8 or 5.1.1(v)** → third-party login without Sign in with Apple, or accounts without
-  in-app deletion → add both or drop accounts.
+- **Rejected 4.8 or 5.1.1(v)** → third-party login without an equivalent privacy-focused login
+  option (such as Sign in with Apple), or accounts without in-app deletion → add both or drop
+  accounts.
 - **Rejected 2.3, metadata** → screenshots or text promise what the game lacks → show only the
   real game (`store-listing`).
 - **Mac build rejected** → no App Sandbox → enable it and test saves in the sandbox container.

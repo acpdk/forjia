@@ -11,7 +11,7 @@ SKILL = Path(__file__).resolve().parents[2] / "skills/store-listing"
 SCRIPT = SKILL / "scripts/check_listing.py"
 
 
-def png(path: Path, width: int, height: int, alpha: bool = False) -> str:
+def png(path: Path, width: int, height: int, alpha: bool = False, extra: bytes = b"") -> str:
     """Write a solid PNG of the given size; return its name."""
     channels, color_type = (4, 6) if alpha else (3, 2)
     row = b"\x00" + b"\x80" * (width * channels)
@@ -23,16 +23,17 @@ def png(path: Path, width: int, height: int, alpha: bool = False) -> str:
 
     ihdr = struct.pack(">IIBBBBB", width, height, 8, color_type, 0, 0, 0)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", raw)
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
+                     + (chunk(b"tEXt", extra) if extra else b"") + chunk(b"IDAT", raw)
                      + chunk(b"IEND", b""))
     return path.name
 
 
 def jpeg(path: Path, width: int, height: int) -> None:
-    """Minimal JPEG header with a SOF0 marker (enough for the size reader)."""
+    """Minimal JPEG header with a SOF0 marker after fill bytes (enough for the size reader)."""
     sof = b"\xff\xc0" + struct.pack(">HBHHB", 11, 8, height, width, 1) + b"\x01\x11\x00"
-    path.write_bytes(b"\xff\xd8" + b"\xff\xe0" + struct.pack(">H", 4) + b"\x00\x00" + sof
-                     + b"\xff\xd9")
+    path.write_bytes(b"\xff\xd8" + b"\xff\xe0" + struct.pack(">H", 4) + b"\x00\x00"
+                     + b"\xff" + sof + b"\xff\xd9")
 
 
 def run(*args):
@@ -87,7 +88,7 @@ def test_good_listing_passes(tmp_path):
 def test_problems_are_reported(tmp_path):
     data = good_listing(tmp_path)
     png(tmp_path / "play/icon.png", 512, 512, alpha=False)
-    png(tmp_path / "play/wide.png", 3000, 1000)
+    png(tmp_path / "play/wide.png", 2400, 1000)
     data["stores"]["play"]["images"]["phone_screenshots"].append("play/wide.png")
     data["stores"]["play"]["text"]["title"] = "BEST FREE LANTERN GAME EVER MADE 2026"
     data["stores"]["apple"]["text"]["keywords"] = "ab," + "é" * 60
@@ -103,7 +104,7 @@ def test_problems_are_reported(tmp_path):
     warnings = "\n".join(envelope["warnings"])
     assert code == 1
     assert "play.icon: must be a 32-bit PNG with alpha" in problems
-    assert "long side is more than twice" in problems
+    assert "long side is more than 2.3 times" in problems
     assert "play.title: 37 characters (max 30)" in problems
     assert "apple.keywords: 123 bytes (max 100)" in problems
     assert "too short" in problems and "ab" in problems
@@ -128,6 +129,27 @@ def test_jpeg_size_and_store_filter(tmp_path):
     assert "apple.iphone: at least 1 screenshot required" in out
 
 
+def test_tall_phone_capture_and_65_inch_iphone_pass(tmp_path):
+    data = good_listing(tmp_path)
+    png(tmp_path / "play/tall.png", 1080, 2400)
+    data["stores"]["play"]["images"]["phone_screenshots"].append("play/tall.png")
+    png(tmp_path / "apple/i65.png", 1284, 2778)
+    data["stores"]["apple"]["images"]["iphone_65"] = ["apple/i65.png"]
+    listing = tmp_path / "listing.json"
+    listing.write_text(json.dumps(data), encoding="utf-8")
+    code, out = run(listing, "--json")
+    assert code == 0, out
+
+
+def test_text_chunk_mentioning_trns_is_not_alpha(tmp_path):
+    data = good_listing(tmp_path)
+    png(tmp_path / "play/feature.png", 1024, 500, extra=b"Comment\x00has tRNS in it")
+    listing = tmp_path / "listing.json"
+    listing.write_text(json.dumps(data), encoding="utf-8")
+    code, out = run(listing, "--json", "--store", "play")
+    assert code == 0, out
+
+
 def test_bad_input(tmp_path):
     listing = tmp_path / "listing.json"
     listing.write_text("{}", encoding="utf-8")
@@ -136,6 +158,21 @@ def test_bad_input(tmp_path):
     assert "no \"stores\" object" in json.loads(out)["summary"]
     code, _ = run(tmp_path / "missing.json")
     assert code == 2
+    for bad in ({"play": "text"}, {"apple": {"text": {"keywords": 5}}},
+                {"play": {"images": {"phone_screenshots": "play/p0.png"}}}):
+        listing.write_text(json.dumps({"stores": bad}), encoding="utf-8")
+        code, out = run(listing, "--json")
+        assert code == 2, out
+
+
+def test_cut_off_png_is_a_problem_not_a_crash(tmp_path):
+    data = good_listing(tmp_path)
+    (tmp_path / "play/feature.png").write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00")
+    listing = tmp_path / "listing.json"
+    listing.write_text(json.dumps(data), encoding="utf-8")
+    code, out = run(listing, "--json", "--store", "play")
+    assert code == 1
+    assert "is not a PNG or JPEG" in out
 
 
 def test_template_is_valid_json():

@@ -141,7 +141,8 @@ stay the person's: prepare them as the plan's `store-page` task and never wait o
 - **Data safety mismatch warning** → an SDK collects data the form does not mention → list every
   SDK and its collection from its own documentation.
 - **Free game cannot be made paid** → policy → decide price before the first production release.
-- **App name shows as a placeholder for testers** → first upload → normal for up to 48 hours.
+- **App name shows as a placeholder for testers** → first upload → normal for up to 48 hours
+  (Play Console Help, set up a test).
 
 ## Explain to the user
 

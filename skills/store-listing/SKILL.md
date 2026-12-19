@@ -62,10 +62,12 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    description), then what the player does, then what makes it different, then features.
    Ask the tone card. Cut it per store to the limits in Defaults. Never use ranking or price
    words in a title ("#1", "best", "free"): Google Play forbids them and they read as spam.
-3. **Capture screenshots from the release build**, never from the editor: ask the first-
-   screenshot card, then `forjia engine capture --scene SCENE --camera CAMERA --resolution WxH
-   --out store/<store>/<name>.png` at each store's size (Defaults). No debug overlays, no
-   placeholder art, no UI the game does not have. Mobile: capture in the orientation the game
+3. **Capture screenshots** of the game as it ships: ask the first-screenshot card, then
+   `forjia engine capture --scene SCENE --camera CAMERA --resolution WxH --out
+   store/<store>/<name>.png` at each store's size (Defaults), with the release settings on and
+   the project at the commit the release build came from. Phone stores: screenshots taken on a
+   device running the release build are also fine. No debug overlays, no placeholder art, no
+   UI the game does not have. Mobile: capture in the orientation the game
    plays in. Keep at least four that suit all ages (Steam asks for this).
 4. **Make the art**: icon, capsules and feature graphic with the game's name readable at the
    smallest size the store shows. Hand painting or AI generation to `create-game-assets`
@@ -88,10 +90,10 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Google Play text | title ≤ 30, short description ≤ 80, full description ≤ 4,000 characters | Play Console Help, store listing best practices |
 | Google Play icon | 512 × 512 PNG, 32-bit with alpha, ≤ 1,024 KB | Play Console Help, preview assets |
 | Google Play feature graphic | 1,024 × 500, JPEG or 24-bit PNG without alpha | Play Console Help, preview assets |
-| Google Play screenshots | 2 to 8 per device type; each side 320 to 3,840 px; long side ≤ 2 × short side; games need 3 at 1,080 px or more to be recommended | Play Console Help, preview assets |
+| Google Play screenshots | 2 to 8 per device type; each side 320 to 3,840 px (large screens 1,080 to 7,680, at least 4); long side ≤ 2.3 × short side; ≤ 8 MB each; games need 3 in 16:9 or 9:16 at 1920 × 1080 or more to be recommended | Play Console Help, preview assets |
 | App Store text | name 2 to 30, subtitle ≤ 30, promotional text ≤ 170, description ≤ 4,000 characters; keywords ≤ 100 bytes | App Store Connect Help, app and platform version information |
-| App Store screenshots | 1 to 10 per device size, JPEG or PNG without alpha; iPhone 1179 × 2556 or 1206 × 2622 required; iPad 13" 2064 × 2752 or 2048 × 2732 when the game runs on iPad; Mac 16:10 (1280 × 800 up to 2880 × 1800) | App Store Connect Help, screenshot specifications |
-| Steam store art | header 920 × 430, small 462 × 174, main 1232 × 706, vertical 748 × 896; at least 5 screenshots, 16:9, 1920 × 1080 or larger | Steamworks, graphical assets |
+| App Store screenshots | 1 to 10 per device size, JPEG or PNG without alpha; iPhone 1179 × 2556 or 1206 × 2622 required; 6.5" 1284 × 2778 or 1242 × 2688 and 6.9" 1320 × 2868 (or 1260 × 2736, 1290 × 2796) also accepted; iPad 13" 2064 × 2752 or 2048 × 2732 when the game runs on iPad; Mac 16:10 (1280 × 800 up to 2880 × 1800) | App Store Connect Help, screenshot specifications |
+| Steam store art | header 920 × 430, small 462 × 174, main 1232 × 706, vertical 748 × 896; at least 5 screenshots, 16:9, 1920 × 1080 or larger. Library images (capsule, hero, logo) are a separate list on Steamworks' Library Assets page, also needed before release | Steamworks, graphical assets |
 | Trailer length | 30 to 60 seconds, gameplay in the first 5 seconds | common practice |
 | Screenshot order | core action, then variety (places, enemies, systems), then UI depth; no logo-only slides first | common practice |
 
@@ -109,7 +111,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Check | Command | Pass |
 |---|---|---|
 | Limits and sizes | `python skills/store-listing/scripts/check_listing.py store/listing.json --json` | exit 0, `data.problems` empty |
-| Captured from the release build | the capture commands and the build manifest from `build-and-ship` | every screenshot path in the listing comes from a logged capture |
+| Captured from the shipping game | the capture commands, the commit of the release build | every screenshot path in the listing comes from a logged capture at that commit |
 | Readable at store size | contact sheet from step 7 | the person (or a reviewer agent in a one-shot run) confirms the name reads on the smallest capsule |
 | Disclosure ready | `docs/assets.csv` AI rows | every AI-made image or text on the page is listed |
 
@@ -122,8 +124,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Steam page looks blurry** → capsules scaled up from small art → paint at the listed size.
 - **Keywords over 100 on Apple** → the limit is bytes, not characters: accented letters count
   double → the script counts bytes.
-- **Screenshots from the editor or with debug text** → review rejection and refunds → capture the
-  release build.
+- **Screenshots with debug text or editor gizmos** → review rejection and refunds → capture with
+  release settings, or on a device running the release build.
 - **Title stuffed with keywords** → Play policy rejection → the plain game name.
 - **Mock-ups that are not in the game** → stores ask that images show the actual game → only
   real captures, with UI as it ships.
@@ -158,4 +160,5 @@ the preview sheet and tell me if the name and the first screenshot sell the game
 - App Store Connect, app information: https://developer.apple.com/help/app-store-connect/reference/app-information/app-information
 - App Store Connect, platform version information: https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information
 - Steamworks, graphical assets: https://partner.steamgames.com/doc/store/assets/standard
+- Steamworks, library assets: https://partner.steamgames.com/doc/store/assets/libraryassets
 - Last verified: 2026-12-19. Stores change sizes; recheck the pages above before a launch.
