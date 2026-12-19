@@ -176,7 +176,9 @@ void main() {
 - `threejs-materials-lighting`, `pixijs-rendering`: web material and filter wiring.
 - `procedural-gen`: the noise that drives dissolve and procedural textures.
 - `performance-optimization`: measuring what an effect costs per frame.
-- ForjIA companions: `lighting-and-mood`, `vfx`.
+- ForjIA companions: `lighting-and-mood`, `vfx`, `toon-shading`, `water-shaders`,
+  `raymarching-sdf`, `compute-shaders`, `unity-shaders`, `unreal-materials`, `threejs-tsl`,
+  `gpu-profiling`.
 
 ## Version notes
 

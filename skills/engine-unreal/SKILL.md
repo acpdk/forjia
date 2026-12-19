@@ -166,6 +166,7 @@ change is checked with a run, a screenshot and the log."
 - `unreal-enhanced-input`: Input Actions and Mapping Contexts.
 - `unreal-behavior-trees`: NPC AI with Behavior Trees, EQS, StateTree.
 - `unreal-niagara`: VFX systems.
+- `unreal-materials`: master materials, instances and material budgets.
 - `unreal-packaging`: cooking, pak/IoStore, BuildCookRun failures.
 - `verify`, `blender-to-engine`, `build-and-ship`, `game-code-quality`.
 - `decision-cards`: how every question here is asked.

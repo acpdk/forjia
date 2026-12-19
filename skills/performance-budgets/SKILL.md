@@ -153,6 +153,7 @@ is what players notice. New models and textures are checked against the limits a
 - `engine-optimization`: profiling and fixing per engine when a budget fails.
 - `loading-and-streaming`: load times, streaming and shader stutter.
 - `performance-optimization` (upstream): the generic profile-and-fix loop.
+- `gpu-profiling`: GPU captures and pass timings when the GPU misses the budget.
 - `verify`: runs `forjia budget` on every change.
 - `asset-conventions`, `asset-production-plan`: budgets per asset type in the production plan.
 - `blender-modeling`, `textures-to-engine`: making assets that fit.

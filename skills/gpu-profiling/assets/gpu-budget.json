@@ -1,0 +1,15 @@
+{
+  "_about": "GPU frame budgets per device. frame_ms follows the target frame rate; headroom and pass maximums are starting points, common practice. Pass names must match the names in the capture CSV.",
+  "devices": {
+    "pc": {
+      "frame_ms": 16.67,
+      "headroom": 0.15,
+      "passes": {"shadows": 2.5, "depth_prepass": 1.0, "opaque": 5.0, "sky": 0.5, "transparent": 2.0, "post": 2.0, "ui": 0.5}
+    },
+    "mobile": {
+      "frame_ms": 33.33,
+      "headroom": 0.25,
+      "passes": {"shadows": 3.0, "opaque": 10.0, "transparent": 5.0, "post": 4.0, "ui": 1.5}
+    }
+  }
+}

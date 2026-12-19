@@ -122,6 +122,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  compute-shaders:
+    layer: craft
+    source: forjia
+    review: forjia
   create-game-assets:
     layer: craft
     source: "upstream@70affc7"
@@ -350,6 +354,10 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/godot/godot-ui-control
     review: adopted
+  gpu-profiling:
+    layer: craft
+    source: forjia
+    review: forjia
   input-systems:
     layer: craft
     source: "upstream@70affc7"
@@ -476,6 +484,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  raymarching-sdf:
+    layer: craft
+    source: forjia
+    review: forjia
   release-checklist:
     layer: production
     source: forjia
@@ -589,12 +601,20 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/web-engines/threejs-scene-setup
     review: adopted
+  threejs-tsl:
+    layer: engines
+    source: forjia
+    review: forjia
   tilemaps:
     layer: tools
     source: forjia
     review: forjia
   tool-setup:
     layer: core
+    source: forjia
+    review: forjia
+  toon-shading:
+    layer: craft
     source: forjia
     review: forjia
   tower-defense:
@@ -651,6 +671,10 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/unity/unity-scriptableobjects
     review: adopted
+  unity-shaders:
+    layer: engines
+    source: forjia
+    review: forjia
   unity-tilemap-2d:
     layer: engines
     source: "upstream@70affc7"
@@ -676,6 +700,10 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/unreal/unreal-enhanced-input
     review: adopted
+  unreal-materials:
+    layer: engines
+    source: forjia
+    review: forjia
   unreal-niagara:
     layer: engines
     source: "upstream@70affc7"
@@ -704,6 +732,10 @@ skills:
     upstream_path: skills/genres/visual-novel
     review: adopted
   voice-and-dialogue-audio:
+    layer: craft
+    source: forjia
+    review: forjia
+  water-shaders:
     layer: craft
     source: forjia
     review: forjia

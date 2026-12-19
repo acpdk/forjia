@@ -175,6 +175,7 @@ is checked by a compile, a test or a screenshot."
 - `unity-physics`, `unity-navmesh`, `unity-animation`, `unity-tilemap-2d`: their systems.
 - `unity-build-pipeline`: Build Profiles, IL2CPP, scripted builds, Addressables, CI.
 - `unity-build-size`: shrinking builds.
+- `unity-shaders`: Shader Graph, URP HLSL and SRP Batcher checks.
 - `verify`, `blender-to-engine`, `build-and-ship`, `game-code-quality`.
 - `decision-cards`: how every question here is asked.
 

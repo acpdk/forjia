@@ -8,11 +8,12 @@ first. ForjIA gives any AI agent (Claude, ChatGPT/Codex, Antigravity, OpenCode, 
 Cursor, Copilot) the professional knowledge of each game discipline and the commands to operate
 the engines and content tools.
 
-- **158 skills** in the open [Agent Skills](https://agentskills.io) format: design, levels, combat,
+- **166 skills** in the open [Agent Skills](https://agentskills.io) format: design, levels, combat,
   economy, story, endings, dialogue, characters, modeling, animation, facial animation,
-  lighting, colour, composition, cinematography, storyboards, colour grading, effects, sound,
-  music, UI, accessibility, localization, performance, playtesting, PC and mobile design and
-  release.
+  lighting, colour, composition, cinematography, storyboards, colour grading, effects, shaders
+  (toon, water, volumes, GPU compute, Unity, Unreal and three.js), sound, music, UI,
+  accessibility, localization, performance and GPU profiling, playtesting, PC and mobile design
+  and release.
 - **Six engines** behind one contract: Godot, Unity, Unreal Engine, Open 3D Engine (O3DE),
   CRYENGINE and three.js for browser-only games. The agent asks which engine to use when a
   project starts and recommends one from your computer and your idea.
@@ -113,6 +114,7 @@ skills that own it.
 | "It feels generic, give it some soul." | `game-soul` |
 | "Make a phone version too." | `platform-profile` |
 | "Make the intro look like a film." | `storyboard-and-previs`, `cinematography`, `color-grading-and-post` |
+| "Give it cel shading with outlines and a sea with foam." | `toon-shading`, `water-shaders` |
 | "Make the music change when a fight starts." | `adaptive-music`, `music-production` |
 | "The game stutters when entering a new area." | `loading-and-streaming` |
 | "Prepare a build for itch.io." | `build-and-ship`, `itch-publish` |

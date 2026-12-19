@@ -76,7 +76,8 @@ Report what was seen, the target tested and any missing device or renderer check
 
 - ForjIA companions: `lighting-and-mood` (key, fill, value checks), `vfx` (readable effects),
   `color-theory` (palettes, colour script), `color-grading-and-post` (grade, LUTs, post stack),
-  `cinematography` (lenses, depth of field, motion blur).
+  `cinematography` (lenses, depth of field, motion blur), `toon-shading`, `water-shaders`,
+  `raymarching-sdf` (stylised light, water and volumes).
 
 ## Version notes
 

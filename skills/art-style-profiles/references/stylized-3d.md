@@ -42,8 +42,8 @@ exaggerated proportions and everything readable at a glance.
 |---|---|
 | Modelling | Clean, simple forms; normals edited or transferred on faces so the shadow bands fall in drawn-looking shapes, not noise. |
 | Textures | Flat base colour plus a shadow-tint map or a second colour per material; little texture detail, because the bands carry the form. |
-| Shaders | Light quantised to 2 or 3 bands by a ramp texture with nearest filtering. Godot: `light()` with a step on N·L, or BaseMaterial3D diffuse mode Toon and specular mode Toon. three.js: `MeshToonMaterial` with a gradient map. Unity and Unreal: a custom lit shader or material function (`shader-programming`). |
-| Outlines | Inverted hull (a back-face shell pushed along normals) on characters, screen-space edges from depth and normals on the world; outline width set in screen pixels so it reads the same at every distance. |
+| Shaders | Light quantised to 2 or 3 bands by a ramp texture with nearest filtering. Godot: `light()` with a step on N·L, or BaseMaterial3D diffuse mode Toon and specular mode Toon. three.js: `MeshToonMaterial` with a gradient map. Unity and Unreal: a custom lit shader or material function. Build it with `toon-shading`. |
+| Outlines | Inverted hull (a back-face shell pushed along normals) on characters, screen-space edges from depth and normals on the world; outline width set in screen pixels so it reads the same at every distance (`toon-shading`). |
 | Lighting | One main directional light the shader reads; extra lights add a band, not a gradient. No screen-space ambient occlusion, which muddies the flat fills. |
 | Animation | Animate on twos or threes (12 or 8 poses a second) for an anime feel; smear frames on fast actions; facial expressions as swapped textures. |
 | UI | Comic or anime layout: bold panels, speed lines, hand-lettered type. |

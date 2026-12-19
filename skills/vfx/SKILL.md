@@ -157,6 +157,7 @@ mean danger. I also checked that the number of particles fits what your target h
 - `color-theory`: the value band and accent colours gameplay effects must keep.
 - `color-grading-and-post`: bloom and post effects that change how effects read.
 - `shader-programming`: custom effect shaders.
+- `water-shaders`, `raymarching-sdf`, `compute-shaders`: water, volumes and GPU particles.
 - `unreal-niagara`, `engine-godot`, `engine-unity`: building the effects.
 - `performance-budgets`: budgets and profiling.
 - `accessibility`: reduce-flashes and reduce-effects options.

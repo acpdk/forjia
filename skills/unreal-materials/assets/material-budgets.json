@@ -1,0 +1,8 @@
+{
+  "_about": "Base-pass pixel shader instruction budgets per device and blend mode, read from the material editor's Stats panel. Starting points, common practice; tune them with GPU captures on the weakest target and record why.",
+  "max_static_switches": 4,
+  "devices": {
+    "pc": {"opaque": 350, "masked": 300, "translucent": 200, "additive": 120},
+    "mobile": {"opaque": 150, "masked": 120, "translucent": 80, "additive": 50}
+  }
+}
