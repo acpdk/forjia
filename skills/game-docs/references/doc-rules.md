@@ -54,5 +54,5 @@ A ticked box that isn't true is worse than an unticked one, because nobody check
 - **Numbers for every tunable**, with units: speeds, timers, sizes, HP, rates, prices. First guesses are fine; mark them.
 - **Acceptance criteria are checkable statements** with a number or an observable result ("a hit drops the multiplier to ×1 in the same frame"), not wishes ("combo feels good").
 - **Proportionate length.** A small feature's note can be 15 lines. Leave out a section that doesn't apply; no "n/a" padding.
-- **Keep the language** of the existing docs; new docs are in English unless the user asks otherwise. In-game strings stay in the game's language.
+- **English, written for an agent.** Every doc you create is in English, literal and explicit, even when the person talks to you in another language; only the chat and the decision cards use their language. A doc the person wrote themselves keeps its language when you edit it in place. In-game strings stay in the game's language.
 - **Skimmable beats complete.** Short paragraphs, bullets and tables; a diagram or table where it replaces a paragraph.

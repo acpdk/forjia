@@ -4,7 +4,8 @@ Contents: rules, one-shot round, questions 0–11, closing summary.
 
 ## Rules
 
-- Ask each topic as a decision card (`decision-cards`): one question in the person's language,
+- Ask each topic as a decision card (`decision-cards`): one question in the person's language
+  (every answer is written to `game.yaml` and the brief in English),
   two to four options with an example game for each, the recommended option first with its
   reason ("(recommended): cheapest to make alone"), and always a last free option ("Other:
   describe what you want in your own words"). Use the AI tool's built-in choice prompt when it

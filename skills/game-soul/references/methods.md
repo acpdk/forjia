@@ -13,7 +13,8 @@ with three prompts the person can pick from:
 - "Something you are obsessed with: a craft, a sound, a collection, a question."
 - "A real place you know well: a kitchen, a bus line, a shop, a field."
 
-Keep their words verbatim in `soul.seed`. If they answer "you decide", ask once more with the
+Keep their words in `soul.seed`: verbatim when they wrote English, otherwise a faithful English
+translation that keeps every concrete detail and image (files are in English, for agents). If they answer "you decide", ask once more with the
 narrowest prompt ("a place you have been a hundred times"). If they still decline, write a seed
 from the pitch, set `soul.seed_source` to `agent`, and the final report says so in its first
 lines, because a borrowed seed gives a weaker game.

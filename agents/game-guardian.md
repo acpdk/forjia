@@ -36,5 +36,5 @@ and nothing else:
 ```
 
 `verdict` is `accept` or `fix`. Each fix names the generic thing and the direction past it, as
-one checkable sentence. List in `allowed` any cliché id you accept on purpose, each with the
+one checkable sentence in English. List in `allowed` any cliché id you accept on purpose, each with the
 reason from the seed; the orchestrator adds it to the bible.
