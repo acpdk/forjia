@@ -5,46 +5,63 @@ Contents: models, every worker, designer, programmer, artist, audio, ui, qa, rev
 Each worker gets one task from `.forjia/plan.json` and this brief, and runs as a subagent of the
 orchestrator. Each role ships as an agent `game-<role>` generated from this file: the Claude Code
 plugin carries them in `agents/`, and `forjia install` writes them for Claude Code
-(`~/.claude/agents/`) and OpenCode (`~/.config/opencode/agents/`, `mode: subagent`). In any other
+(`~/.claude/agents/`), OpenCode (`~/.config/opencode/agents/`, `mode: subagent`), Codex
+(`~/.codex/agents/`, TOML) and Gemini CLI (`~/.gemini/agents/`). In any other
 host, start a general subagent with the "Every worker" section plus the role section as its
 instructions; only a host with no subagents runs the task in the main session with the same
 text. A section starts at its `## ` heading and ends at the next one.
 
 ## Models
 
-Each role runs on the model and effort below. The Model column is a Claude Code alias (`fable`,
-`opus`, `sonnet`, `haiku`, or `inherit` for the orchestrator's own model); the alias follows the
-newest model of its family, so the table needs no change when a family is updated. Design, code
-and the soul guardian keep the strong tier, because their mistakes cost the most rework or let
-the generic through; art, audio, ui, qa and the reviewer use the fast tier, since they follow a
-written direction or check written criteria. The orchestrator itself runs in the main session,
-on the model and effort the person starts it with: the strongest they have, at `high` (in
-Claude Code `claude --model fable --effort high`, or `opus` at `high`). Prices, context sizes and how to
-set each model in every host are in `docs/MODELS.md` of the ForjIA repository.
+Each role runs on a model tier and an effort that depend on the run's token budget, the brief's
+`budget` (`max`, `balanced` or `min`, chosen at kickoff; `balanced` when absent). A cell reads
+`<tier> <effort>`. The tiers are the same in every host:
 
-- Claude Code: the agents carry these values. Do not set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`
-  or `CLAUDE_CODE_EFFORT_LEVEL` during a run: either one overrides every row of this table.
-- OpenCode has no aliases: `forjia install --strong-model provider/model` sets the `fable` and
-  `opus` rows and `--fast-model provider/model` the `sonnet` and `haiku` rows; a row with no
-  flag runs on the session's model.
+| Tier | Claude Code | Codex | Gemini CLI | Other hosts |
+|---|---|---|---|---|
+| strongest | `fable` | `gpt-6.3-astra` | `gemini-4-argon` | the vendor's top model |
+| strong | `opus` | `gpt-6.3-astra` | `gemini-4-argon` | the vendor's flagship |
+| fast | `sonnet` | `gpt-6.2-sol` | `gemini-3.8-flash` | the everyday coding model |
+| cheap | `haiku` | `gpt-6-luna` | `gemini-3.8-flash` | the small, fast model |
+
+Effort is `low`, `medium`, `high`, `xhigh` or `max`; a host that has fewer levels takes its
+highest one at or below the cell, and a host with no effort setting ignores it. Design, code and
+the soul guardian keep the stronger tiers in every budget because their mistakes cost the most
+rework or let the generic through. The orchestrator runs in the main session on the model and
+effort the person starts it with: the strongest tier at `high` for `max` and `balanced`, the
+strong tier at `high` for `min`.
+
+| Role | max | balanced | min | Why |
+|---|---|---|---|---|
+| designer | strongest high | strong high | fast high | Pillars, rules and levels every other task builds on |
+| programmer | strongest xhigh | strong xhigh | fast xhigh | Code every later task runs; coding gains most from effort |
+| artist | strong high | fast high | fast medium | Follows the art direction and the style bible |
+| audio | strong high | fast high | fast medium | Follows the audio direction and the style bible |
+| ui | strong high | fast high | fast medium | Follows the HUD and menu skills |
+| qa | fast high | fast medium | cheap medium | Runs bots and reports numbers |
+| reviewer | strong high | fast high | fast medium | Checks the `accept` list and review gates; a missed bug costs a later task |
+| guardian | strongest high | strong high | fast high | Judges taste against the seed and the bible: a weaker judge lets the generic through |
+
+The budget also sets the review rounds (`max_attempts` in the plan: 4, 3 or 2) and the
+escalation of a task's last round, whose worker and reviewer run on: `strongest xhigh` (max and
+balanced) or `strong high` (min). `orchestrate.py models PLAN` prints the table for the run.
+
+How each host gets these values:
+
+- `forjia install --budget max|balanced|min` writes the role agents with that column (the
+  Claude Code plugin ships `balanced`) for Claude Code, OpenCode, Codex and Gemini CLI. When the
+  brief's budget differs from the installed one, pass the model and effort on each start where
+  the host allows it.
+- Claude Code: the Agent call takes `model` (an alias) and `effort`. Do not set
+  `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` or `CLAUDE_CODE_EFFORT_LEVEL` during a run: either one
+  overrides every row of this table.
+- Codex: a spawn takes a model and effort, which win over the agent file.
+- OpenCode has no aliases and no per-call model: `forjia install --model opencode:TIER=provider/model`
+  (or `--strong-model`, `--fast-model`) writes each tier's model into the agents; without it they
+  run on the session's model. For escalation start the `general` subagent, which runs on the
+  session's model.
+- Gemini CLI has no per-call model and no effort setting: the agents carry the tier's model.
 - Another host: pass the model and effort when starting the subagent, if it can.
-
-Escalation: when a task comes back for its last review round (`attempts` is
-`max_attempts - 1`), start that worker and its reviewer on the strongest model at `xhigh` (in
-Claude Code pass `model: "fable"` and `effort: "xhigh"` on the Agent call; in OpenCode, whose
-task tool takes no model, start the `general` subagent with the role's sections, which runs on
-the session's model).
-
-| Role | Model | Effort | Why |
-|---|---|---|---|
-| designer | opus | high | Pillars, rules and levels every other task builds on |
-| programmer | opus | xhigh | Code that every later task runs; coding gains most from effort |
-| artist | sonnet | high | Follows the art direction and the style bible |
-| audio | sonnet | high | Follows the audio direction and the style bible |
-| ui | sonnet | high | Follows the HUD and menu skills |
-| qa | sonnet | medium | Runs bots and reports numbers |
-| reviewer | sonnet | high | Checks against the task's `accept` list and review gates; a missed bug costs a later task |
-| guardian | opus | high | Judges taste against the seed and the bible: a weaker judge lets the generic through |
 
 ## Every worker
 

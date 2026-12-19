@@ -766,3 +766,29 @@ def test_every_art_task_follows_the_style_profile(tmp_path, brief):
         assert "art-style-profiles" in tasks[tid]["skills"], tid
     accepts = " ".join(tasks["art-direction"]["accept"])
     assert "style_profile.py check" in accepts
+
+
+def test_token_budget_sets_models_rounds_and_escalation(tmp_path):
+    seen = {}
+    for budget in ("max", "balanced", "min"):
+        brief = dict(copy.deepcopy(brief_of()), budget=budget)
+        _, plan = init(tmp_path / budget, brief)
+        assert load(plan)["budget"] == budget
+        code, out = run("models", plan, "--host", "claude-code")
+        assert code == 0, out
+        seen[budget] = out["data"]
+    assert [seen[b]["max_attempts"] for b in ("max", "balanced", "min")] == [4, 3, 2]
+    assert seen["balanced"]["roles"]["programmer"] == {"tier": "strong", "effort": "xhigh",
+                                                       "model": "opus"}
+    assert seen["min"]["roles"]["qa"]["model"] == "haiku"
+    assert seen["max"]["roles"]["designer"]["model"] == "fable"
+    assert seen["min"]["last_round"] == {"tier": "strong", "effort": "high", "model": "opus"}
+
+
+def test_brief_without_budget_runs_balanced_and_a_bad_budget_is_refused(tmp_path):
+    _, plan = init(tmp_path / "default", brief_of())
+    assert load(plan)["budget"] == "balanced"
+    path = tmp_path / "bad.json"
+    path.write_text(json.dumps(dict(brief_of(), budget="cheap")), encoding="utf-8")
+    code, out = run("check-brief", path)
+    assert code == 1 and "'budget' must be one of" in "\n".join(out["data"]["problems"])

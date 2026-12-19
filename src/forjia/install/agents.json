@@ -24,6 +24,8 @@
       "label": "Codex CLI / ChatGPT desktop",
       "detect": ["~/.codex"],
       "skills": {"user": "~/.agents/skills", "project": ".agents/skills", "verified": true},
+      "role_agents": {"user": "~/.codex/agents", "project": ".codex/agents",
+                      "format": "codex", "verified": true},
       "mcp": {
         "user": {
           "format": "toml", "verified": true, "file": "~/.codex/config.toml",
@@ -64,6 +66,8 @@
       "label": "Gemini CLI",
       "detect": ["~/.gemini/settings.json"],
       "skills": {"user": "~/.gemini/skills", "project": ".gemini/skills", "verified": true},
+      "role_agents": {"user": "~/.gemini/agents", "project": ".gemini/agents",
+                      "format": "gemini", "verified": true},
       "mcp": {
         "user": {
           "format": "json", "verified": true, "file": "~/.gemini/settings.json",

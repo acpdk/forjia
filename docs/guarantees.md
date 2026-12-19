@@ -153,16 +153,22 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_asset_gates.py::test_palette_gate_on_images
 - Not tested: `palette_atlas.py` and the new `mesh_report.py` fields in CI, which has no Blender; both were run by hand with the bpy 5.0.1 module (D22)
 
-## G18. `forjia install` gives Claude Code and OpenCode the role subagents of a one-shot run
+## G18. `forjia install` gives Claude Code, OpenCode, Codex and Gemini CLI the role subagents of a one-shot run, for the chosen token budget
 
 - Test: tests/test_install.py::test_opencode_gets_the_role_agents_as_subagents
 - Test: tests/test_install.py::test_claude_code_install_matches_the_plugin_agents
 - Test: tests/test_install.py::test_source_without_role_briefs_warns
 - Test: tests/test_install.py::test_fast_model_must_name_a_provider
 - Test: tests/test_install.py::test_strong_model_must_name_a_provider
+- Test: tests/test_install.py::test_codex_and_gemini_get_role_agents_for_the_chosen_budget
+- Test: tests/test_install.py::test_max_budget_effort_is_capped_for_codex
+- Test: tests/test_install.py::test_model_flag_needs_host_and_tier
+- Test: tests/test_agents.py::test_bad_model_cell_is_refused
+- Test: tests/skills/test_game_orchestrator.py::test_token_budget_sets_models_rounds_and_escalation
+- Test: tests/skills/test_game_orchestrator.py::test_brief_without_budget_runs_balanced_and_a_bad_budget_is_refused
 - Test: tests/test_agents.py::test_every_agent_runs_on_the_model_its_role_needs
 - Test: tests/test_agents.py::test_orchestrator_dispatches_to_subagents_in_every_host
-- Not tested: a model in OpenCode starting the subagents in parallel during a real run; other hosts get general subagents (D15)
+- Not tested: a model in OpenCode, Codex or Gemini CLI starting the subagents in parallel during a real run; Antigravity, Cursor and Copilot get general subagents (D15); the model ids per tier go stale (D27)
 
 ## G19. A game is designed for each device it ships on, and every screen is proved at every resolution
 

@@ -1,0 +1,26 @@
+{
+  "_comment": "The model of each tier in each host, for the role agents of a one-shot run. Tiers come from the Models table of skills/game-orchestrator/references/roles.md. Claude Code takes aliases that follow the newest model of each family; Codex and Gemini CLI take model ids (checked 2026-12-19 on the vendors' model pages, see docs/MODELS.md); OpenCode has no default because its ids depend on the provider: pass them with --model opencode:TIER=provider/model. efforts lists the effort values the host's agent file accepts, weakest first; an empty list means the file has no effort field. A higher effort than the host accepts becomes its highest.",
+  "checked": "2026-12-19",
+  "tiers": ["strongest", "strong", "fast", "cheap"],
+  "budgets": ["max", "balanced", "min"],
+  "hosts": {
+    "claude-code": {
+      "models": {"strongest": "fable", "strong": "opus", "fast": "sonnet", "cheap": "haiku"},
+      "efforts": ["low", "medium", "high", "xhigh", "max"]
+    },
+    "codex": {
+      "models": {"strongest": "gpt-6.3-astra", "strong": "gpt-6.3-astra", "fast": "gpt-6.2-sol",
+                 "cheap": "gpt-6-luna"},
+      "efforts": ["low", "medium", "high", "xhigh"]
+    },
+    "gemini-cli": {
+      "models": {"strongest": "gemini-4-argon", "strong": "gemini-4-argon",
+                 "fast": "gemini-3.8-flash", "cheap": "gemini-3.8-flash"},
+      "efforts": []
+    },
+    "opencode": {
+      "models": {},
+      "efforts": []
+    }
+  }
+}

@@ -172,8 +172,9 @@ def test_opencode_gets_the_role_agents_as_subagents(isolated_home, forjia, tmp_p
     assert frontmatter(folder / "game-reviewer.md")["model"] == "anthropic/claude-sonnet-5-5"
     assert frontmatter(folder / "game-reviewer.md")["permission"]["edit"] == "deny"
     assert "edit" not in frontmatter(folder / "game-programmer.md")["permission"]
-    assert envelope["data"]["agents"]["opencode"]["role_agents"]["model"] == {
-        "strong": "anthropic/claude-opus-5-5", "fast": "anthropic/claude-sonnet-5-5"}
+    assert envelope["data"]["agents"]["opencode"]["role_agents"]["models"] == {
+        "strongest": "anthropic/claude-opus-5-5", "strong": "anthropic/claude-opus-5-5",
+        "fast": "anthropic/claude-sonnet-5-5", "cheap": "anthropic/claude-sonnet-5-5"}
     assert envelope["data"]["agents"]["opencode"]["role_agents"]["agents"] == {"written": 8}
 
     code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp",
@@ -249,6 +250,48 @@ def test_broken_role_briefs_warn_and_keep_the_manifest(isolated_home, forjia, tm
     assert {e["kind"] for e in manifest.read()} == {"skill"}  # skills stay removable
     forjia("uninstall")
     assert not (isolated_home / ".config" / "opencode" / "skills" / "alpha").exists()
+
+
+def test_codex_and_gemini_get_role_agents_for_the_chosen_budget(isolated_home, forjia,
+                                                                tmp_path):
+    import tomllib
+    source = roles_source(tmp_path)
+    code, envelope = forjia("install", "--agents", "codex,gemini-cli", "--source", source,
+                            "--no-mcp", "--budget", "min", "--model", "codex:cheap=gpt-mini-x")
+    assert code == 0, envelope
+    codex = isolated_home / ".codex" / "agents"
+    assert sorted(p.name for p in codex.glob("game-*.toml")) == sorted(
+        f"game-{r}.toml" for r in role_agents.DESCRIPTIONS)
+    qa = tomllib.loads((codex / "game-qa.toml").read_text(encoding="utf-8"))
+    assert qa["name"] == "game-qa" and qa["model"] == "gpt-mini-x"  # min: qa on the cheap tier
+    assert qa["model_reasoning_effort"] == "medium"
+    assert "never ask them anything" in qa["developer_instructions"]
+    programmer = tomllib.loads((codex / "game-programmer.toml").read_text(encoding="utf-8"))
+    assert programmer["model"] == role_agents.host_models("codex")["fast"]
+    assert programmer["model_reasoning_effort"] == "xhigh"
+    gemini = isolated_home / ".gemini" / "agents"
+    reviewer = frontmatter(gemini / "game-reviewer.md")
+    assert reviewer["name"] == "game-reviewer" and reviewer["kind"] == "local"
+    assert reviewer["model"] == role_agents.host_models("gemini-cli")["fast"]
+    assert reviewer["max_turns"] > 30 and "effort" not in reviewer  # no effort field in Gemini
+    assert envelope["data"]["agents"]["codex"]["role_agents"]["budget"] == "min"
+    forjia("uninstall")
+    assert not list(codex.glob("game-*")) and not list(gemini.glob("game-*"))
+
+
+def test_max_budget_effort_is_capped_for_codex():
+    text = role_agents.roles_file(Path(__file__).resolve().parents[1] / "skills").read_text(
+        encoding="utf-8")
+    files = role_agents.render_all(text, "codex", "max")
+    assert all('model_reasoning_effort = "max"' not in t for t in files.values())
+    assert role_agents.host_effort("codex", "max") == "xhigh"
+    assert role_agents.host_effort("gemini-cli", "high") is None
+
+
+def test_model_flag_needs_host_and_tier(forjia):
+    for bad in ("fast=gpt-6.2-sol", "codex:fastest=gpt-6.2-sol", "cursor:fast=x"):
+        code, _ = forjia("install", "--agents", "codex", "--model", bad, "--dry-run")
+        assert code == 2, bad
 
 
 def test_strong_model_must_name_a_provider(forjia):

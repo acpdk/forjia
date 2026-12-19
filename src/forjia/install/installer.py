@@ -10,15 +10,46 @@ from forjia.install import manifest, mcp_register, registry, role_agents, skills
 SKILL_ACTIONS = ("linked", "copied", "refreshed", "present")
 
 
+def model_overrides(models: list[str] | None, fast_model: str | None,
+                    strong_model: str | None) -> dict[str, dict[str, str]]:
+    """Host -> tier -> model from `--model HOST:TIER=ID` and the OpenCode shortcuts."""
+    tiers = role_agents.tiers()
+    out: dict[str, dict[str, str]] = {}
+    for value, names in ((strong_model, ("strongest", "strong")),
+                         (fast_model, ("fast", "cheap"))):
+        if value is not None:
+            for tier in names:
+                out.setdefault("opencode", {})[tier] = value
+    for item in models or []:
+        host, _, rest = item.partition(":")
+        tier, _, model_id = rest.partition("=")
+        host, tier, model_id = host.strip(), tier.strip(), model_id.strip()
+        if not (host and tier and model_id) or tier not in tiers:
+            raise BadInput(f"--model {item!r} must be HOST:TIER=MODEL with TIER one of "
+                           f"{', '.join(tiers)}, e.g. codex:fast=gpt-6.2-sol")
+        out.setdefault(host, {})[tier] = model_id
+    for host, given in out.items():
+        if host not in role_agents.HOST_OF_FORMAT.values():
+            raise BadInput(f"--model names {host!r}, which has no role agents; use one of "
+                           f"{', '.join(sorted(set(role_agents.HOST_OF_FORMAT.values())))}")
+        bad = [v for v in given.values() if host == "opencode" and "/" not in v.strip("/")]
+        if bad:
+            flag = "--strong-model" if strong_model in bad else (
+                "--fast-model" if fast_model in bad else "--model")
+            raise BadInput(f"{flag} {bad[0]!r} is not provider/model, e.g. "
+                           "anthropic/claude-sonnet-5-5 (`opencode models` lists yours).")
+    return out
+
+
 def install(agents: str = "auto", scope: str = "user", copy: bool = False,
             source_dir: str | None = None, project_dir: str | None = None,
             mcp: bool = True, dry_run: bool = False,
-            fast_model: str | None = None, strong_model: str | None = None) -> Envelope:
-    for flag, value, example in (("--fast-model", fast_model, "anthropic/claude-sonnet-5-5"),
-                                 ("--strong-model", strong_model, "anthropic/claude-opus-5-5")):
-        if value is not None and "/" not in value.strip("/"):
-            raise BadInput(f"{flag} {value!r} is not provider/model, e.g. {example} "
-                           "(`opencode models` lists yours).")
+            fast_model: str | None = None, strong_model: str | None = None,
+            budget: str = role_agents.DEFAULT_BUDGET,
+            models: list[str] | None = None) -> Envelope:
+    if budget not in role_agents.budgets():
+        raise BadInput(f"--budget {budget!r} must be one of {', '.join(role_agents.budgets())}")
+    overrides = model_overrides(models, fast_model, strong_model)
     project = Path(project_dir or Path.cwd()).resolve()
     skills_src, repo = source.resolve(source_dir, dry_run)
     chosen = registry.resolve(agents)
@@ -44,7 +75,8 @@ def install(agents: str = "auto", scope: str = "user", copy: bool = False,
             agent_report["skills"] = f"shared with {done_dirs[dest_root]}"
         roles, entries, more = role_agents.install(
             agent.id, agent.role_agents, agent.role_agents_dir(scope, project), skills_src,
-            scope, existing, fast_model, dry_run, strong_model)
+            scope, existing, dry_run, budget,
+            overrides.get(role_agents.HOST_OF_FORMAT.get(agent.role_agents.get("format"), "")))
         if roles:
             agent_report["role_agents"] = roles
         added += entries
