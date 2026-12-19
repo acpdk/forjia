@@ -148,6 +148,14 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  destruction:
+    layer: craft
+    source: forjia
+    review: forjia
+  deterministic-simulation:
+    layer: craft
+    source: forjia
+    review: forjia
   dialogue-systems:
     layer: craft
     source: "upstream@70affc7"
@@ -418,6 +426,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  netcode-authoritative:
+    layer: craft
+    source: forjia
+    review: forjia
   performance-budgets:
     layer: craft
     source: forjia
@@ -537,6 +549,10 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/genres/roguelike
     review: adopted
+  rollback-netcode:
+    layer: craft
+    source: forjia
+    review: forjia
   rpg:
     layer: genres
     source: "upstream@70affc7"
@@ -715,6 +731,10 @@ skills:
     upstream_path: skills/unreal/unreal-packaging
     review: adopted
   ux-onboarding:
+    layer: craft
+    source: forjia
+    review: forjia
+  vehicle-physics:
     layer: craft
     source: forjia
     review: forjia

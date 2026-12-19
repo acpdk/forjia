@@ -1,0 +1,9 @@
+{
+  "_about": "Destructibles for one arena; budgets measured on the weakest PC target. Copy to docs/destruction.json; checked by scripts/destruction_budget.py.",
+  "budget": {"max_active_bodies": 300, "max_debris_tris": 150000, "physics_ms": 3.0, "ms_per_body": 0.008},
+  "destructibles": [
+    {"id": "crate", "chunks": 12, "tris_per_chunk": 60, "max_simultaneous": 6, "debris_lifetime_s": 8, "role": "cosmetic"},
+    {"id": "cover-wall", "chunks": 30, "tris_per_chunk": 200, "max_simultaneous": 3, "debris_lifetime_s": 12, "role": "gameplay"},
+    {"id": "pillar", "chunks": 20, "tris_per_chunk": 250, "max_simultaneous": 2, "debris_lifetime_s": 10, "role": "cosmetic"}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "_about": "Rollback plan for a two-player fighting game. Copy to docs/rollback.json; times are measured on the weakest target device. Checked by scripts/rollback_budget.py.",
+  "fps": 60,
+  "input_delay_frames": 2,
+  "max_rtt_ms": 200,
+  "max_prediction_frames": 8,
+  "step_ms": 0.6,
+  "save_ms": 0.05,
+  "load_ms": 0.05,
+  "render_ms": 9.0,
+  "state_bytes": 24000
+}
