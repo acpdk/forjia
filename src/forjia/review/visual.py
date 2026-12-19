@@ -20,6 +20,7 @@ from pathlib import Path
 from forjia.envelope import BadInput, Envelope, ToolMissing, checked
 from forjia.lean.estimate import image_tokens
 from forjia.locations import STATE_DIR_NAME, find_project
+from forjia.review import visual_target
 from forjia.review.palette import (
     DEFAULT_BIBLE,
     MIN_SHARE,
@@ -138,7 +139,11 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def prepare(paths: list[str], concept: str | None, bible: str | None, out: str | None) -> Envelope:
+def prepare(paths: list[str], concept: str | None, bible: str | None, out: str | None,
+            target: str | None = None) -> Envelope:
+    if target and target not in visual_target.TARGETS:
+        raise BadInput(f"Unknown visual target '{target}'.",
+                       {"targets": list(visual_target.TARGETS)})
     captures = images(paths)
     if not captures:
         raise BadInput("No captures (png, jpg, webp) in the given paths.")
@@ -171,8 +176,8 @@ def prepare(paths: list[str], concept: str | None, bible: str | None, out: str |
             measured["on_palette"] = round(share, 3)
             if share < MIN_SHARE:
                 found.append(f"{share:.0%} on the bible palette; off-palette {', '.join(off)}")
-        target = folder / f"sheet-{capture.stem}.jpg"
-        size = sheet(capture, match, target)
+        target_sheet = folder / f"sheet-{capture.stem}.jpg"
+        size = sheet(capture, match, target_sheet)
         tokens += image_tokens(*size)
         digest = _sha(capture)
         previous = old.get(str(capture))
@@ -180,11 +185,19 @@ def prepare(paths: list[str], concept: str | None, bible: str | None, out: str |
         if previous and previous.get("sha256") == digest and previous.get("verdicts"):
             verdicts = previous["verdicts"]
             kept += 1
-        entries.append({"capture": str(capture), "sha256": digest,
-                        "concept": str(match) if match else None, "sheet": str(target),
-                        "measured": measured, "flags": found, "verdicts": verdicts})
+        entry = {"capture": str(capture), "sha256": digest,
+                 "concept": str(match) if match else None, "sheet": str(target_sheet),
+                 "measured": measured, "flags": found, "verdicts": verdicts}
+        if target:
+            same = previous if previous and previous.get("sha256") == digest else {}
+            entry["target"] = visual_target.empty(target, capture, SAMPLE_PX, same.get("target"))
+        entries.append(entry)
         problems += [f"{capture.name}: {f}" for f in found]
     document = {"rubric": RUBRIC, "palette": palette, "captures": entries}
+    if target:
+        document["target"] = {"name": target, "scale": "0 absent, 1 prototype, 2 competent "
+                              "indie, 3 close to the target, 4 matches the target",
+                              "dimensions": visual_target.TARGETS[target]}
     review_path.write_text(json.dumps(document, indent=1), encoding="utf-8")
     warnings = [] if concept_files else ["no concept art given: lighting is judged by eye only"]
     data = {"review": str(review_path), "sheets": [e["sheet"] for e in entries],
@@ -231,9 +244,15 @@ def verdict(path: str) -> Envelope:
     entries = document.get("captures") if isinstance(document, dict) else None
     if not isinstance(entries, list) or not entries:
         raise BadInput(f"{file.name} has no captures; run forjia review visual first.")
-    problems = [p for e in entries for p in _verdict_problems(e)]
+    problems = [p for e in entries for p in _verdict_problems(e) + visual_target.problems(e)]
     fails = sum(1 for e in entries for v in (e.get("verdicts") or {}).values()
                 if isinstance(v, dict) and v.get("result") == "fail")
-    return checked(problems, f"{len(entries)} captures pass pose, proportions, lighting and "
-                   "style.", f"{len(problems)} visual problems ({fails} failed verdicts).",
-                   {"captures": len(entries), "failed_verdicts": fails})
+    data = {"captures": len(entries), "failed_verdicts": fails}
+    reached = visual_target.summary(entries)
+    passed = f"{len(entries)} captures pass pose, proportions, lighting and style."
+    if reached:
+        data["target"] = reached
+        passed += (f" {reached['percent']}% of the visual target; widest gaps: "
+                   f"{', '.join(reached['widest_gaps'])}.")
+    return checked(problems, passed, f"{len(problems)} visual problems ({fails} failed "
+                   "verdicts).", data)

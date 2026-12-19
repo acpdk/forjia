@@ -206,7 +206,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | jam | About 30 tasks; few systems; the whole run is hours. |
 | indie | About 50 tasks with story, levels, menus, save and accessibility. |
 | aa | Adds CI, voice, localization and more levels; runs for days. |
-| aaa | The most tasks and passes; the same phases with no milestone stops, so only the time grows. |
+| aaa | The most tasks and passes; the same phases with no milestone stops, so only the time grows. With `visual_target: aaa` the art direction, every level and the final review are scored against the AAA target and the gap is reported. |
 
 ## Review gate
 
@@ -222,6 +222,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | Built for each device | `python <skills>/platform-profile/scripts/check_platform.py plan docs/platform.json --brief .forjia/brief.json`, then `ui` and `captures` on `.forjia/platform/` | exit 0: every profile planned on every axis, every screen at every resolution |
 | Real models (3D) | `python <skills>/model-sourcing/scripts/check_model_map.py files docs/model-map.json --final`, then `scenes docs/model-map.json --root .` | exit 0: no character or key object is an engine primitive |
 | One style | `python <skills>/game-soul/scripts/check_soul.py cohesion .forjia/soul/cohesion.json --bible docs/style-bible.md --levels docs/levels/progression.json` | exit 0 |
+| AAA look (brief `visual_target: aaa`) | `forjia review visual-verdict` on the art direction's style test and on each level, run with `--target aaa` | exit 0: every pillar scored with evidence and gap; `docs/final-review.md` gives the percent per level and the widest gaps |
 | Report | `python scripts/orchestrate.py report ... --out docs/one-shot-report.md` | exit 0 |
 
 ## Gotchas
@@ -246,6 +247,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | Levels repeat each other or the difficulty zigzags | Each level designed alone | `level-progression` first; integration reruns its checker with `--levels` |
 | The fun gate passes a loop where mashing wins | Only learnability measured | The bot gate requires skill gap and single-action wins in band |
 | AAA stops after the vertical slice | Milestones treated as pauses | Milestones are checkpoints; run every phase |
+| A AAA run ships clean, empty, evenly lit scenes and calls them done | Art tasks aimed at "tidy" instead of the target | The brief's `visual_target: aaa` adds the AAA target to the art direction, a scored review to every level and the measured gap to the final review; reviewers score against the written target, never the last build |
 | The game works but feels like every other one | Workers took each skill's recommended option, which is the genre default | The guardian judges every creative task against the seed and the style bible; generic is a `fix` |
 | The seed shows up only in the intro | The bible was written and then ignored | `soul-bible` comes first, every creative task loads `game-soul`, and `soul-review` checks the whole game |
 | The game ships with no music | The music task was cut after a tool failed, or the tracks were made but never played in a state | Music, sfx and the audio system are essential (replaced, never cut); `midi_song.py --synth builtin` needs no tool; integration, every polish pass and the final review run `check_audio_map.py play` on bot logs |

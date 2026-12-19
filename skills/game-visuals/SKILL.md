@@ -38,6 +38,7 @@ sample. A user who says “make it sparkle” doesn't need to choose a render pi
 | “The neon should light up the alley” | Emissive lettering, a restrained halo and colored light on the pavement. | Turn off the halo. The ground should still pick up light. |
 | “It all looks like plastic” | Vary roughness at the right scale. Check metal versus paint, environment reflections, texture color space and light size. | Compare the shapes of highlights at a grazing angle. |
 | “Make it cinematic” | Start with composition, a light source with a reason to be there, layered depth, controlled values and a focal silhouette. | Move the camera. Keep the player and upcoming hazards clear. |
+| “Make it look AAA”, “like a big-studio game” | Aim at the AAA target in `art-style-profiles` (`aaa-target.md` reference): dense set dressing, worn PBR materials, volumetric light and fog, layered vegetation, a lit dynamic sky, depth to a landmark, wet surfaces and ambient particles, film framing. | Score the capture with `forjia review visual --target aaa` (`visual-review`) and report the gap; never call a clean, empty scene AAA. |
 | “Make it crisp, like 4K” | Check output size, render scale, texture detail, filtering, UI scaling and motion clarity separately. | Read the actual frame dimensions. Look for shimmer and ghost trails in motion. |
 
 For a specific engine, consult [lighting and effects by renderer](references/renderers.md).
@@ -77,7 +78,8 @@ Report what was seen, the target tested and any missing device or renderer check
 - ForjIA companions: `lighting-and-mood` (key, fill, value checks), `vfx` (readable effects),
   `color-theory` (palettes, colour script), `color-grading-and-post` (grade, LUTs, post stack),
   `cinematography` (lenses, depth of field, motion blur), `toon-shading`, `water-shaders`,
-  `raymarching-sdf` (stylised light, water and volumes).
+  `raymarching-sdf` (stylised light, water and volumes), `art-style-profiles` (the AAA target
+  and its eight pillars), `visual-review` (scores captures against it).
 
 ## Version notes
 
@@ -87,4 +89,4 @@ the engine-specific examples. The light study uses Canvas 2D and runs without a 
 ---
 
 Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
-(Apache-2.0). Changes: ForjIA companions added.
+(Apache-2.0). Changes: ForjIA companions added; a "look AAA" row pointing to the AAA target.

@@ -64,6 +64,7 @@ starts, and none is asked again later; a phased run only adds the key cards of i
 | Genre | 3 genres closest to their pitch, each with an example game | *Always* |
 | Look | 3 styles that fit the pitch, the seed and 2D/3D, each a style family from `art-style-profiles` (pixel art, illustrated 2D, low poly, colourful cartoon, toon, hand-painted, voxel, retro 3D, realistic) with one trait sentence and a reference from outside games (a film, a painter, a craft), and none the genre's default look | *Always*; store the person's words as `art_style` and the family as `style_family` |
 | Size of the project | indie / jam / aa / aaa, using the size table | *Always* |
+| You asked for a AAA look: aim at it? | aim at the full AAA target (realistic 3D: dense dressing, worn materials, volumetric light and fog, layered plants, a lit sky, depth, wet surfaces and particles, film framing) and report honestly how far each level gets / realistic without the AAA target: lighter scenes, faster / Other | *Always* when the person's words say AAA, triple A or "like a big-studio game", or they pick realistic at aaa size; the first option sets the brief's `visual_target: aaa` with `dims: 3d` and `style_family: realistic` |
 | Which device is it for? | PC: a computer with a 1920x1080 screen, keyboard, mouse and gamepad (recommended unless the pitch is a phone game) / mobile: phones and tablets, played by touch / both, each designed for its own device (two control schemes, UI sizes and level lengths: more work) | *Always*, after the size; store as `platform.profiles` (`platform-profile`) |
 | Which screens must it support? | PC: 1920x1080 / 1080p plus 1440p, 4K and ultrawide; mobile: tall phones and tablets / phones only | *Always*, right after the device; the first resolution is the base the UI is laid out at |
 | How is the phone held? | portrait, one hand (puzzle, casual) / landscape, two thumbs (action, racing) | *Always* when a mobile profile is chosen |
@@ -196,6 +197,10 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
   wait for yes.
 - **`project.create` uses a different version than `game.yaml`** → the default version may lag →
   always pass `--version`.
+- **"AAA" heard as "make it realistic"** → the run aims at tidy, empty scenes → ask the AAA look
+  card; with yes the brief gets `visual_target: aaa` and every art task aims at the AAA target
+  (`art-style-profiles`, `aaa-target.md` reference). Say in the same card that the target is
+  the goal, not a promise, and that each level's gap is measured and reported.
 - **"AAA" heard as "the AI will build a AAA game in an hour"** → explain that a bigger size runs
   through the same phases with many more tasks, so the run takes much longer (days), and that
   content they cannot make alone (voice actors, licensed music) becomes steps for them.

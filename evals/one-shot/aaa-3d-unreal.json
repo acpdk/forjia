@@ -9,6 +9,7 @@
   "genre": "survival-crafting",
   "art_style": "grounded realism, cold palette, warm interiors",
   "style_family": "realistic",
+  "visual_target": "aaa",
   "engine": "unreal",
   "targets": ["windows", "playstation", "xbox"],
   "platform": {"profiles": [{"device": "pc", "orientation": "landscape", "resolutions": ["1920x1080", "2560x1440", "3840x2160", "3440x1440"]}]},
