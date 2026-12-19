@@ -16,6 +16,12 @@ Contents: rules, one-shot round, questions 0–11, closing summary.
 - A free answer is restated as a concrete choice in one sentence and confirmed.
 - Never ask about engine versions, file formats, folders, renderers or programming languages here;
   the engine skills ask the few visible trade-offs later, in plain words.
+- **Answers already in the opening message.** When the person's first message already answers a
+  card clearly (a mode, a seed, a size, "you may install free tools"), do not ask that card:
+  record the answer in their words with `"kickoff": true` and `"from_prompt": true`, and read it
+  back in the start card. When it answers only in part or could mean two things ("small",
+  "retro"), ask the card with their answer as the recommended option. Never skip the start card,
+  and never treat silence on a permission (tools, paid services, keys, computer use) as yes.
 - Write each answer into `.forjia/answers.json` (see `references/answers-format.md`) and the
   decision log `.forjia/decisions.json` as you go.
 
