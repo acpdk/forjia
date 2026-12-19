@@ -1,6 +1,6 @@
 {
   "_about": "Humanoid ragdoll, 75 kg, no hand or foot bodies (their mass is in the forearm and shin). Copy to docs/ragdoll/<character>.json; checked by scripts/ragdoll_check.py.",
-  "body_mass_kg": 75,
+  "character_kg": 75,
   "bodies": [
     {
       "name": "pelvis",

@@ -3,7 +3,7 @@
 
     ragdoll_check.py ragdoll.json [--json]
 
-The file (see assets/ragdoll.json) gives `body_mass_kg`, `bodies` (name, segment, mass_kg) and
+The file (see assets/ragdoll.json) gives `character_kg`, `bodies` (name, segment, mass_kg) and
 `joints` (parent, child, type hinge or cone, limits in degrees: `max_deg` for a hinge,
 `swing_deg` and `twist_deg` for a cone). Segments: head, trunk, upper_arm, forearm, hand,
 thigh, shank, foot. Several bodies may share the trunk segment (pelvis, spine, chest).
@@ -11,7 +11,7 @@ thigh, shank, foot. Several bodies may share the trunk segment (pelvis, spine, c
 Reference shares of body mass (Winter, Dempster's data): head 8.1 %, trunk 49.7 %, upper arm
 2.8 %, forearm 1.6 %, hand 0.6 %, thigh 10 %, shank 4.65 %, foot 1.45 % (per limb).
 The check fails when:
-- body masses do not add up to body_mass_kg within 10 %;
+- body masses do not add up to character_kg within 10 %;
 - two joined bodies differ in mass by more than 10:1 (stretching, solver instability);
 - a joint has no limits, or a hinge bends past 160 degrees, or a cone swings past 120;
 - the joints do not form one tree over all bodies (a loop, an orphan or a body with two parents).
@@ -53,9 +53,9 @@ def load(path: Path) -> dict:
     if not isinstance(data, dict) or not isinstance(data.get("bodies"), list) \
             or not isinstance(data.get("joints"), list) or not data["bodies"]:
         raise InputError("the file needs bodies and joints lists")
-    mass = data.get("body_mass_kg")
+    mass = data.get("character_kg")
     if isinstance(mass, bool) or not isinstance(mass, (int, float)) or mass <= 0:
-        raise InputError("body_mass_kg must be above 0")
+        raise InputError("character_kg must be above 0")
     names = set()
     for body in data["bodies"]:
         if not isinstance(body, dict) or not body.get("name"):
@@ -98,9 +98,9 @@ def check(data: dict) -> tuple[dict, list[str], list[str]]:
     problems, warnings = [], []
     bodies = {b["name"]: b for b in data["bodies"]}
     total = sum(b["mass_kg"] for b in bodies.values())
-    body_mass = data["body_mass_kg"]
-    if abs(total - body_mass) > 0.1 * body_mass:
-        problems.append(f"bodies add up to {total:.1f} kg, not {body_mass} kg")
+    target = data["character_kg"]
+    if abs(total - target) > 0.1 * target:
+        problems.append(f"bodies add up to {total:.1f} kg, not {target} kg")
     parents: dict[str, list[str]] = defaultdict(list)
     for joint in data["joints"]:
         parents[joint["child"]].append(joint["parent"])
