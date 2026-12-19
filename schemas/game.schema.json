@@ -78,7 +78,7 @@
         "version": {"type": "string"},
         "language": {"type": "string"},
         "path": {"type": "string"},
-        "access": {"type": "array", "items": {"type": "string", "enum": ["mcp", "cli", "manual"]}}
+        "access": {"type": "array", "items": {"type": "string", "enum": ["mcp", "cli", "computer-use", "manual"]}}
       }
     },
     "tools": {
@@ -89,7 +89,7 @@
         "properties": {
           "name": {"type": "string"},
           "version": {"type": "string"},
-          "access": {"type": "array", "items": {"type": "string", "enum": ["mcp", "cli", "manual"]}}
+          "access": {"type": "array", "items": {"type": "string", "enum": ["mcp", "cli", "computer-use", "manual"]}}
         }
       }
     },

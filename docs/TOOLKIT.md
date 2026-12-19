@@ -49,6 +49,7 @@ by `forjia mcp`.
 | `forjia shot reduce PATH... --out DIR [--max-side 768] [--baseline DIR] [--pixel-art] [--full]` | Small copies of captures, skipping those that look the same as last time (difference hash) and flagging flat single-colour frames |
 | `forjia map [PATH] [--find TEXT] [--full]` | `.forjia/map.json`: every scene, script (classes, functions, signals) and asset, refreshed only where files changed; `--find` answers where something is |
 | `forjia cache run TAG --input PATH... [--force] -- COMMAND...` / `forjia cache status` | Runs a check only when its inputs or command changed since it last passed; failures are never cached |
+| `forjia supervise [--host claude-code\|codex\|gemini-cli\|opencode] [-- COMMAND {prompt}]` | Keeps a one-shot run going without a person: runs the agent's non-interactive command with the resume prompt, and starts a fresh session from `.forjia/plan.json` whenever one ends before the plan is complete; stops on completion, after sessions that finish nothing, or at `--max-sessions` |
 | `forjia tokens add --task ID ...` / `forjia tokens report [--budget B] [--full]` | Records the tokens each task spent and compares each phase with the allowance of the run's budget |
 | `forjia skills list\|validate\|catalog` | Lists skills, validates them against the authoring standard, regenerates `catalog.yaml` |
 | `forjia mcp` | Starts the MCP server on stdio |
@@ -91,7 +92,8 @@ never reaches the model.
 `asset_check`, `audio_report`, `texture_pack`, `blender_run`, `export_asset`, `engine_op`,
 `budget`, `review`, `log_digest`, `test_digest`, `shot_reduce`, `project_map`,
 `tokens_report`, `play_run` and `play_check`. Each skill is also a resource at `skill://<name>`. Commands that change
-the computer (`install`, `setup apply`) and `cache run`, which runs a command, are CLI only, so an agent asks before running them, and
+the computer (`install`, `setup apply`), `cache run`, which runs a command, and `supervise`,
+which runs an agent, are CLI only, so an agent asks before running them, and
 `blender_run` over MCP runs only bundled scripts and scripts inside a skill's `scripts/` folder;
 any other Blender script goes through `forjia blender run` in a terminal.
 

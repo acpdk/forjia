@@ -54,13 +54,13 @@ def run_handler(args: argparse.Namespace) -> Envelope:
 
 # Commands that run another command given after `--`. Python 3.11's argparse refuses
 # `TAG --input X -- CMD` with a positional list, so the tail is split off before parsing.
-PASSTHROUGH = (("cache", "run"),)
+PASSTHROUGH = (("cache", "run"), ("supervise",))
 
 
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     tail = None
-    if tuple(argv[:2]) in PASSTHROUGH and "--" in argv:
+    if any(tuple(argv[:len(p)]) == p for p in PASSTHROUGH) and "--" in argv:
         cut = argv.index("--")
         argv, tail = argv[:cut], argv[cut + 1:]
     args = build_parser().parse_args(argv)

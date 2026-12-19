@@ -74,6 +74,19 @@ batch mode, Blender with `-b`, image, audio and music tools from the command lin
 assets fetched through public APIs (`free-assets`). Nothing waits for a click. Installing an
 engine that needs an account (Unity Hub, Epic Games Launcher) and signing in are one-time
 preparation the person does before the run; `forjia setup plan` lists them as prerequisites.
+Computer use (an agent that sees and controls the screen) is the one exception, and only when
+the brief's `allowed.computer_use` is true, the host offers it and no command line, script or
+MCP route exists for the step (a `forjia engine` envelope with `data.access: "computer-use"`, a
+Blender or editor action with no script):
+
+- Use it only in the engine editor, Blender and the content tools the brief names; never a
+  browser, a store, a mail or chat program, a terminal or a password field.
+- Capture the screen before and after; save both under `.forjia/computer-use/<task id>/`.
+- Then run the same check a manual step needs (`data.verify`); the check, not the screenshot,
+  decides.
+- Record each use as an automatic decision with the step and the reason no command existed.
+- Outside-world steps stay handoffs even with computer use.
+
 API keys for asset services come only from environment variables listed in
 `allowed.asset_keys`; never write a key to a file, a log or the report. A missing key is not a
 blocker: use the sources that need none.

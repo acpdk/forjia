@@ -245,3 +245,12 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play.py::test_visual_review_measures_against_concept_and_keeps_verdicts
 - Not tested: whether the reviewer's eye is right; the measures are proxies and the verdict is an agent's (D32)
 
+## G25. An unattended run resumes from its plan after any interruption, and computer use only replaces steps that have no command line
+
+- Test: tests/test_lean.py::test_supervise_restarts_until_the_plan_is_complete
+- Test: tests/test_lean.py::test_supervise_stops_when_sessions_make_no_progress
+- Test: tests/test_lean.py::test_supervise_dry_run_lock_and_prompt_placeholder
+- Test: tests/skills/test_game_orchestrator.py::test_report_sums_tokens_per_phase_and_status_lists_finished_phases
+- Test: tests/test_engines.py::test_manual_steps_become_computer_use_when_game_yaml_allows_it
+- Not tested: a real agent restarted by `forjia supervise`, and an agent following the computer-use rules on a real screen (D33)
+

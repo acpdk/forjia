@@ -224,3 +224,64 @@ def test_tokens_estimate_and_dry_run(tmp_path, forjia, monkeypatch):
     assert not (root / ".forjia" / "tokens.jsonl").exists()
     code, _ = forjia("tokens", "add", "--task", "t")
     assert code == 2
+
+
+AGENT = """import json, pathlib, sys
+plan = pathlib.Path('.forjia/plan.json')
+data = json.loads(plan.read_text())
+for task in data['tasks']:
+    if task['status'] == 'todo' and 'stall' not in sys.argv:
+        task['status'] = 'done'
+        break
+plan.write_text(json.dumps(data))
+sys.exit(1)  # a crash: the supervisor must start a new session anyway
+"""
+
+
+def _run_with_plan(tmp_path, monkeypatch, tasks: int) -> Path:
+    root = project(tmp_path)
+    monkeypatch.chdir(root)
+    (root / ".forjia").mkdir()
+    (root / ".forjia" / "plan.json").write_text(json.dumps({"tasks": [
+        {"id": f"t{i}", "status": "todo"} for i in range(tasks)]}), encoding="utf-8")
+    (root / "agent.py").write_text(AGENT, encoding="utf-8")
+    return root
+
+
+def test_supervise_restarts_until_the_plan_is_complete(tmp_path, monkeypatch):
+    from forjia.lean.supervise import supervise
+
+    root = _run_with_plan(tmp_path, monkeypatch, 3)
+    pauses = []
+    envelope = supervise(None, [sys.executable, "agent.py", "{prompt}"], sleep=pauses.append)
+    assert envelope.ok and len(envelope.data["sessions"]) == 3
+    assert pauses == [30, 30]
+    assert len((root / ".forjia" / "supervisor.jsonl").read_text().splitlines()) == 3
+    assert not (root / ".forjia" / "supervisor.lock").exists()
+
+
+def test_supervise_stops_when_sessions_make_no_progress(tmp_path, monkeypatch):
+    from forjia.lean.supervise import supervise
+
+    _run_with_plan(tmp_path, monkeypatch, 2)
+    pauses = []
+    envelope = supervise(None, [sys.executable, "agent.py", "stall", "{prompt}"], stall=3,
+                         sleep=pauses.append)
+    assert not envelope.ok and len(envelope.data["sessions"]) == 3
+    assert pauses == [30, 60]
+
+
+def test_supervise_dry_run_lock_and_prompt_placeholder(tmp_path, monkeypatch, forjia):
+    root = _run_with_plan(tmp_path, monkeypatch, 1)
+    code, envelope = forjia("supervise", "--dry-run", "--", sys.executable, "agent.py",
+                            "{prompt}")
+    assert code == 0 and "game-orchestrator" in envelope["data"]["command"][-1]
+    assert json.loads((root / ".forjia" / "plan.json").read_text())["tasks"][0]["status"] == \
+        "todo"
+    code, _ = forjia("supervise", "--dry-run", "--", sys.executable, "agent.py")
+    assert code == 2
+    import os
+
+    (root / ".forjia" / "supervisor.lock").write_text(str(os.getpid()), encoding="utf-8")
+    code, envelope = forjia("supervise", "--", sys.executable, "agent.py", "{prompt}")
+    assert code == 2 and "Another supervisor" in envelope["summary"]

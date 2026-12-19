@@ -10,7 +10,10 @@ Each operation is reached at the best available access level, in this order:
 2. **CLI**: the engine's headless command line (`godot --headless`, `Unity -batchmode`,
    `UnrealEditor-Cmd`, O3DE `AssetProcessorBatch`; for three.js, Node with Vite, Vitest and
    headless Chromium through Playwright).
-3. **Manual**: numbered steps for the user, followed by a check the agent can run.
+3. **Computer use** (optional): when `engine.access` in `game.yaml` lists `computer-use` and the
+   agent's host can see and control the screen, the agent performs the manual steps itself in
+   the open editor, under the rules of the autonomy contract, then runs the same check.
+4. **Manual**: numbered steps for the user, followed by a check the agent can run.
 
 An engine skill documents, in its `references/contract.md`, how it implements each operation at
 each level. If an engine cannot perform an operation at any level, the skill says so and
@@ -58,7 +61,9 @@ Every operation prints the `forjia` JSON envelope described in [`TOOLKIT.md`](TO
 | build | CLI | CLI | CLI | CLI | Manual | CLI (web only) |
 
 "Manual" means `forjia engine OP` returns numbered steps and the check to run afterwards
-(`ok: false`, exit 1), so the agent does the step in the editor or with an engine script. The
+(`ok: false`, exit 1), so the agent does the step in the editor or with an engine script. With
+`computer-use` in `engine.access` the envelope says `data.access: "computer-use"`: the agent does
+the same steps on screen and the check decides, exactly as after a person's steps. The
 engine skills give those scripts: Unity editor methods run with `-executeMethod`, Unreal and O3DE
 Editor Python. They are candidates for CLI support in later versions.
 

@@ -241,6 +241,23 @@ def test_report_flags_an_unfinished_plan(tmp_path):
     assert (tmp_path / "report.md").is_file()
 
 
+def test_report_sums_tokens_per_phase_and_status_lists_finished_phases(tmp_path):
+    brief, plan = init(tmp_path, brief_of("jam-2d-web"))
+    (plan.parent / "tokens.jsonl").write_text(
+        json.dumps({"task": "pillars", "phase": "design", "input": 1000, "output": 500,
+                    "cache_read": 10000}) + "\nnot json\n", encoding="utf-8")
+    run("report", plan, "--brief", brief, "--decisions", tmp_path / "none.json",
+        "--out", tmp_path / "report.md")
+    report = (tmp_path / "report.md").read_text(encoding="utf-8")
+    assert "## Tokens" in report and "- design: 2,500" in report
+    data = load(plan)
+    for task in data["tasks"]:
+        if task["phase"] == "setup":
+            task["status"] = "done"
+    plan.write_text(json.dumps(data), encoding="utf-8")
+    assert run("status", plan)[1]["data"]["finished_phases"] == ["setup"]
+
+
 def test_human_task_is_handed_off_after_preparation(tmp_path):
     _, plan = init(tmp_path, brief_of("jam-2d-web"))
     data = load(plan)

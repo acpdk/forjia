@@ -178,6 +178,22 @@ and say:
 The orchestrator reads the plan, puts unfinished tasks back in the queue and carries on from the
 last checkpoint. It never re-plans over an existing plan.
 
+To let a long run continue on its own, for example overnight, start it under the supervisor from
+the game folder instead:
+
+```sh
+forjia supervise --host claude-code      # or codex, gemini-cli, opencode
+```
+
+It runs your agent without a window and, whenever a session ends before the plan is finished,
+starts a new one that resumes from the plan, waiting a little longer each time (for a usage
+limit to reset). It stops when the game is finished, or after three sessions in a row that
+finished nothing, and leaves one line per session in `.forjia/supervisor.jsonl`. Set your
+agent's tool permissions once before (its own settings): the supervisor never skips them.
+
+`forjia tokens report` shows how many tokens each phase has spent against the budget you chose
+at the start; the final report has the same numbers.
+
 ## 6. What you get at the end
 
 | File | What it holds |

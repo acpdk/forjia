@@ -44,6 +44,13 @@ def _cache_status(a):
     return status()
 
 
+def _supervise(a):
+    from forjia.lean.supervise import supervise
+
+    return supervise(a.host, list(getattr(a, "command", None) or []), a.max_sessions, a.stall,
+                     a.session_hours, dry_run=a.dry_run)
+
+
 def _tokens_add(a):
     from forjia.lean.tokens import add
 
@@ -102,6 +109,18 @@ def register(sub) -> None:
     parser.add_argument("--timeout", type=float, default=1800, help="seconds (default 1800)")
     parser.add_argument("command", nargs="*", help="-- COMMAND ARGS...")
     leaf(cache, "status", "List the cached checks.", _cache_status)
+
+    parser = leaf(sub, "supervise", "Keep a one-shot run going: restart the agent from the plan "
+                  "whenever a session ends before the plan is complete.", _supervise,
+                  dry_run=True)
+    parser.add_argument("--host", choices=["claude-code", "codex", "gemini-cli", "opencode"],
+                        help="the agent's own non-interactive command")
+    parser.add_argument("--max-sessions", type=int, default=20, help="default 20")
+    parser.add_argument("--stall", type=int, default=3,
+                        help="stop after this many sessions in a row that finish no task (3)")
+    parser.add_argument("--session-hours", type=float, default=6,
+                        help="end a session that runs longer than this (6)")
+    parser.set_defaults(command=[])
 
     tokens = group(sub, "tokens", "Token use per task and phase against the run's budget.")
     parser = leaf(tokens, "add", "Record the tokens a task spent.", _tokens_add, dry_run=True)

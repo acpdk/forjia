@@ -26,12 +26,24 @@ def log_issues(text: str) -> dict[str, list[str]]:
     return {"errors": errors[:MAX_LOG_LINES], "warnings": warnings[:MAX_LOG_LINES]}
 
 
+def computer_use_allowed() -> bool:
+    """game.yaml lists computer-use in engine.access: the agent may do the steps on screen."""
+    from forjia.project.game_file import load_game_or_empty
+
+    return "computer-use" in ((load_game_or_empty().get("engine") or {}).get("access") or [])
+
+
 def manual(engine: str, op: str, steps: list[str], verify: str) -> Envelope:
-    """The operation needs the user: numbered steps, then a check the agent can run."""
+    """The operation needs the editor: numbered steps, then a check the agent can run. With
+    computer use allowed in game.yaml, the agent performs the steps itself on screen."""
+    data = {"access": "manual", "engine": engine, "operation": op,
+            "steps": [f"{i}. {s}" for i, s in enumerate(steps, 1)], "verify": verify}
+    if computer_use_allowed():
+        data["access"] = "computer-use"
+        return failed(f"{op} in {engine} has no command line: do data.steps yourself in the "
+                      "editor with computer use, then run data.verify.", data, next=verify)
     return failed(f"{op} in {engine} needs manual steps: follow data.steps, then verify.",
-                  {"access": "manual", "engine": engine, "operation": op,
-                   "steps": [f"{i}. {s}" for i, s in enumerate(steps, 1)], "verify": verify},
-                  next=verify)
+                  data, next=verify)
 
 
 class EngineBackend:

@@ -145,8 +145,10 @@ recommended option and records with `"auto": true` (`decision-cards`).
    `milestone_reached` is past the milestone in `game.yaml`, run
    `python <skills>/scope-and-milestones/scripts/set_milestone.py --to NEXT` one step at a time
    until `game.yaml` matches (the vertical slice is passed on the way to alpha), where
-   `<skills>` is the folder that holds this skill's folder. Keep going from step 3 until `next`
-   says the plan is complete.
+   `<skills>` is the folder that holds this skill's folder. When `status` lists a phase in
+   `finished_phases` for the first time, tag it: `git tag forjia/phase-<phase>`, and save
+   `forjia tokens report > .forjia/checkpoints/<phase>-tokens.json`; a later session can go
+   back to that tag. Keep going from step 3 until `next` says the plan is complete.
 8. **Phase rules.** `fun-gate`: `find-the-fun` in bot mode; it owns no paths, so it runs alone
    and each round's one change may touch the core code and `docs/mechanics.json`; a `kill`
    verdict replans the prototype and the production tasks around the lesson, it never ends the
@@ -237,7 +239,8 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | A long run spends far more than its budget | Workers read whole logs, full-size captures and walk the repository on every task | The map, the digests, `shot reduce` and `cache run` (roles, Every worker); `forjia tokens report` at each checkpoint shows the phase that overspends |
 | A task passes on "looks good" | The worker reviewed itself | A fresh reviewer for every task, with evidence |
 | The same task loops forever | No attempt limit | `set ... todo` counts attempts; at the plan's `max_attempts` it fails and is replanned |
-| A crash loses an hour of work | No checkpoint | Status, progress file and a commit after every finished task |
+| A crash loses an hour of work | No checkpoint | Status, progress file and a commit after every finished task; a tag per finished phase |
+| The run stopped overnight and nobody said "continue" | The session ended (crash, usage limit, full context) with no one watching | Start long runs under `forjia supervise --host <host>`: it resumes from the plan in a fresh session until the plan is complete |
 | A store upload blocks the run | Outside-world step | `human` task, `handoff`, keep going |
 | Levels repeat each other or the difficulty zigzags | Each level designed alone | `level-progression` first; integration reruns its checker with `--levels` |
 | The fun gate passes a loop where mashing wins | Only learnability measured | The bot gate requires skill gap and single-action wins in band |
@@ -271,6 +274,8 @@ people play before you spend money on it."
   `status`, `report`. `--help` on each; `--json`; exit 0 ok, 1 problems or unfinished, 2 bad input.
 - `<skills>/audio-to-engine/scripts/check_audio_map.py`: the audio map, its files and bot
   proof that music and sounds are heard.
+- `forjia supervise`, `forjia tokens`, `forjia map`: unattended resumption, the token meter and
+  the project map workers read.
 
 ## Related skills
 
