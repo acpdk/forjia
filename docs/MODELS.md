@@ -145,8 +145,16 @@ scope.
 ## Spending less, at any budget
 
 - Keep the run in one session: the skills, brief and plan are cached after the first call.
-- Workers get only their task, `game.yaml`, the brief and the contract; never paste the whole
-  plan or logs into them (`game-orchestrator`, Dispatch).
+- Workers get only their task, `game.yaml`, the brief, the contract and the project map; never
+  paste the whole plan or logs into them (`game-orchestrator`, Dispatch).
+- Let scripts read for the model: `forjia digest log` and `digest tests` instead of raw logs
+  and reports, `forjia shot reduce` instead of full-size captures (a 1920x1080 capture is about
+  2,700 visual tokens on Claude, a 768x432 copy about 450), `forjia map --find` instead of
+  walking folders, and `forjia cache run` so an unchanged check is not run and read again.
+  How much they save depends on the game; every command reports its own estimate in
+  `data.tokens`.
+- `forjia tokens report` shows the spend per phase, task and role against the budget's
+  allowance; the autonomy contract says what the run does when a phase goes over.
 - For a short job, one strong session alone can cost less than an orchestrator with workers:
   one public test of Fable orchestrating Opus workers cost $20.70 against $10.73 for Fable
   alone on the same job. Role agents pay off on long runs, where parallel workers and small

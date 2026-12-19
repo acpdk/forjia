@@ -108,6 +108,46 @@ def register_tools(server) -> None:
 
         return call(run_gate, gate, paths, options or {})
 
+    @server.tool()
+    def log_digest(paths: list[str], full: bool = False) -> dict:
+        """Unique errors and warnings of engine logs with counts and first/last line, instead
+        of the whole log. full=True adds every group and line number."""
+        from forjia.lean.logdigest import digest
+
+        return call(digest, paths, full)
+
+    @server.tool()
+    def test_digest(paths: list[str], full: bool = False) -> dict:
+        """Counts and first failures of JUnit, NUnit 3 or Unreal automation test reports."""
+        from forjia.lean.testdigest import digest
+
+        return call(digest, paths, full)
+
+    @server.tool()
+    def shot_reduce(paths: list[str], out: str, max_side: int = 768,
+                    baseline: str | None = None, pixel_art: bool = False) -> dict:
+        """Downscaled copies of captures, skipping those unchanged since the last call."""
+        from forjia.lean.shots import reduce
+
+        return call(reduce, paths, out, max_side, baseline, pixel_art=pixel_art)
+
+    @server.tool()
+    def project_map(path: str | None = None, find: str | None = None,
+                    full: bool = False) -> dict:
+        """Index of the project's scenes, scripts (classes, functions) and assets, saved in
+        .forjia/map.json; find='name' answers where something is."""
+        from forjia.lean.projmap import project_map as build_map
+
+        return call(build_map, path, full, find)
+
+    @server.tool()
+    def tokens_report(budget: str | None = None, full: bool = False) -> dict:
+        """Tokens spent per phase, task and role against the run's budget (max, balanced,
+        min)."""
+        from forjia.lean.tokens import report
+
+        return call(report, budget, None, full)
+
     @server.resource("skill://{name}")
     def skill_resource(name: str) -> str:
         """A skill's SKILL.md (Skills over MCP)."""

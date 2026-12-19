@@ -61,17 +61,22 @@ Save every envelope to `.forjia/verify/` so the report is built from files.
 3. **Capture.** `forjia engine capture --scene SCENE --camera CAMERA --resolution 1280x720 --out .forjia/verify/after.png > .forjia/verify/02-capture.json`.
    For visual changes also capture the *before* state on the previous commit with the same scene,
    camera, seed and resolution (see [visual capture](references/visual-capture.md)).
-4. **Look at the PNG.** Open it and describe what you see in one sentence. A blank, black or
-   magenta image is a failure even when the envelope says `ok`.
-5. **Logs.** `forjia engine logs --since 30m > .forjia/verify/03-logs.json`. Any error fails;
-   every warning is either fixed or listed in the report with its reason (ask the warning card
-   when the fix is outside this task).
-6. **Assets.** For new or changed assets: `forjia asset check PATH... --strict > .forjia/verify/04-assets.json`
-   (add `--budget KEY` for a hero mesh).
+4. **Look at the PNG.** `forjia shot reduce .forjia/verify/after.png --out .forjia/verify/small`
+   writes a small copy (and flags a flat single-colour frame); open that copy and describe what
+   you see in one sentence. A blank, black or magenta image is a failure even when the envelope
+   says `ok`. Open the full-size PNG only to judge fine detail: text, textures, pixel art.
+5. **Logs.** `forjia engine logs --since 30m > .forjia/verify/03-logs.json`, then
+   `forjia digest log <data.log>` for each distinct error and warning with its count and line.
+   Any error fails; every warning is either fixed or listed in the report with its reason (ask
+   the warning card when the fix is outside this task).
+6. **Assets.** For new or changed assets: `forjia cache run assets --input PATH -- forjia asset
+   check PATH... --strict > .forjia/verify/04-assets.json` (add `--budget KEY` for a hero
+   mesh); an unchanged folder that passed before is not checked again.
 7. **Budget.** `forjia budget > .forjia/verify/05-budget.json`. Add `--build PATH` after a build.
    On a budget problem, ask the over-budget card.
-8. **Tests.** `forjia engine test > .forjia/verify/06-test.json`. A change to logic without a test
-   is not done (see `gamedev-method`).
+8. **Tests.** `forjia engine test > .forjia/verify/06-test.json`. When the runner writes a
+   JUnit, NUnit or Unreal report, `forjia digest tests REPORT` gives the counts and each failure
+   with its file and line. A change to logic without a test is not done (see `gamedev-method`).
 9. **Summarise.** `python scripts/summarize_envelopes.py .forjia/verify/*.json --require-artifacts`.
    Exit 0 means every step passed and every file named in the envelopes exists. On exit 1 with a
    fix outside this task, ask the block-or-debt card.
@@ -138,7 +143,10 @@ Every `forjia` command prints one JSON object:
   without GPU → open the PNG every time; on CI without a GPU, say the visual check needs the user's machine.
 - **Tests pass because none ran** → `failed = 0` and `passed = 0` → treat zero tests as a failure for logic changes.
 - **Rerunning everything after one failure** → wastes time and tokens → rerun only the failed step.
-- **Reading the whole log** → huge context cost → search it for error markers and read the lines around each hit.
+- **Reading the whole log** → huge context cost → `forjia digest log FILE`, then read only the
+  lines it names; `--full` lists every line number when a count looks wrong.
+- **Looking at full-size captures every step** → each costs thousands of tokens → `forjia shot
+  reduce` sends small copies and skips frames that did not change.
 - **Exit 3 treated as a game bug** → a tool is missing → hand to `tool-setup`; do not rewrite game code.
 - **"Works on my machine" for performance** → CI has no GPU → performance and visuals are confirmed
   on the reference hardware from the game sheet; say when that has not happened yet.
@@ -156,6 +164,8 @@ and that nothing is called finished until the check passes.
 - [visual capture](references/visual-capture.md): read when a change is visual or you need
   before/after images, or when capture fails headless.
 - [report template](assets/report-template.md): copy for every report to the user.
+- `forjia digest log|tests`, `forjia shot reduce`, `forjia cache run`: the token-saving tools
+  used at steps 4–8 (`docs/TOOLKIT.md` in the ForjIA repository lists every option).
 - `scripts/summarize_envelopes.py`: run at step 9. `--help`, `--json`, exits 0 pass / 1 fail / 2 bad input.
 
 ## Related skills

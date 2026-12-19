@@ -26,6 +26,10 @@ the engines and content tools.
 - **The `forjia` toolkit**: a command line and an MCP server that detect your computer, validate
   assets, export from Blender with the right settings for each engine, measure loudness, run
   engine operations and check the results. Every command answers in JSON for the agent.
+- **Fewer tokens**: scripts read for the model. Logs and test reports arrive as their distinct
+  errors with counts, captures as small copies sent only when they change, the project as a
+  searchable map, unchanged checks are skipped, and a meter compares each phase's spend with
+  the token budget you chose. Every summary keeps a `--full` view.
 - **Review gates**: every skill ends with a check that produces an artifact (a render, a report,
   a log), so "done" means verified, not "the model thinks so".
 - **One shot or by phases**: you answer one round of questions, then an orchestrator and eight

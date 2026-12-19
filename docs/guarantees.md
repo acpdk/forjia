@@ -32,6 +32,9 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_install.py::test_copy_mode_and_dry_run
 - Test: tests/test_install.py::test_role_agents_dry_run_writes_nothing
 - Test: tests/test_engines.py::test_dry_run_does_not_launch
+- Test: tests/test_lean.py::test_shot_reduce_dry_run_writes_nothing
+- Test: tests/test_lean.py::test_map_dry_run_writes_nothing
+- Test: tests/test_lean.py::test_tokens_estimate_and_dry_run
 
 ## G4. Creating an engine project never overwrites existing files
 
@@ -207,3 +210,14 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_gamedev_start.py::test_realistic_style_leans_to_unreal_at_aa_on_strong_windows
 - Test: tests/skills/test_skill_gamedev_start.py::test_realistic_style_never_overrides_weak_hardware
 - Not tested: shapes, outlines, light bands and taste; the capture check measures colour, saturation, value spread and the pixel grid only (D25)
+
+## G22. A token-saving summary never hides a failure, and its full detail is one flag away
+
+- Test: tests/test_lean.py::test_log_digest_groups_repeats_and_keeps_context
+- Test: tests/test_lean.py::test_tests_digest_reads_junit_nunit_and_unreal
+- Test: tests/test_lean.py::test_tests_digest_zero_tests_and_dtd_are_refused
+- Test: tests/test_lean.py::test_shot_reduce_skips_unchanged_and_flags_flat
+- Test: tests/test_lean.py::test_cache_run_reuses_a_pass_and_never_caches_a_failure
+- Test: tests/test_lean.py::test_map_indexes_symbols_refreshes_only_changes_and_finds
+- Test: tests/test_lean.py::test_tokens_meter_compares_phases_with_the_budget
+- Not tested: that the allowances per budget fit real runs, and that hosts report usage the same way; the allowances are starting points (D30)
