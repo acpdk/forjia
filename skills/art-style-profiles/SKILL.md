@@ -72,6 +72,9 @@ comes from the brief, any other choice takes the recommended option and is recor
    and the budgets, then adjust each to the bible and record every change with its reason.
    `show` also lists the family's shader skills (`shaders`, plus the engine's own with
    `--engine`): name them in the shader rule so every shader task loads them.
+   `show` also lists its `world` skills (terrain, foliage, LOD, streaming and runtime
+   animation that carry the look); name them in the matching rule so those tasks keep the
+   family's shapes, palette and motion.
 4. **Describe traits, never sources.** Write the look as traits ("saturated primaries, rounded
    shapes, big heads, every hazard readable in grayscale"), never as another game's characters,
    art, logos or names. Games the person named stay the bible's neighbours, which the screenshot
@@ -166,6 +169,9 @@ in its own words and never copies another game's characters or art."
 - `color-theory`, `color-grading-and-post`: the palette, colour script and post stack within the
   family's rules.
 - `animation`, `vfx`, `ui-art-direction`: their stages of the profile.
+- `terrain-systems`, `vegetation-foliage`, `lod-hlod`, `open-world-streaming`,
+  `procedural-animation`, `inverse-kinematics`, `motion-matching`, `ragdoll-physics`: the
+  skills a family's `world` list names.
 - `performance-budgets`, `platform-profile`: frame-time budgets and device rules.
 - `decision-cards`: how every question here is asked.
 

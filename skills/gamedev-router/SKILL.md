@@ -94,7 +94,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
      project has no `.forjia/fun-gate.json`.
 5. **Add a genre guide** when the game is of a known genre and the request is about its structure
    (`platformer`, `rpg`, `roguelike`, `fps-shooter`, `puzzle`, `tower-defense`, `card-game`,
-   `survival-crafting`, `visual-novel`).
+   `survival-crafting`, `visual-novel`, `strategy-rts`, `racing`, `fighting-game`, `stealth`,
+   `metroidvania`).
 6. **Apply the method.** Any change to code or assets in a repository follows `gamedev-method`
    (branch, small PR, audit, CI). Close every piece of work with `verify`.
 7. **Say what you picked.** One sentence: "I'm using level-design for the layout and engine-godot
@@ -114,6 +115,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Levels | layout, map, dungeon, "players get lost", "boring level" | `level-design`, `tilemaps` |
 | Feel | "floaty", "no impact", juice, screen shake, coyote time | `game-feel` |
 | Combat | enemies, bosses, damage, "too hard", "unfair hit" | `combat-design`, `ai-behavior-design` |
+| Movement AI | A*, navmesh, flow fields, "units get stuck", crowds, hundreds of agents | `pathfinding`, `crowd-simulation` |
+| Vehicles and destruction | car handling, tyres, suspension, karts; breakable walls, fracture, debris | `vehicle-physics`, `destruction` |
 | Economy | currency, prices, loot, XP curve, crafting balance | `economy-and-balancing` |
 | UI | HUD, readable text, controller navigation | `ui-hud-design`, `ux-onboarding` |
 | Devices and screens | "make it for phones", PC and mobile, touch controls, 1440p, 4K, ultrawide, portrait | `platform-profile`, then `ui-hud-design`, `input-systems` |
@@ -123,6 +126,9 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Tutorial | "players don't understand", onboarding, first five minutes | `ux-onboarding` |
 | Access | subtitles, colour-blind, remapping, difficulty options | `accessibility` |
 | Multiplayer | co-op, PvP, servers, lag, cheating | `multiplayer-design` |
+| Netcode | client prediction, server reconciliation, lag compensation, snapshot rate, bandwidth | `netcode-authoritative` |
+| Rollback | GGPO-style rollback, input delay, frame advantage online, peer-to-peer fighting or action | `rollback-netcode`, `deterministic-simulation` |
+| Determinism | lockstep, replays drift, desync, fixed point, checksums | `deterministic-simulation` |
 | Story | world, lore, factions, themes | `worldbuilding-and-story` |
 | Structure | branching, choices, story graph | `narrative-structure` |
 | Ending | "how does it end", multiple endings, final boss as climax | `endings` |
@@ -131,6 +137,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Characters | look, silhouette, cast, shape language | `character-design` |
 | 3D models | model, mesh, low poly, LOD | `character-modeling`, `blender-modeling` |
 | Rig and animate | skeleton, walk cycle, attack animation | `blender-rigging-anim`, `animation` |
+| Runtime animation | foot IK on slopes, look-at, hand on a ledge, ragdoll, hit reactions, springs, tails, motion matching | `inverse-kinematics`, `ragdoll-physics`, `procedural-animation`, `motion-matching` |
 | UV and bake | UVs, normal map, AO | `blender-uv-bake` |
 | Materials | textures, PBR, procedural materials, painting | `materials-procedural`, `texture-painting` |
 | 2D art | sprites, pixel art, icons, tiles | `art-2d`, `tilemaps` |
@@ -163,6 +170,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Speed | FPS drops, steady stutter, memory, size, "will it run on Steam Deck" | `performance-budgets`, then `engine-optimization` (with `performance-optimization`) |
 | GPU cost | "the GPU is the bottleneck", which pass is slow, costly shader, phone gets hot | `gpu-profiling` |
 | Loading | long loads, hitches when entering areas or on first effects, shader stutter, streaming | `loading-and-streaming` |
+| Big worlds | terrain, heightmaps, grass and trees, open world, World Partition, cells, LOD, HLOD, impostors | `terrain-systems`, `vegetation-foliage`, `open-world-streaming`, `lod-hlod` |
+| Architecture | ECS outside Bevy, data-driven content, tables and schemas, mods and mod loading | `ecs-architecture`, `data-driven-design`, `modding-support` |
 | Test | playtest of a later build, bug hunt | `playtesting`, `verify` |
 | Translate | languages, translation, fonts | `localization` |
 | Ship | build, export, sign, upload | `build-and-ship`, `release-checklist`, `itch-publish`, `steam-publish` |

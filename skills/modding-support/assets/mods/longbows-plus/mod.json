@@ -1,0 +1,7 @@
+{
+  "id": "longbows-plus",
+  "name": "Longbows Plus",
+  "version": "1.1.0",
+  "game_version": ">=1.2.0, <2.0.0",
+  "files": ["data/weapons.json"]
+}

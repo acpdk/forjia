@@ -1,0 +1,12 @@
+{
+  "_about": "Leg IK limits for an adult humanoid player character. Copy to docs/ik/<character>.json; checked by scripts/ik_check.py.",
+  "thigh_m": 0.45,
+  "shin_m": 0.45,
+  "hip_height_m": 0.86,
+  "knee_flex_limit_deg": 140,
+  "pelvis_drop_limit_m": 0.3,
+  "ankle_limit_deg": 30,
+  "max_step_m": 0.25,
+  "max_slope_deg": 30,
+  "stride_m": 0.5
+}

@@ -131,6 +131,14 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/disciplines/create-game-assets
     review: adopted
+  crowd-simulation:
+    layer: craft
+    source: forjia
+    review: forjia
+  data-driven-design:
+    layer: craft
+    source: forjia
+    review: forjia
   decision-cards:
     layer: core
     source: forjia
@@ -145,6 +153,14 @@ skills:
     source: forjia
     review: forjia
   design-pillars:
+    layer: craft
+    source: forjia
+    review: forjia
+  destruction:
+    layer: craft
+    source: forjia
+    review: forjia
+  deterministic-simulation:
     layer: craft
     source: forjia
     review: forjia
@@ -163,6 +179,10 @@ skills:
     upstream_path: skills/ebitengine/ebitengine-game
     review: adopted
   economy-and-balancing:
+    layer: craft
+    source: forjia
+    review: forjia
+  ecs-architecture:
     layer: craft
     source: forjia
     review: forjia
@@ -200,6 +220,10 @@ skills:
     review: forjia
   facial-animation:
     layer: craft
+    source: forjia
+    review: forjia
+  fighting-game:
+    layer: genres
     source: forjia
     review: forjia
   find-the-fun:
@@ -363,6 +387,10 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/disciplines/input-systems
     review: adopted
+  inverse-kinematics:
+    layer: craft
+    source: forjia
+    review: forjia
   itch-publish:
     layer: production
     source: "upstream@70affc7"
@@ -389,6 +417,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  lod-hlod:
+    layer: craft
+    source: forjia
+    review: forjia
   love2d-core:
     layer: engines
     source: "upstream@70affc7"
@@ -406,6 +438,18 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  metroidvania:
+    layer: genres
+    source: forjia
+    review: forjia
+  modding-support:
+    layer: craft
+    source: forjia
+    review: forjia
+  motion-matching:
+    layer: craft
+    source: forjia
+    review: forjia
   multiplayer-design:
     layer: craft
     source: forjia
@@ -415,6 +459,18 @@ skills:
     source: forjia
     review: forjia
   narrative-structure:
+    layer: craft
+    source: forjia
+    review: forjia
+  netcode-authoritative:
+    layer: craft
+    source: forjia
+    review: forjia
+  open-world-streaming:
+    layer: craft
+    source: forjia
+    review: forjia
+  pathfinding:
     layer: craft
     source: forjia
     review: forjia
@@ -460,6 +516,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  procedural-animation:
+    layer: craft
+    source: forjia
+    review: forjia
   procedural-gen:
     layer: craft
     source: "upstream@70affc7"
@@ -481,6 +541,14 @@ skills:
     upstream_path: skills/other-engines/pygame-core
     review: adopted
   quest-design:
+    layer: craft
+    source: forjia
+    review: forjia
+  racing:
+    layer: genres
+    source: forjia
+    review: forjia
+  ragdoll-physics:
     layer: craft
     source: forjia
     review: forjia
@@ -537,6 +605,10 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/genres/roguelike
     review: adopted
+  rollback-netcode:
+    layer: craft
+    source: forjia
+    review: forjia
   rpg:
     layer: genres
     source: "upstream@70affc7"
@@ -564,6 +636,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  stealth:
+    layer: genres
+    source: forjia
+    review: forjia
   steam-publish:
     layer: production
     source: "upstream@70affc7"
@@ -573,11 +649,19 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  strategy-rts:
+    layer: genres
+    source: forjia
+    review: forjia
   survival-crafting:
     layer: genres
     source: "upstream@70affc7"
     upstream_path: skills/genres/survival-crafting
     review: adopted
+  terrain-systems:
+    layer: craft
+    source: forjia
+    review: forjia
   texture-painting:
     layer: tools
     source: forjia
@@ -715,6 +799,14 @@ skills:
     upstream_path: skills/unreal/unreal-packaging
     review: adopted
   ux-onboarding:
+    layer: craft
+    source: forjia
+    review: forjia
+  vegetation-foliage:
+    layer: craft
+    source: forjia
+    review: forjia
+  vehicle-physics:
     layer: craft
     source: forjia
     review: forjia

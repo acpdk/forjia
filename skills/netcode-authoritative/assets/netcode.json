@@ -1,0 +1,18 @@
+{
+  "_about": "Netcode plan for a 16-player arena shooter (Lantern Keeper Arena). Copy to docs/netcode.json and edit; checked by scripts/net_budget.py.",
+  "tick_hz": 60,
+  "snapshot_hz": 30,
+  "input_hz": 60,
+  "max_rtt_ms": 150,
+  "jitter_ms": 20,
+  "packet_loss": 0.02,
+  "interp_delay_ms": 100,
+  "lag_comp_max_ms": 250,
+  "prediction": true,
+  "players": 16,
+  "entities_in_view": 40,
+  "bytes_per_entity": 18,
+  "snapshot_header_bytes": 16,
+  "mtu_bytes": 1200,
+  "client_down_kbps": 256
+}

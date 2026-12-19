@@ -59,7 +59,7 @@ def test_every_profile_is_complete():
         assert set(profile["budgets"]) == {"pc", "mobile"}, name
         assert profile["engine"]["prefer"] and "why" in profile["engine"], name
         assert profile["checks"], name
-        for skill in profile["shaders"]:
+        for skill in profile["shaders"] + profile["world"]:
             assert (ROOT / "skills" / skill / "SKILL.md").is_file(), (name, skill)
 
 
@@ -159,3 +159,10 @@ def test_bad_png_is_bad_input(tmp_path):
     path = tmp_path / "x.png"
     path.write_bytes(b"not a png")
     assert run("check", path, "--family", "toon")[0] == 2
+
+
+def test_show_lists_world_skills():
+    code, out = run("show", "realistic")
+    assert code == 0
+    assert "terrain-systems" in out["world"]
+    assert "motion-matching" in out["world"]

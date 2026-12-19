@@ -1,0 +1,3 @@
+[
+  {"id": "weapon.yew_longbow", "name_key": "WEAPON_YEW_LONGBOW", "damage": 24, "rate_per_s": 0.7, "kind": "bow", "ammo": "ammo.arrow", "two_handed": true}
+]

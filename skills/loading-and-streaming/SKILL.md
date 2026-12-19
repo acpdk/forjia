@@ -206,6 +206,8 @@ times we agreed on and that no stutter is left during play."
 - `build-and-ship`: packaging, compression settings in the build, build size.
 - `engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`, `engine-cryengine`,
   `engine-threejs`: running builds and captures in each engine.
+- `open-world-streaming`: cell size, loading ranges and origin shifting for large worlds;
+  `lod-hlod` for what distant cells show.
 - `decision-cards`: how every question here is asked.
 
 ## Sources

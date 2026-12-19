@@ -1,0 +1,23 @@
+{
+  "_about": "ECS table for projectiles and enemy units in a horde game. Copy to docs/ecs.json; checked by scripts/ecs_layout_check.py.",
+  "phases": ["input", "simulation", "presentation"],
+  "components": {
+    "Position": {"value": "vec3"},
+    "Velocity": {"value": "vec3"},
+    "Health": {"current": "f32", "max": "f32"},
+    "Damage": {"amount": "f32", "source": "entity"},
+    "Lifetime": {"seconds": "f32"},
+    "MoveIntent": {"direction": "vec2", "speed": "f32"},
+    "RenderInstance": {"mesh": "u32", "material": "u32", "tint": "vec4"}
+  },
+  "systems": [
+    {"name": "read_player_input", "phase": "input", "reads": [], "writes": ["MoveIntent"]},
+    {"name": "steer_enemies", "phase": "simulation", "reads": ["Position"], "writes": ["MoveIntent"]},
+    {"name": "apply_movement", "phase": "simulation", "reads": ["MoveIntent"], "writes": ["Velocity", "Position"], "after": ["steer_enemies"]},
+    {"name": "apply_damage", "phase": "simulation", "reads": ["Damage"], "writes": ["Health"]},
+    {"name": "expire", "phase": "simulation", "reads": [], "writes": ["Lifetime"]},
+    {"name": "despawn", "phase": "simulation", "reads": ["Lifetime", "Health"], "writes": [], "after": ["expire", "apply_damage"]},
+    {"name": "sync_instances", "phase": "presentation", "reads": ["Position", "Velocity", "Health"], "writes": ["RenderInstance"]},
+    {"name": "draw", "phase": "presentation", "reads": ["RenderInstance"], "writes": [], "after": ["sync_instances"]}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "_about": "Vegetation layers for a temperate valley. Copy to docs/foliage.json; checked by scripts/foliage_budget.py per device.",
+  "fov_deg": 90,
+  "devices": {
+    "pc": {"max_instances": 60000, "max_tris": 3000000},
+    "mobile": {"max_instances": 15000, "max_tris": 800000, "distance_scale": 0.5}
+  },
+  "layers": [
+    {"name": "grass", "density_per_m2": 10, "max_distance_m": 60, "shadows": false,
+     "lods": [{"until_m": 20, "tris": 120}, {"until_m": 60, "tris": 30}]},
+    {"name": "flowers", "density_per_m2": 2, "max_distance_m": 40, "shadows": false,
+     "lods": [{"until_m": 40, "tris": 40}]},
+    {"name": "trees", "density_per_m2": 0.02, "max_distance_m": 400, "shadows": true,
+     "lods": [{"until_m": 50, "tris": 8000}, {"until_m": 150, "tris": 2000}, {"until_m": 400, "tris": 4}]}
+  ]
+}

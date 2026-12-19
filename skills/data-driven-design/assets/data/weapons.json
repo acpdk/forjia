@@ -1,0 +1,5 @@
+[
+  {"id": "weapon.shortbow", "name_key": "WEAPON_SHORTBOW", "damage": 12, "rate_per_s": 1.2, "kind": "bow", "ammo": "ammo.arrow", "upgrades_to": ["weapon.longbow"], "two_handed": true},
+  {"id": "weapon.longbow", "name_key": "WEAPON_LONGBOW", "damage": 20, "rate_per_s": 0.8, "kind": "bow", "ammo": "ammo.arrow", "two_handed": true},
+  {"id": "weapon.dagger", "name_key": "WEAPON_DAGGER", "damage": 8, "rate_per_s": 2.5, "kind": "melee"}
+]

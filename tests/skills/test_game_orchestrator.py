@@ -797,3 +797,15 @@ def test_brief_without_budget_runs_balanced_and_a_bad_budget_is_refused(tmp_path
     path.write_text(json.dumps(dict(brief_of(), budget="cheap")), encoding="utf-8")
     code, out = run("check-brief", path)
     assert code == 1 and "'budget' must be one of" in "\n".join(out["data"]["problems"])
+
+
+@pytest.mark.parametrize(("genre", "skill"), [
+    ("metroidvania", "metroidvania"), ("RTS", "strategy-rts"), ("fighting", "fighting-game"),
+    ("Racing", "racing"), ("stealth", "stealth"), ("kart racing", "racing")])
+def test_genre_names_reach_their_genre_skill(tmp_path, genre, skill):
+    brief = brief_of()
+    brief["genre"] = genre
+    _, plan = init(tmp_path, brief)
+    skills = {name for task in load(plan)["tasks"] for name in task["skills"]}
+    assert skill in skills
+    assert skill in SKILL_NAMES

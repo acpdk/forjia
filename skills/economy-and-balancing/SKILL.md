@@ -154,6 +154,8 @@ them without touching code."
 - `quest-design`: quest rewards as sources.
 - `multiplayer-design`: trading, duplication and server authority for shared economies.
 - Upstream `rpg`, `survival-crafting`, `tower-defense`, `card-game`: genre economies.
+- `strategy-rts`: unit counters and resource rates; `data-driven-design` to keep balance
+  numbers in checked tables.
 - `decision-cards`: how every question here is asked.
 
 ## Sources

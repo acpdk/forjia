@@ -162,6 +162,8 @@ game's. A check confirms this every time we change a number."
 - `economy-and-balancing`: upgrades that change damage and HP over time.
 - `accessibility`: difficulty and assist options.
 - Upstream `game-ai`, `fps-shooter`, `rpg`: implementation and genre specifics.
+- `fighting-game`: frame data, frame advantage and combos; `ragdoll-physics` for hit
+  reactions.
 - `decision-cards`: how every question here is asked.
 
 ## Sources

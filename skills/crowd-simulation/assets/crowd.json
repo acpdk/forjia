@@ -1,0 +1,15 @@
+{
+  "_about": "Crowd plan for a festival square: 800 pedestrians at the busiest moment. Copy to docs/crowd.json; ns_per_neighbour is measured on the weakest target. Checked by scripts/crowd_budget.py.",
+  "agents": 800,
+  "area_m2": 2500,
+  "agent_radius_m": 0.28,
+  "neighbour_radius_m": 2.0,
+  "ns_per_neighbour": 40,
+  "budget_ms": 2.0,
+  "query": "grid",
+  "lod": [
+    {"share": 0.2, "update_every": 1},
+    {"share": 0.3, "update_every": 2},
+    {"share": 0.5, "update_every": 4}
+  ]
+}

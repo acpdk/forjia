@@ -1,0 +1,14 @@
+{
+  "_about": "Sim-cade hatchback for a rally game. Copy to docs/vehicles/<name>.json; checked by scripts/vehicle_check.py.",
+  "feel": "simcade",
+  "mass_kg": 1300,
+  "wheelbase_m": 2.6,
+  "track_m": 1.6,
+  "cg_height_m": 0.5,
+  "cg_behind_front_m": 1.1,
+  "springs_n_per_m": {"front": 33300, "rear": 31400},
+  "dampers_ns_per_m": {"front": 2830, "rear": 2350},
+  "tire_mu": 1.0,
+  "physics_hz": 60,
+  "max_speed_kmh": 200
+}

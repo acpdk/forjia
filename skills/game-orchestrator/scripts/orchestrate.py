@@ -105,7 +105,13 @@ ART_SKILLS = {"2d": ["art-style-profiles", "art-2d", "tilemaps"],
               "3d": ["art-style-profiles", "blender-modeling", "character-modeling",
                      "materials-procedural", "blender-to-engine", "textures-to-engine"]}
 GENRE_SKILLS = ("platformer", "rpg", "roguelike", "visual-novel", "card-game", "tower-defense",
-                "puzzle", "fps-shooter", "survival-crafting")
+                "puzzle", "fps-shooter", "survival-crafting", "strategy-rts", "racing",
+                "fighting-game", "stealth", "metroidvania")
+# Common names for a genre that map to the skill that covers it.
+GENRE_ALIASES = {"rts": "strategy-rts", "strategy": "strategy-rts", "4x": "strategy-rts",
+                 "tactics": "strategy-rts", "fighting": "fighting-game",
+                 "fighter": "fighting-game", "kart-racing": "racing", "kart": "racing",
+                 "fps": "fps-shooter", "shooter": "fps-shooter"}
 # Owned paths that live at the repository root in every engine; any other owned path is game
 # content and goes under the engine's content folder (asset-conventions folder layout).
 PROJECT_LEVEL = ("docs/", "art-source/", "tests/", "tools/", ".github/", "build/", ".forjia/",
@@ -349,6 +355,7 @@ def applies(when: dict, brief: dict) -> bool:
 def expand_skills(skills: list[str], brief: dict) -> list[str]:
     engine, dims = brief["engine"], brief["dims"]
     genre = (brief.get("genre") or "").strip().lower().replace(" ", "-")
+    genre = GENRE_ALIASES.get(genre, genre)
     web = "web" in brief.get("targets", [])
     values = {
         "{engine}": [f"engine-{engine}"] if engine != "other" else [],

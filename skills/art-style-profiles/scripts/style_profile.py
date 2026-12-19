@@ -266,7 +266,8 @@ def run(args) -> tuple[bool, dict]:
                 "dims": profile["dims"], "device": args.device,
                 "budgets": profile["budgets"][args.device], "engine": profile["engine"],
                 "checks": profile["checks"],
-                "shaders": shader_skills(profile, args.engine), "problems": problems,
+                "shaders": shader_skills(profile, args.engine),
+                "world": profile.get("world", []), "problems": problems,
                 "warnings": engine_warnings(args.family, args.engine)}
         return not problems, data
     if args.command == "brief":
