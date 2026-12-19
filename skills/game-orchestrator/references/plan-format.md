@@ -5,12 +5,13 @@ Contents: fields, status machine, parallel slots, critical path, adding tasks, e
 `.forjia/plan.json` is made by `orchestrate.py init` from the brief and
 [the template](../assets/plan-template.json), and changed only through `orchestrate.py set`,
 `orchestrate.py add` and `orchestrate.py extend`, so every change is checked and logged. The plan
-records the brief's `mode`, its `reach` and `levels_total`, the levels of the whole game.
+records the brief's `mode`, its `reach` and `levels_total`, the levels of the whole game, and
+its token `budget`, which sets `max_attempts` (max 4, balanced 3, min 2).
 
 ```json
 {
   "game": "lantern-keeper", "scope": "indie", "effort": "overdrive",
-  "created": "2026-12-17T21:00:00Z", "max_attempts": 3,
+  "budget": "balanced", "created": "2026-12-17T21:00:00Z", "max_attempts": 3,
   "phases": ["setup", "design", "prototype", "fun-gate", "production", "systems", "polish", "release"],
   "tasks": [
     {

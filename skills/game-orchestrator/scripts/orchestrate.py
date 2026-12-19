@@ -15,6 +15,8 @@ Subcommands (each prints one JSON object with --json):
   extend PLAN --brief B        grow a trial (one level or a few) into the full game: add the
                                missing levels and passes, reopen what must replay; nothing
                                finished is rebuilt
+  models PLAN [--host H]       model tier and effort of each role for the run's token budget
+                               (Models table of references/roles.md), with the host's models
   status PLAN [--progress MD]  counts per phase, milestone reached, and the progress file
   report PLAN --brief B [--decisions D] --out MD   the final report for the person
 
@@ -82,6 +84,15 @@ PASSES = {"quick": 3, "arcade": 8, "overdrive": 16, "insane": 32, "ultra": 32}
 DEFAULT_LEVELS = {"jam": 1, "indie": 5, "aa": 12, "aaa": 30}  # common practice
 DEFAULT_EFFORT = {"jam": "arcade", "indie": "overdrive", "aa": "insane", "aaa": "ultra"}
 MAX_ATTEMPTS = 3  # review rounds before a task fails and the orchestrator replans it
+BUDGETS = ("max", "balanced", "min")  # the brief's token budget; balanced when absent
+ATTEMPTS = {"max": 4, "balanced": 3, "min": 2}  # common practice: fewer rounds spend less
+# Worker and reviewer of a task's last round, by budget (tier, effort).
+ESCALATION = {"max": ("strongest", "xhigh"), "balanced": ("strongest", "xhigh"),
+              "min": ("strong", "high")}
+ROLES_FILE = Path(__file__).resolve().parents[1] / "references" / "roles.md"
+HOST_COLUMNS = {"claude-code": "claude code", "codex": "codex", "gemini-cli": "gemini cli"}
+EFFORT_ORDER = ("low", "medium", "high", "xhigh", "max")
+HOST_EFFORTS = {"claude-code": EFFORT_ORDER, "codex": EFFORT_ORDER[:4], "gemini-cli": ()}
 CODE_SKILLS = {"godot": ["godot-gdscript", "godot-nodes-scenes"],
                "unity": ["unity-csharp-scripting"],
                "unreal": ["unreal-cpp-gameplay", "unreal-blueprints"],
@@ -172,6 +183,10 @@ def effort_of(brief: dict) -> str:
     return brief.get("effort") or DEFAULT_EFFORT[brief["scope"]]
 
 
+def budget_of(brief: dict) -> str:
+    return brief.get("budget") or "balanced"
+
+
 def mode_of(brief: dict) -> str:
     return brief.get("mode") or "oneshot"
 
@@ -191,7 +206,7 @@ def brief_problems(brief) -> list[str]:
         found.append("'game' must be lowercase words joined by hyphens, as in game.yaml")
     if "effort" in brief and brief["effort"] not in EFFORTS:
         found.append(f"'effort' must be one of {', '.join(EFFORTS)}; got {brief['effort']!r}")
-    for key, allowed in (("mode", MODES), ("reach", REACHES)):
+    for key, allowed in (("mode", MODES), ("reach", REACHES), ("budget", BUDGETS)):
         if key in brief and brief[key] not in allowed:
             found.append(f"'{key}' must be one of {', '.join(allowed)}; got {brief[key]!r}")
     trial = TRIAL_LEVELS.get(brief.get("reach"))
@@ -445,7 +460,8 @@ def build_plan(brief: dict, template: dict) -> dict:
     return {"game": brief["game"], "scope": brief["scope"], "effort": effort_of(brief),
             "mode": mode_of(brief), "reach": reach_of(brief),
             "levels_total": total_levels(brief), "content_root": content_root(brief),
-            "created": now(), "max_attempts": MAX_ATTEMPTS, "phases": list(PHASES),
+            "budget": budget_of(brief), "created": now(),
+            "max_attempts": ATTEMPTS[budget_of(brief)], "phases": list(PHASES),
             "tasks": tasks, "log": []}
 
 
@@ -858,12 +874,58 @@ def progress_markdown(plan: dict, data: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _table_rows(text: str, first: str) -> tuple[list[str], list[list[str]]]:
+    """Header and rows of the first Markdown table whose header holds `first`."""
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        row = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
+        if line.strip().startswith("|") and first in [c.lower() for c in row]:
+            body = []
+            for nxt in lines[i + 1:]:  # the table ends at its first line that is not a row
+                if not nxt.strip().startswith("|"):
+                    break
+                cells = [c.strip().strip("`") for c in nxt.strip().strip("|").split("|")]
+                if not set("".join(cells)) <= set("-: "):
+                    body.append(cells)
+            return [c.lower() for c in row], body
+    raise InputError(f"{ROLES_FILE.name} has no table with a '{first}' column")
+
+
+def role_models(plan: dict, host: str | None = None) -> dict:
+    """Tier and effort of each role for the plan's budget, from the roles.md Models table."""
+    budget = plan.get("budget") or "balanced"
+    if budget not in BUDGETS:
+        raise InputError(f"the plan's budget {budget!r} must be one of {', '.join(BUDGETS)}")
+    if not ROLES_FILE.is_file():
+        raise InputError(f"{ROLES_FILE} not found; the models need references/roles.md")
+    text = ROLES_FILE.read_text(encoding="utf-8")
+    header, rows = _table_rows(text, "balanced")
+    names = {}
+    if host:
+        tier_head, tier_rows = _table_rows(text, "tier")
+        column = tier_head.index(HOST_COLUMNS[host])
+        names = {r[0]: r[column] for r in tier_rows}
+    def entry(tier: str, effort: str) -> dict:
+        if not host:
+            return {"tier": tier, "effort": effort}
+        allowed = HOST_EFFORTS[host]  # the levels the host's agents take, weakest first
+        while allowed and effort not in allowed:
+            effort = EFFORT_ORDER[EFFORT_ORDER.index(effort) - 1]
+        return {"tier": tier, "effort": effort if allowed else "default", "model": names[tier]}
+
+    roles = {row[0]: entry(*row[header.index(budget)].split()) for row in rows}
+    last = entry(*ESCALATION[budget])
+    return {"budget": budget, "max_attempts": plan.get("max_attempts", MAX_ATTEMPTS),
+            "roles": roles, "last_round": last}
+
+
 def report_markdown(plan: dict, brief: dict, decisions: list) -> str:
     data = summary(plan)
     tasks = plan["tasks"]
     kind = "phased" if plan.get("mode") == "phased" else "one-shot"
     lines = [f"# {brief.get('game')}: {kind} report", "", brief.get("pitch", ""), "",
-             f"Scope {brief.get('scope')}, effort {plan.get('effort')}, engine "
+             f"Scope {brief.get('scope')}, effort {plan.get('effort')}, token budget "
+             f"{plan.get('budget', 'balanced')}, engine "
              f"{brief.get('engine')}. {data['finished']} of {data['total']} tasks finished.", ""]
     if plan.get("reach", "full") != "full":
         built = sum(1 for t in tasks if t["phase"] == "production"
@@ -981,6 +1043,14 @@ def run(args) -> int:
                                          f"{len(problems)} plan problem(s)."),
                     {"problems": problems, "critical_path": path}, warnings)
     plan = load_plan(plan_path)
+    if args.command == "models":
+        data = role_models(plan, args.host)
+        lines = [f"{role}: {v.get('model', v['tier'])} {v['effort']}"
+                 for role, v in data["roles"].items()]
+        last = data["last_round"]
+        return emit(args, True, f"Token budget {data['budget']}: " + "; ".join(lines) +
+                    f". Last review round: {last.get('model', last['tier'])} {last['effort']}; "
+                    f"{data['max_attempts']} rounds.", data)
     if args.command == "extend":
         brief = read_json(Path(args.brief), "brief")
         found = brief_problems(brief)
@@ -1049,7 +1119,7 @@ def parser() -> argparse.ArgumentParser:
     init.add_argument("--out", required=True)
     init.add_argument("--force", action="store_true", help="replace an existing plan")
     init.add_argument("--dry-run", action="store_true", help="build and check, write nothing")
-    for name in ("check", "next", "set", "add", "extend", "status", "report"):
+    for name in ("check", "next", "set", "add", "extend", "models", "status", "report"):
         cmd = sub.add_parser(name)
         cmd.add_argument("plan")
         if name == "next":
@@ -1073,6 +1143,9 @@ def parser() -> argparse.ArgumentParser:
                              "nothing")
         elif name == "status":
             cmd.add_argument("--progress", help="also write this progress file")
+        elif name == "models":
+            cmd.add_argument("--host", choices=sorted(HOST_COLUMNS),
+                             help="also name the host's model for each tier")
         elif name == "report":
             cmd.add_argument("--brief", required=True)
             cmd.add_argument("--decisions", default=".forjia/decisions.json")

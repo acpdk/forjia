@@ -53,16 +53,25 @@ and 10. Phased mode asks the same round; its only later cards are the phase stop
 5. Polish card: "How much polish?" The effort for the scope first (jam arcade, indie overdrive,
    aa insane, aaa ultra), then one level less ("done sooner") and one level more ("takes
    longer"). Say plainly that polish changes how long the run takes, not whether it finishes.
-6. Finished card: "When is it finished?" Propose three checks from the pitch, each measurable:
+6. Token card: "How many tokens should I spend?" (`budget`). "Balanced (recommended): a
+   stronger model where a mistake costs most (design, code, the soul check), a faster one for
+   the rest" / "Maximum: the best models and more review rounds everywhere; costs about twice
+   as much" / "Minimum: faster and cheaper models, fewer review rounds; costs about half, with
+   more small flaws left" / Other (cost estimates from Claude list prices). Say plainly that
+   polish (card 5) sets how much is built and this card how much each step may spend, and name
+   the model the orchestrator should run on for the choice (`game-orchestrator`, roles
+   reference, Models).
+7. Finished card: "When is it finished?" Propose three checks from the pitch, each measurable:
    "plays from the title screen to the ending", "a first session lasts about N minutes",
    "runs smoothly at 60 frames per second on this computer". Build them for the device: on a
    phone, "one session fits a short break (under 10 minutes)" and "holds 30 (or 60) frames per
    second after 15 minutes on a mid-range phone"; with both devices, one line per device. Options: "These three
    (recommended)" / "Add one of mine" / Other.
-7. Store card: "Should I prepare store pages?" "Yes, for itch.io (free, easiest)" / "Yes, for
+8. Store card: "Should I prepare store pages?" "Yes, for itch.io (free, easiest)" / "Yes, for
    Steam (you pay Valve's fee and upload yourself)" / "No, just the builds" / Other.
-8. Start card (closing summary): read back the answers in one short paragraph, starting with
-   the seed in their words, the feeling and the odd rule, then the mode and the reach, naming
+9. Start card (closing summary): read back the answers in one short paragraph, starting with
+   the seed in their words, the feeling and the odd rule, then the mode, the reach and the
+   token budget, naming
    the device and screens ("for PC at 1920x1080"), then "Start now (recommended)", worded for
    the answers ("I build the whole game and won't ask anything else", "I build the test level
    and won't ask anything else", "I build the design and show it to you") / "Change an answer"

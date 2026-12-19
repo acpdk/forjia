@@ -60,25 +60,36 @@ def test_game_yaml_accepts_the_one_shot_mode():
 def test_every_agent_runs_on_the_model_its_role_needs():
     sync = load_sync()
     found = sync.sections(sync.ROLES_FILE.read_text(encoding="utf-8"))
-    table = sync.models_table(found[sync.MODELS])
-    assert set(table) == set(sync.DESCRIPTIONS)
-    for role, (model, effort) in table.items():
+    tables = sync.models_table(found[sync.MODELS])
+    assert set(tables) == {"max", "balanced", "min"}
+    aliases = {"strongest": "fable", "strong": "opus", "fast": "sonnet", "cheap": "haiku"}
+    for role, (tier, effort) in tables["balanced"].items():
         fields = yamlio.loads((ROOT / f"agents/game-{role}.md").read_text(encoding="utf-8")
                               .split("---")[1])
-        assert fields["model"] == model in {"inherit", "sonnet", "opus", "haiku", "fable"}
+        assert fields["model"] == aliases[tier]  # the plugin ships the balanced budget
         assert fields["effort"] == effort in {"low", "medium", "high", "xhigh", "max"}
-    # Design, code and taste keep the strong tier; the rest follow written criteria.
-    assert {r for r, (m, _) in table.items() if m in {"opus", "fable"}} == {
-        "designer", "programmer", "guardian"}
-    # Opus defaults to medium effort: every row names its effort, and judgement is high or more.
-    assert table["reviewer"][1] in {"high", "xhigh"} and table["guardian"][1] in {"high", "xhigh"}
+    rank = list(aliases)
+    for budget, table in tables.items():
+        assert set(table) == set(sync.DESCRIPTIONS)
+        # Design, code and taste never sit below any other role, in any budget.
+        floor = max(rank.index(table[r][0]) for r in ("designer", "programmer", "guardian"))
+        assert all(rank.index(t) >= floor for t, _ in table.values()), budget
+        # Judgement keeps high effort or more, except the reviewer when tokens are scarce.
+        assert table["guardian"][1] in {"high", "xhigh", "max"}, budget
+    # A bigger budget never runs a role on a weaker tier or a lower effort.
+    order = ["low", "medium", "high", "xhigh", "max"]
+    for role in sync.DESCRIPTIONS:
+        steps = [tables[b][role] for b in ("min", "balanced", "max")]
+        assert [rank.index(t) for t, _ in steps] == sorted(
+            (rank.index(t) for t, _ in steps), reverse=True), role
+        assert [order.index(e) for _, e in steps] == sorted(order.index(e) for _, e in steps)
 
 
 def test_missing_model_row_is_refused(tmp_path, monkeypatch):
     sync = load_sync()
     text = sync.ROLES_FILE.read_text(encoding="utf-8")
     roles = tmp_path / "roles.md"
-    roles.write_text(text.replace("| qa | sonnet | medium |", "| qa-x | sonnet | medium |"),
+    roles.write_text(text.replace("| qa | fast high |", "| qa-x | fast high |"),
                      encoding="utf-8")
     monkeypatch.setattr(sync, "ROLES_FILE", roles)
     try:
@@ -89,6 +100,21 @@ def test_missing_model_row_is_refused(tmp_path, monkeypatch):
         raise AssertionError("a role without a model row must be refused")
 
 
+def test_bad_model_cell_is_refused(tmp_path, monkeypatch):
+    sync = load_sync()
+    text = sync.ROLES_FILE.read_text(encoding="utf-8")
+    roles = tmp_path / "roles.md"
+    roles.write_text(text.replace("| qa | fast high | fast medium |", "| qa | fast high | gpt "
+                                  "medium |"), encoding="utf-8")
+    monkeypatch.setattr(sync, "ROLES_FILE", roles)
+    try:
+        sync.expected()
+    except SystemExit as exc:
+        assert "qa" in str(exc) and "<tier> <effort>" in str(exc)
+    else:
+        raise AssertionError("a cell with an unknown tier must be refused")
+
+
 def test_orchestrator_dispatches_to_subagents_in_every_host():
     text = (ROOT / "skills/game-orchestrator/SKILL.md").read_text(encoding="utf-8")
     step = text[text.index("4. **Dispatch.**"):text.index("5. **Verify.**")]
@@ -96,3 +122,18 @@ def test_orchestrator_dispatches_to_subagents_in_every_host():
     for host in ("Claude Code", "OpenCode", "general subagent", "no subagent tool"):
         assert host in step
     assert "`task` tool" in step and "`subagent` tool" in step  # OpenCode V1 and V2
+
+
+def test_tier_table_matches_the_installer_models():
+    """roles.md (read by orchestrate.py) and models.json (read by forjia install) agree."""
+    from forjia.install import role_agents
+    text = (ROOT / "skills/game-orchestrator/references/roles.md").read_text(encoding="utf-8")
+    rows = [[c.strip().strip("`") for c in line.strip().strip("|").split("|")]
+            for line in text.splitlines() if line.startswith("| ")]
+    head = next(r for r in rows if r[0] == "Tier")
+    table = {r[0]: r for r in rows if r[0] in role_agents.tiers()}
+    for host, column in (("claude-code", "Claude Code"), ("codex", "Codex"),
+                         ("gemini-cli", "Gemini CLI")):
+        index = head.index(column)
+        assert {t: table[t][index] for t in role_agents.tiers()} == \
+            role_agents.host_models(host), host

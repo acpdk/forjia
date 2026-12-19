@@ -1,146 +1,172 @@
-# Models: which one for each job
+# Models: which one for each job, in every agent
 
-ForjIA works with any agent and any model. This page says which model and effort to give each
-job of a one-shot or phased run, what it costs, and how to set it in Claude Code, OpenCode and
-the other hosts. Prices and model names move fast: each table says when it was checked, and
-the `game-orchestrator` Models table uses family aliases so it does not go stale when a family
-gets a new version.
+ForjIA runs in any agent that reads skills: Claude Code, OpenCode, Codex (ChatGPT), Gemini CLI,
+Antigravity, Cursor and VS Code Copilot. A one-shot or phased run splits the game into tasks for
+eight role agents, and each role runs on a **model tier** and an **effort** set by the **token
+budget** the person picks at kickoff. This page explains the three budgets, the tiers in each
+agent, and how to set them. Prices and model names move fast: each table says when it was
+checked, and the skills only name tiers, never a model, so they do not go stale.
 
-## The short answer
+## Pick a token budget
 
-| Job | Tier | Claude Code | Effort | Why |
+The kickoff asks "How many tokens should I spend?" and stores the answer as the brief's
+`budget`. Polish (`effort`: quick to ultra) is a separate card: polish sets how much gets
+built, the budget sets how much each step may spend.
+
+| Budget | Orchestrator | Role agents | Review rounds per task | Cost (estimate) | Choose it when |
+|---|---|---|---|---|---|
+| `max` | strongest, `high` | design, code, guardian on strongest; qa on fast; the rest on strong | 4 | about twice balanced | quality matters more than cost, or the game is aa or aaa |
+| `balanced` (default) | strongest, `high` | design, code, guardian on strong; the rest on fast | 3 | the reference | most games |
+| `min` | strong, `high` | design, code, guardian on fast; qa on cheap; lower effort for art, audio, ui and review | 2 | about half balanced | a tight plan or quota, a jam, a first test of ForjIA |
+
+The cost column is an estimate from Claude list prices (the tables below), the share of work
+each role does and the review rounds (with four rounds, `max` may reach 2.5 times); a real run
+depends on the game. In Codex and Gemini CLI the strongest and strong tiers are the same model,
+so `max` costs less more there. In every budget design, code and the soul guardian never run on
+a weaker tier than another role: their mistakes cost the most rework or let the generic through.
+`max` pays for `xhigh` on the strongest model for code and the last review round, where one
+failure costs most; Anthropic advises measuring before using `xhigh` on Fable widely.
+`min` still finishes the game; it leaves more small flaws for the person to notice.
+
+The full table, role by role, is the Models table in
+`skills/game-orchestrator/references/roles.md`. During a run,
+`orchestrate.py models .forjia/plan.json --host claude-code` (or `codex`, `gemini-cli`) prints
+each role's model and effort.
+
+## Tiers in each agent (checked 2026-12-19)
+
+| Tier | Claude Code | Codex | Gemini CLI | OpenCode |
 |---|---|---|---|---|
-| Orchestrator (the main session) | strongest | `claude --model fable --effort high`, or `opus` at `high` | high | Plans, checks every report, decides alone for hours; it never writes game code, so its tokens are few |
-| designer | strong | `opus` | high | Pillars, rules and levels every other task builds on |
-| programmer | strong | `opus` | xhigh | Code every later task runs; coding gains most from effort |
-| guardian | strong | `opus` | high | Judges taste against the seed; a weaker judge lets the generic through |
-| reviewer | fast | `sonnet` | high | Checks written criteria; a missed bug costs a later task |
-| artist, audio, ui | fast | `sonnet` | high | Follow the style bible and the direction tasks |
-| qa | fast | `sonnet` | medium | Runs bots and reports numbers |
-| Last review round of a task | strongest | `fable` on the Agent call | xhigh | One more failure would ship a broken task |
-| Searches, summaries, CI watching (outside a run) | cheapest | `haiku` | low | No design in it (`gamedev-method`) |
+| strongest | `fable` (Claude Fable 5.2) | `gpt-6.3-astra` | `gemini-4-argon` | your provider's id |
+| strong | `opus` (Claude Opus 5.5) | `gpt-6.3-astra` | `gemini-4-argon` | your provider's id |
+| fast | `sonnet` (Claude Sonnet 5.5) | `gpt-6.2-sol` | `gemini-3.8-flash` | your provider's id |
+| cheap | `haiku` (Claude Haiku 5.5) | `gpt-6-luna` | `gemini-3.8-flash` | your provider's id |
 
-The role rows are the Models table in `skills/game-orchestrator/references/roles.md`; the
-agents in `agents/` are generated from it (`scripts/sync_agents.py`).
+`forjia install` reads these from `src/forjia/install/models.json`; change them there or with
+`--model HOST:TIER=MODEL`. Claude Code aliases follow the newest model of each family.
 
-Three set-ups, from most to least spent:
+| Model | $ per 1M tokens in / out | Context | Notes |
+|---|---|---|---|
+| Claude Fable 5.2 | 8 / 40 | 1M | Start at `high`; `xhigh` only where it measured better |
+| Claude Opus 5.5 | 4 / 20 | 1M | Defaults to `medium` effort: always set it |
+| Claude Sonnet 5.5 | 2 / 10 | 1M | |
+| Claude Haiku 5.5 | 0.10 / 0.50 (0.50 / 2.50 above 100K prompt) | 1M | Defaults to `medium` |
+| GPT-6.3 Astra | 8 / 40 | | Codex's model for demanding work; Persistent mode for runs of hours |
+| GPT-6.2 Sol | | | Codex's everyday coding model |
+| GPT-6 Luna | 0.10 / 0.50 | | High-volume, focused tasks |
+| Gemini 4 Argon | 4 / 20 (from 2026-12-01) | 1M | Thinking `low`, `medium` (default), `high` |
+| Gemini 3.8 Flash | 0.75 / 3.75 (introductory) | 1M in, 64K out | Thinking `low`, `medium`, `high` |
 
-- **Best result:** orchestrator on Fable 5.2 at `high`, the role agents as in the table.
-- **Balanced (recommended):** orchestrator on Opus 5.5 at `high`, the role agents as in the
-  table. Opus is half Fable's price and scored the same on the official Terminal-Bench 4.0 board
-  (65.76 %, December 2026 ranking below).
-- **Lowest cost:** orchestrator on Sonnet 5.5 at `high`; keep `opus` for designer, programmer
-  and guardian, and lower the effort level of the game (`game-loop` effort, chosen at kickoff)
-  before lowering the models.
+Blank cells were not published on the pages checked. Cached input (cache reads: $0.20 per 1M on
+Fable and Opus, $0.10 on Sonnet, from the pricing page) costs a twentieth of the input price on
+Opus and Sonnet and a fortieth on Fable, so a long run that keeps its skills and
+brief at the start of every prompt pays far less than the list price.
 
-## Claude models (checked 2026-12-18)
+## Effort
 
-| Model | Claude Code alias | API id | Context | Max output | $ per 1M tokens in / out | Default effort |
-|---|---|---|---|---|---|---|
-| Claude Fable 5.2 | `fable` | `claude-fable-5-2` | 1M | 128K | 8 / 40 | high |
-| Claude Opus 5.5 | `opus` | `claude-opus-5-5` | 1M | 128K | 4 / 20 | **medium** |
-| Claude Sonnet 5.5 | `sonnet` | `claude-sonnet-5-5` | 1M | 128K | 2 / 10 | high |
-| Claude Haiku 5.5 | `haiku` | `claude-haiku-5-5` | 1M | 128K | 0.10 / 0.50 (up to 100K prompt; 0.50 / 2.50 above) | **medium** |
+Effort is `low`, `medium`, `high`, `xhigh` or `max` in the Models table:
 
-Sources: Anthropic's models overview and pricing pages; the Claude Code sub-agents page for the
-aliases. Cached input costs a twentieth of the input price on Opus and Sonnet and a fortieth on
-Fable ($0.20, $0.10 and $0.20 per 1M), so a long run that keeps its
-skills and brief at the start of every prompt pays much less than the list price.
+- Code gains most from effort, so the programmer runs at `xhigh` in every budget.
+- Judgement needs `high` or more: the guardian never drops below it.
+- Chores and simple checks do well at `low` or `medium`.
+- Codex takes up to `xhigh` in an agent file; Gemini CLI and OpenCode agent files have no effort
+  field, so those roles run at the model's default (OpenCode V2 can take a `#variant` in the
+  model id, for example `anthropic/claude-opus-5-5#high`).
+- Fast mode (Claude Opus 5.5 and Fable 5.2: up to 2.5 times faster output at twice the price)
+  pays only when a person is waiting; nobody waits during a one-shot run.
 
-Effort, from Anthropic's guidance for these models:
+## Set it up
 
-- Effort levels are `low`, `medium`, `high`, `xhigh` and `max`. Effort changes how much the model
-  thinks and how many tool calls it makes, not how long its replies are.
-- `xhigh` is the best level for most coding and agentic work; `high` is the floor for work that
-  needs judgement; `low` suits chores and simple subagents.
-- On Fable, start at `high`: gains above it are uneven, so use `xhigh` only where it measured
-  better, and `max` almost never.
-- Opus 5.5 and Haiku 5.5 default to `medium`, one level lower than the others: always set the
-  effort for them, as the role agents do.
-- Fast mode (Opus 5.5 and Fable 5.2, up to 2.5 times faster output at twice the price) is only
-  worth it when a person is waiting; a one-shot run has no one waiting.
-
-## Claude Code
-
-- `claude --model fable --effort high` (or `/model` and `/effort` inside a session) sets the
-  orchestrator.
-- The plugin and `forjia install` give the eight `game-<role>` agents a `model` and `effort`
-  from the table. Claude Code uses, in order: the model passed on the Agent call, the agent's
-  `model`, `CLAUDE_CODE_SUBAGENT_MODEL`, then the session's model.
-- **Do not set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` or `CLAUDE_CODE_EFFORT_LEVEL` for a run.**
-  The first makes every agent ignore its `model`; the second overrides every agent's `effort`.
-  `CLAUDE_CODE_SUBAGENT_MODEL` alone is harmless: the role agents name their own model.
-- Escalation: the orchestrator passes `model: "fable"` and `effort: "xhigh"` on the Agent call
-  of a task's last round. The Agent call takes an alias, not a full model id.
-- Check: during a run, `/tasks` shows the model of each worker.
-
-## OpenCode
-
-OpenCode has no aliases, so the role agents carry a model only when you give one:
+`forjia install` writes the eight role agents for every agent it finds that supports them:
 
 ```sh
-# Anthropic account
-forjia install --agents opencode \
-  --strong-model anthropic/claude-opus-5-5 --fast-model anthropic/claude-sonnet-5-5
-# OpenCode Zen (pay-as-you-go gateway, same prices for Claude models)
-forjia install --agents opencode \
-  --strong-model opencode/claude-opus-5-5 --fast-model opencode/claude-sonnet-5-5
+forjia install                       # balanced (the default), every detected agent
+forjia install --budget max          # or min
+forjia install --agents codex --model codex:fast=gpt-6.2-sol   # change one tier in one agent
 ```
 
-- `--strong-model` goes to designer, programmer and guardian; `--fast-model` to the reviewer,
-  artist, audio, ui and qa. A role with no flag runs on the session's model.
-- Pick the orchestrator with `opencode --model anthropic/claude-fable-5-2` or `/models`.
-- `opencode models` lists the exact ids of your providers. OpenCode V2 accepts a variant after
-  `#` (for example `anthropic/claude-opus-5-5#high`) to choose the reasoning level where the
-  provider offers one; OpenCode V1 ignores effort, so the role agents for OpenCode carry none.
-- OpenCode's task tool takes no model, so escalation starts the `general` subagent, which runs
-  on the session's model.
+### Claude Code
 
-## Other models and hosts
+- Start the orchestrator with `claude --model fable --effort high` (`max`, `balanced`) or
+  `claude --model opus --effort high` (`min`), or `/model` and `/effort` in a session.
+- The agents carry `model` (an alias) and `effort`; the plugin ships `balanced`. The orchestrator
+  passes `model` and `effort` on the Agent call when the brief's budget differs, and for the last
+  review round.
+- **Do not set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` or `CLAUDE_CODE_EFFORT_LEVEL` for a run**: the
+  first makes every agent ignore its model, the second overrides every agent's effort.
+- During a run, `/tasks` shows each worker's model.
 
-Any model with tool use and a long context runs ForjIA. Put it in the same tier as the Claude
-model it matches on agentic coding, and keep the strong tier for design, code and the guardian.
-Benchmarks below are vendor-reported unless the source says otherwise; check them before
-relying on them.
+### Codex (ChatGPT)
 
-| Tier | Examples (checked 2026-12-18) | $ per 1M in / out |
-|---|---|---|
-| strongest | GPT-6.3 Astra (Codex, with Persistent mode for runs of hours), GPT-6.2 Astra | 8 / 40 |
-| strong | Claude Opus 5.5; open weights: Kimi K3, GLM-5.3 | 4 / 20; 1.7-2.5 / 5-14 |
-| fast | GPT-6.1 Sol (Codex default), Claude Sonnet 5.5, Grok 4.7 | 2 / 6-10 |
-| cheapest | Claude Haiku 5.5, GPT-6 Luna, DeepSeek V4.1 Flash, Gemini 3.8 Flash | 0.10-0.75 / 0.50-3.75 |
+- Agents are TOML files in `~/.codex/agents/` with `model`, `model_reasoning_effort` and the role
+  brief as `developer_instructions`.
+- Start the orchestrator on GPT-6.3 Astra (`codex --model gpt-6.3-astra`; at `min`, GPT-6.2
+  Sol). The agent file's model and effort win over a spawn's, so install the budget of the
+  run (`forjia install --agents codex --budget <budget> --no-mcp`); the orchestrator does this
+  before its first dispatch.
+- `[agents] max_concurrent_threads_per_session` in `~/.codex/config.toml` caps parallel workers.
 
-- Codex, Gemini CLI, Antigravity, Cursor and Copilot run the roles as general subagents with
-  the role briefs (D15). Choose the session model in the host; if the host can set a
-  subagent's model, follow the tiers above.
-- Mixing vendors is fine: the orchestrator reads only the workers' JSON reports. A second vendor
-  as the reviewer is the "second adversary" that `gamedev-method` asks for at aaa scope.
+### Gemini CLI
 
-## Spending less
+- Agents are Markdown files in `~/.gemini/agents/` with `model`, `max_turns` and `timeout_mins`
+  (raised from the defaults of 30 turns and 10 minutes, which would stop a worker mid-task).
+- Start the orchestrator on Gemini 4 Argon. Subagents take no model or effort per call, so the
+  orchestrator installs the run's budget before its first dispatch.
 
-- Keep the run going in one session: the skills, brief and plan are cached after the first
-  call and cost a twentieth or less on every later one.
+### OpenCode
+
+OpenCode reaches many providers, so it has no default ids; give one per tier:
+
+```sh
+forjia install --agents opencode \
+  --model opencode:strongest=anthropic/claude-fable-5-2 \
+  --model opencode:strong=anthropic/claude-opus-5-5 \
+  --model opencode:fast=anthropic/claude-sonnet-5-5 \
+  --model opencode:cheap=anthropic/claude-haiku-5-5
+# shortcuts: --strong-model ID (strongest and strong), --fast-model ID (fast and cheap)
+```
+
+Any provider works: `opencode/claude-opus-5-5` through OpenCode Zen, an OpenAI or Google model,
+or an open-weights model; `opencode models` lists your exact ids. A tier with no id runs on the
+session's model. OpenCode's task tool takes no model, so the last review round runs on the
+session's model.
+
+### Antigravity, Cursor, VS Code Copilot and others
+
+These run the roles as general subagents with the role briefs (D15). Start the session on the
+strongest model the agent offers; if it can choose a subagent's model, follow the tiers above.
+
+## Mixing vendors
+
+The orchestrator reads only the workers' JSON reports, so roles can run on different vendors.
+A reviewer from another vendor is the "second adversary" that `gamedev-method` asks for at aaa
+scope.
+
+## Spending less, at any budget
+
+- Keep the run in one session: the skills, brief and plan are cached after the first call.
 - Workers get only their task, `game.yaml`, the brief and the contract; never paste the whole
   plan or logs into them (`game-orchestrator`, Dispatch).
-- An orchestrator on the strongest model with workers on cheaper ones spends less of the
-  expensive model, but more in total than one strong session doing everything when the job is
-  short: one public test of Fable orchestrating Opus workers cost $20.70 against $10.73 for
-  Fable alone on the same job. Use the role agents for long runs, where parallel workers and
-  small contexts pay off.
+- For a short job, one strong session alone can cost less than an orchestrator with workers:
+  one public test of Fable orchestrating Opus workers cost $20.70 against $10.73 for Fable
+  alone on the same job. Role agents pay off on long runs, where parallel workers and small
+  contexts matter.
 
 ## Sources
 
-- Claude Code sub-agents (aliases, effort and model order, `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`):
+- Claude Code sub-agents (aliases, effort, model order, `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`):
   https://code.claude.com/docs/en/sub-agents
 - Claude models and prices: https://platform.claude.com/docs/en/about-claude/models/overview,
   https://platform.claude.com/docs/en/about-claude/pricing
-- OpenCode models and agents (`provider/model#variant`, subagents inherit the session model):
-  https://opencode.ai/docs/models, https://opencode.ai/docs/agents
-- OpenCode Zen prices: https://opencode.ai/docs/zen
 - Fast mode: https://platform.claude.com/docs/en/build-with-claude/fast-mode
-- Coding model ranking and prices, December 2026 (vendor and board figures):
-  https://www.morphllm.com/best-ai-model-for-coding
-- GPT-6.3 Astra (release 2026-12-11, $8 / $40, Persistent mode):
-  https://emergent.sh/learn/what-is-gpt-6-3-astra
+- Codex custom agents and models: https://developers.openai.com/codex/subagents,
+  https://learn.chatgpt.com/docs/models
+- GPT-6.3 Astra (2026-12-11, $8 / $40): https://emergent.sh/learn/what-is-gpt-6-3-astra
+- Gemini CLI subagents: https://geminicli.com/docs/core/subagents
+- Gemini 4 Argon and Gemini 3.8 Flash: https://ai.google.dev/gemini-api/docs/latest-model,
+  https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash
+- OpenCode models and agents: https://opencode.ai/docs/models, https://opencode.ai/docs/agents
+- Coding model ranking and prices, December 2026 (vendor and board figures; GPT-6 Luna, Gemini
+  3.8 Flash prices): https://www.morphllm.com/best-ai-model-for-coding
 - Fable orchestrating Opus workers, cost of one job in three set-ups:
   https://flaviocopes.com/fable-orchestrator

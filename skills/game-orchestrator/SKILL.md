@@ -56,7 +56,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| A task failed review three times: what now? | split it into smaller tasks / simplify it to the smallest version that meets the brief / cut it and record the cut (never an essential task: music, sound, art, integration) | Never asked: decided at step 6 and listed in the report |
+| A task failed review at the plan's `max_attempts` (4, 3 or 2 by budget): what now? | split it into smaller tasks / simplify it to the smallest version that meets the brief / cut it and record the cut (never an essential task: music, sound, art, integration) | Never asked: decided at step 6 and listed in the report |
 | Keep adding improvement passes in an ultra run? | add one more pass while the last two found real gains / stop when two passes in a row found nothing worth changing | Never asked: decided at step 8 |
 | A phase stop's key questions (the `ask` list of an `ask-*` task: direction after design, the prototype's feel, the whole game playable, the polished build) | keep going as it is / change one thing, in their words / Other | Only in a phased run, at step 3 when `next` returns the stop; one to three cards, never a detail |
 
@@ -95,15 +95,20 @@ recommended option and records with `"auto": true` (`decision-cards`).
      `~/.config/opencode/agents/`, through the `task` tool (V1) or the `subagent` tool (V2,
      which returns at once; a `<subagent>` message arrives when each worker ends, so go back to
      step 3 meanwhile).
+   - Codex: the custom agent `game-<role>` in `~/.codex/agents/`, spawned by name.
+   - Gemini CLI: the subagent tool `game-<role>` from `~/.gemini/agents/`.
    - Any other host, or `game-<role>` missing: the host's general subagent, with the "Every
      worker" and role sections of [roles](references/roles.md) as its prompt.
    - Only a host with no subagent tool at all runs the task in the main session, with `--max 1`;
      record that as an automatic decision.
    Give the worker the task JSON, the paths of `game.yaml`, `.forjia/brief.json` and the
    autonomy contract, nothing else. Workers return JSON reports.
-   Each role's model and effort are in the Models table of [roles](references/roles.md); a task
-   on its last review round gets the strongest model at `xhigh` for its worker and its reviewer
-   (Claude Code: `model: "fable"`, `effort: "xhigh"` on the Agent call).
+   Each role's model and effort come from the brief's token `budget` (`max`, `balanced`,
+   `min`) and the Models table of [roles](references/roles.md): `orchestrate.py models PLAN
+   --host <host>` prints them, with the last round's escalation. Claude Code takes them on the
+   Agent call; in Codex, Gemini CLI and OpenCode the agent file wins, so run `forjia install
+   --agents <host> --budget <budget> --no-mcp` once before the first dispatch (details and the
+   last round in [roles](references/roles.md), Models).
 5. **Verify.** For each report: every path in `changed` lies under the task's `owns` (a task
    with no `owns` runs alone and may change any path), and `git status --porcelain`, leaving
    out `.forjia/`, shows nothing outside the owned paths of the tasks running. Run the cheap `accept`
@@ -220,10 +225,10 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | Two workers overwrite the same scene | Shared file not owned by one task | Start only what `next` returns: it never starts a task whose paths overlap a running one; shared files go through `requests` |
 | Workers sit idle while one slow task finishes | Waiting for the whole batch | Call `next` each time anything returns; reviews do not hold a slot |
 | Every worker runs on the most expensive model, or all on one model | No model per role, or `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` / `CLAUDE_CODE_EFFORT_LEVEL` set | The role agents carry the Models table; unset those two variables; in OpenCode `forjia install --strong-model provider/model --fast-model provider/model` sets it; elsewhere pass it |
-| Everything runs in the main session, one task after another | The host has no `game-<role>` agents, or the orchestrator did the work itself | `forjia install` writes them for Claude Code and OpenCode; step 4 always starts a subagent when the host has one |
+| Everything runs in the main session, one task after another | The host has no `game-<role>` agents, or the orchestrator did the work itself | `forjia install` writes them for Claude Code, OpenCode, Codex and Gemini CLI; step 4 always starts a subagent when the host has one |
 | The orchestrator's context fills up | It read assets and code itself | Read only plan, reports and check output; workers read files |
 | A task passes on "looks good" | The worker reviewed itself | A fresh reviewer for every task, with evidence |
-| The same task loops forever | No attempt limit | `set ... todo` counts attempts; at 3 it fails and is replanned |
+| The same task loops forever | No attempt limit | `set ... todo` counts attempts; at the plan's `max_attempts` it fails and is replanned |
 | A crash loses an hour of work | No checkpoint | Status, progress file and a commit after every finished task |
 | A store upload blocks the run | Outside-world step | `human` task, `handoff`, keep going |
 | Levels repeat each other or the difficulty zigzags | Each level designed alone | `level-progression` first; integration reruns its checker with `--levels` |

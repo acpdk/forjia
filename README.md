@@ -122,9 +122,11 @@ jam, indie or aa games, Unreal only for 3D aaa games on a computer that can run 
 phone-first C# teams; the engine you name wins unless your system cannot run its editor, and you are told when
 your computer is too weak for it.
 
-Which model runs each part: the orchestrator on the strongest model you have (Fable or Opus at
-`high`), design, code and the soul guardian on Opus, everything else on Sonnet. Prices, effort
-levels and how to set them in Claude Code, OpenCode and other agents:
+How many tokens it spends is your choice at kickoff: **maximum**, **balanced** (default) or
+**minimum**. The budget picks the model tier and effort of each role agent and the review
+rounds; design, code and the soul check never run on a weaker model than the rest. It works the same in
+Claude Code, Codex, Gemini CLI and OpenCode (`forjia install` writes the role agents for each),
+and the others run the roles as general subagents. Tiers, prices and set-up per agent:
 **[docs/MODELS.md](docs/MODELS.md)**.
 
 The full guide, with every kickoff card, good and weak answers, what the run produces, the
@@ -185,7 +187,7 @@ uv run python scripts/ci.py fast   # lint, sizes, guarantees, skills, catalog, t
 | `skills/<name>/` | One folder per skill ([AUTHORING.md](docs/AUTHORING.md)) |
 | `src/forjia/` | The toolkit: CLI and MCP server |
 | `schemas/`, `env/` | `game.yaml` schema; tool install recipes and engine git settings |
-| `agents/` | The eight role agents of a one-shot run (Claude Code plugin; `forjia install` writes them for Claude Code and OpenCode) |
+| `agents/` | The eight role agents of a one-shot run (Claude Code plugin; `forjia install` writes them for Claude Code, OpenCode, Codex and Gemini CLI) |
 | `evals/one-shot/` | Example briefs, from a jam web game to an AAA online game |
 | `tests/` | Toolkit, skill scripts and vendored upstream tests |
 | `scripts/` | CI checks and the repository settings script |
