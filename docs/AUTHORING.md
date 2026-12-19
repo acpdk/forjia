@@ -4,6 +4,9 @@ Every skill follows the [Agent Skills specification](https://agentskills.io/spec
 smallest portable subset of it, the same standard used by
 [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/docs/SKILL-FORMAT.md),
 plus the additions below. Skills are written in English, for a language model, not for a person.
+Every file a skill tells the agent to write (code, comments, `game.yaml`, the brief, the decision
+log, docs, reports, commit messages) is in English too; only the chat and the decision cards use
+the person's language (`gamedev-method`, Language).
 
 ## Folder
 
@@ -70,7 +73,7 @@ Use these sections in this order. Omit a section only when it cannot apply.
    Give the command that produces the artifact and what a pass looks like.
 9. `## Gotchas`: symptom → cause → fix. This is where the mistakes a model makes by default go.
 10. `## Explain to the user`: two or three sentences of plain language the agent can adapt to tell
-   a non-expert what was done and why it matters.
+   a non-expert what was done and why it matters, said in the person's language.
 11. `## Resources`: each reference and script, with when to read or run it.
 12. `## Related skills`: each neighbour and what it owns.
 13. `## Sources`: the published references the defaults and rules come from.

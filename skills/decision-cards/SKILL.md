@@ -60,7 +60,8 @@ This skill (`decision-cards`) is the format. Its own choice is how many cards to
    the player experiences, scope, time or money. With `collaboration.questions: few`, ask only the
    decisions marked *Always*; with `many`, also offer cards for detail choices (exact colours,
    timings, names) and visible technical trade-offs (resolution, frame rate target, online service).
-3. **Build the card.** One question, verb first, in the person's language, no jargon (explain a
+3. **Build the card.** One question, verb first, in the person's language (the card is for the
+   person; its record in `.forjia/decisions.json` is in English, for agents), no jargon (explain a
    needed term in four words). Two to four options, each with a short label, one plain sentence
    on what it means for the game, and a known example when it helps ("like *Hades*"). Put the
    recommended option first, marked "(recommended)", with a one-line reason tied to their game.

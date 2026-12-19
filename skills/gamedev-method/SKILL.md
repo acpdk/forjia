@@ -44,6 +44,23 @@ The person's words in the conversation > the game sheet > this method > other sk
 habits. When two sources clash, apply the higher one and say so in one line. When a rule does not
 fit the game, do not ignore it silently: say which, why, and record it in the game sheet.
 
+## Language
+
+Two audiences, two languages. *Always*, at every scope and in every mode:
+
+- **The person** reads only the chat and the decision cards. Write those in the person's language
+  (the language of their messages), in plain words.
+- **AI agents** read everything else, so everything written to disk or to the repository is in
+  English and written for an agent: code, identifiers, comments, `game.yaml`, `.forjia/brief.json`,
+  `.forjia/decisions.json`, the plan, `docs/` (game sheet, style bible, design docs, reports,
+  `docs/debt.md`), commit messages, PR titles and descriptions, test names and logs. Be literal
+  and explicit: one meaning per sentence, exact names and numbers, no idioms, no "as discussed".
+- The person's own words (the seed, a pitch, a note) go into files as a faithful English
+  translation: keep every concrete detail and image, translate, never polish or summarise.
+- Exceptions: text the player sees in the game follows the game's languages (`localization`); a
+  document the person wrote themselves keeps its language when you edit it in place.
+- A report file is in English; tell the person its result in their language in the chat.
+
 ## Roles
 
 - **Person**: decides vision, scope, style and anything irreversible. Need not be technical.

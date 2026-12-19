@@ -1,6 +1,7 @@
 # Report template
 
-Adapt to the user's language. Plain words first, details after.
+Said in the chat, in the person's language. Plain words first, details after. A report saved as a
+file is in English, for agents.
 
 **What changed:** one sentence in player terms ("The lantern now lights the path ahead").
 

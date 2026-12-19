@@ -1,11 +1,20 @@
 # Autonomy contract
 
-Contents: questions, decisions, soul, one game (music, sound and style), gates that name the
+Contents: language, questions, decisions, soul, one game (music, sound and style), gates that name the
 person, outside-world steps, tools, tokens, blockers, milestones, scope, honesty.
 
 These rules apply to every skill while `game.yaml` has `collaboration.mode: oneshot` or
 `phased`. They override a skill's own "ask", "wait" or "the person confirms" steps; everything
 else in the skill still applies. Every "one-shot run" in a skill means both modes.
+
+## Language
+
+- The chat and the cards of the kickoff and the phase stops are in the person's language.
+- Every file the run writes is in English, written for an agent to read: the brief, the plan,
+  `.forjia/decisions.json`, `.forjia/progress.md`, worker reports, code, comments, docs, the
+  final review and `docs/one-shot-report.md`. The person's words go in as a faithful English
+  translation. Text the player sees follows the game's languages (`localization`).
+- When the run ends, tell the person what the report says in their language, in the chat.
 
 ## Questions
 

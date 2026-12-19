@@ -62,7 +62,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 
 ## Workflow
 
-1. **Locate the project.** Read `game.yaml`. If it is missing and there are no engine files, hand
+1. **Locate the project.** Talk to the person in their language; write every file in English for
+   agents (`gamedev-method`, Language). Read `game.yaml`. If it is missing and there are no engine files, hand
    off to `gamedev-start`. If it is missing but engine files exist, keep that engine. If it has
    `collaboration.mode: oneshot` or `phased` and `.forjia/brief.json` exists, hand off to
    `game-orchestrator`: it resumes the run, grows a trial into the full game ("extend to the

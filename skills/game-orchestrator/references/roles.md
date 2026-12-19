@@ -92,7 +92,8 @@ task as JSON (`id`, `title`, `skills`, `owns`, `accept`, `notes`) and the paths 
 3. Change only files under the paths in `owns` (an empty `owns` means the task runs alone and
    may change any file). A change you need elsewhere (a shared scene, project settings, another
    task's folder) goes in your report under `requests`; the orchestrator assigns it. Write bot
-   logs to `.forjia/bot-runs/<task id>/`.
+   logs to `.forjia/bot-runs/<task id>/`. Write every file, comment, name and report in English,
+   for an agent to read; only text the player sees follows the game's languages (`localization`).
 4. Run every check in `accept` and each loaded skill's review gate. Save the artifacts (logs,
    captures, reports) and fix failures before you report. Never mark a check passed that you did
    not run.
@@ -227,7 +228,8 @@ captures. Change nothing. Answer as JSON, and nothing else:
  "fixes": []}
 ```
 
-`verdict` is `accept` or `fix`. With `fix`, list each fix as one concrete, checkable sentence.
+`verdict` is `accept` or `fix`. With `fix`, list each fix as one concrete, checkable sentence,
+in English. A code comment, name, doc or report not in English is a `fix`.
 Never accept a task whose evidence you could not find or reproduce. For a fun-gate round, also
 add `"round_decision"`: `keep`, `change` (with the one change in `fixes`) or `kill`.
 
@@ -259,5 +261,5 @@ and nothing else:
 ```
 
 `verdict` is `accept` or `fix`. Each fix names the generic thing and the direction past it, as
-one checkable sentence. List in `allowed` any cliché id you accept on purpose, each with the
+one checkable sentence in English. List in `allowed` any cliché id you accept on purpose, each with the
 reason from the seed; the orchestrator adds it to the bible.
