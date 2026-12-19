@@ -1,0 +1,15 @@
+{
+  "_about": "Settings for a raymarched fog-bank effect. max_evaluations per device is measured on the weakest device of that profile (see the skill's Workflow) and recorded here.",
+  "effect": "lighthouse fog bank",
+  "max_steps": 96,
+  "max_distance": 200.0,
+  "epsilon": 0.001,
+  "epsilon_mode": "relative",
+  "step_scale": 0.9,
+  "shadow_steps": 24,
+  "on_exhaust": "miss",
+  "devices": {
+    "pc": {"resolution": "1920x1080", "render_scale": 0.5, "max_evaluations": 60000000},
+    "mobile": {"resolution": "2400x1080", "render_scale": 0.25, "max_evaluations": 20000000}
+  }
+}

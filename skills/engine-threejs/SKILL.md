@@ -171,6 +171,7 @@ such as itch.io."
 - `threejs-scene-setup`: renderer, camera, loop, resize, WebGPU.
 - `threejs-gltf-loading`: GLTFLoader, Draco, KTX2, Meshopt, animation clips.
 - `threejs-materials-lighting`: materials, lights, shadows, environment maps.
+- `threejs-tsl`: TSL node materials, compute and post-processing on `WebGPURenderer`.
 - `web-game-playtest`: Playwright playtests with real input and screenshots.
 - `gamedev-start`: chooses three.js when the game is browser only.
 - `verify`: the full check loop; `blender-to-engine`: `.glb` exports; `build-and-ship`:

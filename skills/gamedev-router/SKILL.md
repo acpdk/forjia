@@ -139,6 +139,11 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Grade | colour grading, LUT, bloom, film look, post effects | `color-grading-and-post` |
 | Framing | composition, "where should the eye go", key art, screenshots | `composition-and-framing` |
 | Art style | pixel art game, low poly, cartoon, cel shading, toon, hand-painted, voxel, retro, realistic, "doesn't look like the style" | `art-style-profiles` |
+| Toon shader | cel shading in the engine, toon ramp, outlines, "shadows look smooth", anime look | `toon-shading` |
+| Water | sea, river, lake, waves, shoreline foam, "water looks like plastic" | `water-shaders` |
+| Volumes and SDF | volumetric fog or clouds, metaballs, SDF shapes, raymarching | `raymarching-sdf` |
+| GPU compute | "move it to the GPU", 100,000 particles, GPU simulation, compute shader | `compute-shaders` |
+| Engine shaders | Shader Graph, URP HLSL, SRP Batcher; Unreal materials and instances; three.js TSL and WebGPU | `unity-shaders`, `unreal-materials`, `threejs-tsl` (Godot: `godot-shaders`) |
 | Effects | particles, explosions, magic | `vfx`, then the engine particle skill |
 | Camera | cutscenes, shots, camera follow | `cinematics-and-camera`, `camera-systems` |
 | Cinematic look | lenses, depth of field, "make it cinematic", camera moves, photo mode | `cinematography` |
@@ -156,6 +161,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Engine work | scenes, scripts, input, run, build | `engine-<engine>` plus coding skill |
 | Code health | "messy code", refactor, big files | `game-code-quality` |
 | Speed | FPS drops, steady stutter, memory, size, "will it run on Steam Deck" | `performance-budgets`, then `engine-optimization` (with `performance-optimization`) |
+| GPU cost | "the GPU is the bottleneck", which pass is slow, costly shader, phone gets hot | `gpu-profiling` |
 | Loading | long loads, hitches when entering areas or on first effects, shader stutter, streaming | `loading-and-streaming` |
 | Test | playtest of a later build, bug hunt | `playtesting`, `verify` |
 | Translate | languages, translation, fonts | `localization` |

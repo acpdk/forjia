@@ -59,6 +59,17 @@ def test_every_profile_is_complete():
         assert set(profile["budgets"]) == {"pc", "mobile"}, name
         assert profile["engine"]["prefer"] and "why" in profile["engine"], name
         assert profile["checks"], name
+        for skill in profile["shaders"]:
+            assert (ROOT / "skills" / skill / "SKILL.md").is_file(), (name, skill)
+
+
+def test_show_lists_shader_skills_with_the_engine_one():
+    code, out = run("show", "toon", "--engine", "unity")
+    assert code == 0
+    assert out["shaders"][0] == "toon-shading"
+    assert out["shaders"][-1] == "unity-shaders"
+    code, out = run("show", "toon")
+    assert "unity-shaders" not in out["shaders"]
 
 
 def test_list_names_every_family():

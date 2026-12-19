@@ -8,8 +8,10 @@ suits, budgets per device, the engines that fit it and the measurable checks for
 Subcommands (each prints one JSON object with --json):
   list                             the families and their one-line traits
   show FAMILY [--device D] [--engine E] [--dims X]
-                                   the profile's budgets for the device and whether the engine
-                                   and the 2D/3D mode fit it (an engine to avoid is a warning)
+                                   the profile's budgets for the device, the shader skills that
+                                   build its look (plus the engine's shader skill with --engine),
+                                   and whether the engine and the 2D/3D mode fit it (an engine to
+                                   avoid is a warning)
   brief FILE                       the brief (.forjia/brief.json) or answers file names a known
                                    "style_family" that suits its "dims"
   check CAPTURE.png --family F [--region X,Y,W,H]
@@ -44,6 +46,8 @@ CHANNELS = {0: 1, 2: 3, 4: 2, 6: 4}
 GRID_SCALES = range(12, 1, -1)  # whole-number scales tried, largest first
 GRID_SHARE = 0.9  # share of colour edges that must land on the grid (common practice)
 SAMPLE_LINES = 240  # rows and columns sampled for the grid test
+ENGINE_SHADERS = {"godot": "godot-shaders", "unity": "unity-shaders",
+                  "unreal": "unreal-materials", "threejs": "threejs-tsl"}
 
 
 class InputError(Exception):
@@ -52,6 +56,13 @@ class InputError(Exception):
 
 def families() -> dict:
     return json.loads(PROFILES.read_text(encoding="utf-8"))["families"]
+
+
+def shader_skills(profile: dict, engine: str | None) -> list[str]:
+    """The family's shader skills, then the engine's own shader skill when it has one."""
+    skills = list(profile.get("shaders", []))
+    extra = ENGINE_SHADERS.get((engine or "").lower())
+    return [*skills, extra] if extra and extra not in skills else skills
 
 
 def family_problems(family, dims) -> list[str]:
@@ -254,7 +265,8 @@ def run(args) -> tuple[bool, dict]:
         data = {"family": args.family, "label": profile["label"], "traits": profile["traits"],
                 "dims": profile["dims"], "device": args.device,
                 "budgets": profile["budgets"][args.device], "engine": profile["engine"],
-                "checks": profile["checks"], "problems": problems,
+                "checks": profile["checks"],
+                "shaders": shader_skills(profile, args.engine), "problems": problems,
                 "warnings": engine_warnings(args.family, args.engine)}
         return not problems, data
     if args.command == "brief":

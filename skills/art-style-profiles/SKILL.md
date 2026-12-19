@@ -70,6 +70,8 @@ comes from the brief, any other choice takes the recommended option and is recor
    below and `show` its budgets for every device in the brief. Copy into `docs/art-direction.md`
    one rule per stage (modelling, textures, shaders, lighting, animation, UI, post-processing)
    and the budgets, then adjust each to the bible and record every change with its reason.
+   `show` also lists the family's shader skills (`shaders`, plus the engine's own with
+   `--engine`): name them in the shader rule so every shader task loads them.
 4. **Describe traits, never sources.** Write the look as traits ("saturated primaries, rounded
    shapes, big heads, every hazard readable in grayscale"), never as another game's characters,
    art, logos or names. Games the person named stay the bible's neighbours, which the screenshot
@@ -143,8 +145,8 @@ in its own words and never copies another game's characters or art."
 
 ## Resources
 
-- `assets/profiles.json`: budgets, engine fit and capture checks per family; edit only with a
-  source or "common practice".
+- `assets/profiles.json`: budgets, engine fit, capture checks and shader skills per family;
+  edit only with a source or "common practice".
 - `scripts/style_profile.py`: `list`, `show`, `brief`, `check`; run at steps 1, 2 and 6.
 - `references/2d-styles.md`: read for pixel art and illustrated 2D.
 - `references/stylized-3d.md`: read for low poly, cartoon, toon and hand-painted.
@@ -158,6 +160,9 @@ in its own words and never copies another game's characters or art."
 - `art-2d`, `blender-modeling`, `character-modeling`, `texture-painting`,
   `materials-procedural`: make the assets the profile describes.
 - `lighting-and-mood`, `game-visuals`: lighting and renderer features for the family.
+- `toon-shading`, `water-shaders`, `raymarching-sdf`, `compute-shaders`, `gpu-profiling`: the
+  shader skills a family's `shaders` list names; `godot-shaders`, `unity-shaders`,
+  `unreal-materials`, `threejs-tsl` for the engine.
 - `color-theory`, `color-grading-and-post`: the palette, colour script and post stack within the
   family's rules.
 - `animation`, `vfx`, `ui-art-direction`: their stages of the profile.

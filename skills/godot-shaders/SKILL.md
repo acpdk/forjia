@@ -184,7 +184,8 @@ by smoke-running that scene (`--scene res://... --quit-after 10`) and grepping t
 - `godot-3d-essentials` for materials, environment and where spatial shaders live.
 - `godot-ui-control` for applying shaders to UI.
 - `godot-gdscript-headless-testing` to run Pattern 4 in CI.
-- ForjIA companions: `lighting-and-mood`, `vfx`.
+- ForjIA companions: `lighting-and-mood`, `vfx`, `toon-shading`, `water-shaders`,
+  `raymarching-sdf`, `compute-shaders`, `gpu-profiling`.
 
 ## Version notes
 
