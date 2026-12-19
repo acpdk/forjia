@@ -7,7 +7,9 @@ from the "Models" table. Each host format writes the frontmatter that host reads
 - claude-code: `name`, `description`, `model` (alias), `effort`, `tools` for the judges.
 - opencode: `description`, `mode: subagent` (only subagents can be started by the primary agent
   through its task/subagent tool), `permission` (judges cannot edit; no worker starts its own
-  subagents) and `model` only when a provider/model id is given, since OpenCode has no aliases.
+  subagents) and `model` only when a provider/model id is given for the role's tier, since
+  OpenCode has no aliases: `--strong-model` for the `fable` and `opus` rows, `--fast-model` for
+  the `sonnet` and `haiku` rows.
   This is the V1 frontmatter, which V2 still reads: https://opencode.ai/docs/migrate-v1/
 """
 
@@ -41,6 +43,8 @@ DESCRIPTIONS = {
                 "clichés, obvious choices and look-alikes against the seed and the style bible, "
                 "changes nothing, answers accept or fix.",
 }
+# The tier of each Claude Code alias; OpenCode gets the provider/model id given for the tier.
+TIERS = {"fable": "strong", "opus": "strong", "sonnet": "fast", "haiku": "fast"}
 # Judges only: they read and run checks but never edit, and do not get the worker brief.
 JUDGES = ("reviewer", "guardian")
 CLAUDE_JUDGE_TOOLS = "Read, Grep, Glob, Bash"
@@ -74,36 +78,44 @@ def parse(text: str) -> tuple[dict[str, str], dict[str, tuple[str, str]]]:
     return found, models
 
 
-def _frontmatter(role: str, model: str, effort: str, fmt: str, fast_model: str | None) -> list:
+def tier_model(model: str, fast_model: str | None, strong_model: str | None) -> str | None:
+    """The OpenCode provider/model id for a Models-table alias, or None to inherit."""
+    return {"strong": strong_model, "fast": fast_model}.get(TIERS.get(model, ""))
+
+
+def _frontmatter(role: str, model: str, effort: str, fmt: str, fast_model: str | None,
+                 strong_model: str | None = None) -> list:
     description = json.dumps(DESCRIPTIONS[role], ensure_ascii=False)
     if fmt == "claude-code":
         lines = [f"name: game-{role}", f"description: {description}", f"model: {model}",
                  f"effort: {effort}"]
         return lines + ([f"tools: {CLAUDE_JUDGE_TOOLS}"] if role in JUDGES else [])
     lines = [f"description: {description}", "mode: subagent"]
-    if fast_model and model != "inherit":
-        lines.append(f"model: {json.dumps(fast_model)}")
+    chosen = tier_model(model, fast_model, strong_model)
+    if chosen:
+        lines.append(f"model: {json.dumps(chosen)}")
     lines += ["permission:", "  task: deny"]
     return lines + (["  edit: deny"] if role in JUDGES else [])
 
 
 def render(role: str, found: dict[str, str], models: dict[str, tuple[str, str]],
            fmt: str = "claude-code", fast_model: str | None = None,
-           note: str = GENERATED) -> str:
+           note: str = GENERATED, strong_model: str | None = None) -> str:
     model, effort = models[role]
-    lines = ["---", *_frontmatter(role, model, effort, fmt, fast_model), "---", "", note, "",
+    lines = ["---", *_frontmatter(role, model, effort, fmt, fast_model, strong_model), "---",
+             "", note, "",
              found[COMMON] if role not in JUDGES else "", "", f"## Role: {role}", "",
              found[role], ""]
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines))
 
 
 def render_all(text: str, fmt: str, fast_model: str | None = None,
-               note: str = GENERATED) -> dict[str, str]:
+               note: str = GENERATED, strong_model: str | None = None) -> dict[str, str]:
     """File name -> content for every role, in the given host format."""
     if fmt not in FORMATS:
         raise ValueError(f"unknown role agent format {fmt!r}")
     found, models = parse(text)
-    return {f"game-{role}.md": render(role, found, models, fmt, fast_model, note)
+    return {f"game-{role}.md": render(role, found, models, fmt, fast_model, note, strong_model)
             for role in DESCRIPTIONS}
 
 
@@ -121,7 +133,8 @@ def is_generated(path: Path) -> bool:
 
 def install(agent_id: str, spec: dict, dest: Path | None, skills_src: Path, scope: str,
             existing: list[dict], fast_model: str | None,
-            dry_run: bool) -> tuple[dict | None, list[dict], list[str]]:
+            dry_run: bool, strong_model: str | None = None
+            ) -> tuple[dict | None, list[dict], list[str]]:
     """Write the role agents into dest. Return (report, manifest entries, warnings).
 
     A file at the same path that forjia did not write is never replaced.
@@ -133,7 +146,8 @@ def install(agent_id: str, spec: dict, dest: Path | None, skills_src: Path, scop
         return ({"dir": str(dest), "agents": "none: the skills source has no roles.md"}, [],
                 [f"{agent_id}: {source} not found; role agents not installed."])
     try:
-        files = render_all(source.read_text(encoding="utf-8"), spec["format"], fast_model)
+        files = render_all(source.read_text(encoding="utf-8"), spec["format"], fast_model,
+                           strong_model=strong_model)
     except (ValueError, OSError) as exc:  # UnicodeDecodeError is a ValueError
         return ({"dir": str(dest), "agents": f"none: {exc}"}, [],
                 [f"{agent_id}: {source} cannot be read ({exc}); role agents not installed."])
@@ -158,8 +172,11 @@ def install(agent_id: str, spec: dict, dest: Path | None, skills_src: Path, scop
                         "path": str(path)})
     report = {"dir": str(dest), "agents": counts}
     if spec["format"] == "opencode":
-        report["model"] = fast_model or "inherit (pass --fast-model provider/model for judges, "\
-                                        "art, audio, ui and qa)"
+        report["model"] = {
+            "strong": strong_model or "inherit (pass --strong-model provider/model for design, "
+                                      "code and the guardian)",
+            "fast": fast_model or "inherit (pass --fast-model provider/model for the reviewer, "
+                                  "art, audio, ui and qa)"}
     return report, entries, warnings
 
 

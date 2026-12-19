@@ -102,7 +102,8 @@ recommended option and records with `"auto": true` (`decision-cards`).
    Give the worker the task JSON, the paths of `game.yaml`, `.forjia/brief.json` and the
    autonomy contract, nothing else. Workers return JSON reports.
    Each role's model and effort are in the Models table of [roles](references/roles.md); a task
-   on its last review round gets the strongest model for its worker and its reviewer.
+   on its last review round gets the strongest model at `xhigh` for its worker and its reviewer
+   (Claude Code: `model: "fable"`, `effort: "xhigh"` on the Agent call).
 5. **Verify.** For each report: every path in `changed` lies under the task's `owns` (a task
    with no `owns` runs alone and may change any path), and `git status --porcelain`, leaving
    out `.forjia/`, shows nothing outside the owned paths of the tasks running. Run the cheap `accept`
@@ -169,7 +170,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | Item | Default | Source |
 |---|---|---|
 | Workers building at once | 4; 1 without subagents; reviews and guardians run on top | common practice |
-| Model and effort per role | the Models table in [roles](references/roles.md) | common practice |
+| Model and effort per role | the Models table in [roles](references/roles.md) | Claude Code subagent docs (aliases, effort order); Anthropic's effort guidance for the current families (`xhigh` for coding and agentic work, `high` as the floor for judgement), checked 2026-12 |
 | Review rounds before a task fails | 3 | common practice |
 | Improvement passes | quick 3, arcade 8, overdrive 16, insane 32, ultra 32 then open-ended | `game-loop` effort table |
 | Effort by scope when the person did not choose | jam arcade, indie overdrive, aa insane, aaa ultra | common practice |
@@ -218,7 +219,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | The trial's levels do not fit the later ones | The progression covered only the trial | `level-progression` always plans every level of `content.levels`; a trial builds the first ones from it |
 | Two workers overwrite the same scene | Shared file not owned by one task | Start only what `next` returns: it never starts a task whose paths overlap a running one; shared files go through `requests` |
 | Workers sit idle while one slow task finishes | Waiting for the whole batch | Call `next` each time anything returns; reviews do not hold a slot |
-| Every worker runs on the most expensive model | No model per role | The role agents carry the Models table; in OpenCode `forjia install --fast-model provider/model` sets it; elsewhere pass it |
+| Every worker runs on the most expensive model, or all on one model | No model per role, or `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` / `CLAUDE_CODE_EFFORT_LEVEL` set | The role agents carry the Models table; unset those two variables; in OpenCode `forjia install --strong-model provider/model --fast-model provider/model` sets it; elsewhere pass it |
 | Everything runs in the main session, one task after another | The host has no `game-<role>` agents, or the orchestrator did the work itself | `forjia install` writes them for Claude Code and OpenCode; step 4 always starts a subagent when the host has one |
 | The orchestrator's context fills up | It read assets and code itself | Read only plan, reports and check output; workers read files |
 | A task passes on "looks good" | The worker reviewed itself | A fresh reviewer for every task, with evidence |

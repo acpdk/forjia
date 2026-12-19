@@ -12,26 +12,39 @@ text. A section starts at its `## ` heading and ends at the next one.
 
 ## Models
 
-Each role runs on the model and effort below; `inherit` is the orchestrator's own model. The
-roles whose mistakes cost the most rework (design and code) keep the strongest model; judges and
-evidence runs use a faster one, since they check against written criteria. The Claude Code
-agents carry these values. The OpenCode agents inherit the session's model unless `forjia install
---fast-model provider/model` set it on every role whose model is not `inherit`. In another host,
-pass them when starting the subagent if it can. Escalation: when a task comes back for its last
-review round (`attempts` is `max_attempts - 1`), start that worker and its reviewer on the
-strongest model (in OpenCode, whose task tool takes no model, start the `general` subagent with
-the role's sections, which runs on the session's model).
+Each role runs on the model and effort below. The Model column is a Claude Code alias (`fable`,
+`opus`, `sonnet`, `haiku`, or `inherit` for the orchestrator's own model); the alias follows the
+newest model of its family, so the table needs no change when a family is updated. Design, code
+and the soul guardian keep the strong tier, because their mistakes cost the most rework or let
+the generic through; art, audio, ui, qa and the reviewer use the fast tier, since they follow a
+written direction or check written criteria. The orchestrator itself runs in the main session,
+on the model and effort the person starts it with: the strongest they have, at `high` (in
+Claude Code `claude --model fable --effort high`, or `opus` at `high`). Prices, context sizes and how to
+set each model in every host are in `docs/MODELS.md` of the ForjIA repository.
+
+- Claude Code: the agents carry these values. Do not set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`
+  or `CLAUDE_CODE_EFFORT_LEVEL` during a run: either one overrides every row of this table.
+- OpenCode has no aliases: `forjia install --strong-model provider/model` sets the `fable` and
+  `opus` rows and `--fast-model provider/model` the `sonnet` and `haiku` rows; a row with no
+  flag runs on the session's model.
+- Another host: pass the model and effort when starting the subagent, if it can.
+
+Escalation: when a task comes back for its last review round (`attempts` is
+`max_attempts - 1`), start that worker and its reviewer on the strongest model at `xhigh` (in
+Claude Code pass `model: "fable"` and `effort: "xhigh"` on the Agent call; in OpenCode, whose
+task tool takes no model, start the `general` subagent with the role's sections, which runs on
+the session's model).
 
 | Role | Model | Effort | Why |
 |---|---|---|---|
-| designer | inherit | high | Pillars, rules and levels every other task builds on |
-| programmer | inherit | high | Code that every later task runs |
+| designer | opus | high | Pillars, rules and levels every other task builds on |
+| programmer | opus | xhigh | Code that every later task runs; coding gains most from effort |
 | artist | sonnet | high | Follows the art direction and the style bible |
 | audio | sonnet | high | Follows the audio direction and the style bible |
 | ui | sonnet | high | Follows the HUD and menu skills |
 | qa | sonnet | medium | Runs bots and reports numbers |
-| reviewer | sonnet | medium | Checks against the task's `accept` list and review gates |
-| guardian | sonnet | high | Judges creative choices against the seed and the bible |
+| reviewer | sonnet | high | Checks against the task's `accept` list and review gates; a missed bug costs a later task |
+| guardian | opus | high | Judges taste against the seed and the bible: a weaker judge lets the generic through |
 
 ## Every worker
 

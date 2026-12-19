@@ -155,7 +155,8 @@ def frontmatter(path):
 def test_opencode_gets_the_role_agents_as_subagents(isolated_home, forjia, tmp_path):
     source = roles_source(tmp_path)
     code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp",
-                            "--fast-model", "anthropic/claude-sonnet-5-5")
+                            "--fast-model", "anthropic/claude-sonnet-5-5",
+                            "--strong-model", "anthropic/claude-opus-5-5")
     assert code == 0, envelope
     folder = isolated_home / ".config" / "opencode" / "agents"
     assert sorted(p.stem for p in folder.glob("game-*.md")) == sorted(
@@ -165,17 +166,21 @@ def test_opencode_gets_the_role_agents_as_subagents(isolated_home, forjia, tmp_p
         assert fields["mode"] == "subagent"
         assert fields["permission"]["task"] == "deny"  # workers never start subagents
         assert "name" not in fields and "effort" not in fields  # Claude Code only
-    # Design and code keep the session's model; the rest run on the faster one.
-    assert "model" not in frontmatter(folder / "game-designer.md")
+    # Design, code and the guardian run on the strong model; the rest on the faster one.
+    for role in ("designer", "programmer", "guardian"):
+        assert frontmatter(folder / f"game-{role}.md")["model"] == "anthropic/claude-opus-5-5"
     assert frontmatter(folder / "game-reviewer.md")["model"] == "anthropic/claude-sonnet-5-5"
     assert frontmatter(folder / "game-reviewer.md")["permission"]["edit"] == "deny"
     assert "edit" not in frontmatter(folder / "game-programmer.md")["permission"]
+    assert envelope["data"]["agents"]["opencode"]["role_agents"]["model"] == {
+        "strong": "anthropic/claude-opus-5-5", "fast": "anthropic/claude-sonnet-5-5"}
     assert envelope["data"]["agents"]["opencode"]["role_agents"]["agents"] == {"written": 8}
 
-    code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp")
-    # Only the six roles that lose --fast-model change; design and code are already current.
+    code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp",
+                            "--strong-model", "anthropic/claude-opus-5-5")
+    # Only the five roles that lose --fast-model change; the strong three are already current.
     counts = envelope["data"]["agents"]["opencode"]["role_agents"]["agents"]
-    assert counts == {"refreshed": 6, "present": 2}
+    assert counts == {"refreshed": 5, "present": 3}
     assert "model" not in frontmatter(folder / "game-reviewer.md")  # inherit without the flag
     forjia("uninstall")
     assert not any(folder.iterdir())
@@ -244,6 +249,13 @@ def test_broken_role_briefs_warn_and_keep_the_manifest(isolated_home, forjia, tm
     assert {e["kind"] for e in manifest.read()} == {"skill"}  # skills stay removable
     forjia("uninstall")
     assert not (isolated_home / ".config" / "opencode" / "skills" / "alpha").exists()
+
+
+def test_strong_model_must_name_a_provider(forjia):
+    code, envelope = forjia("install", "--agents", "opencode", "--strong-model", "opus",
+                            "--dry-run")
+    assert code == 2
+    assert "--strong-model" in envelope["summary"] and "provider/model" in envelope["summary"]
 
 
 def test_fast_model_must_name_a_provider(forjia):

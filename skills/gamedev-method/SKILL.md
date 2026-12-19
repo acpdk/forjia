@@ -138,11 +138,17 @@ Guarantee examples and how to test them are in [saves and guarantees](references
 
 ## Models, effort and tokens
 
+Working in one session (a one-shot run follows the Models table of `game-orchestrator`):
+
 - Strongest available model, high effort: architecture, save and network formats, netcode,
   rendering and performance work, audits, attacker reviews, phase-closing decisions.
 - Mid-tier model: gameplay features, UI, tools, routine fixes.
 - Cheapest model that suffices: searches, reading many files, docs without design, CI watching,
   summaries, renames. Raise effort before switching model.
+- Set effort on purpose: some models default below `high` (in the Claude 5.5 family, Opus and
+  Haiku default to `medium`). Code at `xhigh`, judgement at `high` or more, chores at `low`.
+- The tiers by family, prices and how to set them in each host are in `docs/MODELS.md` of the
+  ForjIA repository; a one-shot run follows the Models table of `game-orchestrator`.
 - Subagents only for independent parallel work, wide reading, or reviews that must not anchor on
   your reasoning. Each costs tokens and loses context.
 - Never read huge files whole (big scenes, logs, generated files, lockfiles): search, then read

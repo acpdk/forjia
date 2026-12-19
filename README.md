@@ -119,7 +119,13 @@ skills that own it.
 
 Which engine you get: three.js when the game plays only in a browser, Godot for 2D and for 3D
 jam, indie or aa games, Unreal only for 3D aaa games on a computer that can run it, Unity for
-phone-first C# teams; the engine you name wins when your system can run it.
+phone-first C# teams; the engine you name wins unless your system cannot run its editor, and you are told when
+your computer is too weak for it.
+
+Which model runs each part: the orchestrator on the strongest model you have (Fable or Opus at
+`high`), design, code and the soul guardian on Opus, everything else on Sonnet. Prices, effort
+levels and how to set them in Claude Code, OpenCode and other agents:
+**[docs/MODELS.md](docs/MODELS.md)**.
 
 The full guide, with every kickoff card, good and weak answers, what the run produces, the
 toolkit by hand and troubleshooting: **[docs/USAGE.md](docs/USAGE.md)**.
@@ -183,7 +189,7 @@ uv run python scripts/ci.py fast   # lint, sizes, guarantees, skills, catalog, t
 | `evals/one-shot/` | Example briefs, from a jam web game to an AAA online game |
 | `tests/` | Toolkit, skill scripts and vendored upstream tests |
 | `scripts/` | CI checks and the repository settings script |
-| `docs/` | Usage guide, architecture, contract, toolkit, foundations, guarantees, debt, roadmap |
+| `docs/` | Usage guide, models, architecture, contract, toolkit, foundations, guarantees, debt, roadmap |
 
 Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 

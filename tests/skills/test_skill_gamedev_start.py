@@ -102,6 +102,14 @@ def test_realistic_style_never_overrides_weak_hardware():
     assert any("stylised realism" in reason for reason in unreal["reasons"])
 
 
+def test_aaa_3d_on_weak_host_falls_back_to_godot():
+    for style in ([], ["--style", "realistic"]):
+        code, report = run("--os", "windows", "--ram-gb", "16", "--gpu", "no", "--dims", "3d",
+                           "--scope", "aaa", "--targets", "windows", *style)
+        assert code == 0
+        assert report["recommended"] == "godot"
+
+
 def test_realistic_style_at_indie_keeps_godot():
     code, report = run("--os", "windows", "--ram-gb", "64", "--gpu", "yes", "--dims", "3d",
                        "--scope", "indie", "--targets", "windows", "--style", "realistic")

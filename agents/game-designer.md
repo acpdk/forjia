@@ -1,7 +1,7 @@
 ---
 name: game-designer
 description: "Builds one design task of a ForjIA one-shot game run: pillars, rules, levels, story, onboarding or balance, inside the files the task owns."
-model: inherit
+model: opus
 effort: high
 ---
 
