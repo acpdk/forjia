@@ -101,12 +101,70 @@ def register_tools(server) -> None:
 
     @server.tool()
     def review(gate: str, paths: list[str], options: dict | None = None) -> dict:
-        """Run a review gate: loudness, mesh, texture, narrative-graph, silhouettes or palette."""
+        """Run a review gate: loudness, mesh, texture, narrative-graph, silhouettes, palette,
+        visual (sheets and measures against concept art; options.concept) or visual-verdict."""
         if gate not in GATES:
             return {"ok": False, "summary": f"Unknown gate; use one of {list(GATES)}.",
                     "data": {}, "warnings": [], "next": None}
 
         return call(run_gate, gate, paths, options or {})
+
+    @server.tool()
+    def log_digest(paths: list[str], full: bool = False) -> dict:
+        """Unique errors and warnings of engine logs with counts and first/last line, instead
+        of the whole log. full=True adds every group and line number."""
+        from forjia.lean.logdigest import digest
+
+        return call(digest, paths, full)
+
+    @server.tool()
+    def test_digest(paths: list[str], full: bool = False) -> dict:
+        """Counts and first failures of JUnit, NUnit 3 or Unreal automation test reports."""
+        from forjia.lean.testdigest import digest
+
+        return call(digest, paths, full)
+
+    @server.tool()
+    def shot_reduce(paths: list[str], out: str, max_side: int = 768,
+                    baseline: str | None = None, pixel_art: bool = False) -> dict:
+        """Downscaled copies of captures, skipping those unchanged since the last call."""
+        from forjia.lean.shots import reduce
+
+        return call(reduce, paths, out, max_side, baseline, pixel_art=pixel_art)
+
+    @server.tool()
+    def project_map(path: str | None = None, find: str | None = None,
+                    full: bool = False) -> dict:
+        """Index of the project's scenes, scripts (classes, functions) and assets, saved in
+        .forjia/map.json; find='name' answers where something is."""
+        from forjia.lean.projmap import project_map as build_map
+
+        return call(build_map, path, full, find)
+
+    @server.tool()
+    def tokens_report(budget: str | None = None, full: bool = False) -> dict:
+        """Tokens spent per phase, task and role against the run's budget (max, balanced,
+        min)."""
+        from forjia.lean.tokens import report
+
+        return call(report, budget, None, full)
+
+    @server.tool()
+    def play_run(route: str, engine: str | None = None, project: str | None = None,
+                 out: str | None = None, render: bool = False, build: str | None = None) -> dict:
+        """A bot plays one route of the game through its own controls (Godot, web, Unity,
+        Unreal) and returns the outcome, where it got stuck and a capture of the failure."""
+        from forjia.play.run import play
+
+        return call(play, route, engine, project, out, render, False, build)
+
+    @server.tool()
+    def play_check(results: list[str], levels: str | None = None, first: int | None = None,
+                   full_game: bool = False) -> dict:
+        """Is every level finishable from its start, without cheats or engine errors?"""
+        from forjia.play.check import check
+
+        return call(check, results, levels, first, full_game)
 
     @server.resource("skill://{name}")
     def skill_resource(name: str) -> str:

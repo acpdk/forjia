@@ -20,7 +20,11 @@ def register(sub) -> None:
     parser.add_argument("--max-px", type=int, default=asset_gates.DEFAULT_MAX_TEXTURE_PX)
     parser.add_argument("--threshold", type=float, default=silhouettes.SIMILAR_IOU,
                         help="silhouettes: IoU at which two shapes count as the same")
-    parser.add_argument("--bible", help="palette: style bible (default docs/style-bible.md)")
+    parser.add_argument("--bible", help="palette, visual: style bible (default "
+                        "docs/style-bible.md)")
+    parser.add_argument("--concept", help="visual: concept art image or folder")
+    parser.add_argument("--out", help="visual: folder for sheets and review.json "
+                        "(default .forjia/visual)")
     parser.add_argument("--near", type=float, default=palette.NEAR_DELTA_E,
                         help="palette: CIELAB distance that still counts as a palette colour")
 
@@ -33,5 +37,6 @@ def register(sub) -> None:
 def _review(args):
     options = {"platform": args.platform, "budget": args.budget, "collection": args.collection,
                "max_px": args.max_px, "threshold": args.threshold,
-               "bible": args.bible, "near": args.near}
+               "bible": args.bible, "near": args.near, "concept": args.concept,
+               "out": args.out}
     return run_gate(args.gate, args.paths, options)

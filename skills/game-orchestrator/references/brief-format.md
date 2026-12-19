@@ -51,7 +51,8 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
     "banned": ["sea monster"],
     "seed_source": "person"
   },
-  "allowed": {"install_tools": true, "paid_tools": false, "network": true, "asset_keys": false},
+  "allowed": {"install_tools": true, "paid_tools": false, "network": true, "asset_keys": false,
+              "computer_use": false},
   "constraints": ["Only free and open tools", "No gore"],
   "notes": "Anything the person said that does not fit a field, in their words."
 }
@@ -71,7 +72,7 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
 | `content` | What the plan template expands: number of levels (default by scope: jam 1, indie 5, aa 12, aaa 30; common practice), story, combat, enemies, economy, multiplayer, languages, and whether store pages are prepared. |
 | `soul` | Required. The person's own truth and what grows from it (`game-soul`): `seed` (something lived, an obsession or a real place, in their words), `core_emotion` (what the player feels, past the obvious), `odd_rule` (the one constraint the game grows from, or `none` when the person chose none), optional `personal_details` and `banned` (their own clichés, as the words that would appear in the game), and `seed_source` (`person`, or `agent` when they declined and the agent wrote one). The guardian judges every creative task against it. |
 | `acceptance` | Measurable criteria with the command or artifact that proves each. The final review fills `evidence`. At least one. |
-| `allowed` | What the person approved at kickoff. `install_tools: false` means only tools already installed. `asset_keys: true` means asset services whose keys the person set as environment variables (for example `FREESOUND_API_KEY`) may be used; the keys themselves are never written down. |
+| `allowed` | What the person approved at kickoff. `install_tools: false` means only tools already installed. `asset_keys: true` means asset services whose keys the person set as environment variables (for example `FREESOUND_API_KEY`) may be used; the keys themselves are never written down. `computer_use: true` lets a host that can control the screen do editor steps that have no command line (autonomy contract, Tools); `false` or absent turns those steps into handoffs. |
 | `constraints`, `notes` | The person's own limits and words, kept verbatim. |
 
 Rules:

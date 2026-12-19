@@ -98,8 +98,10 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    obvious.
 9. **Capture the key views** (`forjia engine capture --scene ... --camera ...`): the start view,
    each fork, each landmark reveal. Look at each PNG and write one line: where does the eye go?
-10. **Play it with bots, then people.** Run the harness bots on the greybox with `room` on fail
-    and stuck events, then `python scripts/check_level.py docs/levels/<id>.json --bot-log
+10. **Play it with bots, then people.** Write the level's route and run it
+    (`playthrough-bot`: `forjia play run docs/levels/routes/<id>.json`): a level the bot
+    cannot finish through the controls goes back to step 6. Run the harness bots on the greybox
+    with `room` on fail and stuck events, then `python scripts/check_level.py docs/levels/<id>.json --bot-log
     .forjia/bot-runs/<level id>/`: it fails a calm room where bots die often and a room where
     they get stuck, and warns on a planned peak nobody fails. Then playtest (`playtesting`),
     fix, re-run step 6 after every geometry change, and only then hand to art for dressing.

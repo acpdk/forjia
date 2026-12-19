@@ -43,12 +43,25 @@ task as JSON (`id`, `title`, `skills`, `owns`, `accept`, `notes`) and the paths 
  "evidence": [{"check": "bot finishes level 03", "artifact": ".forjia/bot-runs/level-03.jsonl", "passed": true}],
  "decisions": [{"skill": "lighting-and-mood", "question": "Which mood for level 03?",
                 "choice": "Warm key light against blue fog", "recommended": "Warm key light"}],
- "requests": [], "problems": []}
+ "requests": [], "problems": [],
+ "usage": {"input": 182000, "output": 14000, "cache_read": 640000, "cache_write": 41000}}
 ```
 
 `result` is `ready_for_review`, or `blocked` with the reason in `problems` when the task cannot be
-done as written (the orchestrator splits or replans it). Keep context small: read only the files
-the task needs.
+done as written (the orchestrator splits or replans it). Add `"usage": {"input": N, "output": N,
+"cache_read": N, "cache_write": N}` when your host shows what you spent; the orchestrator
+records it with `forjia tokens add`.
+
+Keep context small, because every token you read is paid again on each later turn:
+
+- Find files with `forjia map --find NAME` (it reads `.forjia/map.json`), not by listing or
+  reading folders.
+- Read logs through `forjia digest log FILE` and test reports through `forjia digest tests
+  FILE`; open the raw file only at the lines a digest names, or add `--full`.
+- Look at captures through `forjia shot reduce DIR --out .forjia/shots/<task id>`: it sends
+  small copies and skips captures that did not change. Open a full-size capture only to judge
+  fine detail (texture, text, pixel art).
+- Wrap a check you rerun on unchanged files in `forjia cache run TAG --input PATH -- COMMAND`.
 
 ## Role: programmer
 

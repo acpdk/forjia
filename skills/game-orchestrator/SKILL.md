@@ -57,6 +57,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | A task failed review at the plan's `max_attempts` (4, 3 or 2 by budget): what now? | split it into smaller tasks / simplify it to the smallest version that meets the brief / cut it and record the cut (never an essential task: music, sound, art, integration) | Never asked: decided at step 6 and listed in the report |
+| A phase spent its token allowance (`forjia tokens report` says `over`): what now? | keep going with the Tokens rule of the autonomy contract (digests only, one tier lower for the roles it allows) / keep going unchanged and report it | Never asked: decided at step 7 and listed in the report |
 | Keep adding improvement passes in an ultra run? | add one more pass while the last two found real gains / stop when two passes in a row found nothing worth changing | Never asked: decided at step 8 |
 | A phase stop's key questions (the `ask` list of an `ask-*` task: direction after design, the prototype's feel, the whole game playable, the polished build) | keep going as it is / change one thing, in their words / Other | Only in a phased run, at step 3 when `next` returns the stop; one to three cards, never a detail |
 
@@ -101,8 +102,9 @@ recommended option and records with `"auto": true` (`decision-cards`).
      worker" and role sections of [roles](references/roles.md) as its prompt.
    - Only a host with no subagent tool at all runs the task in the main session, with `--max 1`;
      record that as an automatic decision.
-   Give the worker the task JSON, the paths of `game.yaml`, `.forjia/brief.json` and the
-   autonomy contract, nothing else. Workers return JSON reports.
+   Before each dispatch run `forjia map` (incremental, seconds) so `.forjia/map.json` is
+   current. Give the worker the task JSON, the paths of `game.yaml`, `.forjia/brief.json`,
+   `.forjia/map.json` and the autonomy contract, nothing else. Workers return JSON reports.
    Each role's model and effort come from the brief's token `budget` (`max`, `balanced`,
    `min`) and the Models table of [roles](references/roles.md): `orchestrate.py models PLAN
    --host <host>` prints them, with the last round's escalation. Claude Code takes them on the
@@ -131,15 +133,22 @@ recommended option and records with `"auto": true` (`decision-cards`).
    A worker result `blocked` is handled the same way. `set ID todo` on a `failed` task resets its
    review rounds. An essential task (music, sound, art, integration...) is never cut: `set ID
    skipped` is refused until a smaller version replaces it, and that version is essential too.
-7. **Checkpoint.** Each time a task reaches `done`, `skipped` or `handoff`:
+7. **Checkpoint.** Each time a worker, reviewer or guardian returns, record what it spent:
+   `forjia tokens add --task ID --role ROLE --input N --output N --cache-read N --cache-write N`
+   from the report's `usage` or the host's own figure (Claude Code shows it on the Agent
+   result), else `--estimate-from` the prompt and report files. Each time a task reaches
+   `done`, `skipped` or `handoff`: `forjia tokens report`, and on a phase `over` apply the
+   Tokens rule of the [autonomy contract](references/autonomy-contract.md); then
    `orchestrate.py status .forjia/plan.json --progress .forjia/progress.md`, then commit only
    that task's owned paths and `.forjia/` with message `checkpoint: <task id>`, since other
    workers are still writing theirs (a task with no `owns` ran alone: commit everything). When
    `milestone_reached` is past the milestone in `game.yaml`, run
    `python <skills>/scope-and-milestones/scripts/set_milestone.py --to NEXT` one step at a time
    until `game.yaml` matches (the vertical slice is passed on the way to alpha), where
-   `<skills>` is the folder that holds this skill's folder. Keep going from step 3 until `next`
-   says the plan is complete.
+   `<skills>` is the folder that holds this skill's folder. When `status` lists a phase in
+   `finished_phases` for the first time, tag it: `git tag forjia/phase-<phase>`, and save
+   `forjia tokens report > .forjia/checkpoints/<phase>-tokens.json`; a later session can go
+   back to that tag. Keep going from step 3 until `next` says the plan is complete.
 8. **Phase rules.** `fun-gate`: `find-the-fun` in bot mode; it owns no paths, so it runs alone
    and each round's one change may touch the core code and `docs/mechanics.json`; a `kill`
    verdict replans the prototype and the production tasks around the lesson, it never ends the
@@ -227,9 +236,11 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | Every worker runs on the most expensive model, or all on one model | No model per role, or `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` / `CLAUDE_CODE_EFFORT_LEVEL` set | The role agents carry the Models table; unset those two variables; in OpenCode `forjia install --strong-model provider/model --fast-model provider/model` sets it; elsewhere pass it |
 | Everything runs in the main session, one task after another | The host has no `game-<role>` agents, or the orchestrator did the work itself | `forjia install` writes them for Claude Code, OpenCode, Codex and Gemini CLI; step 4 always starts a subagent when the host has one |
 | The orchestrator's context fills up | It read assets and code itself | Read only plan, reports and check output; workers read files |
+| A long run spends far more than its budget | Workers read whole logs, full-size captures and walk the repository on every task | The map, the digests, `shot reduce` and `cache run` (roles, Every worker); `forjia tokens report` at each checkpoint shows the phase that overspends |
 | A task passes on "looks good" | The worker reviewed itself | A fresh reviewer for every task, with evidence |
 | The same task loops forever | No attempt limit | `set ... todo` counts attempts; at the plan's `max_attempts` it fails and is replanned |
-| A crash loses an hour of work | No checkpoint | Status, progress file and a commit after every finished task |
+| A crash loses an hour of work | No checkpoint | Status, progress file and a commit after every finished task; a tag per finished phase |
+| The run stopped overnight and nobody said "continue" | The session ended (crash, usage limit, full context) with no one watching | Start long runs under `forjia supervise --host <host>`: it resumes from the plan in a fresh session until the plan is complete |
 | A store upload blocks the run | Outside-world step | `human` task, `handoff`, keep going |
 | Levels repeat each other or the difficulty zigzags | Each level designed alone | `level-progression` first; integration reruns its checker with `--levels` |
 | The fun gate passes a loop where mashing wins | Only learnability measured | The bot gate requires skill gap and single-action wins in band |
@@ -263,6 +274,8 @@ people play before you spend money on it."
   `status`, `report`. `--help` on each; `--json`; exit 0 ok, 1 problems or unfinished, 2 bad input.
 - `<skills>/audio-to-engine/scripts/check_audio_map.py`: the audio map, its files and bot
   proof that music and sounds are heard.
+- `forjia supervise`, `forjia tokens`, `forjia map`: unattended resumption, the token meter and
+  the project map workers read.
 
 ## Related skills
 

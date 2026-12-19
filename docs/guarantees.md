@@ -32,6 +32,11 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_install.py::test_copy_mode_and_dry_run
 - Test: tests/test_install.py::test_role_agents_dry_run_writes_nothing
 - Test: tests/test_engines.py::test_dry_run_does_not_launch
+- Test: tests/test_lean.py::test_shot_reduce_dry_run_writes_nothing
+- Test: tests/test_lean.py::test_map_dry_run_writes_nothing
+- Test: tests/test_lean.py::test_tokens_estimate_and_dry_run
+- Test: tests/test_play.py::test_run_dry_run_hides_the_token_and_launches_nothing
+- Test: tests/test_play.py::test_bridge_install_never_overwrites
 
 ## G4. Creating an engine project never overwrites existing files
 
@@ -207,3 +212,45 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_gamedev_start.py::test_realistic_style_leans_to_unreal_at_aa_on_strong_windows
 - Test: tests/skills/test_skill_gamedev_start.py::test_realistic_style_never_overrides_weak_hardware
 - Not tested: shapes, outlines, light bands and taste; the capture check measures colour, saturation, value spread and the pixel grid only (D25)
+
+## G22. A token-saving summary never hides a failure, and its full detail is one flag away
+
+- Test: tests/test_lean.py::test_log_digest_groups_repeats_and_keeps_context
+- Test: tests/test_lean.py::test_tests_digest_reads_junit_nunit_and_unreal
+- Test: tests/test_lean.py::test_tests_digest_zero_tests_and_dtd_are_refused
+- Test: tests/test_lean.py::test_shot_reduce_skips_unchanged_and_flags_flat
+- Test: tests/test_lean.py::test_cache_run_reuses_a_pass_and_never_caches_a_failure
+- Test: tests/test_lean.py::test_map_indexes_symbols_refreshes_only_changes_and_finds
+- Test: tests/test_lean.py::test_tokens_meter_compares_phases_with_the_budget
+- Not tested: that the allowances per budget fit real runs, and that hosts report usage the same way; the allowances are starting points (D30)
+
+## G23. A level counts as finishable only when the bot finished it from its start, through the controls, without cheats or engine errors
+
+- Test: tests/test_play.py::test_route_problems
+- Test: tests/test_play.py::test_scripted_route_wins_and_logs_the_bot_run_format
+- Test: tests/test_play.py::test_rotated_controls_are_learned_by_calibration
+- Test: tests/test_play.py::test_a_wall_makes_the_bot_stuck_with_the_failed_step
+- Test: tests/test_play.py::test_explore_reports_unreachable_when_the_goal_needs_them
+- Test: tests/test_play.py::test_cheats_never_pass
+- Test: tests/test_play.py::test_death_loses_and_timeout_times_out
+- Test: tests/test_play.py::test_a_wrong_token_is_refused
+- Test: tests/test_play.py::test_check_needs_every_level_from_its_start
+- Test: tests/test_play.py::test_check_refuses_cheats_and_engine_errors
+- Test: tests/test_play.py::test_godot_bot_finishes_the_fixture_level
+- Test: tests/test_play.py::test_web_bot_finishes_a_browser_level
+- Not tested: the Unity and Unreal bridges against a real editor or player build (D31)
+
+## G24. A visual review fails until every capture has a verdict on pose, proportions, lighting and style, and every failure says where
+
+- Test: tests/test_play.py::test_visual_review_measures_against_concept_and_keeps_verdicts
+- Not tested: whether the reviewer's eye is right; the measures are proxies and the verdict is an agent's (D32)
+
+## G25. An unattended run resumes from its plan after any interruption, and computer use only replaces steps that have no command line
+
+- Test: tests/test_lean.py::test_supervise_restarts_until_the_plan_is_complete
+- Test: tests/test_lean.py::test_supervise_stops_when_sessions_make_no_progress
+- Test: tests/test_lean.py::test_supervise_dry_run_lock_and_prompt_placeholder
+- Test: tests/skills/test_game_orchestrator.py::test_report_sums_tokens_per_phase_and_status_lists_finished_phases
+- Test: tests/test_engines.py::test_manual_steps_become_computer_use_when_game_yaml_allows_it
+- Not tested: a real agent restarted by `forjia supervise`, and an agent following the computer-use rules on a real screen (D33)
+

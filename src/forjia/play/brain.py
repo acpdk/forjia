@@ -1,0 +1,443 @@
+"""The bot: plays a route through the game's own controls and reports what happened.
+
+One brain for every engine. It learns which way each move control goes (calibration: press
+each for a moment and watch the player), steers toward targets by holding the controls that
+point that way, notices when it stops getting closer (stuck), talks to NPCs by pressing the
+interact control until the dialogue closes, and stops on the goal, a death, a stuck place or
+the time limit. Every tick is logged in the bot-run JSONL format of `find-the-fun`, and the
+outcome goes to result.json.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import fnmatch
+import json
+import math
+import random
+from pathlib import Path
+
+from forjia.play.session import BridgeError
+
+CALIBRATE_S = 0.3
+MOVE_SHARE = 0.35          # a control helps when it points within ~70 degrees of the target
+MIN_STEP = 1e-3
+UNSTICK_TRIES = 2
+DIALOGUE_PRESSES = 60
+SETTLE_S = 3.0
+RESULTS = {"win": "win", "lose": "lose", "timeout": "timeout", "stuck": "quit", "error": "quit"}
+
+
+class Outcome(Exception):
+    def __init__(self, result: str, reason: str, **detail):
+        super().__init__(reason)
+        self.result = result
+        self.reason = reason
+        self.detail = detail
+
+
+class Stuck(Exception):
+    def __init__(self, where: str, reason: str):
+        super().__init__(reason)
+        self.where = where
+        self.reason = reason
+
+
+def matches(state: dict, wanted: dict) -> bool:
+    return all(state.get(key) == value for key, value in wanted.items())
+
+
+def position_of(state: dict) -> list[float] | None:
+    value = state.get("player.position")
+    if isinstance(value, list) and len(value) in (2, 3):
+        return [float(v) for v in value]
+    axes = [state.get(f"player.{a}") for a in ("x", "y", "z")]
+    if axes[0] is None or axes[1] is None:
+        return None
+    return [float(a) for a in axes if a is not None]
+
+
+def sub(a: list[float], b: list[float]) -> list[float]:
+    return [x - y for x, y in zip(a, b)]
+
+
+def norm(v: list[float]) -> float:
+    return math.sqrt(sum(x * x for x in v))
+
+
+def unit(v: list[float]) -> list[float]:
+    length = norm(v)
+    return [x / length for x in v] if length > MIN_STEP else [0.0] * len(v)
+
+
+def dot(a: list[float], b: list[float]) -> float:
+    return sum(x * y for x, y in zip(a, b))
+
+
+class Bot:
+    def __init__(self, session, route: dict, out: Path, run_id: str = "run-1"):
+        self.session = session
+        self.route = route
+        self.out = out
+        self.run_id = run_id
+        self.fps = int(route["fps"])
+        self.frames = int(route["frames_per_tick"])
+        self.dt = self.frames / self.fps
+        self.rng = random.Random(route["seed"])
+        self.state: dict = {}
+        self.targets: dict = {}
+        self.t = 0.0
+        self.deaths = 0
+        self.cheats = False
+        self.held: dict[str, float] = {}
+        self.axes: dict[str, list[float]] = {}
+        self.directions: list[tuple[str, list[float]]] = []
+        self.movable: list[bool] = []
+        self.captures: list[str] = []
+        self.unreachable: list[str] = []
+        self.step_index: int | None = None
+        self.step_op: str | None = None
+        self.log_handle = None
+        self.game_state = None
+
+    # -- low level ------------------------------------------------------------------------
+
+    def log(self, event: str, **fields) -> None:
+        record = {"event": event, "run": self.run_id, "t": round(self.t, 3), **fields}
+        self.log_handle.write(json.dumps(record) + "\n")
+
+    def tick(self, hold: dict[str, float] | None = None,
+             axes: dict[str, list[float]] | None = None, capture: str | None = None) -> dict:
+        hold = hold or {}
+        axes = axes or {}
+        if hold != self.held or axes != self.axes:
+            for action in sorted(set(hold) - set(self.held)):
+                self.log("action", action=action)
+            for action in sorted(set(axes) - set(self.axes)):
+                self.log("action", action=action, value=axes[action])
+        self.held, self.axes = hold, axes
+        reply = self.session.step(self.frames, hold, axes, capture)
+        self.t = float(reply.get("t", self.t + self.dt))
+        self.state = reply.get("state") or {}
+        self.targets = reply.get("targets") or {}
+        for event in reply.get("events") or []:
+            if isinstance(event, dict) and isinstance(event.get("event"), str):
+                self.log(**{k: v for k, v in event.items() if k not in ("run", "t")})
+        self._watch()
+        return reply
+
+    def _watch(self) -> None:
+        if self.state.get("debug.cheats") is True:
+            self.cheats = True
+        current = self.state.get("game.state")
+        if current is not None and current != self.game_state:
+            self.game_state = current
+            self.log("state", state=current)
+        if self.state.get("player.dead") is True and not getattr(self, "_dead", False):
+            self._dead = True
+            self.deaths += 1
+            self.log("fail", what="death", room=self.state.get("room.id"))
+            if self.deaths > int(self.route["allow_deaths"]):
+                raise Outcome("lose", "the player died", position=self.position())
+        elif self.state.get("player.dead") is not True:
+            self._dead = False
+        if matches(self.state, self.route["goal"]):
+            raise Outcome("win", "goal reached")
+        if self.t >= float(self.route["timeout_s"]):
+            raise Outcome("timeout", f"the goal was not reached in {self.route['timeout_s']} s")
+
+    def ticks(self, seconds: float) -> int:
+        return max(1, math.ceil(seconds / self.dt))
+
+    def idle(self, seconds: float) -> None:
+        for _ in range(self.ticks(seconds)):
+            self.tick()
+
+    def position(self) -> list[float] | None:
+        return position_of(self.state)
+
+    # -- movement -------------------------------------------------------------------------
+
+    def calibrate(self) -> None:
+        """Press each move control and record where the player went."""
+        move = self.route["controls"]["move"]
+        if isinstance(move, dict):
+            options = [(f"axis:{v}", v) for v in ([1, 0], [-1, 0], [0, 1], [0, -1])]
+        else:
+            options = [(name, None) for name in move]
+        self.directions = []
+        for name, axis_value in options:
+            start = self.position()
+            if start is None:
+                raise Outcome("error", "the game reports no player.position; add it to "
+                              "forjia_state() (playthrough-bot, The bridge)")
+            for _ in range(self.ticks(CALIBRATE_S)):
+                if axis_value is None:
+                    self.tick(hold={name: 1.0})
+                else:
+                    self.tick(axes={move["axis"]: axis_value})
+            self.tick()
+            delta = sub(self.position() or start, start)
+            if norm(delta) > MIN_STEP:
+                self.directions.append((name, unit(delta)))
+        if not self.directions:
+            raise Outcome("error", "no move control moved the player during calibration; "
+                          "check controls.move and that the player can move at the start")
+        size = len(self.directions[0][1])
+        self.movable = [any(abs(d[i]) > MOVE_SHARE for _, d in self.directions)
+                        for i in range(size)]
+        self.log("calibrated", directions={n: [round(x, 2) for x in d]
+                                           for n, d in self.directions})
+
+    def planar(self, v: list[float]) -> list[float]:
+        return [x if self.movable[i] else 0.0 for i, x in enumerate(v)]
+
+    def steer(self, toward: list[float]) -> tuple[dict, dict]:
+        """The controls that point toward a direction: the best one, plus a second when both
+        help (diagonals)."""
+        scored = sorted(((dot(d, toward), name) for name, d in self.directions), reverse=True)
+        chosen = [name for score, name in scored[:2] if score > MOVE_SHARE]
+        hold, axes = {}, {}
+        move = self.route["controls"]["move"]
+        for name in chosen:
+            if name.startswith("axis:"):
+                value = json.loads(name[5:]) if name[5:].startswith("[") else None
+                current = axes.get(move["axis"], [0, 0])
+                axes[move["axis"]] = [current[0] + value[0], current[1] + value[1]]
+            else:
+                hold[name] = 1.0
+        return hold, axes
+
+    def target_position(self, target) -> list[float]:
+        if isinstance(target, list):
+            return [float(v) for v in target]
+        value = self.targets.get(target)
+        if not (isinstance(value, list) and len(value) in (2, 3)):
+            raise Stuck(str(target), f"target '{target}' is not in forjia_targets()")
+        return [float(v) for v in value]
+
+    def go(self, target, reach: float, limit: float) -> None:
+        name = target if isinstance(target, str) else json.dumps(target)
+        start_t = self.t
+        best = math.inf
+        best_t = self.t
+        tries = 0
+        while True:
+            here = self.position()
+            if here is None:
+                raise Outcome("error", "player.position disappeared from the state")
+            offset = self.planar(sub(self.target_position(target), here))
+            distance = norm(offset)
+            if distance <= reach:
+                self.tick()
+                return
+            if distance < best - max(0.05 * reach, MIN_STEP):
+                best, best_t = distance, self.t
+            if self.t - best_t > float(self.route["stuck_s"]):
+                if tries >= UNSTICK_TRIES:
+                    raise Stuck(name, f"no closer to {name} for {self.route['stuck_s']} s "
+                                f"({distance:.2f} away)")
+                tries += 1
+                self.unstick(offset)
+                best, best_t = distance, self.t
+                continue
+            if self.t - start_t > limit:
+                raise Stuck(name, f"did not reach {name} in {limit:.0f} s")
+            hold, axes = self.steer(unit(offset))
+            if not hold and not axes:
+                raise Stuck(name, f"no control moves toward {name}")
+            self.tick(hold=hold, axes=axes)
+
+    def unstick(self, offset: list[float]) -> None:
+        """Jump if the game has a jump, else side-step, then carry on."""
+        jump = self.route["controls"].get("jump")
+        side = [d for _, d in self.directions if abs(dot(d, unit(offset))) < MOVE_SHARE]
+        if jump:
+            hold, axes = self.steer(unit(offset))
+            self.tick(hold={**hold, jump: 1.0}, axes=axes)
+            for _ in range(self.ticks(0.4)):
+                self.tick(hold=hold, axes=axes)
+        if side:
+            hold, axes = self.steer(self.rng.choice(side))
+            for _ in range(self.ticks(0.5)):
+                self.tick(hold=hold, axes=axes)
+
+    # -- steps ----------------------------------------------------------------------------
+
+    def press(self, action: str) -> None:
+        self.tick(hold={action: 1.0})
+        self.tick()
+
+    def talk(self, target, reach: float, limit: float) -> None:
+        self.go(target, reach, limit)
+        interact = self.route["controls"]["interact"]
+        self.press(interact)
+        if "dialogue.open" not in self.state:
+            return
+        presses = 0
+        while self.state.get("dialogue.open") is True:
+            if presses >= DIALOGUE_PRESSES:
+                raise Stuck(str(target), f"the dialogue with {target} never closed")
+            self.idle(0.2)
+            self.press(interact)
+            presses += 1
+
+    def wait(self, wanted: dict, limit: float, name: str) -> None:
+        start = self.t
+        while not matches(self.state, wanted):
+            if self.t - start > limit:
+                raise Stuck(name, f"waited {limit:.0f} s for {json.dumps(wanted)}")
+            self.tick()
+
+    def capture(self, name: str) -> None:
+        if not self.session.hello.get("capture"):
+            self.log("capture", name=name, skipped="the game runs without rendering")
+            return
+        path = (self.out / "captures" / f"{name}.png").resolve()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        reply = self.tick(capture=str(path))
+        if reply.get("captured"):
+            self.captures.append(str(path))
+            self.log("capture", name=name, file=str(path))
+
+    def explore(self, talk: list[str], skip: list[str], reach: float) -> None:
+        visited: set[str] = set()
+        while True:
+            here = self.position() or []
+            options = [(norm(self.planar(sub(self.target_position(t), here))), t)
+                       for t in sorted(self.targets)
+                       if t not in visited and t not in self.unreachable
+                       and not any(fnmatch.fnmatch(t, p) for p in skip)]
+            if not options:
+                break
+            _, target = min(options)
+            visited.add(target)
+            try:
+                limit = float(self.route["timeout_s"])
+                if any(fnmatch.fnmatch(target, p) for p in talk):
+                    self.talk(target, reach, limit)
+                else:
+                    self.go(target, reach, limit)
+                self.log("success", what=f"reached {target}")
+            except Stuck as stuck:
+                self.unreachable.append(target)
+                self.log("stuck", where=stuck.where, reason=stuck.reason,
+                         room=self.state.get("room.id"))
+        raise Stuck("explore", "visited every reachable target and the goal is not reached"
+                    + (f"; unreachable: {', '.join(self.unreachable)}" if self.unreachable
+                       else ""))
+
+    def random_play(self) -> None:
+        names = sorted(self._control_names())
+        while True:
+            if self.rng.random() < 0.5 and self.targets:
+                target = self.rng.choice(sorted(self.targets))
+                hold, axes = self.steer(unit(self.planar(sub(self.target_position(target),
+                                                             self.position() or [0, 0]))))
+            else:
+                hold, axes = {self.rng.choice(names): 1.0}, {}
+            for _ in range(self.ticks(0.5)):
+                self.tick(hold=hold, axes=axes)
+
+    def single(self, action: str) -> None:
+        while True:
+            self.press(action)
+
+    def _control_names(self) -> set[str]:
+        names = set()
+        for key, value in self.route["controls"].items():
+            if key == "move" and isinstance(value, dict):
+                continue
+            names.update(value if isinstance(value, list) else [value])
+        return names
+
+    def run_steps(self) -> None:
+        for index, step in enumerate(self.route.get("steps", [])):
+            op = next(k for k in step if k not in ("timeout_s", "reach", "note"))
+            self.step_index, self.step_op = index, op
+            arg = step[op]
+            reach = float(step.get("reach", self.route["reach"]))
+            limit = float(step.get("timeout_s", self.route["timeout_s"]))
+            self.log("step", index=index + 1, op=op, arg=arg)
+            if op == "go":
+                self.go(arg, reach, limit)
+            elif op == "talk":
+                self.talk(arg, reach, limit)
+            elif op == "press":
+                self.press(arg)
+            elif op == "hold":
+                for _ in range(self.ticks(float(arg[1]))):
+                    self.tick(hold={arg[0]: 1.0})
+                self.tick()
+            elif op == "wait":
+                self.wait(arg, limit, f"step {index + 1}")
+            elif op == "expect":
+                if not matches(self.state, arg):
+                    raise Stuck(f"step {index + 1}", f"expected {json.dumps(arg)}, state has "
+                                + json.dumps({k: self.state.get(k) for k in arg}))
+            elif op == "capture":
+                self.capture(arg)
+            elif op == "explore":
+                self.explore(arg.get("talk", []), arg.get("skip", []), reach)
+        self.step_index = self.step_op = None
+        self.idle(SETTLE_S)
+        raise Stuck("end of route", "the steps ended and the goal was not reached")
+
+    def play(self) -> None:
+        policy = self.route["policy"]
+        self.tick()
+        self.calibrate()
+        if policy == "scripted":
+            self.run_steps()
+        elif policy == "explore":
+            self.explore(["npc:*"], [], float(self.route["reach"]))
+        elif policy == "random":
+            self.random_play()
+        else:
+            self.single(self.route["action"])
+
+    # -- the whole run --------------------------------------------------------------------
+
+    def run(self) -> dict:
+        self.out.mkdir(parents=True, exist_ok=True)
+        events = self.out / "events.jsonl"
+        outcome: Outcome
+        with events.open("w", encoding="utf-8") as handle:
+            self.log_handle = handle
+            self.log("run_start", policy=self.route["policy"], level=self.route["level"],
+                     actions_available=sorted(self._control_names()))
+            try:
+                self.play()
+                outcome = Outcome("error", "the bot stopped without an outcome")
+            except Outcome as done:
+                outcome = done
+            except Stuck as stuck:
+                self.log("stuck", where=stuck.where, reason=stuck.reason,
+                         room=self.state.get("room.id"))
+                outcome = Outcome("stuck", stuck.reason, where=stuck.where)
+            if outcome.result != "win":
+                # The game may be gone or past its time limit; the log already says why.
+                with contextlib.suppress(Outcome, Stuck, BridgeError):
+                    self.capture("_failure")
+            self.log("run_end", result=RESULTS[outcome.result], reason=outcome.reason)
+        return self.result(outcome, events)
+
+    def result(self, outcome: Outcome, events: Path) -> dict:
+        failed_step = None
+        if self.step_index is not None and outcome.result != "win":
+            failed_step = {"index": self.step_index + 1, "op": self.step_op,
+                           "arg": self.route["steps"][self.step_index][self.step_op]}
+        position = self.position()
+        result = {
+            "level": self.route["level"], "start": self.route["start"],
+            "policy": self.route["policy"], "engine": self.session.hello.get("engine"),
+            "outcome": outcome.result, "passed": outcome.result == "win" and not self.cheats,
+            "reason": outcome.reason, "seconds": round(self.t, 2), "deaths": self.deaths,
+            "cheats": self.cheats, "failed_step": failed_step,
+            "position": [round(v, 2) for v in position] if position else None,
+            "unreachable": self.unreachable, "captures": self.captures,
+            "events": str(events), **outcome.detail,
+        }
+        if self.cheats:
+            result["reason"] += "; the game reported debug.cheats, so it does not count"
+        return result
