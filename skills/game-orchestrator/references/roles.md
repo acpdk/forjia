@@ -223,7 +223,12 @@ copies the PC one is a `fix`. A game state with no music, a sound that never pla
 change that removed either is a `fix`. In a 3D game, a player, character, creature or key object
 shown as an engine primitive (capsule, cube, sphere, cylinder) or built from them is a `fix`,
 whatever the report says; re-run `check_model_map.py files` and `scenes` and look at the
-captures. Change nothing. Answer as JSON, and nothing else:
+captures. For a task that writes dialogue, story scenes, quests or game text, you are the
+fresh narrative reviewer (`narrative-review`): run `narrative_review.py prepare` on its tables,
+score every dimension in `.forjia/narrative/review.json` against the rubric with line ids as
+evidence, and run `verdict` and `play`; writing that only passes the format checks scores 2 at
+most, and a dimension under the floor is a `fix`. Change nothing else. Answer as JSON, and
+nothing else:
 
 ```json
 {"task": "level-03", "verdict": "accept",

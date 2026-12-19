@@ -62,13 +62,23 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    people trying to get something; lines without a want are exposition.
 3. **Draft with subtext.** Characters rarely say what they feel; let the want show through what
    they avoid, deflect or do. Keep exposition to what the player needs for the next action.
+   Compare your draft with the pairs in `references/before-after.md` before moving on.
+   The player does not read: one idea per line, the key word near the start, and anything the
+   player must know for the next action also shown on screen or in play.
+   Prefer conversations during play (walk-and-talk) over conversations that stop play; write a
+   bridge line for each conversation that can be interrupted ("Where was I? The ferry.").
 4. **Branching lines.** Ask the choice-style card. Write choice text as what the protagonist will
    say or do, in 3–8 words (common practice), and make the tone of each option visible; the player
    should never be surprised by what their character says. Every choice gets a reply that
-   acknowledges it.
+   acknowledges it. Keep options of similar length, so none reads as the right one. Every
+   meaningful choice sets a flag that at least one later line, bark or object reads (a callback);
+   name it in the context column.
 5. **Barks.** Ask the barks card. Write barks in sets per situation (spotted, lost track, hurt,
-   reloading, idle), with at least three variations per situation (common practice) so repetition
-   is not noticed. Keep them short; they compete with gameplay audio.
+   reloading, idle) and per context (low health, ally down, the player hesitating, a callback to
+   a past choice), with at least three variations per set (common practice) so repetition is not
+   noticed. Write the condition, priority and cooldown of each set in the context column for
+   `dialogue-systems`. Keep them short; they compete with gameplay audio, and each one also tells
+   the player something about the fight.
 6. **Fit subtitles.** At most 40 characters per subtitle line and 2 lines per subtitle (3 only in
    exceptional cases), per Xbox Accessibility Guideline 104 and the Game Accessibility
    Guidelines. Split longer lines into several lines with their own ids.
@@ -79,7 +89,9 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 8. **Fill the line table** from `assets/line-table.csv`; ids as `scene.part.number`
    (lowercase, dots, underscores). Add `duration_s` once voice or timing exists.
 9. **Check**: `python scripts/check_lines.py lines.csv`. Fix and rerun.
-10. **Hand off** the table to `dialogue-systems` for implementation and to the audio team for
+10. **Quality review**: hand the table to `narrative-review`; a fresh reviewer scores it. Rewrite
+    until its verdict passes.
+11. **Hand off** the table to `dialogue-systems` for implementation and to the audio team for
     recording.
 
 ## Defaults
@@ -92,7 +104,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Subtitle font size | ≥ 46 px at 1080p by default or by option | Game Accessibility Guidelines |
 | Reading speed | ≤ 180 words per minute when lines are timed | Upper end of the BBC subtitle guideline (160–180 wpm) |
 | Line ids | `scene.part.number`, never reused after deletion | Common practice for localisation and VO |
-| Barks | ≥ 3 variations per situation | Common practice |
+| Barks | ≥ 3 variations per situation, no repeat inside 60 s | Common practice |
+| Lines in a row by one speaker | at most 3 during play | Common practice; `narrative-review` flags 4 or more |
 | Choice text | 3–8 words, tone visible | Common practice |
 
 ## Depth by scope
@@ -109,7 +122,10 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Line table** (indie and up; always when there are subtitles): `python scripts/check_lines.py
   lines.csv [--width 40] [--max-wpm 180] [--json]`. Pass: exit 0; unique stable ids, speaker and
   text on every line, no speaker name inside the text, every line fits 2 subtitle lines, timed
-  lines at or below the reading speed, only named placeholders.
+  lines at or below the reading speed, only named placeholders, every bark set with 3 or more
+  variants.
+- **Quality** (indie and up): `narrative-review` verdict passes on the table, scored by an agent
+  that did not write it.
 - **Voice test** (indie and up): a reader sees one scene with speaker names hidden and names the
   speakers. Record the result in the voice sheet. Pass: every speaker identified.
 
@@ -130,6 +146,12 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   concrete tones and a sample line for each, plus "Other".
 - Ids renumbered after edits → recordings and translations no longer match → never reuse or
   renumber ids.
+- Five lines in a row from the quest giver → the player waits and skips → cut to two, move the
+  rest into the world or the quest log.
+- A choice the game never mentions again → feels like a lie → add a callback line or label it as
+  flavour.
+- Jokes pasted on every line → tone collapses → humour from character and situation, never on a
+  serious beat (`references/dialogue-craft.md`, Humour).
 
 ## Explain to the user
 
@@ -142,8 +164,9 @@ and reads at a comfortable speed."
 - `assets/line-table.csv`: line table template with example lines and barks.
 - `assets/voice-sheet.md`: one per speaking character.
 - `scripts/check_lines.py`: run after every edit of the table.
-- `references/dialogue-craft.md`: read for subtext techniques, bark sets, choice wheel wording
-  and localisation notes.
+- `references/dialogue-craft.md`: read for subtext techniques, bark sets and context, conversations
+  during play, callbacks, humour, choice wording and localisation notes.
+- `references/before-after.md`: read at step 3; default lines a model writes and their rewrites.
 
 ## Related skills
 
@@ -151,6 +174,9 @@ and reads at a comfortable speed."
 - `dialogue-systems`: Ink, Yarn or JSON runtime, conditions, localisation ids in the engine.
 - `worldbuilding-and-story`: cast, themes and tone.
 - `narrative-structure`: where conversations branch.
+- `cutscene-script`: story scenes in screenplay form; its lines live in this table.
+- `game-text`: tutorial, item, quest and menu text in the same voice.
+- `narrative-review`: the quality score and the check for repeated lines in play.
 - `quest-design`: quest-giver lines and journal voice.
 - `localization`: string tables, translation workflow and language QA.
 - `accessibility`: subtitle presentation options and other player settings.

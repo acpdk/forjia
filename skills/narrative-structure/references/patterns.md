@@ -1,6 +1,6 @@
 # Standard patterns in choice-based games
 
-Contents: pattern table · cost notes · combining patterns · picking by scope
+Contents: pattern table · cost notes · combining patterns · picking by scope · before and after
 
 Patterns from Sam Kabo Ashwell, "Standard Patterns in Choice-Based Games" (2015). Descriptions
 paraphrase the original; cost columns are this skill's reading of it (common practice).
@@ -42,3 +42,26 @@ paraphrase the original; cost columns are this skill's reading of it (common pra
 | indie | Branch and bottleneck, loop and grow, small sorting hat | Floating modules as the main structure |
 | aa | Quest, open map, branch and bottleneck with heavy state | Untested state explosions |
 | aaa | Combinations; floating modules for side content | A single graph file for the whole game |
+
+## Before and after
+
+Before (a time cave by accident: every choice splits, nothing is remembered):
+
+```text
+start -> help_smuggler -> smuggler_route -> ending_a
+start -> refuse_smuggler -> guard_route -> ending_b
+```
+
+Two full routes for one choice, and the choice is forgotten once the route starts.
+
+After (branch and bottleneck with a flag and a callback):
+
+```text
+start -> help_smuggler (sets trusted_smuggler) -> harbour_gate
+start -> refuse_smuggler -> harbour_gate
+harbour_gate -> ending_lamp_lit (requires trusted_smuggler: the smuggler opens the gate)
+harbour_gate -> ending_lamp_lit (else: the player picks the lock)
+```
+
+One shared bottleneck, the choice remembered by a character at the gate, half the scenes.
+

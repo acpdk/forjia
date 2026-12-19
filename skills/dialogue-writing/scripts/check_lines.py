@@ -12,7 +12,9 @@ Checks:
 - when duration_s is given, reading speed stays at or under 180 words per minute (upper end of
   the BBC subtitle guideline of 160-180 wpm);
 - placeholders are named ({player_name}), never positional ({}, %s, %d), so translators can
-  reorder them.
+  reorder them;
+- every bark set (ids bark.<who>.<situation>.<n>) has at least 3 variants, so repetition is not
+  noticed (common practice).
 
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """
@@ -35,6 +37,7 @@ MAX_CHARS_PER_LINE = 40
 MAX_LINES = 2
 EXCEPTIONAL_LINES = 3
 MAX_WPM = 180
+MIN_BARK_VARIANTS = 3  # common practice
 ID_RE = re.compile(r"^[a-z0-9_]+(?:\.[a-z0-9_]+)*$")
 POSITIONAL_RE = re.compile(r"\{\}|\{\d+\}|%[sdif]")
 SPEAKER_PREFIX_RE = re.compile(r"^[A-Z][A-Za-z .'-]{0,30}:\s")
@@ -104,7 +107,17 @@ def analyse(rows: list[dict], width: int, max_wpm: int) -> tuple[list[str], list
             elif words / seconds * 60 > max_wpm:
                 problems.append(f"{where}: {words} words in {seconds:g}s is "
                                 f"{words / seconds * 60:.0f} wpm (max {max_wpm})")
-    return problems, warnings, {"lines": len(rows)}
+    sets: dict[str, int] = {}
+    for row in rows:
+        line_id = (row.get("id") or "").strip()
+        if line_id.startswith("bark.") and line_id.count(".") >= 2:
+            key = line_id.rsplit(".", 1)[0]
+            sets[key] = sets.get(key, 0) + 1
+    for key, count in sorted(sets.items()):
+        if count < MIN_BARK_VARIANTS:
+            problems.append(f"{key}: bark set has {count} variant(s); write at least "
+                            f"{MIN_BARK_VARIANTS} so repetition is not noticed")
+    return problems, warnings, {"lines": len(rows), "bark_sets": len(sets)}
 
 
 def emit(as_json: bool, ok: bool, summary: str, data: dict, warnings: list[str],

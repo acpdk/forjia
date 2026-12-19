@@ -81,10 +81,14 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 7. **Structure.** Lay out acts and turning points. Attach a gameplay beat to every turning point
    (a new verb, a lost ability, a changed map, a boss). A turning point that only happens in a
    cutscene is a candidate to make playable.
-8. **Write the bible** from `assets/story-bible.md`. Delete sections the scope does not need.
-9. **Check it**: `python scripts/check_bible.py story-bible.md` (scope from `game.yaml`). Fix and
+8. **Environmental stories** (indie and up): for each main area, plan one to three stories the
+   space tells without words (a staged scene, traces, change over time, a short note), using
+   [environmental storytelling](references/environmental-storytelling.md). Fill the bible's
+   Environmental stories table and hand it to `level-design` for dressing.
+9. **Write the bible** from `assets/story-bible.md`. Delete sections the scope does not need.
+10. **Check it**: `python scripts/check_bible.py story-bible.md` (scope from `game.yaml`). Fix and
    rerun until it passes.
-10. **Hand off**: branching to `narrative-structure`, the finale to `endings`, missions to
+11. **Hand off**: branching to `narrative-structure`, the finale to `endings`, missions to
     `quest-design`, voice and lines to `dialogue-writing`, looks to `character-design`.
 
 ## Defaults
@@ -131,6 +135,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   an exception, make the exception a story event.
 - "What tone do you want?" asked as an open question → a non-expert stalls → ask a card with
   concrete tones and example works, plus "Other".
+- Every fact delivered in dialogue or codex text → the world is decoration → move facts the
+  player can see into the space (environmental stories) and cut the text.
 - Model invents canon in later tasks → contradictions → every narrative skill reads the bible
   first and logs changes in the continuity log (aa/aaa).
 
@@ -146,6 +152,8 @@ because players believe what they do more than what they are told."
 - `scripts/check_bible.py`: run after every edit to the bible; `--help` lists options.
 - `references/story-toolkit.md`: read when building arcs, factions or act beats, or when the user
   wants more than the defaults (alternative structures, arc types, exposition techniques).
+- `references/environmental-storytelling.md`: read at step 8; tools, the vignette table,
+  placement, a before and after example.
 
 ## Related skills
 
@@ -155,7 +163,9 @@ because players believe what they do more than what they are told."
 - `quest-design`: missions that carry themes.
 - `dialogue-writing`: character voice and lines.
 - `character-design`: turns cast entries into readable characters.
-- `level-design`: environmental storytelling in spaces.
+- `level-design`: builds and dresses the environmental stories in the spaces.
+- `cutscene-script`, `game-text`: story scenes and system text written from the bible.
+- `narrative-review`: scores the `ludonarrative` and `environment` dimensions.
 - `decision-cards`: how every question here is asked.
 
 ## Sources

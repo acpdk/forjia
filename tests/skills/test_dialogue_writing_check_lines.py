@@ -41,3 +41,12 @@ def test_missing_column_exits_2(tmp_path):
     path = tmp_path / "lines.csv"
     path.write_text("id,text\na,b\n", encoding="utf-8")
     assert run(path)[0] == 2
+
+
+def test_thin_bark_sets_are_found(tmp_path):
+    path = tmp_path / "lines.csv"
+    path.write_text("id,speaker,text\nbark.guard.hurt.01,guard,Ow!\n"
+                    "bark.guard.hurt.02,guard,Argh!\n", encoding="utf-8")
+    code, out = run(path)
+    assert code == 1
+    assert any("bark set has 2 variant" in p for p in out["data"]["problems"])

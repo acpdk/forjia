@@ -1,6 +1,7 @@
 # Quest structures
 
-Contents: base structures · twists that add interest · chains · repeatable quests · state
+Contents: base structures · twists that add interest · chains · repeatable quests · state ·
+before and after
 
 ## Base structures
 
@@ -40,3 +41,17 @@ Contents: base structures · twists that add interest · chains · repeatable qu
 - Every quest has states: unavailable, available, active (per objective), completed, failed.
 - Save each state change; test load at every objective (`save-systems`).
 - Failed quests need an explicit outcome: retry, alternative path or consequence in the story.
+
+## Before and after
+
+Before (a chore: no want, no why, nothing remembered):
+
+> Hook: "Bring me 10 wolf pelts." Objective: "Collect wolf pelts (0/10)". Reward: 50 gold.
+
+After (a person with a want, a reason now, a twist and a callback):
+
+> Hook: the tanner's daughter wants pelts to buy passage on the stalled ferry before the fog
+> closes the harbour. Objective: "Hunt wolves on the north ridge (0/3)". Twist: the ridge wolves
+> are fleeing something in the fog. Reward: her lantern charm; later, if the ferry runs, she
+> waves from the deck (callback).
+
