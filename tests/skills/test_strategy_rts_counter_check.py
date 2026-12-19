@@ -43,7 +43,7 @@ def test_dominant_unit_fails(tmp_path):
 def test_useless_unit_warns(tmp_path):
     data = json.loads(SAMPLE.read_text(encoding="utf-8"))
     data["units"].append({"id": "peasant", "cost": 200, "hp": 50, "dps": 2, "tags": ["light"]})
-    code, report = run(roster(tmp_path, data))
+    _, report = run(roster(tmp_path, data))
     assert any("peasant loses to every unit" in w for w in report["warnings"])
 
 

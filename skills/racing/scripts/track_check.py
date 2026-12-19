@@ -25,6 +25,7 @@ Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard librar
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import math
 import sys
@@ -121,7 +122,7 @@ def check(track: dict) -> tuple[dict, list[str], list[str]]:
             for s in seg:
                 cum.append(cum[-1] + s)
             stops = [cum[c] for c in cps]
-            gaps = [b - a for a, b in zip(stops, stops[1:], strict=False)]
+            gaps = [b - a for a, b in itertools.pairwise(stops)]
             gaps.append(length - stops[-1] + stops[0])
             worst = max(gaps)
             if worst > length / 4:
