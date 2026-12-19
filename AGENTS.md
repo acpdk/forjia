@@ -14,4 +14,8 @@ change this repository, not for agents making a game with it.
   `--dry-run` on every write, standard library first.
 - **Before a PR:** `uv run python scripts/ci.py fast` passes. New debt goes in `docs/debt.md`;
   a new promise goes in `docs/guarantees.md` with its tests.
+- **English only.** Code, identifiers, comments, skills, docs, tests, commit messages and PR text
+  are in English, written for an AI agent to read: explicit, literal, one meaning per sentence.
+  A skill that talks to the person says to use the person's language in the chat and on decision
+  cards, and English in every file it writes (`gamedev-method`, Language).
 - **Facts:** a number in a skill cites its source, or says "common practice" when it has none.

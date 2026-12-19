@@ -20,6 +20,7 @@ Read `docs/game-sheet.md` in the repository before acting; it overrides the gene
 
 1. Read `docs/status.md` (current state), then the parts of `docs/game-sheet.md` the task touches.
 2. Follow `gamedev-method` for the change cycle.
+3. Talk to the person in their language; write code, docs, commits and PRs in English, for agents.
 
 ## Review gate
 

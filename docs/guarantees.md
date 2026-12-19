@@ -288,3 +288,10 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_agent_install.py::test_every_forjia_command_in_the_prompt_parses
 - Test: tests/test_agent_install.py::test_doctor_has_the_fields_the_prompt_reads
 - Not tested: an agent following the prompt end to end on a clean computer (D36)
+
+## G30. Every file ForjIA writes is in English for agents, and only the chat and cards use the person's language
+
+- Test: tests/test_language_rule.py::test_method_states_the_language_rule
+- Test: tests/test_language_rule.py::test_one_shot_runs_and_workers_carry_the_rule
+- Test: tests/test_language_rule.py::test_no_skill_tells_the_agent_to_write_files_in_the_users_language
+- Not tested: an agent talking Spanish in the chat while writing English files in a real run (D37)

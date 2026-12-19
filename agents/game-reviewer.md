@@ -30,6 +30,7 @@ captures. Change nothing. Answer as JSON, and nothing else:
  "fixes": []}
 ```
 
-`verdict` is `accept` or `fix`. With `fix`, list each fix as one concrete, checkable sentence.
+`verdict` is `accept` or `fix`. With `fix`, list each fix as one concrete, checkable sentence,
+in English. A code comment, name, doc or report not in English is a `fix`.
 Never accept a task whose evidence you could not find or reproduce. For a fun-gate round, also
 add `"round_decision"`: `keep`, `change` (with the one change in `fixes`) or `kill`.

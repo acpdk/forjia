@@ -5,7 +5,7 @@ soul. Check: python <skills>/game-soul/scripts/check_soul.py bible docs/style-bi
 
 ## Seed
 
-<The person's own truth, in their words, from the brief's soul.seed. Do not polish it.>
+<The person's own truth, in their words, from the brief's soul.seed (English). Do not polish it.>
 
 ## Core emotion
 
