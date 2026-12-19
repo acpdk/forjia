@@ -386,3 +386,34 @@ def test_copy_without_hash_is_compared_with_its_source(agents_home, forjia):
     forjia("uninstall")
     assert (alpha / "SKILL.md").read_text() == "my notes"
     assert not (home / ".agents" / "skills" / "beta").exists()
+
+
+def test_copy_fallback_and_empty_folder_edit_are_kept(agents_home, forjia, monkeypatch):
+    home, source = agents_home
+
+    def no_symlinks(*args, **kwargs):
+        raise OSError("symlinks disabled")
+
+    monkeypatch.setattr(os, "symlink", no_symlinks)
+    code, envelope = forjia("install", "--agents", "codex", "--source", source, "--no-mcp")
+    assert code == 0 and any("Symlinks are not available" in w for w in envelope["warnings"])
+    assert all(e["mode"] == "copy" and e.get("hash") for e in manifest.read()
+               if e["kind"] == "skill")
+    alpha = home / ".agents" / "skills" / "alpha"
+    (alpha / "notes").mkdir()  # only an empty folder added: still an edit
+    code, envelope = forjia("uninstall")
+    assert envelope["data"]["kept_edited"] == [str(alpha)]
+    assert (alpha / "notes").is_dir()
+    assert not (home / ".agents" / "skills" / "beta").exists()
+
+
+def test_owned_skill_replaced_by_a_file_is_not_reported_refreshed(agents_home, forjia):
+    home, source = agents_home
+    forjia("install", "--agents", "codex", "--source", source, "--no-mcp")
+    alpha = home / ".agents" / "skills" / "alpha"
+    alpha.unlink()
+    alpha.write_text("mine", encoding="utf-8")
+    code, envelope = forjia("install", "--agents", "codex", "--source", source, "--no-mcp")
+    assert code == 0
+    assert envelope["data"]["agents"]["codex"]["skills"].get("skipped") == 1
+    assert alpha.read_text() == "mine"

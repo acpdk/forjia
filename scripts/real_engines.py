@@ -1,13 +1,17 @@
-"""Run the engine contract against real editors and write a report: `uv run python
-scripts/real_engines.py --engines unity,unreal,godot --out real-run`.
+"""Run the engine contract against real editors (Godot, Unity, Unreal) and write a report.
+
+Usage: `uv run python scripts/real_engines.py --engines unity,unreal,godot --out real-run`.
 
 For the person's own computer, not CI: CI has no Unity or Unreal licence or GPU (D2, D31).
-Each engine runs in a new project under --out through `forjia engine OP --access cli`, in
-this order: create, info, import a PNG and a glTF, the bot bridge where it compiles (Unity;
-Unreal with --unreal-project), scene and script steps, run, test, build and logs. Every step's
-envelope is kept. An operation that only has manual steps for that engine is recorded as
-`manual`, not as a failure. A step whose engine was not found is `skipped`, and a skipped
-step fails the run: name only the engines that are installed.
+First `forjia env detect` must find the engine; otherwise the engine is `skipped` and nothing
+else runs for it. Each engine then runs in a new project under --out through
+`forjia engine OP --access cli`: create, info, import a PNG and a glTF, then Godot scenes,
+script, input map, run and capture; Unity the bot bridge, a script compile, EditMode tests and
+a build; Unreal a run, automation tests and a Development build (and the bot bridge with
+--unreal-project); and logs. Every step's envelope is kept. A step that only has manual steps
+for that engine is `manual`, not a failure. A step that needs a tool that was not found (exit
+3) is `skipped`. A test step that ran zero tests is `no-tests`: the runner started, nothing
+more. Skipped steps fail the run: name only the engines that are installed.
 
 Writes OUT/report.json and OUT/report.md. Exit codes: 0 every CLI step passed, 1 a step
 failed or was skipped, 2 bad input. docs/REAL-ENGINE-TESTS.md explains the setup and what to
@@ -19,6 +23,8 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import os
+import signal
 import struct
 import subprocess
 import sys
@@ -99,6 +105,41 @@ def steps(engine: str, project: Path, assets: Path, unreal_project: Path | None)
     return [(label, args, project) for label, args in create + common + rest]
 
 
+def engine_found(engine: str) -> dict:
+    """`forjia env detect` must list the engine before any step runs."""
+    done = subprocess.run([sys.executable, "-m", "forjia", "env", "detect"], capture_output=True,
+                          text=True, encoding="utf-8", errors="replace")
+    try:
+        tools = json.loads(done.stdout)["data"]["tools"]
+    except (json.JSONDecodeError, KeyError, TypeError):
+        tools = []
+    entry = next((t for t in tools if t.get("name") == engine), {})
+    found = bool(entry.get("found"))
+    summary = (f"{engine} {entry.get('version') or ''} at {entry.get('path') or '?'}".strip()
+               if found else f"{engine} not found; set FORJIA_{engine.upper()} "
+               "(docs/REAL-ENGINE-TESTS.md, step 1.3)")
+    return {"engine": engine, "step": "engine found", "status": "pass" if found else "skipped",
+            "exit": 0 if found else 3, "seconds": 0.0, "summary": summary, "envelope": entry}
+
+
+def _call(command: list[str]) -> tuple[int, str]:
+    """Run one forjia step; on timeout stop it and every editor process it started."""
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                               text=True, encoding="utf-8", errors="replace",
+                               start_new_session=os.name != "nt")
+    try:
+        out, _ = process.communicate(timeout=STEP_TIMEOUT_S)
+        return process.returncode, out
+    except subprocess.TimeoutExpired:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)],
+                           capture_output=True)
+        else:
+            os.killpg(process.pid, signal.SIGKILL)
+        process.communicate()
+        return 1, json.dumps({"ok": False, "summary": "timed out", "data": {}})
+
+
 def run_step(engine: str, label: str, args: list, project: Path) -> dict:
     command = [sys.executable, "-m", "forjia", *map(str, args)]
     if args[0] == "engine":
@@ -106,19 +147,17 @@ def run_step(engine: str, label: str, args: list, project: Path) -> dict:
         if args[1] != "project.create":
             command += ["--project", str(project)]
     start = time.monotonic()
-    try:
-        done = subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
-                              errors="replace", timeout=STEP_TIMEOUT_S)
-        code, out = done.returncode, done.stdout
-    except subprocess.TimeoutExpired:
-        code, out = 1, json.dumps({"ok": False, "summary": "timed out", "data": {}})
+    code, out = _call(command)
     try:
         envelope = json.loads(out)
     except json.JSONDecodeError:
         envelope = {"ok": False, "summary": "no JSON envelope", "data": {"stdout": out[-2000:]}}
-    access = (envelope.get("data") or {}).get("access")
-    status = "pass" if code == 0 else "manual" if access in ("manual", "computer-use") else (
-        "skipped" if code == 3 else "fail")
+    data = envelope.get("data") or {}
+    status = "pass" if code == 0 else "manual" if data.get("access") in (
+        "manual", "computer-use") else ("skipped" if code == 3 else "fail")
+    if status == "pass" and args[:2] == ["engine", "test"] and not (
+            data.get("total") or data.get("passed")):
+        status = "no-tests"
     return {"engine": engine, "step": label, "status": status, "exit": code,
             "seconds": round(time.monotonic() - start, 1), "summary": envelope.get("summary"),
             "envelope": envelope}
@@ -142,7 +181,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     engines = [e.strip() for e in args.engines.split(",") if e.strip()]
     out = Path(args.out).resolve()
-    if any(e not in ENGINES for e in engines) or (out.exists() and any(out.iterdir())):
+    bad_engines = not engines or any(e not in ENGINES for e in engines)
+    if bad_engines or (out.exists() and any(out.iterdir())):
         print(f"error: engines must be among {', '.join(ENGINES)} and --out must be a new or "
               "empty folder", file=sys.stderr)
         return 2
@@ -153,12 +193,15 @@ def main(argv: list[str] | None = None) -> int:
     unreal = Path(args.unreal_project).resolve() if args.unreal_project else None
     results: list[dict] = []
     for engine in engines:
+        found = engine_found(engine)
+        results.append(found)
+        print(f"{engine}: engine found: {found['status']} ({found['summary']})", flush=True)
+        if found["status"] != "pass":
+            continue  # nothing else can run for this engine
         for label, step_args, project in steps(engine, out / engine, assets, unreal):
             result = run_step(engine, label, step_args, project)
             results.append(result)
             print(f"{engine}: {label}: {result['status']} ({result['summary']})", flush=True)
-            if result["status"] == "skipped" and label in ("project.create", "project.info"):
-                break  # the engine is not installed: nothing else can run
     (out / "report.json").write_text(json.dumps(results, indent=1), encoding="utf-8")
     (out / "report.md").write_text(markdown(results), encoding="utf-8")
     print(f"Report: {out / 'report.md'}")

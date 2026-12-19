@@ -31,14 +31,20 @@ uv run python scripts/real_engines.py --engines unreal --out ~/forjia-real-run-c
     --unreal-project ~/Projects/LanternKeeperCpp
 ```
 
-The script makes a new project per engine inside `--out`, then runs, through
-`forjia engine OP --access cli`: `project.create`, `project.info`, `asset.import` of a PNG and a
-glTF it writes itself, the steps that engine has on the command line (scenes, scripts, input
-for Godot; the bot bridge, a script compile, EditMode tests and a build for Unity; a run,
-automation tests and a Development build for Unreal), and `logs`.
+The script first checks that `forjia env detect` finds each engine. It then makes a new project
+per engine inside `--out` and runs, through `forjia engine OP --access cli`: `project.create`,
+`project.info`, `asset.import` of a PNG and a glTF it writes itself, then the steps that engine
+has on the command line, and `logs`:
 
-A first Unity or Unreal run can take an hour or more (shader and engine compilation). Each step
-stops after three hours.
+- Godot: a scene, a node, a script, an input map, a 5-second run and a capture (Godot's tests
+  and export already run in CI).
+- Unity: the bot bridge, a script compile (which compiles the bridge), EditMode tests and a
+  build for this computer.
+- Unreal: a 20-second run, automation tests and a Development build; with `--unreal-project`,
+  the bot bridge is copied in first so the build compiles it.
+
+A first Unity or Unreal run can take an hour or more (shader and engine compilation). A step
+still running after three hours is stopped, together with the editor it started.
 
 Results are in `--out/report.md` and `--out/report.json`:
 
@@ -46,7 +52,8 @@ Results are in `--out/report.md` and `--out/report.json`:
 |---|---|
 | `pass` | The command worked and its check passed |
 | `manual` | That engine has no command line for the step (see the support matrix in ENGINE-CONTRACT.md); expected |
-| `skipped` | The engine was not found; fix step 1.3 and run again |
+| `no-tests` | The test runner started but found no tests (the new project has none); it proves the runner works, nothing more |
+| `skipped` | A required tool was not found: the engine itself (fix step 1.3), or something a step needs, such as Godot export templates or `xvfb-run`; the summary names it |
 | `fail` | A bug to report: attach `report.json` and the log named in the step's envelope |
 
 The script exits 0 only when no step failed or was skipped.

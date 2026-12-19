@@ -14,6 +14,7 @@ from forjia.env.known_tools import BY_NAME
 from forjia.env.system import os_name
 from forjia.env.tools import expand_pattern
 from forjia.envelope import BadInput, Envelope, ToolMissing, checked, ok
+from forjia.proc import env_override
 
 BATCH = ["-batchmode", "-nographics"]
 OPEN_TIMEOUT_S = 1800
@@ -41,7 +42,11 @@ class UnityBackend(EngineBackend):
         return match.group(1) if match else None
 
     def _editor(self, purpose: str) -> str:
-        """The editor matching ProjectVersion.txt when installed, else the newest one."""
+        """FORJIA_UNITY when set, else the editor matching ProjectVersion.txt when installed,
+        else the newest one."""
+        override = env_override("unity")
+        if override:
+            return override
         version = self._version() if self.project and self.project.exists() else None
         candidates = sorted(c for p in BY_NAME["unity"].globs.get(os_name(), ())
                             for c in glob.glob(expand_pattern(p)))

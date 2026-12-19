@@ -273,13 +273,13 @@ def test_run_dry_run_opens_no_socket(tmp_path, forjia, monkeypatch):
         raise AssertionError("a dry run opened a socket")
 
     monkeypatch.setattr(socket, "socket", refuse)
+    monkeypatch.setattr(subprocess, "Popen", refuse)
     route = tmp_path / "route.json"
     route.write_text(json.dumps({**ROUTE, "start": "Level01"}), encoding="utf-8")
-    for engine in ("unity", "web"):
+    for engine in ("unity", "unreal"):
         code, envelope = forjia("play", "run", route, "--engine", engine, "--project", tmp_path,
                                 "--build", tmp_path / "Game.x86_64", "--dry-run")
-        assert code in (0, 2), envelope
-        assert "socket" not in envelope["summary"]
+        assert code == 0, envelope
 
 
 def test_unity_and_unreal_need_a_build(tmp_path, forjia):

@@ -60,6 +60,9 @@ def _existing(source: Path, dest: Path, copy: bool, owned: bool, dry_run: bool) 
     if not owned:
         return LinkResult("skipped", dest, "copy" if copy else "symlink",
                           f"{dest} already exists and was not installed by forjia; left untouched.")
+    if not (dest.is_symlink() or (dest.is_dir() and (dest / SKILL_FILE).is_file())):
+        return LinkResult("skipped", dest, "copy" if copy else "symlink",
+                          f"{dest} is no longer a skill folder; left untouched.")
     if not dry_run:
         remove(dest)
         result = place(source, dest, copy, owned=False, dry_run=False)
@@ -68,11 +71,17 @@ def _existing(source: Path, dest: Path, copy: bool, owned: bool, dry_run: bool) 
 
 
 def tree_hash(folder: Path) -> str:
-    """SHA-256 over every file's relative path and bytes, in sorted order."""
+    """SHA-256 over every entry's relative path and content, in sorted order: file bytes,
+    symlink targets and empty folders all count, so any edit changes the hash."""
     digest = hashlib.sha256()
-    for path in sorted(p for p in folder.rglob("*") if p.is_file() and not p.is_symlink()):
-        digest.update(path.relative_to(folder).as_posix().encode("utf-8") + b"\0")
-        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    for path in sorted(folder.rglob("*")):
+        name = path.relative_to(folder).as_posix().encode("utf-8")
+        if path.is_symlink():
+            digest.update(b"L" + name + b"\0" + os.readlink(path).encode("utf-8") + b"\0")
+        elif path.is_file():
+            digest.update(b"F" + name + b"\0" + hashlib.sha256(path.read_bytes()).digest())
+        elif path.is_dir():
+            digest.update(b"D" + name + b"\0")
     return digest.hexdigest()
 
 

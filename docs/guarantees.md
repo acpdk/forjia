@@ -19,6 +19,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_config_files.py::test_backup_never_overwrites_a_different_backup
 - Test: tests/test_install.py::test_edited_copy_survives_uninstall_and_reinstall
 - Test: tests/test_install.py::test_copy_without_hash_is_compared_with_its_source
+- Test: tests/test_install.py::test_copy_fallback_and_empty_folder_edit_are_kept
+- Test: tests/test_install.py::test_owned_skill_replaced_by_a_file_is_not_reported_refreshed
 
 ## G2. Every command answers with one JSON envelope and a documented exit code
 
