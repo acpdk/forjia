@@ -52,7 +52,47 @@ the engines and content tools.
 
 ## Install
 
-macOS or Linux:
+The easiest way: copy this prompt and paste it into your AI agent (any agent that can run
+commands: Claude Code, Codex, Gemini CLI, OpenCode, Antigravity, Cursor, Copilot in agent mode).
+It checks your computer, installs ForjIA, verifies it and leaves everything ready to make a game.
+
+<!-- agent-install-prompt:start -->
+```text
+Install ForjIA (https://github.com/acpdk/forjia), the game-development skills and toolkit, on
+this computer, verify it and leave it ready to make games. Answer me in my language. Follow the
+steps in https://raw.githubusercontent.com/acpdk/forjia/main/docs/AGENT-INSTALL.md (section
+"Steps for the agent"); if you cannot read that page, do this:
+
+1. Check first, change nothing: my OS and shell, which AI agent you are, whether git, curl (or
+   PowerShell) and uv exist, and whether `forjia` is already installed (`forjia --version`).
+   Tell me in a few lines what you will install and where, then go ahead.
+2. Install or update with the official installer, without sudo or administrator rights:
+   macOS/Linux: curl -LsSf https://raw.githubusercontent.com/acpdk/forjia/main/install.sh | sh
+   Windows (PowerShell): irm https://raw.githubusercontent.com/acpdk/forjia/main/install.ps1 | iex
+   If `forjia` is not on PATH afterwards, run it from the folder `uv tool dir --bin` prints.
+3. Verify: `forjia doctor` must answer "ok": true, `forjia skills list` must list the skills, and
+   doctor's "mcp_registered" must include you. If you are missing, run
+   `forjia install --agents <your id>` (claude-code, codex, antigravity, opencode, gemini-cli,
+   cursor, vscode-copilot, or agents for any other) and run doctor again. When a command fails,
+   read its JSON "summary" and "next", fix the cause and retry once.
+4. Check what this computer can make: run `forjia env detect` and tell me the OS, CPU, RAM, GPU,
+   which engines and content tools (Godot, Blender, ffmpeg...) are already here, and which engine
+   ForjIA would likely pick for a 2D game, a small 3D game and a large 3D game.
+5. Finish with a short report: what you installed, what doctor says, and only the steps that need
+   me (restart this agent so it loads the skills and the forjia MCP server; an Epic Games account
+   for Unreal or a Unity Hub sign-in only if I want those engines; an optional FREESOUND_API_KEY
+   set in my terminal, never pasted into the chat). End with the first sentence I can say to
+   start a game, like "I want to make a small game about ...".
+
+Never disable TLS checks, never ask for passwords or keys in the chat, and never install an
+engine now: the game's kickoff installs what each game needs after I agree.
+```
+<!-- agent-install-prompt:end -->
+
+What the agent does at each step and how it fixes problems:
+[docs/AGENT-INSTALL.md](docs/AGENT-INSTALL.md).
+
+Or install it yourself. macOS or Linux:
 
 ```sh
 curl -LsSf https://raw.githubusercontent.com/acpdk/forjia/main/install.sh | sh
@@ -204,7 +244,7 @@ uv run python scripts/ci.py fast   # lint, sizes, guarantees, skills, catalog, t
 | `evals/one-shot/` | Example briefs, from a jam web game to an AAA online game |
 | `tests/` | Toolkit, skill scripts and vendored upstream tests |
 | `scripts/` | CI checks and the repository settings script |
-| `docs/` | Usage guide, models, architecture, contract, toolkit, foundations, guarantees, debt, roadmap |
+| `docs/` | Usage guide, agent install prompt, models, architecture, contract, toolkit, foundations, guarantees, debt, roadmap |
 
 Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 

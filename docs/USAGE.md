@@ -18,7 +18,7 @@ because they need your own accounts or keys:
 
 | Step | When you need it | How |
 |---|---|---|
-| Install ForjIA | Always, once | `curl -LsSf https://raw.githubusercontent.com/acpdk/forjia/main/install.sh \| sh` (Windows: `irm https://raw.githubusercontent.com/acpdk/forjia/main/install.ps1 \| iex`), see [INSTALL.md](INSTALL.md) |
+| Install ForjIA | Always, once | Paste the [install prompt](AGENT-INSTALL.md#the-prompt) into your agent, or run `curl -LsSf https://raw.githubusercontent.com/acpdk/forjia/main/install.sh \| sh` (Windows: `irm https://raw.githubusercontent.com/acpdk/forjia/main/install.ps1 \| iex`), see [INSTALL.md](INSTALL.md) |
 | Check the install | Always, once | `forjia doctor` answers `ok: true`, or lists what is missing |
 | Unreal Engine | Only if the game will use Unreal (large 3D games) | Create an Epic Games account, accept the Unreal Engine EULA and install Unreal Engine 5. After that every step runs from the command line with no editor window. |
 | Unity | Only if the game will use Unity | Sign in to Unity Hub, activate a licence and install an editor version. After that forjia runs the editor in batch mode. |
