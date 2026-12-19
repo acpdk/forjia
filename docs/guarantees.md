@@ -280,3 +280,11 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_orchestrator.py::test_every_run_is_scored_against_its_style_target
 - Test: tests/skills/test_skill_gamedev_start.py::test_new_style_families_reach_the_engine_choice
 - Not tested: whether the default pillars and caps match what people judge as the best of each style, and the shader recipes for the new families compiled in an engine (D35)
+
+## G29. The install prompt is the same text everywhere it is shown, and every command, agent id and field it names exists
+
+- Test: tests/test_agent_install.py::test_readme_and_install_guide_show_the_same_prompt
+- Test: tests/test_agent_install.py::test_prompt_names_every_agent_id_the_installer_knows
+- Test: tests/test_agent_install.py::test_every_forjia_command_in_the_prompt_parses
+- Test: tests/test_agent_install.py::test_doctor_has_the_fields_the_prompt_reads
+- Not tested: an agent following the prompt end to end on a clean computer (D36)
