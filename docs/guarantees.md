@@ -14,6 +14,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_install.py::test_role_agent_replaced_by_the_user_survives_reinstall
 - Test: tests/test_install.py::test_broken_role_briefs_warn_and_keep_the_manifest
 - Test: tests/test_install.py::test_project_uninstall_keeps_user_scope_mcp
+- Test: tests/test_install.py::test_instructions_block_is_added_refreshed_and_removed
+- Test: tests/test_install.py::test_no_instructions_flag_and_codex_override_warning
 - Test: tests/test_config_files.py::test_backup_never_overwrites_a_different_backup
 - Not tested: a copied skill folder edited by the user is removed on uninstall (D1)
 

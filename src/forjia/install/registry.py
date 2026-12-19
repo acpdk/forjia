@@ -1,10 +1,11 @@
-"""The agent registry (agents.json): where each agent reads skills and MCP servers."""
+"""The agent registry (agents.json): where each agent reads skills, MCP servers and its
+always-loaded instructions file."""
 
 from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
@@ -24,6 +25,7 @@ class Agent:
     skills: dict
     mcp: dict
     role_agents: dict
+    instructions: dict = field(default_factory=dict)
 
     def skills_dir(self, scope: str, project: Path) -> Path | None:
         raw = self.skills.get(scope)
@@ -48,7 +50,8 @@ def load() -> dict[str, Agent]:
     data = json.loads(REGISTRY_FILE.read_text(encoding="utf-8"))
     return {
         agent_id: Agent(agent_id, entry["label"], tuple(entry["detect"]), entry["skills"],
-                        entry["mcp"], entry.get("role_agents", {}))
+                        entry["mcp"], entry.get("role_agents", {}),
+                        entry.get("instructions", {}))
         for agent_id, entry in data["agents"].items()
     }
 

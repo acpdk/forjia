@@ -9,7 +9,7 @@ import pytest
 
 from conftest import write_skill
 from forjia import yamlio
-from forjia.install import manifest, role_agents
+from forjia.install import instructions, manifest, role_agents
 
 CODEX_CONFIG = 'model = "o3"\n\n[mcp_servers.other]\ncommand = "foo"\n'
 GEMINI_SETTINGS = {"theme": "Dark", "mcpServers": {"other": {"command": "bar"}}}
@@ -46,8 +46,9 @@ def test_install_and_uninstall_restore_state(agents_home, forjia):
     assert settings["theme"] == "Dark"
     assert set(settings["mcpServers"]) == {"other", "forjia"}
     assert (home / ".gemini" / "settings.json.bak").is_file()
+    assert "gamedev-start" in (home / ".codex" / "AGENTS.md").read_text()
     kinds = sorted(e["kind"] for e in manifest.read())
-    assert kinds == ["mcp-json", "mcp-toml"] + ["skill"] * 4
+    assert kinds == ["instructions", "mcp-json", "mcp-toml"] + ["skill"] * 4
 
     code, envelope = forjia("install", "--agents", "codex,gemini-cli", "--source", source)
     assert code == 0  # idempotent
@@ -309,3 +310,40 @@ def test_fast_model_must_name_a_provider(forjia):
                             "--dry-run")
     assert code == 2
     assert "provider/model" in envelope["summary"]
+
+
+USER_NOTES = "# My rules\n\nAlways answer briefly.\n"
+
+
+def test_instructions_block_is_added_refreshed_and_removed(agents_home, forjia):
+    home, source = agents_home
+    claude_md = home / ".claude" / "CLAUDE.md"
+    claude_md.parent.mkdir()
+    claude_md.write_text(USER_NOTES, encoding="utf-8")
+    for _ in range(2):  # the second install refreshes the block instead of adding another
+        code, envelope = forjia("install", "--agents", "claude-code", "--source", source,
+                                "--no-mcp")
+        assert code == 0, envelope
+    text = claude_md.read_text()
+    assert text.startswith(USER_NOTES)
+    assert text.count(instructions.START) == 1 and text.count(instructions.END) == 1
+    assert "gamedev-start" in text and "gamedev-router" in text
+    assert (home / ".claude" / "skills").as_posix() in text
+    code, envelope = forjia("uninstall")
+    assert code == 0, envelope
+    assert claude_md.read_text() == USER_NOTES
+
+
+def test_no_instructions_flag_and_codex_override_warning(agents_home, forjia):
+    home, source = agents_home
+    code, _ = forjia("install", "--agents", "codex", "--source", source, "--no-mcp",
+                     "--no-instructions")
+    assert code == 0
+    assert not (home / ".codex" / "AGENTS.md").exists()
+    (home / ".codex" / "AGENTS.override.md").write_text("mine")
+    code, envelope = forjia("install", "--agents", "codex", "--source", source, "--no-mcp")
+    assert code == 0
+    assert any("AGENTS.override.md" in w for w in envelope["warnings"])
+    forjia("uninstall")
+    assert not (home / ".codex" / "AGENTS.md").exists()
+    assert (home / ".codex" / "AGENTS.override.md").read_text() == "mine"
