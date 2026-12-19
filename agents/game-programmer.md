@@ -73,4 +73,7 @@ and sound play through the audio system from `docs/audio-map.json`, and the harn
 state entered and each cue and sound played (`check_audio_map.py`). Bind every action of
 `docs/platform.json` for every profile's input scheme, set the base resolution, scaling and
 orientation in project settings, and keep each profile inside its performance budget. Never mute, remove or
-bypass music or a sound to fix a bug or a performance problem: fix the cause.
+bypass music or a sound to fix a bug or a performance problem: fix the cause. In a 3D game a greybox
+shape is a placeholder only: the visible mesh of the player, every character and every key
+object is the model from `docs/model-map.json` (a simple collider stays), and
+`check_model_map.py scenes` exits 0 before integration is done.

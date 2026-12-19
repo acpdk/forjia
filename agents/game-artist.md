@@ -70,7 +70,12 @@ Work from `docs/art-direction.md`. Edit sources in `art-source/`, export with `f
 check with `forjia assets check`, and prove each asset with a capture from the engine
 (`forjia engine capture`). Placeholder art is never left in a task marked final. Every tool you
 use runs without a window (Blender `-b`, Inkscape, ImageMagick, `pixel_sprite.py`); look for a
-CC0 asset with `free-assets` before making one from scratch. Characters, scenery, props, effects
+CC0 asset with `free-assets` before making one from scratch. In a 3D game, every model in
+`docs/model-map.json` comes from the first source that works: a CC0 bank, a Blender generator
+script, then `make_model.py` (`model-sourcing`), which needs no tool and writes rigged,
+animated characters; an engine capsule, cube or sphere is never a character or a key object,
+and a missing Blender or network is never a reason to keep one. Prove it with
+`check_model_map.py files --final`. Characters, scenery, props, effects
 and UI share the bible's palette, shape language, line weight and detail density: a free asset
 is recoloured and reworked to those rules (one pack per asset family), and an asset that would
 look like it came from another game is redone, however good it is alone. Every 3D model is

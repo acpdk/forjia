@@ -220,6 +220,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | Soul | `python <skills>/game-soul/scripts/check_soul.py screenshots .forjia/soul/screenshot-test.json` and the guardian on `soul-review` | exit 0 and `accept` |
 | Music and sound heard | `python <skills>/audio-to-engine/scripts/check_audio_map.py play docs/audio-map.json <full bot run logs>` | exit 0: every state visited with its music, every sound played |
 | Built for each device | `python <skills>/platform-profile/scripts/check_platform.py plan docs/platform.json --brief .forjia/brief.json`, then `ui` and `captures` on `.forjia/platform/` | exit 0: every profile planned on every axis, every screen at every resolution |
+| Real models (3D) | `python <skills>/model-sourcing/scripts/check_model_map.py files docs/model-map.json --final`, then `scenes docs/model-map.json --root .` | exit 0: no character or key object is an engine primitive |
 | One style | `python <skills>/game-soul/scripts/check_soul.py cohesion .forjia/soul/cohesion.json --bible docs/style-bible.md --levels docs/levels/progression.json` | exit 0 |
 | Report | `python scripts/orchestrate.py report ... --out docs/one-shot-report.md` | exit 0 |
 
@@ -248,6 +249,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | The game works but feels like every other one | Workers took each skill's recommended option, which is the genre default | The guardian judges every creative task against the seed and the style bible; generic is a `fix` |
 | The seed shows up only in the intro | The bible was written and then ignored | `soul-bible` comes first, every creative task loads `game-soul`, and `soul-review` checks the whole game |
 | The game ships with no music | The music task was cut after a tool failed, or the tracks were made but never played in a state | Music, sfx and the audio system are essential (replaced, never cut); `midi_song.py --synth builtin` needs no tool; integration, every polish pass and the final review run `check_audio_map.py play` on bot logs |
+| A 3D game ships with capsules, cubes and spheres for its characters and objects | The greybox was never replaced, or Blender was missing and the worker kept the primitive | 3D plans add `model-map` (every model and its source: CC0, Blender, `make_model.py` with no tools) and `model-swap`; `check_model_map.py` fails the art tasks, the swap and the final review while a primitive stands in |
 | The phone version is the PC game with on-screen buttons | Device treated as an export setting | `platform-plan` designs each device (controls, mechanics, UI sizes, sessions, levels, budgets); its check refuses identical profiles; reviewers check every task against `docs/platform.json` |
 | Levels, UI and music look and sound like different games | Each task followed its own skill's defaults, or free assets came from many packs | The bible's Music and Cohesion sections bind every domain; the guardian compares each task with the finished work of the others; `soul-review` judges every capture and cue with `check_soul.py cohesion` |
 

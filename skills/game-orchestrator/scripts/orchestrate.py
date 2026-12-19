@@ -100,10 +100,11 @@ CODE_SKILLS = {"godot": ["godot-gdscript", "godot-nodes-scenes"],
                            "threejs-materials-lighting"]}
 TEST_SKILLS = {"godot": ["godot-gdscript-headless-testing"]}
 ART_SKILLS = {"2d": ["art-style-profiles", "art-2d", "tilemaps"],
-              "2.5d": ["art-style-profiles", "blender-modeling", "materials-procedural",
-                       "blender-to-engine"],
-              "3d": ["art-style-profiles", "blender-modeling", "character-modeling",
-                     "materials-procedural", "blender-to-engine", "textures-to-engine"]}
+              "2.5d": ["art-style-profiles", "model-sourcing", "free-assets", "blender-modeling",
+                       "materials-procedural", "blender-to-engine"],
+              "3d": ["art-style-profiles", "model-sourcing", "free-assets", "blender-modeling",
+                     "character-modeling", "materials-procedural", "blender-to-engine",
+                     "textures-to-engine"]}
 GENRE_SKILLS = ("platformer", "rpg", "roguelike", "visual-novel", "card-game", "tower-defense",
                 "puzzle", "fps-shooter", "survival-crafting", "strategy-rts", "racing",
                 "fighting-game", "stealth", "metroidvania")
@@ -399,6 +400,13 @@ def rooted(path: str, root: str) -> str:
     return path if not root or path.startswith(PROJECT_LEVEL) else root + path
 
 
+def accept_lines(items: list, brief: dict) -> list[str]:
+    """Template checks: a string always applies; {"text", "when"} only when the brief matches
+    (a 3D game's model checks, for example)."""
+    return [item if isinstance(item, str) else item["text"] for item in items
+            if isinstance(item, str) or applies(item.get("when", {}), brief)]
+
+
 def make_task(row: dict, task_id: str, number: str, depends: list[str], brief: dict) -> dict:
     return {
         "id": task_id, "phase": row["phase"], "role": row["role"],
@@ -407,7 +415,7 @@ def make_task(row: dict, task_id: str, number: str, depends: list[str], brief: d
         "owns": [rooted(p.replace("{n}", number), content_root(brief)) for p in row["owns"]],
         "depends": list(dict.fromkeys(depends)),
         "accept": [a.replace("{n}", number).replace("{content}", content_root(brief))
-                   for a in row["accept"]],
+                   for a in accept_lines(row["accept"], brief)],
         "human": bool(row.get("human", False)),
         "essential": bool(row.get("essential", False)),
         "status": "todo", "attempts": 0, "notes": [],

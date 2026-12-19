@@ -827,3 +827,26 @@ def test_genre_names_reach_their_genre_skill(tmp_path, genre, skill):
     skills = {name for task in load(plan)["tasks"] for name in task["skills"]}
     assert skill in skills
     assert skill in SKILL_NAMES
+
+
+@pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
+def test_3d_plans_refuse_engine_primitives_for_models(tmp_path, brief):
+    data = json.loads(brief.read_text(encoding="utf-8"))
+    _, plan = init(tmp_path, data)
+    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    if data["dims"] == "2d":
+        assert "model-map" not in tasks and "model-swap" not in tasks
+        assert not any("check_model_map.py" in a for t in tasks.values() for a in t["accept"])
+        return
+    assert tasks["model-map"]["essential"] and tasks["model-swap"]["essential"]
+    assert tasks["model-map"]["owns"] == ["docs/model-map.json"]
+    assert "model-map" in tasks["characters"]["depends"]
+    assert "model-sourcing" in tasks["characters"]["skills"]
+    for task_id, wanted in (("characters", "--roles player,character,creature --final"),
+                            ("environment-art", "--roles object --final"),
+                            ("model-swap", "scenes docs/model-map.json"),
+                            ("final-review", "scenes docs/model-map.json")):
+        assert any("check_model_map.py" in a and wanted in a for a in tasks[task_id]["accept"])
+    levels = [t for t in tasks if t.startswith("level-") and t != "level-progression"]
+    assert set(levels) <= set(tasks["model-swap"]["depends"])
+    assert "model-swap" in tasks["integration"]["depends"]

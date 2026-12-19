@@ -254,3 +254,12 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_engines.py::test_manual_steps_become_computer_use_when_game_yaml_allows_it
 - Not tested: a real agent restarted by `forjia supervise`, and an agent following the computer-use rules on a real screen (D33)
 
+## G26. A 3D game never ships an engine primitive as a character or a key object
+
+- Test: tests/skills/test_game_orchestrator.py::test_3d_plans_refuse_engine_primitives_for_models
+- Test: tests/skills/test_skill_model_sourcing.py::test_every_kind_is_a_game_ready_gltf
+- Test: tests/skills/test_skill_model_sourcing.py::test_files_refuses_a_capsule_character_and_accepts_a_generated_one
+- Test: tests/skills/test_skill_model_sourcing.py::test_placeholders_pass_the_prototype_and_fail_final
+- Test: tests/skills/test_skill_model_sourcing.py::test_scenes_finds_engine_primitives_in_every_engine
+- Test: tests/skills/test_skill_model_sourcing.py::test_scenes_reports_a_model_that_nothing_uses
+- Not tested: a primitive deformed past the shape tolerance, compressed glTF and an engine import of the generated models (D34)

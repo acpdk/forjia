@@ -53,7 +53,9 @@ In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these:
 brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
 Any step that waits on the person (a confirmation, a listen or play test, a second
 reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+`game-orchestrator`). With no person to give references, take the generated-base option: start
+from `make_model.py` (`model-sourcing`) shaped by the character sheet, or the character sheet's
+own turnaround; never stop at the primitive blockout of step 2.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -66,7 +68,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 
 1. **Set up reference**: ask the reference card if no approved images exist. Orthographic images
    aligned in the modeling tool at the real height in metres (`conventions.units`).
-2. **Block out** primitive volumes for proportions; ask the detail card; compare the silhouette with
+2. **Block out** primitive volumes for proportions (a blockout is never delivered; with no
+   Blender, `make_model.py humanoid` or `quadruped` from `model-sourcing` is the base instead); ask the detail card; compare the silhouette with
    the concept at gameplay camera distance before adding detail.
 3. **Plan deformation** with `assets/model-brief.md`: ask the animate card, list deforming areas and
    the loops each needs. Default: three edge loops around elbows, knees and finger joints;
