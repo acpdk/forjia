@@ -222,6 +222,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  fighting-game:
+    layer: genres
+    source: forjia
+    review: forjia
   find-the-fun:
     layer: method
     source: forjia
@@ -434,6 +438,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  metroidvania:
+    layer: genres
+    source: forjia
+    review: forjia
   modding-support:
     layer: craft
     source: forjia
@@ -536,6 +544,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  racing:
+    layer: genres
+    source: forjia
+    review: forjia
   ragdoll-physics:
     layer: craft
     source: forjia
@@ -624,6 +636,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  stealth:
+    layer: genres
+    source: forjia
+    review: forjia
   steam-publish:
     layer: production
     source: "upstream@70affc7"
@@ -631,6 +647,10 @@ skills:
     review: adopted
   storyboard-and-previs:
     layer: craft
+    source: forjia
+    review: forjia
+  strategy-rts:
+    layer: genres
     source: forjia
     review: forjia
   survival-crafting:

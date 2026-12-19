@@ -1,0 +1,22 @@
+{
+  "_about": "Perception numbers for museum guards in a stealth level. Copy to docs/stealth.json; checked by scripts/detection_check.py.",
+  "vision": {"range_m": 20, "fov_deg": 100, "peripheral_fov_deg": 170, "peripheral_factor": 0.25},
+  "light": {"lit": 1.0, "dim": 0.45, "dark": 0.1},
+  "stance": {"standing": 1.0, "crouching": 0.5, "prone": 0.25},
+  "fill_per_s": 1.6,
+  "detect_at": 1.0,
+  "min_visibility": 0.1,
+  "targets": {
+    "close_m": 2,
+    "min_close_detect_s": 0.5,
+    "safe": [
+      {"light": "dark", "stance": "crouching", "distance_m": 5},
+      {"light": "dark", "stance": "standing", "distance_m": 12}
+    ],
+    "max_unsafe_detect_s": 3,
+    "unsafe": [
+      {"light": "lit", "stance": "standing", "distance_m": 10},
+      {"light": "dim", "stance": "standing", "distance_m": 5}
+    ]
+  }
+}
