@@ -55,6 +55,15 @@ TODO
 
 TODO
 
+## Environmental stories
+
+<!-- indie and up: one row per story a space tells without words (worldbuilding-and-story,
+environmental storytelling reference). -->
+
+| Place | What happened | Props | Ties to | Optional text |
+|---|---|---|---|---|
+| TODO | | | | |
+
 ## Timeline
 
 TODO

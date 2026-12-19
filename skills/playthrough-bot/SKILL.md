@@ -60,7 +60,8 @@ Any step that waits on the person is done by a fresh reviewer agent or a bot run
    goal key (`level.complete`) and, when they exist, `player.dead`, `dialogue.open`,
    `game.state`, `room.id`, `debug.cheats`; `forjia_targets()` with every NPC, item, exit and
    quest point as `kind:name`; `forjia_events()` with the game's own events (audio, success,
-   fail, choice). Hooks never change the game.
+   fail, choice, and `line`, `control` and `objective` when the game has dialogue or
+   objectives, for `narrative-review play`). Hooks never change the game.
 3. **Route.** Write `docs/levels/routes/<level id>.json` from the level spec
    ([routes](references/routes.md)): its `start` is the level's start from the progression,
    `controls` are the input map's own names, `goal` is the finished state, and the steps are

@@ -31,8 +31,10 @@ func forjia_targets() -> Dictionary:
 	return targets
 
 
-# Events since the last call, in the bot-run format: audio, choice, success, fail.
-# Call log_event() from the game, e.g. log_event({"event": "audio", "kind": "sfx", ...}).
+# Events since the last call, in the bot-run format: audio, choice, success, fail, and for the
+# writing checks line, control and objective.
+# Call log_event() from the game, e.g. log_event({"event": "audio", "kind": "sfx", ...}) or
+# log_event({"event": "line", "id": "ferry.intro.001", "speaker": "harbour_master"}).
 func forjia_events() -> Array:
 	var out := _events
 	_events = []

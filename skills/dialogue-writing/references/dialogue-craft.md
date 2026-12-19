@@ -1,7 +1,7 @@
 # Dialogue craft
 
-Contents: subtext techniques · scene shapes · bark sets · choice wording · localisation notes ·
-voice recording notes
+Contents: subtext techniques · scene shapes · bark sets · barks in context · conversations
+during play · choices that are remembered · humour · localisation notes · voice recording notes
 
 ## Subtext techniques
 
@@ -31,6 +31,54 @@ Per enemy or NPC type, write sets for: idle, notice (suspicious), spotted, lost 
 hurt, ally down, reloading or recovering, victory, flee. At least three variations each (common
 practice), from mild to intense. Barks double as gameplay information: "Reloading!" tells the
 player there is an opening, so write them to be heard, not read.
+
+## Barks in context
+
+A bark set is a situation plus a condition. Write the condition in the context column, so
+`dialogue-systems` can pick the right set:
+
+| Situation | Condition examples | Tells the player |
+|---|---|---|
+| hurt_low | the speaker is below a quarter of health | this enemy is close to breaking |
+| ally_down | an ally of the speaker was just defeated | the fight is turning |
+| player_hesitates | the player has not acted for several seconds in a fight or a puzzle | a hint, from a companion |
+| player_hidden | the enemy lost sight of the player | stealth is working |
+| callback | a flag from an earlier choice is set | the world remembers |
+| repeat_fail | the player failed the same thing twice | a hint, never mockery |
+
+- Give every set a priority (danger first, flavour last) and a cooldown; the runtime never plays
+  the same line twice inside a minute and never repeats the last variant (implementation in
+  `dialogue-systems`; measured by `narrative-review play`).
+- Companion hints after hesitation escalate: a nudge, then a direction, then the answer.
+- One speaker barks at a time; overlapping barks cancel each other out.
+
+## Conversations during play
+
+- Prefer walk-and-talk: the conversation plays while the player keeps control.
+- Write every line to survive interruption: when combat or a pickup cuts in, the runtime stops
+  at the end of the line and resumes with a bridge line ("Where was I? The ferry.").
+- Write one or two bridge lines per conversation that can be interrupted.
+- Keep the information the player needs for the next action out of interruptible banter; put it
+  in the objective or on screen too.
+- The player does not read: one idea per line, at most two subtitle lines, the key word near the
+  start of the line.
+
+## Choices that are remembered
+
+- Each meaningful choice sets a flag; at least one later line, bark or object reads it (a
+  callback). A choice with no callback is labelled as flavour or cut.
+- Name the callback in the choice line's context ("sets helped_harbour_master; echoed in
+  bark.harbour_master.callback.*").
+- Callbacks are cheap and powerful: one line three hours later proves the game listened.
+
+## Humour
+
+- Humour comes from character (want against obstacle, a voice pushed to its edge) and situation,
+  not from jokes pasted on. Write the straight line first, then find the character's angle on it.
+- Rule of three, understatement and callbacks work across languages better than puns.
+- Never undercut a serious beat the bible marks as one; humour after it, as release, is fine.
+- Barks can be funny only when they still carry their gameplay information.
+- Give translators the intent of every joke in the context column and allow a different joke.
 
 ## Choice wording
 

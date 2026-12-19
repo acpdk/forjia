@@ -143,6 +143,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  cutscene-script:
+    layer: craft
+    source: forjia
+    review: forjia
   data-driven-design:
     layer: craft
     source: forjia
@@ -290,6 +294,10 @@ skills:
     review: forjia
   game-soul:
     layer: core
+    source: forjia
+    review: forjia
+  game-text:
+    layer: craft
     source: forjia
     review: forjia
   game-visuals:
@@ -480,6 +488,10 @@ skills:
     review: forjia
   music-production:
     layer: tools
+    source: forjia
+    review: forjia
+  narrative-review:
+    layer: craft
     source: forjia
     review: forjia
   narrative-structure:
