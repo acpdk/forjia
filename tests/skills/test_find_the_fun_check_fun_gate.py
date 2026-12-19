@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from conftest import run_script_with_limits
+
 SKILL = Path(__file__).resolve().parents[2] / "skills/find-the-fun"
 SCRIPT = SKILL / "scripts/check_fun_gate.py"
 EXAMPLE = json.loads((SKILL / "assets/fun-gate.json").read_text(encoding="utf-8"))
@@ -326,10 +328,10 @@ def test_bad_input_exits_2(tmp_path, text):
     assert result["ok"] is False
 
 
-def test_oversized_file_exits_2(tmp_path):
+def test_oversized_file_exits_2(tmp_path, capsys):
     path = tmp_path / "big.json"
-    path.write_text('{"notes": "' + "x" * 2_100_000 + '"}', encoding="utf-8")
-    code, out = run(path, "--json")
+    path.write_text('{"notes": "' + "x" * 2_000 + '"}', encoding="utf-8")
+    code, out = run_script_with_limits(SCRIPT, [path, "--json"], capsys, MAX_BYTES=1_000)
     assert code == 2
     assert "larger than" in json.loads(out)["summary"]
 

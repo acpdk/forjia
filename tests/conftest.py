@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 from pathlib import Path
 
@@ -51,3 +52,21 @@ def write_skill(root: Path, name: str, description: str | None = None, body: str
     text = f"---\nname: {name}\ndescription: {description}\n---\n# {name}\n\n{body}"
     (folder / "SKILL.md").write_text(text, encoding="utf-8")
     return folder
+
+
+def run_script_with_limits(script: Path, args: list, capsys: pytest.CaptureFixture,
+                           **limits) -> tuple[int, str]:
+    """Run a skill script's main() in this process with module constants replaced.
+
+    Size-limit tests set a small MAX_BYTES instead of writing files over 2 MB, which fail where
+    the file size is capped (`ulimit -f`, small temporary disks).
+    """
+    spec = importlib.util.spec_from_file_location(f"limited_{script.stem}", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for name, value in limits.items():
+        assert hasattr(module, name), f"{script.name} has no {name}"
+        setattr(module, name, value)
+    capsys.readouterr()
+    code = module.main([str(a) for a in args])
+    return code, capsys.readouterr().out

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Summarise frame-time runs: fastest, mean and slowest across runs, judged on the worst case.
 
-Each input file is one run: numbers in milliseconds, one per line or comma separated
-(tokens that are not plain numbers, such as a header, are ignored). Per run it computes the
-mean, the 99th percentile and the worst 1 % average. Across runs it reports fastest, mean
-and slowest of each metric and judges the slowest run's worst 1 % against --budget-ms.
+Each input file is one run, read by performance-budgets' frame_stats.py: milliseconds one per
+line or comma separated with an optional header line, a CSV with a frame-time column, or JSON.
+Per run it computes the mean, the 99th percentile and the worst 1 % average. Across runs it
+reports fastest, mean and slowest of each metric and judges the slowest run's worst 1 % against
+--budget-ms.
 With --before/--after it compares two sets.
 
 Exit codes: 0 pass, 1 over budget, worse than before or fewer than --min-runs runs, 2 bad input.
@@ -13,9 +14,9 @@ Exit codes: 0 pass, 1 over budget, worse than before or fewer than --min-runs ru
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import math
-import re
 import sys
 from pathlib import Path
 
@@ -23,26 +24,36 @@ from pathlib import Path
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-NUMBER_RE = re.compile(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
 METRICS = ("mean_ms", "p99_ms", "worst_1pct_ms")
+FRAME_STATS = Path(__file__).resolve().parents[2] / "performance-budgets/scripts/frame_stats.py"
+
+
+def _frame_stats():
+    """performance-budgets' frame_stats.py: the one reader and per-run statistics for both."""
+    if not FRAME_STATS.is_file():
+        raise ValueError("perf_summary.py needs the performance-budgets skill installed next to "
+                         "gamedev-method; its scripts/frame_stats.py reads the runs.")
+    spec = importlib.util.spec_from_file_location("frame_stats", FRAME_STATS)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def read_run(path: Path) -> list[float]:
-    tokens = re.split(r"[\s,;]+", path.read_text(encoding="utf-8"))
-    values = [float(t) for t in tokens if NUMBER_RE.fullmatch(t)]
-    values = [v for v in values if v > 0]
-    if not values:
-        raise ValueError(f"{path} holds no positive numbers")
-    return values
+    stats = _frame_stats()
+    try:
+        return stats.read_run(path, None, 0)
+    except stats.InputError as exc:
+        raise ValueError(str(exc)) from exc
 
 
 def run_stats(values: list[float]) -> dict:
     ordered = sorted(values)
-    count = len(ordered)
-    p99_index = min(count - 1, math.ceil(0.99 * count) - 1)
-    worst = ordered[-max(1, math.ceil(count / 100)):]
-    return {"frames": count, "mean_ms": sum(ordered) / count, "p99_ms": ordered[p99_index],
-            "worst_1pct_ms": sum(worst) / len(worst), "max_ms": ordered[-1]}
+    p99_index = min(len(ordered) - 1, math.ceil(0.99 * len(ordered)) - 1)
+    stats = _frame_stats().run_stats(values)
+    return {"frames": stats["frames"], "mean_ms": stats["mean_ms"],
+            "p99_ms": ordered[p99_index], "worst_1pct_ms": stats["worst_1pct_ms"],
+            "max_ms": stats["max_ms"]}
 
 
 def across(runs: list[dict]) -> dict:

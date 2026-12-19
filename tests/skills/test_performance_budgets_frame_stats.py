@@ -70,3 +70,14 @@ def test_nan_and_negative_frame_times_are_bad_input(tmp_path):
         code, out = run(path, "--budget-ms", "16.6", "--json")
         assert code == 2, text
         assert "finite" in json.loads(out)["summary"]
+
+
+def test_comma_separated_text_with_a_header_is_read(tmp_path):
+    paths = []
+    for i in range(10):
+        path = tmp_path / f"run{i}.txt"
+        path.write_text("frame_ms\n10, 10; 10 12\n", encoding="utf-8")
+        paths.append(path)
+    code, out = run(*paths, "--budget-ms", "16.7", "--json")
+    assert code == 0, out
+    assert json.loads(out)["data"]["per_run"][0]["frames"] == 4

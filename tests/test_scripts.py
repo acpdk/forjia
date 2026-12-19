@@ -89,3 +89,34 @@ def test_size_ratchet_requires_lowering_the_baseline(tmp_path, monkeypatch):
     big.write_text("x = 1\n" * (check.MAX_LINES + 1))
     found = check.problems([big], {"big.py": check.MAX_LINES + 5})
     assert len(found) == 1 and "shrank" in found[0]
+
+
+def test_real_engines_fixtures_pass_the_asset_check(tmp_path, forjia):
+    real = load("real_engines")
+    image = real.png(tmp_path / "lantern.png")
+    model = real.gltf(tmp_path / "lantern.gltf")
+    code, envelope = forjia("asset", "check", image, model)
+    assert code == 0, envelope
+
+
+def test_real_engines_plans_every_engine_and_refuses_bad_input(tmp_path):
+    real = load("real_engines")
+    for engine in real.ENGINES:
+        labels = [label for label, _, _ in real.steps(engine, tmp_path / engine, tmp_path, None)]
+        assert labels[0] == "project.create" and labels[-1] == "logs"
+    unreal = real.steps("unreal", tmp_path / "u", tmp_path, tmp_path / "cpp")
+    assert unreal[0][0] == "project.info" and any(s[0] == "play bridge" for s in unreal)
+    assert real.main(["--engines", "cryengine", "--out", str(tmp_path / "a")]) == 2
+    (tmp_path / "full").mkdir()
+    (tmp_path / "full" / "x").write_text("x", encoding="utf-8")
+    assert real.main(["--engines", "godot", "--out", str(tmp_path / "full")]) == 2
+
+
+def test_e2e_checker_reports_each_missing_piece(tmp_path, capsys):
+    check = load("check_e2e_run")
+    assert check.main([str(tmp_path), "--since", "2026-12-01"]) == 2
+    (tmp_path / "game.yaml").write_text("name: lantern-keeper\n", encoding="utf-8")
+    capsys.readouterr()
+    assert check.main([str(tmp_path), "--since", "2026-12-01"]) == 1
+    result = __import__("json").loads(capsys.readouterr().out)
+    assert [c["ok"] for c in result["data"]["checks"]] == [False] * 5

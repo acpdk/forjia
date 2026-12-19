@@ -17,7 +17,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_install.py::test_instructions_block_is_added_refreshed_and_removed
 - Test: tests/test_install.py::test_no_instructions_flag_and_codex_override_warning
 - Test: tests/test_config_files.py::test_backup_never_overwrites_a_different_backup
-- Not tested: a copied skill folder edited by the user is removed on uninstall (D1)
+- Test: tests/test_install.py::test_edited_copy_survives_uninstall_and_reinstall
+- Test: tests/test_install.py::test_copy_without_hash_is_compared_with_its_source
 
 ## G2. Every command answers with one JSON envelope and a documented exit code
 
@@ -28,7 +29,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_engines.py::test_godot_logs_without_project_is_bad_input
 - Test: tests/test_install.py::test_damaged_manifest_is_bad_input
 
-## G3. A dry run writes and launches nothing
+## G3. A dry run writes, launches and opens nothing
 
 - Test: tests/test_project.py::test_init_dry_run_writes_nothing
 - Test: tests/test_install.py::test_copy_mode_and_dry_run
@@ -38,6 +39,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_lean.py::test_map_dry_run_writes_nothing
 - Test: tests/test_lean.py::test_tokens_estimate_and_dry_run
 - Test: tests/test_play.py::test_run_dry_run_hides_the_token_and_launches_nothing
+- Test: tests/test_play.py::test_run_dry_run_opens_no_socket
 - Test: tests/test_play.py::test_bridge_install_never_overwrites
 
 ## G4. Creating an engine project never overwrites existing files

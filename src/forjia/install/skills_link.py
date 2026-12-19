@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 import shutil
 from dataclasses import dataclass
@@ -64,6 +65,32 @@ def _existing(source: Path, dest: Path, copy: bool, owned: bool, dry_run: bool) 
         result = place(source, dest, copy, owned=False, dry_run=False)
         return LinkResult("refreshed", dest, result.mode, result.warning)
     return LinkResult("refreshed", dest, "copy" if copy else "symlink")
+
+
+def tree_hash(folder: Path) -> str:
+    """SHA-256 over every file's relative path and bytes, in sorted order."""
+    digest = hashlib.sha256()
+    for path in sorted(p for p in folder.rglob("*") if p.is_file() and not p.is_symlink()):
+        digest.update(path.relative_to(folder).as_posix().encode("utf-8") + b"\0")
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def edited_copy(dest: Path, entry: dict) -> bool:
+    """True when dest is a copied folder whose files differ from what forjia copied.
+
+    The manifest records `hash` for copies since 0.2; older entries are compared with their
+    source folder, and a missing source counts as edited so nothing is lost.
+    """
+    if dest.is_symlink() or not dest.is_dir():
+        return False
+    expected = entry.get("hash")
+    if expected is None:
+        source = Path(entry.get("source", ""))
+        if not source.is_dir():
+            return True
+        expected = tree_hash(source)
+    return tree_hash(dest) != expected
 
 
 def remove(dest: Path) -> None:

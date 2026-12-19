@@ -124,15 +124,24 @@ def _place_all(agent_id, scope, skills_src, dest_root, copy, existing, dry_run):
     folders = skills_link.skill_folders(skills_src) if skills_src.is_dir() else []
     for folder in folders:
         dest = dest_root / folder.name
-        owned = manifest.owns_path(existing, dest)
+        owned_entry = manifest.skill_entry(existing, dest)
+        owned = owned_entry is not None
+        if owned and skills_link.edited_copy(dest, owned_entry):
+            counts["kept-edited"] = counts.get("kept-edited", 0) + 1
+            warnings.append(f"{dest} was edited after forjia copied it; left untouched. Move "
+                            "your changes elsewhere and delete it to get the new version.")
+            continue
         result = skills_link.place(folder, dest, copy, owned, dry_run)
         counts[result.action] = counts.get(result.action, 0) + 1
         if result.warning:
             warnings.append(result.warning)
         # A link that was already there before forjia ever ran is the user's: never record it.
         if result.action in SKILL_ACTIONS and (result.action != "present" or owned):
-            entries.append({"kind": "skill", "agent": agent_id, "scope": scope,
-                            "path": str(dest), "source": str(folder), "mode": result.mode})
+            entry = {"kind": "skill", "agent": agent_id, "scope": scope,
+                     "path": str(dest), "source": str(folder), "mode": result.mode}
+            if result.mode == "copy" and not dry_run:
+                entry["hash"] = skills_link.tree_hash(dest)
+            entries.append(entry)
     return counts, entries, warnings
 
 
@@ -140,20 +149,30 @@ def uninstall(agents: str | None = None, scope: str | None = None,
               dry_run: bool = False) -> Envelope:
     entries = manifest.read()
     wanted = set(agents.split(",")) if agents and agents != "auto" else None
-    keep, removed, warnings = [], [], []
+    keep, removed, edited, warnings = [], [], [], []
     for entry in entries:
         selected = (wanted is None or entry.get("agent") in wanted) and (
             scope is None or entry.get("scope") == scope)
         if not selected:
             keep.append(entry)
             continue
+        target = entry.get("path") or entry.get("file")
+        # An edited copy now belongs to the user: forget it, never delete it.
+        if entry["kind"] == "skill" and skills_link.edited_copy(Path(entry["path"]), entry):
+            edited.append(target)
+            warnings.append(f"{target} was edited after forjia copied it; left untouched. "
+                            "Delete it by hand if you no longer need your changes.")
+            continue
         warnings += _undo(entry, dry_run)
-        removed.append(entry.get("path") or entry.get("file"))
+        removed.append(target)
     if not dry_run:
         manifest.write(keep)
     verb = "Would remove" if dry_run else "Removed"
-    return ok(f"{verb} {len(removed)} item(s) that forjia had installed.",
-              {"removed": removed, "kept": len(keep), "dry_run": dry_run}, warnings)
+    summary = f"{verb} {len(removed)} item(s) that forjia had installed."
+    if edited:
+        summary += f" Kept {len(edited)} edited skill copy(ies)."
+    return ok(summary, {"removed": removed, "kept": len(keep), "kept_edited": edited,
+                        "dry_run": dry_run}, warnings)
 
 
 def _undo(entry: dict, dry_run: bool) -> list[str]:

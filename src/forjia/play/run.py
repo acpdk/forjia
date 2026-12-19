@@ -30,6 +30,8 @@ ENGINES = ("godot", "threejs", "web", "unity", "unreal")
 EXIT_GRACE_S = 30
 
 
+DRY_RUN_ADDRESS = "127.0.0.1:<port>:<token>"
+
 def godot_command(project: Path, route: dict, address: str, render: bool, record: Path | None,
                   build: str | None) -> list[str]:
     from forjia.engines.godot.backend import GodotBackend
@@ -131,14 +133,15 @@ def play(route_path: str, engine: str | None = None, project: str | None = None,
     route = routes.load(route_path)
     name, root = _engine_and_project(engine, project)
     folder = _out_dir(out, route)
+    recording = (folder / "replay") if record else None
+    if dry_run:
+        # No session: a dry run opens no socket and starts nothing.
+        shown = COMMANDS[name](root, route, DRY_RUN_ADDRESS, render, recording, build)
+        return ok(f"Would start {name} and play {route['level']} ({route['policy']}).",
+                  {"command": shown, "out": str(folder), "dry_run": True})
     session = Session()
     try:
-        recording = (folder / "replay") if record else None
         command = COMMANDS[name](root, route, session.address(), render, recording, build)
-        if dry_run:
-            shown = [a.replace(session.token, "<token>") for a in command]
-            return ok(f"Would start {name} and play {route['level']} ({route['policy']}).",
-                      {"command": shown, "out": str(folder), "dry_run": True})
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "route.json").write_text(json.dumps(route, indent=1), encoding="utf-8")
         log_path = folder / "engine.log"

@@ -26,7 +26,7 @@ by `forjia mcp`.
 | `forjia env detect` | OS, architecture, CPU, RAM, GPU, installed tools and versions, package managers, agents and configured MCP servers |
 | `forjia doctor` | Checks that forjia, skills, MCP registration and the tools in `game.yaml` all respond |
 | `forjia install [--agents auto\|LIST] [--scope user\|project] [--copy] [--dry-run]` | Links (or copies) every skill into each detected agent's skill folder and registers the MCP server |
-| `forjia uninstall [--agents ...] [--scope ...]` | Removes what `install` added, nothing else |
+| `forjia uninstall [--agents ...] [--scope ...]` | Removes what `install` added, nothing else; a copied skill the user edited since (content hash in the manifest) is kept and listed in `data.kept_edited` |
 | `forjia project init [--answers FILE]` | Writes `game.yaml` from answers (JSON/YAML) after validating them |
 | `forjia project validate [PATH]` | Validates `game.yaml` against `schemas/game.schema.json` |
 | `forjia setup plan` / `forjia setup apply [--yes]` | Tools and plugins for `game.yaml` (see `tool-setup`); `plan` lists actions and one-time prerequisites, `apply` performs the safe ones (downloads, Godot addons and export templates, Unreal plugins) and prints the rest as steps |

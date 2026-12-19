@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from conftest import run_script_with_limits
+
 SKILL = Path(__file__).resolve().parents[2] / "skills/mechanics-design"
 SCRIPT = SKILL / "scripts/check_mechanics.py"
 EXAMPLE = json.loads((SKILL / "assets/mechanics-sheet.json").read_text(encoding="utf-8"))
@@ -339,10 +341,10 @@ def test_bad_input_exits_2(tmp_path, text):
     assert result["ok"] is False
 
 
-def test_too_large_file_exits_2(tmp_path):
+def test_too_large_file_exits_2(tmp_path, capsys):
     path = tmp_path / "big.json"
-    path.write_text('{"mechanics": [], "notes": "' + "x" * 2_100_000 + '"}', encoding="utf-8")
-    code, out = run(path, "--json")
+    path.write_text('{"mechanics": [], "notes": "' + "x" * 2_000 + '"}', encoding="utf-8")
+    code, out = run_script_with_limits(SCRIPT, [path, "--json"], capsys, MAX_BYTES=1_000)
     assert code == 2
     assert "larger than" in json.loads(out)["summary"]
 
