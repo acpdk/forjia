@@ -159,6 +159,8 @@ fix late."
 - `game-feel`: local-only hit-stop and cosmetic-first feedback.
 - `accessibility`: chat alternatives and communication options.
 - `playtesting`: remote sessions under real latency.
+- `netcode-authoritative`, `rollback-netcode`, `deterministic-simulation`: building the model
+  chosen here (server authority with prediction, rollback, or lockstep).
 - `decision-cards`: how every question here is asked.
 
 ## Sources

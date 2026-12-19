@@ -207,6 +207,8 @@ overheat."
 - `engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`, `engine-cryengine`,
   `engine-threejs`: the `forjia engine` operations (`run`, `capture`, `logs`, `build`) used to
   reproduce and measure.
+- `lod-hlod`, `vegetation-foliage`, `crowd-simulation`: the usual fixes when many objects or
+  agents are the cost.
 - `decision-cards`: how every question here is asked.
 
 ## Sources

@@ -159,6 +159,8 @@ is what players notice. New models and textures are checked against the limits a
 - `blender-modeling`, `textures-to-engine`: making assets that fit.
 - `release-checklist`: final measurement on each platform.
 - `settings-and-options`: graphics presets and the frame cap, each measured against these budgets.
+- `lod-hlod`, `vegetation-foliage`, `open-world-streaming`, `net_budget` in
+  `netcode-authoritative`: per-system plans checked against these budgets.
 - `decision-cards`: how every question here is asked.
 
 ## Sources

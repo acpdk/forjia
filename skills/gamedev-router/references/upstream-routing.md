@@ -138,6 +138,11 @@ part of the work comes up.
 | `visual-novel` | visual novel, VN, dating sim, routes and endings, save-anywhere, backlog, skip read-only, typewriter text, Ren'Py; `*.rpy` | `dialogue-systems` + `save-systems` + `ui-hud-design` |
 | `survival-crafting` | survival game, Minecraft-, Valheim- or Don't Starve-like, gathering, crafting recipes, tech tree, carry weight, spoilage, hunger, temperature, base building | `save-systems` + `godot-resources`/`unity-scriptableobjects` + `procedural-gen` + `ui-hud-design` |
 | `puzzle` | puzzle game, match-3 cascades, Sokoban, nonogram/Picross, Sudoku, unique solution, exact undo, solver-checked levels, unsolvable level | `godot-tilemap`/`unity-tilemap-2d` + `level-design` + `game-feel` |
+| `strategy-rts` | RTS, 4X, tactics, StarCraft- or Age of Empires-like, unit counters, build orders, fog of war, economy rates, "one unit wins everything" | `pathfinding` + `crowd-simulation` + `economy-and-balancing` + `deterministic-simulation` (lockstep) |
+| `racing` | racing game, kart racer, time trial, racing line, lap and checkpoint order, rubber-banding, AI drivers, track width | `vehicle-physics` + `camera-systems` + `game-feel` + `level-design` |
+| `fighting-game` | fighting game, frame data, startup/active/recovery, frame advantage, hitboxes and hurtboxes, combos, input buffer, motion inputs | `rollback-netcode` + `deterministic-simulation` + `input-systems` + `combat-design` |
+| `stealth` | stealth game, Thief- or Hitman-like, vision cones, light and noise, suspicion meter, alert states, guards forget too fast | `ai-behavior-design` + `game-ai` + `level-design` + `pathfinding` |
+| `metroidvania` | metroidvania, ability gates, backtracking, world map, save rooms, sequence breaks, "players get stuck" | `level-design` + `platformer` + `save-systems` + `camera-systems` |
 
 Plain "inventory" belongs to neither genre alone: items, equipment and rarity go to `rpg`;
 gathering, stacks, weight, spoilage and recipes go to `survival-crafting`. Ask if the request

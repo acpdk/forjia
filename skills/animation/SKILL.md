@@ -167,6 +167,8 @@ enemy attack can be answered and that you get control back before each animation
 - `vfx`: telegraph and impact effects synced to frame data.
 - Engine animation skills (`godot-animation`, `unity-animation`, and others): state machines and
   animation events.
+- `inverse-kinematics`, `procedural-animation`, `motion-matching`, `ragdoll-physics`: runtime
+  layers on top of authored clips (foot placement, springs, pose search, physical reactions).
 - `decision-cards`: how every question here is asked.
 
 ## Sources

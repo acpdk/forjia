@@ -207,6 +207,8 @@ the end and can't get stuck."
 - `narrative-structure`, `quest-design`: story beats and objectives placed in the level.
 - `playtesting`: the observation sessions that validate guidance.
 - Upstream `platformer`, `camera-systems`: jump tuning and what the camera shows.
+- `metroidvania`, `stealth`, `racing`, `strategy-rts`: genre layouts;
+  `terrain-systems` for outdoor ground and `pathfinding` for where agents can go.
 - `decision-cards`: how every question here is asked.
 
 ## Sources

@@ -150,6 +150,7 @@ Only two enemies attack at once, while the others move around to keep pressure."
 - `level-design`: cover, sightlines and patrol routes in the space.
 - `dialogue-writing`: barks; `audio-mix`: making barks audible over combat.
 - `animation`: state poses and telegraph animations.
+- `stealth`: detection and alert states; `pathfinding` and `crowd-simulation` for movement.
 - `decision-cards`: how every question here is asked.
 
 ## Sources

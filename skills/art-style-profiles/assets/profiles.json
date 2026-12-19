@@ -1,5 +1,5 @@
 {
-  "_about": "Starting values per art style family. shaders names the shader skills that build the family's look; style_profile.py show adds the engine's shader skill. Every number is common practice unless a source is named; tune it in docs/art-direction.md and record why. Budgets are per visible asset at the base resolution of each device profile.",
+  "_about": "Starting values per art style family. shaders names the shader skills that build the family's look; style_profile.py show adds the engine's shader skill. world names the skills that carry the look into terrain, foliage, distance and motion. Every number is common practice unless a source is named; tune it in docs/art-direction.md and record why. Budgets are per visible asset at the base resolution of each device profile.",
   "families": {
     "pixel-art": {
       "label": "Pixel art",
@@ -11,7 +11,8 @@
       },
       "engine": {"prefer": ["godot", "unity"], "avoid": ["unreal", "cryengine", "o3de"], "why": "dedicated 2D renderers with pixel snapping and nearest filtering"},
       "checks": {"pixel_grid": true, "max_colours": 64},
-      "shaders": ["shader-programming"]
+      "shaders": ["shader-programming"],
+      "world": ["procedural-animation"]
     },
     "illustrated-2d": {
       "label": "Illustrated 2D (vector, hand-drawn, cut paper)",
@@ -23,7 +24,8 @@
       },
       "engine": {"prefer": ["godot", "unity", "threejs"], "avoid": ["cryengine", "o3de"], "why": "2D tools and vector or atlas import"},
       "checks": {"min_value_spread": 60},
-      "shaders": ["shader-programming"]
+      "shaders": ["shader-programming"],
+      "world": ["procedural-animation"]
     },
     "low-poly": {
       "label": "Low poly",
@@ -35,7 +37,8 @@
       },
       "engine": {"prefer": ["godot", "threejs", "unity"], "avoid": ["cryengine"], "why": "light scenes; a high-end renderer adds cost without adding to the look"},
       "checks": {"min_value_spread": 70},
-      "shaders": ["shader-programming", "water-shaders"]
+      "shaders": ["shader-programming", "water-shaders"],
+      "world": ["terrain-systems", "vegetation-foliage", "lod-hlod"]
     },
     "cartoon": {
       "label": "Colourful cartoon (saturated, rounded, readable)",
@@ -47,7 +50,8 @@
       },
       "engine": {"prefer": ["godot", "unity", "unreal"], "avoid": ["cryengine"], "why": "any modern renderer holds the look; pick on scope and device"},
       "checks": {"min_saturation": 0.35, "min_value_spread": 80},
-      "shaders": ["toon-shading", "water-shaders"]
+      "shaders": ["toon-shading", "water-shaders"],
+      "world": ["procedural-animation", "terrain-systems", "vegetation-foliage", "lod-hlod"]
     },
     "toon": {
       "label": "Toon and cel shading",
@@ -59,7 +63,8 @@
       },
       "engine": {"prefer": ["godot", "unity", "unreal"], "avoid": ["cryengine"], "why": "needs a custom lit shader; all three allow one"},
       "checks": {"min_value_spread": 80},
-      "shaders": ["toon-shading", "water-shaders"]
+      "shaders": ["toon-shading", "water-shaders"],
+      "world": ["procedural-animation", "terrain-systems", "vegetation-foliage", "lod-hlod"]
     },
     "hand-painted": {
       "label": "Hand-painted",
@@ -71,7 +76,8 @@
       },
       "engine": {"prefer": ["godot", "unity", "threejs"], "avoid": ["cryengine"], "why": "unlit or simple lit shaders; the painting carries the look"},
       "checks": {"min_value_spread": 70},
-      "shaders": ["toon-shading", "water-shaders"]
+      "shaders": ["toon-shading", "water-shaders"],
+      "world": ["terrain-systems", "vegetation-foliage", "procedural-animation", "lod-hlod"]
     },
     "voxel": {
       "label": "Voxel",
@@ -83,7 +89,8 @@
       },
       "engine": {"prefer": ["godot", "unity", "threejs"], "avoid": ["cryengine"], "why": "chunk meshing in code; a light renderer is enough"},
       "checks": {"max_colours": 4096, "min_value_spread": 70},
-      "shaders": ["compute-shaders", "raymarching-sdf"]
+      "shaders": ["compute-shaders", "raymarching-sdf"],
+      "world": ["terrain-systems", "open-world-streaming", "lod-hlod"]
     },
     "retro-3d": {
       "label": "Retro 3D (late-1990s lo-fi)",
@@ -95,7 +102,8 @@
       },
       "engine": {"prefer": ["godot", "threejs", "unity"], "avoid": ["unreal", "cryengine"], "why": "a low internal resolution and custom vertex shaders are simple there"},
       "checks": {"min_value_spread": 60},
-      "shaders": ["shader-programming"]
+      "shaders": ["shader-programming"],
+      "world": ["lod-hlod", "inverse-kinematics"]
     },
     "realistic": {
       "label": "Realistic (PBR, photogrammetry, advanced lighting)",
@@ -107,7 +115,8 @@
       },
       "engine": {"prefer": ["unreal", "unity", "godot"], "avoid": ["threejs"], "why": "real-time GI, virtualised geometry and scanned libraries; Unreal at aa and aaa with a dedicated GPU"},
       "checks": {"min_value_spread": 90},
-      "shaders": ["water-shaders", "raymarching-sdf", "gpu-profiling"]
+      "shaders": ["water-shaders", "raymarching-sdf", "gpu-profiling"],
+      "world": ["terrain-systems", "vegetation-foliage", "lod-hlod", "open-world-streaming", "motion-matching", "inverse-kinematics", "ragdoll-physics"]
     }
   }
 }
