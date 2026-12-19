@@ -4,3 +4,7 @@ ferry.intro.002,player,What did the ferryman say last?,Player choice A,
 ferry.intro.003,harbour_master,"""Fog's got teeth this year."" Then he went quiet.",Answer to choice A; quoting someone,3.5
 bark.guard.alert.01,guard,There! By the crates!,Combat bark; guard spots the player,1.5
 bark.guard.alert.02,guard,"Movement, west side!",Combat bark variation,1.5
+bark.guard.alert.03,guard,Light's moving. Get over here!,Combat bark variation; calls an ally
+bark.guard.hurt_low.01,guard,I can't hold the gate alone!,Bark when the guard is below a quarter health; tells the player he is weak
+bark.guard.hurt_low.02,guard,"Get the captain. Now!",Low-health variation
+bark.guard.hurt_low.03,guard,"Back, back! Fall back!",Low-health variation; he retreats

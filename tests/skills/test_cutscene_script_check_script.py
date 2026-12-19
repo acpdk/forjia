@@ -1,0 +1,63 @@
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+SKILL = Path(__file__).resolve().parents[2] / "skills" / "cutscene-script"
+SCRIPT = SKILL / "scripts" / "check_script.py"
+LINES = SKILL.parents[0] / "dialogue-writing" / "assets" / "line-table.csv"
+
+
+def run(path, *extra):
+    result = subprocess.run([sys.executable, str(SCRIPT), str(path), *map(str, extra), "--json"],
+                            capture_output=True, text=True, check=False)
+    return result.returncode, json.loads(result.stdout)
+
+
+def test_bundled_script_passes_against_the_line_table():
+    code, out = run(SKILL / "assets" / "scene.fountain", "--lines", LINES)
+    assert code == 0, out
+    assert out["data"]["scenes"] == 2 and out["data"]["lines"] == 3
+
+
+def test_problems_are_found(tmp_path):
+    long_line = " ".join(["word"] * 400)
+    script = tmp_path / "act.fountain"
+    script.write_text(
+        "INT. CABIN - NIGHT\n\n"
+        "[[skip: no]]\n"
+        "[[control: none]]\n\n"
+        "HARBOUR MASTER\n"
+        "Three days and no crossing. [[line: ferry.intro.001]]\n\n"
+        "KEEPER\n"
+        f"{long_line}\n\n"
+        "KEEPER\n"
+        "Again. [[line: missing.one]]\n\n"
+        "KEEPER\n"
+        "Twice. [[line: missing.one]]\n",
+        encoding="utf-8")
+    code, out = run(script, "--lines", LINES)
+    text = "\n".join(out["data"]["problems"])
+    assert code == 1
+    for expected in ("no [[goal", "skip: no needs a reason", "text differs", "has no [[line",
+                     "not in the line table", "duplicate line id", "without player control",
+                     "ends with control: none"):
+        assert expected in text, expected
+
+
+def test_interactive_beat_resets_the_stretch(tmp_path):
+    words = " ".join(["word"] * 200)
+    script = tmp_path / "act.fountain"
+    script.write_text(
+        "EXT. PIER - DUSK\n\n[[goal: talk]]\n[[skip: yes]]\n[[control: none]]\n\n"
+        f"KEEPER\n{words} [[line: a.1]]\n\n[[interactive: the player answers]]\n\n"
+        f"KEEPER\n{words} [[line: a.2]]\n\n[[control: full]]\n", encoding="utf-8")
+    code, out = run(script)
+    assert code == 0, out
+    assert out["data"]["longest_no_control_s"] == 80
+
+
+def test_no_scene_is_bad_input(tmp_path):
+    script = tmp_path / "empty.fountain"
+    script.write_text("Title: nothing\n", encoding="utf-8")
+    assert run(script)[0] == 2

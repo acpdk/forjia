@@ -21,6 +21,15 @@ State keys the bot reads: `player.position` (required: `[x, y]` or `[x, y, z]`, 
 and `stuck` events for `level-design`), and `debug.cheats` (true once any cheat or debug command
 was used: the run cannot pass).
 
+Events the game logs for the writing checks (`narrative-review play`), when the game has
+dialogue or objectives:
+
+| Event | Fields | When |
+|---|---|---|
+| `line` | `id` (the line table id), `speaker` | each time a dialogue line or bark starts playing |
+| `control` | `player` (true or false) | when a cutscene or conversation takes control away and when it gives it back |
+| `objective` | `id`, `state` (`active`, `done`, `failed`, `removed`), `text` on `active` | when an objective is shown, finished or dropped |
+
 ## Protocol
 
 `forjia play run` listens on 127.0.0.1 with a random port and a one-time token, and starts the

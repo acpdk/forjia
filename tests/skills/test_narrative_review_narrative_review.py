@@ -1,0 +1,133 @@
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+SKILL = Path(__file__).resolve().parents[2] / "skills" / "narrative-review"
+SCRIPT = SKILL / "scripts" / "narrative_review.py"
+LINES = SKILL.parents[0] / "dialogue-writing" / "assets" / "line-table.csv"
+DIMENSIONS = ("voice", "subtext", "exposition", "brevity", "flow", "barks", "choices",
+              "ludonarrative", "environment", "systems_text", "tone")
+
+
+def run(*args):
+    result = subprocess.run([sys.executable, str(SCRIPT), "--json", *map(str, args)],
+                            capture_output=True, text=True, check=False)
+    return result.returncode, json.loads(result.stdout)
+
+
+def scored(review, score=3, **override):
+    data = json.loads(review.read_text(encoding="utf-8"))
+    for dim in DIMENSIONS:
+        data["scores"][dim] = {"score": override.get(dim, score),
+                               "evidence": "ferry.intro.001", "gap": "one more pass"}
+    review.write_text(json.dumps(data), encoding="utf-8")
+
+
+def test_bundled_table_prepares_without_flags(tmp_path):
+    out = tmp_path / "review.json"
+    code, env = run("prepare", LINES, "--out", out)
+    assert code == 0, env
+    assert env["data"]["flags"] == {}
+    review = json.loads(out.read_text(encoding="utf-8"))
+    assert set(review["scores"]) == set(DIMENSIONS)
+
+
+def test_flags_cap_scores(tmp_path):
+    table = tmp_path / "lines.csv"
+    rows = ["id,speaker,text,kind"]
+    rows += [f"a.{i},sage,As you know the fog came back. I am so sad about it.," for i in range(5)]
+    rows += ["bark.guard.spotted.01,guard,There!,bark",
+             "c.1.a,player,Yes.,choice",
+             "c.1.b,player,Tell me everything that happened at the docks last night.,choice"]
+    table.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    out = tmp_path / "review.json"
+    code, env = run("prepare", table, "--out", out)
+    assert code == 0
+    assert {"exposition", "subtext", "flow", "barks", "choices"} <= set(env["data"]["flags"])
+    scored(out, score=3)
+    code, env = run("verdict", out)
+    assert code == 1
+    assert any("above the cap" in p for p in env["data"]["problems"])
+
+
+def test_verdict_passes_and_reports_gaps(tmp_path):
+    out = tmp_path / "review.json"
+    run("prepare", LINES, "--out", out)
+    scored(out, score=3, voice=2)
+    code, env = run("verdict", out)
+    assert code == 0, env
+    assert env["data"]["widest_gaps"][0]["dimension"] == "voice"
+    assert 0 < env["data"]["percent"] < 100
+
+
+def test_verdict_rejects_missing_evidence_floor_and_too_many_na(tmp_path):
+    out = tmp_path / "review.json"
+    run("prepare", LINES, "--out", out)
+    data = json.loads(out.read_text(encoding="utf-8"))
+    for i, dim in enumerate(DIMENSIONS):
+        data["scores"][dim] = {"score": "n/a" if i < 4 else 1, "evidence": "",
+                               "gap": ""}
+    out.write_text(json.dumps(data), encoding="utf-8")
+    code, env = run("verdict", out)
+    text = "\n".join(env["data"]["problems"])
+    assert code == 1
+    for expected in ("n/a needs the reason", "no evidence", "must name what is missing",
+                     "under the floor", "at most 3"):
+        assert expected in text, expected
+
+
+def test_prepare_keeps_existing_scores(tmp_path):
+    out = tmp_path / "review.json"
+    run("prepare", LINES, "--out", out)
+    scored(out, score=4)
+    run("prepare", LINES, "--out", out)
+    assert json.loads(out.read_text(encoding="utf-8"))["scores"]["voice"]["score"] == 4
+
+
+def write_log(path, events):
+    path.write_text("\n".join(json.dumps({"run": "r1", **e}) for e in events) + "\n",
+                    encoding="utf-8")
+    return path
+
+
+def test_play_passes_on_a_clean_run(tmp_path):
+    log = write_log(tmp_path / "run.jsonl", [
+        {"t": 0, "event": "run_start"},
+        {"t": 5, "event": "objective", "id": "o1", "state": "active", "text": "Find the ferryman"},
+        {"t": 10, "event": "line", "id": "a.1"},
+        {"t": 20, "event": "control", "player": False},
+        {"t": 45, "event": "control", "player": True},
+        {"t": 90, "event": "line", "id": "a.1"},
+        {"t": 100, "event": "objective", "id": "o1", "state": "done"},
+        {"t": 110, "event": "run_end", "result": "win"}])
+    code, env = run("play", log)
+    assert code == 0, env
+    stats = next(iter(env["data"]["runs"].values()))
+    assert stats["longest_no_control_s"] == 25
+
+
+def test_play_finds_repeats_control_loss_and_missing_objectives(tmp_path):
+    log = write_log(tmp_path / "run.jsonl", [
+        {"t": 0, "event": "run_start"},
+        {"t": 10, "event": "line", "id": "bark.guard.spotted.01"},
+        {"t": 20, "event": "line", "id": "bark.guard.spotted.01"},
+        {"t": 90, "event": "objective", "id": "o1", "state": "active", "text": ""},
+        {"t": 100, "event": "control", "player": False},
+        {"t": 300, "event": "control", "player": True},
+        {"t": 310, "event": "run_end", "result": "win"}])
+    code, env = run("play", log)
+    text = "\n".join(env["data"]["problems"])
+    assert code == 1
+    for expected in ("repeated after", "without player control", "of the run without control",
+                     "no active objective", "no text"):
+        assert expected in text, expected
+
+
+def test_play_without_line_events_fails_and_bad_log_is_exit_2(tmp_path):
+    log = write_log(tmp_path / "run.jsonl", [{"t": 0, "event": "run_start"},
+                                             {"t": 5, "event": "run_end"}])
+    assert run("play", log)[0] == 1
+    bad = tmp_path / "bad.jsonl"
+    bad.write_text("{not json\n", encoding="utf-8")
+    assert run("play", bad)[0] == 2

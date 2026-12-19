@@ -135,6 +135,9 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Ending | "how does it end", multiple endings, final boss as climax | `endings` |
 | Quests | missions, side quests, journal | `quest-design` |
 | Dialogue | lines, barks, voice, choices | `dialogue-writing`, then `dialogue-systems` to implement |
+| Story scenes | cutscene script, story scene, intro or ending scene, "write the script" | `cutscene-script`, then `storyboard-and-previs` |
+| Game text | tutorial text, item descriptions, quest journal, menu wording, achievements, loading tips | `game-text` |
+| Writing quality | "is the writing good?", flat dialogue, characters sound alike, players skip the story | `narrative-review` |
 | Characters | look, silhouette, cast, shape language | `character-design` |
 | 3D models | model, mesh, low poly, LOD | `character-modeling`, `blender-modeling` |
 | Rig and animate | skeleton, walk cycle, attack animation | `blender-rigging-anim`, `animation` |
