@@ -33,6 +33,9 @@ uv run python scripts/ci.py fast    # what the required ci-fast check runs
 uv run python scripts/ci.py full    # adds the dependency audit (needs network)
 ```
 
+Engine changes for Unity or Unreal, and changes to one-shot runs, also need a run on a computer
+with the editors: [docs/REAL-ENGINE-TESTS.md](docs/REAL-ENGINE-TESTS.md).
+
 Fill in the pull request template, including **LLM use**. Every pull request gets an audit by an
 agent that did not write it; the guarantees in [docs/guarantees.md](docs/guarantees.md) and the
 debt in [docs/debt.md](docs/debt.md) stay up to date in the same pull request.

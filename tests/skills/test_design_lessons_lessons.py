@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from conftest import run_script_with_limits
+
 SKILL = Path(__file__).resolve().parents[2] / "skills/design-lessons"
 SCRIPT = SKILL / "scripts/lessons.py"
 CATALOGUE = SKILL / "assets/lessons.json"
@@ -258,9 +260,10 @@ def test_bad_catalogue_is_exit_2(tmp_path, content):
     assert result["ok"] is False
 
 
-def test_oversized_catalogue_is_exit_2(tmp_path):
-    path = write(tmp_path, "lessons.json", " " * 2_100_000 + "{}")
-    code, _ = run("--catalogue", path, "check")
+def test_oversized_catalogue_is_exit_2(tmp_path, capsys):
+    path = write(tmp_path, "lessons.json", " " * 2_000 + "{}")
+    code, _ = run_script_with_limits(SCRIPT, ["--catalogue", path, "check"], capsys,
+                                     MAX_BYTES=1_000)
     assert code == 2
 
 

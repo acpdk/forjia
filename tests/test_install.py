@@ -347,3 +347,73 @@ def test_no_instructions_flag_and_codex_override_warning(agents_home, forjia):
     forjia("uninstall")
     assert not (home / ".codex" / "AGENTS.md").exists()
     assert (home / ".codex" / "AGENTS.override.md").read_text() == "mine"
+
+
+def test_edited_copy_survives_uninstall_and_reinstall(agents_home, forjia):
+    home, source = agents_home
+    code, _ = forjia("install", "--agents", "codex", "--source", source, "--copy", "--no-mcp")
+    assert code == 0
+    alpha = home / ".agents" / "skills" / "alpha"
+    beta = home / ".agents" / "skills" / "beta"
+    assert all(e.get("hash") for e in manifest.read() if e["kind"] == "skill")
+    (alpha / "SKILL.md").write_text("my notes", encoding="utf-8")
+    (alpha / "extra.md").write_text("added by me", encoding="utf-8")
+
+    code, envelope = forjia("install", "--agents", "codex", "--source", source, "--copy",
+                            "--no-mcp")
+    assert code == 0
+    assert envelope["data"]["agents"]["codex"]["skills"].get("kept-edited") == 1
+    assert (alpha / "SKILL.md").read_text() == "my notes"
+
+    code, envelope = forjia("uninstall", "--dry-run")
+    assert envelope["data"]["kept_edited"] == [str(alpha)]
+    assert beta.is_dir()
+    code, envelope = forjia("uninstall")
+    assert code == 0, envelope
+    assert envelope["data"]["kept_edited"] == [str(alpha)]
+    assert (alpha / "extra.md").read_text() == "added by me"
+    assert not beta.exists()
+    assert manifest.read() == []
+
+
+def test_copy_without_hash_is_compared_with_its_source(agents_home, forjia):
+    home, source = agents_home
+    forjia("install", "--agents", "codex", "--source", source, "--copy", "--no-mcp")
+    entries = [{k: v for k, v in e.items() if k != "hash"} for e in manifest.read()]
+    manifest.write(entries)  # an install made before hashes were recorded
+    alpha = home / ".agents" / "skills" / "alpha"
+    (alpha / "SKILL.md").write_text("my notes", encoding="utf-8")
+    forjia("uninstall")
+    assert (alpha / "SKILL.md").read_text() == "my notes"
+    assert not (home / ".agents" / "skills" / "beta").exists()
+
+
+def test_copy_fallback_and_empty_folder_edit_are_kept(agents_home, forjia, monkeypatch):
+    home, source = agents_home
+
+    def no_symlinks(*args, **kwargs):
+        raise OSError("symlinks disabled")
+
+    monkeypatch.setattr(os, "symlink", no_symlinks)
+    code, envelope = forjia("install", "--agents", "codex", "--source", source, "--no-mcp")
+    assert code == 0 and any("Symlinks are not available" in w for w in envelope["warnings"])
+    assert all(e["mode"] == "copy" and e.get("hash") for e in manifest.read()
+               if e["kind"] == "skill")
+    alpha = home / ".agents" / "skills" / "alpha"
+    (alpha / "notes").mkdir()  # only an empty folder added: still an edit
+    code, envelope = forjia("uninstall")
+    assert envelope["data"]["kept_edited"] == [str(alpha)]
+    assert (alpha / "notes").is_dir()
+    assert not (home / ".agents" / "skills" / "beta").exists()
+
+
+def test_owned_skill_replaced_by_a_file_is_not_reported_refreshed(agents_home, forjia):
+    home, source = agents_home
+    forjia("install", "--agents", "codex", "--source", source, "--no-mcp")
+    alpha = home / ".agents" / "skills" / "alpha"
+    alpha.unlink()
+    alpha.write_text("mine", encoding="utf-8")
+    code, envelope = forjia("install", "--agents", "codex", "--source", source, "--no-mcp")
+    assert code == 0
+    assert envelope["data"]["agents"]["codex"]["skills"].get("skipped") == 1
+    assert alpha.read_text() == "mine"

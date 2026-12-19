@@ -86,3 +86,16 @@ def test_debt_no_table(tmp_path):
     path = tmp_path / "debt.md"
     path.write_text("# nothing")
     assert run("check_debt.py", path)[0] == 2
+
+
+def test_perf_reads_runs_with_performance_budgets_reader(tmp_path):
+    folder = tmp_path / "runs"
+    folder.mkdir()
+    files = []
+    for i in range(10):
+        path = folder / f"r{i}.csv"
+        path.write_text("frame,frame_ms\n" + "\n".join(f"{n},10" for n in range(100)))
+        files.append(path)
+    code, report = run("perf_summary.py", *files, "--budget-ms", "16.7")
+    assert code == 0, report
+    assert report["after"]["runs"][0]["frames"] == 100

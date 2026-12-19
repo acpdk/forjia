@@ -210,9 +210,9 @@ technical checks plus an in-engine or native-scale visual inspection.
 
 Last verified: 2026-11-30.
 
-- Scripts: Python 3.10+ with Pillow 10 to 13 (`scripts/requirements.txt` pins `Pillow>=10,<14`).
-  Pillow 13.0.0 is the latest release and requires Python 3.11+
-  (https://pypi.org/project/pillow/).
+- Scripts: Python 3.11+ with Pillow 13 (`scripts/requirements.txt` pins `Pillow>=13.0.0,<14`).
+  Earlier Pillow versions have critical CVEs (GHSA-8g5g-8vmr-9782); Pillow 13.0.0 requires
+  Python 3.11+ (https://pypi.org/project/pillow/).
 - Steam Content Survey: the generative AI section separates pre-generated content (made during
   development and shipped) from live-generated content (made while the game runs, which also
   needs a description of guardrails); AI tools used only for efficiency are not its focus

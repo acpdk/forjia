@@ -4,7 +4,9 @@
 Each input file is one run of the same route on the same machine and build. Accepted formats:
 - CSV with a frame-time column in milliseconds (frame_ms, frametime_ms, frame_time_ms, ms,
   FrameTime; or --column NAME);
-- plain text (or a .csv without a header) with one millisecond value per line;
+- plain text (or a .csv without a header) with millisecond values separated by new lines,
+  spaces, commas or semicolons, and an optional one-line header; a line such as "16,6" with
+  no "." is refused as a possible decimal comma;
 Blank lines and lines starting with # are skipped; NaN, infinity and negative values are refused.
 - JSON list of milliseconds, or an object with a `frames_ms` list.
 
@@ -36,6 +38,8 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 MAX_BYTES = 512_000_000  # about 40 hours at 60 fps as text; more is a wrong file
+SEPARATORS = re.compile(r"[\s,;]+")
+DECIMAL_COMMA = re.compile(r"\d,\d")  # "16,6" with no "." on the line: ambiguous, refused
 COLUMNS = ("frame_ms", "frametime_ms", "frame_time_ms", "ms", "frametime", "FrameTime")
 
 
@@ -44,7 +48,8 @@ class InputError(Exception):
 
 
 def read_run(path: Path, column: str | None, warmup: int) -> list[float]:
-    """Frame times in ms from one run file; also used by loading-and-streaming."""
+    """Frame times in ms from one run file; also used by loading-and-streaming and by
+    gamedev-method's perf_summary.py."""
     if not path.is_file():
         raise InputError(f"File not found: {path}")
     if path.stat().st_size > MAX_BYTES:
@@ -69,7 +74,13 @@ def read_run(path: Path, column: str | None, warmup: int) -> list[float]:
                              "pass --column")
         values = [float(row[name]) for row in reader if (row.get(name) or "").strip()]
     else:
-        values = [float(value) for line in lines for value in line.split()]
+        if lines and not any(_is_number(t) for t in SEPARATORS.split(lines[0].strip()) if t):
+            lines = lines[1:]  # a header such as "frame_ms"
+        if any(DECIMAL_COMMA.search(line) and "." not in line for line in lines):
+            raise InputError(f"{path.name}: '16,6' may be a decimal comma; write 16.6, or put a "
+                             "space after each comma that separates values")
+        values = [float(value) for line in lines for value in SEPARATORS.split(line.strip())
+                  if value]
     if any(not math.isfinite(v) or v < 0 for v in values):
         raise InputError(f"{path.name}: frame times must be finite numbers >= 0 ms")
     values = values[warmup:]

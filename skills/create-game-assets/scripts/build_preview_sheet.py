@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["Pillow>=10,<14"]
+# dependencies = ["Pillow>=13.0.0,<14"]
 # ///
 """Build a labelled nearest-neighbor contact sheet for raster game assets.
 

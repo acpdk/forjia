@@ -126,3 +126,16 @@ def test_unreal_release_maps_to_shipping():
 
     assert UNREAL_CONFIGS["release"] == "Shipping"
     assert UNREAL_CONFIGS["debug"] == "DebugGame"
+
+
+def test_forjia_unity_overrides_the_install_folders(tmp_path, monkeypatch):
+    from forjia.engines.unity import UnityBackend
+
+    editor = tmp_path / "Unity"
+    editor.write_text("", encoding="utf-8")
+    project = tmp_path / "game"
+    (project / "ProjectSettings").mkdir(parents=True)
+    (project / "ProjectSettings" / "ProjectVersion.txt").write_text(
+        "m_EditorVersion: 6000.7.0f1\n", encoding="utf-8")
+    monkeypatch.setenv("FORJIA_UNITY", str(editor))
+    assert UnityBackend(project)._editor("test") == str(editor)

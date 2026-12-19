@@ -56,5 +56,6 @@ def merge(existing: list[dict], added: list[dict]) -> list[dict]:
     return list(by_key.values())
 
 
-def owns_path(entries: list[dict], path: Path) -> bool:
-    return any(e["kind"] == "skill" and Path(e["path"]) == path for e in entries)
+def skill_entry(entries: list[dict], path: Path) -> dict | None:
+    return next((e for e in entries if e["kind"] == "skill" and Path(e["path"]) == path), None)
+

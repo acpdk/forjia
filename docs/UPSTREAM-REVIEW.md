@@ -36,7 +36,7 @@ Last verified is upstream's own date in each skill's Version notes.
 | `bevy-ecs` | engines | 2026-11-30 | adopted | unchanged |
 | `camera-systems` | craft | 2026-11-30 | adopted | ForjIA companions added |
 | `card-game` | genres | 2026-11-11 | adopted | ForjIA companions added, renamed links |
-| `create-game-assets` | craft | 2026-11-30 | adopted | ForjIA companions added, renamed links |
+| `create-game-assets` | craft | 2026-11-30 | adopted | ForjIA companions added, renamed links; Pillow floor raised to 13.0.0 for GHSA-8g5g-8vmr-9782 (requires-python kept at upstream's >=3.10; Pillow 13 itself needs 3.11) |
 | `defold-core` | engines | 2026-12-14 | adopted | renamed links |
 | `dialogue-systems` | craft | 2026-11-30 | adopted | ForjIA companions added, renamed links |
 | `ebitengine-game` | engines | 2026-12-14 | adopted | renamed links |
