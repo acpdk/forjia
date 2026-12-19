@@ -295,9 +295,10 @@ def test_godot_bot_finishes_the_fixture_level(tmp_path, forjia):
 
 
 def _global_playwright() -> Path | None:
-    if not shutil.which("npm") or not shutil.which("node"):
+    npm = shutil.which("npm")  # npm.cmd on Windows, which subprocess cannot find by name
+    if not npm or not shutil.which("node"):
         return None
-    root = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True,
+    root = subprocess.run([npm, "root", "-g"], capture_output=True, text=True,
                           check=False).stdout.strip()
     found = Path(root) / "playwright"
     return found if root and found.is_dir() else None
