@@ -3,7 +3,8 @@
 
 The log is a JSON list of objects with non-empty `date` (YYYY-MM-DD), `skill`, `question` and
 `choice` strings, and optional `recommended` and `reason` (strings), `free_text`, `reopen`,
-`kickoff`, `auto` and `phase_stop` (booleans). A question repeated without `reopen: true` is
+`kickoff`, `from_prompt` (a kickoff answer taken from the opening message, not asked), `auto`
+and `phase_stop` (booleans). A question repeated without `reopen: true` is
 reported, because it was asked twice, unless it is `auto` (the same question can come back in a
 long run). With --oneshot-since DATE (the brief's kickoff date), every entry from that day on
 must be `kickoff: true` (a card of the kickoff round) or `auto: true`: a one-shot run asks
@@ -28,7 +29,7 @@ for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
 
 REQUIRED = ("date", "skill", "question", "choice")
-BOOLEANS = ("free_text", "reopen", "auto", "kickoff", "phase_stop")
+BOOLEANS = ("free_text", "reopen", "auto", "kickoff", "from_prompt", "phase_stop")
 STRINGS = ("recommended", "reason")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 

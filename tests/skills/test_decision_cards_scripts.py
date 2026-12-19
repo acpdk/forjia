@@ -157,6 +157,14 @@ def test_one_shot_run_asks_nothing_after_the_kickoff(tmp_path):
     assert run(LOG, good, "--oneshot-since", "17-12-2026")[0] == 2
 
 
+def test_kickoff_answer_taken_from_the_opening_message(tmp_path):
+    taken = dict(ENTRY, date="2026-12-17", kickoff=True, from_prompt=True)
+    good = write(tmp_path, "good.json", json.dumps([taken]))
+    assert run(LOG, good, "--oneshot-since", "2026-12-17")[0] == 0
+    typed = write(tmp_path, "typed.json", json.dumps([dict(taken, from_prompt="yes")]))
+    assert run(LOG, typed)[0] == 1
+
+
 def test_auto_fields_are_typed_and_reasons_warned(tmp_path):
     no_reason = dict(ENTRY, auto=True)
     code, out = run(LOG, write(tmp_path, "d.json", json.dumps([no_reason])), "--json")

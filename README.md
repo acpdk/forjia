@@ -128,6 +128,9 @@ Open your AI agent in an empty folder and say what you want:
 
 > I want to make a small 3D game about a lighthouse keeper.
 
+A first message that already gives the seed, the look, the size and the rest saves cards and
+gives a sharper game: the guide and a template to copy are in **[docs/PROMPTS.md](docs/PROMPTS.md)**.
+
 The `gamedev-start` skill checks your computer and asks every question once, as decision cards:
 a true thing of yours (the seed), the feeling, an odd rule, 2D or 3D, look, size, platforms,
 engine, tools, what the game should contain, how much polish, and what "finished" means. Each
@@ -244,7 +247,7 @@ uv run python scripts/ci.py fast   # lint, sizes, guarantees, skills, catalog, t
 | `evals/one-shot/` | Example briefs, from a jam web game to an AAA online game |
 | `tests/` | Toolkit, skill scripts and vendored upstream tests |
 | `scripts/` | CI checks and the repository settings script |
-| `docs/` | Usage guide, agent install prompt, models, architecture, contract, toolkit, foundations, guarantees, debt, roadmap |
+| `docs/` | Usage guide, first-prompt guide, agent install prompt, models, architecture, contract, toolkit, foundations, guarantees, debt, roadmap |
 
 Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 

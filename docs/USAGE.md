@@ -142,6 +142,10 @@ prepares no store page; the full game does, if you asked for one.
 The seed, the feeling and the odd rule shape every later card and every creative task. A
 specific answer gives a game nobody else would make; a vague one gives the genre's default.
 
+You can give these answers in your first message instead of card by card: the kickoff records
+each clear one, asks only the rest and reads everything back before building. What to write and
+a template to copy: [PROMPTS.md](PROMPTS.md).
+
 | Question | Weak answer | Strong answer |
 |---|---|---|
 | Seed: one true thing of yours | "I like the sea" | "My grandfather kept a radio on all night in case a boat called; it never did." |

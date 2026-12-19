@@ -96,7 +96,9 @@ starts, and none is asked again later; a phased run only adds the key cards of i
    never offer the genre's most common choice as the recommended one without a reason. In one shot or by phases, ask every card of the
    [one-shot round](assets/interview.md#one-shot-round) back to back, grouped up to three or
    four per prompt when the tool allows, and do no other work in between. Record each answer
-   with `"kickoff": true`. The device card decides the whole design, not only the builds: PC
+   with `"kickoff": true`. A card the opening message already answers clearly is not asked
+   again: record it with `"from_prompt": true` and read it back in the start card
+   ([the interview](assets/interview.md#rules)). The device card decides the whole design, not only the builds: PC
    at 1920x1080 is the default, and a mobile game is designed for touch, short sessions and the
    phone's limits from the first mechanic (`platform-profile`). Only the pitch, the seed and its details, the banned clichés, the loved references and team
    and time are open questions. Accept "you decide" and take the
@@ -196,6 +198,8 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
   `ram_gb` from `env detect`; the script applies the rule.
 - **Installing tools as soon as they are found missing** → the person did not agree → show the plan,
   wait for yes.
+- **Asking again what the opening message already said** → the person repeats themselves and
+  stops trusting the round → record it as `from_prompt` and read it back in the start card.
 - **`project.create` uses a different version than `game.yaml`** → the default version may lag →
   always pass `--version`.
 - **"AAA" heard as "make it realistic"** → the run aims at tidy, empty scenes → ask the AAA look
