@@ -3,13 +3,16 @@
 
 The log is a JSON list of objects with non-empty `date` (YYYY-MM-DD), `skill`, `question` and
 `choice` strings, and optional `recommended` and `reason` (strings), `free_text`, `reopen`,
-`kickoff`, `from_prompt` (a kickoff answer taken from the opening message, not asked), `auto`
-and `phase_stop` (booleans). A question repeated without `reopen: true` is
+`kickoff`, `from_prompt` (a kickoff answer taken from the opening message, not asked),
+`inferred` (a kickoff answer inferred from the opening message or decided from its goal, not
+asked), `auto` and `phase_stop` (booleans). A question repeated without `reopen: true` is
 reported, because it was asked twice, unless it is `auto` (the same question can come back in a
 long run). With --oneshot-since DATE (the brief's kickoff date), every entry from that day on
 must be `kickoff: true` (a card of the kickoff round) or `auto: true`: a one-shot run asks
 nothing after the kickoff round. Add --phased for a phased run, which may also ask the key cards
-of its phase stops (`phase_stop: true`). An `auto` entry without a `reason` is a warning.
+of its phase stops (`phase_stop: true`). An `auto` entry without a `reason` is a warning; an
+`inferred` entry without `kickoff: true` or without a `reason` is a problem, because the start
+card must say why it was assumed.
 
 Usage: check_decisions.py LOG.json [--json] [--oneshot-since YYYY-MM-DD [--phased]]
 Exit codes: 0 the log passes, 1 the log has problems, 2 bad input.
@@ -29,7 +32,7 @@ for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
 
 REQUIRED = ("date", "skill", "question", "choice")
-BOOLEANS = ("free_text", "reopen", "auto", "kickoff", "from_prompt", "phase_stop")
+BOOLEANS = ("free_text", "reopen", "auto", "kickoff", "from_prompt", "inferred", "phase_stop")
 STRINGS = ("recommended", "reason")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -45,6 +48,13 @@ def entry_problems(index: int, entry: object) -> list[str]:
               if key in entry and not isinstance(entry[key], str)]
     found += [f"entry {index}: '{key}' must be true or false" for key in BOOLEANS
               if key in entry and not isinstance(entry[key], bool)]
+    if entry.get("inferred") is True:
+        if entry.get("kickoff") is not True:
+            found.append(f"entry {index}: 'inferred' is only for kickoff answers; "
+                         "add 'kickoff': true")
+        if not (isinstance(entry.get("reason"), str) and entry["reason"].strip()):
+            found.append(f"entry {index}: 'inferred' needs a 'reason' that quotes the prompt "
+                         "or names its goal")
     return found
 
 

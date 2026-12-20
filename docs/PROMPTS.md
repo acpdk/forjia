@@ -3,10 +3,11 @@
 Contents: why the first message matters, what to put in it, a template to copy, a full example,
 other prompts, what to leave out.
 
-"Make me a game" works: the kickoff round (`gamedev-start`) asks every question as a card and
-"you decide" takes the recommended option. A first message that already answers those cards
-does better. The kickoff records each clear answer as given, asks only what is missing or
-unclear, and reads everything back on the start card before building. The answers become
+"Make me a game" works: the kickoff (`gamedev-start`) reads the message, however short, for
+what it says, what it implies and the goal behind it, decides what it can, and asks only the
+few cards that would change the game (at most four in one prompt). Everything else is read back
+on the start card, where one tap changes any answer. A first message that already answers
+those cards does better: fewer guesses, often no key questions at all. The answers become
 `.forjia/brief.json`, and every task, review and the final report are judged against it.
 
 Write in any language. Answers do not need to follow the template's order or labels; the
@@ -66,7 +67,7 @@ Finished when: <check 1>; <check 2>; <check 3>.
 Never: ...
 ```
 
-Leave out any line you do not care about: that card is asked, and "you decide" still works.
+Leave out any line you do not care about: the kickoff decides it from the rest of your message and shows it on the start card, where you can change it.
 
 ## A full example
 

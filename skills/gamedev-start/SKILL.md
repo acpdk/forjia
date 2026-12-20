@@ -2,9 +2,9 @@
 name: gamedev-start
 description: >
   Starts a new game from nothing for a person who knows no game tools: detects the computer,
-  asks every question in one kickoff round (build mode, reach, a personal seed, the feeling, an
-  odd rule, 2D or 3D, genre, style, size, PC or mobile and screens, content, what "done"
-  means), recommends an engine, writes game.yaml and the brief, creates the project and hands
+  reads the opening prompt however short, asks only the few cards that change the game and
+  decides the rest, in one kickoff round (mode, reach, a personal seed, feeling, odd rule,
+  2D or 3D, genre, style, size, device, content, what "done" means), recommends an engine, writes game.yaml and the brief, creates the project and hands
   the run to game-orchestrator (one shot, or phased with key cards after each phase), or works
   step by step. Use for
   "I want to make a game", "make me a game", "which engine". Not for an existing project (use
@@ -21,6 +21,13 @@ kickoff round, the answers become `.forjia/brief.json`, and `game-orchestrator` 
 game from it without stopping. Phased mode has the same kickoff and run, plus a stop after each
 key phase where the person answers only a few key cards. The reach card decides whether the run
 builds the whole game or first a finished trial of one level or a few.
+
+Most people write a short, vague first prompt and do not know which choices matter. So before
+any card, read the opening message word by word and build a card plan
+([reading the prompt](assets/reading-the-prompt.md)): what it says, what it implies, the goal
+behind it, any personal seed, and asks that work against that goal. Ask only the few cards
+that would change the game the person pictures (at most four, in one prompt), decide the rest
+with judgment, and show every answer on the start card, where one tap changes any of them.
 
 ## When to use
 
@@ -47,6 +54,12 @@ offers "you decide" on every card.
 
 Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
 free "Other" option. The full wording and examples are in [the interview](assets/interview.md).
+
+*Always* means the answer is always needed, not that the card is always shown. The card plan
+([reading the prompt](assets/reading-the-prompt.md)) shows a card only when the opening message
+neither answers nor implies it and a different answer would change the game; every other
+answer is inferred or decided and read back on the start card. Permissions are never inferred
+as yes, and the start card is always shown.
 
 In one-shot and phased mode all of them are asked in the kickoff round, before any building
 starts, and none is asked again later; a phased run only adds the key cards of its phase stops
@@ -88,7 +101,13 @@ starts, and none is asked again later; a phased run only adds the key cards of i
 
 1. **Detect.** Run `forjia env detect > .forjia/env.json` (create `.forjia/` first). Read OS,
    `ram_gb`, `gpus` (empty list means no dedicated GPU found), installed tools and package managers.
-2. **Interview.** Follow [the interview](assets/interview.md): one decision card per topic, plain
+2. **Read the prompt.** Before any card, read the whole opening message as in
+   [reading the prompt](assets/reading-the-prompt.md) and write the card plan: said, implied
+   (with quoted evidence), decided, asked. Keep any personal seed verbatim. Where a literal ask
+   works against the person's goal, make the version that serves the goal the recommended
+   option and keep theirs as the second. With a one-word prompt the plan still decides most
+   cards; ask the rest in one key-questions prompt of at most four cards.
+3. **Interview.** Follow [the interview](assets/interview.md) for the cards the plan asks: one decision card per topic, plain
    words, an example game for each option, the recommended option first and always a free
    "Other" option. Ask the mode card first, then (one shot or phased) the reach card. Right after the idea, ask the
    [soul questions](assets/interview.md#11-soul-game-soul) (seed, feeling, odd rule) in every mode:
@@ -104,7 +123,7 @@ starts, and none is asked again later; a phased run only adds the key cards of i
    and time are open questions. Accept "you decide" and take the
    recommended option. Explain scope tiers with the table in the script, then confirm the tier.
    Record each answer in `.forjia/decisions.json` (`decision-cards`).
-3. **Recommend the engine.** Run
+4. **Recommend the engine.** Run
    `python scripts/recommend_engine.py --env .forjia/env.json --dims 3d --scope indie --targets windows,linux --paid-ok yes --style low-poly`
    (fill in their answers; add `--prefer ENGINE` when they named one). `--style` takes the look
    card's family: realistic 3D at aa or aaa leans to Unreal when the computer can run it
@@ -113,30 +132,30 @@ starts, and none is asked again later; a phased run only adds the key cards of i
    blockers. Ask the engine card: the first choice (recommended) and one or two alternatives, one
    sentence each, plus "Other". Their named engine wins unless it is blocked on their OS; then
    say why and offer the best alternative.
-4. **Propose the tool chain.** Pick only the tools the game needs (see Defaults). Write a draft
+5. **Propose the tool chain.** Pick only the tools the game needs (see Defaults). Write a draft
    `game.yaml` with them, then run `forjia setup plan` to list missing tools with the exact
    install command for their OS and package manager (from `env/tools.yaml`). Show the list
    and ask the tools card (install all / only the essentials / show me each, plus "Other").
    **Install nothing until the person says yes.** On yes: `forjia setup apply --dry-run`, then
    `forjia setup apply --yes`. Steps marked for the user go to them as a numbered list.
-5. **Write `game.yaml`.** Fill an answers file as in [answers format](references/answers-format.md)
+6. **Write `game.yaml`.** Fill an answers file as in [answers format](references/answers-format.md)
    (with `game.platform` from the device and screen cards),
    then `forjia project init --answers .forjia/answers.json --dry-run`, then without `--dry-run`.
    Validate: `forjia project validate`. Fix every problem before continuing.
-6. **Create the engine project.** `forjia engine project.create --name NAME --template 2d|3d --version VERSION`.
+7. **Create the engine project.** `forjia engine project.create --name NAME --template 2d|3d --version VERSION`.
    Always pass `--version` with the version from `game.yaml`. For engines marked *Manual* in the
    contract (CryEngine), give the numbered steps and then check that the project file exists.
-7. **Repository.** `git init` if needed; `forjia setup apply --yes` writes `.gitattributes` and
+8. **Repository.** `git init` if needed; `forjia setup apply --yes` writes `.gitattributes` and
    `.gitignore` for the engine (Git LFS for binaries). Hand LFS details to `tool-setup`.
-8. **Method and plan.** Step by step (`guided`): for indie and above, fill the game sheet with
+9. **Method and plan.** Step by step (`guided`): for indie and above, fill the game sheet with
    `game-sheet-template` and set the first milestone with `scope-and-milestones`; for jam, write
    the one-page pitch only. In every scope, no code is written before the core-loop card passes
    (`fun-review`): the loop, why it is fun, reference games (start from the person's loved
    references) and every core anti-pattern answered. One shot or phased: skip this step; those
    are tasks in the plan (`mechanics` writes the card).
-9. **Verify.** Run `verify` steps 2–5 on the empty project (it must open headless and log no
+10. **Verify.** Run `verify` steps 2–5 on the empty project (it must open headless and log no
    errors), then `forjia doctor`. Report with the plain-language summary below.
-10. **Handoff (one shot or phased).** Write `.forjia/brief.json` from the answers
+11. **Handoff (one shot or phased).** Write `.forjia/brief.json` from the answers
     (format in the `game-orchestrator` skill, `brief-format` reference), with today's date,
     `mode` and `reach`, the `soul` object (seed verbatim, core emotion, odd rule, the person's
     details and banned clichés, `seed_source`) and the `platform` profiles from the device and
@@ -175,7 +194,7 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
 
 | Scope | What changes |
 |---|---|
-| jam | Short interview: the pitch and the *Always* cards; skip references, paid tools and team. Engine the person already has, else three.js for a browser-only game, else Godot. Guided: hand to `game-jam` (it owns the deadline) after step 6. One shot: continue to step 10 like any scope. |
+| jam | Short interview: the pitch and the *Always* cards; skip references, paid tools and team. Engine the person already has, else three.js for a browser-only game, else Godot. Guided: hand to `game-jam` (it owns the deadline) after step 7. One shot: continue to step 11 like any scope. |
 | indie | Full interview. Game sheet and asset list. Tests set up with the project. |
 | aa | Full interview plus team size and roles. Reference hardware written down. CI planned at start. Engine version pinned in its own commit. |
 | aaa | As aa, plus platform holders' developer programs named early and a reviewer agent checking the engine choice. In one shot the milestones are checkpoints of the same run, not pauses. |
@@ -201,6 +220,15 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
   `ram_gb` from `env detect`; the script applies the rule.
 - **Installing tools as soon as they are found missing** → the person did not agree → show the plan,
   wait for yes.
+- **Asking every card of the round because the prompt was short** → twenty cards bore and
+  confuse a person who could not explain the idea in the first place → read the prompt,
+  infer and decide what you can, ask at most four key cards, and let the start card carry the
+  rest ([reading the prompt](assets/reading-the-prompt.md)).
+- **Obeying a literal ask that defeats the person's goal** (an MMO alone, AAA on a weak
+  laptop, a copy of a named game) → the run fails or makes a game they did not want → make the
+  version that serves the goal the recommended option, keep theirs second, one sentence why.
+- **Inferring without evidence** → the start card reads like a stranger's game → infer only
+  what you can quote from the message, and decide the rest from the goal you read.
 - **Asking again what the opening message already said** → the person repeats themselves and
   stops trusting the round → record it as `from_prompt` and read it back in the start card.
 - **`project.create` uses a different version than `game.yaml`** → the default version may lag →
@@ -245,10 +273,12 @@ The empty project opens without errors; next we make the first playable piece."
 
 ## Resources
 
-- [interview](assets/interview.md): the question script with plain explanations. Read before step 2.
-- [engine matrix](assets/engine-matrix.md): OS, hardware, target and cost criteria. Read at step 3
+- [interview](assets/interview.md): the question script with plain explanations. Read before step 3.
+- [reading the prompt](assets/reading-the-prompt.md): how to turn a short or vague opening
+  message into a card plan, the question budget and asks that work against the goal. Read at step 2.
+- [engine matrix](assets/engine-matrix.md): OS, hardware, target and cost criteria. Read at step 4
   and when the person asks why.
-- [answers format](references/answers-format.md): example answers file for `forjia project init`. Read at step 5.
+- [answers format](references/answers-format.md): example answers file for `forjia project init`. Read at step 6.
 - `scripts/recommend_engine.py`: ranks engines from `env detect` plus answers. `--help`, `--json`; exit 0 ok, 1 no engine fits, 2 bad input.
 
 ## Related skills

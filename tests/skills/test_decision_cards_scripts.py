@@ -165,6 +165,19 @@ def test_kickoff_answer_taken_from_the_opening_message(tmp_path):
     assert run(LOG, typed)[0] == 1
 
 
+def test_kickoff_answer_inferred_from_the_opening_message(tmp_path):
+    inferred = dict(ENTRY, date="2026-12-17", kickoff=True, inferred=True,
+                    reason="'to play on the bus' implies a phone")
+    good = write(tmp_path, "good.json", json.dumps([inferred]))
+    assert run(LOG, good, "--oneshot-since", "2026-12-17")[0] == 0
+    no_reason = {k: v for k, v in inferred.items() if k != "reason"}
+    code, out = run(LOG, write(tmp_path, "nr.json", json.dumps([no_reason])), "--json")
+    assert code == 1 and "needs a 'reason'" in json.loads(out)["problems"][0]
+    late = dict(inferred, kickoff=False)
+    code, out = run(LOG, write(tmp_path, "late.json", json.dumps([late])), "--json")
+    assert code == 1 and "only for kickoff" in json.loads(out)["problems"][0]
+
+
 def test_auto_fields_are_typed_and_reasons_warned(tmp_path):
     no_reason = dict(ENTRY, auto=True)
     code, out = run(LOG, write(tmp_path, "d.json", json.dumps([no_reason])), "--json")

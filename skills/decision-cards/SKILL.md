@@ -50,7 +50,9 @@ This skill (`decision-cards`) is the format. Its own choice is how many cards to
 
 1. **One shot: answer it yourself.** With `collaboration.mode: oneshot` or `phased`, cards are
    shown only in the kickoff round (`gamedev-start`), and their entries carry `"kickoff": true`
-   (plus `"from_prompt": true` when the opening message already answered the card unasked);
+   (plus `"from_prompt": true` when the opening message already answered the card unasked, or
+   `"inferred": true` with a quoting `reason` when the card plan inferred or decided it,
+   `gamedev-start` reading the prompt);
    a phased run also shows the key cards of each phase stop, asked by `game-orchestrator` alone,
    and their entries carry `"phase_stop": true`. After `.forjia/brief.json` exists, never show a card:
    take the option the brief or the pillars imply, else the recommended one, record it with
