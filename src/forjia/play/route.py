@@ -28,14 +28,19 @@ from forjia.envelope import BadInput
 
 POLICIES = ("scripted", "explore", "random", "single")
 STEP_OPS = ("go", "talk", "press", "hold", "wait", "expect", "capture", "explore")
-TOP_KEYS = {"level", "start", "policy", "controls", "goal", "timeout_s", "stuck_s", "reach",
-            "steps", "seed", "action", "frames_per_tick", "fps", "notes", "allow_deaths"}
+TOP_KEYS = {"level", "start", "policy", "controls", "goal", "goal_at", "timeout_s", "stuck_s",
+            "reach", "steps", "seed", "action", "frames_per_tick", "fps", "notes", "allow_deaths"}
+# "any": the run wins the first tick the goal holds (levels). "end": the goal is checked only
+# after every step passed, so a test case cannot win before its checks ran (feature-qa).
+GOAL_AT = ("any", "end")
+# Steps that walk the player; a route without them may leave out controls.move (a menu test).
+WALK_OPS = ("go", "talk", "explore")
 FORBIDDEN = {"set", "teleport", "warp", "cheat", "command", "console", "eval", "exec", "call",
              "spawn", "give", "god", "noclip", "kill", "load_checkpoint"}
 TARGET_RE = re.compile(r"^[A-Za-z0-9_.:-]+\*?$")
 NAME_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 DEFAULTS = {"policy": "scripted", "timeout_s": 300.0, "stuck_s": 8.0, "reach": 1.5, "seed": 1,
-            "frames_per_tick": 6, "fps": 60, "allow_deaths": 0}
+            "frames_per_tick": 6, "fps": 60, "allow_deaths": 0, "goal_at": "any"}
 MAX_TIMEOUT_S = 6 * 3600
 
 
@@ -69,14 +74,15 @@ def control_names(controls: dict) -> set[str]:
     return names
 
 
-def _controls_problems(controls) -> list[str]:
+def _controls_problems(controls, walks: bool) -> list[str]:
     if not isinstance(controls, dict) or not controls:
         return ["controls: give at least the move controls, e.g. "
                 '{"move": ["move_left", "move_right", "move_up", "move_down"]}']
     problems = []
     move = controls.get("move")
     if move is None:
-        problems.append("controls.move is missing: the bot needs to walk")
+        if walks:
+            problems.append("controls.move is missing: the bot needs to walk")
     elif isinstance(move, list):
         if not 2 <= len(move) <= 6 or not all(isinstance(m, str) and m for m in move):
             problems.append("controls.move: a list of 2 to 6 action names")
@@ -144,10 +150,18 @@ def problems(route) -> list[str]:
     if policy not in POLICIES:
         found.append(f"policy must be one of {', '.join(POLICIES)}")
     controls = route.get("controls")
-    found += _controls_problems(controls)
+    raw_steps = route.get("steps", [])
+    walks = policy != "scripted" or not isinstance(raw_steps, list) or any(
+        isinstance(step, dict) and any(op in step for op in WALK_OPS) for step in raw_steps)
+    found += _controls_problems(controls, walks)
     if not _flat(route.get("goal")):
         found.append('goal is required: the state that means the level is finished, e.g. '
                      '{"level.complete": true}')
+    if route.get("goal_at", "any") not in GOAL_AT:
+        found.append("goal_at must be 'any' (win when the goal first holds) or 'end' (check the "
+                     "goal only after every step passed)")
+    if route.get("goal_at") == "end" and policy != "scripted":
+        found.append("goal_at 'end' needs a scripted route: it waits for the steps")
     limits = {"timeout_s": (1, MAX_TIMEOUT_S), "stuck_s": (0.5, 600), "reach": (0.01, 1e6),
               "frames_per_tick": (1, 120), "fps": (10, 240), "seed": (0, 2**31),
               "allow_deaths": (0, 1000)}

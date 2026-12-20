@@ -99,6 +99,8 @@ class Bot:
         self.step_op: str | None = None
         self.log_handle = None
         self.game_state = None
+        # A route with goal_at "end" (a test case) may only win after every step passed.
+        self.goal_armed = route.get("goal_at", "any") != "end"
 
     # -- low level ------------------------------------------------------------------------
 
@@ -141,7 +143,7 @@ class Bot:
                 raise Outcome("lose", "the player died", position=self.position())
         elif self.state.get("player.dead") is not True:
             self._dead = False
-        if matches(self.state, self.route["goal"]):
+        if self.goal_armed and matches(self.state, self.route["goal"]):
             raise Outcome("win", "goal reached")
         if self.t >= float(self.route["timeout_s"]):
             raise Outcome("timeout", f"the goal was not reached in {self.route['timeout_s']} s")
@@ -380,13 +382,16 @@ class Bot:
             elif op == "explore":
                 self.explore(arg.get("talk", []), arg.get("skip", []), reach)
         self.step_index = self.step_op = None
+        self.goal_armed = True
         self.idle(SETTLE_S)
         raise Stuck("end of route", "the steps ended and the goal was not reached")
 
     def play(self) -> None:
         policy = self.route["policy"]
         self.tick()
-        self.calibrate()
+        # A menu or test route that never walks has no move controls and nothing to learn.
+        if "move" in self.route["controls"]:
+            self.calibrate()
         if policy == "scripted":
             self.run_steps()
         elif policy == "explore":

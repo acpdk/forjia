@@ -1,0 +1,19 @@
+{
+ "level": "qa.item.main_menu.settings",
+ "start": "res://main/main.tscn",
+ "goal_at": "end",
+ "controls": {"up": "ui_up", "down": "ui_down", "accept": "ui_accept", "back": "ui_cancel"},
+ "goal": {"ui.screen": "main_menu", "ui.focus": "settings"},
+ "timeout_s": 30,
+ "steps": [
+  {"wait": {"ui.screen": "main_menu"}, "timeout_s": 10, "note": "boot, splash and title pass"},
+  {"expect": {"ui.focus": "continue"}},
+  {"press": "ui_down"}, {"press": "ui_down"}, {"press": "ui_down"},
+  {"expect": {"ui.focus": "settings"}},
+  {"press": "ui_accept"},
+  {"wait": {"ui.screen": "settings", "ui.focus": "audio"}, "timeout_s": 2},
+  {"capture": "settings-open"},
+  {"press": "ui_cancel"},
+  {"wait": {"ui.screen": "main_menu"}, "timeout_s": 2}
+ ]
+}

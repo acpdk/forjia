@@ -93,7 +93,10 @@ send its work to a fresh reviewer.
 6. **Gates without people**: the fun gate runs in bot mode (bot playthroughs measured from
    JSONL logs plus a reviewer verdict); a bot plays every level through the game's own controls
    in any engine and the build passes only when every level is finished from its start without
-   cheats (`playthrough-bot`); captures are judged beside the concept art by a reviewer with
+   cheats (`playthrough-bot`); a test plan built from the mechanics sheet and the menu flow
+   gives every mechanic, limit, combination, menu screen, button, cancel and game flow its own
+   bot case that checks the state before and after the input, and the release waits until
+   every case passes on the release build (`feature-qa`); captures are judged beside the concept art by a reviewer with
    vision (`visual-review`); every "the person confirms" step goes to a reviewer agent.
    Steps that need the person's own accounts or money (store uploads) become handoffs.
 7. **Report**: `docs/one-shot-report.md` lists the acceptance evidence, every decision taken

@@ -238,6 +238,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  feature-qa:
+    layer: core
+    source: forjia
+    review: forjia
   fighting-game:
     layer: genres
     source: forjia

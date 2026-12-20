@@ -211,7 +211,12 @@ with four policies (scripted, random, greedy, single) and writes `.forjia/bot-ru
 the music and sounds are heard; a full run goes from the title to the ending, once per device
 profile with that profile's input scheme. Report numbers, not
 impressions; file every blocker as an issue with steps to reproduce, so the orchestrator can turn
-it into a task. In the soul and cohesion review, put the captures of the title, every level, the
+it into a task. Completion is not correctness: a level route never opens Settings or retries
+after a death, so the test plan (`feature-qa`) has one case per mechanic, mechanic limit,
+combination, menu screen, button, cancel and game flow, each a bot route that checks the state
+before and after the input. Write expectations from the design files (`docs/mechanics.json`,
+`docs/menu-flow.json`), never from what the game does now, and file every failing case as an
+issue under `requests`. In the soul and cohesion review, put the captures of the title, every level, the
 HUD, the menus and the ending side by side with every music cue and the effects, and judge each
 against every cohesion rule of its domain (`check_soul.py cohesion`).
 
@@ -226,7 +231,10 @@ yourself; for a task that touches music, sound or the flow between states, re-ru
 performance, check it against every profile of `docs/platform.json`: work done for one device
 only when the brief has two, a touch control under the plan's size, or a phone profile that
 copies the PC one is a `fix`. A game state with no music, a sound that never plays, or a
-change that removed either is a `fix`. In a 3D game, a player, character, creature or key object
+change that removed either is a `fix`. For a task that touches mechanics, menus, settings, save or
+the flow between screens, re-run `qa_cases.py check` with `--only` the kinds it touches
+(`feature-qa`): a failing or never-run case, a case route whose expectation was weakened to
+match the game, or a button on screen that is missing from `docs/menu-flow.json` is a `fix`. In a 3D game, a player, character, creature or key object
 shown as an engine primitive (capsule, cube, sphere, cylinder) or built from them is a `fix`,
 whatever the report says; re-run `check_model_map.py files` and `scenes` and look at the
 captures. For a task that writes dialogue, story scenes, quests or game text, you are the
