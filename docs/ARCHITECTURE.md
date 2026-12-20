@@ -62,9 +62,12 @@ from start to release without stopping. Modelled on long autonomous runs with a 
 (Codex persistent mode) and on orchestrators that give each worker a file-ownership contract and
 send its work to a fresh reviewer.
 
-1. **Kickoff** (`gamedev-start`): one round of decision cards: build mode, reach, idea, look,
-   size, platforms, engine, tools, content, polish (`effort`), what "finished" means (acceptance
-   criteria) and store pages. The answers become `game.yaml` (`collaboration.mode: oneshot` or
+1. **Kickoff** (`gamedev-start`): the opening message is read for what it says, implies and
+   aims at ([reading the prompt](../skills/gamedev-start/assets/reading-the-prompt.md)); at most
+   four key cards are asked in one prompt, the rest is inferred or decided and read back on the
+   start card. The choices cover build mode, reach, idea, look, size, platforms, engine, tools,
+   content, polish (`effort`), what "finished" means (acceptance criteria) and store pages. The
+   answers become `game.yaml` (`collaboration.mode: oneshot` or
    `phased`) and `.forjia/brief.json`. In one shot nothing is asked after the start card; a
    phased run adds four phase stops to the plan (after design, the fun gate, production and
    polish), tasks the orchestrator handles itself by asking one to three key cards, and every
@@ -90,8 +93,9 @@ send its work to a fresh reviewer.
    each finished phase gets a git tag and a token report; milestones in `game.yaml` move as
    phases finish. A new session resumes from the plan, and `forjia supervise` starts that
    session by itself when one ends early, so a long run continues without a person.
-6. **Gates without people**: the fun gate runs in bot mode (bot playthroughs measured from
-   JSONL logs plus a reviewer verdict); a bot plays every level through the game's own controls
+6. **Gates without people**: a core-loop card (`docs/core-loop.json`) is checked before any
+   code, and the fun gate runs in bot mode (bot playthroughs measured from JSONL logs plus a
+   fresh reviewer's rubric verdict, `fun-review`); a bot plays every level through the game's own controls
    in any engine and the build passes only when every level is finished from its start without
    cheats (`playthrough-bot`); a test plan built from the mechanics sheet and the menu flow
    gives every mechanic, limit, combination, menu screen, button, cancel and game flow its own
