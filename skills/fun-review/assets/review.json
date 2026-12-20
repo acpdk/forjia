@@ -1,0 +1,27 @@
+{
+  "reviewer": "fresh game-reviewer agent, fun-review round 2",
+  "logs": [".forjia/bot-runs/fun-round-2/"],
+  "measures": {
+    "seconds_to_first_action": 2.1,
+    "seconds_to_first_success": 31.0,
+    "longest_quiet_seconds": 74.0,
+    "same_success_streak": 4,
+    "seconds_fail_to_play": 2.6,
+    "spike_rooms": 0,
+    "runs": 60
+  },
+  "failed_rules": [],
+  "caps": {},
+  "scores": {
+    "core_loop": {"score": 3, "evidence": "loop closes in 38 s median (bot log); captures 01-03", "gap": "the refill at the end of the loop has no sound", "lessons": ["vary-the-thirty-seconds"]},
+    "first_minute": {"score": 3, "evidence": "first action 2.1 s, first secret 31 s (measures)", "gap": "the first secret is easy to miss in 1 run in 5", "lessons": ["teach-through-the-first-level"]},
+    "choices": {"score": 3, "evidence": "detour picked in 46% of greedy runs; upgrade picks 40/60", "gap": "the gauge does not show the detour's cost before the choice", "lessons": ["interesting-decisions"]},
+    "mastery": {"score": 2, "evidence": "skill gap 0.12 in .forjia/fun-gate.json round 2", "gap": "greedy and random play still look alike on floor 1", "lessons": []},
+    "feel": {"score": 3, "evidence": "capture 04: lamp lights on the press frame with a sound", "gap": "the dodge has no wind-up but no landing sound either", "lessons": ["responsive-controls"]},
+    "pacing": {"score": 3, "evidence": "longest quiet stretch 74 s; calm stairwell after each dark room", "gap": "floor 2 has two dark rooms in a row with no rest", "lessons": ["peaks-and-valleys"]},
+    "variety": {"score": 2, "evidence": "same success streak 4; only moths appear before floor 3", "gap": "wind rooms should come by loop 6, not floor 3", "lessons": ["vary-the-thirty-seconds"]},
+    "fairness": {"score": 3, "evidence": "retry in 2.6 s; no spike rooms", "gap": "moth contact is hard to read in the dark", "lessons": ["instant-retry"]},
+    "rewards": {"score": 3, "evidence": "a secret every 1.5 rooms on average (success events)", "gap": "secrets give oil only; one in five could change the lamp", "lessons": []},
+    "respect": {"score": 4, "evidence": "no grind, no currency, restart under 3 s, no tutorial text", "gap": "", "lessons": ["grind-as-filler"]}
+  }
+}

@@ -12,7 +12,7 @@ Every entry in `assets/lessons.json` has:
 |---|---|
 | `id` | kebab-case name; use it in cards, reviews and records |
 | `kind` | `pattern` (worked) or `anti-pattern` (failed) |
-| `area` | one of 13 areas, from `onboarding` to `production` |
+| `area` | one of 16 areas, from `core-loop` to `production` |
 | `title` | the lesson in a few words |
 | `summary` | what the source says, paraphrased, one or two sentences |
 | `when_to_use` / `why_it_fails` | when a pattern fits; why an anti-pattern hurts |

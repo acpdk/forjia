@@ -113,6 +113,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Soul | "it feels generic", "give it soul", "avoid clichés", "make it personal", style bible | `game-soul` |
 | Mechanics | rules, player actions, choices, difficulty, progression, rewards | `mechanics-design`, `design-lessons` |
 | Fun | "is it fun?", "it's not fun", prototype test, keep or drop an idea | `find-the-fun` |
+| Fun quality | "it's boring", "feels off", repetitive, unfair, "avoid the classic mistakes", core loop before code | `fun-review`, `design-lessons` |
 | Levels | layout, map, dungeon, "players get lost", "boring level" | `level-design`, `tilemaps` |
 | Feel | "floaty", "no impact", juice, screen shake, coyote time | `game-feel` |
 | Combat | enemies, bosses, damage, "too hard", "unfair hit" | `combat-design`, `ai-behavior-design` |

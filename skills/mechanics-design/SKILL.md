@@ -190,6 +190,7 @@ and difficulty, upgrades and rewards are fair, with no tricks to push people to 
 ## Related skills
 
 - `platform-profile`: what each device (PC, mobile) changes in the rules.
+- `fun-review`: the core-loop card checked before code, and the fun scores after play.
 - `design-pillars`: pillars, aesthetics and the core loop this sheet traces back to.
 - `find-the-fun`: judges each prototype and owns the keep, change or kill gate.
 - `design-lessons`: what past games got right and wrong, to borrow or avoid.

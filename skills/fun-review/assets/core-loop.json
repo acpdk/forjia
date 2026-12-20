@@ -1,0 +1,62 @@
+{
+  "game": "Lantern Keeper",
+  "scope": "indie",
+  "pillars": ["P1-light-is-life", "P2-every-room-a-secret", "P3-calm-not-cruel"],
+  "loop": [
+    {"step": "Read the dark room and the oil gauge", "verb": "look"},
+    {"step": "Choose a path: the safe route or a detour into the dark", "verb": "decide"},
+    {"step": "Spend oil to light the way and dodge the moths", "verb": "light"},
+    {"step": "Find a secret or the stairs, refill a little oil", "verb": "collect"}
+  ],
+  "loop_seconds": 40,
+  "why_fun": {
+    "text": "Players enjoy rationing lamp oil because every detour into the dark is a bet that a secret is worth the light.",
+    "pillar": "P1-light-is-life",
+    "aesthetic": "discovery"
+  },
+  "first_minute": {
+    "plan": "The game opens in a dim room with the lamp already in hand; the first press lights a glowing crack that hides the first secret, found within half a minute.",
+    "first_action_s": 3,
+    "first_success_s": 30
+  },
+  "choices": [
+    {
+      "id": "detour",
+      "tradeoff": "a detour can hide a secret but costs oil the stairs may need",
+      "best_when": "the gauge is above half, or the room shows a glowing crack",
+      "feedback": "the secret chimes and the oil gauge visibly drops by the detour's cost"
+    },
+    {
+      "id": "upgrade",
+      "tradeoff": "a wider light reveals more but burns faster; a slower wick lasts but shows less",
+      "best_when": "wide light in open floors, slow wick in long corridors",
+      "feedback": "the light cone and the burn rate change on screen at once"
+    }
+  ],
+  "variation": [
+    {"after_loops": 3, "change": "moths that are drawn to the light"},
+    {"after_loops": 6, "change": "rooms with wind that flickers the lamp"},
+    {"after_loops": 10, "change": "a flooded floor where oil floats and burns"}
+  ],
+  "references": [
+    {
+      "game": "Spelunky",
+      "what_it_does_well": "every room asks whether the loot is worth the risk",
+      "lessons": ["interesting-decisions", "instant-retry"]
+    },
+    {
+      "game": "Left 4 Dead",
+      "what_it_does_well": "pressure rises and falls so rests feel earned",
+      "lessons": ["peaks-and-valleys"]
+    }
+  ],
+  "anti_patterns": {
+    "same-loop-same-context": "a new room element every three loops (variation list)",
+    "obvious-best-choice": "the detour is only worth it above half oil; the upgrade depends on the floor shape",
+    "flat-intensity": "each floor ends in a calm lit stairwell after the darkest room",
+    "floaty-or-laggy-controls": "the lamp lights on the frame of the press, with a sound",
+    "cheap-deaths-long-restarts": "running out of oil restarts the room in under 3 s",
+    "grind-as-filler": "no currency to farm; oil only comes from exploring",
+    "unskippable-tutorial": "no tutorial text; the first room teaches the lamp"
+  }
+}

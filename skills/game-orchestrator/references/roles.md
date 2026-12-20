@@ -135,7 +135,10 @@ designs as numbers and rules a programmer and a bot can test, not adjectives. A 
 when the bot finishes it, its bot deaths match the planned intensity and the level-design review
 gate passes, not when it looks finished. Build each level from its entry in
 `docs/levels/progression.json` (the mechanic it introduces, what it builds on, its difficulty),
-never as a game of its own. Tie every choice to a pillar id from `docs/design.md`. Give each
+never as a game of its own. Before any code, write `docs/core-loop.json` (`fun-review`): the
+loop, why it is fun, reference games and how it avoids each core anti-pattern of the
+`design-lessons` catalogue; "it will be fun" is not a design. Tie every choice to a pillar id
+from `docs/design.md`. Give each
 rule and level the per-device values of `docs/platform.json`: on mobile, fewer simultaneous
 actions, aim help, wider windows and levels short enough for one session.
 
@@ -227,8 +230,13 @@ captures. For a task that writes dialogue, story scenes, quests or game text, yo
 fresh narrative reviewer (`narrative-review`): run `narrative_review.py prepare` on its tables,
 score every dimension in `.forjia/narrative/review.json` against the rubric with line ids as
 evidence, and run `verdict` and `play`; writing that only passes the format checks scores 2 at
-most, and a dimension under the floor is a `fix`. Change nothing else. Answer as JSON, and
-nothing else:
+most, and a dimension under the floor is a `fix`. For the `mechanics`, `core-loop`, `fun-gate`,
+`polish` and `final-review` tasks, you are the fresh fun reviewer (`fun-review`): check
+`docs/core-loop.json` with `fun_review.py loop`, run `fun_review.py play` on the task's bot logs
+with `--out .forjia/fun/review.json`, watch the captures, write your role in `reviewer` and score
+every dimension against its rubric with evidence and lesson ids, then run `verdict`; a loop that
+only runs without errors scores 2 at most, and a failed play rule or a dimension under the
+floor is a `fix`. Change nothing else. Answer as JSON, and nothing else:
 
 ```json
 {"task": "level-03", "verdict": "accept",

@@ -130,7 +130,10 @@ starts, and none is asked again later; a phased run only adds the key cards of i
    `.gitignore` for the engine (Git LFS for binaries). Hand LFS details to `tool-setup`.
 8. **Method and plan.** Step by step (`guided`): for indie and above, fill the game sheet with
    `game-sheet-template` and set the first milestone with `scope-and-milestones`; for jam, write
-   the one-page pitch only. One shot or phased: skip this step; those are tasks in the plan.
+   the one-page pitch only. In every scope, no code is written before the core-loop card passes
+   (`fun-review`): the loop, why it is fun, reference games (start from the person's loved
+   references) and every core anti-pattern answered. One shot or phased: skip this step; those
+   are tasks in the plan (`mechanics` writes the card).
 9. **Verify.** Run `verify` steps 2–5 on the empty project (it must open headless and log no
    errors), then `forjia doctor`. Report with the plain-language summary below.
 10. **Handoff (one shot or phased).** Write `.forjia/brief.json` from the answers

@@ -16,6 +16,12 @@ They are cited as reports, and the summary only says what the report says.
 
 ## Checked sources
 
+- Alexander, L. "GDC 2012: Sid Meier on how to see games as sets of interesting decisions", Game Developer, 2012-03-07. https://www.gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions
+  Lessons: `interesting-decisions`, `obvious-best-choice`.
+- Booth, M. "The AI Systems of Left 4 Dead", Valve, AIIDE 2009 keynote slides. https://cdn.fastly.steamstatic.com/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf
+  Lessons: `peaks-and-valleys`, `flat-intensity`.
+- Kietzmann, L. "Half-Minute Halo: An Interview with Jaime Griesemer", Engadget, 2011-07-14. https://www.engadget.com/2011-07-14-half-minute-halo-an-interview-with-jaime-griesemer.html
+  Lessons: `vary-the-thirty-seconds`, `same-loop-same-context`.
 - Chalk, A. "Belgium's Gambling Commission rules against loot boxes in Overwatch, FIFA 18, and CS:GO", PC Gamer, 2018-04-25 (Belgian Gaming Commission report). https://www.pcgamer.com/belgiums-gambling-commission-rules-against-loot-boxes-in-overwatch-fifa-18-and-csgo/
   Lessons: `paid-loot-boxes`.
 - Chen, J. "Flow in Games (and Everything Else)", Communications of the ACM 50(4), 2007, pp. 31-34. https://doi.org/10.1145/1232743.1232769
@@ -95,6 +101,8 @@ They are cited as reports, and the summary only says what the report says.
   Lessons: `rest-bonus-not-penalty`.
 - Rogers, S. Level Up! The Guide to Great Video Game Design, 2nd ed. Wiley, 2014.
   Lessons: `backtracking-without-new-abilities`, `invisible-walls-without-cues`.
+- Swink, S. *Game Feel: A Game Designer's Guide to Virtual Sensation*, Morgan Kaufmann, 2008.
+  Lessons: `responsive-controls`, `floaty-or-laggy-controls`.
 - Valve developer commentary tracks (Half-Life 2: Lost Coast, Portal and later Valve games), transcribed at Combine OverWiki. https://combineoverwiki.net/wiki/Developer_commentary/Half-Life_2
   Lessons: `study-developer-commentary`.
 
