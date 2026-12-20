@@ -76,8 +76,9 @@ ending) and every event its sound, unless the map gives a reasoned silence. Work
 cue uses only the bible's instruments, stays in its key and tempo range and quotes its motif, and
 every effect comes from the same sound world and processing, so effects sit inside the music.
 Measure every file with `forjia audio loudness`, normalise with `forjia audio normalize`, and
-prove the map with `check_audio_map.py` (`audio-to-engine`). Make effects with `sfx_synth.py`
-or sox and music with `midi_song.py`: FluidSynth with a SoundFont when installed, else
+prove the map with `check_audio_map.py` (`audio-to-engine`). Take effects first from CC0
+sources (`free-assets`: Freesound, Kenney audio packs) processed into the sound world; make the
+rest with `sfx_synth.py` or sox and music with `midi_song.py`: FluidSynth with a SoundFont when installed, else
 `--synth builtin`, which needs nothing; a CC0 track (`free-assets`) only when it fits the
 bible's instruments. A missing tool is never a reason to report `blocked` or to leave a state
 without music.

@@ -1,10 +1,10 @@
 ---
 name: free-assets
 description: >
-  Finds, downloads and records free game assets with clear licences, CC0 first, with no browser,
-  account or click: textures, materials and HDRIs from Poly Haven and ambientCG through their
-  APIs, CC0 sound effects from Freesound, and CC0 packs (Kenney, Quaternius) by direct
-  download, each logged in the asset ledger with author and URL. Use when the user or a run asks
+  Finds, downloads and records free game assets with clear licences, CC0 first, before anything
+  is made from scratch: textures, materials and HDRIs from Poly Haven and ambientCG, GLB models
+  from the Open Source 3D Assets registry, CC0 sounds from Freesound, CC0 packs (Kenney,
+  Quaternius) by direct download, each logged in the asset ledger with author and URL. Use when the user or a run asks
   for "free assets", textures, a skybox, models, sounds, "placeholder art" or CC0 packs. Not
   for making original art (use art-2d, blender-modeling or audio-sfx) or the licence policy
   itself (use asset-production-plan).
@@ -13,8 +13,10 @@ description: >
 # Free assets
 
 Fill the asset list with free assets an agent can fetch alone, in the style the art direction
-asks for, each saved with its licence, author and source URL in `docs/assets.csv` so the
-release checks can credit it. CC0 comes first because it needs no credit and allows selling the
+asks for, before anyone models, draws or records an asset from scratch. Reuse is the default:
+an asset is made original only when the person asks for it, or when no free source has one that
+fits the bible after rework. Each asset is saved with its licence, author and source URL in
+`docs/assets.csv` so the release checks can credit it. CC0 comes first because it needs no credit and allows selling the
 game; anything else is recorded with what its licence demands.
 
 ## When to use
@@ -47,18 +49,23 @@ match is judged by the soul guardian and a fresh reviewer from captures, not by 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Which licences may the game use? | CC0 only (no credits, safe to sell) / CC0 and CC-BY (more choice, credits in the game) | Before step 2 |
-| How much of the game may be free assets? | Textures, HDRIs and sound effects free, characters and key art original (keeps the game its own face) / Everything free where it fits (fastest) / Placeholders only, replaced later | *Always*, before step 1 |
+| How much of the game may be free assets? | Everything free where it fits, reworked to the bible, original only for what you name (fastest, least risk) / Textures, HDRIs, props and sounds free, characters and key art original (more of the game's own face, much more work) / Placeholders only, replaced later | *Always*, before step 1 |
 
 ## Workflow
 
-1. **Split the list.** Mark each asset `free` or `original` by the card. Characters, the
-   player's own items and key art stay original by default, because a stock hero makes the game
-   look like others (`game-soul`). Original never means an engine primitive: in 3D an original
-   model comes from a Blender script or `make_model.py` (`model-sourcing`).
+1. **Split the list.** Mark each asset `free` or `original` by the card. By default every asset
+   is `free`, characters included, and is reworked to the bible in step 5; mark it `original`
+   only when the person asked for it to be made, the card says so, or step 3 finds nothing that
+   fits. Building from scratch what a CC0 source already has costs hours and adds no value the
+   player sees. Code counts too: start a shader, an effect or a system from MIT or CC0 code in
+   [sources](references/sources.md) (Reusable code) when one fits, and record it like an asset.
+   Original never means an engine primitive: in 3D an original model comes from a Blender
+   script or `make_model.py` (`model-sourcing`).
 2. **Search.** `python scripts/fetch_free_assets.py search polyhaven "wood planks" --type
    textures`, `... search ambientcg "rock" --type material`, `... search freesound "door
-   creak"` (needs `FREESOUND_API_KEY`, a free key). Packs with no API (Kenney, Quaternius) are
-   listed in [sources](references/sources.md) with their direct download pages.
+   creak"` (needs `FREESOUND_API_KEY`, a free key), `... search registry "bench"` (CC0 GLB
+   models, no key). Packs with no API (Kenney, Quaternius, Mesh2Motion animations,
+   game-icons.net) are listed in [sources](references/sources.md) with their direct downloads.
 3. **Pick by style.** Prefer assets whose palette and detail match the art direction; reject
    photo-real textures in a stylised game. Take each asset family (props, textures, UI, effects)
    from one pack or author, so mixed sources never look like a collage, and a sound only when
@@ -91,10 +98,10 @@ match is judged by the soul guardian and a fresh reviewer from captures, not by 
 
 | Scope | What changes |
 |---|---|
-| jam | Free assets for most of the list; originals only for the player character. |
-| indie | Free textures, HDRIs and sounds; characters, UI and key art original. |
-| aa | Free assets as bases, recoloured and combined; every hero asset original. |
-| aaa | Free assets for greybox and placeholders only, all replaced before release. |
+| jam | Free assets for the whole list, reworked to the palette. |
+| indie | Free assets wherever one fits, characters included; original only what the person names or no source has. |
+| aa | Free assets as bases, recoloured, recombined and retextured; hero assets original when the person asks. |
+| aaa | Free assets for greybox and as bases; each one stays when it passes the style review, else it is replaced. |
 
 ## Review gate
 
@@ -111,21 +118,23 @@ match is judged by the soul guardian and a fresh reviewer from captures, not by 
 |---|---|---|
 | A store or page wants a login | Not every free site has an API | Use the sources in the reference; skip a site that needs an account |
 | An asset is "free" but `-NC` | Non-commercial licence | Refused for a sold game; pick a CC0 one |
-| The game looks like a stock demo | Free assets used for the hero and key art | Keep those original; recolour free assets to the palette |
+| The game looks like a stock demo | Free assets used as downloaded, from many packs | Rework every one to the palette (step 5), one pack per family; make the hero original only when the reviewer still rejects it |
+| An agent spends hours modelling a barrel or a bench | The free sources were not searched first | Step 2 before any `blender-modeling` or `make_model.py` task; record what was searched in `tried` |
 | Freesound returns 401 | No or wrong `FREESOUND_API_KEY` | Exit 3 says so; use another source or ask at kickoff for the key |
 | A 3D game keeps capsules where characters should be | Characters were kept "original" and nothing made them | `model-sourcing`: Blender script or `make_model.py`, checked by `check_model_map.py` |
 | Textures look too sharp or too real | Photo-scanned CC0 textures in a stylised game | Lower resolution, posterise to the palette, or make them procedurally (`materials-procedural`) |
 
 ## Explain to the user
 
-"I used free assets with a CC0 licence for the textures, skies and many sounds, so they cost
-nothing and need no credit. Every one is listed with where it came from, and the characters and
-key art are made for your game so it does not look like a stock demo."
+"I used free assets with a CC0 licence wherever one fitted, recoloured to your game's palette,
+so the work went to what makes your game different. They cost nothing and need no credit, and
+every one is listed with where it came from. Tell me anything you want made from scratch
+instead."
 
 ## Resources
 
-- `scripts/fetch_free_assets.py`: `search` and `get` for Poly Haven, ambientCG and Freesound,
-  with the ledger row. `--dry-run` writes nothing.
+- `scripts/fetch_free_assets.py`: `search` and `get` for Poly Haven, ambientCG, Freesound and
+  the Open Source 3D Assets registry, with the ledger row. `--dry-run` writes nothing.
 - [sources](references/sources.md): every free source, its licence, API and limits. Read at step 2.
 
 ## Related skills
@@ -146,6 +155,10 @@ key art are made for your game so it does not look like a stock demo."
 - Freesound API (`/apiv2/search/`, filterable `license` with value "Creative Commons 0",
   `fields`, page size up to 150, `preview-hq-ogg`/`preview-hq-mp3`, OAuth2 only for the
   original download): https://freesound.org/docs/api/resources_apiv2.html
+- Open Source 3D Assets registry (`data/projects.json` with a licence per collection,
+  `data/assets/<id>.json` with `model_file_url`, raw GitHub URLs, CC0 metadata):
+  https://github.com/ToxSam/open-source-3D-assets (AGENTS.md and README), fetched live on
+  2026-12-20.
 - Creative Commons CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 - Last verified: 2026-12-18 (documentation only; the live APIs were not reachable from the
   authoring machine, so the scripts are tested against recorded responses).
