@@ -132,3 +132,75 @@ def test_dry_run_downloads_nothing(tmp_path, capsys):
                         "--dry-run"], opener) == 0
     assert not any(url.startswith("https://dl.") for url in opener.calls)
     assert not (tmp_path / "art").exists()
+
+
+REGISTRY = "https://raw.githubusercontent.com/ToxSam/open-source-3d-assets/main/data"
+REGISTRY_PROJECTS = [
+    {"id": "pm-park", "name": "Park", "creator_id": "Studio A", "license": "CC0",
+     "is_public": True, "github_url": "https://github.com/example/park",
+     "asset_data_file": "assets/pm-park.json"},
+    {"id": "x-paid", "name": "Paid", "creator_id": "Studio B", "license": "CC-BY-NC",
+     "is_public": True, "asset_data_file": "assets/x-paid.json"},
+]
+REGISTRY_PARK = [
+    {"id": "park-001", "name": "Bench_01", "description": "3D model", "format": "GLB",
+     "is_public": True, "is_draft": False,
+     "model_file_url": "https://raw.githubusercontent.com/example/park/Bench_01.glb",
+     "metadata": {"attributes": [{"trait_type": "Type", "value": "Bench"}]}},
+    {"id": "park-002", "name": "Lamp_01", "description": "3D model", "format": "GLB",
+     "is_public": True, "is_draft": True,
+     "model_file_url": "https://raw.githubusercontent.com/example/park/Lamp_01.glb"},
+]
+REGISTRY_PAID = [
+    {"id": "paid-001", "name": "Bench_NC", "description": "bench", "format": "GLB",
+     "is_public": True, "model_file_url": "https://example.com/bench.glb"},
+]
+
+
+def registry_opener():
+    return opener_for({
+        f"{REGISTRY}/projects.json": REGISTRY_PROJECTS,
+        f"{REGISTRY}/assets/pm-park.json": REGISTRY_PARK,
+        f"{REGISTRY}/assets/x-paid.json": REGISTRY_PAID,
+        "https://raw.githubusercontent.com/example/park/": b"glTF fake",
+    })
+
+
+def test_registry_search_offers_only_public_cc0_glb_models(capsys):
+    module = load()
+    opener = registry_opener()
+    assert module.main(["search", "registry", "bench"], opener) == 0
+    hits = json.loads(capsys.readouterr().out)["data"]["results"]
+    assert [hit["id"] for hit in hits] == ["park-001"]
+    assert hits[0]["licence"] == "CC0-1.0" and hits[0]["authors"] == ["Studio A"]
+    assert not any("x-paid" in url for url in opener.calls)
+
+
+def test_registry_get_saves_the_glb_and_the_ledger_row(tmp_path, capsys):
+    module = load()
+    ledger = tmp_path / "assets.csv"
+    code = module.main(["get", "registry", "park-001", "--out", str(tmp_path / "art"),
+                        "--ledger", str(ledger)], registry_opener())
+    assert code == 0, capsys.readouterr().out
+    assert (tmp_path / "art" / "registry-park-001" / "Bench_01.glb").read_bytes() == b"glTF fake"
+    row = next(csv.DictReader(ledger.open(encoding="utf-8")))
+    assert row["type"] == "mesh" and row["licence"] == "CC0-1.0"
+    assert row["author"] == "Studio A" and row["url"] == "https://github.com/example/park"
+    capsys.readouterr()
+    assert module.main(["get", "registry", "paid-001", "--out", str(tmp_path / "art"),
+                        "--ledger", str(ledger)], registry_opener()) == 1
+    assert "no CC0 asset" in json.loads(capsys.readouterr().out)["summary"]
+
+
+def test_ledger_rows_pass_the_asset_list_check(tmp_path, capsys):
+    import subprocess
+    import sys
+    module = load()
+    ledger = tmp_path / "assets.csv"
+    assert module.main(["get", "registry", "park-001", "--out", str(tmp_path / "art"),
+                        "--ledger", str(ledger)], registry_opener()) == 0
+    checker = SCRIPT.parents[2] / "asset-production-plan/scripts/check_asset_list.py"
+    done = subprocess.run([sys.executable, str(checker), str(ledger), "--commercial"],
+                          capture_output=True, text=True)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert module.LEDGER_TYPE["sound"] == "sfx"
