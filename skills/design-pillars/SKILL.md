@@ -148,6 +148,7 @@ feature now points to one of those rules, so when we're short on time we know wh
 ## Related skills
 
 - `mechanics-design`: the rules, verbs and systems that deliver the pillars.
+- `fun-review`: turns the core loop into a card with reasons, references and anti-patterns before code.
 - `find-the-fun`: proving the core loop is fun before production.
 - `design-lessons`: proven patterns and anti-patterns to propose and avoid.
 - `gamedev-start`: writes `game.yaml` and runs this skill for new projects.
