@@ -22,7 +22,10 @@ the engines and content tools.
   project starts and recommends one from your computer and your idea.
 - **Content tools that run without a window**: Blender (headless), Material Maker, Inkscape,
   ImageMagick, Tiled, FluidSynth, Piper, ffmpeg and sox, so agents make 2D, 3D, textures, sound
-  and music alone. Free CC0 assets come from Poly Haven, ambientCG and Freesound.
+  and music alone. Free assets come first, CC0 before anything else: textures and HDRIs from
+  Poly Haven and ambientCG, GLB models from the Open Source 3D Assets registry, sounds from
+  Freesound and packs such as Kenney; an asset is made from scratch only when you ask for it or
+  no free one fits the style.
 - **The `forjia` toolkit**: a command line and an MCP server that detect your computer, validate
   assets, export from Blender with the right settings for each engine, measure loudness, run
   engine operations and check the results. Every command answers in JSON for the agent.
@@ -35,7 +38,12 @@ the engines and content tools.
 - **A bot that plays it**: in Godot, Unity, Unreal or the browser, a bot uses the game's own
   controls to walk each level, talk to the characters and finish the quest; a build passes only
   when every level is finished from its start without cheats. A reviewer with vision compares
-  the screenshots with the concept art for odd poses, wrong proportions and lighting.
+  the screenshots with the concept art for odd poses, wrong proportions and lighting. Before
+  release, every mechanic, mechanic limit, menu screen and button gets its own bot case that
+  checks the game before and after the input (`feature-qa`), so dead buttons do not ship.
+- **Fun by design**: before any code, a core-loop card says what the player does again and
+  again, why it is fun and which shipped games prove it; after each bot round a fresh reviewer
+  scores the play against a ten-point rubric and sends weak loops back (`fun-review`).
 - **One shot or by phases**: you answer one round of questions, then an orchestrator and eight
   role agents (design, code, art, audio, UI, QA, a reviewer and a soul guardian) build the whole
   game, start to finish, without stopping to ask; or by phases, stopping only to ask a few key
@@ -131,11 +139,13 @@ Open your AI agent in an empty folder and say what you want:
 A first message that already gives the seed, the look, the size and the rest saves cards and
 gives a sharper game: the guide and a template to copy are in **[docs/PROMPTS.md](docs/PROMPTS.md)**.
 
-The `gamedev-start` skill checks your computer and asks every question once, as decision cards:
-a true thing of yours (the seed), the feeling, an odd rule, 2D or 3D, look, size, platforms,
-engine, tools, what the game should contain, how much polish, and what "finished" means. Each
-card has a few concrete options, one recommended, and always a last option to say exactly what
-you want in your own words; "you decide" works on every card.
+The `gamedev-start` skill checks your computer and reads your first message, however short, for
+what it says, what it implies and the goal behind it. It decides what it can and asks only the
+few choices that would change the game, at most four, as decision cards (often the seed, the
+feeling or an odd rule). Each card has a few concrete options, one recommended, and always a
+last option to say exactly what you want in your own words; "you decide" works on every card.
+Then a start card reads every answer back (said, inferred or decided), and one tap changes any
+of them before building starts.
 
 ```text
 What should the player feel?
@@ -165,7 +175,9 @@ skills that own it.
 | You say | Skills it uses |
 |---|---|
 | "The jump feels floaty." | `game-feel`, `platformer` |
+| "It works but it is boring." | `fun-review`, `find-the-fun` |
 | "It feels generic, give it some soul." | `game-soul` |
+| "Test every menu and button before release." | `feature-qa` |
 | "Make a phone version too." | `platform-profile` |
 | "Make the intro look like a film." | `storyboard-and-previs`, `cinematography`, `color-grading-and-post` |
 | "Give it cel shading with outlines and a sea with foam." | `toon-shading`, `water-shaders` |

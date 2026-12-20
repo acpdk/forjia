@@ -69,9 +69,11 @@ release without another question.
 
 Short is fine. "Make me a game" with no details works too: every card offers "you decide".
 
-**2. Answer the kickoff round.** The agent checks your computer (`forjia env detect`) and asks
-every question once, as decision cards. Each card has a few concrete options, the recommended
-one first, and always a last option to answer in your own words. A card looks like this:
+**2. Answer the kickoff round.** The agent checks your computer (`forjia env detect`) and reads
+your first message for what it says, what it implies, the goal behind it and any personal seed.
+It decides what it can and asks only the cards that would change the game you picture: at most
+four, in one prompt. Each card has a few concrete options, the recommended one first, and always
+a last option to answer in your own words. A card looks like this:
 
 ```text
 What should the player feel?
@@ -81,12 +83,14 @@ What should the player feel?
   4. Other: say it in your own words
 ```
 
-The round, in order: build mode (one shot, by phases or step by step), how much to build first
+The full list of choices, in order: build mode (one shot, by phases or step by step), how much to build first
 (the whole game, one test level or a few levels), the idea, your seed (one true thing of
 yours), the feeling, an odd rule, clichés to ban (optional), 2D or 3D, genre, look, references you
 love, size, device (PC or phone), screens and stores, playing together, money, engine, tools to install, online asset services,
 account steps (Unreal or Unity only), what goes in the game, how much polish, what "finished"
-means, store pages, and finally "Start building?".
+means, store pages, and finally "Start building?". Most of them are never shown as cards: the
+start card lists every answer and marks each one as said in your message, inferred (with the
+words it came from) or decided for you, and one tap changes any of them.
 
 **3. Say "build the whole game now" on the last card.** From here nothing is asked. The agent:
 
@@ -100,8 +104,16 @@ means, store pages, and finally "Start building?".
   time, each on the model that fits its role, and starts the next task as soon as one finishes;
 - has a fresh reviewer check every task, and a soul guardian check every creative task against
   your seed and the style bible; generic or off-style work goes back with a fix list;
-- runs the fun gate with bots, plans the levels as one progression, and proves with bot logs
+- writes a core-loop card (`docs/core-loop.json`) before any code: the loop, why it is fun and
+  which shipped games prove it (`fun-review`);
+- runs the fun gate with bots, then a fresh reviewer scores the play against a ten-point rubric
+  and sends a weak loop back; plans the levels as one progression, and proves with bot logs
   that music plays in every game state and every event makes a sound;
+- reuses free assets first (CC0 before anything else) and makes an asset from scratch only when
+  you asked for it or no free one fits the style bible (`free-assets`);
+- before release, gives every mechanic, mechanic limit, combination, menu screen, button, cancel
+  and game flow its own bot case, and waits until every case passes on the release build
+  (`feature-qa`);
 - commits after every finished task, so it can resume if the session ends.
 
 **4. Wait.** A jam game takes hours; an indie game longer; aa and aaa take days. A bigger game
@@ -209,6 +221,10 @@ at the start; the final report has the same numbers.
 | `docs/levels/progression.json` | How each level adds a mechanic or raises the difficulty |
 | `docs/audio-map.json` | The music cue for each game state and the sound for each event |
 | `docs/playtests/` | Bot playthrough logs and the fun gate verdict |
+| `docs/core-loop.json` | The core loop, why it is fun and the games that prove it |
+| `.forjia/fun/review.json` | The fun reviewer's score, evidence and gaps for each dimension |
+| `docs/qa/coverage.md` | Every mechanic, menu screen and button case and its passing bot run |
+| `docs/assets.csv` | Every asset with its source, author and licence, for the credits |
 | `docs/store/` | Store page text and images, if you asked for store pages |
 | `.forjia/decisions.json` | Every kickoff answer and every automatic decision with its reason |
 
@@ -234,6 +250,8 @@ your own words and `gamedev-router` loads the skills that own it. Some examples:
 | "The game stutters when entering a new area." | `loading-and-streaming` |
 | "Will it run on a Steam Deck?" | `performance-budgets`, `engine-optimization` |
 | "Find free stone textures instead of making them." | `free-assets` |
+| "It works but it is boring." | `fun-review`, `find-the-fun`, `design-lessons` |
+| "Test every menu and button before release." | `feature-qa`, `playthrough-bot` |
 | "The characters are just capsules and cubes." | `model-sourcing`, `character-modeling` |
 | "Prepare a build for itch.io." | `build-and-ship`, `release-checklist`, `itch-publish` |
 | "Put it on Steam, Epic and GOG." | `store-listing`, `steam-publish`, `epic-publish`, `gog-publish` |
@@ -305,7 +323,7 @@ OpenCode and say "continue the run".
 | Asking "aaa" and expecting it in an hour | The run takes days | Start with jam or indie to learn the flow |
 | Editing files while a one-shot run is working | Workers own their files; your edit may be overwritten | Wait for the report, then use guided mode for changes |
 | Starting a new kickoff in a folder that already has a game | `forjia project init` refuses to overwrite `game.yaml` | Say "continue the run", or start in a new folder |
-| Treating the bot fun gate as proof the game is fun | Bots measure learnability, variety and skill gap, not enjoyment | Watch real people play before you publish |
+| Treating the bot fun gate as proof the game is fun | Bots and the fun reviewer measure pacing, variety and skill gap, not enjoyment | Watch real people play before you publish |
 
 ## 11. Troubleshooting
 
