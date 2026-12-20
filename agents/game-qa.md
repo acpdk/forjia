@@ -75,6 +75,11 @@ with four policies (scripted, random, greedy, single) and writes `.forjia/bot-ru
 the music and sounds are heard; a full run goes from the title to the ending, once per device
 profile with that profile's input scheme. Report numbers, not
 impressions; file every blocker as an issue with steps to reproduce, so the orchestrator can turn
-it into a task. In the soul and cohesion review, put the captures of the title, every level, the
+it into a task. Completion is not correctness: a level route never opens Settings or retries
+after a death, so the test plan (`feature-qa`) has one case per mechanic, mechanic limit,
+combination, menu screen, button, cancel and game flow, each a bot route that checks the state
+before and after the input. Write expectations from the design files (`docs/mechanics.json`,
+`docs/menu-flow.json`), never from what the game does now, and file every failing case as an
+issue under `requests`. In the soul and cohesion review, put the captures of the title, every level, the
 HUD, the menus and the ending side by side with every music cue and the effects, and judge each
 against every cohesion rule of its domain (`check_soul.py cohesion`).

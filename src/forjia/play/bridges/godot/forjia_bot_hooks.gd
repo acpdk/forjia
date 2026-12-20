@@ -1,5 +1,5 @@
-# What the forjia bot may read from the game. Add this node to the level scene (or an
-# autoload), keep it in the group "forjia_bot" and fill the three methods from your game.
+# What the forjia bot may read from the game. Add this node as an autoload (so it answers on
+# menus too), keep it in the group "forjia_bot" and fill the three methods from your game.
 # The bridge only calls them; nothing here may change the game.
 extends Node
 
@@ -10,10 +10,15 @@ func _ready() -> void:
 	add_to_group("forjia_bot")
 
 
-# Flat keys. player.position is required; the rest is what your goals and waits use.
+# Flat keys. player.position is required for routes that walk; the rest is what your goals,
+# waits and the feature-qa test cases use (ui.screen is the screen id of docs/menu-flow.json).
 func forjia_state() -> Dictionary:
 	var player := get_tree().get_first_node_in_group("player") as Node2D
+	var focus := get_viewport().gui_get_focus_owner()
 	return {
+		"ui.screen": "gameplay",
+		"ui.focus": String(focus.name).to_snake_case() if focus else "",
+		"game.paused": get_tree().paused,
 		"player.position": player.global_position if player else Vector2.ZERO,
 		"level.complete": false,
 		"player.dead": false,

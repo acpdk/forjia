@@ -11,8 +11,9 @@ A route is JSON in `docs/levels/routes/<level id>.json`. `forjia play validate` 
 |---|---|---|
 | `level` | yes | The level id of `docs/levels/progression.json`; `game` for a title-to-ending route. |
 | `start` | yes | Where the run begins: a Godot scene (`res://...tscn`), a Unity scene name, an Unreal map (`/Game/Maps/Level01`), or a page of the built web game (`index.html?level=1`) or a local URL. Must equal the progression entry's `start`. |
-| `controls` | yes | `move`: the move actions (2 to 6, any order: the bot learns their directions) or `{"axis": "<2D action>"}` for an Unreal Enhanced Input axis; other keys name one control each (`interact`, `jump`). Names are the game's own: Godot input actions, Unity Input System key names (`A`, `Space`), Unreal Input Action paths, browser key names (`ArrowLeft`, `e`). |
+| `controls` | yes | `move` (optional when no step walks: `go`, `talk`, `explore`; a menu test has none and skips calibration): the move actions (2 to 6, any order: the bot learns their directions) or `{"axis": "<2D action>"}` for an Unreal Enhanced Input axis; other keys name one control each (`interact`, `jump`). Names are the game's own: Godot input actions, Unity Input System key names (`A`, `Space`), Unreal Input Action paths, browser key names (`ArrowLeft`, `e`). |
 | `goal` | yes | Flat state that means finished, e.g. `{"level.complete": true}`. Checked every tick. |
+| `goal_at` | no | `any` (default): win the first tick the goal holds. `end`: check the goal only after every step passed; test cases of `feature-qa` use it so a case cannot win before its checks ran. |
 | `policy` | no | `scripted` (default), `explore`, `random`, `single`. |
 | `timeout_s` | no | Level time limit in game seconds (300). |
 | `stuck_s` | no | Seconds without getting closer before the bot tries to unstick (8). |

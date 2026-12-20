@@ -543,6 +543,22 @@ def test_systems_build_alongside_production(tmp_path):
 
 
 @pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
+def test_every_plan_tests_every_mechanic_and_menu_before_release(tmp_path, brief):
+    _, plan = init(tmp_path, json.loads(brief.read_text(encoding="utf-8")))
+    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    for task_id in ("test-plan", "feature-qa"):
+        assert tasks[task_id]["essential"] and tasks[task_id]["role"] == "qa", task_id
+        assert "feature-qa" in tasks[task_id]["skills"]
+    assert {"menus", "fun-gate"} <= set(tasks["test-plan"]["depends"])
+    assert "test-plan" in tasks["integration"]["depends"]
+    assert "feature-qa" in tasks["release-build"]["depends"]
+    assert "feature-qa" in tasks["final-review"]["depends"]
+    for task_id in ("test-plan", "integration", "feature-qa", "final-review"):
+        assert any("qa_cases.py check" in a for a in tasks[task_id]["accept"]), task_id
+    assert any("--check" in a for a in tasks["feature-qa"]["accept"])
+
+
+@pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
 def test_every_plan_makes_music_and_sound_and_proves_them_in_game(tmp_path, brief):
     _, plan = init(tmp_path, json.loads(brief.read_text(encoding="utf-8")))
     tasks = {t["id"]: t for t in load(plan)["tasks"]}

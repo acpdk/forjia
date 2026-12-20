@@ -140,6 +140,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Core mechanic tested | the paper test notes or a greybox capture (`forjia engine capture`) | every core mechanic at `paper` or beyond; `find-the-fun` verdict recorded |
 | Choices are real | playtest log from `playtesting` with pick counts per option | no option almost never or almost always picked without a reason recorded |
 | Difficulty is fair | playtest log of deaths, retries and quits per section | no unexplained spike; every failure cause was visible |
+| Every rule works in the game | `python <skills>/feature-qa/scripts/qa_cases.py check docs/qa/test-plan.json --only mechanic,limit,interaction` on the bot runs of each case (`feature-qa`) | exit 0 once the mechanics are built: each rule's numbers seen in the state before and after the verb |
 | No known anti-pattern | `python <skills>/design-lessons/scripts/lessons.py review docs/design-review.json --json` | exit 0; every hit fixed or accepted with a reason |
 | Decisions recorded | `python <skills>/decision-cards/scripts/check_decisions.py .forjia/decisions.json` | exit 0; the *Always* cards are present |
 
@@ -189,6 +190,8 @@ and difficulty, upgrades and rewards are fair, with no tricks to push people to 
 
 ## Related skills
 
+- `feature-qa`: a bot case per mechanic, limit and interaction of this sheet, played in the
+  running game.
 - `platform-profile`: what each device (PC, mobile) changes in the rules.
 - `fun-review`: the core-loop card checked before code, and the fun scores after play.
 - `design-pillars`: pillars, aesthetics and the core loop this sheet traces back to.

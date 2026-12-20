@@ -24,7 +24,8 @@ without engine errors.
 - The `playtest-harness` task of a one-shot run: install the bridge and the hooks once.
 - Hunting soft-locks after a geometry, physics or quest change.
 
-**Not this skill:** fun, skill gap and balance from many bot runs (`find-the-fun`, bot mode);
+**Not this skill:** whether each mechanic and menu button works (`feature-qa`); fun, skill gap
+and balance from many bot runs (`find-the-fun`, bot mode);
 a scripted browser UI check of a button or score (`web-game-playtest`); how the shots look
 (`visual-review`).
 
@@ -146,6 +147,8 @@ finished, not that it is fun: that is still for people to say."
 
 ## Related skills
 
+- `feature-qa`: test cases per mechanic, menu screen, button and flow, on the same bot and
+  routes (`goal_at: "end"`, no `controls.move` for menus).
 - `find-the-fun`: bot rounds for fun measures; its harness logs in the same format.
 - `level-design`: the level spec, rooms and the `--bot-log` pacing check that reads these runs.
 - `web-game-playtest`: short browser checks of UI and inputs.

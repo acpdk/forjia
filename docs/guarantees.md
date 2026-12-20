@@ -301,3 +301,14 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_language_rule.py::test_one_shot_runs_and_workers_carry_the_rule
 - Test: tests/test_language_rule.py::test_no_skill_tells_the_agent_to_write_files_in_the_users_language
 - Not tested: an agent talking Spanish in the chat while writing English files in a real run (D37)
+
+## G31. Every mechanic, menu screen, button and game flow has a bot case, and the release waits until each one passes
+
+- Test: tests/skills/test_feature_qa_qa_cases.py::test_plan_has_a_case_for_every_mechanic_screen_item_and_flow
+- Test: tests/skills/test_feature_qa_qa_cases.py::test_regenerating_keeps_routes_and_extras_and_check_finds_a_stale_plan
+- Test: tests/skills/test_feature_qa_qa_cases.py::test_a_route_that_proves_nothing_is_refused
+- Test: tests/skills/test_feature_qa_qa_cases.py::test_only_a_winning_run_of_the_current_route_counts
+- Test: tests/test_play.py::test_a_menu_route_presses_every_button_and_catches_a_dead_one
+- Test: tests/test_play.py::test_goal_at_end_never_wins_before_the_steps_ran
+- Test: tests/skills/test_game_orchestrator.py::test_every_plan_tests_every_mechanic_and_menu_before_release
+- Not tested: a bot playing the menu cases against a real Godot or browser build (D39)

@@ -125,6 +125,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Every screen focused | automated UI test opening each screen (`forjia engine test --suite ui`) | a focused control on open and after each dialog closes |
 | Works with each device | `forjia engine capture` of every screen after keyboard, gamepad, mouse and touch input | correct glyphs in each PNG; focus ring visible only after directional input |
 | Back never exits | test log pressing Back repeatedly from gameplay | ends on the quit confirm or the main menu, never the desktop |
+| Every button works in the game | `python <skills>/feature-qa/scripts/qa_cases.py check docs/qa/test-plan.json --only screen,item,undo,flow` on the bot runs of each case (`feature-qa`) | exit 0: every screen opens with its focus and back target, every item does what the flow says, every cancel changes nothing |
 | Load budget | timing log of launch → main menu and Continue → gameplay on the slowest target | within the project's budget; no static screen over 20 s |
 
 ## Gotchas
@@ -168,6 +169,8 @@ logos. A checker proves every screen can be reached and left."
 
 ## Related skills
 
+- `feature-qa`: a bot case per screen, item and flow of `docs/menu-flow.json`, played in the
+  running game.
 - `platform-profile`: touch and screen sizes per device.
 - `loading-and-streaming`: making loads shorter and hiding shader warm-up.
 - `ui-hud-design`: HUD, text size, contrast, scaling and safe areas used by every menu.

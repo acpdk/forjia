@@ -18,6 +18,7 @@ from forjia.envelope import BadInput, Envelope, checked
 
 PROVING = ("scripted", "explore")
 GAME_LEVEL = "game"
+CASE_PREFIX = "qa."  # feature-qa test cases: proven by qa_cases.py check, not levels
 
 
 def results(paths: list[str]) -> list[dict]:
@@ -88,7 +89,8 @@ def check(paths: list[str], levels_file: str | None = None, first: int | None = 
     levels = progression(levels_file)
     if first is not None:
         levels = levels[:first]
-    names = [lv["id"] for lv in levels] or sorted({r["level"] for r in runs} - {GAME_LEVEL})
+    names = [lv["id"] for lv in levels] or sorted(
+        {r["level"] for r in runs if not str(r["level"]).startswith(CASE_PREFIX)} - {GAME_LEVEL})
     if not names:
         raise BadInput("No levels: pass --levels docs/levels/progression.json or results.")
     starts = {lv["id"]: lv.get("start") for lv in levels}

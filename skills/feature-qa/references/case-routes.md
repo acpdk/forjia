@@ -1,0 +1,83 @@
+# Case routes
+
+Contents: the rules every case route follows, then one pattern per case kind, then the menu
+state keys.
+
+A case route is a `playthrough-bot` route in `docs/qa/cases/<case id>.json`. Validate it with
+`forjia play validate`; `qa_cases.py check --routes-only` adds the rules below.
+
+## Rules for every case
+
+- `level` is `qa.<case id>`; `policy` is `scripted` (the default); `goal_at` is `"end"`, so the
+  goal is checked once, after every step passed.
+- At least one `expect` or `wait` before the first input and one after the last input
+  (`press`, `hold`, `go`, `talk`).
+- At least one key checked before the first input has a different value after the last input.
+  A steady case (`undo.*`, `flow.rapid-input`) instead checks one key with the same value before
+  and after.
+- Leave `controls.move` out when the route never walks (`go`, `talk`, `explore`): the bot then
+  skips calibration and needs no `player.position`, so menus can be tested.
+- Expectations come from the case's `check` text: its numbers, its screens, its focus. Never
+  copy what the game currently does into the expectation.
+
+## Patterns
+
+| Kind | Start | Steps |
+|---|---|---|
+| `screen` (menu) | the main scene | reach the screen from its parent; `wait` `ui.screen` and `ui.focus` (the default focus); `press` back; `wait` the back target |
+| `screen` (splash, legal, loading) | the main scene | `expect` the screen; `wait` its `auto_next` screen; a second route presses accept on it and expects the same next screen |
+| `item` | the main scene | reach the screen; `press` down/up until `expect` `ui.focus` names the item; `press` accept; `wait` the opened screen (or the item's effect) |
+| `item` on `gameplay` | a level start | play until the event (pause button, death, level end); `wait` the screen it opens |
+| `undo` | the main scene | `expect` the state the action would change (a save slot, a setting); open the confirm; `press` cancel; `press` back; `expect` the same state |
+| `mechanic` | a scene that holds the mechanic | `expect` the state the rule changes (oil, radius, speed); use the verb; `wait` or `expect` the rule's numbers |
+| `limit` | the same scene | one route per limit: resource at zero (use it up first), at maximum, at a wall, during pause; `expect` that only the rule's effect happened |
+| `interaction` | a scene that holds both | use both verbs in the order the result needs; `expect` the combined result |
+| `flow` | the main scene | the whole flow as a player plays it; the table in the case's `check` lists each state to expect |
+
+## Example: a mechanic case
+
+The rule: "Holding the lantern high doubles its light radius and burns oil twice as fast"
+(1 oil per second lowered, 2 raised). A `hold` releases the control when it ends, so check what
+the hold left behind (oil spent) and read the doubled radius from a `capture` or a state key the
+game keeps, such as `lantern.max_radius_seen`.
+
+```json
+{"level": "qa.mech.lantern_radius", "start": "res://scenes/test/lantern.tscn",
+ "goal_at": "end",
+ "controls": {"raise": "raise_lantern"},
+ "goal": {"oil.amount": 96, "lantern.max_radius_seen": 6},
+ "steps": [{"expect": {"oil.amount": 100, "lantern.max_radius_seen": 3}},
+           {"hold": ["raise_lantern", 2.0]},
+           {"expect": {"oil.amount": 96, "lantern.max_radius_seen": 6}}]}
+```
+
+When a value moves every frame, expose it rounded (whole units of oil) so an `expect` can name
+it exactly.
+
+## Example: pause freezes the world
+
+```json
+{"level": "qa.flow.pause", "start": "res://main/main.tscn", "goal_at": "end",
+ "controls": {"accept": "ui_accept", "pause": "pause"},
+ "goal": {"ui.screen": "gameplay", "game.paused": false},
+ "steps": [{"wait": {"ui.screen": "gameplay"}, "timeout_s": 20},
+           {"expect": {"game.paused": false}},
+           {"press": "pause"}, {"wait": {"ui.screen": "pause", "game.paused": true}},
+           {"capture": "paused"},
+           {"press": "ui_accept"}, {"wait": {"ui.screen": "gameplay"}}]}
+```
+
+Add the game's clock and an enemy position to the state (`level.time`, `enemy.<id>.position`)
+and expect the same values before and after a `hold` on nothing while paused, to prove time
+stops.
+
+## Menu state keys
+
+| Key | Value |
+|---|---|
+| `ui.screen` | the screen id of `docs/menu-flow.json`; `gameplay` while playing |
+| `ui.focus` | the focused item id; empty when nothing has focus |
+| `game.paused` | true while the simulation is stopped |
+| `settings.<name>` | each setting's current value, e.g. `settings.music_volume` |
+| `save.<slot>` | a short summary of each save slot (level and time), for `undo` and continue |
+| `app.quit_requested` | true once quit was confirmed; in a bot run the game waits instead of closing |

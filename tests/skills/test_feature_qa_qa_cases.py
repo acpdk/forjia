@@ -1,0 +1,173 @@
+"""Tests for skills/feature-qa/scripts/qa_cases.py: the plan covers every mechanic, screen,
+item and flow, a vacuous route is refused, and only a winning run of the current route counts."""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "skills/feature-qa/scripts/qa_cases.py"
+MECHANICS = ROOT / "skills/mechanics-design/assets/mechanics-sheet.json"
+MENUS = ROOT / "skills/menu-system/assets/menu-flow.json"
+EXAMPLE = json.loads((ROOT / "skills/feature-qa/assets/case-route.json").read_text("utf-8"))
+
+
+def run(cwd, *args):
+    result = subprocess.run([sys.executable, str(SCRIPT), *map(str, args), "--json"], cwd=cwd,
+                            capture_output=True, text=True, encoding="utf-8")
+    return result.returncode, json.loads(result.stdout)
+
+
+def make_plan(tmp_path, menus=MENUS, mechanics=MECHANICS):
+    code, out = run(tmp_path, "plan", "--mechanics", mechanics, "--menus", menus)
+    assert code == 0, out
+    return json.loads((tmp_path / "docs/qa/test-plan.json").read_text("utf-8"))
+
+
+def write_route(tmp_path, case_id, route):
+    path = tmp_path / "docs/qa/cases" / f"{case_id}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(route), encoding="utf-8")
+
+
+def write_run(tmp_path, name, route, **result):
+    folder = tmp_path / ".forjia/bot-runs/feature-qa" / name
+    folder.mkdir(parents=True)
+    (folder / "route.json").write_text(json.dumps(route), encoding="utf-8")
+    base = {"level": route["level"], "outcome": "win", "passed": True, "cheats": False,
+            "log_errors": [], "policy": "scripted"}
+    (folder / "result.json").write_text(json.dumps({**base, **result}), encoding="utf-8")
+
+
+def single_case_plan(tmp_path, case):
+    plan = {"sources": {}, "cases": [{**case, "route": f"docs/qa/cases/{case['id']}.json"}]}
+    path = tmp_path / "plan.json"
+    path.write_text(json.dumps(plan), encoding="utf-8")
+    return path
+
+
+SETTINGS_CASE = {"id": "item.main_menu.settings", "kind": "item", "screen": "main_menu",
+                 "opens": ["settings"], "check": "Settings opens settings."}
+
+
+def test_plan_has_a_case_for_every_mechanic_screen_item_and_flow(tmp_path):
+    plan = make_plan(tmp_path)
+    ids = {c["id"] for c in plan["cases"]}
+    sheet = json.loads(MECHANICS.read_text("utf-8"))
+    flow = json.loads(MENUS.read_text("utf-8"))
+    for mech in sheet["mechanics"]:
+        assert f"mech.{mech['id']}" in ids
+        assert (f"limit.{mech['id']}" in ids) == bool(mech.get("core"))
+    for screen in flow["screens"]:
+        if screen["kind"] != "gameplay":
+            assert f"screen.{screen['id']}" in ids
+        for item in screen.get("items", []):
+            assert f"item.{screen['id']}.{item['id']}" in ids
+    assert {"undo.main_menu.quit", "flow.pause", "flow.game-over-retry",
+            "flow.settings-persist", "flow.save-continue", "flow.rapid-input"} <= ids
+    retry = next(c for c in plan["cases"] if c["id"] == "item.game_over.retry")
+    assert retry["opens"] == ["loading", "gameplay"], "a loading screen may pass within a tick"
+
+
+def test_regenerating_keeps_routes_and_extras_and_check_finds_a_stale_plan(tmp_path):
+    plan = make_plan(tmp_path)
+    plan["cases"][0]["notes"] = "slow on purpose"
+    plan["cases"].append({"id": "bug.double-jump", "kind": "extra", "check": "No triple jump."})
+    (tmp_path / "docs/qa/test-plan.json").write_text(json.dumps(plan), encoding="utf-8")
+    flow = json.loads(MENUS.read_text("utf-8"))
+    flow["screens"][4]["items"].append({"id": "gallery", "label": "Gallery", "to": "extras"})
+    menus = tmp_path / "menu-flow.json"
+    menus.write_text(json.dumps(flow), encoding="utf-8")
+    code, out = run(tmp_path, "plan", "--mechanics", MECHANICS, "--menus", menus, "--check")
+    assert code == 1 and "case to add: item.main_menu.gallery" in out["data"]["problems"]
+    again = make_plan(tmp_path, menus=menus)
+    assert again["cases"][0]["notes"] == "slow on purpose"
+    assert any(c["id"] == "bug.double-jump" for c in again["cases"])
+    code, out = run(tmp_path, "plan", "--mechanics", MECHANICS, "--menus", menus, "--check")
+    assert code == 0, out
+
+
+def test_a_route_that_proves_nothing_is_refused(tmp_path):
+    plan = single_case_plan(tmp_path, SETTINGS_CASE)
+    route = {**EXAMPLE, "level": "qa.item.main_menu.settings"}
+    write_route(tmp_path, SETTINGS_CASE["id"], route)
+    assert run(tmp_path, "check", plan, "--routes-only")[0] == 0
+    broken = {
+        "before the first input": {**route, "steps": route["steps"][2:]},
+        "after the last input": {**route, "steps": route["steps"][:7]},
+        "goal_at": {k: v for k, v in route.items() if k != "goal_at"},
+        "level must be": {**route, "level": "qa.other"},
+        "tests nothing": {**route, "steps": [{"expect": {"ui.screen": "main_menu"}}]},
+        "becomes settings": {**route, "steps": [
+            {"expect": {"ui.focus": "continue"}}, {"press": "ui_down"},
+            {"expect": {"ui.focus": "new_game"}}]},
+        "does not prove the input": {**route, "goal": {"ui.screen": "main_menu"}, "steps": [
+            {"expect": {"ui.screen": "main_menu"}}, {"press": "ui_accept"},
+            {"expect": {"ui.screen": "main_menu"}}]},
+    }
+    for expected, bad in broken.items():
+        write_route(tmp_path, SETTINGS_CASE["id"], bad)
+        code, out = run(tmp_path, "check", plan, "--routes-only")
+        assert code == 1, expected
+        assert expected in out["data"]["problems"][0], (expected, out["data"]["problems"])
+
+
+def test_a_mechanic_case_must_check_game_state(tmp_path):
+    case = {"id": "mech.flare", "kind": "mechanic", "check": "A flare lights 8 s."}
+    plan = single_case_plan(tmp_path, case)
+    route = {"level": "qa.mech.flare", "start": "res://t.tscn", "goal_at": "end",
+             "controls": {"fire": "throw"}, "goal": {"ui.screen": "gameplay"},
+             "steps": [{"expect": {"ui.focus": ""}}, {"press": "throw"},
+                       {"expect": {"ui.focus": "x"}}]}
+    write_route(tmp_path, case["id"], route)
+    code, out = run(tmp_path, "check", plan, "--routes-only")
+    assert code == 1 and "checks only ui.*" in out["data"]["problems"][0]
+
+
+def test_only_a_winning_run_of_the_current_route_counts(tmp_path):
+    plan = single_case_plan(tmp_path, SETTINGS_CASE)
+    route = {**EXAMPLE, "level": "qa.item.main_menu.settings"}
+    write_route(tmp_path, SETTINGS_CASE["id"], route)
+    code, out = run(tmp_path, "check", plan, "--runs", ".")
+    assert code == 1 and "never run" in out["data"]["problems"][0]
+    write_run(tmp_path, "a", route, outcome="stuck", passed=False, reason="expected settings",
+              failed_step={"index": 8, "op": "wait", "arg": {"ui.screen": "settings"}})
+    code, out = run(tmp_path, "check", plan, "--runs", ".forjia/bot-runs")
+    assert code == 1 and "stuck at step 8" in out["data"]["problems"][0]
+    older = {**route, "steps": route["steps"][:-1]}
+    write_run(tmp_path, "b", older)
+    code, out = run(tmp_path, "check", plan, "--runs", ".forjia/bot-runs")
+    assert code == 1 and "older version" in out["data"]["problems"][0]
+    write_run(tmp_path, "c", route, log_errors=["1x SCRIPT ERROR"])
+    code, out = run(tmp_path, "check", plan, "--runs", ".forjia/bot-runs")
+    assert code == 1 and "engine errors" in out["data"]["problems"][0]
+    write_run(tmp_path, "d", route)
+    code, out = run(tmp_path, "check", plan, "--runs", ".forjia/bot-runs",
+                    "--report", "docs/qa/coverage.md")
+    assert code == 0, out
+    assert "| item.main_menu.settings | item | pass |" in \
+        (tmp_path / "docs/qa/coverage.md").read_text("utf-8")
+
+
+def test_only_flow_cases_may_be_not_applicable(tmp_path):
+    plan = single_case_plan(tmp_path, {**SETTINGS_CASE, "not_applicable": "no settings"})
+    code, out = run(tmp_path, "check", plan, "--routes-only")
+    assert code == 1 and "only a flow case" in out["data"]["problems"][0]
+    plan = single_case_plan(tmp_path, {"id": "flow.save-continue", "kind": "flow",
+                                       "check": "x", "not_applicable": "no save: arcade game"})
+    code, out = run(tmp_path, "check", plan, "--routes-only")
+    assert code == 0 and out["warnings"]
+
+
+def test_bad_input_is_exit_2(tmp_path):
+    assert run(tmp_path, "plan")[0] == 2
+    assert run(tmp_path, "check", tmp_path / "missing.json")[0] == 2
+    plan = single_case_plan(tmp_path, SETTINGS_CASE)
+    assert run(tmp_path, "check", plan, "--only", "buttons")[0] == 2
+
+
+def test_the_example_case_is_a_valid_bot_route():
+    from forjia.play import route as routes
+
+    assert routes.problems(EXAMPLE) == []

@@ -6,7 +6,10 @@ const events = [];
 export function installForjiaBot(game) {
   window.forjia_bot = {
     state: () => ({
-      'player.position': [game.player.x, game.player.y],
+      'ui.screen': game.screen, // the screen id of docs/menu-flow.json; 'gameplay' while playing
+      'ui.focus': game.focusedItem ?? '',
+      'game.paused': game.paused,
+      'player.position': game.player ? [game.player.x, game.player.y] : [0, 0],
       'level.complete': game.levelComplete,
       'player.dead': game.player.dead,
       'dialogue.open': game.dialogueOpen,

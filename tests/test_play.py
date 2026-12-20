@@ -11,6 +11,7 @@ import socket
 import subprocess
 import threading
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 
@@ -75,7 +76,7 @@ class FakeGame(threading.Thread):
         reader = conn.makefile("r")
         send = lambda m: conn.sendall((json.dumps(m) + "\n").encode())  # noqa: E731
         send({"hello": self.token, "engine": "fake", "fps": 60, "capture": True,
-              "actions": ["move_left", "move_right", "move_up", "move_down", "interact"]})
+              "actions": self.actions})
         for line in reader:
             command = json.loads(line)
             if command.get("quit"):
@@ -86,20 +87,67 @@ class FakeGame(threading.Thread):
             if command.get("capture"):
                 Path(command["capture"]).write_bytes(b"\x89PNG fake")
                 captured = command["capture"]
-            send({"tick": command["tick"], "t": self.frame / 60,
-                  "state": {"player.position": [self.x, self.y], "dialogue.open": self.lines > 0,
-                            "quest.keeper": "done" if self.talked else "todo",
-                            "level.complete": self.complete, "player.dead": self.dead,
-                            "debug.cheats": self.cheats},
+            send({"tick": command["tick"], "t": self.frame / 60, "state": self.state(),
                   "targets": {"npc:keeper": [160, 40], "exit:door": [160, 160],
                               "item:beyond-wall": [400, 0]},
                   "events": [], "captured": captured})
         conn.close()
 
+    actions: ClassVar[list[str]] = ["move_left", "move_right", "move_up", "move_down",
+                                    "interact"]
 
-def play(tmp_path: Path, route: dict, **game) -> dict:
+    def state(self) -> dict:
+        return {"player.position": [self.x, self.y], "dialogue.open": self.lines > 0,
+                "quest.keeper": "done" if self.talked else "todo",
+                "level.complete": self.complete, "player.dead": self.dead,
+                "debug.cheats": self.cheats}
+
+
+class FakeMenu(FakeGame):
+    """A title menu with no player: Play and Settings; Settings has a volume slider and Back.
+    `broken` makes Settings open nothing, the kind of bug a final QA must catch."""
+
+    actions: ClassVar[list[str]] = ["ui_up", "ui_down", "ui_left", "ui_right", "ui_accept",
+                                    "ui_cancel"]
+    items: ClassVar[dict[str, list[str]]] = {"main_menu": ["play", "settings"],
+                                             "settings": ["volume", "back"]}
+
+    def __init__(self, address: str, broken: bool = False, **game):
+        super().__init__(address, **game)
+        self.broken = broken
+        self.screen, self.focus, self.volume = "main_menu", 0, 5
+
+    def step(self, hold: dict) -> None:
+        fresh = set(hold) - self.pressed
+        self.pressed = set(hold)
+        items = self.items.get(self.screen, [])
+        if "ui_down" in fresh:
+            self.focus = min(self.focus + 1, len(items) - 1)
+        elif "ui_up" in fresh:
+            self.focus = max(self.focus - 1, 0)
+        elif "ui_right" in fresh and items and items[self.focus] == "volume":
+            self.volume = min(self.volume + 1, 10)
+        elif "ui_cancel" in fresh and self.screen == "settings":
+            self.screen, self.focus = "main_menu", 1
+        elif "ui_accept" in fresh and items:
+            chosen = items[self.focus]
+            if chosen == "play":
+                self.screen, self.focus = "gameplay", 0
+            elif chosen == "settings" and not self.broken:
+                self.screen, self.focus = "settings", 0
+            elif chosen == "back":
+                self.screen, self.focus = "main_menu", 1
+        self.frame += 1
+
+    def state(self) -> dict:
+        items = self.items.get(self.screen, [])
+        return {"ui.screen": self.screen, "ui.focus": items[self.focus] if items else "",
+                "settings.volume": self.volume, "debug.cheats": False}
+
+
+def play(tmp_path: Path, route: dict, game_class=None, **game) -> dict:
     session = Session(accept_timeout=10, reply_timeout=10)
-    FakeGame(session.address(), **game).start()
+    (game_class or FakeGame)(session.address(), **game).start()
     try:
         session.accept()
         return Bot(session, {**routes.DEFAULTS, **route}, tmp_path / "run").run()
@@ -175,6 +223,46 @@ def test_explore_reports_unreachable_when_the_goal_needs_them(tmp_path):
              "timeout_s": 120}
     result = play(tmp_path, route)
     assert result["outcome"] == "stuck" and "item:beyond-wall" in result["unreachable"]
+
+
+MENU_ROUTE = {
+    "level": "qa.item.main_menu.settings", "start": "res://main.tscn", "goal_at": "end",
+    "controls": {"down": "ui_down", "right": "ui_right", "accept": "ui_accept",
+                 "back": "ui_cancel"},
+    "goal": {"ui.screen": "main_menu", "settings.volume": 6}, "timeout_s": 10,
+    "steps": [{"expect": {"ui.screen": "main_menu", "ui.focus": "play"}},
+              {"press": "ui_down"}, {"expect": {"ui.focus": "settings"}},
+              {"press": "ui_accept"}, {"expect": {"ui.screen": "settings", "ui.focus": "volume"}},
+              {"press": "ui_right"}, {"expect": {"settings.volume": 6}},
+              {"press": "ui_cancel"}, {"expect": {"ui.screen": "main_menu"}}],
+}
+
+
+def test_a_menu_route_needs_no_move_controls_and_no_player():
+    assert routes.problems(MENU_ROUTE) == []
+    walking = {**MENU_ROUTE, "steps": [{"go": "npc:x"}]}
+    assert any("controls.move is missing" in p for p in routes.problems(walking))
+    assert any("goal_at" in p for p in routes.problems({**MENU_ROUTE, "goal_at": "soon"}))
+
+
+def test_a_menu_route_presses_every_button_and_catches_a_dead_one(tmp_path):
+    result = play(tmp_path / "ok", MENU_ROUTE, game_class=FakeMenu)
+    assert result["outcome"] == "win" and result["passed"], result
+    assert not any(e["event"] == "calibrated" for e in events(result))
+    broken = play(tmp_path / "broken", MENU_ROUTE, game_class=FakeMenu, broken=True)
+    assert broken["outcome"] == "stuck" and not broken["passed"]
+    assert broken["failed_step"] == {"index": 5, "op": "expect",
+                                     "arg": {"ui.screen": "settings", "ui.focus": "volume"}}
+
+
+def test_goal_at_end_never_wins_before_the_steps_ran(tmp_path):
+    # The goal (main menu, volume 5) already holds at the start: with goal_at "any" the run
+    # would win on the first tick without pressing anything.
+    early = {**MENU_ROUTE, "goal": {"ui.screen": "main_menu"}}
+    assert play(tmp_path / "any", {**early, "goal_at": "any"}, game_class=FakeMenu)[
+        "seconds"] < 0.2
+    result = play(tmp_path / "end", early, game_class=FakeMenu, broken=True)
+    assert result["outcome"] == "stuck", "a broken button must fail even if the goal holds"
 
 
 def test_cheats_never_pass(tmp_path):
