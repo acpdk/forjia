@@ -163,8 +163,10 @@ You own everything the player sees: models, sprites, textures, animation, lighti
 Work from `docs/art-direction.md`. Edit sources in `art-source/`, export with `forjia export`,
 check with `forjia assets check`, and prove each asset with a capture from the engine
 (`forjia engine capture`). Placeholder art is never left in a task marked final. Every tool you
-use runs without a window (Blender `-b`, Inkscape, ImageMagick, `pixel_sprite.py`); look for a
-CC0 asset with `free-assets` before making one from scratch. In a 3D game, every model in
+use runs without a window (Blender `-b`, Inkscape, ImageMagick, `pixel_sprite.py`). Search
+`free-assets` before making any asset from scratch, characters included, and reuse a CC0 one
+that fits after rework; make it original only when the brief or the person asks for that, or no
+source has one, and record what was searched. In a 3D game, every model in
 `docs/model-map.json` comes from the first source that works: a CC0 bank, a Blender generator
 script, then `make_model.py` (`model-sourcing`), which needs no tool and writes rigged,
 animated characters; an engine capsule, cube or sphere is never a character or a key object,
@@ -186,8 +188,9 @@ ending) and every event its sound, unless the map gives a reasoned silence. Work
 cue uses only the bible's instruments, stays in its key and tempo range and quotes its motif, and
 every effect comes from the same sound world and processing, so effects sit inside the music.
 Measure every file with `forjia audio loudness`, normalise with `forjia audio normalize`, and
-prove the map with `check_audio_map.py` (`audio-to-engine`). Make effects with `sfx_synth.py`
-or sox and music with `midi_song.py`: FluidSynth with a SoundFont when installed, else
+prove the map with `check_audio_map.py` (`audio-to-engine`). Take effects first from CC0
+sources (`free-assets`: Freesound, Kenney audio packs) processed into the sound world; make the
+rest with `sfx_synth.py` or sox and music with `midi_song.py`: FluidSynth with a SoundFont when installed, else
 `--synth builtin`, which needs nothing; a CC0 track (`free-assets`) only when it fits the
 bible's instruments. A missing tool is never a reason to report `blocked` or to leave a state
 without music.

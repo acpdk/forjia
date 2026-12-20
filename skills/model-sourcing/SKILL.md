@@ -52,7 +52,7 @@ look is judged by a fresh reviewer and the soul guardian from captures, not by t
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| Where may the characters come from? | Made for this game (Blender script or make_model.py, in the bible's shapes) / A CC0 base reworked to the bible (faster, risks a stock look) | Before step 2, when the kickoff did not settle it (`free-assets` card) |
+| Where may the characters come from? | A CC0 base reworked to the bible when one fits (fastest; recoloured and reshaped so it is not a stock look) / Made for this game (Blender script or make_model.py, much more work) | Before step 2, when the kickoff did not settle it (`free-assets` card); made for the game when the person asked for it |
 | How stylised are the characters? | Chunky low-poly with a big head (reads at game distance, cheap) / Realistic proportions (needs Blender and more review) | Before step 3, when the art direction does not say |
 
 ## Workflow
@@ -66,10 +66,13 @@ look is judged by a fresh reviewer and the soul guardian from captures, not by t
    ones did not:
    1. **CC0 bank** (`cc0`): `python <skills>/free-assets/scripts/fetch_free_assets.py search
       polyhaven "<thing>" --type models`, then `get polyhaven <id> --res 1k --out art-source/free`
-      (props, nature, furniture; models come as glTF). Kenney and Quaternius packs
-      (characters, animals, kits) by their direct downloads when the network allows them
-      (`free-assets`, sources reference).
-      Rework it to the palette (`free-assets` step 5). Characters only when the card allows it.
+      (props, nature, furniture; models come as glTF), and `search registry "<thing>"` (CC0 GLB
+      props and scenery). Kenney and Quaternius packs (characters, animals, kits) by their
+      direct downloads when the network allows them (`free-assets`, sources reference). A CC0
+      character with no clips gets CC0 clips from the Mesh2Motion library, retargeted in Blender
+      (`blender-rigging-anim`) or made by `make_model.py` when Blender is missing.
+      Rework it to the palette (`free-assets` step 5). Characters too, unless the card or the
+      person asked for them made for the game.
    2. **Blender script** (`blender`): one generator per asset (`blender-modeling` step 4;
       characters with `character-modeling` and `blender-rigging-anim`), run with
       `forjia blender run`, exported with `forjia export`.
@@ -96,7 +99,7 @@ look is judged by a fresh reviewer and the soul guardian from captures, not by t
 
 | Item | Default | Source |
 |---|---|---|
-| Source order | CC0 bank, Blender script, make_model.py, primitive placeholder | ForjIA rule: real model first, cheapest reliable path next |
+| Source order | CC0 bank, Blender script, make_model.py, primitive placeholder | ForjIA rule: reuse a free model before making one, unless the person asks for it made |
 | Model format | `.glb` (glTF 2.0), Y up, metres, front +Z, origin at the feet | Khronos glTF 2.0 specification |
 | Fewest triangles | player and characters 200, creatures 150, objects 12 | common practice |
 | Shape tolerance | 4 % of the extent, before a mesh counts as a box, sphere, cylinder, capsule or cone | common practice |
@@ -107,8 +110,8 @@ look is judged by a fresh reviewer and the soul guardian from captures, not by t
 
 | Scope | What changes |
 |---|---|
-| jam | make_model.py or a CC0 base for most models; the player shaped from the seed. |
-| indie | Blender scripts for the player and the main cast when Blender is there; make_model.py otherwise; CC0 for props. |
+| jam | A CC0 base for every model that has one; make_model.py for the rest. |
+| indie | CC0 bases for props and for characters that fit the bible; Blender scripts, else make_model.py, for what has no base or the person wants made. |
 | aa | Every character from Blender (`character-modeling`); make_model.py only as a stand-in that a later task replaces. |
 | aaa | Every hero model original; CC0 only for background props; the checker in CI on every asset change. |
 

@@ -11,6 +11,8 @@ Sources (all CC0 unless noted):
   ambientcg  materials, hdris, models  https://ambientcg.com/api/v3/assets  (no key)
   freesound  sound effects, CC0 only   https://freesound.org/apiv2  (FREESOUND_API_KEY; the
              high-quality preview is downloaded, which needs no OAuth)
+  registry   GLB models               Open Source 3D Assets JSON registry on GitHub (no key;
+             licence per collection, only CC0 collections are offered)
 
 `get` saves the files under --out/<source>-<id>/ and appends one row per asset to the
 asset-production-plan ledger (source=external, licence, author, url), so the release checks
@@ -39,14 +41,15 @@ TIMEOUT_S = 300
 POLYHAVEN = "https://api.polyhaven.com"
 AMBIENTCG = "https://ambientcg.com/api/v3/assets"
 FREESOUND = "https://freesound.org/apiv2"
+REGISTRY = "https://raw.githubusercontent.com/ToxSam/open-source-3d-assets/main/data"
 LEDGER_FIELDS = ("id", "name", "type", "owner_tool", "state", "milestone", "budget", "source",
                  "licence", "author", "url", "ai_tool", "references", "notes")
 TYPES = {"polyhaven": {"textures", "hdris", "models"},
          "ambientcg": {"material", "hdri", "3d-model", "decal", "terrain", "plain-image"},
-         "freesound": {"sound"}}
+         "freesound": {"sound"}, "registry": {"models"}}
 LEDGER_TYPE = {"textures": "texture", "hdris": "texture", "models": "mesh", "material": "texture",
                "hdri": "texture", "3d-model": "mesh", "decal": "texture", "terrain": "texture",
-               "plain-image": "texture", "sound": "audio"}
+               "plain-image": "texture", "sound": "sfx"}
 
 
 class Problem(Exception):
@@ -190,10 +193,66 @@ def freesound_files(sound_id: str, res: str, fmt: str, opener) -> tuple[dict, li
     return meta, [(link, safe_name(Path(meta["name"]).stem) + suffix)] if link else []
 
 
+# ---------------------------------------------------------------- Open Source 3D Assets
+
+
+def registry_collections(opener) -> list[dict]:
+    """The registry's CC0 collections; others are skipped so nothing needs a credit check."""
+    projects = get_json(f"{REGISTRY}/projects.json", opener)
+    return [p for p in projects if p.get("is_public", True)
+            and str(p.get("license", "")).upper().replace("-1.0", "") == "CC0"
+            and str(p.get("asset_data_file", "")).startswith("assets/")]
+
+
+def registry_assets(project: dict, opener) -> list[dict]:
+    path = quote(project["asset_data_file"])
+    return [a for a in get_json(f"{REGISTRY}/{path}", opener)
+            if a.get("is_public", True) and not a.get("is_draft")]
+
+
+def registry_text(asset: dict, project: dict) -> str:
+    traits = [str(t.get("value", "")) for t in asset.get("metadata", {}).get("attributes", [])
+              if isinstance(t, dict)]
+    return " ".join([asset.get("id", ""), asset.get("name", ""), asset.get("description", ""),
+                     project.get("name", ""), project.get("description", ""), *traits]).lower()
+
+
+def registry_search(query: str, kind: str | None, limit: int, opener) -> list[dict]:
+    words = [w.lower() for w in query.split()]
+    hits = []
+    for project in registry_collections(opener):
+        for asset in registry_assets(project, opener):
+            if str(asset.get("format", "")).upper() == "GLB" and \
+                    all(w in registry_text(asset, project) for w in words):
+                hits.append({"id": asset["id"], "name": asset.get("name", asset["id"]),
+                             "type": "models", "licence": "CC0-1.0",
+                             "authors": [project.get("creator_id", "")],
+                             "collection": project.get("name", project["id"]),
+                             "thumbnail": asset.get("thumbnail_url", "")})
+                if len(hits) >= limit:
+                    return hits
+    return hits
+
+
+def registry_files(asset_id: str, res: str, fmt: str, opener) -> tuple[dict, list[tuple]]:
+    for project in registry_collections(opener):
+        for asset in registry_assets(project, opener):
+            if asset.get("id") != asset_id:
+                continue
+            link = asset.get("model_file_url", "")
+            if not link.startswith("https://"):
+                raise Problem(f"registry {asset_id} has no https model file")
+            meta = {"name": asset.get("name", asset_id), "licence": "CC0-1.0",
+                    "author": project.get("creator_id", "") or project.get("name", ""),
+                    "url": project.get("github_url", "") or link, "type": "models"}
+            return meta, [(link, safe_name(Path(link).name))]
+    raise Problem(f"registry {asset_id}: no CC0 asset with that id; run search first")
+
+
 SEARCH = {"polyhaven": polyhaven_search, "ambientcg": ambientcg_search,
-          "freesound": freesound_search}
+          "freesound": freesound_search, "registry": registry_search}
 FILES = {"polyhaven": polyhaven_files, "ambientcg": ambientcg_files,
-         "freesound": freesound_files}
+         "freesound": freesound_files, "registry": registry_files}
 
 
 def append_ledger(ledger: Path, source: str, asset_id: str, meta: dict, saved: list[str]) -> str:
@@ -212,7 +271,7 @@ def append_ledger(ledger: Path, source: str, asset_id: str, meta: dict, saved: l
             writer.writeheader()
         writer.writerow({"id": row_id, "name": meta["name"],
                          "type": LEDGER_TYPE.get(meta["type"], "texture"),
-                         "owner_tool": "free-assets", "state": "planned", "milestone": "prototype",
+                         "owner_tool": "free-assets", "state": "blockout", "milestone": "prototype",
                          "budget": "", "source": "external", "licence": meta["licence"],
                          "author": meta["author"], "url": meta["url"], "ai_tool": "",
                          "references": "", "notes": "; ".join(saved[:4])})
