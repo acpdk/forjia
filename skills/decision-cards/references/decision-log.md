@@ -35,6 +35,8 @@
 | `free_text` | `true` when the person used the free option. |
 | `reopen` | `true` when this entry replaces an earlier decision on the same question. |
 | `kickoff` | `true` for a card answered in the one-shot kickoff round (`gamedev-start`). |
+| `from_prompt` | `true` for a kickoff answer the opening message gave in so many words; the card was not shown. |
+| `inferred` | `true` for a kickoff answer inferred from the opening message or decided from the goal it shows; the card was not shown. Needs a `reason` that quotes the person's words or names the goal. Read back on the start card. |
 | `auto` | `true` when the AI took it during a one-shot run without asking. An `auto` question may repeat without `reopen`. The final report lists these so the person can change any. |
 | `reason` | Why that option, in one sentence (required in spirit for `auto` entries). |
 

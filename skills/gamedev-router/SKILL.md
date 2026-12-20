@@ -74,6 +74,12 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    design skill first, then the engine skill to build it. For "what next", "continue" or "keep
    going", ask the next-task card (Decision points) instead of picking silently. When the request
    is not in the current milestone, ask the new-work card before routing it.
+   **A short or vague request** ("make it more fun", "add enemies", "it looks bad") is read the
+   way `gamedev-start` reads an opening prompt (its reading-the-prompt asset): find what it says,
+   what it implies given `game.yaml`, the brief, the pillars and `.forjia/decisions.json`, and
+   the result the person wants. Restate it in one sentence as a concrete task and start. Ask a
+   card only when two readings would lead to clearly different work, and then one card, not a
+   questionnaire.
 3. **Add the engine binding.** For engine work load `engine-<engine>` for the contract
    (`forjia engine <op>`), then the coding skill for the API (`godot-*`, `unity-*`, `unreal-*`,
    `threejs-*`).
@@ -221,6 +227,11 @@ Cross-engine systems (saves, input, physics, AI code, shaders, procedural genera
 - **Changing engines by accident.** A web or Unity example in a skill is not a reason to migrate.
   The engine in `game.yaml` or the project files wins.
 - **Loading every related skill.** Context fills and the work stalls. Two skills, then start.
+- **Taking a vague request literally, or answering it with five questions.** "Make it more
+  fun" is not a request for new features, and a questionnaire stalls a person who could not
+  name the problem. Read it against the brief and the last playtest, name the likely cause
+  ("the jump has no air control"), and fix that; one card only when two causes are equally
+  likely.
 - **Asking the person which skill to use.** They do not know the skills. Decide, and say why.
 - **Skipping verify.** Work is not done until `verify` has an artifact for it.
 - **Picking the next task silently on "continue".** The person loses the steering wheel. Ask

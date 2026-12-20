@@ -17,18 +17,27 @@ Contents: rules, one-shot round, questions 0–11, closing summary.
 - A free answer is restated as a concrete choice in one sentence and confirmed.
 - Never ask about engine versions, file formats, folders, renderers or programming languages here;
   the engine skills ask the few visible trade-offs later, in plain words.
+- **Read the opening message first** ([reading the prompt](reading-the-prompt.md)). Only the
+  cards in its "Asked" group are shown, at most four in one key-questions prompt; answers it
+  infers or decides are recorded with `"inferred": true` and a quoting `reason`, and read back
+  on the start card. The order below is the order of the record and the read-back, not a list
+  of cards to show.
 - **Answers already in the opening message.** When the person's first message already answers a
   card clearly (a mode, a seed, a size, "you may install free tools"), do not ask that card:
   record the answer in their words with `"kickoff": true` and `"from_prompt": true`, and read it
   back in the start card. When it answers only in part or could mean two things ("small",
-  "retro"), ask the card with their answer as the recommended option. Never skip the start card,
+  "retro"), the card goes to the plan's "Asked" group with their answer as the recommended option, or, when it
+does not make the top four, is decided as their likely meaning and marked on the start card. Never skip the start card,
   and never treat silence on a permission (tools, paid services, keys, computer use) as yes.
 - Write each answer into `.forjia/answers.json` (see `references/answers-format.md`) and the
   decision log `.forjia/decisions.json` as you go.
 
 ## One-shot round
 
-Ask the mode card first: "How do you want to build it?" Options: "One shot (recommended): you
+Every card below has a place in the round, but only the cards in the card plan's "Asked"
+group are shown ([reading the prompt](reading-the-prompt.md)); the rest are inferred or decided
+and read back on the start card. The mode card is first: "How do you want to build it?" When
+nothing in the message hints at it, decide one shot and read it back. Options: "One shot (recommended): you
 answer everything now and I build the whole game, start to finish, without stopping to ask" /
 "By phases: I build each phase on my own and, at its end, show you what I made and ask only the
 key choices (about four stops: design, first playable, whole game, polish)" / "Step by step: I ask
@@ -42,15 +51,15 @@ levels: the first three, to show how the game grows" / Other. Say plainly that w
 whole game is still designed, and that "extend to the full game" later continues from there
 without redoing anything. Store as the brief's `reach`: `full`, `one-level` or `few-levels`.
 
-In one shot or by phases, ask everything in this order, back to back, before building anything.
-Group up to three or four cards per prompt when the tool shows several at once. Skip question 0
+In one shot or by phases, settle everything in this order before building anything: ask the
+shown cards in one prompt of at most four, and record the rest as inferred or decided. Skip question 0
 and 10. Phased mode asks the same round; its only later cards are the phase stops' key ones.
 
 1. The idea (question 1), then the soul (11: seed, feeling, odd rule), then 2D or 3D, genre
    and look (2–4), references (5). Build the genre, look and content options from the soul.
 2. Size (6), then the AAA look card when they asked for AAA (4, AAA look), the references card
    (4, style target), device, screens and stores (7), playing together (8), money (9).
-3. Engine card and tools card (gamedev-start steps 3–4). The tools answer becomes
+3. Engine card and tools card (gamedev-start steps 4–5). The tools answer becomes
    `allowed.install_tools`; money becomes `allowed.paid_tools`. Then the online asset services
    card (`allowed.asset_keys`, keys only as environment variables) and, when the engine is Unreal
    or Unity, the one-time account steps card (gamedev-start Decision points).
@@ -251,5 +260,6 @@ before `design-pillars`.
 ## Closing summary
 
 Read back the answers as a short paragraph, the recommended engine with one reason, and the
-tools to install. Close with a card: "Start with this plan (recommended)" / "Change an answer" /
+tools to install. Mark each inferred answer "I assumed ..., because you said ..." and each
+decided one "I chose ...", so the person sees what they did not say and can change it. Close with a card: "Start with this plan (recommended)" / "Change an answer" /
 "Other: tell me what to adjust". Nothing is installed before that yes.
