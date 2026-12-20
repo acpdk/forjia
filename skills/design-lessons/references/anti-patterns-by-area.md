@@ -10,6 +10,25 @@ the trigger tags that `python scripts/lessons.py review DESIGN.json` matches. Th
 in the entry's `how_to_avoid`. The example games are the case the source describes or,
 when marked "the fix" in the catalogue, a game that avoided the problem.
 
+## Core loop
+
+| Id | Why it fails | Trigger tags |
+|---|---|---|
+| `same-loop-same-context` | A loop already solved asks for no new decision; it turns into a chore. | `repeated-encounter-without-variation`, `same-loop-no-new-context`, `copy-paste-rooms` |
+| `obvious-best-choice` | Players pick by habit or at random, so the thinking leaves the loop. | `dominant-option`, `choice-without-tradeoff`, `choice-without-information`, `choice-without-feedback` |
+
+## Game feel
+
+| Id | Why it fails | Trigger tags |
+|---|---|---|
+| `floaty-or-laggy-controls` (unverified) | The player blames the game for every mistake and never reaches the fun. | `input-delay`, `floaty-controls`, `action-without-feedback`, `long-windup-core-verb` |
+
+## Pacing
+
+| Id | Why it fails | Trigger tags |
+|---|---|---|
+| `flat-intensity` | Without contrast nothing feels like a peak: constant action numbs, long lulls lose the player. | `constant-combat`, `long-inactivity`, `flat-intensity`, `no-rest-after-peak` |
+
 ## Onboarding and teaching
 
 | Id | Why it fails | Trigger tags |
@@ -128,6 +147,11 @@ are allowed but match nothing, and `review` warns about them.
 - `social-gating`, `text-heavy-tutorial`, `timed-text-prompts`, `unbounded-content`
 - `uncued-boundary`, `undecided-core-loop`, `undisclosed-odds`, `unfair-hitbox`
 - `unskippable-cutscene`, `unskippable-tutorial`, `weak-companion-ai`, `xp-wall`
+- New in the core loop, game feel and pacing areas: `action-without-feedback`, `choice-without-feedback`,
+  `choice-without-information`, `choice-without-tradeoff`, `constant-combat`, `copy-paste-rooms`,
+  `dominant-option`, `flat-intensity`, `floaty-controls`, `input-delay`, `long-inactivity`,
+  `long-windup-core-verb`, `no-rest-after-peak`, `repeated-encounter-without-variation`,
+  `same-loop-no-new-context`
 
 ## When the person keeps an anti-pattern
 

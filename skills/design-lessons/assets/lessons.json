@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "last_verified": "2026-12-17",
+  "last_verified": "2026-12-20",
   "lessons": [
     {
       "id": "teach-through-the-first-level",
@@ -1927,6 +1927,235 @@
         "blame-the-player"
       ],
       "skill": "playtesting"
+    },
+    {
+      "id": "vary-the-thirty-seconds",
+      "kind": "pattern",
+      "area": "core-loop",
+      "title": "A short fun loop, never repeated in the same context",
+      "summary": "Griesemer says the Halo 'thirty seconds of fun' quote lost its second half: each short loop of play was varied by changing environments, weapons and enemies, so no thirty-second stretch repeats.",
+      "when_to_use": "Every game with a core loop the player repeats many times: shooters, platformers, action, roguelikes.",
+      "how_to_apply": "Make the core loop satisfying in under a minute on its own, then list what changes its context (space, enemy mix, tool, goal, constraint) and plan a new context at least every few loops. Measure repetition in bot logs (fun-review play).",
+      "examples": [
+        {
+          "title": "Halo: Combat Evolved",
+          "year": 2001
+        }
+      ],
+      "source": {
+        "citation": "Kietzmann, L. \"Half-Minute Halo: An Interview with Jaime Griesemer\", Engadget (Joystiq), 2011-07-14",
+        "url": "https://www.engadget.com/2011-07-14-half-minute-halo-an-interview-with-jaime-griesemer.html"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "fun-review"
+    },
+    {
+      "id": "same-loop-same-context",
+      "kind": "anti-pattern",
+      "area": "core-loop",
+      "title": "The same loop in the same context, again and again",
+      "summary": "Griesemer says teams quote 'thirty seconds of fun' to mean one loop repeated, the opposite of what he meant; Halo kept changing the context of every short loop.",
+      "why_it_fails": "A loop that is fun the first time becomes a chore once the player has solved it; nothing new asks for a new decision.",
+      "how_to_avoid": "Change one element of context (space, enemy mix, tool, goal) every few loops; cut or vary any encounter the bot logs show repeated without a new element.",
+      "examples": [
+        {
+          "title": "Halo: Combat Evolved",
+          "year": 2001,
+          "verified": true
+        }
+      ],
+      "source": {
+        "citation": "Kietzmann, L. \"Half-Minute Halo: An Interview with Jaime Griesemer\", Engadget (Joystiq), 2011-07-14",
+        "url": "https://www.engadget.com/2011-07-14-half-minute-halo-an-interview-with-jaime-griesemer.html"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "repeated-encounter-without-variation",
+        "same-loop-no-new-context",
+        "copy-paste-rooms"
+      ],
+      "skill": "fun-review"
+    },
+    {
+      "id": "interesting-decisions",
+      "kind": "pattern",
+      "area": "core-loop",
+      "title": "Build the loop on interesting decisions",
+      "summary": "Meier described interesting decisions as ones with a trade-off, whose best answer depends on the situation, that let players express a style, that persist, that the player has the information to make, and that the game answers clearly.",
+      "when_to_use": "Designing the core loop and every choice inside it: upgrades, routes, builds, tactics.",
+      "how_to_apply": "For each choice in the loop write its trade-off, the situation that makes each option best, and the feedback the game gives after it. A choice with no trade-off or no feedback is cut or reworked.",
+      "examples": [
+        {
+          "title": "Sid Meier's Civilization",
+          "year": 1991
+        }
+      ],
+      "source": {
+        "citation": "Alexander, L. \"GDC 2012: Sid Meier on how to see games as sets of interesting decisions\", Game Developer, 2012-03-07",
+        "url": "https://www.gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "mechanics-design"
+    },
+    {
+      "id": "obvious-best-choice",
+      "kind": "anti-pattern",
+      "area": "core-loop",
+      "title": "Choices with an obvious best answer, no information or no response",
+      "summary": "Meier said a choice the player always makes the same way is not interesting, that choosing without information makes players anxious, and that the worst thing is to move on with no response to the choice.",
+      "why_it_fails": "The decision disappears: the player picks by habit or at random, and the loop loses the thinking that made it a game.",
+      "how_to_avoid": "Give every option a cost or a situation where it wins, show the information needed before the choice, and answer each choice with visible feedback. Check pick rates in bot logs (unbalanced choices in find-the-fun).",
+      "examples": [
+        {
+          "title": "Sid Meier's Civilization",
+          "year": 1991,
+          "verified": true
+        }
+      ],
+      "source": {
+        "citation": "Alexander, L. \"GDC 2012: Sid Meier on how to see games as sets of interesting decisions\", Game Developer, 2012-03-07",
+        "url": "https://www.gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "dominant-option",
+        "choice-without-tradeoff",
+        "choice-without-information",
+        "choice-without-feedback"
+      ],
+      "skill": "mechanics-design"
+    },
+    {
+      "id": "peaks-and-valleys",
+      "kind": "pattern",
+      "area": "pacing",
+      "title": "Pace intensity in peaks and valleys",
+      "summary": "Valve's Left 4 Dead director tracks player intensity and cycles build up, sustain peak, peak fade and relax (30 to 45 s of minimal threat), because constant combat is fatiguing and long inactivity is boring; it changes pacing, not difficulty.",
+      "when_to_use": "Action, horror, survival and any game where pressure rises and falls; also level pacing plans.",
+      "how_to_apply": "Plan each level as rising pressure, a peak, then a short rest with something to look at or collect. Check the timeline of success and fail events in bot logs for both constant pressure and long empty gaps.",
+      "examples": [
+        {
+          "title": "Left 4 Dead",
+          "year": 2008
+        }
+      ],
+      "source": {
+        "citation": "Booth, M. \"The AI Systems of Left 4 Dead\", Valve, AIIDE 2009 keynote slides (pacing: build up, sustain peak, peak fade, relax)",
+        "url": "https://cdn.fastly.steamstatic.com/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf"
+      },
+      "verified": true,
+      "genres": [
+        "action",
+        "horror",
+        "survival",
+        "fps-shooter",
+        "any"
+      ],
+      "skill": "level-design"
+    },
+    {
+      "id": "flat-intensity",
+      "kind": "anti-pattern",
+      "area": "pacing",
+      "title": "Constant pressure or long empty stretches",
+      "summary": "Booth's Left 4 Dead slides state that constant, unchanging combat is fatiguing and long periods of inactivity are boring.",
+      "why_it_fails": "Without contrast nothing feels like a peak: constant action numbs, long lulls lose the player.",
+      "how_to_avoid": "Alternate pressure and rest; cap the longest stretch without any event and add a rest after each peak (fun-review play measures both).",
+      "examples": [
+        {
+          "title": "Left 4 Dead",
+          "year": 2008,
+          "verified": true
+        }
+      ],
+      "source": {
+        "citation": "Booth, M. \"The AI Systems of Left 4 Dead\", Valve, AIIDE 2009 keynote slides (pacing: build up, sustain peak, peak fade, relax)",
+        "url": "https://cdn.fastly.steamstatic.com/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "constant-combat",
+        "long-inactivity",
+        "flat-intensity",
+        "no-rest-after-peak"
+      ],
+      "skill": "level-design"
+    },
+    {
+      "id": "responsive-controls",
+      "kind": "pattern",
+      "area": "game-feel",
+      "title": "Instant, readable response to every input",
+      "summary": "Swink describes game feel as real-time control of a virtual object, shaped by fast response, a simulated space and polish effects that tell the player what happened.",
+      "when_to_use": "Every real-time game, before any content: the core verb must feel good with placeholder art.",
+      "how_to_apply": "Respond to the core verb on the next frame, add a sound and a visual effect to every hit, jump and pickup, and tune acceleration and stopping until a first-time player stops fighting the controls.",
+      "examples": [
+        {
+          "title": "Super Mario Bros.",
+          "year": 1985
+        }
+      ],
+      "source": {
+        "citation": "Swink, S. Game Feel: A Game Designer's Guide to Virtual Sensation, Morgan Kaufmann, 2008 (real-time control, response and polish)"
+      },
+      "verified": false,
+      "genres": [
+        "action",
+        "platformer",
+        "fps-shooter",
+        "racing",
+        "any"
+      ],
+      "skill": "game-feel"
+    },
+    {
+      "id": "floaty-or-laggy-controls",
+      "kind": "anti-pattern",
+      "area": "game-feel",
+      "title": "Floaty, laggy or silent controls",
+      "summary": "Swink's account of game feel ties the pleasure of control to fast response; input that answers late, drifts or has no feedback makes the core verb feel unfair.",
+      "why_it_fails": "The player blames the game for every mistake and never reaches the point where the loop is fun.",
+      "how_to_avoid": "Measure input-to-response time, cut long start-up animations on the core verb, add feedback to every action, and fix it before the fun gate (game-feel).",
+      "examples": [
+        {
+          "title": "Super Mario Bros.",
+          "year": 1985,
+          "verified": false
+        }
+      ],
+      "source": {
+        "citation": "Swink, S. Game Feel: A Game Designer's Guide to Virtual Sensation, Morgan Kaufmann, 2008 (real-time control, response and polish)"
+      },
+      "verified": false,
+      "genres": [
+        "action",
+        "platformer",
+        "fps-shooter",
+        "racing",
+        "any"
+      ],
+      "triggers": [
+        "input-delay",
+        "floaty-controls",
+        "action-without-feedback",
+        "long-windup-core-verb"
+      ],
+      "skill": "game-feel"
     }
   ]
 }

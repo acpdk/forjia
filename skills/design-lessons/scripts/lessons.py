@@ -35,9 +35,9 @@ for stream in (sys.stdout, sys.stderr):
 DEFAULT_CATALOGUE = Path(__file__).resolve().parent.parent / "assets" / "lessons.json"
 MAX_BYTES = 2_000_000  # the catalogue is ~100 KB; anything this big is not a catalogue
 KINDS = ("pattern", "anti-pattern")
-AREAS = ("onboarding", "level-design", "combat", "progression-economy", "difficulty-fairness",
-         "randomness", "narrative", "ui-ux", "multiplayer-social", "monetisation",
-         "session-time", "accessibility", "production")
+AREAS = ("core-loop", "game-feel", "pacing", "onboarding", "level-design", "combat",
+         "progression-economy", "difficulty-fairness", "randomness", "narrative", "ui-ux",
+         "multiplayer-social", "monetisation", "session-time", "accessibility", "production")
 GENRES = ("any", "action", "adventure", "card-game", "fighting", "fps-shooter", "horror",
           "live-service", "mmo", "mobile", "multiplayer", "platformer", "puzzle", "racing",
           "roguelike", "rpg", "simulation", "sports", "strategy", "survival", "tower-defense",

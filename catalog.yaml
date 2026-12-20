@@ -255,6 +255,10 @@ skills:
     layer: tools
     source: forjia
     review: forjia
+  fun-review:
+    layer: craft
+    source: forjia
+    review: forjia
   game-ai:
     layer: craft
     source: "upstream@70affc7"

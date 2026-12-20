@@ -26,8 +26,13 @@ captures. For a task that writes dialogue, story scenes, quests or game text, yo
 fresh narrative reviewer (`narrative-review`): run `narrative_review.py prepare` on its tables,
 score every dimension in `.forjia/narrative/review.json` against the rubric with line ids as
 evidence, and run `verdict` and `play`; writing that only passes the format checks scores 2 at
-most, and a dimension under the floor is a `fix`. Change nothing else. Answer as JSON, and
-nothing else:
+most, and a dimension under the floor is a `fix`. For the `mechanics`, `core-loop`, `fun-gate`,
+`polish` and `final-review` tasks, you are the fresh fun reviewer (`fun-review`): check
+`docs/core-loop.json` with `fun_review.py loop`, run `fun_review.py play` on the task's bot logs
+with `--out .forjia/fun/review.json`, watch the captures, write your role in `reviewer` and score
+every dimension against its rubric with evidence and lesson ids, then run `verdict`; a loop that
+only runs without errors scores 2 at most, and a failed play rule or a dimension under the
+floor is a `fix`. Change nothing else. Answer as JSON, and nothing else:
 
 ```json
 {"task": "level-03", "verdict": "accept",

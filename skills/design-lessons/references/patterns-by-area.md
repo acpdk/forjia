@@ -1,6 +1,6 @@
 # Patterns by area
 
-Contents: how to use this list; one section per area (onboarding, level design, combat,
+Contents: how to use this list; one section per area (core loop, game feel, pacing, onboarding, level design, combat,
 progression and economy, difficulty and fairness, randomness, narrative delivery, UI and
 UX, multiplayer and social, monetisation ethics, session design, accessibility,
 production); combining patterns.
@@ -13,6 +13,25 @@ words, the example games and whether the source was checked. Run
 `when_to_use`, `how_to_apply` and the citation. A pattern marked (unverified) came from a
 book or page that was not opened when the catalogue was written: offer it as an idea and
 say so.
+
+## Core loop
+
+| Id | Idea | Example games |
+|---|---|---|
+| `vary-the-thirty-seconds` | A loop fun in under a minute, its context (space, enemies, tool, goal) changed every few loops | *Halo: Combat Evolved* |
+| `interesting-decisions` | Every choice has a trade-off, a situation where each option wins, the information to decide and a clear response | *Sid Meier's Civilization* |
+
+## Game feel
+
+| Id | Idea | Example games |
+|---|---|---|
+| `responsive-controls` (unverified) | The core verb answers on the next frame with a sound and a visual effect, tuned before any content | *Super Mario Bros.* |
+
+## Pacing
+
+| Id | Idea | Example games |
+|---|---|---|
+| `peaks-and-valleys` | Build up, peak, fade, then a short rest (30–45 s in the source); vary frequency, not difficulty | *Left 4 Dead* |
 
 ## Onboarding and teaching
 

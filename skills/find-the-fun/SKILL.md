@@ -88,6 +88,8 @@ with `"auto": true` ([bot fun gate](references/bot-fun-gate.md)).
    kill; write `decision`, `reason` and for a change the one `change`. If it is not fun yet ask
    the not-fun card; at the round limit ask the stop card again. Read
    [deciding keep, change, kill](references/deciding-keep-change-kill.md).
+   In every round, also run `fun-review` steps 5–7 on the same build: its play rules and a fresh
+   reviewer's scores name the weakest dimension, which is the best candidate for the one change.
 9. **Run the checker:** `python scripts/check_fun_gate.py .forjia/fun-gate.json`. Fix every
    problem; read every warning. Change rounds loop back to step 4 with new first-time testers.
 10. **Ask the verdict card.** Show the hypothesis, the last round's measures and one quote per
@@ -191,6 +193,7 @@ before time goes into content."
 - `design-pillars`: pillars and target aesthetics each hypothesis serves.
 - `mechanics-design`: designs and tunes the mechanics this gate tests; gets killed ideas back.
 - `design-lessons`: published lessons and post-mortems to draw hypotheses and pivots from.
+- `fun-review`: the core-loop card before code, play rules and a fresh reviewer's scores each round.
 - `playtesting`: full sessions, think-aloud and the issue log for later builds.
 - `prototype-fast`: builds the throwaway test.
 - `game-loop` (upstream): builds a whole small game; run this gate on its core loop first.

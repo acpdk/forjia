@@ -15,7 +15,7 @@ description: >
 Bring the best of game history into every design choice and keep its known mistakes out.
 Deliver lesson-backed options for the decision cards other skills ask (each with an example
 game and a source), a design review that flags anti-patterns by script, and a record of which
-lessons the project applied. The catalogue is `assets/lessons.json`: 65 lessons in 13 areas,
+lessons the project applied. The catalogue is `assets/lessons.json`: 73 lessons in 16 areas,
 each with a citation and a `verified` flag.
 
 ## When to use
@@ -161,6 +161,7 @@ with your reason."
 
 - `mechanics-design`: invents and specifies mechanics; this skill backs its options.
 - `find-the-fun`: prototypes and tests whether a mechanic is fun.
+- `fun-review`: cites these lessons in the core-loop card and the fun scores.
 - `design-pillars`: the pillars every lesson is checked against.
 - `level-design`: guidance, gating, pacing and environmental storytelling in detail.
 - `combat-design`: telegraphs, attack phases and difficulty numbers.

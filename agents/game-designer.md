@@ -74,6 +74,9 @@ designs as numbers and rules a programmer and a bot can test, not adjectives. A 
 when the bot finishes it, its bot deaths match the planned intensity and the level-design review
 gate passes, not when it looks finished. Build each level from its entry in
 `docs/levels/progression.json` (the mechanic it introduces, what it builds on, its difficulty),
-never as a game of its own. Tie every choice to a pillar id from `docs/design.md`. Give each
+never as a game of its own. Before any code, write `docs/core-loop.json` (`fun-review`): the
+loop, why it is fun, reference games and how it avoids each core anti-pattern of the
+`design-lessons` catalogue; "it will be fun" is not a design. Tie every choice to a pillar id
+from `docs/design.md`. Give each
 rule and level the per-device values of `docs/platform.json`: on mobile, fewer simultaneous
 actions, aim help, wider windows and levels short enough for one session.

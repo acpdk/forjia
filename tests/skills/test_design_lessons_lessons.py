@@ -53,7 +53,7 @@ def test_catalogue_passes_check():
     code, result = run_json("check")
     assert code == 0, result
     data = result["data"]
-    assert 40 <= data["lessons"] <= 70
+    assert 40 <= data["lessons"] <= 100
     assert data["patterns"] > 0 and data["anti_patterns"] > 0
     assert all(count > 0 for count in data["areas"].values()), data["areas"]
 
