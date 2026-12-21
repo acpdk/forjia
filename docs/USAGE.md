@@ -114,6 +114,10 @@ words it came from) or decided for you, and one tap changes any of them.
 - before release, gives every mechanic, mechanic limit, combination, menu screen, button, cancel
   and game flow its own bot case, and waits until every case passes on the release build
   (`feature-qa`);
+- refuses to call the game finished, write the final report as passed or let a build ship
+  until the delivery gate passes: `docs/qa/coverage.md` with every case green, music the bot
+  heard really playing for at least 8 s in a row, and `CREDITS.md` in the project and every
+  build; a pass the agent wrote for itself does not count;
 - commits after every finished task, so it can resume if the session ends.
 
 **4. Wait.** A jam game takes hours; an indie game longer; aa and aaa take days. A bigger game
@@ -225,6 +229,7 @@ at the start; the final report has the same numbers.
 | `.forjia/fun/review.json` | The fun reviewer's score, evidence and gaps for each dimension |
 | `docs/qa/coverage.md` | Every mechanic, menu screen and button case and its passing bot run |
 | `docs/assets.csv` | Every asset with its source, author and licence, for the credits |
+| `CREDITS.md` | Every author, tool, font, sound and music track with its licence; a copy ships in every build |
 | `docs/store/` | Store page text and images, if you asked for store pages |
 | `.forjia/decisions.json` | Every kickoff answer and every automatic decision with its reason |
 

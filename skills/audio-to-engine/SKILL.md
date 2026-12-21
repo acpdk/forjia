@@ -83,7 +83,10 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    --bible docs/style-bible.md --levels docs/levels/progression.json`, then `files`, then `play`
    on bot logs whose harness writes `state` and `audio` events (format in the script's help):
    every state visited starts its cue within 3 s and never goes quiet for long, and every
-   event's sound plays.
+   event's sound plays. The game's `audio` events say what it meant to play; `forjia play run`
+   also measures what really came out (`audio_out` in `result.json`, from the bridge, never
+   from the game), and release-checklist's `delivery_gate.py` needs 8 s of sound in a row there:
+   a running AudioContext or one beep per event is not music.
 
 ## Defaults
 

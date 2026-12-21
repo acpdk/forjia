@@ -35,6 +35,12 @@ namespace Forjia.Bot
     public sealed class ForjiaBotBridge : MonoBehaviour
     {
         const int ReadTimeoutMs = 60000;
+        // The sound the player hears: every 50 ms of real time, the peak of the listener's
+        // output; at or above 0.01 of full scale is audible, and audible samples less than
+        // 0.5 s apart form one stretch. Sent on every reply as "audio".
+        const float AudioSampleS = 0.05f, AudiblePeak = 0.01f, AudioGapS = 0.5f;
+        readonly float[] audioBuffer = new float[1024];
+        float audioNext, audioStart = -1f, audioLast = -1f, peak, maxPeak, audibleS, longestS;
         TcpClient client;
         NetworkStream stream;
         readonly StringBuilder pending = new StringBuilder();
@@ -87,11 +93,38 @@ namespace Forjia.Bot
         void Update()
         {
             if (stream == null || waiting) return;
+            Listen();
             frames++;
             ApplyKeys();  // re-queue every frame so held keys stay held
             if (--framesLeft > 0) return;
             waiting = true;
             StartCoroutine(ReplyAtEndOfFrame());
+        }
+
+        void Listen()
+        {
+            var now = Time.realtimeSinceStartup;
+            if (now < audioNext) return;
+            audioNext = now + AudioSampleS;
+            peak = 0f;
+            for (int channel = 0; channel < 2; channel++)
+            {
+                AudioListener.GetOutputData(audioBuffer, channel);
+                foreach (var sample in audioBuffer) peak = Mathf.Max(peak, Mathf.Abs(sample));
+            }
+            maxPeak = Mathf.Max(maxPeak, peak);
+            if (peak < AudiblePeak) return;
+            if (audioLast < 0f || now - audioLast > AudioGapS) audioStart = now;
+            audioLast = now;
+            audibleS += AudioSampleS;
+            longestS = Mathf.Max(longestS, audioLast - audioStart + AudioSampleS);
+        }
+
+        string AudioJson()
+        {
+            return "{\"measured\":true,\"peak\":" + Json.Number(peak) + ",\"max_peak\":"
+                   + Json.Number(maxPeak) + ",\"audible_s\":" + Json.Number(audibleS)
+                   + ",\"longest_s\":" + Json.Number(longestS) + ",\"sources\":1}";
         }
 
         IEnumerator ReplyAtEndOfFrame()
@@ -119,7 +152,7 @@ namespace Forjia.Bot
             var events = hooks != null ? Json.Write(hooks.ForjiaEvents()) : "[]";
             Send("{\"tick\":" + tick + ",\"t\":" + Json.Number((double)frames / fps)
                  + ",\"state\":" + state + ",\"targets\":" + targets + ",\"events\":" + events
-                 + ",\"captured\":" + captured + "}");
+                 + ",\"captured\":" + captured + ",\"audio\":" + AudioJson() + "}");
             waiting = false;
             NextCommand();
         }

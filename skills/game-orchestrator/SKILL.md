@@ -158,9 +158,12 @@ recommended option and records with `"auto": true` (`decision-cards`).
    review. A mobile profile is never the PC game with buttons added: a reviewer returns any
    task that ignores `docs/platform.json`. `human` tasks: the worker prepares
    everything, then `set ID handoff --note "<what the person does>"` instead of the review.
-9. **Finish.** After `final-review`, run `orchestrate.py report .forjia/plan.json --brief
-   .forjia/brief.json --out docs/one-shot-report.md`, commit, and tell the person with
-   Explain to the user. After a trial, add that the whole game is designed and "extend to the
+9. **Finish.** `final-review` reaches `done` only when release-checklist's
+   `delivery_gate.py` passes (`orchestrate.py set` runs it: feature-qa coverage all green,
+   music the bot heard, CREDITS in the root and the builds); a failure becomes fix tasks with
+   `--feeds final-review`. Then run `orchestrate.py report .forjia/plan.json --brief
+   .forjia/brief.json --out docs/one-shot-report.md` (it exits 1 and says "blocked" while the
+   gate fails), commit, and tell the person with Explain to the user. After a trial, add that the whole game is designed and "extend to the
    full game" continues from there.
 10. **Extend a trial.** Follow [phased runs and extending](references/phased-and-extend.md),
     Extend a trial, then continue from step 3.
@@ -209,6 +212,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | Real models (3D) | `python <skills>/model-sourcing/scripts/check_model_map.py files docs/model-map.json --final`, then `scenes docs/model-map.json --root .` | exit 0: no character or key object is an engine primitive |
 | One style | `python <skills>/game-soul/scripts/check_soul.py cohesion .forjia/soul/cohesion.json --bible docs/style-bible.md --levels docs/levels/progression.json` | exit 0 |
 | Style target (AAA with `visual_target: aaa`) | `forjia review visual-verdict` on the art direction's style test and on each level, run with `--target` the brief's `visual_target`, else its `style_family` (and `--references docs/style-references` when it holds images) | exit 0: every pillar scored with evidence and gap; `docs/final-review.md` gives the percent per level and the widest gaps |
+| Delivery gate | `python <skills>/release-checklist/scripts/delivery_gate.py --root .` (also run by `set final-review done` and `report`) | exit 0: feature-qa coverage all green, music heard by the bot, CREDITS |
 | Report | `python scripts/orchestrate.py report ... --out docs/one-shot-report.md` | exit 0 |
 
 ## Gotchas
@@ -223,6 +227,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | The orchestrator's context fills up | It read assets and code itself | Read only plan, reports and check output; workers read files |
 | A long run spends far more than its budget | Workers read whole logs, full-size captures and walk the repository on every task | The map, the digests, `shot reduce` and `cache run` (roles, Every worker); `forjia tokens report` at each checkpoint shows the phase that overspends |
 | A task passes on "looks good" | The worker reviewed itself | A fresh reviewer for every task, with evidence |
+| The game is "done" in minutes with no music, no CREDITS and QA passed by its own goals | A light model wrote its own check and skipped feature-qa | The delivery gate: `set final-review done` and `report` refuse it; pass files a worker wrote are ignored |
 | The same task loops forever | No attempt limit | `set ... todo` counts attempts; at the plan's `max_attempts` it fails and is replanned |
 | A crash loses an hour of work | No checkpoint | Status, progress file and a commit after every finished task; a tag per finished phase |
 | The run stopped overnight and nobody said "continue" | The session ended (crash, usage limit, full context) with no one watching | Start long runs under `forjia supervise --host <host>`: it resumes from the plan in a fresh session until the plan is complete |

@@ -82,6 +82,13 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    requirements come only from each platform holder's developer program; this skill invents none.
 9. **Check:** `python scripts/check_release.py docs/release-checklist.md --scope SCOPE --require BUILD_PATH ... --require THIRD_PARTY_NOTICES.md`.
    On a failed item, ask the hold-or-ship card.
+   **Delivery gate:** `python scripts/delivery_gate.py --root . --build BUILD_PATH` for every
+   build or zip. The game is not finished, packaged or QA-approved until it exits 0: feature-qa's
+   `docs/qa/coverage.md` with every case green, music the bot heard at the game's real output
+   for at least 8 s in a row (not only an AudioContext that runs, not beeps), and `CREDITS.md`
+   at the root and inside the build. The hold-or-ship card never covers it: a failure is fixed,
+   never shipped. Your own check script, your own route goals or a `.forjia/qa.json` you wrote
+   are not evidence.
 10. **Person's sign-off.** They play the release build on their own hardware and approve it.
     Then `python <skills>/scope-and-milestones/scripts/set_milestone.py --to release` if not already.
 
@@ -94,7 +101,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Version | Semantic versioning `MAJOR.MINOR.PATCH`, shown in the main menu and tagged in Git | semver.org |
 | Debug symbols | Archived privately per build, never shipped | common practice |
 | Accessibility basic tier | Remappable controls, subtitles, no colour-only information, separate volume controls, readable text, no harmful flashing, saved settings | Game Accessibility Guidelines (basic) |
-| Credits | `THIRD_PARTY_NOTICES.md` shipped and shown in-game or next to the executable | licence texts |
+| Credits | `CREDITS.md` (every author, tool, font, sound and music track with its licence) and `THIRD_PARTY_NOTICES.md`, shipped in every build and shown in-game or next to the executable | licence texts |
 | Engine notice | As the engine requires (Godot: its MIT licence text and third-party notices) | Godot docs, complying with licenses |
 
 ## Depth by scope
@@ -114,6 +121,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Budgets | `forjia budget --build PATH` for each target | `data.problems` empty |
 | Licences and credits | `check_asset_list.py ... --commercial --notices THIRD_PARTY_NOTICES.md` | exit 0 |
 | Debt | `check_debt.py docs/debt.md --closing release` | exit 0 |
+| Delivery gate | `python scripts/delivery_gate.py --root . --build BUILD_PATH` for each build | exit 0: QA coverage all green, music heard, CREDITS in the root and the build |
 | Builds run | `verify` on each release build (run, capture, logs) | exit 0, captures attached |
 
 ## Gotchas
@@ -122,6 +130,11 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Works on the developer machine only** → missing runtimes or files → clean machine or account.
 - **Debug menu ships** → players find cheats or crashes → search for debug flags; test the release configuration.
 - **Missing credits for CC-BY assets** → licence breach → the notices check before upload.
+- **The agent approved its own game** (its own check script and goals, a pass file it wrote, a
+  QA run of 1 s) → menus, music and credits never checked → only `delivery_gate.py` decides; it
+  reruns feature-qa's check and the music check itself.
+- **"Has audio" but no music** (an AudioContext that runs, a beep per event) → the bridge
+  measures the real output; the gate needs one stretch of 8 s of sound.
 - **Engine notice forgotten** → licence breach for engines that require it → add it to credits.
 - **Store specs copied from another game** → refunds and reviews → use the measured reference hardware.
 - **Inventing console requirements** → certification failure → only the platform holder's documents count.
@@ -131,13 +144,19 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 
 "Before release I went through a checklist: the game was built for each platform and tested on
 a clean computer, it fits its size and speed targets, the basic accessibility options are in, the
-translations are complete, and every borrowed asset is credited as its licence requires. What
+translations are complete, and every borrowed asset is credited as its licence requires. A
+final gate refused to call it done until a bot had pressed every button and used every mechanic,
+had heard the music really playing, and found the credits file in the build. What
 is left needs you: playing the final build and approving it."
 
 ## Resources
 
 - [release checklist](assets/release-checklist.md): copy at step 1.
 - [legal](references/legal.md): notices, engine licences, privacy, ratings, AI disclosure. Read at step 6.
+- `scripts/delivery_gate.py`: the delivery gate (feature QA, music heard, CREDITS); `--help`;
+  `--json`; exit 0 pass, 1 blocked, 2 bad input. `game-orchestrator` runs it before
+  `final-review` is done and in its report; `build-and-ship`'s `ship_check.py` runs it on every
+  build.
 - [certification](references/certification.md): console and platform holder process. Read at step 8.
 - `scripts/check_release.py`: checks the filled checklist by scope and required files. `--help`,
   `--json`; exit 0 ready, 1 open items, 2 bad input.
@@ -151,6 +170,8 @@ is left needs you: playing the final build and approving it."
 - `accessibility`, `localization`, `performance-budgets`, `playtesting`.
 - `asset-production-plan`: licences and credits; `scope-and-milestones`: the release milestone.
 - `verify`: the evidence for each build.
+- `feature-qa`, `audio-to-engine`, `playthrough-bot`: the coverage, music cues and bot runs the
+  delivery gate rereads.
 - `decision-cards`: how every question here is asked.
 
 ## Sources

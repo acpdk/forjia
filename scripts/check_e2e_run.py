@@ -10,7 +10,9 @@ passes when:
 - the bot finished every level and the whole game (`forjia play check --full-game`) with no
   warning, using `docs/levels/progression.json` and the bot `result.json` files under
   `docs/playtests/` written on or after --since (both must exist);
-- `docs/final-review.md` and `docs/one-shot-report.md` exist and are not empty.
+- `docs/final-review.md` and `docs/one-shot-report.md` exist and are not empty;
+- the delivery gate passes (`release-checklist/scripts/delivery_gate.py`): feature-qa coverage
+  all green, music the bot heard, CREDITS.
 
 Writes one JSON object. Exit codes: 0 pass, 1 a check failed, 2 bad input.
 """
@@ -28,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ORCHESTRATE = ROOT / "skills/game-orchestrator/scripts/orchestrate.py"
 DECISIONS = ROOT / "skills/decision-cards/scripts/check_decisions.py"
 REPORTS = ("docs/final-review.md", "docs/one-shot-report.md")
+GATE = ROOT / "skills/release-checklist/scripts/delivery_gate.py"
 
 
 def _run(command: list[str], cwd: Path) -> tuple[bool, str]:
@@ -76,6 +79,8 @@ def checks(game: Path, since: str, phased: bool) -> list[dict]:
         present = path.is_file() and path.stat().st_size > 0
         found.append({"check": name, "ok": present,
                       "summary": "present" if present else "missing or empty"})
+    ok, summary = _run([py, str(GATE), "--root", str(game), "--json"], game)
+    found.append({"check": "delivery gate", "ok": ok, "summary": summary})
     return found
 
 

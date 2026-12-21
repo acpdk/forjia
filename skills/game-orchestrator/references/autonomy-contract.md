@@ -1,7 +1,7 @@
 # Autonomy contract
 
 Contents: language, questions, decisions, soul, one game (music, sound and style), gates that name the
-person, outside-world steps, tools, tokens, blockers, milestones, scope, honesty.
+person, outside-world steps, tools, tokens, blockers, milestones, scope, honesty, the delivery gate.
 
 These rules apply to every skill while `game.yaml` has `collaboration.mode: oneshot` or
 `phased`. They override a skill's own "ask", "wait" or "the person confirms" steps; everything
@@ -147,3 +147,20 @@ never means stopping after a milestone.
 
 Report what the evidence shows. A check that was not run is not passed. A gate passed by bots is
 reported as passed by bots. A cut is reported as a cut.
+
+## The delivery gate
+
+No game is finished, packaged, uploaded or reported as QA-approved until
+`python <skills>/release-checklist/scripts/delivery_gate.py --root .` exits 0, whatever the
+mode, scope or effort, and also outside a one-shot run:
+
+- `docs/qa/coverage.md`, written by `feature-qa`'s `qa_cases.py check --report`, with every case
+  of the plan generated from `docs/mechanics.json` and `docs/menu-flow.json` green;
+- music the bot heard at the game's real output (the bridge's `audio_out` measure: at least
+  8 s of sound in a row) and every state's cue in the bot logs;
+- `CREDITS.md` at the root and inside every build.
+
+Never write your own check script, route goals or pass file (`tools/check.js`,
+`.forjia/qa.json`) and call the game approved: the gate ignores them. `orchestrate.py` refuses
+`final-review` done and its report says "blocked" while the gate fails; `ship_check.py` fails
+every build. A failure becomes fix tasks, never a waiver.

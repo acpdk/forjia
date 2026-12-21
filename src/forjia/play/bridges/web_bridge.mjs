@@ -11,11 +11,14 @@
 // many frames (lockstep); without it the bridge waits frames / fps seconds of real time.
 // Controls are KeyboardEvent key names ("ArrowLeft", "KeyE", " "), pressed with real key
 // events. Nothing is evaluated from forjia: the bridge only reads those functions.
-import { createReadStream, existsSync, statSync } from 'node:fs';
+// The bridge also injects web_audio_probe.js and sends its measure of the sound the page
+// really plays as `audio` on every tick, apart from the game's own events.
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { connect } from 'node:net';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
@@ -25,6 +28,8 @@ const MIME = {
   '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.woff2': 'font/woff2',
 };
 const READY_TIMEOUT_MS = 30000;
+const PROBE = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),
+  'web_audio_probe.js'), 'utf8');
 
 function options(argv) {
   const out = {};
@@ -100,6 +105,7 @@ const context = await browser.newContext({
   viewport: { width: 1280, height: 720 },
   ...(opts.video ? { recordVideo: { dir: opts.video, size: { width: 1280, height: 720 } } } : {}),
 });
+await context.addInitScript(PROBE);
 const page = await context.newPage();
 page.on('pageerror', (error) => console.log('ERROR: page: ' + error.message));
 page.on('console', (msg) => {
@@ -151,6 +157,7 @@ for (;;) {
     state: window.forjia_bot.state?.() ?? {},
     targets: window.forjia_bot.targets?.() ?? {},
     events: window.forjia_bot.events?.() ?? [],
+    audio: window.__forjia_audio(),
   }));
   send({ tick: command.tick, t: frame / fps, ...report, captured });
 }

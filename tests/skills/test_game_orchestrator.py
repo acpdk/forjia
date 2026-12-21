@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from delivery_project import make_project
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILL = ROOT / "skills/game-orchestrator"
@@ -43,6 +44,8 @@ def load(plan):
 
 def finish(plan, task):
     """Drive one task through the whole state machine, as the orchestrator does."""
+    if task.get("gate") == "delivery" and not (plan.parent / "CREDITS.md").exists():
+        make_project(plan.parent)  # the game the workers built passes the delivery gate
     if task["human"]:
         assert run("set", plan, task["id"], "handoff", "--note", "upload is the person's")[0] == 0
         return
@@ -901,3 +904,45 @@ def test_every_run_is_scored_against_its_style_target(tmp_path):
         text = " ".join(str(a) for a in tasks[tid]["accept"])
         assert "style target" in text or "Style target" in text, tid
     assert "style-targets.md" in " ".join(str(a) for a in tasks["art-direction"]["accept"])
+
+
+def test_final_review_is_done_only_when_the_delivery_gate_passes(tmp_path):
+    brief, plan = init(tmp_path, brief_of("jam-2d-web"))
+    final = next(t for t in load(plan)["tasks"] if t["id"] == "final-review")
+    assert final["gate"] == "delivery"
+    assert any("delivery_gate.py" in a for a in final["accept"])
+    release = next(t for t in load(plan)["tasks"] if t["id"] == "release-build")
+    assert "CREDITS.md" in release["owns"]
+    data = load(plan)
+    for task in data["tasks"]:  # every other task finished; final-review waits in review
+        task["status"] = "review" if task["id"] == "final-review" else "done"
+    plan.write_text(json.dumps(data), encoding="utf-8")
+    write_qa_pass = tmp_path / ".forjia" / "qa.json"
+    write_qa_pass.parent.mkdir()
+    write_qa_pass.write_text('{"status": "passed"}', encoding="utf-8")
+    code, out = run("set", plan, "final-review", "done", "--note", "my own check passed")
+    assert code == 1 and "delivery gate fails" in out["summary"]
+    assert any("test-plan.json is missing" in p for p in out["data"]["problems"])
+    assert any("CREDITS" in p for p in out["data"]["problems"])
+    assert next(t for t in load(plan)["tasks"] if t["id"] == "final-review")["status"] == "review"
+    code, out = run("report", plan, "--brief", brief, "--out", tmp_path / "report.md")
+    assert code == 1 and not out["data"]["delivery_gate"]["ok"]
+    assert "## Delivery gate: blocked" in (tmp_path / "report.md").read_text(encoding="utf-8")
+    make_project(tmp_path / "game")
+    code, out = run("set", plan, "final-review", "done", "--note", "gate passed",
+                    "--root", tmp_path / "game")
+    assert code == 0, out
+    code, out = run("report", plan, "--brief", brief, "--out", tmp_path / "report.md")
+    assert code == 1 and "the delivery gate fails" in out["summary"]  # finished plan, bare root
+    code, out = run("report", plan, "--brief", brief, "--out", tmp_path / "report.md",
+                    "--root", tmp_path / "game")
+    assert code == 0, out
+    assert "## Delivery gate\n\nPassed" in (tmp_path / "report.md").read_text(encoding="utf-8")
+
+
+def test_the_gate_reads_the_project_that_holds_the_plan(tmp_path):
+    root = make_project(tmp_path / "game")
+    brief, plan = init(root / ".forjia", brief_of("jam-2d-web"))
+    code, out = run("report", plan, "--brief", brief, "--out", tmp_path / "report.md")
+    assert code == 1 and out["data"]["unfinished"]  # the plan is new, the game is not
+    assert out["data"]["delivery_gate"]["ok"], out

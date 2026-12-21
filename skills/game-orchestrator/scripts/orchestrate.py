@@ -8,9 +8,12 @@ Subcommands (each prints one JSON object with --json):
   check PLAN                   ids, roles, phases, dependencies, ownership and statuses
   next PLAN [--max N]          ready tasks to start now: owned paths never overlap, at most N
                                workers building at once, longest remaining chain first
-  set PLAN ID STATUS [--note]  move a task: todo, doing, review, done, failed, skipped, handoff;
+  set PLAN ID STATUS [--note] [--root DIR]
+                               move a task: todo, doing, review, done, failed, skipped, handoff;
                                an essential task (music, sound, art, integration...) is skipped
-                               only after a smaller version replaces it (add --replaces)
+                               only after a smaller version replaces it (add --replaces); a task
+                               with "gate": "delivery" (final-review) reaches done only when
+                               release-checklist's delivery_gate.py passes on the project
   add PLAN --task JSON         add a task the run discovered (a split, a fix, an extra pass)
   extend PLAN --brief B        grow a trial (one level or a few) into the full game: add the
                                missing levels and passes, reopen what must replay; nothing
@@ -18,9 +21,12 @@ Subcommands (each prints one JSON object with --json):
   models PLAN [--host H]       model tier and effort of each role for the run's token budget
                                (Models table of references/roles.md), with the host's models
   status PLAN [--progress MD]  counts per phase, milestone reached, and the progress file
-  report PLAN --brief B [--decisions D] --out MD   the final report for the person
+  report PLAN --brief B [--decisions D] --out MD [--root DIR]
+                               the final report for the person, with the delivery gate's verdict
 
-Exit codes: 0 ok, 1 problems (or, for report, the plan is not finished), 2 bad input.
+--root is the project folder (default: the folder that holds the plan's .forjia/).
+Exit codes: 0 ok, 1 problems (or, for report, the plan is not finished or the delivery gate
+fails: no feature-qa coverage all green, no music heard, or no CREDITS), 2 bad input.
 Python 3.10+, standard library only. Every write is atomic, so an interrupted run resumes from
 the last saved state.
 """
@@ -117,7 +123,7 @@ GENRE_ALIASES = {"rts": "strategy-rts", "strategy": "strategy-rts", "4x": "strat
 # Owned paths that live at the repository root in every engine; any other owned path is game
 # content and goes under the engine's content folder (asset-conventions folder layout).
 PROJECT_LEVEL = ("docs/", "art-source/", "tests/", "tools/", ".github/", "build/", ".forjia/",
-                 ".gitignore", ".gitattributes")
+                 ".gitignore", ".gitattributes", "CREDITS.md")
 DRIVE_RE = re.compile(r"^[A-Za-z]:")
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -279,12 +285,33 @@ def sibling_script(skill: str, name: str):
     """Load a check script from a skill installed next to this one."""
     script = Path(__file__).resolve().parents[2] / skill / "scripts" / f"{name}.py"
     if not script.is_file():
-        raise InputError(f"check-brief needs the {skill} skill installed next to this one: "
-                         f"its scripts/{name}.py checks the brief")
+        raise InputError(f"the orchestrator needs the {skill} skill installed next to this "
+                         f"one: its scripts/{name}.py is missing")
     spec = importlib.util.spec_from_file_location(name, script)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+GATES = ("delivery",)
+
+
+def project_root(plan_path: Path, root: str | None) -> Path:
+    """The game project: --root, else the folder that holds the plan's .forjia/."""
+    if root:
+        return Path(root).resolve()
+    folder = plan_path.resolve().parent
+    return folder.parent if folder.name == ".forjia" else folder
+
+
+def delivery_gate(root: Path) -> dict:
+    """release-checklist's delivery gate: feature-qa coverage all green, music the bot heard,
+    and CREDITS. No pass file an agent wrote counts."""
+    module = sibling_script("release-checklist", "delivery_gate")
+    try:
+        return module.gate(root)
+    except module.InputError as exc:
+        return {"ok": False, "problems": [str(exc)], "warnings": [], "checks": {}}
 
 
 def platform_problems(platform, targets) -> list[str]:
@@ -437,6 +464,7 @@ def make_task(row: dict, task_id: str, number: str, depends: list[str], brief: d
         "human": bool(row.get("human", False)),
         "essential": bool(row.get("essential", False)),
         "status": "todo", "attempts": 0, "notes": [],
+        **({"gate": row["gate"]} if row.get("gate") else {}),
     }
 
 
@@ -667,6 +695,8 @@ def plan_problems(plan) -> tuple[list[str], list[str]]:
             problems.append(f"{label}: only a task marked human can be handed off")
         if not isinstance(task.get("essential", False), bool):
             problems.append(f"{label}: 'essential' must be true or false")
+        if task.get("gate") not in (None, *GATES):
+            problems.append(f"{label}: 'gate' must be one of {', '.join(GATES)}")
         if task.get("role") == "orchestrator":
             ask = task.get("ask")
             if not isinstance(ask, list) or not ask or not all(text(q) for q in ask):
@@ -974,6 +1004,19 @@ def token_lines(tokens: list) -> list[str]:
     return lines
 
 
+def gate_markdown(verdict: dict) -> str:
+    if verdict["ok"]:
+        lines = ["", "## Delivery gate", "",
+                 "Passed: every feature-qa case is proven by a bot run (docs/qa/coverage.md), "
+                 "the bot heard the music play, and CREDITS lists every author."]
+    else:
+        lines = ["", "## Delivery gate: blocked", "",
+                 "The game is not finished and must not be shipped until these are fixed:", ""]
+        lines += [f"- {p}" for p in verdict["problems"]]
+    lines += [f"- Warning: {w}" for w in verdict.get("warnings", [])]
+    return "\n" + "\n".join(lines) + "\n"
+
+
 def report_markdown(plan: dict, brief: dict, decisions: list, tokens: list | None = None) -> str:
     data = summary(plan)
     tasks = plan["tasks"]
@@ -1150,6 +1193,16 @@ def run(args) -> int:
                     {"batch": chosen, "running": data["running"],
                      "blocked_by_failed": data["blocked_by_failed"], "complete": data["complete"]})
     if args.command == "set":
+        gated = next((t for t in plan["tasks"] if t["id"] == args.id
+                      and t.get("gate") == "delivery"), None)
+        if gated and args.status == "done":
+            verdict = delivery_gate(project_root(plan_path, args.root))
+            if not verdict["ok"]:
+                return emit(args, False, f"{args.id} stays {gated['status']}: the delivery gate "
+                            "fails, so the game is not finished.",
+                            {"problems": verdict["problems"], "gate": verdict},
+                            verdict["warnings"], next_step="Turn each problem into a fix task "
+                            "(add --feeds " + args.id + "), then set it done again.")
         task = set_status(plan, args.id, args.status, args.note)
         save_plan(plan_path, plan)
         return emit(args, True, f"{task['id']} is now {task['status']}.",
@@ -1181,12 +1234,21 @@ def run(args) -> int:
                 continue
             if isinstance(row, dict):
                 tokens.append(row)
-    write_atomic(Path(args.out), report_markdown(plan, brief, decisions, tokens))
+    verdict = delivery_gate(project_root(plan_path, args.root))
+    write_atomic(Path(args.out), report_markdown(plan, brief, decisions, tokens)
+                 + gate_markdown(verdict))
     unfinished = [t["id"] for t in plan["tasks"] if t["status"] not in FINISHED]
     data["unfinished"] = unfinished
-    return emit(args, not unfinished, f"Report written to {args.out}." if not unfinished
-                else f"Report written, but {len(unfinished)} task(s) are not finished.",
-                data)
+    data["delivery_gate"] = {"ok": verdict["ok"], "problems": verdict["problems"]}
+    ok = not unfinished and verdict["ok"]
+    if ok:
+        text_out = f"Report written to {args.out}."
+    elif unfinished:
+        text_out = f"Report written, but {len(unfinished)} task(s) are not finished."
+    else:
+        text_out = ("Report written, but the delivery gate fails: the game may not be "
+                    "delivered.")
+    return emit(args, ok, text_out, data, verdict["warnings"])
 
 
 def parser() -> argparse.ArgumentParser:
@@ -1211,6 +1273,7 @@ def parser() -> argparse.ArgumentParser:
             cmd.add_argument("id")
             cmd.add_argument("status", choices=STATUSES)
             cmd.add_argument("--note")
+            cmd.add_argument("--root", help="project folder for the delivery gate")
         elif name == "add":
             cmd.add_argument("--task", required=True, help="the task as a JSON object")
             cmd.add_argument("--replaces", metavar="ID",
@@ -1231,6 +1294,7 @@ def parser() -> argparse.ArgumentParser:
             cmd.add_argument("--brief", required=True)
             cmd.add_argument("--decisions", default=".forjia/decisions.json")
             cmd.add_argument("--out", required=True)
+            cmd.add_argument("--root", help="project folder for the delivery gate")
     for cmd in sub.choices.values():
         cmd.add_argument("--json", action="store_true", default=argparse.SUPPRESS,
                          help="print one JSON object")
