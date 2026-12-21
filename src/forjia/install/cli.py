@@ -19,6 +19,9 @@ def register(sub) -> None:
     parser.add_argument("--no-mcp", action="store_true", help="do not register the MCP server")
     parser.add_argument("--no-instructions", action="store_true",
                         help="do not add the ForjIA block to CLAUDE.md or AGENTS.md")
+    parser.add_argument("--no-hooks", action="store_true",
+                        help="do not add the `forjia flow hook` commands that hold the agent "
+                             "to ForjIA's steps (Claude Code, Codex, Gemini CLI, Cursor)")
     parser.add_argument("--budget", choices=("max", "balanced", "min"), default="balanced",
                         help="token budget of the role agents: model tier and effort per role "
                              "(Models table of game-orchestrator); default: balanced")
@@ -40,7 +43,8 @@ def register(sub) -> None:
 def _install(args):
     return install(args.agents, args.scope, args.copy, args.source, args.project_dir,
                    not args.no_mcp, args.dry_run, args.fast_model, args.strong_model,
-                   args.budget, args.model, not args.no_instructions)
+                   args.budget, args.model, not args.no_instructions,
+                   not args.no_hooks)
 
 
 def _uninstall(args):

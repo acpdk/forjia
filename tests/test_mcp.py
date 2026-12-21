@@ -12,7 +12,7 @@ EXPECTED_TOOLS = {"env_detect", "forjia_doctor", "skills_list", "skill_read", "p
                   "project_validate", "setup_plan", "asset_check", "audio_report", "texture_pack",
                   "blender_run", "export_asset", "engine_op", "budget", "review",
                   "log_digest", "test_digest", "shot_reduce", "project_map", "tokens_report",
-                  "play_run", "play_check"}
+                  "play_run", "play_check", "flow_next", "flow_status"}
 
 
 def _text(result) -> dict:

@@ -34,9 +34,15 @@
     }
   ],
   "variation": [
-    {"after_loops": 3, "change": "moths that are drawn to the light"},
-    {"after_loops": 6, "change": "rooms with wind that flickers the lamp"},
-    {"after_loops": 10, "change": "a flooded floor where oil floats and burns"}
+    {"id": "moths", "after_loops": 3, "change": "moths that are drawn to the light"},
+    {"id": "wind", "after_loops": 6, "change": "rooms with wind that flickers the lamp"},
+    {"id": "flood", "after_loops": 10, "change": "a flooded floor where oil floats and burns"}
+  ],
+  "progression": [
+    {"id": "floor-1", "change": "two dark rooms, one secret, no moths"},
+    {"id": "floor-2", "change": "longer corridors and the first moths; oil refills are rarer"},
+    {"id": "floor-3", "change": "wind rooms and the wide-light upgrade"},
+    {"id": "floor-4", "change": "the flooded floor, where spilt oil can be lit to clear a path"}
   ],
   "references": [
     {

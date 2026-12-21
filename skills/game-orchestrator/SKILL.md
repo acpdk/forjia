@@ -125,7 +125,9 @@ recommended option and records with `"auto": true` (`decision-cards`).
    A worker result `blocked` is handled the same way. `set ID todo` on a `failed` task resets its
    review rounds. An essential task (music, sound, art, integration...) is never cut: `set ID
    skipped` is refused until a smaller version replaces it, and that version is essential too.
-7. **Checkpoint.** Each time a worker, reviewer or guardian returns, record what it spent:
+7. **Checkpoint.** Run `forjia flow next` before the first dispatch and at every checkpoint:
+   it checks the game's files and names the stage the run is really at; a stage the plan marks
+   done but the flow still fails becomes fix tasks. Each time a worker, reviewer or guardian returns, record what it spent:
    `forjia tokens add --task ID --role ROLE --input N --output N --cache-read N --cache-write N`
    from the report's `usage` or the host's own figure (Claude Code shows it on the Agent
    result), else `--estimate-from` the prompt and report files. Each time a task reaches
@@ -233,6 +235,8 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | The run stopped overnight and nobody said "continue" | The session ended (crash, usage limit, full context) with no one watching | Start long runs under `forjia supervise --host <host>`: it resumes from the plan in a fresh session until the plan is complete |
 | A run skips a quality task or a reviewer lets a generic result through | The task looks optional when read alone | Read [why the plan has each task](references/plan-gotchas.md) before you skip, replace or accept a design, art, audio, platform or level task |
 | A store upload blocks the run | Outside-world step | `human` task, `handoff`, keep going |
+| A model skips the orchestrator and writes the game directly, or stops halfway | The skills are text it may not read | The flow hooks (`forjia install`) refuse game code before the design and the end of the run while a stage fails; `forjia flow next` names the step |
+| The game looks stunning on its first screen but is empty | The effect was built, not the game | The core-loop card's progression, variations and choices must show in bot play (`fun_review.py depth`, part of the delivery gate) |
 
 ## Explain to the user
 

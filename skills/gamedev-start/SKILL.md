@@ -165,6 +165,10 @@ starts, and none is asked again later; a phased run only adds the key cards of i
     in one sentence that the build starts now and what will be asked (nothing more in one shot;
     a few key cards at the end of each phase when phased), and continue with
     `game-orchestrator` in the same session.
+12. **Follow the flow.** `forjia flow next` must now name the stage after the kickoff (the plan,
+    or the design in guided mode). From here it names the one step to do after every step; the
+    hooks `forjia install` added refuse game code before the design and, in one shot or phased,
+    refuse to end the run while a stage fails.
 
 ## Defaults
 

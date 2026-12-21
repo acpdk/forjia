@@ -33,6 +33,11 @@ the engines and content tools.
   errors with counts, captures as small copies sent only when they change, the project as a
   searchable map, unchanged checks are skipped, and a meter compares each phase's spend with
   the token budget you chose. Every summary keeps a `--full` view.
+- **Steps any model must follow**: a skill is text a model may skip, so ForjIA also enforces
+  its steps. `forjia flow next` checks the game's files and names the one step to do now, and
+  hooks in Claude Code, Codex, Gemini CLI and Cursor refuse game code before the design, keep
+  a one-shot run going while a step fails, and refuse QA reports the model writes by hand.
+  Powerful or small, the model follows the same path.
 - **Review gates**: every skill ends with a check that produces an artifact (a render, a report,
   a log), so "done" means verified, not "the model thinks so".
 - **A bot that plays it**: in Godot, Unity, Unreal or the browser, a bot uses the game's own

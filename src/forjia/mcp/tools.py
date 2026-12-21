@@ -168,6 +168,21 @@ def register_tools(server) -> None:
 
         return call(check, results, levels, first, full_game)
 
+    @server.tool()
+    def flow_next(root: str | None = None) -> dict:
+        """The one step to do now in this game, checked from its files (kickoff, plan, design,
+        fun gate, levels played, depth, delivery). Call it after every step."""
+        from forjia.flow.cli import next_step
+
+        return call(next_step, root)
+
+    @server.tool()
+    def flow_status(root: str | None = None, every: bool = False) -> dict:
+        """Every stage of this game's flow and the first one that fails."""
+        from forjia.flow.cli import status
+
+        return call(status, root, every)
+
     @server.resource("skill://{name}")
     def skill_resource(name: str) -> str:
         """A skill's SKILL.md (Skills over MCP)."""

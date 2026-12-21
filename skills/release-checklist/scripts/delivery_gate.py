@@ -16,7 +16,12 @@
    stayed audible for at least 8 s in a row in one bot run, and for at least half of the time
    the bot spent on each music state, measured over at least 3 s of it. Short effects (beeps
    per event), a running AudioContext with nothing playing, and music only during play fail.
-3. Credits: a CREDITS file (CREDITS, CREDITS.md or CREDITS.txt) at the project root with text,
+3. Depth in play: docs/core-loop.json passes fun_review.py loop (a progression, variations and
+   choices with ids) and the bot logs prove it (fun_review.py depth, rerun here): every
+   progression step reached, every variation seen, every choice taken two ways, the loop
+   repeated with two kinds of success. A first screen that looks impressive with nothing
+   behind it fails.
+4. Credits: a CREDITS file (CREDITS, CREDITS.md or CREDITS.txt) at the project root with text,
    not only a heading; with --build, also a CREDITS file inside the build folder or zip.
 
 Usage:
@@ -46,6 +51,9 @@ MECHANICS = "docs/mechanics.json"
 MENUS = "docs/menu-flow.json"
 COVERAGE = "docs/qa/coverage.md"
 AUDIO_MAP = "docs/audio-map.json"
+CORE_LOOP = "docs/core-loop.json"
+GAME_FILE = "game.yaml"
+SCOPE = re.compile(r"^\s*scope\s*:\s*['\"]?(jam|indie|aa|aaa)['\"]?\s*(#.*)?$", re.MULTILINE)
 RUNS = ".forjia/bot-runs"
 CREDITS_NAMES = ("credits", "credits.md", "credits.txt")
 # Pass files an agent may write for itself; the gate never reads them as evidence.
@@ -288,6 +296,44 @@ def music_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], 
     return problems, warnings, {"measured_runs": len(measured), "longest_audible_s": longest}
 
 
+# ------------------------------------------------------------------ depth
+
+
+def game_scope(root: Path) -> str:
+    """The scope in game.yaml (a plain `scope:` line), else indie."""
+    path = root / GAME_FILE
+    if path.is_file():
+        found = SCOPE.search(path.read_text(encoding="utf-8", errors="replace"))
+        if found:
+            return found.group(1)
+    return "indie"
+
+
+def depth_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], dict]:
+    fun = sibling("fun-review", "fun_review")
+    path = root / CORE_LOOP
+    if not path.is_file():
+        return [f"{CORE_LOOP} is missing: fun-review's core-loop card plans the loop, its "
+                "progression, variations and choices before any code"], [], {}
+    try:
+        card = fun.read_json(path, "core-loop card")
+        if not isinstance(card, dict):
+            raise fun.InputError(f"{CORE_LOOP}: must be a JSON object")
+        problems = [f"{CORE_LOOP}: {p}" for p in
+                    fun.check_loop(card, game_scope(root), fun.lesson_ids(fun.CATALOGUE))]
+    except fun.InputError as exc:
+        return [str(exc)], [], {}
+    existing = [str(r) for r in runs if r.exists()]
+    try:
+        logs = fun.read_events(existing) if existing else {}
+    except fun.InputError as exc:
+        return [*problems, f"bot logs: {exc}"], [], {}
+    if not logs:
+        return [*problems, "no bot logs: play the whole game with the bot"], [], {}
+    found, data = fun.depth_problems(card, logs)
+    return problems + found, [], data
+
+
 # ------------------------------------------------------------------ credits
 
 
@@ -332,7 +378,7 @@ def credit_problems(root: Path, build: Path | None) -> tuple[list[str], list[str
 
 
 def gate(root: Path, runs: list[Path] | None = None, build: Path | None = None) -> dict:
-    """Every check; `ok` is true only when all three pass."""
+    """Every check; `ok` is true only when all of them pass."""
     if not root.is_dir():
         raise InputError(f"project folder not found: {root}")
     runs = runs or [root / RUNS]
@@ -340,6 +386,7 @@ def gate(root: Path, runs: list[Path] | None = None, build: Path | None = None) 
     for name, (problems, warnings, data) in (
             ("feature_qa", qa_problems(root, runs)),
             ("music", music_problems(root, runs)),
+            ("depth", depth_problems(root, runs)),
             ("credits", credit_problems(root, build))):
         checks[name] = {"ok": not problems, "problems": problems, "warnings": warnings, **data}
     problems = [f"{name}: {p}" for name, c in checks.items() for p in c["problems"]]
@@ -364,7 +411,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         failed = [n for n, c in result["checks"].items() if not c["ok"]]
         result["summary"] = ("The game may be delivered: feature QA proven, music heard, "
-                             "credits present." if result["ok"] else
+                             "depth shown in play, credits present." if result["ok"] else
                              f"Delivery blocked: {', '.join(failed)} failed.")
         code = 0 if result["ok"] else 1
     next_step = None if code == 0 else (

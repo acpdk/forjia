@@ -26,6 +26,7 @@ class Agent:
     mcp: dict
     role_agents: dict
     instructions: dict = field(default_factory=dict)
+    hooks: dict = field(default_factory=dict)
 
     def skills_dir(self, scope: str, project: Path) -> Path | None:
         raw = self.skills.get(scope)
@@ -51,7 +52,7 @@ def load() -> dict[str, Agent]:
     return {
         agent_id: Agent(agent_id, entry["label"], tuple(entry["detect"]), entry["skills"],
                         entry["mcp"], entry.get("role_agents", {}),
-                        entry.get("instructions", {}))
+                        entry.get("instructions", {}), entry.get("hooks", {}))
         for agent_id, entry in data["agents"].items()
     }
 

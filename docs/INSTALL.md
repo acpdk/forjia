@@ -57,7 +57,9 @@ What it does:
 3. `forjia install`: links every skill into each detected agent, registers the `forjia` MCP
    server with it and, in Claude Code, OpenCode, Codex and Gemini CLI, writes the eight role
    agents of a one-shot run (see below), and adds a short ForjIA block to the always-loaded
-   instructions file of Claude Code and Codex (see [The instructions block](#the-instructions-block)).
+   instructions file of Claude Code and Codex (see [The instructions block](#the-instructions-block)),
+   and adds the flow hooks to Claude Code, Codex, Gemini CLI and Cursor (see
+   [The flow hooks](#the-flow-hooks)).
 4. `forjia doctor`: checks that the skills, the MCP registration and the tools respond.
 
 ## Where the skills go
@@ -101,6 +103,39 @@ removes only the block. If `~/.codex/AGENTS.override.md` exists, Codex reads it 
 In Claude Code you can also raise the listing budget with the `skillListingBudgetFraction`
 setting (for example `0.03`) so more descriptions stay visible.
 
+## The flow hooks
+
+A skill is text a model may skip. The flow hooks make ForjIA's steps hold for any model: each
+agent runs `forjia flow hook` on its own events, and the hook checks the game's files
+(`forjia flow next` shows the same result).
+
+| Agent | File (user scope) | Project scope | Events |
+|---|---|---|---|
+| Claude Code | `~/.claude/settings.json` | `.claude/settings.json` | Stop, PreToolUse, UserPromptSubmit, SessionStart |
+| Codex CLI | `~/.codex/hooks.json` | `.codex/hooks.json` | Stop, PreToolUse, UserPromptSubmit, SessionStart |
+| Gemini CLI | `~/.gemini/settings.json` | `.gemini/settings.json` | AfterAgent, BeforeTool, BeforeAgent, SessionStart |
+| Cursor | `~/.cursor/hooks.json` | `.cursor/hooks.json` | stop, preToolUse, beforeShellExecution |
+
+What they do, only inside a game folder (one with `game.yaml`, or one where you asked the agent
+to make a game):
+
+- **Design before code.** Game code (scripts, scenes, web pages, shaders) is refused until the
+  kickoff and the design stage pass. In a guided game you set the order, so this rule is off.
+- **No early end.** In a one-shot or phased run the agent cannot end its turn while a stage
+  fails; it gets the stage and what to do as its next prompt. It may stop to ask you the
+  kickoff questions and at a phase stop, and after three stops with no change, to tell you what
+  blocks it.
+- **Real evidence only.** `docs/qa/coverage.md`, `.forjia/bot-runs/` and the flow's own files
+  are refused to the agent's file tools and to shell commands that write them by hand; only
+  ForjIA's tools write them.
+
+Your own hooks in those files are kept; `forjia uninstall` removes only the `forjia flow hook`
+lines. Codex runs hooks only after you trust them once: type `/hooks` in Codex and approve the
+forjia ones. To stop the flow in one folder, run `forjia flow off` there yourself (the agent
+cannot); `forjia flow on` turns it back on. `--no-hooks` installs without them. OpenCode,
+Antigravity and Copilot get no hooks yet: there, the gates in `orchestrate.py`,
+`ship_check.py` and `delivery_gate.py` still refuse an unfinished game.
+
 ## Role agents for one-shot runs
 
 A one-shot run (`game-orchestrator`) sends each task to a role subagent (`game-designer`,
@@ -139,6 +174,7 @@ forjia install --scope project              # into the current project instead o
 forjia install --copy                       # copy instead of symlink (Windows without developer mode)
 forjia install --no-mcp                     # skills only
 forjia install --no-instructions            # no ForjIA block in CLAUDE.md or AGENTS.md
+forjia install --no-hooks                   # no flow hooks (the steps are then only advice)
 forjia install --budget min                 # role agents for the token budget: max, balanced, min
 forjia install --model codex:cheap=gpt-6-luna            # one tier's model in one agent
 forjia install --strong-model anthropic/claude-opus-5-5   # OpenCode: strongest and strong tiers

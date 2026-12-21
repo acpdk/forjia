@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from forjia.envelope import BadInput, Envelope, ok
+from forjia.flow import agent_hooks
 from forjia.install import (
     instructions,
     manifest,
@@ -54,7 +55,8 @@ def install(agents: str = "auto", scope: str = "user", copy: bool = False,
             mcp: bool = True, dry_run: bool = False,
             fast_model: str | None = None, strong_model: str | None = None,
             budget: str = role_agents.DEFAULT_BUDGET,
-            models: list[str] | None = None, guide: bool = True) -> Envelope:
+            models: list[str] | None = None, guide: bool = True,
+            hooks: bool = True) -> Envelope:
     if budget not in role_agents.budgets():
         raise BadInput(f"--budget {budget!r} must be one of {', '.join(role_agents.budgets())}")
     overrides = model_overrides(models, fast_model, strong_model)
@@ -104,6 +106,13 @@ def install(agents: str = "auto", scope: str = "user", copy: bool = False,
             agent_report["mcp"] = entry["kind"] if entry else "not registered"
             added += [entry] if entry else []
             warnings += more
+        if hooks:
+            entry, more = agent_hooks.install(agent, scope, project,
+                                              mcp_register.forjia_command(), dry_run)
+            if entry:
+                agent_report["flow_hooks"] = entry["file"]
+                added.append(entry)
+            warnings += more
         report[agent.id] = agent_report
     if repo:
         source.remember_repo(repo, dry_run)
@@ -150,7 +159,9 @@ def uninstall(agents: str | None = None, scope: str | None = None,
     entries = manifest.read()
     wanted = set(agents.split(",")) if agents and agents != "auto" else None
     keep, removed, edited, warnings = [], [], [], []
-    for entry in entries:
+    # Last installed, first removed: each undo then finds the file as its install left it, so
+    # a backup with the same content can give back the original bytes.
+    for entry in reversed(entries):
         selected = (wanted is None or entry.get("agent") in wanted) and (
             scope is None or entry.get("scope") == scope)
         if not selected:
@@ -165,6 +176,7 @@ def uninstall(agents: str | None = None, scope: str | None = None,
             continue
         warnings += _undo(entry, dry_run)
         removed.append(target)
+    keep.reverse()
     if not dry_run:
         manifest.write(keep)
     verb = "Would remove" if dry_run else "Removed"
@@ -180,6 +192,8 @@ def _undo(entry: dict, dry_run: bool) -> list[str]:
         return role_agents.uninstall(entry, dry_run)
     if entry["kind"] == instructions.KIND:
         return instructions.uninstall(entry, dry_run)
+    if entry["kind"] == agent_hooks.KIND:
+        return agent_hooks.uninstall(entry, dry_run)
     if entry["kind"] != "skill":
         return mcp_register.unregister(entry, dry_run)
     path = Path(entry["path"])

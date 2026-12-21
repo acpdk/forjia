@@ -336,3 +336,30 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_pause_may_be_silent_and_a_main_menu_may_share_the_title_music
 - Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_state_the_bot_rushed_through_is_not_proven
 - Not tested: the Godot and Unity bridges measuring a real engine's audio output, and Unreal measuring it at all (D40)
+
+## G33. Any model, in Claude Code, Codex, Gemini CLI or Cursor, follows ForjIA's steps in order: game code waits for the kickoff and the design, a one-shot or phased run cannot end while a step fails, and evidence comes only from ForjIA's tools
+
+- Test: tests/test_flow.py::test_first_failing_stage_is_current_and_later_ones_wait
+- Test: tests/test_flow.py::test_kickoff_needs_game_yaml_and_a_checked_brief
+- Test: tests/test_flow.py::test_a_one_shot_run_cannot_end_while_a_stage_fails
+- Test: tests/test_flow.py::test_the_hold_ends_after_three_stops_with_no_progress
+- Test: tests/test_flow.py::test_stopping_is_allowed_where_the_person_decides
+- Test: tests/test_flow.py::test_the_kickoff_may_stop_to_ask_but_not_to_skip
+- Test: tests/test_flow.py::test_evidence_files_are_refused_to_every_agent
+- Test: tests/test_flow.py::test_game_code_waits_for_the_design
+- Test: tests/test_flow.py::test_a_game_request_marks_the_folder
+- Test: tests/test_flow.py::test_a_broken_event_fails_open
+- Test: tests/test_flow.py::test_hooks_merge_with_the_persons_own_and_come_out_cleanly
+- Test: tests/test_install.py::test_install_and_uninstall_restore_state
+- Test: tests/skills/test_flow_real_checks.py::test_depth_and_delivery_pass_on_a_finished_game
+- Not tested: a real Claude Code, Codex, Gemini CLI or Cursor session running the hooks, and OpenCode, Antigravity and Copilot, which get no hooks (D41)
+
+## G34. A game that only looks impressive is not delivered: the core-loop card plans a progression, variations and choices, and the bot must meet each of them in play, with the loop repeated
+
+- Test: tests/skills/test_fun_review_fun_review.py::test_card_without_depth_plan_fails
+- Test: tests/skills/test_fun_review_fun_review.py::test_depth_passes_when_play_meets_the_card
+- Test: tests/skills/test_fun_review_fun_review.py::test_empty_wow_demo_fails_depth
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_an_impressive_but_empty_game_is_blocked_for_depth
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_card_without_progression_is_blocked
+- Test: tests/skills/test_flow_real_checks.py::test_a_wow_demo_fails_depth
+- Not tested: whether the progression feels deeper to a person; the bot proves each planned step happens, not that it is good (D42)
