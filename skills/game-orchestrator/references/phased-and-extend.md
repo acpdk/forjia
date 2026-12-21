@@ -1,0 +1,35 @@
+# Phased runs and extending a trial
+
+Read this only in a phased run when `next` returns a stop, or when the person asks to extend a
+trial to the full game. A one-shot run that is not extended never needs it.
+
+## Phase stop
+
+When `next` returns a task with role `orchestrator`, nothing
+else is running. `set ID doing`, show the person what the phase made (captures, the build to
+try, the style bible), then ask each question in its `ask` list as a decision card
+(`decision-cards`), all in one prompt: "keep going as it is" first and recommended, one or two
+concrete changes built from what was made, and "Other". Record each answer in
+`.forjia/decisions.json` with `"phase_stop": true`, plus `"reopen": true` when `extend`
+reopened the stop and its questions are asked a second time. Turn each change into a task with
+`orchestrate.py add ... --feeds <a task that waits for this stop>` for every task that must
+build on it, then `set ID done --note "<the answers>"` and go on. Never ask anything else, and
+never ask a detail: the rest you decide and record.
+
+## Extend a trial
+
+Append "extended to the full game" and the date to the brief's `notes`,
+then `orchestrate.py extend .forjia/plan.json --brief .forjia/brief.json --dry-run`, then
+without `--dry-run`. It adds the missing levels (from the progression already written for
+every level), a new set of improvement passes and the store page when the brief asks for
+one, and reopens only what must replay with the bigger game: scenery for the new levels,
+integration, reviews, builds, and in a phased run the later phase stops, which the new
+passes wait for. Finished levels, art, music and passes stay done.
+
+## Gotchas
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| A phased run asks about colours, names or timings | Treating a phase stop like guided mode | Ask only the stop's `ask` list, one to three cards; decide every detail and record it |
+| Extending a trial rebuilds the first level or the art | The plan was re-initialised | `orchestrate.py extend`, never `init --force`: it keeps every finished task and reopens only what must replay |
+| The trial's levels do not fit the later ones | The progression covered only the trial | `level-progression` always plans every level of `content.levels`; a trial builds the first ones from it |
