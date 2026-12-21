@@ -312,3 +312,22 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play.py::test_goal_at_end_never_wins_before_the_steps_ran
 - Test: tests/skills/test_game_orchestrator.py::test_every_plan_tests_every_mechanic_and_menu_before_release
 - Not tested: a bot playing the menu cases against a real Godot or browser build (D39)
+
+## G32. No game is finished, reported or packaged without feature-qa coverage all green, music the bot heard, and CREDITS; a pass the agent wrote for itself never counts
+
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_finished_project_passes
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_self_approved_game_is_blocked
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_coverage_must_be_written_by_feature_qa_with_every_case
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_failing_case_blocks_even_when_the_report_is_edited_green
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_cases_the_agent_made_up_do_not_count
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_new_mechanic_without_its_case_blocks
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_beeps_are_not_music
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_music_must_be_measured_by_the_bridge
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_every_music_cue_must_be_logged_and_the_map_must_have_music
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_credits_need_text_and_must_ship_in_the_build
+- Test: tests/skills/test_game_orchestrator.py::test_final_review_is_done_only_when_the_delivery_gate_passes
+- Test: tests/skills/test_skill_build_and_ship.py::test_no_build_ships_past_the_delivery_gate
+- Test: tests/skills/test_skill_build_and_ship.py::test_a_build_outside_any_game_is_refused
+- Test: tests/test_play_audio.py::test_the_bridges_audio_measure_reaches_the_result_and_the_log
+- Test: tests/test_play_audio.py::test_the_web_probe_tells_music_from_beeps
+- Not tested: the Godot and Unity bridges measuring a real engine's audio output, and Unreal measuring it at all (D40)

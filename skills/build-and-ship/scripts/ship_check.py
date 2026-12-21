@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Check a build folder before it is uploaded: launcher present, nothing that must not ship,
-size against a budget, and a manifest of every file with its SHA-256.
+size against a budget, a manifest of every file with its SHA-256, and the delivery gate.
 
 Usage:
   python ship_check.py BUILD_DIR --platform windows|linux|macos|web|android
-                       [--budget-mb 2000] [--manifest OUT.json] [--json]
+                       [--budget-mb 2000] [--manifest OUT.json] [--project DIR] [--json]
+
+The delivery gate (release-checklist's delivery_gate.py) runs on the game project, --project or
+the nearest folder above the build that holds game.yaml: no build ships without feature-qa's
+coverage all green, music the bot heard, and a CREDITS file at the root and inside the build.
 
 Fails on: no launcher for the platform (Windows .exe, Linux executable or .x86_64, macOS .app,
 web index.html with .wasm or .js, Android .apk or .aab); files that must not ship (source art
@@ -20,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import stat
@@ -100,6 +105,34 @@ def web_limit_warnings(files: list[Path], base: Path, total_mb: float) -> list[s
     return out
 
 
+GATE = Path(__file__).resolve().parents[2] / "release-checklist/scripts/delivery_gate.py"
+
+
+def find_project(build: Path) -> Path | None:
+    for folder in [build.resolve(), *build.resolve().parents]:
+        if (folder / "game.yaml").is_file():
+            return folder
+    return None
+
+
+def gate_result(project: Path | None, build: Path) -> dict:
+    """The delivery gate on the project, with this build as the one that must hold CREDITS."""
+    if project is None:
+        return {"ok": False, "warnings": [],
+                "problems": ["the delivery gate did not run: no game.yaml above the build; "
+                             "pass --project with the game's folder"]}
+    if not GATE.is_file():
+        return {"ok": False, "warnings": [],
+                "problems": [f"the delivery gate is missing: install release-checklist ({GATE})"]}
+    spec = importlib.util.spec_from_file_location("delivery_gate", GATE)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    try:
+        return module.gate(project.resolve(), build=build.resolve())
+    except module.InputError as exc:
+        return {"ok": False, "warnings": [], "problems": [str(exc)]}
+
+
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -116,6 +149,8 @@ def main(argv: list[str] | None = None) -> int:
                         choices=("windows", "linux", "macos", "web", "android"))
     parser.add_argument("--budget-mb", type=float, help="fail above this total size")
     parser.add_argument("--manifest", help="write the file manifest JSON here")
+    parser.add_argument("--project", help="game folder for the delivery gate (default: the "
+                        "nearest folder above the build with game.yaml)")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     root = Path(args.build)
@@ -138,6 +173,9 @@ def main(argv: list[str] | None = None) -> int:
         warnings += web_limit_warnings(files, base, total_mb)
     if args.budget_mb is not None and total_mb > args.budget_mb:
         problems.append(f"build is {total_mb} MB, budget {args.budget_mb:g} MB")
+    verdict = gate_result(Path(args.project) if args.project else find_project(root), root)
+    problems += [f"delivery gate: {p}" for p in verdict["problems"]]
+    warnings += [f"delivery gate: {w}" for w in verdict["warnings"]]
     largest = sorted(files, key=lambda p: p.stat().st_size, reverse=True)[:10]
     if args.manifest:
         manifest = [{"path": str(p.relative_to(base)), "bytes": p.stat().st_size,
@@ -149,6 +187,7 @@ def main(argv: list[str] | None = None) -> int:
               "total_mb": total_mb,
               "largest": [{"path": str(p.relative_to(base)),
                            "mb": round(p.stat().st_size / MB, 1)} for p in largest],
+              "delivery_gate": verdict["ok"],
               "problems": problems, "warnings": warnings, "manifest": args.manifest}
     if args.json:
         print(json.dumps(result, indent=2))

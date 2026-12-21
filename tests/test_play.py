@@ -90,8 +90,12 @@ class FakeGame(threading.Thread):
             send({"tick": command["tick"], "t": self.frame / 60, "state": self.state(),
                   "targets": {"npc:keeper": [160, 40], "exit:door": [160, 160],
                               "item:beyond-wall": [400, 0]},
-                  "events": [], "captured": captured})
+                  "events": [], "captured": captured, **self.extra()})
         conn.close()
+
+    def extra(self) -> dict:
+        """More reply fields, for subclasses (the bridge's audio measure, game events)."""
+        return {}
 
     actions: ClassVar[list[str]] = ["move_left", "move_right", "move_up", "move_down",
                                     "interact"]

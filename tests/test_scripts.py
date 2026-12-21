@@ -119,4 +119,5 @@ def test_e2e_checker_reports_each_missing_piece(tmp_path, capsys):
     capsys.readouterr()
     assert check.main([str(tmp_path), "--since", "2026-12-01"]) == 1
     result = __import__("json").loads(capsys.readouterr().out)
-    assert [c["ok"] for c in result["data"]["checks"]] == [False] * 5
+    assert [c["ok"] for c in result["data"]["checks"]] == [False] * 6
+    assert result["data"]["checks"][-1]["check"] == "delivery gate"

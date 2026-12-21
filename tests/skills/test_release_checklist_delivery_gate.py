@@ -1,0 +1,160 @@
+"""Tests for skills/release-checklist/scripts/delivery_gate.py: a game is not delivered without
+feature-qa's coverage all green, music the bridge heard, and CREDITS; goals the agent wrote for
+itself never count."""
+
+import json
+import shutil
+
+from delivery_project import bot_run, case_route, gate, make_project, music_events, qa, write
+
+
+def problems(out: dict, check: str) -> list[str]:
+    return out["data"]["checks"][check]["problems"]
+
+
+def test_a_finished_project_passes(tmp_path):
+    code, out = gate(make_project(tmp_path))
+    assert code == 0, out
+    assert out["data"]["checks"]["feature_qa"]["proven"] == 5
+    assert out["data"]["checks"]["music"]["longest_audible_s"] == 14.0
+
+
+def test_a_self_approved_game_is_blocked(tmp_path):
+    """The run that motivated the gate: no feature-qa plan or coverage, its own check script
+    with its own goals passed in 1.4 s, beeps per event and no music, no CREDITS."""
+    root = tmp_path / "stack"
+    write(root / "docs/mechanics.json", {"mechanics": [{"id": "drop", "rule": "drops"}]})
+    write(root / "docs/menu-flow.json", {"screens": [{"id": "title", "kind": "title"}]})
+    write(root / "tools/check.js", "// goals: scored, audioOK, mobile\n")
+    write(root / ".forjia/qa.json", {"status": "passed", "seconds": 1.4,
+                                     "goals": {"scored": True, "audioOK": True, "mobile": True}})
+    own = {"level": "smoke", "start": "index.html",
+           "goal": {"scored": True, "audioOK": True, "mobile": True}, "steps": [{"press": " "}]}
+    beeps = {"measured": True, "peak": 0.0, "max_peak": 0.2, "audible_s": 0.6,
+             "longest_s": 0.15, "sources": 1}
+    bot_run(root / ".forjia/bot-runs/smoke", own, [{"run": "r", "t": 0.1, "event": "audio",
+                                                    "kind": "sfx", "file": "beep"}],
+            audio=beeps)
+    code, out = gate(root)
+    assert code == 1
+    assert not out["ok"] and "feature_qa, music, credits failed" in out["summary"]
+    assert any("docs/qa/test-plan.json is missing" in p for p in problems(out, "feature_qa"))
+    assert any("not evidence" in w for w in out["warnings"])
+    assert any("audio-map.json is missing" in p for p in problems(out, "music"))
+    assert any("no CREDITS file" in p for p in problems(out, "credits"))
+
+
+def test_coverage_must_be_written_by_feature_qa_with_every_case(tmp_path):
+    root = make_project(tmp_path)
+    report = root / "docs/qa/coverage.md"
+    report.unlink()
+    code, out = gate(root)
+    assert code == 1 and any("coverage.md is missing" in p for p in problems(out, "feature_qa"))
+    write(report, "# QA\n\nAll green.\n")
+    code, out = gate(root)
+    assert code == 1 and any("not written by qa_cases.py" in p
+                             for p in problems(out, "feature_qa"))
+    assert qa(root, "check", "docs/qa/test-plan.json", "--only", "mechanic",
+              "--report", "docs/qa/coverage.md")[0] == 0
+    code, out = gate(root)
+    assert code == 1 and any("leaves out case screen.title" in p
+                             for p in problems(out, "feature_qa"))
+
+
+def test_a_failing_case_blocks_even_when_the_report_is_edited_green(tmp_path):
+    root = make_project(tmp_path)
+    case = "item.title.play"
+    lost = json.loads((root / ".forjia/bot-runs/feature-qa" / case / "result.json")
+                      .read_text(encoding="utf-8"))
+    shutil.rmtree(root / ".forjia/bot-runs/feature-qa" / case)
+    route = json.loads((root / f"docs/qa/cases/{case}.json").read_text(encoding="utf-8"))
+    bot_run(root / ".forjia/bot-runs/feature-qa" / f"{case}-2", route, [])
+    result = root / ".forjia/bot-runs/feature-qa" / f"{case}-2" / "result.json"
+    write(result, {**lost, "outcome": "lose", "passed": False, "reason": "dead button"})
+    code, out = gate(root)
+    assert code == 1
+    found = problems(out, "feature_qa")
+    assert any(case in p and "dead button" in p for p in found)
+    assert any("but its bot runs say fail" in p for p in found)
+
+
+def test_cases_the_agent_made_up_do_not_count(tmp_path):
+    root = make_project(tmp_path)
+    plan_path = root / "docs/qa/test-plan.json"
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    plan["cases"].append({"id": "mech.audiook", "kind": "mechanic", "check": "audioOK",
+                          "route": "docs/qa/cases/mech.audiook.json"})
+    write(plan_path, plan)
+    code, out = gate(root)
+    assert code == 1
+    assert any("mech.audiook has no source in the design files" in p
+               for p in problems(out, "feature_qa"))
+
+
+def test_a_new_mechanic_without_its_case_blocks(tmp_path):
+    root = make_project(tmp_path)
+    sheet = json.loads((root / "docs/mechanics.json").read_text(encoding="utf-8"))
+    sheet["mechanics"].append({"id": "spin", "rule": "Spin turns the block.", "core": False})
+    write(root / "docs/mechanics.json", sheet)
+    code, out = gate(root)
+    assert code == 1 and any("case mech.spin is missing" in p
+                             for p in problems(out, "feature_qa"))
+
+
+def test_beeps_are_not_music(tmp_path):
+    code, out = gate(make_project(tmp_path, longest_s=0.2))
+    assert code == 1
+    assert any("at most 0.2 s in a row" in p for p in problems(out, "music"))
+
+
+def test_music_must_be_measured_by_the_bridge(tmp_path):
+    code, out = gate(make_project(tmp_path, audio_measured=False))
+    assert code == 1
+    assert any("no bot run measured the sound" in p for p in problems(out, "music"))
+
+
+def test_unreal_falls_back_to_the_games_audio_events_with_a_warning(tmp_path):
+    root = make_project(tmp_path, audio_measured=False, engine="unreal")
+    shutil.rmtree(root / ".forjia/bot-runs/feature-qa")  # keep only the Unreal run's engine
+    plan = json.loads((root / "docs/qa/test-plan.json").read_text(encoding="utf-8"))
+    for case in plan["cases"]:
+        bot_run(root / ".forjia/bot-runs/feature-qa" / case["id"], case_route(case), [],
+                engine="unreal")
+    code, out = gate(root)
+    assert code == 0, out
+    assert any("does not measure the sound output" in w for w in out["warnings"])
+
+
+def test_every_music_cue_must_be_logged_and_the_map_must_have_music(tmp_path):
+    root = make_project(tmp_path)
+    log = root / ".forjia/bot-runs/final-review/game/events.jsonl"
+    events = [e for e in music_events() if e.get("file") != "mus_play.ogg"]
+    write(log, "".join(json.dumps(e) + "\n" for e in events))
+    code, out = gate(root)
+    assert code == 1 and any("state play had no music" in p for p in problems(out, "music"))
+    audio_map = json.loads((root / "docs/audio-map.json").read_text(encoding="utf-8"))
+    for state in audio_map["states"]:
+        state.pop("music", None)
+        state["silence"] = "none"
+    write(root / "docs/audio-map.json", audio_map)
+    code, out = gate(root)
+    assert code == 1 and any("no state a music track" in p for p in problems(out, "music"))
+
+
+def test_credits_need_text_and_must_ship_in_the_build(tmp_path):
+    root = make_project(tmp_path, credits="# Credits\n")
+    code, out = gate(root)
+    assert code == 1 and any("only a heading" in p for p in problems(out, "credits"))
+    write(root / "CREDITS.md", "# Credits\n\nCode and art: the Lantern Keeper team.\n")
+    build = root / "build/web"
+    write(build / "index.html", "<!doctype html>")
+    code, out = gate(root, "--build", build)
+    assert code == 1 and any("has no CREDITS file" in p for p in problems(out, "credits"))
+    write(build / "CREDITS.md", "Code and art: the Lantern Keeper team.\n")
+    code, out = gate(root, "--build", build)
+    assert code == 0, out
+
+
+def test_a_missing_project_is_bad_input(tmp_path):
+    code, out = gate(tmp_path / "nowhere")
+    assert code == 2 and "not found" in out["summary"]

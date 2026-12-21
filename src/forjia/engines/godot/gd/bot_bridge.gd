@@ -9,10 +9,16 @@
 #   forjia_events() -> Array        events since the last call, in the bot-run log format
 # The bridge only presses input actions (InputEventAction, as a player's device would) and
 # reads those three methods; it never sets game state.
+# It also measures the sound the game really plays: every 50 ms of real time it reads the
+# peak of the Master bus; a peak at or above 0.01 of full scale is audible, and audible samples
+# less than 0.5 s apart form one stretch. Each reply carries that measure as `audio`.
 extends SceneTree
 
 const CONNECT_TIMEOUT_MS := 10000
 const READ_TIMEOUT_MS := 60000
+const AUDIO_SAMPLE_MS := 50
+const AUDIBLE_PEAK := 0.01
+const AUDIO_GAP_S := 0.5
 
 var _peer := StreamPeerTCP.new()
 var _buffer := PackedByteArray()
@@ -22,6 +28,11 @@ var _tick := 0
 var _hold := {}
 var _capture := ""
 var _token := ""
+var _audio := {"measured": true, "peak": 0.0, "max_peak": 0.0, "audible_s": 0.0,
+	"longest_s": 0.0, "sources": 1}
+var _audio_next_ms := 0
+var _audio_start := -1.0
+var _audio_last := -1.0
 
 
 func _initialize() -> void:
@@ -65,6 +76,7 @@ func _initialize() -> void:
 func _physics_process(_delta: float) -> bool:
 	if not _ready:
 		return false
+	_listen()
 	_frames_left -= 1
 	if _frames_left > 0:
 		return false
@@ -137,7 +149,28 @@ func _reply() -> void:
 		if image != null and image.save_png(_capture) == OK:
 			captured = _capture
 	_send({"tick": _tick, "t": _game_time(),
-		"state": state, "targets": targets, "events": events, "captured": captured})
+		"state": state, "targets": targets, "events": events, "captured": captured,
+		"audio": _audio})
+
+
+func _listen() -> void:
+	var now_ms := Time.get_ticks_msec()
+	if now_ms < _audio_next_ms:
+		return
+	_audio_next_ms = now_ms + AUDIO_SAMPLE_MS
+	var db: float = max(AudioServer.get_bus_peak_volume_left_db(0, 0),
+		AudioServer.get_bus_peak_volume_right_db(0, 0))
+	var peak := db_to_linear(db) if db > -150.0 else 0.0
+	var now := now_ms / 1000.0
+	var step := AUDIO_SAMPLE_MS / 1000.0
+	_audio["peak"] = peak
+	_audio["max_peak"] = max(float(_audio["max_peak"]), peak)
+	if peak >= AUDIBLE_PEAK:
+		if _audio_last < 0.0 or now - _audio_last > AUDIO_GAP_S:
+			_audio_start = now
+		_audio_last = now
+		_audio["audible_s"] = float(_audio["audible_s"]) + step
+		_audio["longest_s"] = max(float(_audio["longest_s"]), _audio_last - _audio_start + step)
 
 
 func _game_time() -> float:

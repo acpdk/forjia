@@ -62,7 +62,9 @@ Any step that waits on the person is done by a fresh reviewer agent or a bot run
    `game.state`, `room.id`, `debug.cheats`; `forjia_targets()` with every NPC, item, exit and
    quest point as `kind:name`; `forjia_events()` with the game's own events (audio, success,
    fail, choice, and `line`, `control` and `objective` when the game has dialogue or
-   objectives, for `narrative-review play`). Hooks never change the game.
+   objectives, for `narrative-review play`). Hooks never change the game. The web, Godot and
+   Unity bridges also measure the sound the game really plays and write it to `result.json`
+   as `audio_out` (`audible_s`, `longest_s`); the game cannot report that measure itself.
 3. **Route.** Write `docs/levels/routes/<level id>.json` from the level spec
    ([routes](references/routes.md)): its `start` is the level's start from the progression,
    `controls` are the input map's own names, `goal` is the finished state, and the steps are

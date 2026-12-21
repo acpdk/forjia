@@ -6,6 +6,12 @@ point that way, notices when it stops getting closer (stuck), talks to NPCs by p
 interact control until the dialogue closes, and stops on the goal, a death, a stuck place or
 the time limit. Every tick is logged in the bot-run JSONL format of `find-the-fun`, and the
 outcome goes to result.json.
+
+Sound heard: a bridge that measures the game's real audio output (web, Godot, Unity) sends
+`audio` on each tick: {"measured": true, "peak", "max_peak", "audible_s", "longest_s"}, where
+`longest_s` is the longest stretch of real seconds with sound above the silence floor. The last
+measure goes to result.json as `audio_out` and to the log as one `audio_out` event with
+`"source": "bridge"`. The game cannot write it: game events named `audio_out` are dropped.
 """
 
 from __future__ import annotations
@@ -25,6 +31,8 @@ MIN_STEP = 1e-3
 UNSTICK_TRIES = 2
 DIALOGUE_PRESSES = 60
 SETTLE_S = 3.0
+AUDIO_KEYS = ("peak", "max_peak", "audible_s", "longest_s", "sources")
+BRIDGE_ONLY_EVENTS = {"audio_out"}  # measured by the bridge; a game may not report them
 RESULTS = {"win": "win", "lose": "lose", "timeout": "timeout", "stuck": "quit", "error": "quit"}
 
 
@@ -89,6 +97,7 @@ class Bot:
         self.t = 0.0
         self.deaths = 0
         self.cheats = False
+        self.audio: dict = {"measured": False}
         self.held: dict[str, float] = {}
         self.axes: dict[str, list[float]] = {}
         self.directions: list[tuple[str, list[float]]] = []
@@ -122,11 +131,25 @@ class Bot:
         self.t = float(reply.get("t", self.t + self.dt))
         self.state = reply.get("state") or {}
         self.targets = reply.get("targets") or {}
+        self._hear(reply.get("audio"))
         for event in reply.get("events") or []:
-            if isinstance(event, dict) and isinstance(event.get("event"), str):
+            if isinstance(event, dict) and isinstance(event.get("event"), str) \
+                    and event["event"] not in BRIDGE_ONLY_EVENTS:
                 self.log(**{k: v for k, v in event.items() if k not in ("run", "t")})
         self._watch()
         return reply
+
+    def _hear(self, audio) -> None:
+        """Keep the bridge's latest measure of the sound the game really played."""
+        if not isinstance(audio, dict) or audio.get("measured") is not True:
+            return
+        measure = {"measured": True}
+        for key in AUDIO_KEYS:
+            value = audio.get(key)
+            if isinstance(value, (int, float)) and not isinstance(value, bool) \
+                    and math.isfinite(value) and value >= 0:
+                measure[key] = round(float(value), 3)
+        self.audio = measure
 
     def _watch(self) -> None:
         if self.state.get("debug.cheats") is True:
@@ -424,6 +447,7 @@ class Bot:
                 # The game may be gone or past its time limit; the log already says why.
                 with contextlib.suppress(Outcome, Stuck, BridgeError):
                     self.capture("_failure")
+            self.log("audio_out", source="bridge", **self.audio)
             self.log("run_end", result=RESULTS[outcome.result], reason=outcome.reason)
         return self.result(outcome, events)
 
@@ -441,7 +465,7 @@ class Bot:
             "cheats": self.cheats, "failed_step": failed_step,
             "position": [round(v, 2) for v in position] if position else None,
             "unreachable": self.unreachable, "captures": self.captures,
-            "events": str(events), **outcome.detail,
+            "events": str(events), "audio_out": self.audio, **outcome.detail,
         }
         if self.cheats:
             result["reason"] += "; the game reported debug.cheats, so it does not count"

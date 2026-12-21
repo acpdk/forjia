@@ -1,0 +1,318 @@
+#!/usr/bin/env python3
+"""The delivery gate: a game is not finished, packaged or QA-approved while any of these fails.
+
+1. Feature QA (feature-qa): docs/qa/test-plan.json matches docs/mechanics.json and
+   docs/menu-flow.json, every case is proven again by its own bot run
+   (qa_cases.py check, rerun here), and docs/qa/coverage.md was written by
+   `qa_cases.py check --report` with every case of the plan `pass` (a flow case `n/a` with its
+   reason). Goals the agent wrote for itself (its own check script, its own route, a
+   `.forjia/qa.json` that says "passed") are not evidence: only the test plan generated from
+   the design files counts.
+2. Music that is heard: docs/audio-map.json gives music to at least one state, the bot logs show
+   each state's cue playing (check_audio_map.py play --only music, rerun here), and the sound
+   the bridge measured at the game's real output stayed audible for at least 8 s in a row in
+   one bot run. Short effects (beeps per event) and a running AudioContext with nothing playing
+   fail.
+3. Credits: a CREDITS file (CREDITS, CREDITS.md or CREDITS.txt) at the project root with text,
+   not only a heading; with --build, also a CREDITS file inside the build folder or zip.
+
+Usage:
+  delivery_gate.py [--root DIR] [--runs DIR ...] [--build DIR] [--json]
+--runs defaults to ROOT/.forjia/bot-runs. Exit codes: 0 pass, 1 the game may not be delivered,
+2 bad input. Python 3.10+, standard library only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import os
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+for stream in (sys.stdout, sys.stderr):
+    if hasattr(stream, "reconfigure"):
+        stream.reconfigure(encoding="utf-8")
+
+SKILLS = Path(__file__).resolve().parents[2]
+PLAN = "docs/qa/test-plan.json"
+MECHANICS = "docs/mechanics.json"
+MENUS = "docs/menu-flow.json"
+COVERAGE = "docs/qa/coverage.md"
+AUDIO_MAP = "docs/audio-map.json"
+RUNS = ".forjia/bot-runs"
+CREDITS_NAMES = ("credits", "credits.md", "credits.txt")
+# Pass files an agent may write for itself; the gate never reads them as evidence.
+SELF_MADE = (".forjia/qa.json", ".forjia/qa-result.json", "qa.json")
+COVERAGE_MARK = "Written by `qa_cases.py check --report`"
+PROVEN = ("pass", "n/a")
+# Engines whose bot bridge does not measure the audio output yet (docs/debt.md D40): their
+# music is proved by the game's own audio events only, with a warning.
+UNMEASURED_ENGINES = {"unreal"}
+ROW = re.compile(r"^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|")
+
+
+class InputError(Exception):
+    pass
+
+
+def sibling(skill: str, name: str):
+    """Load a check script from a skill installed next to this one."""
+    script = SKILLS / skill / "scripts" / f"{name}.py"
+    if not script.is_file():
+        raise InputError(f"the delivery gate needs the {skill} skill installed next to "
+                         f"release-checklist: {script} is missing")
+    spec = importlib.util.spec_from_file_location(f"gate_{name}", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class InFolder:
+    """Run a check from the project root: test plans name their routes relative to it."""
+
+    def __init__(self, folder: Path):
+        self.folder, self.before = folder, None
+
+    def __enter__(self):
+        self.before = Path.cwd()
+        os.chdir(self.folder)
+
+    def __exit__(self, *_):
+        os.chdir(self.before)
+
+
+# ------------------------------------------------------------------ feature QA
+
+
+def coverage_rows(path: Path) -> dict[str, str] | None:
+    """Case id -> status from a coverage report, or None when qa_cases.py did not write it."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    if COVERAGE_MARK not in text:
+        return None
+    rows = {}
+    for line in text.splitlines():
+        match = ROW.match(line.strip())
+        if not match or match.group(1) in ("Case", "---") or set(match.group(1)) <= {"-"}:
+            continue
+        rows[match.group(1)] = match.group(3)
+    return rows
+
+
+def qa_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], dict]:
+    qa = sibling("feature-qa", "qa_cases")
+    problems, warnings = [], []
+    for name in SELF_MADE:
+        if (root / name).is_file():
+            warnings.append(f"{name} is ignored: a pass file the agent wrote is not evidence; "
+                            "only feature-qa's test plan and its bot runs count")
+    missing = [p for p in (PLAN, MECHANICS, MENUS) if not (root / p).is_file()]
+    if missing:
+        return [f"{p} is missing: feature-qa builds the test plan from the mechanics sheet and "
+                "the menu flow, then proves every case with a bot run" for p in missing], \
+            warnings, {}
+    with InFolder(root):
+        try:
+            plan = qa.read_json(Path(PLAN), "Test plan")
+            _, diff = qa.build_plan(Path(MECHANICS), Path(MENUS), plan)
+        except qa.InputError as exc:
+            return [str(exc)], warnings, {}
+        problems += [f"{PLAN}: case {c} is missing: the plan is older than the design files; "
+                     "rerun qa_cases.py plan" for c in diff["added"]]
+        problems += [f"{PLAN}: case {c} has no source in the design files: a case the agent "
+                     "made up does not count" for c in diff["removed"]]
+        kinds = {c.get("kind") for c in plan.get("cases", []) if isinstance(c, dict)}
+        if "mechanic" not in kinds:
+            problems.append(f"{PLAN} has no mechanic case: {MECHANICS} lists no mechanic")
+        if "screen" not in kinds:
+            problems.append(f"{PLAN} has no menu screen case: {MENUS} lists no screen")
+        try:
+            rows, failing, _ = qa.check_plan(plan, qa.find_runs([str(r) for r in runs]), None)
+        except qa.InputError as exc:
+            return [*problems, str(exc)], warnings, {}
+    problems += [f"feature-qa case {line}" for line in failing]
+    fresh = {r["id"]: r["status"] for r in rows}
+    report = root / COVERAGE
+    if not report.is_file():
+        problems.append(f"{COVERAGE} is missing: run qa_cases.py check {PLAN} --runs <runs> "
+                        f"--report {COVERAGE}")
+    else:
+        written = coverage_rows(report)
+        if written is None:
+            problems.append(f"{COVERAGE} was not written by qa_cases.py check --report")
+        else:
+            for cid in sorted(set(fresh) - set(written)):
+                problems.append(f"{COVERAGE} leaves out case {cid} (an --only run, or older "
+                                "than the plan): write it again without --only")
+            for cid in sorted(set(written) - set(fresh)):
+                problems.append(f"{COVERAGE} lists case {cid}, which is not in the test plan")
+            for cid, status in sorted(written.items()):
+                if cid in fresh and status not in PROVEN:
+                    problems.append(f"{COVERAGE}: case {cid} is {status}")
+                elif cid in fresh and status != fresh[cid]:
+                    problems.append(f"{COVERAGE} says {cid} is {status}, but its bot runs say "
+                                    f"{fresh[cid]}: write the report again")
+    passed = sum(s in PROVEN for s in fresh.values())
+    return problems, warnings, {"cases": len(fresh), "proven": passed}
+
+
+# ------------------------------------------------------------------ music
+
+
+def results(runs: list[Path]) -> list[dict]:
+    found = []
+    for base in runs:
+        files = [base] if base.is_file() else sorted(base.rglob("result.json"))
+        for file in files:
+            try:
+                data = json.loads(file.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if isinstance(data, dict):
+                found.append({**data, "_file": str(file)})
+    return found
+
+
+def music_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], dict]:
+    audio = sibling("audio-to-engine", "check_audio_map")
+    problems, warnings = [], []
+    path = root / AUDIO_MAP
+    if not path.is_file():
+        return [f"{AUDIO_MAP} is missing: the audio direction names the music of every game "
+                "state (audio-to-engine)"], warnings, {}
+    try:
+        data = audio.load_map(path)
+    except audio.InputError as exc:
+        return [str(exc)], warnings, {}
+    if not any(s.get("music") for s in data["states"]):
+        problems.append(f"{AUDIO_MAP} gives no state a music track: the game has no music")
+    existing = [r for r in runs if r.exists()]
+    try:
+        logs = audio.read_logs(existing) if existing else {}
+    except audio.InputError as exc:
+        logs, problems = {}, [*problems, f"bot logs: {exc}"]
+    if not logs:
+        problems.append("no bot logs (.jsonl) in the runs: play the whole game with the bot")
+    else:
+        problems += [f"music cues: {p}" for p in audio.play_problems(data, logs, "music")]
+    played = results(existing)
+    measured = [r for r in played if isinstance(r.get("audio_out"), dict)
+                and r["audio_out"].get("measured") is True]
+    longest = max((float(r["audio_out"].get("longest_s") or 0) for r in measured), default=0.0)
+    need = audio.MIN_MUSIC_S
+    engines = {str(r.get("engine")) for r in played if r.get("engine")}
+    if measured and longest < need:
+        problems.append(f"the bridge heard sound for at most {longest:.1f} s in a row in any "
+                        f"bot run (music needs {need:.0f} s): short effects or a silent "
+                        "AudioContext are not a music track")
+    elif not measured and engines and engines <= UNMEASURED_ENGINES:
+        warnings.append(f"the {', '.join(sorted(engines))} bridge does not measure the sound "
+                        "output yet: music is proved by the game's own audio events only")
+    elif not measured:
+        problems.append("no bot run measured the sound the game really plays: replay the full "
+                        "game with `forjia play run` (its bridge measures the audio output)")
+    return problems, warnings, {"measured_runs": len(measured), "longest_audible_s": longest}
+
+
+# ------------------------------------------------------------------ credits
+
+
+def credits_file(folder: Path, deep: bool = False) -> Path | None:
+    files = folder.rglob("*") if deep else folder.iterdir()
+    for path in sorted(files):
+        if path.is_file() and path.name.lower() in CREDITS_NAMES:
+            return path
+    return None
+
+
+def credit_problems(root: Path, build: Path | None) -> tuple[list[str], list[str], dict]:
+    problems = []
+    found = credits_file(root)
+    if found is None:
+        problems.append("no CREDITS file at the project root: list every author, tool, font, "
+                        "sound and music track with its licence (CREDITS.md)")
+    else:
+        lines = [ln.strip() for ln in found.read_text(encoding="utf-8", errors="replace")
+                 .splitlines()]
+        if not any(ln and not ln.startswith("#") for ln in lines):
+            problems.append(f"{found.name} has no credits, only a heading or nothing")
+    shipped = None
+    if build is not None:
+        if build.is_file() and zipfile.is_zipfile(build):
+            with zipfile.ZipFile(build) as archive:
+                names = [n for n in archive.namelist()
+                         if n.rstrip("/").rsplit("/", 1)[-1].lower() in CREDITS_NAMES]
+            shipped = f"{build}!{names[0]}" if names else None
+        elif build.is_dir():
+            shipped = credits_file(build, deep=True)
+        else:
+            raise InputError(f"build folder or zip not found: {build}")
+        if shipped is None:
+            problems.append(f"the build {build} has no CREDITS file: copy it into the build "
+                            "(itch.io and store zips too)")
+    return problems, [], {"file": str(found) if found else None,
+                          "in_build": str(shipped) if shipped else None}
+
+
+# ------------------------------------------------------------------ main
+
+
+def gate(root: Path, runs: list[Path] | None = None, build: Path | None = None) -> dict:
+    """Every check; `ok` is true only when all three pass."""
+    if not root.is_dir():
+        raise InputError(f"project folder not found: {root}")
+    runs = runs or [root / RUNS]
+    checks = {}
+    for name, (problems, warnings, data) in (
+            ("feature_qa", qa_problems(root, runs)),
+            ("music", music_problems(root, runs)),
+            ("credits", credit_problems(root, build))):
+        checks[name] = {"ok": not problems, "problems": problems, "warnings": warnings, **data}
+    problems = [f"{name}: {p}" for name, c in checks.items() for p in c["problems"]]
+    warnings = [f"{name}: {w}" for name, c in checks.items() for w in c["warnings"]]
+    return {"ok": not problems, "checks": checks, "problems": problems, "warnings": warnings}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--root", default=".", help="project folder (holds docs/ and .forjia/)")
+    parser.add_argument("--runs", nargs="*", help=f"bot-run folders (default ROOT/{RUNS})")
+    parser.add_argument("--build", help="build folder or zip to be shipped: must hold CREDITS "
+                        "too")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    root = Path(args.root).resolve()
+    try:
+        result = gate(root, [Path(r).resolve() for r in args.runs] if args.runs else None,
+                      Path(args.build).resolve() if args.build else None)
+    except InputError as exc:
+        result, code = {"ok": False, "summary": str(exc), "problems": [], "warnings": []}, 2
+    else:
+        failed = [n for n, c in result["checks"].items() if not c["ok"]]
+        result["summary"] = ("The game may be delivered: feature QA proven, music heard, "
+                             "credits present." if result["ok"] else
+                             f"Delivery blocked: {', '.join(failed)} failed.")
+        code = 0 if result["ok"] else 1
+    next_step = None if code == 0 else (
+        "Fix each problem in the game or its design files, rerun the bot and qa_cases.py "
+        "check --report, then run this gate again. Never write a pass file yourself.")
+    if args.json:
+        print(json.dumps({"ok": result["ok"], "summary": result["summary"],
+                          "data": {k: v for k, v in result.items()
+                                   if k not in ("ok", "summary", "warnings")},
+                          "warnings": result["warnings"], "next": next_step},
+                         indent=2, ensure_ascii=False))
+    else:
+        print(result["summary"])
+        for line in result["problems"]:
+            print(f"  problem: {line}")
+        for line in result["warnings"]:
+            print(f"  warning: {line}")
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

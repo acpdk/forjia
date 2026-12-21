@@ -69,9 +69,12 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    Unreal: `--configuration shipping`; O3DE: `--configuration release`.
 3. **Check the folder.** `python skills/build-and-ship/scripts/ship_check.py builds/<p>
    --platform <p> --budget-mb <budgets.build_size_mb> --manifest builds/<p>-manifest.json`.
-   Fix every problem at its source, never by deleting files from the folder. Exclude source
-   files with export filters (Godot Resources tab, Unity: keep them outside `Assets/` or in an
-   `Editor` folder, Unreal: outside `Content/`). Then rebuild.
+   It also runs the delivery gate (release-checklist's `delivery_gate.py`) on the game
+   project (`--project`, default: the folder above the build with `game.yaml`): no build or
+   zip ships without feature-qa's coverage all green, music the bot heard, and `CREDITS.md`
+   copied into the build. Fix every problem at its source, never by deleting files from the
+   folder. Exclude source files with export filters (Godot Resources tab, Unity: keep them
+   outside `Assets/` or in an `Editor` folder, Unreal: outside `Content/`). Then rebuild.
 4. **Budget.** `forjia budget --build builds/<p>`. Over budget: ask the build-size card;
    `performance-budgets` finds the
    heaviest assets (usually textures without compression, so run `textures-to-engine`; or
@@ -114,7 +117,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Check | Command | Pass |
 |---|---|---|
 | Build produced | `forjia engine build --platform <p> --configuration release` | exit 0; `data.artifact` exists |
-| Folder clean and in budget | `ship_check.py builds/<p> --platform <p> --budget-mb <n> --manifest ...` | exit 0; manifest written |
+| Folder clean and in budget | `ship_check.py builds/<p> --platform <p> --budget-mb <n> --manifest ...` | exit 0; manifest written; `delivery_gate` true |
 | Budget | `forjia budget --build builds/<p>` | exit 0 |
 | Launches outside the editor | launcher started on a machine without the engine | the user (or tester) confirms the main menu appears; logged in the build matrix |
 | Uploaded = tested | compare the manifest of the tested folder with the uploaded folder | identical hashes |
@@ -129,6 +132,9 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   path string are not exported → Godot: add them to the export filter "include" list or
   reference them; Unity: put them in `Resources/` or Addressables; Unreal: add the folder to
   "Additional Asset Directories to Cook".
+- **A zip for itch.io with no music, no CREDITS and no QA** → packaged before the game was
+  finished → `ship_check.py` runs the delivery gate on the zip too; copy `CREDITS.md` into the
+  build folder before zipping.
 - **Wrong first scene** → Unity scene list or Godot main scene not set → fix the project setting
   and rebuild.
 - **`.blend`/`.psd` inside the build** → source files inside the engine project → export
@@ -157,8 +163,8 @@ installed and confirm it reaches the menu."
   notes, signing and notarisation, packaging, and published size limits.
 - `assets/build-matrix.md`: copy into the game project at step 1, and fill a row per release.
 - `scripts/ship_check.py`: run at steps 3 and 6. Checks the launcher, forbidden files, budget,
-  itch.io HTML5 limits and debug files, and writes the manifest. Takes `--platform`,
-  `--budget-mb`, `--manifest` and `--json`.
+  itch.io HTML5 limits and debug files, writes the manifest and runs the delivery gate. Takes
+  `--platform`, `--budget-mb`, `--manifest`, `--project` and `--json`.
 
 ## Related skills
 

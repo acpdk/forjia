@@ -88,6 +88,11 @@ becomes an issue and a fix task (autonomy contract in `game-orchestrator`).
    agrees the route was wrong. Replay the case into a new run folder.
 7. **Keep the plan current.** `python scripts/qa_cases.py plan ... --check` exits 1 when the
    design files gained or lost a mechanic, screen or item since the plan was written.
+8. **Nothing else counts as QA.** The game is QA-approved only by this plan and its runs:
+   release-checklist's `delivery_gate.py` rereads `docs/qa/coverage.md`, reruns `check` on
+   the bot runs, and blocks delivery when the report is missing, written with `--only`, edited
+   by hand, or older than the design files. A check script, route goals or a pass file the
+   worker wrote itself (`tools/check.js`, `.forjia/qa.json`) never replace it.
 
 ## Defaults
 
@@ -117,6 +122,7 @@ becomes an issue and a fix task (autonomy contract in `game-orchestrator`).
 | Routes test something | `forjia play validate docs/qa/cases/*.json` and `qa_cases.py check docs/qa/test-plan.json --routes-only` | exit 0 |
 | Every case proven | `python scripts/qa_cases.py check docs/qa/test-plan.json --runs .forjia/bot-runs/<task id> --report docs/qa/coverage.md` | exit 0: every case `pass`, a flow case `n/a` only with its reason |
 | Issues closed | `docs/qa/issues.md` | every issue names the run that passes after its fix |
+| Delivery | `python <skills>/release-checklist/scripts/delivery_gate.py --root .` | exit 0: the gate reruns this check and reads `coverage.md` |
 
 ## Gotchas
 
@@ -130,6 +136,7 @@ becomes an issue and a fix task (autonomy contract in `game-orchestrator`).
 | The plan misses a new button | The button was added to the scene, not to `docs/menu-flow.json` | Update the menu flow, rerun `plan`; `plan --check` fails until you do |
 | An old run passes a changed route | Runs were matched by name only | `check` compares the played `route.json` with the current route and asks for a new run |
 | Retry starts with the player dead or still moving | State and held input not reset on retry | `flow.game-over-retry` expects full health and a still player after Retry |
+| QA "passed" in 1 s with goals like `scored` or `audioOK` | The worker wrote its own check and its own goals instead of this plan | Only the plan generated from the design files counts; the delivery gate ignores any other pass file |
 | The worker changed the expectation to make a case pass | Testing what the game does instead of what the design says | The expectation comes from the case's `check`; a reviewer returns any edit that weakens it |
 
 ## Explain to the user
