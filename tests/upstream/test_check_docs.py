@@ -1,5 +1,5 @@
 # Vendored from awesome-gamedev-agent-skills at commit 70affc7 (Apache-2.0).
-# Modified by ForjIA: paths changed for the flat skills/ layout.
+# Modified by ForjIA: paths changed for the flat skills/ layout; `testing` marked as not a test.
 """End-to-end tests for the game-docs documentation checker."""
 
 from __future__ import annotations
@@ -54,6 +54,9 @@ def implementation() -> str:
 
 def testing(criteria: str = "- [x] Steps every 120 ms. *(tests/move.test.ts › step)*\n- [ ] Feels fair. *(not proven: no test)*\n") -> str:
     return f"# Feature: testing\n\n{HEADER}\n\n## Acceptance criteria\n{criteria}"
+
+
+testing.__test__ = False  # ForjIA: a fixture builder, not a test; stops pytest collecting it
 
 
 def clean_docs() -> dict[str, str | bytes]:

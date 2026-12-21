@@ -42,7 +42,7 @@ Last verified is upstream's own date in each skill's Version notes.
 | `ebitengine-game` | engines | 2026-12-14 | adopted | renamed links |
 | `fps-shooter` | genres | 2026-11-11 | adopted | ForjIA companions added |
 | `game-ai` | craft | 2026-11-11 | adopted | ForjIA companions added |
-| `game-docs` | production | — | adopted | ForjIA companions added |
+| `game-docs` | production | — | adopted | ForjIA companions added; test helper `testing` marked `__test__ = False` so pytest does not collect it |
 | `game-jam` | production | 2026-11-30 | adopted | ForjIA companions added |
 | `game-loop` | production | — | adopted | ForjIA companions added |
 | `game-visuals` | craft | — | adopted | ForjIA companions added; a "look AAA" row and a "best of any style" row in the words table pointing to the AAA and style targets |
