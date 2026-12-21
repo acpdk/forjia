@@ -313,7 +313,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_orchestrator.py::test_every_plan_tests_every_mechanic_and_menu_before_release
 - Not tested: a bot playing the menu cases against a real Godot or browser build (D39)
 
-## G32. No game is finished, reported or packaged without feature-qa coverage all green, music the bot heard, and CREDITS; a pass the agent wrote for itself never counts
+## G32. No game is finished, reported or packaged without feature-qa coverage all green, music the bot heard on every screen that needs it, and CREDITS; a pass the agent wrote for itself never counts
 
 - Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_finished_project_passes
 - Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_self_approved_game_is_blocked
@@ -330,4 +330,9 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_build_and_ship.py::test_a_build_outside_any_game_is_refused
 - Test: tests/test_play_audio.py::test_the_bridges_audio_measure_reaches_the_result_and_the_log
 - Test: tests/test_play_audio.py::test_the_web_probe_tells_music_from_beeps
+- Test: tests/test_play_audio.py::test_the_measure_is_split_by_screen_and_game_state
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_music_only_during_play_is_blocked
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_every_menu_screen_that_needs_music_is_in_the_map
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_pause_may_be_silent_and_a_main_menu_may_share_the_title_music
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_state_the_bot_rushed_through_is_not_proven
 - Not tested: the Godot and Unity bridges measuring a real engine's audio output, and Unreal measuring it at all (D40)

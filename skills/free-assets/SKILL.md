@@ -109,6 +109,7 @@ match is judged by the soul guardian and a fresh reviewer from captures, not by 
 |---|---|---|
 | Ledger complete | `python <skills>/asset-production-plan/scripts/check_asset_list.py docs/assets.csv --commercial` | exit 0 |
 | Files present | `fetch_free_assets.py get ...` output `data.files` | every file exists |
+| Files readable | `forjia asset check art/ --strict` (glTF, PNG, WAV and HDR skies natively; other formats through ffprobe) | exit 0 |
 | On the bible palette | `forjia review palette art/textures` and on a capture | exit 0 |
 | Style match | captures in the game, judged by the reviewer and the soul guardian | `accept` |
 

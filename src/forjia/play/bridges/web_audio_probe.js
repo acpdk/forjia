@@ -5,7 +5,8 @@
 // Every 50 ms the probe takes the peak sample of all taps; a peak at or above 0.01 of full
 // scale is audible (the silence floor of audio-to-engine's check_audio_map.py), and audible
 // samples less than 0.5 s apart form one stretch. window.__forjia_audio() returns
-// {measured, peak, max_peak, audible_s, longest_s, sources}; it cannot be replaced by the page.
+// {measured, peak, max_peak, audible_s, longest_s, sources, wall} (wall: real seconds since the
+// probe started); it cannot be replaced by the page.
 (() => {
   const SAMPLE_MS = 50, AUDIBLE = 0.01, GAP_S = 0.5;
   const taps = [];
@@ -68,6 +69,7 @@
   const getData = AnalyserNode.prototype.getFloatTimeDomainData;
   const now = () => performance.now() / 1000;
   const stats = { peak: 0, max_peak: 0, audible_s: 0, longest_s: 0, sources: 0 };
+  const born = now();
   let start = null, last = null;
   setInterval(() => {
     let peak = 0;
@@ -91,6 +93,6 @@
   }, SAMPLE_MS);
   Object.defineProperty(window, '__forjia_audio', {
     configurable: false, writable: false, enumerable: false,
-    value: () => ({ measured: true, ...stats }),
+    value: () => ({ measured: true, ...stats, wall: now() - born }),
   });
 })();

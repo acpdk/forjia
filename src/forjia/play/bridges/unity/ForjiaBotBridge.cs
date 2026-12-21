@@ -124,7 +124,8 @@ namespace Forjia.Bot
         {
             return "{\"measured\":true,\"peak\":" + Json.Number(peak) + ",\"max_peak\":"
                    + Json.Number(maxPeak) + ",\"audible_s\":" + Json.Number(audibleS)
-                   + ",\"longest_s\":" + Json.Number(longestS) + ",\"sources\":1}";
+                   + ",\"longest_s\":" + Json.Number(longestS) + ",\"sources\":1,\"wall\":"
+                   + Json.Number(Time.realtimeSinceStartup) + "}";
         }
 
         IEnumerator ReplyAtEndOfFrame()

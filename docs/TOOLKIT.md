@@ -30,7 +30,7 @@ by `forjia mcp`.
 | `forjia project init [--answers FILE]` | Writes `game.yaml` from answers (JSON/YAML) after validating them |
 | `forjia project validate [PATH]` | Validates `game.yaml` against `schemas/game.schema.json` |
 | `forjia setup plan` / `forjia setup apply [--yes]` | Tools and plugins for `game.yaml` (see `tool-setup`); `plan` lists actions and one-time prerequisites, `apply` performs the safe ones (downloads, Godot addons and export templates, Unreal plugins) and prints the rest as steps |
-| `forjia asset check PATH... [--budget KEY]` | Validates meshes (glTF/GLB: triangles, materials, textures, scale hints, UVs), textures (PNG: size, power of two, channels, bit depth) and audio (WAV: rate, channels, peak, duration; others through ffprobe) |
+| `forjia asset check PATH... [--budget KEY]` | Validates meshes (glTF/GLB: triangles, materials, textures, scale hints, UVs), textures (PNG: size, power of two, channels, bit depth; Radiance HDR skies: size, RGBE or XYZE, 2:1 panorama, all without ffprobe) and audio (WAV: rate, channels, peak, duration; others through ffprobe) |
 | `forjia texture pack --r A --g B --b C [--a D] --out OUT` | Packs grayscale maps into one RGBA texture (ORM, mask maps) |
 | `forjia texture compress IN --format ktx2\|bc7\|astc` | Compresses with `toktx`/`basisu`/`astcenc` when installed |
 | `forjia audio report PATH...` | Integrated loudness (LUFS), true peak, loudness range per file via `ffmpeg ebur128` |

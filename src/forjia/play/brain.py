@@ -8,10 +8,14 @@ the time limit. Every tick is logged in the bot-run JSONL format of `find-the-fu
 outcome goes to result.json.
 
 Sound heard: a bridge that measures the game's real audio output (web, Godot, Unity) sends
-`audio` on each tick: {"measured": true, "peak", "max_peak", "audible_s", "longest_s"}, where
-`longest_s` is the longest stretch of real seconds with sound above the silence floor. The last
-measure goes to result.json as `audio_out` and to the log as one `audio_out` event with
-`"source": "bridge"`. The game cannot write it: game events named `audio_out` are dropped.
+`audio` on each tick: {"measured": true, "peak", "max_peak", "audible_s", "longest_s", "wall"},
+where `audible_s` counts real seconds with sound above the silence floor, `longest_s` is the
+longest such stretch, and `wall` is real seconds since the bridge started listening. The bot
+splits the growth of `audible_s` and `wall` between ticks by the screen or state on show
+(`ui.screen` when it is not "gameplay", else `game.state`), so result.json's `audio_out` also has
+`states`: {name: {"seen_s", "audible_s"}}. The last measure goes to result.json as `audio_out`
+and to the log as one `audio_out` event with `"source": "bridge"`. The game cannot write it:
+game events named `audio_out` are dropped.
 """
 
 from __future__ import annotations
@@ -98,6 +102,7 @@ class Bot:
         self.deaths = 0
         self.cheats = False
         self.audio: dict = {"measured": False}
+        self.audio_states: dict[str, dict[str, float]] = {}
         self.held: dict[str, float] = {}
         self.axes: dict[str, list[float]] = {}
         self.directions: list[tuple[str, list[float]]] = []
@@ -149,7 +154,29 @@ class Bot:
             if isinstance(value, (int, float)) and not isinstance(value, bool) \
                     and math.isfinite(value) and value >= 0:
                 measure[key] = round(float(value), 3)
+        last = self.audio
+        if last.get("measured") and isinstance(audio.get("wall"), (int, float)):
+            name = self._screen()
+            seen = max(float(audio["wall"]) - float(last.get("wall", 0.0)), 0.0)
+            heard = max(measure.get("audible_s", 0.0) - last.get("audible_s", 0.0), 0.0)
+            if name is not None:
+                row = self.audio_states.setdefault(name, {"seen_s": 0.0, "audible_s": 0.0})
+                row["seen_s"] = round(row["seen_s"] + seen, 3)
+                row["audible_s"] = round(row["audible_s"] + min(heard, seen), 3)
+        if isinstance(audio.get("wall"), (int, float)) and math.isfinite(audio["wall"]):
+            measure["wall"] = round(float(audio["wall"]), 3)
+        measure["states"] = self.audio_states
         self.audio = measure
+
+    def _screen(self) -> str | None:
+        """The screen or state the player sees: a menu screen, else the game state."""
+        screen = self.state.get("ui.screen")
+        if isinstance(screen, str) and screen and screen != "gameplay":
+            return screen
+        state = self.state.get("game.state")
+        if isinstance(state, str) and state:
+            return state
+        return screen if isinstance(screen, str) and screen else None
 
     def _watch(self) -> None:
         if self.state.get("debug.cheats") is True:

@@ -5,12 +5,13 @@ from __future__ import annotations
 import wave
 from pathlib import Path
 
-from forjia.assets import gltf, png, probe, wav
+from forjia.assets import gltf, hdr, png, probe, wav
 from forjia.cache import cached
 from forjia.envelope import BadInput, Envelope, ForjiaError, checked
 from forjia.project.game_file import load_game_or_empty
 
-READERS = {".gltf": gltf.analyse, ".glb": gltf.analyse, ".png": png.analyse}
+READERS = {".gltf": gltf.analyse, ".glb": gltf.analyse, ".png": png.analyse,
+           ".hdr": hdr.analyse}
 MEDIA_EXTENSIONS = {".ogg", ".mp3", ".flac", ".opus", ".jpg", ".jpeg", ".webp", ".tga",
                     ".exr", ".mp4", ".webm", ".aiff", ".aif"}
 SCANNED = set(READERS) | {".wav"} | MEDIA_EXTENSIONS

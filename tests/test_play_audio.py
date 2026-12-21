@@ -28,11 +28,35 @@ def test_the_bridges_audio_measure_reaches_the_result_and_the_log(tmp_path):
     result = play(tmp_path, ROUTE, LoudGame)
     assert result["passed"], result
     assert result["audio_out"] == {"measured": True, "peak": 0.3, "max_peak": 0.5,
-                                   "audible_s": 9.5, "longest_s": 9.0, "sources": 1}
+                                   "audible_s": 9.5, "longest_s": 9.0, "sources": 1,
+                                   "states": {}}
     log = events(result)
     heard = [e for e in log if e["event"] == "audio_out"]
     assert len(heard) == 1 and heard[0]["source"] == "bridge" and heard[0]["longest_s"] == 9.0
     assert any(e["event"] == "audio" and e.get("kind") == "music" for e in log)
+
+
+class ScreensGame(FakeGame):
+    """Shows the title for 20 frames (silent), then plays with music; one tick is 0.1 s."""
+
+    def extra(self) -> dict:
+        playing = self.frame > 20
+        self.wall = getattr(self, "wall", 0.0) + 0.1
+        self.heard = getattr(self, "heard", 0.0) + (0.1 if playing else 0.0)
+        return {"audio": {"measured": True, "audible_s": self.heard, "longest_s": self.heard,
+                          "wall": self.wall}}
+
+    def state(self) -> dict:
+        return {**super().state(), "ui.screen": "title" if self.frame <= 20 else "gameplay",
+                "game.state": "level-01"}
+
+
+def test_the_measure_is_split_by_screen_and_game_state(tmp_path):
+    result = play(tmp_path, ROUTE, ScreensGame)
+    states = result["audio_out"]["states"]
+    assert set(states) == {"title", "level-01"}, states
+    assert states["title"]["audible_s"] == 0.0 and states["title"]["seen_s"] > 0
+    assert states["level-01"]["audible_s"] == states["level-01"]["seen_s"] > 0
 
 
 def test_a_bridge_without_a_measure_says_so(tmp_path):
@@ -82,7 +106,7 @@ def test_the_web_probe_tells_music_from_beeps(tmp_path, forjia, mode, at_least, 
     heard = envelope["data"]["audio_out"]
     assert heard["measured"] is True and heard["sources"] >= 1, heard
     assert at_least <= heard["longest_s"] <= at_most, heard
-    assert heard["max_peak"] > 0.1, heard
+    assert heard["max_peak"] > 0.1 and heard["wall"] > 2.0, heard
 
 
 def test_the_probe_is_injected_before_the_game_and_cannot_be_replaced():

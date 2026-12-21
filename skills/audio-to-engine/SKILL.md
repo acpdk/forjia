@@ -86,7 +86,11 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    event's sound plays. The game's `audio` events say what it meant to play; `forjia play run`
    also measures what really came out (`audio_out` in `result.json`, from the bridge, never
    from the game), and release-checklist's `delivery_gate.py` needs 8 s of sound in a row there:
-   a running AudioContext or one beep per event is not music.
+   a running AudioContext or one beep per event is not music. Music belongs to every screen,
+   not only to play: the map has a state with music for each title, main menu, game over and
+   results screen of `docs/menu-flow.json` (a pause may keep a reasoned silence; one state may
+   cover several screens with `"screens": [...]`), and the gate needs each music state to sound
+   for at least half of the time the bot spent on it, over at least 3 s.
 
 ## Defaults
 

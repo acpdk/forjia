@@ -5,7 +5,17 @@ itself never count."""
 import json
 import shutil
 
-from delivery_project import bot_run, case_route, gate, make_project, music_events, qa, write
+from delivery_project import (
+    HEARD,
+    MENUS,
+    bot_run,
+    case_route,
+    gate,
+    make_project,
+    music_events,
+    qa,
+    write,
+)
 
 
 def problems(out: dict, check: str) -> list[str]:
@@ -15,7 +25,7 @@ def problems(out: dict, check: str) -> list[str]:
 def test_a_finished_project_passes(tmp_path):
     code, out = gate(make_project(tmp_path))
     assert code == 0, out
-    assert out["data"]["checks"]["feature_qa"]["proven"] == 5
+    assert out["data"]["checks"]["feature_qa"]["proven"] == 8
     assert out["data"]["checks"]["music"]["longest_audible_s"] == 14.0
 
 
@@ -158,3 +168,59 @@ def test_credits_need_text_and_must_ship_in_the_build(tmp_path):
 def test_a_missing_project_is_bad_input(tmp_path):
     code, out = gate(tmp_path / "nowhere")
     assert code == 2 and "not found" in out["summary"]
+
+
+def test_music_only_during_play_is_blocked(tmp_path):
+    """The second run that motivated the gate: music changed with the tower's height, but the
+    title and the game over screen were silent."""
+    silent = {**HEARD, "title": {"seen_s": 6.0, "audible_s": 0.0},
+              "game_over": {"seen_s": 4.0, "audible_s": 0.2}}
+    code, out = gate(make_project(tmp_path, heard=silent))
+    assert code == 1
+    found = problems(out, "music")
+    assert any("state title: the bridge heard sound for 0.0 of 6.0 s" in p for p in found)
+    assert any("state game_over:" in p and "mus_lost.ogg does not play" in p for p in found)
+    assert not any("state play" in p for p in found)
+
+
+def test_every_menu_screen_that_needs_music_is_in_the_map(tmp_path):
+    root = make_project(tmp_path)
+    audio_map = json.loads((root / "docs/audio-map.json").read_text(encoding="utf-8"))
+    audio_map["states"] = [s for s in audio_map["states"] if s["state"] != "game_over"]
+    write(root / "docs/audio-map.json", audio_map)
+    code, out = gate(root)
+    assert code == 1 and any("game_over screen game_over has no state" in p
+                             for p in problems(out, "music"))
+    audio_map["states"].append({"state": "game_over", "kind": "menu", "silence": "quiet"})
+    write(root / "docs/audio-map.json", audio_map)
+    code, out = gate(root)
+    assert code == 1 and any("game_over screen game_over has no music" in p
+                             for p in problems(out, "music"))
+
+
+def test_a_pause_may_be_silent_and_a_main_menu_may_share_the_title_music(tmp_path):
+    flow = {"screens": [*MENUS["screens"],
+                        {"id": "main_menu", "kind": "main_menu", "default_focus": "start",
+                         "items": [{"id": "start", "label": "Start", "to": "gameplay"}]},
+                        {"id": "pause", "kind": "pause", "default_focus": "resume",
+                         "items": [{"id": "resume", "label": "Resume", "to": "gameplay"}]}]}
+    root = make_project(tmp_path)
+    write(root / "docs/menu-flow.json", flow)
+    audio_map = json.loads((root / "docs/audio-map.json").read_text(encoding="utf-8"))
+    code, out = gate(root)
+    assert code == 1
+    assert any("main_menu screen main_menu has no state" in p for p in problems(out, "music"))
+    assert any("pause screen pause has no state" in p for p in problems(out, "music"))
+    audio_map["states"][0]["screens"] = ["main_menu"]
+    audio_map["states"].append({"state": "pause", "kind": "menu", "silence": "time stops"})
+    write(root / "docs/audio-map.json", audio_map)
+    _, out = gate(root)  # the new screens still need feature-qa cases; only music is read here
+    assert not any(" screen " in p for p in problems(out, "music")), out
+
+
+def test_a_state_the_bot_rushed_through_is_not_proven(tmp_path):
+    rushed = {**HEARD, "title": {"seen_s": 0.4, "audible_s": 0.4}}
+    code, out = gate(make_project(tmp_path, heard=rushed))
+    assert code == 1
+    assert any("state title was on screen for 0.4 s" in p and "wait step" in p
+               for p in problems(out, "music"))

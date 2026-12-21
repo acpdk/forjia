@@ -85,7 +85,9 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    **Delivery gate:** `python scripts/delivery_gate.py --root . --build BUILD_PATH` for every
    build or zip. The game is not finished, packaged or QA-approved until it exits 0: feature-qa's
    `docs/qa/coverage.md` with every case green, music the bot heard at the game's real output
-   for at least 8 s in a row (not only an AudioContext that runs, not beeps), and `CREDITS.md`
+   for at least 8 s in a row (not only an AudioContext that runs, not beeps) and on every
+   screen that needs it (title, main menu, game over, results, pause unless silent on
+   purpose, every play state), and `CREDITS.md`
    at the root and inside the build. The hold-or-ship card never covers it: a failure is fixed,
    never shipped. Your own check script, your own route goals or a `.forjia/qa.json` you wrote
    are not evidence.
@@ -135,6 +137,9 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   reruns feature-qa's check and the music check itself.
 - **"Has audio" but no music** (an AudioContext that runs, a beep per event) → the bridge
   measures the real output; the gate needs one stretch of 8 s of sound.
+- **Music only while playing** (a silent title and game over) → the gate splits the measure by
+  screen and needs each music state to sound for half of its time on screen; hold the bot on
+  each screen for 3 s or more with a `wait` step.
 - **Engine notice forgotten** → licence breach for engines that require it → add it to credits.
 - **Store specs copied from another game** → refunds and reviews → use the measured reference hardware.
 - **Inventing console requirements** → certification failure → only the platform holder's documents count.
