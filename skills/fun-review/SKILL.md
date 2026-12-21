@@ -2,9 +2,10 @@
 name: fun-review
 description: >
   Reviews whether a game is fun to play with a fresh reviewer that did not build it: a
-  core-loop card written before any code (loop, why it is fun, reference games, every known
-  anti-pattern answered), play rules measured on bot logs (first action, first win, dead time,
-  repetition, retry time, difficulty spikes), then ten dimensions scored 0-4 against a rubric
+  core-loop card written before any code (loop, why it is fun, references, anti-patterns
+  answered, a progression), play rules measured on bot logs (first action, first win, dead
+  time, repetition, retry time, spikes), depth proven in play (every step, variation and
+  choice reached), then ten dimensions scored 0-4 against a rubric
   backed by industry lessons. Use for "is it fun?", "it's boring", "the mechanics feel off",
   a mechanics quality gate or "avoid the classic mistakes". Not for the keep-or-kill gate
   (use find-the-fun) or writing the rules (use mechanics-design).
@@ -16,8 +17,11 @@ A model cannot feel fun, but it can apply what developers and players learned th
 measure what play shows. This skill does that in three checks. Before code, a core-loop card
 (`docs/core-loop.json`) states the loop, why it is fun, which shipped games prove it, and how it
 avoids the anti-patterns of the `design-lessons` catalogue; `fun_review.py loop` refuses an
-incomplete card. After each bot round, `fun_review.py play` measures the logs against fixed play
-rules. Then a fresh reviewer that did not build the game scores ten dimensions against the
+incomplete card, including one without a progression (the steps where the game grows: levels,
+waves, unlocks, harder rules) or without ids on its choices, variations and steps. After each bot
+round, `fun_review.py play` measures the logs against fixed play rules, and on the whole game
+`fun_review.py depth` proves every step, variation and choice of the card happens in play, so
+an impressive first screen with nothing behind it fails. Then a fresh reviewer that did not build the game scores ten dimensions against the
 [rubric](references/rubric.md), citing lesson ids, and `fun_review.py verdict` checks the scores
 are complete, backed by evidence, and not above what a failed rule allows. The outcome is
 `.forjia/fun/review.json` with a score, evidence, gap and lessons per dimension.
@@ -87,6 +91,11 @@ or a bot run instead (autonomy contract in `game-orchestrator`).
    built on a loop that has not passed both.
 9. **Keep checking.** After each `polish` pass and before the final review, run steps 5–7 on
    the new logs; a dimension that drops is a fix for the pass that caused it.
+10. **Prove the depth.** The game logs `{"event": "progress", "id": ...}` at each progression
+    step, `{"event": "context", "id": ...}` when each variation first appears, and `{"event":
+    "choice", "group": <choice id>, "option": ...}` (`playthrough-bot` hooks). On the full-game
+    bot runs: `python scripts/fun_review.py depth docs/core-loop.json .forjia/bot-runs`. The
+    delivery gate (`release-checklist`) and `forjia flow` run it too.
 
 ## Defaults
 
@@ -100,6 +109,8 @@ or a bot run instead (autonomy contract in `game-orchestrator`).
 | Fail to next action | at most 5 s (median) | common practice; `instant-retry` lesson (*Super Meat Boy*) |
 | Difficulty spike | a room with at least 5 fails and 3 times the median fails per room | common practice |
 | Context changes in the card | jam 1, indie 2, aa 3, aaa 4 | common practice |
+| Progression steps in the card | jam 3, indie 4, aa 5, aaa 6 | common practice: a game that never grows after its first minute reads as a demo |
+| Depth in play | every progression step and variation logged, every choice taken two ways, 3 successes in one run, 2 kinds of success | common practice |
 | Reference games in the card | jam 1, indie 2, aa and aaa 3 | common practice; `design-lessons` proposes three |
 | Floor per dimension | 2 (competent) | this skill's rubric |
 | Cap on a dimension whose rule failed | 2 | this skill |
@@ -120,6 +131,7 @@ or a bot run instead (autonomy contract in `game-orchestrator`).
 |---|---|---|
 | Card before code | `python scripts/fun_review.py loop docs/core-loop.json --scope SCOPE` | exit 0 |
 | Play rules | `python scripts/fun_review.py play .forjia/bot-runs/<round>/ --out .forjia/fun/review.json` | exit 0 |
+| Depth in play | `python scripts/fun_review.py depth docs/core-loop.json .forjia/bot-runs` | exit 0 |
 | Scores complete and honest | `python scripts/fun_review.py verdict .forjia/fun/review.json --floor 2` | exit 0, `reviewer` is not the builder |
 
 ## Gotchas
@@ -136,6 +148,9 @@ or a bot run instead (autonomy contract in `game-orchestrator`).
   must change what the player decides.
 - **`play` passes but people are bored** → bots measure rhythm and fairness, not delight → the
   report says so; watch two or three first-time players before spending money.
+- **A stunning first screen, then nothing** → the effect was built, the game was not → the
+  card's progression and variations must show in play: `depth` fails until the bot reaches
+  them.
 - **No `success` events in the log** → the harness does not log wins → add them
   (`playthrough-bot` bridge); the round cannot pass without them.
 - **A horror opening fails `first_success`** → the rule is generic → ask the exception card;

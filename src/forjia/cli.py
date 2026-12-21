@@ -14,6 +14,7 @@ from forjia.blender import cli as blender_cli
 from forjia.engines import cli as engines_cli
 from forjia.env import cli as env_cli
 from forjia.envelope import EXIT_FAILED, Envelope, ForjiaError, emit
+from forjia.flow import cli as flow_cli
 from forjia.install import cli as install_cli
 from forjia.lean import cli as lean_cli
 from forjia.mcp import cli as mcp_cli
@@ -25,7 +26,7 @@ from forjia.skills import cli as skills_cli
 from forjia.texture import cli as texture_cli
 
 DOMAINS = (env_cli, install_cli, project_cli, setup_cli, assets_cli, texture_cli, audio_cli,
-           blender_cli, engines_cli, review_cli, lean_cli, play_cli, skills_cli,
+           blender_cli, engines_cli, review_cli, lean_cli, play_cli, flow_cli, skills_cli,
            mcp_cli)
 
 

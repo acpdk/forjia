@@ -145,3 +145,54 @@ def test_rule_lessons_exist_in_catalogue():
 def test_bad_input_exits_2(tmp_path):
     code, _ = run("play", tmp_path / "missing")
     assert code == 2
+
+
+def deep_run(policy="random", option="dash"):
+    """A run that reaches every progression step and variation of the example card."""
+    events = [(0, "run_start", {"policy": policy}), (1, "action", {"action": "light"})]
+    for i, step in enumerate(("floor-1", "floor-2", "floor-3", "floor-4")):
+        events.append((5 + i * 40, "progress", {"id": step}))
+    for i, change in enumerate(("moths", "wind", "flood")):
+        events.append((50 + i * 40, "context", {"id": change}))
+    events += [(20, "choice", {"group": "detour", "option": option}),
+               (60, "choice", {"group": "upgrade", "option": f"{option}-light"})]
+    events += [(10 + i * 20, "success", {"what": f"secret-{i % 2}"}) for i in range(4)]
+    events.append((200, "run_end", {"result": "win"}))
+    return events
+
+
+def test_card_without_depth_plan_fails(tmp_path):
+    card = json.loads(CARD.read_text(encoding="utf-8"))
+    del card["progression"]
+    del card["variation"][0]["id"]
+    card["choices"][1]["id"] = card["choices"][0]["id"]
+    path = tmp_path / "core-loop.json"
+    path.write_text(json.dumps(card), encoding="utf-8")
+    code, env = run("loop", path, "--scope", "jam")
+    assert code == 1
+    problems = " ".join(env["data"]["problems"])
+    assert "progression: at least 3 steps" in problems
+    assert "variation[0].id" in problems and "used twice" in problems
+
+
+def test_depth_passes_when_play_meets_the_card(tmp_path):
+    logs = write_log(tmp_path / "runs", {"r1": deep_run(option="dash"),
+                                         "r2": deep_run(option="safe")})
+    code, env = run("depth", CARD, logs)
+    assert code == 0, env
+    assert env["data"]["progression"] == {"planned": 4, "reached": 4}
+
+
+def test_empty_wow_demo_fails_depth(tmp_path):
+    """A pretty first screen and one repeated goal: the card's promises never show in play."""
+    events = [(0, "run_start", {}), (1, "action", {"action": "light"}),
+              (3, "progress", {"id": "floor-1"}),
+              (5, "choice", {"group": "detour", "option": "dash"}),
+              (8, "success", {"what": "coin"}), (12, "run_end", {"result": "win"})]
+    logs = write_log(tmp_path / "runs", {"r1": events})
+    code, env = run("depth", CARD, logs)
+    assert code == 1
+    problems = " ".join(env["data"]["problems"])
+    for part in ("'floor-2' never reached", "'moths' never appeared", "only ever took one",
+                 "'upgrade' never offered", "the loop never repeats", "kind(s) of success"):
+        assert part in problems, part

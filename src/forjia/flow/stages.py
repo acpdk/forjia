@@ -1,0 +1,405 @@
+"""The stages every ForjIA game passes, in order, each proven by checks over the game's files.
+
+Nothing here reads a "done" flag that a model could write. Every call recomputes each stage from
+the files the stage produces (game.yaml, the brief, the plan, the design files, the fun gate, the
+bot runs) with the same check scripts the skills name, and the first stage that fails is the
+current one. A model that skips a step finds it is still the current stage.
+
+Stages, in order (mode: which collaboration modes include it):
+
+| Stage | Modes | Proven by |
+|---|---|---|
+| kickoff | all | game.yaml valid; one shot and phased: .forjia/brief.json passes check-brief |
+| plan | oneshot, phased | .forjia/plan.json passes orchestrate.py check |
+| design | all | style bible, core-loop card and its depth plan, mechanics, menus, audio, platform |
+| fun | all | find-the-fun gate passed and confirmed |
+| played | all | the bot finished every level and the whole game (forjia play check --full-game) |
+| depth | all | fun_review.py depth: progression, variations and choices met in play |
+| delivery | all | release-checklist's delivery gate |
+| finished | oneshot, phased | every plan task finished and docs/one-shot-report.md written |
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+from forjia import yamlio
+from forjia.locations import GAME_FILE, STATE_DIR_NAME, forjia_home, skills_dir
+
+MARKER = f"{STATE_DIR_NAME}/flow.json"
+BRIEF = f"{STATE_DIR_NAME}/brief.json"
+PLAN = f"{STATE_DIR_NAME}/plan.json"
+FUN_GATE = f"{STATE_DIR_NAME}/fun-gate.json"
+RUNS = f"{STATE_DIR_NAME}/bot-runs"
+CORE_LOOP = "docs/core-loop.json"
+LEVELS = "docs/levels/progression.json"
+REPORT = "docs/one-shot-report.md"
+MODES = ("oneshot", "phased", "guided")
+DEFAULT_MODE = "oneshot"  # game-orchestrator: the mode when the brief names none
+CHECK_TIMEOUT_S = 180
+MAX_PROBLEMS = 8  # problems shown per stage; the check's own command prints them all
+
+
+@dataclass
+class Context:
+    root: Path
+    game: dict
+    mode: str
+    scope: str
+    skills: Path | None
+    tracked: bool  # game.yaml or .forjia/flow.json is here: the flow applies
+
+    def has(self, relative: str) -> bool:
+        return (self.root / relative).exists()
+
+    def skill_script(self, skill: str, name: str) -> Path | None:
+        if self.skills is None:
+            return None
+        path = self.skills / skill / "scripts" / name
+        return path if path.is_file() else None
+
+
+@dataclass(frozen=True)
+class Stage:
+    id: str
+    title: str
+    skill: str
+    do: str
+    modes: tuple[str, ...]
+    check: Callable[[Context], list[str]]
+    person: bool = False  # stopping to ask the person is right while this stage is current
+
+
+# ------------------------------------------------------------------ project and context
+
+
+def find_root(start: Path | None = None) -> Path | None:
+    """The nearest folder with game.yaml or a ForjIA flow marker, never the home folder."""
+    home = Path.home().resolve()
+    here = (start or Path.cwd()).resolve()
+    for candidate in (here, *here.parents):
+        if candidate == home or candidate == forjia_home().resolve().parent:
+            break
+        if (candidate / GAME_FILE).is_file() or (candidate / MARKER).is_file():
+            return candidate
+    return None
+
+
+def read_marker(root: Path) -> dict:
+    path = root / MARKER
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def load_context(root: Path) -> Context:
+    game: dict = {}
+    path = root / GAME_FILE
+    if path.is_file():
+        try:
+            loaded = yamlio.load(path)
+            game = loaded if isinstance(loaded, dict) else {}
+        except Exception:  # an unreadable game.yaml is the kickoff stage's problem
+            game = {}
+    collab = game.get("collaboration") if isinstance(game.get("collaboration"), dict) else {}
+    mode = collab.get("mode") if collab.get("mode") in MODES else None
+    if mode is None:
+        brief = _json(root / BRIEF)
+        mode = brief.get("mode") if isinstance(brief, dict) and brief.get("mode") in MODES \
+            else DEFAULT_MODE
+    info = game.get("game") if isinstance(game.get("game"), dict) else {}
+    scope = info.get("scope") if info.get("scope") in ("jam", "indie", "aa", "aaa") else "indie"
+    marker = read_marker(root)
+    tracked = (path.is_file() or bool(marker)) and marker.get("enforce") is not False
+    return Context(root, game, mode, scope, skills_dir(), tracked)
+
+
+def _json(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return None
+
+
+# ------------------------------------------------------------------ running a check script
+
+
+def run_script(ctx: Context, skill: str, name: str, args: list[str]) -> list[str]:
+    """Problems from a skill's check script (exit 0: none)."""
+    script = ctx.skill_script(skill, name)
+    if script is None:
+        return [f"the {skill} skill is not installed ({name} missing): run `forjia doctor`"]
+    try:
+        done = subprocess.run([sys.executable, str(script), *args], cwd=ctx.root,
+                              capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=CHECK_TIMEOUT_S, check=False)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return [f"{skill}/{name} did not finish: {exc}"]
+    if done.returncode == 0:
+        return []
+    return _problems_from(done.stdout, done.stderr) or [
+        f"{skill}/{name} failed with exit code {done.returncode}"]
+
+
+def _problems_from(stdout: str, stderr: str) -> list[str]:
+    try:
+        data = json.loads(stdout)
+    except ValueError:
+        data = None
+    if isinstance(data, dict):
+        inner = data.get("data") if isinstance(data.get("data"), dict) else {}
+        problems = inner.get("problems") or data.get("problems") or []
+        found = [str(p) for p in problems if p] if isinstance(problems, list) else []
+        return found or [str(data.get("summary") or "the check failed")]
+    lines = [ln.strip() for ln in (stdout + "\n" + stderr).splitlines() if ln.strip()]
+    return lines[-MAX_PROBLEMS:]
+
+
+def needs(ctx: Context, *paths: str) -> list[str]:
+    return [f"{p} is missing" for p in paths if not ctx.has(p)]
+
+
+# ------------------------------------------------------------------ the checks
+
+
+def check_kickoff(ctx: Context) -> list[str]:
+    if not ctx.has(GAME_FILE):
+        return [f"no {GAME_FILE}: the kickoff has not run in this folder"]
+    from forjia.envelope import ForjiaError
+    from forjia.project.game_file import project_validate
+
+    try:
+        envelope = project_validate(str(ctx.root / GAME_FILE))
+    except ForjiaError as exc:
+        return [f"{GAME_FILE}: {exc.summary}"]
+    problems = [f"{GAME_FILE}: {p}" for p in envelope.data.get("problems", [])]
+    if ctx.mode in ("oneshot", "phased"):
+        problems += needs(ctx, BRIEF) or run_script(
+            ctx, "game-orchestrator", "orchestrate.py", ["check-brief", BRIEF, "--json"])
+    return problems
+
+
+def check_plan(ctx: Context) -> list[str]:
+    return needs(ctx, PLAN) or run_script(ctx, "game-orchestrator", "orchestrate.py",
+                                          ["check", PLAN, "--json"])
+
+
+def check_design(ctx: Context) -> list[str]:
+    problems = needs(ctx, "docs/style-bible.md") or run_script(
+        ctx, "game-soul", "check_soul.py", ["--json", "bible", "docs/style-bible.md"])
+    problems += needs(ctx, CORE_LOOP) or run_script(
+        ctx, "fun-review", "fun_review.py", ["loop", CORE_LOOP, "--scope", ctx.scope, "--json"])
+    for path, key in (("docs/mechanics.json", "mechanics"), ("docs/menu-flow.json", "screens")):
+        data = _json(ctx.root / path)
+        if not ctx.has(path):
+            problems.append(f"{path} is missing")
+        elif not (isinstance(data, dict) and isinstance(data.get(key), list) and data[key]):
+            problems.append(f"{path} has no '{key}' list: feature-qa builds its test cases "
+                            "from it")
+    problems += needs(ctx, "docs/audio-map.json") or run_script(
+        ctx, "audio-to-engine", "check_audio_map.py", ["plan", "docs/audio-map.json", "--json"])
+    if ctx.has(BRIEF):
+        problems += needs(ctx, "docs/platform.json") or run_script(
+            ctx, "platform-profile", "check_platform.py",
+            ["plan", "docs/platform.json", "--brief", BRIEF, "--json"])
+    return problems
+
+
+def check_fun(ctx: Context) -> list[str]:
+    return needs(ctx, FUN_GATE) or run_script(
+        ctx, "find-the-fun", "check_fun_gate.py", [FUN_GATE, "--require-passed", "--json"])
+
+
+def check_played(ctx: Context) -> list[str]:
+    missing = needs(ctx, LEVELS)
+    if not ctx.has(RUNS):
+        missing.append(f"no bot runs in {RUNS}: play the game with `forjia play run`")
+    if missing:
+        return missing
+    from forjia.envelope import ForjiaError
+    from forjia.play.check import check
+
+    try:
+        envelope = check([str(ctx.root / RUNS)], str(ctx.root / LEVELS), None, True)
+    except ForjiaError as exc:
+        return [exc.summary]
+    return [] if envelope.ok else [str(p) for p in envelope.data.get("problems", [])] or [
+        envelope.summary]
+
+
+def check_depth(ctx: Context) -> list[str]:
+    missing = needs(ctx, CORE_LOOP, RUNS)
+    return missing or run_script(ctx, "fun-review", "fun_review.py",
+                                 ["depth", CORE_LOOP, RUNS, "--json"])
+
+
+def check_delivery(ctx: Context) -> list[str]:
+    return run_script(ctx, "release-checklist", "delivery_gate.py", ["--root", ".", "--json"])
+
+
+def check_finished(ctx: Context) -> list[str]:
+    if not ctx.has(PLAN):
+        return [f"{PLAN} is missing"]
+    data = _status(ctx)
+    if data is None:
+        problems = [f"orchestrate.py status cannot read {PLAN}"]
+    elif not data.get("complete"):
+        problems = [f"{data.get('finished')} of {data.get('total')} plan tasks finished; "
+                    f"failed: {', '.join(data.get('failed') or []) or 'none'}"]
+    else:
+        problems = []
+    return problems + needs(ctx, REPORT)
+
+
+def _status(ctx: Context) -> dict | None:
+    script = ctx.skill_script("game-orchestrator", "orchestrate.py")
+    if script is None:
+        return None
+    done = subprocess.run([sys.executable, str(script), "status", PLAN, "--json"], cwd=ctx.root,
+                          capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          timeout=CHECK_TIMEOUT_S, check=False)
+    data = _problems_json(done.stdout)
+    return data.get("data") if isinstance(data, dict) and isinstance(data.get("data"), dict) \
+        else None
+
+
+def _problems_json(text: str):
+    try:
+        return json.loads(text)
+    except ValueError:
+        return None
+
+
+ALL = ("oneshot", "phased", "guided")
+RUN = ("oneshot", "phased")
+
+STAGES: tuple[Stage, ...] = (
+    Stage("kickoff", "Kickoff: the person's answers, game.yaml and the brief", "gamedev-start",
+          "Load the skill gamedev-start and follow its workflow: read the person's opening "
+          "message, ask the kickoff questions it lists in one round, then write game.yaml and "
+          f"(one shot or by phases) {BRIEF}. Write no game code before this stage passes.",
+          ALL, check_kickoff, person=True),
+    Stage("plan", "The task plan", "game-orchestrator",
+          "Load the skill game-orchestrator and run its step 2: "
+          f"`python <skills>/game-orchestrator/scripts/orchestrate.py init --brief {BRIEF} "
+          f"--out {PLAN}`. Then work only on the tasks `orchestrate.py next` returns.",
+          RUN, check_plan),
+    Stage("design", "Design before code: soul, core loop with its depth plan, mechanics, menus, "
+          "audio, platform", "game-orchestrator",
+          "Do the design tasks of the plan (or, step by step, the skills game-soul, fun-review "
+          "(core-loop card with progression, variation and choice ids), mechanics-design, "
+          "menu-system, audio-to-engine and platform-profile). Each file must pass its own "
+          "check. Game code is refused until this stage passes.", ALL, check_design),
+    Stage("fun", "The fun gate: a greybox the bot plays, judged before content",
+          "find-the-fun",
+          "Build the greybox of the core loop, play it with the bot and run find-the-fun's "
+          f"gate until {FUN_GATE} says passed and confirmed by a fresh reviewer.",
+          ALL, check_fun),
+    Stage("played", "Every level finished by the bot, and the whole game", "playthrough-bot",
+          f"Write the levels in {LEVELS}, build them, and play each one and the whole game with "
+          "`forjia play run` until `forjia play check .forjia/bot-runs --levels "
+          f"{LEVELS} --full-game` passes.", ALL, check_played),
+    Stage("depth", "Depth in play: progression, variations and choices met by the bot",
+          "fun-review",
+          "Make the game log a `progress` event at each progression step, a `context` event "
+          "when each variation first appears and a `choice` event for each choice of "
+          f"{CORE_LOOP}; build what is missing and replay until `fun_review.py depth` passes. "
+          "An impressive first screen with nothing behind it is a demo, not a game.",
+          ALL, check_depth),
+    Stage("delivery", "Delivery gate: feature QA, music heard, depth, credits",
+          "release-checklist",
+          "Run feature-qa (`qa_cases.py plan`, one bot run per case, `qa_cases.py check "
+          "--report docs/qa/coverage.md`), give every screen its music, write CREDITS.md, then "
+          "`python <skills>/release-checklist/scripts/delivery_gate.py --root .`. Never write "
+          "a pass file yourself.", ALL, check_delivery),
+    Stage("finished", "Every plan task finished and the report written", "game-orchestrator",
+          "Finish every task `orchestrate.py next` returns, then run game-orchestrator's step 9 "
+          f"(`orchestrate.py report ... --out {REPORT}`).", RUN, check_finished),
+)
+
+CODE_UNLOCKED_AFTER = "design"  # game code may be written once this stage passes
+
+
+def stages_for(mode: str) -> list[Stage]:
+    return [s for s in STAGES if mode in s.modes]
+
+
+def evaluate(ctx: Context, every: bool = False) -> dict:
+    """Each stage's state, in order; the first failing stage is `current`.
+
+    Later stages are `pending` (not checked) unless every=True.
+    """
+    rows, current = [], None
+    for stage in stages_for(ctx.mode):
+        if current is not None and not every:
+            rows.append({"id": stage.id, "title": stage.title, "state": "pending"})
+            continue
+        problems = stage.check(ctx)
+        state = "passed" if not problems else ("current" if current is None else "failing")
+        if problems and current is None:
+            current = stage
+        rows.append({"id": stage.id, "title": stage.title, "state": state,
+                     "problems": problems[:MAX_PROBLEMS],
+                     "more_problems": max(len(problems) - MAX_PROBLEMS, 0)})
+    return {"root": str(ctx.root), "mode": ctx.mode, "scope": ctx.scope,
+            "complete": current is None, "current": _current(current, rows),
+            "code_unlocked": code_unlocked(rows), "stages": rows}
+
+
+def _current(stage: Stage | None, rows: list[dict]) -> dict | None:
+    if stage is None:
+        return None
+    row = next(r for r in rows if r["id"] == stage.id)
+    return {"id": stage.id, "title": stage.title, "skill": stage.skill, "do": stage.do,
+            "person": stage.person, "problems": row["problems"]}
+
+
+def code_unlocked(rows: list[dict]) -> bool:
+    for row in rows:
+        if row["state"] != "passed":
+            return False
+        if row["id"] == CODE_UNLOCKED_AFTER:
+            return True
+    return False
+
+
+def phase_stop(ctx: Context) -> bool:
+    """A phased run whose next plan task is a phase stop: asking the person is the step."""
+    if ctx.mode != "phased" or not ctx.has(PLAN):
+        return False
+    script = ctx.skill_script("game-orchestrator", "orchestrate.py")
+    if script is None:
+        return False
+    done = subprocess.run([sys.executable, str(script), "next", PLAN, "--max", "1", "--json"],
+                          cwd=ctx.root, capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", timeout=CHECK_TIMEOUT_S, check=False)
+    data = _problems_json(done.stdout)
+    tasks = (data.get("data") or {}).get("batch") if isinstance(data, dict) else None
+    return bool(tasks) and isinstance(tasks[0], dict) and tasks[0].get("role") == "orchestrator"
+
+
+def brief_text(result: dict, limit: int = MAX_PROBLEMS) -> str:
+    """The current stage as a short instruction any model can follow."""
+    current = result.get("current")
+    if current is None:
+        return "ForjIA flow: every stage passed. The game may be delivered."
+    lines = [f"ForjIA flow, stage {current['id']} ({current['title']}) is not done.",
+             f"Do now: {current['do']}"]
+    if current["problems"]:
+        lines.append("Still failing:")
+        lines += [f"- {p}" for p in current["problems"][:limit]]
+    lines.append("Run `forjia flow next` after each step to see what is left. The stages "
+                 "are checked from the files, so skipping one does not move past it.")
+    return "\n".join(lines)
+
+
+def project_name(ctx: Context) -> str:
+    info = ctx.game.get("game") if isinstance(ctx.game.get("game"), dict) else {}
+    return str(info.get("name") or ctx.root.name)

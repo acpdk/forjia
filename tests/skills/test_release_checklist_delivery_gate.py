@@ -47,7 +47,7 @@ def test_a_self_approved_game_is_blocked(tmp_path):
             audio=beeps)
     code, out = gate(root)
     assert code == 1
-    assert not out["ok"] and "feature_qa, music, credits failed" in out["summary"]
+    assert not out["ok"] and "feature_qa, music, depth, credits failed" in out["summary"]
     assert any("docs/qa/test-plan.json is missing" in p for p in problems(out, "feature_qa"))
     assert any("not evidence" in w for w in out["warnings"])
     assert any("audio-map.json is missing" in p for p in problems(out, "music"))
@@ -224,3 +224,27 @@ def test_a_state_the_bot_rushed_through_is_not_proven(tmp_path):
     assert code == 1
     assert any("state title was on screen for 0.4 s" in p and "wait step" in p
                for p in problems(out, "music"))
+
+
+def test_an_impressive_but_empty_game_is_blocked_for_depth(tmp_path):
+    """A wow first screen with no progression or variation in play fails the depth check."""
+    root = make_project(tmp_path)
+    log = root / ".forjia/bot-runs/final-review/game/events.jsonl"
+    kept = [line for line in log.read_text(encoding="utf-8").splitlines()
+            if json.loads(line)["event"] not in ("progress", "context")]
+    log.write_text("\n".join(kept) + "\n", encoding="utf-8")
+    code, out = gate(root)
+    assert code == 1
+    depth = out["data"]["checks"]["depth"]
+    assert not depth["ok"] and depth["progression"]["reached"] == 0
+    assert any("never reached" in p for p in depth["problems"])
+
+
+def test_a_card_without_progression_is_blocked(tmp_path):
+    root = make_project(tmp_path)
+    card = json.loads((root / "docs/core-loop.json").read_text(encoding="utf-8"))
+    del card["progression"]
+    (root / "docs/core-loop.json").write_text(json.dumps(card), encoding="utf-8")
+    code, out = gate(root)
+    assert code == 1
+    assert any("progression: at least" in p for p in out["data"]["checks"]["depth"]["problems"])

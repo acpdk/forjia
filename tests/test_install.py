@@ -48,7 +48,13 @@ def test_install_and_uninstall_restore_state(agents_home, forjia):
     assert (home / ".gemini" / "settings.json.bak").is_file()
     assert "gamedev-start" in (home / ".codex" / "AGENTS.md").read_text()
     kinds = sorted(e["kind"] for e in manifest.read())
-    assert kinds == ["instructions", "mcp-json", "mcp-toml"] + ["skill"] * 4
+    assert kinds == ["flow-hooks"] * 2 + ["instructions", "mcp-json", "mcp-toml"] + ["skill"] * 4
+    stop = settings["hooks"]["AfterAgent"][0]["hooks"][0]
+    assert stop["command"].endswith("flow hook --agent gemini-cli --event AfterAgent")
+    codex_hooks = json.loads((home / ".codex" / "hooks.json").read_text())
+    assert set(codex_hooks["hooks"]) == {"Stop", "PreToolUse", "UserPromptSubmit",
+                                         "SessionStart"}
+    assert "trust" in " ".join(envelope["warnings"])
 
     code, envelope = forjia("install", "--agents", "codex,gemini-cli", "--source", source)
     assert code == 0  # idempotent

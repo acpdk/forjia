@@ -7,7 +7,13 @@ Subcommands (each prints one JSON object with --json):
                                pillar and an aesthetic, a first-minute plan, choices with
                                trade-offs, context changes, reference games backed by lesson
                                ids from the design-lessons catalogue, and every core
-                               anti-pattern answered
+                               anti-pattern answered, and the depth plan: a
+                               progression of steps and ids on every choice and
+                               variation, so play can prove them
+  depth CARD LOG...            the game has depth in play, not only on the card: the bot
+                               logs reach every progression step, see every variation,
+                               take every choice with two options or more, and repeat the
+                               loop (3 successes in one run, 2 kinds of success)
   play LOG... [--out REVIEW]   bot logs (JSONL, find-the-fun bot log format) meet the play
                                rules: time to first action and first success, longest stretch
                                with nothing happening, the same success repeated, time from a
@@ -26,7 +32,11 @@ Bot log events read by play (other events are ignored):
   {"run": "r1", "t": 9.0, "event": "success", "what": "coin", "room": "r1"}
   {"run": "r1", "t": 20.0, "event": "fail", "what": "fell", "room": "r2"}
   {"run": "r1", "t": 22.0, "event": "choice", "group": "upgrade", "option": "dash"}
+  {"run": "r1", "t": 40.0, "event": "progress", "id": "floor-2"}
+  {"run": "r1", "t": 41.0, "event": "context", "id": "moths"}
   {"run": "r1", "t": 95.0, "event": "run_end", "result": "win"}
+The game logs `progress` when the player reaches a step of the card's progression, `context`
+when a variation of the card first appears, and `choice` with the card's choice id as `group`.
 
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """
@@ -36,6 +46,7 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
+import re
 import statistics
 import sys
 from collections import Counter, defaultdict
@@ -58,6 +69,13 @@ LOOP_STEPS = (3, 5)  # design-pillars default: 3-5 actions
 LOOP_SECONDS = (5, 300)  # design-pillars default: every 30 s to a few minutes
 MIN_REFERENCES = {"jam": 1, "indie": 2, "aa": 3, "aaa": 3}
 MIN_VARIATIONS = {"jam": 1, "indie": 2, "aa": 3, "aaa": 4}
+# Steps of growth (levels, waves, unlocks, harder rules) the card plans; common practice: a jam
+# game that never changes after its first minute reads as a demo, not a game.
+MIN_PROGRESSION = {"jam": 3, "indie": 4, "aa": 5, "aaa": 6}
+LOOP_REPEATS = 3  # successes in one run: the loop ran more than once (common practice)
+SUCCESS_KINDS = 2  # distinct success `what` values over all runs (common practice)
+MIN_OPTIONS = 2  # a choice the bot only ever saw one way is not a choice
+ID = re.compile(r"^[a-z0-9][a-z0-9_.-]*$")
 # Anti-patterns every core-loop card answers before code: avoided (how) or accepted (why).
 CORE_ANTI_PATTERNS = ("same-loop-same-context", "obvious-best-choice", "flat-intensity",
                       "floaty-or-laggy-controls", "cheap-deaths-long-restarts",
@@ -176,6 +194,15 @@ def check_loop(card: dict, scope: str, known: set[str]) -> list[str]:
             for v in variations)):
         problems.append(f"variation: at least {need} context changes, each with 'change' and "
                         "'after_loops' (vary-the-thirty-seconds)")
+    progression = card.get("progression")
+    need = MIN_PROGRESSION[scope]
+    if not (isinstance(progression, list) and len(progression) >= need and all(
+            isinstance(p, dict) and text(p.get("change")) for p in progression)):
+        problems.append(f"progression: at least {need} steps for scope {scope}, each with an "
+                        "'id' and a 'change' (what is new or harder from that step: a level, a "
+                        "wave, an unlock, a rule); a game that never grows is a demo")
+    for key in ("choices", "variation", "progression"):
+        problems += id_problems(card.get(key), key)
     refs = card.get("references")
     need = MIN_REFERENCES[scope]
     if not isinstance(refs, list) or len(refs) < need:
@@ -207,6 +234,26 @@ def check_loop(card: dict, scope: str, known: set[str]) -> list[str]:
         if lid not in known:
             problems.append(f"anti_patterns: unknown lesson id {lid!r}")
     return problems
+
+
+def id_problems(entries, key: str) -> list[str]:
+    """Every entry has a unique lower-case id the game logs, so play can prove it."""
+    if not isinstance(entries, list):
+        return []
+    problems, seen = [], set()
+    for i, entry in enumerate(entries):
+        value = entry.get("id") if isinstance(entry, dict) else None
+        if not (isinstance(value, str) and ID.match(value)):
+            problems.append(f"{key}[{i}].id: a lower-case id the game logs in its "
+                            f"{EVENT_OF[key]} event (letters, digits, '-', '_', '.')")
+        elif value in seen:
+            problems.append(f"{key}[{i}].id: {value!r} is used twice")
+        else:
+            seen.add(value)
+    return problems
+
+
+EVENT_OF = {"choices": "choice (as group)", "variation": "context", "progression": "progress"}
 
 
 def loop(args) -> tuple[bool, str, dict, list[str]]:
@@ -341,6 +388,74 @@ def play(args) -> tuple[bool, str, dict, list[str]]:
     return ok, summary, data, warnings
 
 
+# ---------------------------------------------------------------- depth
+
+def card_ids(card: dict, key: str) -> list[str]:
+    entries = card.get(key) if isinstance(card.get(key), list) else []
+    return [e["id"] for e in entries if isinstance(e, dict) and isinstance(e.get("id"), str)]
+
+
+def depth_problems(card: dict, runs: dict[str, list[dict]]) -> tuple[list[str], dict]:
+    """What the card promises that the bot never met while playing."""
+    events = [e for evs in runs.values() for e in evs]
+    reached = {e.get("id") for e in events if e.get("event") == "progress"}
+    seen = {e.get("id") for e in events if e.get("event") == "context"}
+    options: dict[str, set] = defaultdict(set)
+    for e in events:
+        if e.get("event") == "choice" and isinstance(e.get("group"), str):
+            options[e["group"]].add(json.dumps(e.get("option"), sort_keys=True))
+    problems = []
+    steps = card_ids(card, "progression")
+    if not steps:
+        problems.append("the card has no progression ids: run `fun_review.py loop` first")
+    for sid in steps:
+        if sid not in reached:
+            problems.append(f"progression step {sid!r} never reached: no bot run logged "
+                            f"{{\"event\": \"progress\", \"id\": \"{sid}\"}}; play further (a "
+                            "longer or full-game route) or build the step")
+    for vid in card_ids(card, "variation"):
+        if vid not in seen:
+            problems.append(f"variation {vid!r} never appeared: no bot run logged "
+                            f"{{\"event\": \"context\", \"id\": \"{vid}\"}}; the context "
+                            "never changes in play")
+    for cid in card_ids(card, "choices"):
+        taken = len(options.get(cid, ()))
+        if taken == 0:
+            problems.append(f"choice {cid!r} never offered: no `choice` event with group "
+                            f"{cid!r}")
+        elif taken < MIN_OPTIONS:
+            problems.append(f"choice {cid!r}: the bots only ever took one option; give it two "
+                            "real options and play it with a random or greedy run too")
+    best = max((sum(e.get("event") == "success" for e in evs) for evs in runs.values()),
+               default=0)
+    kinds = {json.dumps(e.get("what"), sort_keys=True) for e in events
+             if e.get("event") == "success"}
+    if best < LOOP_REPEATS:
+        problems.append(f"the loop never repeats: at most {best} success event(s) in one run, "
+                        f"need {LOOP_REPEATS}")
+    if len(kinds) < SUCCESS_KINDS:
+        problems.append(f"{len(kinds)} kind(s) of success over every run (the `what` of "
+                        f"`success` events), need {SUCCESS_KINDS}: one repeated goal is a demo")
+    data = {"progression": {"planned": len(steps), "reached": len(set(steps) & reached)},
+            "variation": {"planned": len(card_ids(card, "variation")),
+                          "seen": len(set(card_ids(card, "variation")) & seen)},
+            "choices": {cid: len(options.get(cid, ())) for cid in card_ids(card, "choices")},
+            "most_successes_in_a_run": best, "success_kinds": len(kinds), "runs": len(runs)}
+    return problems, data
+
+
+def depth(args) -> tuple[bool, str, dict, list[str]]:
+    card = read_json(Path(args.card), "core-loop card")
+    if not isinstance(card, dict):
+        raise InputError(f"{args.card}: must be a JSON object")
+    problems, data = depth_problems(card, read_events(args.logs))
+    ok = not problems
+    summary = ("the game shows its depth in play: every progression step, variation and "
+               "choice was met by the bots" if ok else
+               f"{len(problems)} depth problem(s): the card promises more than the game plays")
+    return ok, summary, {**data, "problems": problems}, []
+
+
 def write_review(out: Path, logs: list[str], measures: dict, failed: list[str]) -> None:
     old = {}
     if out.is_file():
@@ -448,13 +563,18 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("logs", nargs="+", help="JSONL bot logs or folders of them")
     g.add_argument("--out", help="write the review file (e.g. .forjia/fun/review.json)")
     g.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    d = sub.add_parser("depth", help="prove the card's progression, variation and choices "
+                       "in bot logs")
+    d.add_argument("card")
+    d.add_argument("logs", nargs="+", help="JSONL bot logs or folders of them")
+    d.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     v = sub.add_parser("verdict", help="check the fresh reviewer's scores")
     v.add_argument("review")
     v.add_argument("--floor", type=int, default=FLOOR,
                    help=f"lowest score accepted on any dimension (default {FLOOR})")
     v.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     args = parser.parse_args(argv)
-    handler = {"loop": loop, "play": play, "verdict": verdict}[args.command]
+    handler = {"loop": loop, "play": play, "depth": depth, "verdict": verdict}[args.command]
     try:
         ok, summary, data, warnings = handler(args)
     except InputError as exc:

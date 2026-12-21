@@ -87,7 +87,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    `docs/qa/coverage.md` with every case green, music the bot heard at the game's real output
    for at least 8 s in a row (not only an AudioContext that runs, not beeps) and on every
    screen that needs it (title, main menu, game over, results, pause unless silent on
-   purpose, every play state), and `CREDITS.md`
+   purpose, every play state), depth in play (every progression step, variation and choice
+   of `docs/core-loop.json` met by the bot, `fun-review depth`), and `CREDITS.md`
    at the root and inside the build. The hold-or-ship card never covers it: a failure is fixed,
    never shipped. Your own check script, your own route goals or a `.forjia/qa.json` you wrote
    are not evidence.
@@ -123,7 +124,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Budgets | `forjia budget --build PATH` for each target | `data.problems` empty |
 | Licences and credits | `check_asset_list.py ... --commercial --notices THIRD_PARTY_NOTICES.md` | exit 0 |
 | Debt | `check_debt.py docs/debt.md --closing release` | exit 0 |
-| Delivery gate | `python scripts/delivery_gate.py --root . --build BUILD_PATH` for each build | exit 0: QA coverage all green, music heard, CREDITS in the root and the build |
+| Delivery gate | `python scripts/delivery_gate.py --root . --build BUILD_PATH` for each build | exit 0: QA coverage all green, music heard, depth shown in play, CREDITS in the root and the build |
 | Builds run | `verify` on each release build (run, capture, logs) | exit 0, captures attached |
 
 ## Gotchas
@@ -135,6 +136,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **The agent approved its own game** (its own check script and goals, a pass file it wrote, a
   QA run of 1 s) → menus, music and credits never checked → only `delivery_gate.py` decides; it
   reruns feature-qa's check and the music check itself.
+- **An impressive first screen with nothing behind it** → effects, no game → the depth check
+  needs the card's progression, variations and choices in the bot logs.
 - **"Has audio" but no music** (an AudioContext that runs, a beep per event) → the bridge
   measures the real output; the gate needs one stretch of 8 s of sound.
 - **Music only while playing** (a silent title and game over) → the gate splits the measure by
@@ -158,7 +161,7 @@ is left needs you: playing the final build and approving it."
 
 - [release checklist](assets/release-checklist.md): copy at step 1.
 - [legal](references/legal.md): notices, engine licences, privacy, ratings, AI disclosure. Read at step 6.
-- `scripts/delivery_gate.py`: the delivery gate (feature QA, music heard, CREDITS); `--help`;
+- `scripts/delivery_gate.py`: the delivery gate (feature QA, music heard, depth in play, CREDITS); `--help`;
   `--json`; exit 0 pass, 1 blocked, 2 bad input. `game-orchestrator` runs it before
   `final-review` is done and in its report; `build-and-ship`'s `ship_check.py` runs it on every
   build.

@@ -1,0 +1,390 @@
+"""`forjia flow hook --agent A --event E`: the agent hooks that hold any model to the flow.
+
+The agent runs this command on its own lifecycle events and passes the event as JSON on stdin.
+Four decisions, the same for every agent; only the JSON shape differs per agent:
+
+- stop (Claude Code and Codex `Stop`, Gemini CLI `AfterAgent`, Cursor `stop`): in a one-shot
+  or phased game, the turn may not end while a stage fails. The agent gets the current stage
+  and what to do as its next prompt. Stopping is allowed when asking the person is the step
+  (the kickoff with a question, a phased run's phase stop), in guided games, and after
+  MAX_SAME_BLOCKS blocks on the same problems, so a model that truly cannot pass a stage reports
+  it to the person instead of looping.
+- tool (`PreToolUse`, `BeforeTool`, `preToolUse`, `beforeShellExecution`): guard.py's rules.
+- prompt (`UserPromptSubmit`, `BeforeAgent`): the current stage is added to the context; in a
+  folder with no game yet, a request to make a game marks the folder (.forjia/flow.json) so
+  the rules apply from the first file.
+- session (`SessionStart`): the current stage is added to the context.
+
+Outside a ForjIA game folder every decision is "allow" and nothing is printed. Any internal error
+also allows (a broken hook must never lock the person out of their agent) and is logged to
+~/.forjia/flow-hook.log.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+
+from forjia.flow import guard, stages
+from forjia.locations import GAME_FILE, forjia_home
+
+AGENTS = ("claude-code", "codex", "gemini-cli", "cursor")
+EVENTS = {
+    "claude-code": {"Stop": "stop", "PreToolUse": "tool", "UserPromptSubmit": "prompt",
+                    "SessionStart": "session"},
+    "codex": {"Stop": "stop", "PreToolUse": "tool", "UserPromptSubmit": "prompt",
+              "SessionStart": "session"},
+    "gemini-cli": {"AfterAgent": "stop", "BeforeTool": "tool", "BeforeAgent": "prompt",
+                   "SessionStart": "session"},
+    "cursor": {"stop": "stop", "preToolUse": "tool", "beforeShellExecution": "tool"},
+}
+STATE = ".forjia/flow-hook.json"
+MAX_SAME_BLOCKS = 3  # blocks on unchanged problems before the turn may end (common practice)
+LOG_NAME = "flow-hook.log"
+MAKE = (r"make|build|create|code|program|develop|write|design|haz|hazme|hacer|crea|cr[eé]ame|"
+        r"crear|construye|construir|programa|programar|desarrolla|desarrollar|fais|faire|cr[ée]e|"
+        r"cr[ée]er|mach|machen|erstelle|erstellen|baue|bauen|fai|fare|realizza|fa[çc]a|faz|"
+        r"fazer|cria|criar|construa|сделай|создай|做|制作|作って|만들어")
+GAME = (r"games?|video ?games?|juegos?|videojuegos?|jogos?|jeux?|jeu vid[ée]o|spiel|spiele|"
+        r"giochi|gioco|videogioco|игр\w*|游戏|遊戲|ゲーム|게임")
+GAME_REQUEST = re.compile(rf"(?is)\b({MAKE})\b.{{0,80}}?({GAME})")
+QUESTION = re.compile(r"[?？¿]")
+
+
+class Reply:
+    """What the hook answers: a block, a denial, context, or nothing."""
+
+    def __init__(self, kind: str = "allow", text: str = ""):
+        self.kind, self.text = kind, text
+
+
+# ------------------------------------------------------------------ entry point
+
+
+def run(agent: str, event: str, raw: str) -> tuple[str, int]:
+    """(stdout, exit code) for the agent. Never raises."""
+    try:
+        payload = json.loads(raw) if raw.strip() else {}
+        payload = payload if isinstance(payload, dict) else {}
+        kind = EVENTS.get(agent, {}).get(event)
+        reply = decide(kind, payload) if kind else Reply()
+        return render(agent, event, reply), 0
+    except Exception as exc:  # a hook must fail open
+        _log(f"{agent} {event}: {type(exc).__name__}: {exc}")
+        return render(agent, event, Reply()), 0
+
+
+def decide(kind: str, payload: dict) -> Reply:
+    cwd = _cwd(payload)
+    if kind == "tool":
+        return on_tool(payload, cwd)
+    if kind == "prompt":
+        return on_prompt(payload, cwd)
+    if kind == "session":
+        return on_session(cwd)
+    return on_stop(payload, cwd)
+
+
+def _cwd(payload: dict) -> Path:
+    raw = payload.get("cwd")
+    if not raw and isinstance(payload.get("workspace_roots"), list) and payload["workspace_roots"]:
+        raw = payload["workspace_roots"][0]
+    return Path(raw) if isinstance(raw, str) and raw else Path.cwd()
+
+
+def tracked_root(start: Path) -> Path | None:
+    """The game folder the flow applies to, preferring a game made inside a marked folder."""
+    root = stages.find_root(start)
+    if root is None:
+        return None
+    if not (root / GAME_FILE).is_file():
+        newer = _child_game(root)
+        if newer is not None:
+            return newer
+    return root
+
+
+def _child_game(root: Path) -> Path | None:
+    """A game.yaml one or two folders down, newer than the marker that asked for a game."""
+    marker = root / stages.MARKER
+    since = marker.stat().st_mtime if marker.is_file() else 0.0
+    found = []
+    for pattern in (f"*/{GAME_FILE}", f"*/*/{GAME_FILE}"):
+        for path in root.glob(pattern):
+            if path.stat().st_mtime >= since and ".git" not in path.parts:
+                found.append(path)
+    return max(found, key=lambda p: p.stat().st_mtime).parent if found else None
+
+
+# ------------------------------------------------------------------ stop
+
+
+def on_stop(payload: dict, cwd: Path) -> Reply:
+    root = tracked_root(cwd)
+    if root is None:
+        return Reply()
+    ctx = stages.load_context(root)
+    if not ctx.tracked or ctx.mode == "guided" or stages.phase_stop(ctx):
+        return Reply()
+    result = stages.evaluate(ctx)
+    state = read_state(root)
+    current = result["current"]
+    if current is None:
+        write_state(root, {**state, "stop": {}})
+        return Reply()
+    said = last_message(payload)
+    if current["person"] and (not said or QUESTION.search(said)):
+        # The kickoff asks the person; their answer is the next step. An agent that does not
+        # pass its last message (Cursor) gets the benefit of the doubt here.
+        return Reply()
+    key = hashlib.sha256(json.dumps([current["id"], current["problems"]],
+                                    sort_keys=True).encode()).hexdigest()[:16]
+    stop = state.get("stop") if isinstance(state.get("stop"), dict) else {}
+    blocks = stop.get("blocks", 0) + 1 if stop.get("key") == key else 1
+    if blocks > MAX_SAME_BLOCKS:
+        write_state(root, {**state, "stop": {"key": key, "blocks": blocks},
+                           "stalled": {"stage": current["id"], "at": _now(),
+                                       "problems": current["problems"]}})
+        return Reply()
+    write_state(root, {**state, "stop": {"key": key, "blocks": blocks}})
+    text = stages.brief_text(result)
+    if current["person"]:
+        text += ("\nIf you need the person's answers, ask them now as questions; otherwise do "
+                 "the step.")
+    if blocks == MAX_SAME_BLOCKS:
+        text += ("\nThis is the last hold on this stage: if you cannot pass it, tell the person "
+                 "exactly which check fails and why, in their language.")
+    else:
+        text += "\nKeep working: the game is not finished until every stage passes."
+    return Reply("block", text)
+
+
+def last_message(payload: dict) -> str:
+    for key in ("last_assistant_message", "prompt_response"):
+        if isinstance(payload.get(key), str):
+            return payload[key]
+    path = payload.get("transcript_path")
+    if isinstance(path, str) and path:
+        return _last_from_transcript(Path(path))
+    return ""
+
+
+def _last_from_transcript(path: Path) -> str:
+    """The text of the last assistant message in a JSONL transcript (Claude Code's format)."""
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()[-200:]
+    except OSError:
+        return ""
+    for line in reversed(lines):
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        message = entry.get("message") if isinstance(entry, dict) else None
+        if not isinstance(message, dict) or message.get("role") != "assistant":
+            continue
+        content = message.get("content")
+        if isinstance(content, str):
+            return content
+        if isinstance(content, list):
+            texts = [c.get("text", "") for c in content if isinstance(c, dict)
+                     and c.get("type") == "text"]
+            if texts:
+                return "\n".join(texts)
+    return ""
+
+
+# ------------------------------------------------------------------ tools
+
+
+def on_tool(payload: dict, cwd: Path) -> Reply:
+    name = payload.get("tool_name") or ("Shell" if "command" in payload else "")
+    tool_input = payload.get("tool_input")
+    if tool_input is None and "command" in payload:
+        tool_input = {"command": payload["command"]}
+    call = guard.read_call(str(name), tool_input)
+    if call.command is not None:
+        return _shell(call.command, cwd)
+    for path in call.paths:
+        target = Path(path) if Path(path).is_absolute() else cwd / path
+        root = tracked_root(target.parent if target.suffix else target)
+        if root is None or not stages.load_context(root).tracked:
+            continue
+        rel = guard.relative(path, root, cwd)
+        if rel is None:
+            continue
+        if guard.is_protected(rel) or guard.is_self_made(rel):
+            return Reply("deny", guard.evidence_reason(rel))
+        if guard.is_game_code(rel):
+            reason = _code_locked(root, rel)
+            if reason:
+                return Reply("deny", reason)
+    return Reply()
+
+
+def _shell(command: str, cwd: Path) -> Reply:
+    root = tracked_root(cwd)
+    if root is None or not stages.load_context(root).tracked:
+        return Reply()
+    reason = guard.shell_reason(command)
+    if reason:
+        return Reply("deny", reason)
+    for target in guard.shell_code_targets(command):
+        rel = guard.relative(target, root, cwd)
+        if rel and guard.is_game_code(rel):
+            reason = _code_locked(root, rel)
+            if reason:
+                return Reply("deny", reason)
+    return Reply()
+
+
+def _code_locked(root: Path, rel: str) -> str | None:
+    ctx = stages.load_context(root)
+    if ctx.mode == "guided" and (root / GAME_FILE).is_file():
+        return None
+    unlocked, stage = design_state(ctx)
+    return None if unlocked else guard.code_reason(rel, stage)
+
+
+def design_state(ctx: stages.Context) -> tuple[bool, dict | None]:
+    """Whether game code is unlocked, cached on the design files' sizes and times."""
+    key = _design_key(ctx.root)
+    state = read_state(ctx.root)
+    cached = state.get("design") if isinstance(state.get("design"), dict) else {}
+    if cached.get("key") == key:
+        return bool(cached.get("unlocked")), cached.get("stage")
+    result = stages.evaluate(ctx)
+    unlocked = result["code_unlocked"]
+    stage = None if unlocked else result["current"]
+    write_state(ctx.root, {**state, "design": {"key": key, "unlocked": unlocked,
+                                               "stage": stage}})
+    return unlocked, stage
+
+
+def _design_key(root: Path) -> str:
+    files = [root / GAME_FILE, root / stages.BRIEF, root / stages.PLAN, root / stages.MARKER]
+    docs = root / "docs"
+    if docs.is_dir():
+        files += sorted(p for p in docs.rglob("*") if p.is_file())
+    stamp = []
+    for path in files:
+        try:
+            info = path.stat()
+            stamp.append([str(path.relative_to(root)), info.st_size, info.st_mtime_ns])
+        except OSError:
+            stamp.append([str(path), None, None])
+    return hashlib.sha256(json.dumps(stamp).encode()).hexdigest()[:16]
+
+
+# ------------------------------------------------------------------ prompts and sessions
+
+
+def on_prompt(payload: dict, cwd: Path) -> Reply:
+    root = tracked_root(cwd)
+    if root is not None:
+        ctx = stages.load_context(root)
+        return Reply("context", stages.brief_text(stages.evaluate(ctx), 3)) if ctx.tracked \
+            else Reply()
+    prompt = payload.get("prompt")
+    if not (isinstance(prompt, str) and GAME_REQUEST.search(prompt[:4000])):
+        return Reply()
+    if not mark(cwd, "the person asked for a game"):
+        return Reply()
+    return Reply("context", (
+        "ForjIA: this is a request to make a game, and ForjIA's steps are enforced in this "
+        "folder. Load the skill gamedev-start before anything else and follow its workflow "
+        "(kickoff questions, game.yaml, the brief), then `forjia flow next` after each step. "
+        "Game code is refused until the kickoff and the design are done."))
+
+
+def on_session(cwd: Path) -> Reply:
+    root = tracked_root(cwd)
+    if root is None:
+        return Reply()
+    ctx = stages.load_context(root)
+    return Reply("context", stages.brief_text(stages.evaluate(ctx))) if ctx.tracked \
+        else Reply()
+
+
+def mark(folder: Path, reason: str, dry_run: bool = False) -> bool:
+    """Write .forjia/flow.json so the flow applies here; False for the home or a system folder."""
+    folder = folder.resolve()
+    if folder in (Path.home().resolve(), Path(folder.anchor)) or len(folder.parts) < 3:
+        return False
+    marker = folder / stages.MARKER
+    if marker.is_file():
+        return True
+    if not dry_run:
+        try:
+            marker.parent.mkdir(parents=True, exist_ok=True)
+            marker.write_text(json.dumps({"enforce": True, "since": _now(), "reason": reason},
+                                         indent=2) + "\n", encoding="utf-8")
+        except OSError:
+            return False
+    return True
+
+
+# ------------------------------------------------------------------ state and output
+
+
+def read_state(root: Path) -> dict:
+    try:
+        data = json.loads((root / STATE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def write_state(root: Path, state: dict) -> None:
+    path = root / STATE
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    except OSError as exc:
+        _log(f"cannot write {path}: {exc}")
+
+
+def render(agent: str, event: str, reply: Reply) -> str:
+    """The JSON each agent reads; "" when it needs nothing."""
+    empty = "{}" if agent in ("gemini-cli", "cursor") else ""
+    if reply.kind == "allow":
+        return empty
+    if agent == "cursor":
+        if reply.kind == "block":
+            return json.dumps({"followup_message": reply.text})
+        if reply.kind == "deny":
+            return json.dumps({"permission": "deny", "agent_message": reply.text,
+                               "user_message": "ForjIA refused this step: " +
+                               reply.text.split(". ")[0] + "."})
+        return empty
+    if agent == "gemini-cli":
+        if reply.kind in ("block", "deny"):
+            return json.dumps({"decision": "deny", "reason": reply.text})
+        return json.dumps({"hookSpecificOutput": {"hookEventName": event,
+                                                  "additionalContext": reply.text}})
+    if reply.kind == "block":
+        return json.dumps({"decision": "block", "reason": reply.text})
+    if reply.kind == "deny":
+        return json.dumps({"hookSpecificOutput": {"hookEventName": event,
+                                                  "permissionDecision": "deny",
+                                                  "permissionDecisionReason": reply.text}})
+    return json.dumps({"hookSpecificOutput": {"hookEventName": event,
+                                              "additionalContext": reply.text}})
+
+
+def _now() -> str:
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _log(line: str) -> None:
+    try:
+        path = forjia_home() / LOG_NAME
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {line}\n")
+    except OSError:
+        pass

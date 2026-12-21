@@ -116,8 +116,13 @@ words it came from) or decided for you, and one tap changes any of them.
   (`feature-qa`);
 - refuses to call the game finished, write the final report as passed or let a build ship
   until the delivery gate passes: `docs/qa/coverage.md` with every case green, music the bot
-  heard really playing for at least 8 s in a row, and `CREDITS.md` in the project and every
-  build; a pass the agent wrote for itself does not count;
+  heard really playing for at least 8 s in a row, depth in play (every step of the core-loop
+  card's progression, every variation and choice reached by the bot, so an impressive first
+  screen with nothing behind it fails), and `CREDITS.md` in the project and every build; a
+  pass the agent wrote for itself does not count;
+- holds any model to these steps with the flow hooks (Claude Code, Codex, Gemini CLI, Cursor):
+  no game code before the design, no end of the run while a step fails, and `forjia flow next`
+  names the one step to do now;
 - commits after every finished task, so it can resume if the session ends.
 
 **4. Wait.** A jam game takes hours; an indie game longer; aa and aaa take days. A bigger game

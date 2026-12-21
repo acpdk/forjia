@@ -45,6 +45,12 @@ def block(skills_dir: Path) -> str:
         f"`{root}/<name>/SKILL.md`, or call `skill_read` on the `forjia` MCP server. Follow the",
         "loaded skill's workflow step by step, with its decision points and checks, instead of",
         "a plan of your own. Load every skill another skill or a task names the same way.",
+        "",
+        "In a game folder, run `forjia flow next` (or the `flow_next` tool of the `forjia` MCP",
+        "server) before you start and after every step: it checks the game's files and names",
+        "the one step to do now. The steps are enforced: game code waits for the design, the",
+        "run does not end while a step fails, and evidence (QA coverage, bot runs) comes only",
+        "from ForjIA's tools.",
         END,
     ])
 

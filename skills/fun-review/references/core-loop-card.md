@@ -19,8 +19,9 @@ incomplete card, and the `core-loop` task waits for it.
 | `loop_seconds` | how long one pass takes (5–300 s) |
 | `why_fun` | `text` ("players enjoy X because Y"), one `pillar`, one MDA `aesthetic` |
 | `first_minute` | `plan`, `first_action_s` (at most 10), `first_success_s` (at most 60) |
-| `choices` | each choice in the loop: `tradeoff`, `best_when`, `feedback` |
-| `variation` | context changes with `after_loops` and `change`: jam 1, indie 2, aa 3, aaa 4 |
+| `choices` | each choice in the loop: `id`, `tradeoff`, `best_when`, `feedback`; the game logs `{"event": "choice", "group": <id>, "option": ...}` |
+| `variation` | context changes with `id`, `after_loops` and `change`: jam 1, indie 2, aa 3, aaa 4; the game logs `{"event": "context", "id": <id>}` when each first appears |
+| `progression` | the steps where the game grows (a level, a wave, an unlock, a harder rule), each with `id` and `change`: jam 3, indie 4, aa 5, aaa 6; the game logs `{"event": "progress", "id": <id>}` when the player reaches each |
 | `references` | shipped games that do this loop well: `game`, `what_it_does_well`, `lessons` (catalogue ids); jam 1, indie 2, aa and aaa 3 |
 | `anti_patterns` | every core anti-pattern answered: a sentence saying how the loop avoids it, or `{"accepted": "reason"}` |
 
@@ -49,4 +50,5 @@ The core anti-patterns are `same-loop-same-context`, `obvious-best-choice`, `fla
 | `why_fun.text` | "Fun exploration with cool upgrades" | "Players enjoy rationing lamp oil because every detour into the dark is a bet that a secret is worth the light" |
 | `choices[0].best_when` | "always useful" | "the gauge is above half, or the room shows a glowing crack" |
 | `variation[0]` | "more enemies" | "after 3 loops: moths drawn to the light" |
+| `progression[1]` | "level 2" | "longer corridors and the first moths; oil refills are rarer" |
 | `anti_patterns.flat-intensity` | "pacing will be good" | "each floor ends in a calm lit stairwell after the darkest room" |

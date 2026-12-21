@@ -1,7 +1,8 @@
 """A small finished game project that passes the delivery gate, for tests to break one piece at a
 time: a mechanics sheet and a menu flow, the feature-qa plan built from them, one route and one
 winning bot run per case, the coverage report, an audio map with its cues in the bot log, the
-bridge's measure of the sound output, and CREDITS.md."""
+bridge's measure of the sound output, the core-loop card with its progression proven in the bot
+log, and CREDITS.md."""
 
 import json
 import subprocess
@@ -11,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 QA = ROOT / "skills/feature-qa/scripts/qa_cases.py"
 GATE = ROOT / "skills/release-checklist/scripts/delivery_gate.py"
+CARD = json.loads((ROOT / "skills/fun-review/assets/core-loop.json").read_text(encoding="utf-8"))
 
 MECHANICS = {"mechanics": [{"id": "drop", "verb": "drop", "rule": "Accept drops the block; "
                             "the stack grows by one.", "feedback": "thud", "core": False}],
@@ -80,8 +82,23 @@ def music_events(run: str = "game") -> list[dict]:
             {"run": run, "t": 12.2, "event": "audio", "kind": "music", "file": "mus_lost.ogg"},
             {"run": run, "t": 16.0, "event": "state", "state": "play"},
             {"run": run, "t": 16.1, "event": "audio", "kind": "music", "file": "mus_play.ogg"},
+            *depth_events(run),
             {"run": run, "t": 20.0, "event": "state", "state": "ending"},
             {"run": run, "t": 21.0, "event": "run_end", "result": "win"}]
+
+
+def depth_events(run: str = "game") -> list[dict]:
+    """The card's progression, variations, choices (two ways) and a repeated loop, in play."""
+    events = [{"run": run, "t": 6.1 + i / 10, "event": "progress", "id": step["id"]}
+              for i, step in enumerate(CARD["progression"])]
+    events += [{"run": run, "t": 7.1 + i / 10, "event": "context", "id": change["id"]}
+               for i, change in enumerate(CARD["variation"])]
+    events += [{"run": run, "t": 8.0 + i / 10, "event": "choice", "group": choice["id"],
+                "option": option} for i, choice in enumerate(CARD["choices"])
+               for option in ("a", "b")]
+    events += [{"run": run, "t": 9.0 + i / 10, "event": "success", "what": f"secret-{i % 2}"}
+               for i in range(4)]
+    return events
 
 
 HEARD = {"title": {"seen_s": 5.0, "audible_s": 4.9}, "play": {"seen_s": 11.0, "audible_s": 10.8},
@@ -95,6 +112,8 @@ def make_project(root: Path, longest_s: float = 14.0, engine: str = "web",
     write(root / "docs/mechanics.json", MECHANICS)
     write(root / "docs/menu-flow.json", MENUS)
     write(root / "docs/audio-map.json", AUDIO_MAP)
+    write(root / "docs/core-loop.json", CARD)
+    write(root / "game.yaml", "game:\n  name: Lantern Keeper\n  scope: indie\n")
     code, out = qa(root, "plan", "--mechanics", "docs/mechanics.json",
                    "--menus", "docs/menu-flow.json")
     assert code == 0, out

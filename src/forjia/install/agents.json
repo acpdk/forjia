@@ -1,5 +1,5 @@
 {
-  "_comment": "Where each agent reads Agent Skills and MCP servers. Entries with verified=false come from incomplete documentation: forjia warns when it uses them. Paths: ~ is the user's home, {appdata} the roaming app-data folder, other paths are relative to the project root. {forjia} is the forjia executable. role_agents: where the agent reads custom subagents and the frontmatter format forjia writes there (see role_agents.py). instructions: the always-loaded instructions file that gets the ForjIA block, for agents that hide skill descriptions (see instructions.py); overrides are sibling files the agent reads instead when they exist.",
+  "_comment": "Where each agent reads Agent Skills and MCP servers. Entries with verified=false come from incomplete documentation: forjia warns when it uses them. Paths: ~ is the user's home, {appdata} the roaming app-data folder, other paths are relative to the project root. {forjia} is the forjia executable. hooks: the file where the agent reads lifecycle hooks and its format; forjia adds the `forjia flow hook` commands that enforce the flow there (see src/forjia/flow/agent_hooks.py). role_agents: where the agent reads custom subagents and the frontmatter format forjia writes there (see role_agents.py). instructions: the always-loaded instructions file that gets the ForjIA block, for agents that hide skill descriptions (see instructions.py); overrides are sibling files the agent reads instead when they exist.",
   "agents": {
     "claude-code": {
       "label": "Claude Code",
@@ -8,6 +8,8 @@
       "role_agents": {"user": "~/.claude/agents", "project": ".claude/agents",
                       "format": "claude-code", "verified": true},
       "instructions": {"user": "~/.claude/CLAUDE.md", "project": "CLAUDE.md", "verified": true},
+      "hooks": {"user": "~/.claude/settings.json", "project": ".claude/settings.json",
+                "format": "claude-code", "verified": true},
       "mcp": {
         "user": {
           "format": "command", "verified": true,
@@ -29,6 +31,8 @@
                       "format": "codex", "verified": true},
       "instructions": {"user": "~/.codex/AGENTS.md", "project": "AGENTS.md",
                        "overrides": ["AGENTS.override.md"], "verified": true},
+      "hooks": {"user": "~/.codex/hooks.json", "project": ".codex/hooks.json",
+                "format": "codex", "verified": true},
       "mcp": {
         "user": {
           "format": "toml", "verified": true, "file": "~/.codex/config.toml",
@@ -71,6 +75,8 @@
       "skills": {"user": "~/.gemini/skills", "project": ".gemini/skills", "verified": true},
       "role_agents": {"user": "~/.gemini/agents", "project": ".gemini/agents",
                       "format": "gemini", "verified": true},
+      "hooks": {"user": "~/.gemini/settings.json", "project": ".gemini/settings.json",
+                "format": "gemini-cli", "verified": true},
       "mcp": {
         "user": {
           "format": "json", "verified": true, "file": "~/.gemini/settings.json",
@@ -86,6 +92,8 @@
       "label": "Cursor",
       "detect": ["~/.cursor"],
       "skills": {"user": "~/.cursor/skills", "project": ".cursor/skills", "verified": false},
+      "hooks": {"user": "~/.cursor/hooks.json", "project": ".cursor/hooks.json",
+                "format": "cursor", "verified": true},
       "mcp": {
         "user": {
           "format": "json", "verified": true, "file": "~/.cursor/mcp.json",

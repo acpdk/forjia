@@ -1,7 +1,8 @@
 # Autonomy contract
 
 Contents: language, questions, decisions, soul, one game (music, sound and style), gates that name the
-person, outside-world steps, tools, tokens, blockers, milestones, scope, honesty, the delivery gate.
+person, outside-world steps, tools, tokens, blockers, milestones, scope, honesty, the delivery gate,
+the enforced flow.
 
 These rules apply to every skill while `game.yaml` has `collaboration.mode: oneshot` or
 `phased`. They override a skill's own "ask", "wait" or "the person confirms" steps; everything
@@ -158,9 +159,22 @@ mode, scope or effort, and also outside a one-shot run:
   of the plan generated from `docs/mechanics.json` and `docs/menu-flow.json` green;
 - music the bot heard at the game's real output (the bridge's `audio_out` measure: at least
   8 s of sound in a row) and every state's cue in the bot logs;
+- depth in play: every progression step, variation and choice of `docs/core-loop.json` met by
+  the bot, and the loop repeated (`fun-review`, `fun_review.py depth`);
 - `CREDITS.md` at the root and inside every build.
 
 Never write your own check script, route goals or pass file (`tools/check.js`,
 `.forjia/qa.json`) and call the game approved: the gate ignores them. `orchestrate.py` refuses
 `final-review` done and its report says "blocked" while the gate fails; `ship_check.py` fails
 every build. A failure becomes fix tasks, never a waiver.
+
+## The enforced flow
+
+`forjia flow next` (or the `flow_next` MCP tool) names the one step to do now, checked from the
+game's files: kickoff, plan, design, fun gate, every level played, depth, delivery, finished.
+Run it before the first task and after every checkpoint. `forjia install` adds hooks to Claude
+Code, Codex, Gemini CLI and Cursor that enforce it for any model: game code is refused until the
+design passes, the run cannot end while a stage fails (after three stops with no change it may,
+to tell the person what blocks it), and the coverage report, the bot runs and the flow's own
+files are refused to file tools. A refusal names the stage and what to do; do that, never work
+around it. Only the person turns the flow off (`forjia flow off`, in their own terminal).
