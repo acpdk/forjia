@@ -8,11 +8,14 @@
    reason). Goals the agent wrote for itself (its own check script, its own route, a
    `.forjia/qa.json` that says "passed") are not evidence: only the test plan generated from
    the design files counts.
-2. Music that is heard: docs/audio-map.json gives music to at least one state, the bot logs show
-   each state's cue playing (check_audio_map.py play --only music, rerun here), and the sound
-   the bridge measured at the game's real output stayed audible for at least 8 s in a row in
-   one bot run. Short effects (beeps per event) and a running AudioContext with nothing playing
-   fail.
+2. Music in every state, heard: docs/audio-map.json passes check_audio_map.py plan (a title,
+   play and ending state, music on title and play states) and covers every title, main menu,
+   pause, game over and results screen of docs/menu-flow.json with music (pause may give a
+   reasoned silence instead); the bot logs show each state's cue playing (check_audio_map.py
+   play --only music, rerun here); and the sound the bridge measured at the game's real output
+   stayed audible for at least 8 s in a row in one bot run, and for at least half of the time
+   the bot spent on each music state, measured over at least 3 s of it. Short effects (beeps
+   per event), a running AudioContext with nothing playing, and music only during play fail.
 3. Credits: a CREDITS file (CREDITS, CREDITS.md or CREDITS.txt) at the project root with text,
    not only a heading; with --build, also a CREDITS file inside the build folder or zip.
 
@@ -52,6 +55,12 @@ PROVEN = ("pass", "n/a")
 # Engines whose bot bridge does not measure the audio output yet (docs/debt.md D40): their
 # music is proved by the game's own audio events only, with a warning.
 UNMEASURED_ENGINES = {"unreal"}
+# Menu screens that need music: a map state must cover each one (by its id, its `screens`
+# list, or kind title for the title screen). True: a reasoned silence is allowed instead.
+SCREEN_MUSIC = {"title": False, "main_menu": False, "game_over": False, "results": False,
+                "pause": True}
+MIN_HEARD_SHARE = 0.5  # music must sound for half of a state's time on screen; common practice
+LEVELS = "docs/levels/progression.json"
 ROW = re.compile(r"^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|")
 
 
@@ -176,6 +185,60 @@ def results(runs: list[Path]) -> list[dict]:
     return found
 
 
+def covers(state: dict, screen: str, kind: str) -> bool:
+    shown = state.get("screens") if isinstance(state.get("screens"), list) else []
+    return state["state"] == screen or screen in shown or \
+        (kind == "title" and state.get("kind") == "title")
+
+
+def screen_problems(data: dict, root: Path) -> list[str]:
+    """Every menu screen that needs music has a map state with music."""
+    path = root / MENUS
+    if not path.is_file():
+        return []
+    try:
+        flow = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as exc:
+        return [f"{MENUS}: cannot read: {exc}"]
+    screens = flow.get("screens") if isinstance(flow, dict) else None
+    problems = []
+    for screen in screens if isinstance(screens, list) else []:
+        if not isinstance(screen, dict) or screen.get("kind") not in SCREEN_MUSIC:
+            continue
+        sid, kind = str(screen.get("id")), screen["kind"]
+        found = [s for s in data["states"] if covers(s, sid, kind)]
+        if not found:
+            problems.append(f"the {kind} screen {sid} has no state in {AUDIO_MAP}: give it its "
+                            "music (or name it in a state's 'screens' list)")
+        elif not any(s.get("music") for s in found) and \
+                not (SCREEN_MUSIC[kind] and any(s.get("silence") for s in found)):
+            problems.append(f"the {kind} screen {sid} has no music in {AUDIO_MAP}")
+    return problems
+
+
+def heard_problems(data: dict, measured: list[dict], audio) -> list[str]:
+    """Each music state sounded for at least half of the time the bot spent on it."""
+    problems = []
+    for state in data["states"]:
+        if not state.get("music"):
+            continue
+        names = {state["state"], *(state.get("screens") or [])}
+        seen = heard = 0.0
+        for run in measured:
+            for name, row in (run["audio_out"].get("states") or {}).items():
+                if name in names or (state.get("kind") == "title" and name == "title"):
+                    seen += float(row.get("seen_s") or 0)
+                    heard += float(row.get("audible_s") or 0)
+        if seen < audio.START_WITHIN_S:
+            problems.append(f"state {state['state']} was on screen for {seen:.1f} s in the "
+                            f"measured bot runs: hold the bot on it for at least "
+                            f"{audio.START_WITHIN_S:.0f} s (a wait step) so its music is heard")
+        elif heard < MIN_HEARD_SHARE * seen:
+            problems.append(f"state {state['state']}: the bridge heard sound for {heard:.1f} of "
+                            f"{seen:.1f} s on screen: its music {state['music']} does not play")
+    return problems
+
+
 def music_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], dict]:
     audio = sibling("audio-to-engine", "check_audio_map")
     problems, warnings = [], []
@@ -189,6 +252,12 @@ def music_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], 
         return [str(exc)], warnings, {}
     if not any(s.get("music") for s in data["states"]):
         problems.append(f"{AUDIO_MAP} gives no state a music track: the game has no music")
+    try:
+        levels = audio.level_ids(root / LEVELS) if (root / LEVELS).is_file() else []
+    except audio.InputError as exc:
+        levels, problems = [], [*problems, str(exc)]
+    problems += [f"{AUDIO_MAP}: {p}" for p in audio.plan_problems(data, None, levels)]
+    problems += screen_problems(data, root)
     existing = [r for r in runs if r.exists()]
     try:
         logs = audio.read_logs(existing) if existing else {}
@@ -214,6 +283,8 @@ def music_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], 
     elif not measured:
         problems.append("no bot run measured the sound the game really plays: replay the full "
                         "game with `forjia play run` (its bridge measures the audio output)")
+    if measured:
+        problems += heard_problems(data, measured, audio)
     return problems, warnings, {"measured_runs": len(measured), "longest_audible_s": longest}
 
 

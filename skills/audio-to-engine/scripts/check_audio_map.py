@@ -32,6 +32,9 @@ Bot log events the harness writes (other events are ignored):
   {"run": "r1", "t": 3.1, "event": "audio", "kind": "sfx", "file": "sfx_jump.wav",
    "trigger": "jump"}
 Files compare by name without folder or extension, so an engine's imported path matches.
+A state may list the menu screens it plays under ("screens": ["main_menu"]): release-checklist's
+delivery gate needs a state with music for every title, main menu, pause (or a reasoned
+silence), game over and results screen of docs/menu-flow.json.
 
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """

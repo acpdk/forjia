@@ -18,9 +18,12 @@ MECHANICS = {"mechanics": [{"id": "drop", "verb": "drop", "rule": "Accept drops 
 MENUS = {"screens": [
     {"id": "title", "kind": "title", "default_focus": "play",
      "items": [{"id": "play", "label": "Play", "to": "gameplay"}]},
-    {"id": "gameplay", "kind": "gameplay"}]}
+    {"id": "gameplay", "kind": "gameplay"},
+    {"id": "game_over", "kind": "game_over", "default_focus": "retry",
+     "items": [{"id": "retry", "label": "Retry", "to": "gameplay"}]}]}
 AUDIO_MAP = {"states": [{"state": "title", "kind": "title", "music": "audio/mus_title.ogg"},
                         {"state": "play", "kind": "play", "music": "audio/mus_play.ogg"},
+                        {"state": "game_over", "kind": "menu", "music": "audio/mus_lost.ogg"},
                         {"state": "ending", "kind": "ending", "silence": "the tower stands"}],
              "events": [{"event": "drop", "sound": "audio/sfx_drop.wav"}]}
 
@@ -73,13 +76,22 @@ def music_events(run: str = "game") -> list[dict]:
             {"run": run, "t": 5.0, "event": "state", "state": "play"},
             {"run": run, "t": 5.3, "event": "audio", "kind": "music", "file": "mus_play.ogg"},
             {"run": run, "t": 6.0, "event": "audio", "kind": "sfx", "file": "sfx_drop.wav"},
+            {"run": run, "t": 12.0, "event": "state", "state": "game_over"},
+            {"run": run, "t": 12.2, "event": "audio", "kind": "music", "file": "mus_lost.ogg"},
+            {"run": run, "t": 16.0, "event": "state", "state": "play"},
+            {"run": run, "t": 16.1, "event": "audio", "kind": "music", "file": "mus_play.ogg"},
             {"run": run, "t": 20.0, "event": "state", "state": "ending"},
             {"run": run, "t": 21.0, "event": "run_end", "result": "win"}]
 
 
+HEARD = {"title": {"seen_s": 5.0, "audible_s": 4.9}, "play": {"seen_s": 11.0, "audible_s": 10.8},
+         "game_over": {"seen_s": 4.0, "audible_s": 3.9}, "ending": {"seen_s": 1.0,
+                                                                  "audible_s": 0.0}}
+
+
 def make_project(root: Path, longest_s: float = 14.0, engine: str = "web",
                  credits: str | None = "# Credits\n\nMusic: Lantern Keeper OST, CC0.\n",
-                 audio_measured: bool = True) -> Path:
+                 audio_measured: bool = True, heard: dict | None = None) -> Path:
     write(root / "docs/mechanics.json", MECHANICS)
     write(root / "docs/menu-flow.json", MENUS)
     write(root / "docs/audio-map.json", AUDIO_MAP)
@@ -97,7 +109,8 @@ def make_project(root: Path, longest_s: float = 14.0, engine: str = "web",
     game = {"level": "game", "start": "index.html", "goal": {"level.complete": True},
             "steps": [{"go": "exit:door"}]}
     audio = {"measured": True, "peak": 0.3, "max_peak": 0.4, "audible_s": longest_s,
-             "longest_s": longest_s, "sources": 1} if audio_measured else None
+             "longest_s": longest_s, "sources": 1, "wall": 21.0,
+             "states": HEARD if heard is None else heard} if audio_measured else None
     bot_run(root / ".forjia/bot-runs/final-review/game", game, music_events(), engine, audio)
     if credits is not None:
         write(root / "CREDITS.md", credits)

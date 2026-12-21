@@ -11,7 +11,8 @@
 # reads those three methods; it never sets game state.
 # It also measures the sound the game really plays: every 50 ms of real time it reads the
 # peak of the Master bus; a peak at or above 0.01 of full scale is audible, and audible samples
-# less than 0.5 s apart form one stretch. Each reply carries that measure as `audio`.
+# less than 0.5 s apart form one stretch. Each reply carries that measure as `audio`, with
+# `wall`, the real seconds since the engine started.
 extends SceneTree
 
 const CONNECT_TIMEOUT_MS := 10000
@@ -132,6 +133,7 @@ func _release_all() -> void:
 
 
 func _reply() -> void:
+	_audio["wall"] = Time.get_ticks_msec() / 1000.0
 	var hooks := get_first_node_in_group("forjia_bot")
 	var state := {}
 	var targets := {}
