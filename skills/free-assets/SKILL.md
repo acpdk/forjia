@@ -32,7 +32,7 @@ game; anything else is recorded with what its licence demands.
 
 ## Inputs
 
-- `docs/asset-list.md` or `docs/assets.csv` (`asset-production-plan`): what is needed.
+- `docs/assets.csv` (`asset-production-plan`): what is needed.
 - `docs/art-direction.md`, `docs/audio-direction.md` and `docs/style-bible.md`: the style every
   asset must match.
 - `.forjia/decisions.json`. Decide yourself: resolution, file format, folder layout.

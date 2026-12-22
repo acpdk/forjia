@@ -480,3 +480,20 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_tech.py::test_a_technology_task_brings_its_check
 - Test: tests/skills/test_game_tech.py::test_levels_wait_for_the_world_they_stand_on
 - Not tested: whether the added skills make a better game, and whether the kickoff agent lists everything the game needs (D53)
+
+## G47. The plan, the skills, the flow and the command line fit together: every design file the flow asks for has a task that writes it before any code, every engine and store skill reaches the plans that need it, every file has an owner, and every quoted command exists
+
+- Test: tests/skills/test_plan_fits_together.py::test_every_design_file_is_made_before_the_first_code
+- Test: tests/skills/test_plan_fits_together.py::test_the_list_above_is_the_flow_design_stage
+- Test: tests/skills/test_plan_fits_together.py::test_what_setup_and_design_write_is_never_refused_as_game_code
+- Test: tests/skills/test_plan_fits_together.py::test_an_older_trial_grows_without_reopening_its_design
+- Test: tests/skills/test_plan_fits_together.py::test_every_project_file_a_skill_names_has_an_owner
+- Test: tests/skills/test_plan_fits_together.py::test_code_and_settings_live_where_each_engine_keeps_them
+- Test: tests/skills/test_plan_fits_together.py::test_every_skill_reaches_a_plan_or_has_a_reason
+- Test: tests/skills/test_plan_fits_together.py::test_no_placeholder_is_left_in_a_task
+- Test: tests/skills/test_plan_fits_together.py::test_the_store_page_uses_the_stores_of_its_targets
+- Test: tests/skills/test_plan_fits_together.py::test_every_forjia_command_in_the_docs_exists
+- Test: tests/skills/test_plan_fits_together.py::test_every_script_a_skill_names_exists
+- Test: tests/test_flow.py::test_a_folder_with_code_is_never_locked_by_a_prompt
+- Test: tests/test_flow.py::test_a_game_request_marks_the_folder
+- Not tested: whether the skills a task loads give a better game in a real run, and flags of skill scripts, which the tests do not read (D56)

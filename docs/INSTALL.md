@@ -116,7 +116,7 @@ agent runs `forjia flow hook` on its own events, and the hook checks the game's 
 | Gemini CLI | `~/.gemini/settings.json` | `.gemini/settings.json` | AfterAgent, BeforeTool, BeforeAgent, SessionStart |
 | Cursor | `~/.cursor/hooks.json` | `.cursor/hooks.json` | stop, preToolUse, beforeShellExecution |
 
-What they do, only inside a game folder (one with `game.yaml`, or one where you asked the agent
+What they do, only inside a game folder (one with `game.yaml`, or an empty one where you asked the agent
 to make a game):
 
 - **Design before code.** Game code (scripts, scenes, web pages, shaders) is refused until the

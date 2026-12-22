@@ -251,7 +251,7 @@ at the start; the final report has the same numbers.
 | `docs/qa/coverage.md` | Every mechanic, menu screen and button case and its passing bot run |
 | `docs/assets.csv` | Every asset with its source, author and licence, for the credits |
 | `CREDITS.md` | Every author, tool, font, sound and music track with its licence; a copy ships in every build |
-| `docs/store/` | Store page text and images, if you asked for store pages |
+| `store/`, `docs/stores/` | Store page text and images, and the notes for each store, if you asked for store pages |
 | `.forjia/decisions.json` | Every kickoff answer and every automatic decision with its reason |
 
 The steps left for you are listed at the end of the report as handoffs, for example "upload the

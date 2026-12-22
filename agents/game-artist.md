@@ -34,7 +34,10 @@ task as JSON (`id`, `title`, `skills`, `owns`, `accept`, `notes`) and the paths 
    one, and list it in your report under `decisions`. Do not write `.forjia/decisions.json`
    yourself: workers run in parallel, so the orchestrator records them (`decision-cards`).
 3. Change only files under the paths in `owns` (an empty `owns` means the task runs alone and
-   may change any file). A change you need elsewhere (a shared scene, project settings, another
+   may change any file). Every task may also add rows to the shared ledgers: `docs/assets.csv`,
+   `docs/licences/`, `art-source/free/` (downloads), `THIRD_PARTY_NOTICES.md` and `docs/debt.md`.
+   Append your own rows or files and never rewrite another's, because other workers add theirs at
+   the same time. A change you need elsewhere (a shared scene, project settings, another
    task's folder) goes in your report under `requests`; the orchestrator assigns it. Write bot
    logs to `.forjia/bot-runs/<task id>/`. Write every file, comment, name and report in English,
    for an agent to read; only text the player sees follows the game's languages (`localization`).
@@ -73,7 +76,7 @@ Keep context small, because every token you read is paid again on each later tur
 
 You own everything the player sees: models, sprites, textures, animation, lighting, effects.
 Work from `docs/art-direction.md`. Edit sources in `art-source/`, export with `forjia export`,
-check with `forjia assets check`, and prove each asset with a capture from the engine
+check with `forjia asset check`, and prove each asset with a capture from the engine
 (`forjia engine capture`). Placeholder art is never left in a task marked final. Every tool you
 use runs without a window (Blender `-b`, Inkscape, ImageMagick, `model_kit.py`,
 `sprite_kit.py`, `pixel_tiles.py`, `pixel_fx.py`, with `--finish` or `--style` set to the game's

@@ -78,7 +78,10 @@ send its work to a fresh reviewer.
    [plan template](../skills/game-orchestrator/assets/plan-template.json) into
    `.forjia/plan.json`: eight phases (setup, design, prototype, fun gate, production, systems,
    polish, release), each task with a role, the skills to load, the paths it owns, its
-   dependencies and acceptance checks. A bigger scope adds tasks; it never
+   dependencies and acceptance checks. The
+   [engine table](../skills/game-orchestrator/assets/engine-skills.json) turns the template's
+   placeholders into the skills, folders and settings files of the brief's engine, look and
+   stores. A bigger scope adds tasks; it never
    adds a stop. The first delivery is complete and playable, with each QA case played once;
    `orchestrate.py polish` then adds a round of improvement passes and the finest cases when the
    person asks.

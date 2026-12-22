@@ -34,7 +34,7 @@ level guidance (`level-design`).
 1. `docs/game-sheet.md` and `.forjia/decisions.json`: pure stealth or stealth as an option,
    what happens on detection.
 2. The player's movement speeds and stances; the camera (third-person sees around corners).
-3. `docs/accessibility.md`: options for detection speed and visual cues.
+3. `docs/accessibility-checklist.md`: options for detection speed and visual cues.
 4. Choose perception formulas and state timings yourself and say what you chose; ask only the
    card below.
 

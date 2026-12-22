@@ -31,7 +31,7 @@ network session (`rollback-netcode`); input remapping menus (`input-systems`).
 
 ## Inputs
 
-1. `docs/game-sheet.md`, `docs/pillars.md`, `.forjia/decisions.json`: 2D or 3D, roster size,
+1. `docs/game-sheet.md`, `docs/design.md`, `.forjia/decisions.json`: 2D or 3D, roster size,
    input style.
 2. `game.yaml`: engine, fixed frame rate (60 fps simulation is the genre standard).
 3. Choose data formats, buffer sizes and box layouts yourself and say what you chose; ask only

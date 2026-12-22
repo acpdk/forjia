@@ -30,9 +30,11 @@ CODE_EXT = {".gd", ".gdshader", ".tscn", ".scn", ".tres", ".cs", ".cpp", ".cc", 
             ".hpp", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".html", ".htm", ".css",
             ".lua", ".py", ".rs", ".go", ".java", ".kt", ".unity", ".prefab", ".glsl",
             ".wgsl", ".hlsl", ".shader", ".vue", ".svelte", ".zig", ".odin", ".hx"}
-# Folders where code is not game code: design and state files, agent configs, tests of tools.
-NOT_GAME = ("docs/", ".forjia/", ".git/", ".github/", ".claude/", ".codex/", ".gemini/",
-            ".cursor/", ".opencode/", ".agents/", "node_modules/")
+# Folders where code is not game code: design and state files, agent configs, the test harness
+# and asset generators. The plan's setup and design tasks write these before the design passes.
+NOT_GAME = ("docs/", "tests/", "tools/", "art-source/", ".forjia/", ".git/", ".github/",
+            ".claude/", ".codex/", ".gemini/", ".cursor/", ".opencode/", ".agents/",
+            "node_modules/")
 SHELL_TOOLS = {"bash", "shell", "run_shell_command", "local_shell", "exec_command", "terminal",
                "run_terminal_cmd", "powershell"}
 PATH_KEYS = ("file_path", "path", "filePath", "notebook_path", "target_file", "absolute_path",

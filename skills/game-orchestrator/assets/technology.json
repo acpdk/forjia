@@ -81,14 +81,14 @@
       "genres": ["open-world"],
       "words": ["terrain", "open world"],
       "dims": ["2.5d", "3d"],
-      "tasks": {"world": ["terrain-systems"]}
+      "tasks": {"world": ["terrain-systems", "vegetation-foliage"]}
     },
     "streamed-world": {
       "what": "a world too large to keep loaded, or far from the origin",
       "genres": ["open-world"],
       "words": ["open world", "seamless world"],
       "dims": ["2.5d", "3d"],
-      "tasks": {"world": ["open-world-streaming"]}
+      "tasks": {"world": ["open-world-streaming", "lod-hlod"]}
     },
     "water": {
       "what": "a sea, river or lake with a moving surface",

@@ -11,6 +11,8 @@ import json
 import re
 from pathlib import Path
 
+from engine_skills import pick
+
 TABLE = Path(__file__).resolve().parents[1] / "assets" / "technology.json"
 SMALL_TASK = {"tech-demo": "showcase", "prototype": "core-loop"}  # the task that builds it all
 
@@ -71,13 +73,8 @@ def skills_for(task: str, active: list[str], brief: dict) -> list[str]:
         tasks = data["technologies"][tid]["tasks"]
         for skill in [s for t, skills in tasks.items() if everything or t == task
                       for s in skills]:
-            result += engine_skills(data["engines"][skill], brief) if skill[0] == "{" else [skill]
+            result += pick(data["engines"][skill], brief) if skill[0] == "{" else [skill]
     return list(dict.fromkeys(result))
-
-
-def engine_skills(by_engine: dict, brief: dict) -> list[str]:
-    found = by_engine.get(brief["engine"], [])
-    return found[brief["dims"]] if isinstance(found, dict) else found
 
 
 def problems(brief: dict) -> list[str]:
