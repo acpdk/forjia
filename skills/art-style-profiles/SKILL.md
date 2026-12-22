@@ -95,6 +95,9 @@ comes from the brief, any other choice takes the recommended option and is recor
 5. **Style test render.** Build one small scene with the player, one enemy or prop, the ground
    and the HUD, in the target engine, at the base resolution of each device. Capture it with
    `forjia engine capture --scene SCENE --camera CAMERA --out style-test.png`.
+   Make it a place, not a row of models: land with levels, one landmark, air, dressing. Low poly,
+   cartoon and toon follow [stylised scenes](references/stylized-scenes.md); 2D styles follow step
+   2 of `art-2d`. Look at the capture, fix its weakest thing and repeat before making the set.
 6. **Check the capture.** `python scripts/style_profile.py check style-test.png --family FAMILY`
    (add `--region X,Y,W,H` to leave the HUD out of a pixel-grid test), then `lighting-and-mood`'s
    `value_report.py` and `game-soul`'s screenshot test. Fix the cause the script names. Then
@@ -194,6 +197,8 @@ in its own words and never copies another game's characters or art."
   8 and 16-bit console (with the machine profiles).
 - `references/stylized-3d.md`: read for low poly, cartoon, toon, hand-painted, anime 3D and
   painterly 3D.
+- `references/stylized-scenes.md`: read at step 5 for low poly, cartoon and toon: what turns models
+  into a finished frame, with the three.js kit and two worked scenes in `assets/threejs/`.
 - `references/graphic-and-hybrid.md`: read for HD-2D, silhouette, papercraft and noir.
 - `references/voxel-and-retro.md`: read for voxel and retro 3D.
 - `references/realistic.md`: read for realistic and stylised realism, including what a run can

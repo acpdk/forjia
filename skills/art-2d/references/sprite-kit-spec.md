@@ -25,9 +25,9 @@ game flips it.
 | Key | Meaning |
 |---|---|
 | `size`, `pivot` | Canvas in pixels; the pivot pixel counted from the top left. An odd width around the pivot is symmetric. |
-| `palette` | Names to `#rrggbb`. Each name becomes a ramp of five shades, with cool shadows and warm lights. |
+| `palette` | Names to `#rrggbb`. Each name becomes a ramp of five shades, with cool shadows and warm lights. A list of five colours, dark to light, is a ramp picked by hand: better for the hero and for a scene whose colours it shares. |
 | `light` | Where light comes from, default `[-1, 1]` (upper left). The same for the whole game. |
-| `outline` | `colour` (dark shade of the colour it borders, default), `dark` (one colour) or `none`. |
+| `outline` | `colour` (dark shade of the colour it borders, default), `dark` (one colour), `ink` (the darkest colour, also between overlapping parts: the reading of 8-bit heroes) or `none`. |
 | `style`, `accent` | An art style (see below); the colours that stay in `noir`, such as `["cape"]`. |
 | `rig`, `bones` | See below. |
 | `parts`, `clips` | See below. |
@@ -121,4 +121,8 @@ with a ready clip's name replaces it; `null` removes it.
 3. Head, hands and weapon are a little too big; at 16 to 32 pixels real proportions vanish.
 4. Neighbouring parts differ in colour or by one shade; at most 32 colours, fewer on small sprites.
 5. Every clip loops without a jump and the feet stay on one line.
-6. It is not a recipe with other colours: change shapes, proportions and gear.
+6. One part dominates (a hood, a shell, a fist), one line sweeps (a scarf, a horn, a crook) and the
+   limbs are small. Three parts of equal size read as a doll. `keeper` and `beetle` show it.
+7. Big areas are `flat` polygons in two or three shades placed by hand; automatic shading is for
+   balls (a glove, a shoulder).
+8. It is not a recipe with other colours: change shapes, proportions and gear.

@@ -495,6 +495,26 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_model_sourcing_people.py::test_a_clip_keeps_its_direction_on_another_skeleton
 - Not tested: whether a face looks real, the real packs in CI, and the import into Godot, Unity and Unreal (D54)
 
+## G46. A 2D game's style can be proved in one composed scene, pixel or vector, drawn in parallax layers with nothing but its own colours, before the set is made
+
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_every_pixel_scene_is_drawn_in_layers
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_pixel_scene_is_the_same_every_time
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_light_and_mist_add_no_colour
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_scene_over_the_colour_limit_is_not_written
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_bad_pixel_item_is_named
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_every_vector_scene_is_valid_svg_in_layers
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_bad_vector_item_is_refused
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_missing_browser_is_reported_and_keeps_the_svg
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_hand_picked_ramp_and_ink_are_used_as_written
+- Not tested: whether a scene looks good, the PNG files a browser makes from the SVG, and the import of the layers in an engine (D55)
+
+## G47. Low poly and toon games have a worked scene and a kit without downloads to prove their style before the asset set is made
+
+- Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_the_kit_parses
+- Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_every_import_exists
+- Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_the_skill_leads_to_the_kit
+- Not tested: the picture, its speed on a real graphics card, and any engine but three.js (D56)
+
 ## G47. The plan, the skills, the flow and the command line fit together: every design file the flow asks for has a task that writes it before any code, every engine and store skill reaches the plans that need it, every file has an owner, and every quoted command exists
 
 - Test: tests/skills/test_plan_fits_together.py::test_every_design_file_is_made_before_the_first_code
