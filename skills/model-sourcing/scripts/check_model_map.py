@@ -17,7 +17,7 @@ character and creature, and every key object, with where its model comes from:
                            "reason": "walls are plain boxes by the bible's architecture rule"}]}
 
 Sources, in the order the chain tries them: cc0 (a free bank: url and licence), blender (a
-generator script: script), generated (make_model.py with no tools: tool), original (made by
+generator script: script), generated (make_model.py or model_kit.py: tool), original (made by
 hand or another tool: tool), primitive (an engine shape: placeholder true, never final).
 `generated` and `primitive` need `tried`: why each earlier source was not used.
 
@@ -132,7 +132,7 @@ def plan_problems(data: dict, final: bool) -> list[str]:
                                 "'placeholder': true and replace it")
             if final:
                 problems.append(f"{label}: still an engine primitive; replace it with a CC0, "
-                                "Blender or make_model.py model")
+                                "Blender, make_model.py or model_kit.py model")
             continue
         model = str(entry.get("model") or "")
         if not model.lower().endswith(MODEL_SUFFIXES):
@@ -290,7 +290,7 @@ def files_problems(data: dict, root: Path, final: bool,
             kinds = ", ".join(sorted(set(found)))
             if role in LIVING or not report["images"]:
                 problems.append(f"{label}: built only from primitive shapes ({kinds}); model "
-                                "it (CC0 bank, Blender script or make_model.py)")
+                                "it (CC0 bank, Blender script, make_model.py or model_kit.py)")
             else:
                 warnings.append(f"{label}: a textured {kinds}; fine for a crate or a sign only")
         if report["unchecked_parts"]:

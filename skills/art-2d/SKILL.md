@@ -1,8 +1,8 @@
 ---
 name: art-2d
 description: >
-  Produces 2D game art with no editor window, all by command: pixel sprites and animation
-  frames drawn from text grids and a fixed palette, vector icons and UI written as SVG and
+  Produces 2D game art with no editor window, all by command: pixel sprites and animated
+  characters built from parts on bones, autotile terrain, effects, text-grid sprites, vector icons and UI written as SVG and
   exported with Inkscape, batch edits with ImageMagick, CC0 packs, and optional image
   generation through an API; pixel art follows the reference-first Codixel method. Use when the user asks for
   sprites, a character sheet, tiles, icons, a HUD or menu art. Not for laying out levels from
@@ -64,8 +64,9 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    base resolution, tile or sprite size, pixels per unit, palette, filtering (nearest for pixel art,
    linear otherwise). Write it in the style guide.
 2. **Choose the tool**: ask the who-makes-the-art card, then pick with
-   [tools and commands](references/tools-and-commands.md): `pixel_sprite.py` for pixel sprites,
-   frames and tiles; SVG written by the agent and exported with Inkscape for icons, UI shapes and
+   [tools and commands](references/tools-and-commands.md): `sprite_kit.py` for anything that moves
+   and for shaded icons, `pixel_tiles.py` for terrain, `pixel_fx.py` for effects,
+   `pixel_sprite.py` for small sprites drawn pixel by pixel and for retouching; SVG written by the agent and exported with Inkscape for icons, UI shapes and
    flat vector characters; ImageMagick for batch fixes on many files; `free-assets` for CC0
    packs. Every tool runs without a window, so a one-shot run never waits on a person.
 3. **Pixel art → Codixel method** ([pixel art](references/pixel-art-codixel.md)): ask the reference
@@ -76,6 +77,16 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    on a fixed canvas with the pivot at the same pixel in every frame (feet at the bottom centre).
    Set frame counts from the animation-smoothness card.
 5. **Export by command, never by hand**:
+   - Characters, creatures, icons: `python skills/art-2d/scripts/sprite_kit.py recipe hero --out
+     art-source/hero.kit.json`, change the parts to the game's own design with [the spec
+     format](references/sprite-kit-spec.md), then `sprite_kit.py build art-source/hero.kit.json
+     --out art/sprites/hero --palette docs/style-bible.md --preview hero.png`. Look at the
+     preview, fix the spec, repeat two or three rounds. `--grid` gives text grids to retouch.
+   - Terrain: `python skills/art-2d/scripts/pixel_tiles.py grass --view side --body dirt --out
+     art/tiles/ground --palette docs/style-bible.md --preview map.png` (47 autotiles and a JSON
+     with their masks).
+   - Effects: `python skills/art-2d/scripts/pixel_fx.py explosion --size 48 --out art/fx/explosion
+     --preview fx.png`; ten kinds, `list` shows them.
    - Pixel sprites and sheets: `python skills/art-2d/scripts/pixel_sprite.py art-source/hero.json
      --out art/sprites/hero --scale 1` (frames, plus `hero.png` and `hero.json` when the spec has
      a `sheet`).
@@ -129,6 +140,10 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 
 ## Gotchas
 
+- **Every game has the same little hero** → a recipe was built unchanged → change silhouette,
+  proportions, palette and gear from the character sheet before the first build.
+- **A jump or a hop goes too high** → height in the clip and in the physics → `sprite_kit.py` jump
+  frames stay in place; the game moves the body.
 - **Sprite jitters while animating** → pivot or canvas size changes between frames → fixed
   canvas, same pivot pixel; `sprite_check.py` flags different frame sizes.
 - **Blurry pixel art** → linear filtering, mipmaps or non-integer scale → nearest filtering,
@@ -164,6 +179,12 @@ looks in the game at its real size."
   to fetch it, palette and scale rules).
 - `scripts/sprite_check.py`: frames, sheets and tilesets; header-only, instant.
 - `scripts/export_icons.py`: SVG to PNG at several sizes through Inkscape, with size check.
+- `scripts/sprite_kit.py`: animated characters, creatures and icons from parts and bones, with 14
+  recipes in `assets/recipes/`; `list`, `recipe`, `build`.
+- [sprite kit spec](references/sprite-kit-spec.md): shapes, shading, bones, clips and the look
+  checklist. Read before writing or changing a kit spec.
+- `scripts/pixel_tiles.py`: nine terrains as 47-tile blob, 16-tile corner or plain sets.
+- `scripts/pixel_fx.py`: ten effects as frames and a sheet.
 - `scripts/pixel_sprite.py`: text grids and a palette to PNG frames and a sheet with its JSON.
 
 ## Related skills
@@ -181,4 +202,7 @@ looks in the game at its real size."
 - ImageMagick command line (`mogrify`, `montage`, `-remap`, `-filter point`): https://imagemagick.org/script/command-line-options.php
 - PNG format (chunks, filter byte, RGBA colour type 6), used by `pixel_sprite.py`: https://www.w3.org/TR/png/
 - Codixel (MIT): https://github.com/mankidev/codixel
+- Hue-shifted ramps, coloured outlines, frames as functions of a pose, look and fix in rounds:
+  also the practice of https://github.com/Gamezxz/pixel-art-studio (MIT); no code copied.
+- Blob (47) and corner (16) autotile sets: https://www.redblobgames.com/articles/autotile/
 - Last verified: 2026-12.

@@ -1,9 +1,20 @@
 # 2D tools and commands
 
-Contents: sprite specs, SVG and Inkscape, ImageMagick recipes, image APIs, what not to use.
+Contents: generators, sprite specs, SVG and Inkscape, ImageMagick recipes, image APIs, what not to use.
 
 Every tool here runs from the command line with no window, so an agent can make, export and fix
 2D art alone, on a server too.
+
+## Generators
+
+| Need | Command | Then |
+|---|---|---|
+| A character, creature or icon | `sprite_kit.py recipe NAME --out SPEC`, edit, `sprite_kit.py build SPEC --out DIR --preview P.png` | Format in the sprite kit spec reference |
+| Ground, walls, water | `pixel_tiles.py KIND --out DIR --preview MAP.png` (`--set corners` for a dual grid, `--view side` for platforms) | `sprite_check.py DIR/KIND.png --frame 16x16 --tileset` |
+| An explosion, slash, fire, smoke | `pixel_fx.py KIND --out DIR --preview P.png` | `--seed` for another one, `--colour` to match the element |
+
+All take `--palette docs/style-bible.md`, which snaps every shade to the bible's colours; with
+fewer than about 12 colours in the bible, leave it out and check with `forjia review palette`.
 
 ## Sprite specs (`pixel_sprite.py`)
 

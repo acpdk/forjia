@@ -60,7 +60,7 @@ match is judged by the soul guardian and a fresh reviewer from captures, not by 
    player sees. Code counts too: start a shader, an effect or a system from MIT or CC0 code in
    [sources](references/sources.md) (Reusable code) when one fits, and record it like an asset.
    Original never means an engine primitive: in 3D an original model comes from a Blender
-   script or `make_model.py` (`model-sourcing`).
+   script, `make_model.py` or `model_kit.py` (`model-sourcing`).
 2. **Search.** `python scripts/fetch_free_assets.py search polyhaven "wood planks" --type
    textures`, `... search ambientcg "rock" --type material`, `... search freesound "door
    creak"` (needs `FREESOUND_API_KEY`, a free key), `... search registry "bench"` (CC0 GLB
