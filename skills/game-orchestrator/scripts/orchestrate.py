@@ -49,6 +49,7 @@ import tempfile
 from pathlib import Path
 
 import code_gate
+import game_tech
 from plan_schedule import FINISHED, batch, critical_path, cycle, normal, ready
 
 # Windows consoles default to a legacy code page; plans and notes may be in any language.
@@ -345,7 +346,7 @@ def brief_problems(brief) -> list[str]:
         if not isinstance(languages, list) or not languages or \
                 not all(text(x) for x in languages):
             found.append("'content.languages' must list at least one language code")
-    found += visual_target_problems(brief)
+    found += visual_target_problems(brief) + game_tech.problems(brief)
     found += platform_problems(brief.get("platform"), targets)
     if not small or "style_family" in brief:
         found += sibling_script("art-style-profiles", "style_profile").family_problems(
@@ -481,6 +482,9 @@ def applies(when: dict, brief: dict) -> bool:
         elif key == "sound":  # any of these parts is in the game
             if not any(content.get(part, True) for part in value):
                 return False
+        elif key == "technology":
+            if not set(technologies(brief)) & set(value):
+                return False
         elif key == "device":
             if not devices(brief) & set(value):
                 return False
@@ -528,6 +532,15 @@ def expand_skills(skills: list[str], brief: dict) -> list[str]:
     return result
 
 
+def genres(brief: dict) -> list[str]:
+    return sibling_script("game-completion", "check_completion").genres_of(
+        brief.get("genre") or "")
+
+
+def technologies(brief: dict) -> list[str]:
+    return game_tech.technologies(brief, genres(brief))
+
+
 def total_levels(brief: dict) -> int:
     """Levels of the whole game, designed in every reach."""
     return brief.get("content", {}).get("levels") or DEFAULT_LEVELS[brief["scope"]]
@@ -563,7 +576,8 @@ def accept_lines(items: list, brief: dict) -> list[str]:
 
 
 def make_task(row: dict, task_id: str, number: str, depends: list[str], brief: dict) -> dict:
-    skills = expand_skills(row["skills"], brief)
+    skills = expand_skills(row["skills"] + game_tech.skills_for(
+        row["id"], technologies(brief), brief), brief)
     code = [code_gate.ACCEPT] if code_gate.CODE_SKILL in skills else []
     return {
         "id": task_id, "phase": row["phase"], "role": row["role"],
@@ -638,6 +652,7 @@ def build_plan(brief: dict, template: dict) -> dict:
             "mode": mode_of(brief), "reach": reach_of(brief),
             "deliverable": deliverable_of(brief),
             "delivery": DELIVERIES[polish_of(brief)],
+            "technology": technologies(brief),
             "levels_total": total_levels(brief), "content_root": content_root(brief),
             "budget": budget_of(brief), "created": now(),
             "max_attempts": ATTEMPTS[budget_of(brief)],
@@ -708,6 +723,8 @@ def extend_plan(plan: dict, brief: dict, template: dict) -> dict:
     for task in full["tasks"]:
         if task["id"] in by_id:
             mine = by_id[task["id"]]
+            if LEVEL_RE.match(mine["id"]) and mine["status"] == "done":  # never built again
+                continue
             mine["depends"] += [d for d in task["depends"]
                                 if d in final_ids and d not in mine["depends"]]
     # new improvement passes for the new content only when this plan polishes before delivering
@@ -1251,9 +1268,11 @@ def load_plan(path: Path) -> dict:
 
 def run(args) -> int:
     if args.command == "check-brief":
-        found = brief_problems(read_json(Path(args.brief), "brief"))
-        return emit(args, not found, "Brief passes." if not found
-                    else f"{len(found)} brief problem(s).", {"problems": found})
+        brief = read_json(Path(args.brief), "brief")
+        found = brief_problems(brief)
+        said = f"{len(found)} brief problem(s)." if found else "Brief passes."
+        return emit(args, not found, said, {"problems": found},
+                    None if found else game_tech.warnings(brief, genres(brief)))
     if args.command == "init":
         brief = read_json(Path(args.brief), "brief")
         found = brief_problems(brief)
@@ -1275,7 +1294,7 @@ def run(args) -> int:
         return emit(args, True, f"Plan with {len(plan['tasks'])} tasks across "
                     f"{len(plan['phases'])} phases{where}",
                     {"tasks": len(plan["tasks"]), "counts": counts(brief),
-                     "dry_run": args.dry_run}, warnings)
+                     "dry_run": args.dry_run}, warnings + game_tech.warnings(brief, genres(brief)))
     plan_path = Path(args.plan)
     if args.command == "check":
         raw = read_json(plan_path, "plan")

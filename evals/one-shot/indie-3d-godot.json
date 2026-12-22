@@ -17,6 +17,7 @@
   "content": {"levels": 5, "narrative": true, "combat": false, "enemies": true,
               "economy": false, "multiplayer": "none", "languages": ["en"], "publish": true,
               "cinematics": "full", "voice": false, "music": true, "sfx": true},
+  "technology": ["moving-bodies"],
   "settled": {
     "deliverable": {"from": "implied", "words": "A lighthouse keeper defends the coast from storms that carry memories."},
     "scope": {"from": "asked", "words": "indie"},

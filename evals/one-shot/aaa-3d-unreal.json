@@ -19,6 +19,7 @@
               "economy": true, "multiplayer": "online", "languages": ["en", "es", "fr", "de", "ja"],
               "publish": true,
               "cinematics": "full", "voice": true, "music": true, "sfx": true},
+  "technology": ["moving-bodies", "terrain", "streamed-world"],
   "settled": {
     "deliverable": {"from": "implied", "words": "A rail engineer crosses a frozen continent, rebuilding a line between rival cities."},
     "scope": {"from": "asked", "words": "aaa"},
