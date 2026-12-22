@@ -1,12 +1,12 @@
 ---
 name: art-2d
 description: >
-  Produces 2D game art with no editor window, all by command: animated characters built
-  from parts on bones, autotile terrain and effects in pixel art or ten more styles (vector,
-  cartoon, illustrated, painterly, papercraft, silhouette, noir, 8 and 16-bit), SVG icons and UI
-  exported with Inkscape, batch edits with ImageMagick, CC0 packs, and optional image
-  generation through an API; pixel art follows the reference-first Codixel method. Use when the user asks for
-  sprites, a character sheet, tiles, icons, a HUD or menu art. Not for laying out levels from
+  Produces 2D game art with no editor window, all by command: whole layered scenes and parallax
+  backgrounds in pixel art and vector, animated characters built from parts on bones, autotile
+  terrain and effects in pixel art or ten more styles (cartoon, painterly, papercraft, noir, 8 and
+  16-bit...), SVG icons and UI, batch edits, CC0 packs and optional image generation through an
+  API; pixel art follows the reference-first Codixel method. Use when the user asks for sprites, a
+  background, a character sheet, tiles, icons, a HUD or menu art. Not for laying out levels from
   tiles (use tilemaps) or 3D textures (use texture-painting).
 ---
 
@@ -18,6 +18,7 @@ engine. Exports are always scripted so a change in the source file rebuilds ever
 
 ## When to use
 
+- The first picture of a 2D game (style proof), backgrounds, parallax layers, menu and key art.
 - Character and enemy sprites, animation frames and sheets, effects frames.
 - Tilesets for platformers, top-down and isometric games.
 - UI art: buttons, panels, frames, icons, HUD elements, fonts as images.
@@ -53,18 +54,25 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| Which picture should the pixel art start from? | A reference you give me (keeps your idea exact) / One I find or generate for you to approve / Draw straight away without one (fastest, least control) | *Always*, before step 3, for pixel art |
+| Which picture should the pixel art start from? | A reference you give me (keeps your idea exact) / One I find or generate for you to approve / Draw straight away without one (fastest, least control) | *Always*, before step 4, for pixel art |
 | How big should the pixels look? | 320×180 screen with 16 px tiles (big, chunky pixels) / 640×360 screen with 32 px tiles (finer detail, more drawing work) / HD painted sprites, no visible pixels (like *Hollow Knight*) | *Always*, before step 1, when not set in `game.yaml`; show a small mock-up of each |
 | Which colours? | One small fixed palette for the whole game (most consistent) / A palette per area or world / Free colours per asset (most freedom, harder to keep consistent) | Before step 1; show the palettes as swatches |
-| Who makes the art? | Drawn by the agent as pixel grids or SVG (original, consistent, no cost) / Free CC0 packs plus a few custom sprites (fastest, less unique) / Generated through an image API from an approved reference (needs a key and a budget, asked at kickoff) | Before step 2 |
-| How smooth should animations be? | Fewer frames: idle 4, walk 6, attack 4 (snappy, quicker to make) / More frames: idle 8, run 8, attack 6 (smoother, more drawing work) | Before step 4, when sprites animate; show a test loop when cheap |
+| Who makes the art? | Drawn by the agent as pixel grids or SVG (original, consistent, no cost) / Free CC0 packs plus a few custom sprites (fastest, less unique) / Generated through an image API from an approved reference (needs a key and a budget, asked at kickoff) | Before step 3 |
+| How smooth should animations be? | Fewer frames: idle 4, walk 6, attack 4 (snappy, quicker to make) / More frames: idle 8, run 8, attack 6 (smoother, more drawing work) | Before step 5, when sprites animate; show a test loop when cheap |
 
 ## Workflow
 
 1. **Fix the technical frame**: ask the pixel-size and colours cards (Decision points), then set
    base resolution, tile or sprite size, pixels per unit, palette, filtering (nearest for pixel art,
    linear otherwise). Write it in the style guide.
-2. **Choose the tool**: ask the who-makes-the-art card, then pick with
+2. **Prove the style in one scene before making the set**: compose one full frame with the hero, an
+   enemy, the ground, a landmark and the backdrop, with `pixel_scene.py` ([pixel
+   scenes](references/pixel-scenes.md)) or `vector_scene.py` ([vector
+   scenes](references/vector-scenes.md)). Look at it at full size, write the weakest thing and its
+   fix, build again, up to about six rounds. What the image shows decides the technique for each
+   kind of asset: generated, drawn by hand as shapes, or a free pack. The scene's colours and shape
+   language go into the style guide, and every later asset is compared with it.
+3. **Choose the tool**: ask the who-makes-the-art card, then pick with
    [tools and commands](references/tools-and-commands.md): `sprite_kit.py` for anything that moves
    and for shaded icons, `pixel_tiles.py` for terrain, `pixel_fx.py` for effects,
    `pixel_sprite.py` for small sprites drawn pixel by pixel and for retouching; SVG written by the agent and exported with Inkscape for icons, UI shapes and
@@ -72,19 +80,22 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    packs. Every tool runs without a window, so a one-shot run never waits on a person.
    The generators draw pixel art by default; for any other look pass `--style` with the game's
    `style_family` ([art styles](references/sprite-kit-spec.md)) on characters, terrain and effects.
-3. **Pixel art → Codixel method** ([pixel art](references/pixel-art-codixel.md)): ask the reference
+4. **Pixel art → Codixel method** ([pixel art](references/pixel-art-codixel.md)): ask the reference
    card first, pixelate, rig, animate, preview in context before writing game files, measure instead
    of eyeballing. Use the Codixel skill if installed.
-4. **Author with export in mind**: one source file per asset family (a sprite spec `.json` with
+5. **Author with export in mind**: one source file per asset family (a sprite spec `.json` with
    its palette and frames, or an `.svg` with one `id` per part), kept under `art-source/`, sprites
    on a fixed canvas with the pivot at the same pixel in every frame (feet at the bottom centre).
    Set frame counts from the animation-smoothness card.
-5. **Export by command, never by hand**:
+6. **Export by command, never by hand**:
    - Characters, creatures, icons: `python skills/art-2d/scripts/sprite_kit.py recipe hero --out
      art-source/hero.kit.json`, change the parts to the game's own design with [the spec
      format](references/sprite-kit-spec.md), then `sprite_kit.py build art-source/hero.kit.json
      --out art/sprites/hero --palette docs/style-bible.md --preview hero.png`. Look at the
      preview, fix the spec, repeat two or three rounds. `--grid` gives text grids to retouch.
+   - Scenes: `python skills/art-2d/scripts/pixel_scene.py build art-source/level1.scene.json --out
+     art/scenes/level1 --preview level1.png`, or `vector_scene.py build ... --png`: one image per
+     parallax layer and a `scene.json` with their scroll factors.
    - Terrain: `python skills/art-2d/scripts/pixel_tiles.py grass --view side --body dirt --out
      art/tiles/ground --palette docs/style-bible.md --preview map.png` (47 autotiles and a JSON
      with their masks).
@@ -97,14 +108,14 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    - Batch edits: `magick mogrify -path out -resize 50% -filter point *.png` (nearest for pixel
      art); sheets from loose frames: `magick montage frames/*.png -tile 8x -geometry +0+0
      -background none sheet.png`.
-6. **Check** every output:
+7. **Check** every output:
    `python skills/art-2d/scripts/sprite_check.py art/sprites/hero/run --expect-count 8` for
    frames, `... sheet.png --frame 32x32` for sheets, `... tiles.png --frame 16x16 --tileset --opaque`
    for ground tiles. Then `forjia asset check art/sprites --strict`.
-7. **Preview in context** before calling it done: import (`forjia engine asset.import`) and
+8. **Preview in context** before calling it done: import (`forjia engine asset.import`) and
    `forjia engine capture` a test scene at the real camera zoom, or compose a mock-up over a
    game background. Describe the PNG: readable silhouette, correct scale against the player.
-8. **Hand off**: tiles to `tilemaps`, animations to the engine skill, UI to the UI skill; `verify`.
+9. **Hand off**: tiles to `tilemaps`, animations to the engine skill, UI to the UI skill; `verify`.
 
 ## Defaults
 
@@ -137,6 +148,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Frames consistent | `sprite_check.py DIR --expect-count N` | exit 0 |
 | Sheets and tilesets divide | `sprite_check.py SHEET --frame WxH [--spacing --margin]` | exit 0 |
 | Icons at exact size | `export_icons.py ...` | exit 0, no problems |
+| One frame proves the style | `pixel_scene.py build` or `vector_scene.py build` with `--preview` | exit 0; the last critique round found no broken shape, light or depth |
 | Files valid | `forjia asset check DIR --strict` | exit 0 |
 | Reads in game | `forjia engine capture` at gameplay zoom | silhouette readable against the background; scale right next to the player |
 | Licence | asset plan entry | source and licence (and AI tool, if any) recorded |
@@ -145,6 +157,10 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 
 - **Every game has the same little hero** → a recipe was built unchanged → change silhouette,
   proportions, palette and gear from the character sheet before the first build.
+- **Every style looks like the same drawing with a filter** → one spec built with several `--style`
+  → draw new shapes and proportions for the style; `--style` only sets line, tones and texture.
+- **Good sprites, poor screen** → assets made one by one on a flat colour → step 2: one composed
+  scene first, then the set.
 - **A jump or a hop goes too high** → height in the clip and in the physics → `sprite_kit.py` jump
   frames stay in place; the game moves the body.
 - **Terrain, hero and effects look like three games** → different `--style` or `--scale` → one of
@@ -178,13 +194,19 @@ looks in the game at its real size."
 
 ## Resources
 
-- [tools and commands](references/tools-and-commands.md): read at steps 2 and 5 (sprite specs,
+- [tools and commands](references/tools-and-commands.md): read at steps 3 and 6 (sprite specs,
   SVG for Inkscape, ImageMagick recipes, image APIs).
 - [pixel art](references/pixel-art-codixel.md): read for any pixel art (Codixel method, how
   to fetch it, palette and scale rules).
+- [pixel scenes](references/pixel-scenes.md) and [vector scenes](references/vector-scenes.md): read
+  at step 2, the one that matches the style. Formats, composition, the critique loop.
+- `scripts/pixel_scene.py`, `scripts/vector_scene.py`: `list`, `recipe`, `build`; two ready scenes
+  each in `assets/scenes/` and `assets/vector-scenes/`. The vector PNG files need a browser.
+- `scripts/pixel_canvas.py`, `scene_back.py`, `scene_front.py`, `vector_shapes.py`: their drawing
+  code; not run alone.
 - `scripts/sprite_check.py`: frames, sheets and tilesets; header-only, instant.
 - `scripts/export_icons.py`: SVG to PNG at several sizes through Inkscape, with size check.
-- `scripts/sprite_kit.py`: animated characters, creatures and icons from parts and bones, with 14
+- `scripts/sprite_kit.py`: animated characters, creatures and icons from parts and bones, with 16
   recipes in `assets/recipes/`; `list`, `recipe`, `build`.
 - [sprite kit spec](references/sprite-kit-spec.md): shapes, shading, bones, clips and the look
   checklist. Read before writing or changing a kit spec.
