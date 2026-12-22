@@ -1,6 +1,61 @@
 {
  "_comment": "The pieces players expect of each genre, by common practice. core: a full game never drops it without another piece that does its job. aliases: words people use for the genre. skill: the genre skill loaded for it, or null. Read by check_completion.py; orchestrate.py uses the same names to pick the genre skill.",
  "genres": {
+  "open-world": {
+   "skill": null,
+   "aliases": [
+    "open world game",
+    "open world adventure"
+   ],
+   "pieces": [
+    {"id": "places-to-find", "what": "places off the main path that reward the detour", "core": true},
+    {"id": "free-order", "what": "goals the player takes in the order they choose", "core": true},
+    {"id": "way-around", "what": "a map, landmarks or a guide that says where things are", "core": true},
+    {"id": "fast-way", "what": "a quicker way to travel once a place is known", "core": false}
+   ]
+  },
+  "vehicle-sim": {
+   "skill": null,
+   "aliases": [
+    "flight simulator",
+    "flight sim",
+    "flying game",
+    "space simulator",
+    "space sim",
+    "space flight",
+    "driving simulator",
+    "driving sim",
+    "truck simulator",
+    "train simulator",
+    "boat simulator",
+    "ship simulator",
+    "sailing simulator",
+    "sailing game",
+    "submarine simulator",
+    "vehicle simulator"
+   ],
+   "pieces": [
+    {"id": "handling-model", "what": "a vehicle whose controls answer as its kind is expected to", "core": true},
+    {"id": "missions", "what": "trips, missions or goals with a clear finish", "core": true},
+    {"id": "readouts", "what": "speed, direction and state the player can read while driving or flying", "core": true},
+    {"id": "failure", "what": "a crash, a stall or running out that ends or sets back the trip", "core": false},
+    {"id": "vehicle-choice", "what": "vehicles or setups that handle differently", "core": false}
+   ]
+  },
+  "physics-puzzle": {
+   "skill": null,
+   "aliases": [
+    "physics puzzler",
+    "physics game",
+    "physics puzzle game"
+   ],
+   "pieces": [
+    {"id": "physical-rule", "what": "objects that fall, roll, swing or break by one consistent physical rule", "core": true},
+    {"id": "goal-per-level", "what": "a goal the player can see on each level", "core": true},
+    {"id": "quick-retry", "what": "an instant restart of the attempt", "core": true},
+    {"id": "rating", "what": "a score or stars for solving it better", "core": false}
+   ]
+  },
   "roguelike": {
    "skill": "roguelike",
    "aliases": [

@@ -1,0 +1,124 @@
+{
+  "_comment": "The physics, movement, world and netcode a game needs, and the skills each one adds to the plan. Read by scripts/game_tech.py. what: what the game has when it needs this. genres: genres of game-completion that need it by default. words: words in the brief's pitch, core_loop, genre or shows that ask for it, used when the brief has no 'technology' list. online_genres: genres that need it by default only when content.multiplayer is online (* is any). dims limits every default, never an entry the brief lists. needs: other entries it brings. unless: a default is dropped when one of these is active. tasks: template task id to the skills it adds. A {placeholder} is looked up in 'engines', by engine and then by dims when it is an object.",
+  "engines": {
+    "{physics}": {
+      "godot": {
+        "2d": ["godot-physics", "godot-2d-movement"],
+        "2.5d": ["godot-physics", "godot-3d-essentials"],
+        "3d": ["godot-physics", "godot-3d-essentials"]
+      },
+      "unity": ["unity-physics"]
+    },
+    "{navigation}": {"unity": ["unity-navmesh"]},
+    "{netcode}": {"godot": ["godot-multiplayer"]}
+  },
+  "technologies": {
+    "moving-bodies": {
+      "what": "characters or objects that move freely, fall, collide or are shot",
+      "genres": ["platformer", "metroidvania", "roguelike", "horde-survival", "soulslike", "walking-sim", "horror", "stealth", "fps-shooter", "shoot-em-up", "survival-crafting", "racing", "beat-em-up", "arcade", "sports", "sandbox", "party", "open-world", "vehicle-sim", "physics-puzzle"],
+      "words": ["physics", "jump", "jumps", "jumping", "collision", "collisions", "projectile", "projectiles", "platforming"],
+      "tasks": {"core-loop": ["physics-tuning", "{physics}"]}
+    },
+    "vehicles": {
+      "what": "ground vehicles the player or others drive",
+      "genres": ["racing"],
+      "words": ["car", "cars", "vehicle", "vehicles", "truck", "trucks", "motorbike", "motorbikes", "motorcycle", "motorcycles", "kart", "karts", "driving simulator", "driving sim"],
+      "needs": ["moving-bodies"],
+      "tasks": {"core-loop": ["vehicle-physics"], "vehicles": ["vehicle-physics", "physics-tuning", "{physics}"]}
+    },
+    "destruction": {
+      "what": "walls, props or buildings that break in play",
+      "genres": [],
+      "words": ["destructible", "breakable", "demolish", "demolition", "destroy buildings"],
+      "needs": ["moving-bodies"],
+      "tasks": {"destruction": ["destruction", "physics-tuning", "{physics}"]}
+    },
+    "ragdolls": {
+      "what": "bodies that fall or react to hits by physics",
+      "genres": [],
+      "words": ["ragdoll", "ragdolls"],
+      "needs": ["moving-bodies"],
+      "tasks": {"character-motion": ["ragdoll-physics", "physics-tuning", "{physics}"]}
+    },
+    "ground-contact": {
+      "what": "feet on slopes and steps, hands on ledges or weapons, heads that look at things",
+      "genres": [],
+      "words": ["parkour", "inverse kinematics", "foot placement"],
+      "tasks": {"character-motion": ["inverse-kinematics"]}
+    },
+    "procedural-motion": {
+      "what": "motion made in code: many-legged creatures, tails, hair, springs",
+      "genres": [],
+      "words": ["procedural animation", "procedurally animated"],
+      "tasks": {"character-motion": ["procedural-animation", "inverse-kinematics"]}
+    },
+    "motion-matching": {
+      "what": "realistic locomotion picked from a large set of motion clips",
+      "genres": [],
+      "words": ["motion matching"],
+      "tasks": {"character-motion": ["motion-matching"]}
+    },
+    "pathfinding": {
+      "what": "units or characters that find their own way around obstacles",
+      "genres": ["strategy", "tower-defense", "stealth", "management", "open-world"],
+      "words": ["pathfinding"],
+      "tasks": {"core-loop": ["pathfinding", "{navigation}"], "enemies-ai": ["pathfinding", "{navigation}"]}
+    },
+    "crowds": {
+      "what": "about a hundred or more agents moving at once",
+      "genres": ["horde-survival"],
+      "words": ["crowd", "crowds", "swarm", "swarms", "horde", "hordes", "army", "armies"],
+      "tasks": {"crowds": ["crowd-simulation", "pathfinding", "{navigation}"]}
+    },
+    "generated-content": {
+      "what": "levels, maps or loot made by an algorithm from a seed",
+      "genres": ["roguelike"],
+      "words": ["procedurally generated", "procedural generation", "randomly generated", "random levels", "random dungeons"],
+      "tasks": {"generation": ["procedural-gen"]}
+    },
+    "terrain": {
+      "what": "large outdoor ground made from a height map",
+      "genres": ["open-world"],
+      "words": ["terrain", "open world"],
+      "dims": ["2.5d", "3d"],
+      "tasks": {"world": ["terrain-systems"]}
+    },
+    "streamed-world": {
+      "what": "a world too large to keep loaded, or far from the origin",
+      "genres": ["open-world"],
+      "words": ["open world", "seamless world"],
+      "dims": ["2.5d", "3d"],
+      "tasks": {"world": ["open-world-streaming"]}
+    },
+    "water": {
+      "what": "a sea, river or lake with a moving surface",
+      "genres": [],
+      "words": ["ocean", "sea", "river", "lake", "sailing", "boat", "boats"],
+      "dims": ["2.5d", "3d"],
+      "tasks": {"water": ["water-shaders", "shader-programming"]}
+    },
+    "determinism": {
+      "what": "the same inputs always give the same result: lockstep, replays",
+      "genres": [],
+      "online_genres": ["strategy"],
+      "words": ["lockstep", "deterministic", "replays"],
+      "tasks": {"core-loop": ["deterministic-simulation"], "multiplayer": ["deterministic-simulation"]}
+    },
+    "rollback": {
+      "what": "online play that needs frame-exact response, such as fighting games",
+      "genres": [],
+      "online_genres": ["fighting-game"],
+      "words": ["rollback"],
+      "needs": ["determinism"],
+      "tasks": {"multiplayer": ["rollback-netcode"]}
+    },
+    "server-netcode": {
+      "what": "online play where a server or host decides what is true",
+      "genres": [],
+      "online_genres": ["*"],
+      "unless": ["determinism", "rollback"],
+      "words": [],
+      "tasks": {"multiplayer": ["netcode-authoritative", "{netcode}"]}
+    }
+  }
+}

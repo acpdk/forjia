@@ -18,6 +18,7 @@
   "content": {"levels": 8, "narrative": true, "combat": false, "enemies": false,
               "economy": false, "multiplayer": "none", "languages": ["en", "es"], "publish": false,
               "cinematics": "full", "voice": false, "music": true, "sfx": true},
+  "technology": [],
   "settled": {
     "deliverable": {"from": "implied", "words": "A postal worker on a tidal island sorts letters between tides before the causeway floods."},
     "scope": {"from": "asked", "words": "indie"},

@@ -253,6 +253,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 |---|---|---|
 | The run stops to ask "should I continue?" | Habit from guided mode | The autonomy contract: never ask after kickoff; continue |
 | Two workers overwrite the same scene | Shared file not owned by one task | Start only what `next` returns: it never starts a task whose paths overlap a running one; shared files go through `requests` |
+| A racing game is built with no vehicle or physics skill | The brief has no `technology`, or lists too little | `check-brief` warns with what it assumed; list every entry of the technology table the game needs before `init` |
 | Workers sit idle while one slow task finishes | Waiting for the whole batch | Call `next` each time anything returns; reviews do not hold a slot |
 | Every worker runs on the most expensive model, or all on one model | No model per role, or `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` / `CLAUDE_CODE_EFFORT_LEVEL` set | The role agents carry the Models table; unset those two variables; in OpenCode `forjia install --strong-model provider/model --fast-model provider/model` sets it; elsewhere pass it |
 | Everything runs in the main session, one task after another | The host has no `game-<role>` agents, or the orchestrator did the work itself | `forjia install` writes them for Claude Code, OpenCode, Codex and Gemini CLI; step 4 always starts a subagent when the host has one |
@@ -293,6 +294,8 @@ people play before you spend money on it."
   prevents. Read before you skip, replace or accept such a task.
 - [plan template](assets/plan-template.json): the tasks a brief expands into; edit it to change
   every future plan.
+- [technology table](assets/technology.json): the physics, movement, world and netcode a game can
+  need, the genres and words that bring each one, and the skills and tasks it adds.
 - `scripts/orchestrate.py`: `check-brief`, `init`, `check`, `next`, `set`, `add`, `extend`,
   `polish`, `status`, `report`. `--help` on each; `--json`; exit 0 ok, 1 problems or unfinished, 2 bad input.
 - `<skills>/audio-to-engine/scripts/check_audio_map.py`: the audio map, its files and bot
