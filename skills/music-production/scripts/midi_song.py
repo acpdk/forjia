@@ -3,7 +3,8 @@
 
 Usage:
   python midi_song.py SONG.json --out song.mid [--render song.wav] [--soundfont FILE.sf2]
-                      [--synth auto|fluidsynth|builtin] [--stems DIR] [--dry-run]
+                      [--synth auto|fluidsynth|builtin] [--sound studio|chip]
+                      [--stems DIR] [--dry-run]
 
 SONG.json:
   {"bpm": 110, "time_signature": [4, 4], "bars": 8,
@@ -13,15 +14,20 @@ SONG.json:
 Pitches are note names (C4 = 60) or MIDI numbers; channel 9 is General MIDI drums; program is
 the General MIDI instrument number 0-127. Checks: notes inside the loop of `bars`, velocities
 1-127, at most 16 channels, no overlapping notes of the same pitch on a track (they cut each
-other off). --render runs `fluidsynth -ni -F WAV -r 44100 SOUNDFONT MIDI`; without
+other off). For the built-in instruments a song may add "sound" (studio or chip) and "room" (none,
+room, hall, cathedral), and a track "instrument" (a voice of synth_voices.py, such as pad,
+strings, epiano, synthbass), "pan" -1 to 1, "gain", "reverb" 0 to 1 and "echo" 0 to 0.9.
+--render runs `fluidsynth -ni -F WAV -r 44100 SOUNDFONT MIDI`; without
 --soundfont it looks for FORJIA_SOUNDFONT and the usual system SoundFont paths. --synth builtin
-renders with a small synthesiser written here (one timbre per General MIDI family, synthesised
-drums), so a run never ends without music because FluidSynth or a SoundFont is missing; `auto`
-(the default) uses FluidSynth when both are found and the built-in synthesiser otherwise, and
-says so in `warnings`. --stems also renders each track alone to DIR/<track>.wav; with `bars`
-set, every track ends on the loop end, so stems and the mix have the same length. Prints one
-JSON object. Exit codes: 0 ok, 1 a check or the render failed, 2 bad input, 3 `--synth
-fluidsynth` and fluidsynth or the soundfont not found. Python 3.10+, standard library only.
+renders with the instruments of synth_voices.py: a stereo studio set, or with --sound chip (or
+"sound": "chip" in the song) the pulse, triangle and noise of an 8-bit console. A run never ends
+without music because FluidSynth or a SoundFont is missing: `auto` (the default) uses FluidSynth
+when both are found and the built-in instruments otherwise, and says so in `warnings`; chip music
+always uses the built-in ones, because no SoundFont sounds like the hardware. --stems also
+renders each track alone to DIR/<track>.wav; with `bars` set, every track ends on the loop end, so
+stems and the mix have the same length. Prints one JSON object.
+Exit codes: 0 ok, 1 a check or the render failed, 2 bad input, 3 `--synth fluidsynth` and
+fluidsynth or the soundfont not found. Python 3.10+, standard library only.
 """
 
 from __future__ import annotations
@@ -29,9 +35,7 @@ from __future__ import annotations
 import argparse
 import array
 import json
-import math
 import os
-import random
 import re
 import shutil
 import struct
@@ -40,24 +44,18 @@ import sys
 import wave
 from pathlib import Path
 
+import synth_voices
+
 TICKS = 480  # ticks per quarter note, common practice
 NAMES = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 NOTE_RE = re.compile(r"^([A-Ga-g])([#b]?)(-?\d)$")
 RENDER_TIMEOUT_S = 600
 RATE = 44100  # Hz, the same rate as the FluidSynth render
 PEAK = 0.89  # about -1 dBFS sample peak after the built-in render; common practice
-RELEASE_S = 0.03  # fade at each note end so notes never click; common practice
 SOUNDFONTS = ("/usr/share/sounds/sf2/FluidR3_GM.sf2", "/usr/share/soundfonts/FluidR3_GM.sf2",
               "/usr/share/sounds/sf2/default-GM.sf2", "/usr/share/soundfonts/default.sf2",
               "/opt/homebrew/share/soundfonts/default.sf2",
               "/usr/local/share/soundfonts/default.sf2")
-# Built-in timbres per General MIDI family (program // 8): harmonic amplitudes, attack seconds,
-# decay seconds (0 = held for the note's length). Rough stand-ins, common practice.
-TIMBRES = {0: ((1, .5, .25), .005, 1.5), 1: ((1, 0, .4), .002, .8), 2: ((1, .6, .4, .2), .01, 0),
-           3: ((1, .6, .3, .2), .003, 1.0), 4: ((1, .5, .2), .005, .8),
-           5: ((1, .5, .33, .25, .2), .08, 0), 6: ((1, .5, .33, .25, .2), .08, 0),
-           7: ((1, .8, .6, .4), .03, 0), 8: ((1, .3, .1), .04, 0), 9: ((1, .1), .04, 0),
-           10: ((1, 0, .33, 0, .2), .005, 0), 11: ((1, .5, .3), .3, 0)}
 
 
 def pitch(value) -> int:
@@ -145,75 +143,26 @@ def render(synth: str, soundfont: str, midi: Path, wav: Path) -> str | None:
     return None
 
 
-def frequency(note: int) -> float:
-    return 440.0 * 2 ** ((note - 69) / 12)
-
-
-def tone(buffer: array.array, start: int, count: int, note: int, gain: float,
-         timbre: tuple) -> None:
-    harmonics, attack, decay = timbre
-    step = [2 * math.pi * frequency(note) * (h + 1) / RATE for h in range(len(harmonics))]
-    total = sum(harmonics) or 1.0
-    release = int(RELEASE_S * RATE)
-    for i in range(min(count, len(buffer) - start)):
-        t = i / RATE
-        env = min(1.0, t / attack) if attack else 1.0
-        if decay:
-            env *= math.exp(-t / decay * 3)
-        if count - i < release:
-            env *= (count - i) / release
-        buffer[start + i] += gain * env * sum(a * math.sin(w * i) for a, w in
-                                              zip(harmonics, step) if a) / total
-
-
-def drum(buffer: array.array, start: int, note: int, gain: float, noise: random.Random) -> None:
-    kick, snare, hat = note in (35, 36), note in (38, 40), note in (42, 44, 46)
-    length = int((0.15 if kick else 0.12 if snare else 0.05 if hat else 0.1) * RATE)
-    phase, last = 0.0, 0.0
-    for i in range(min(length, len(buffer) - start)):
-        env = (1 - i / length) ** 2
-        if kick:
-            phase += 2 * math.pi * (50 + 100 * (1 - i / length)) / RATE
-            value = math.sin(phase)
-        else:
-            white = noise.uniform(-1, 1)
-            body = math.sin(2 * math.pi * 190 * i / RATE)  # the snare's shell tone
-            value = white - last if hat else 0.6 * white + 0.4 * body
-            last = white
-        buffer[start + i] += gain * env * value
-
-
-def builtin_render(song: dict, wav: Path, scale: float | None = None) -> float:
-    """Render the song to a mono 16-bit WAV with the built-in timbres, deterministically.
+def builtin_render(song: dict, wav: Path, scale: float | None = None,
+                   sound: str = "studio") -> float:
+    """Render the song to a 16-bit WAV with the built-in instruments, deterministically.
     The mix is scaled to a -1 dBFS peak; stems pass the mix's scale so their balance stays."""
-    bpm = float(song.get("bpm", 120))
     numerator, denominator = song.get("time_signature", [4, 4])
-    beat = 60 / bpm
     loop_beats = song.get("bars", 0) * numerator * 4 / denominator
     last = max((float(n[0]) + float(n[1]) for t in song["tracks"] for n in t.get("notes", [])),
                default=0)
-    buffer = array.array("d", bytes(8 * round((loop_beats or last) * beat * RATE)))
-    noise = random.Random(0)  # same song, same file
-    for index, track in enumerate(song["tracks"]):
-        channel = int(track.get("channel", index if index < 9 else index + 1))
-        timbre = TIMBRES.get(int(track.get("program", 0)) // 8, ((1,), .01, 0))
-        for note in track.get("notes", []):
-            start = int(float(note[0]) * beat * RATE)
-            gain = (int(note[3]) if len(note) > 3 else 90) / 127
-            if channel == 9:
-                drum(buffer, start, pitch(note[2]), gain, noise)
-            else:
-                tone(buffer, start, int(float(note[1]) * beat * RATE), pitch(note[2]), gain,
-                     timbre)
+    count = round((loop_beats or last) * 60 / float(song.get("bpm", 120)) * RATE)
+    channels = synth_voices.render(song, count, pitch, sound)
     if scale is None:
-        peak = max((abs(v) for v in buffer), default=0.0)
+        peak = max((max(map(abs, c), default=0.0) for c in channels), default=0.0)
         scale = PEAK / peak if peak else 1.0
-    pcm = array.array("h", (int(max(-1.0, min(1.0, v * scale)) * 32767) for v in buffer))
+    pcm = array.array("h", (int(max(-1.0, min(1.0, v * scale)) * 32767)
+                            for frame in zip(*channels) for v in frame))
     if sys.byteorder == "big":
         pcm.byteswap()
     wav.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(wav), "wb") as out:
-        out.setnchannels(1)
+        out.setnchannels(len(channels))
         out.setsampwidth(2)
         out.setframerate(RATE)
         out.writeframes(pcm.tobytes())
@@ -234,6 +183,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--render")
     parser.add_argument("--soundfont")
     parser.add_argument("--synth", choices=("auto", "fluidsynth", "builtin"), default="auto")
+    parser.add_argument("--sound", choices=synth_voices.SOUNDS,
+                        help="built-in instruments; default: the song's `sound`, else studio")
     parser.add_argument("--stems", help="also render each track alone into this folder")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
@@ -247,6 +198,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         song = json.loads(Path(args.song).read_text(encoding="utf-8"))
+        synth_voices.check(song)
         midi, problems, info = build(song)
     except (OSError, ValueError, TypeError, IndexError, KeyError) as exc:
         return emit(False, f"bad input: {exc}", {}, 2)
@@ -262,6 +214,9 @@ def main(argv: list[str] | None = None) -> int:
                     data, 2)
     if not args.render:
         return emit(True, f"Wrote {args.out} ({info['seconds']} s).", data, 0)
+    sound = args.sound or song.get("sound", "studio")
+    if sound == "chip" and args.synth == "auto":
+        args.synth = "builtin"
     synth = shutil.which("fluidsynth") if args.synth != "builtin" else None
     soundfont = find_soundfont(args.soundfont) if args.synth != "builtin" else None
     if args.synth == "fluidsynth" and not (synth and soundfont):
@@ -271,14 +226,17 @@ def main(argv: list[str] | None = None) -> int:
     use_builtin = not (synth and soundfont)
     if use_builtin and args.synth == "auto":
         warnings.append("fluidsynth or a SoundFont was not found: rendered with the built-in "
-                        "synthesiser; install them (tool-setup) for richer instruments")
+                        "synthesiser; install them (tool-setup) for recorded instruments")
     data.update(wav=args.render, synth="builtin" if use_builtin else "fluidsynth")
+    if use_builtin:
+        data["sound"] = sound
 
     mix_scale: list[float] = []
 
     def render_one(part: dict, midi_path: Path, wav_path: Path) -> str | None:
         if use_builtin:
-            mix_scale.append(builtin_render(part, wav_path, mix_scale[0] if mix_scale else None))
+            mix_scale.append(builtin_render(part, wav_path, mix_scale[0] if mix_scale else None,
+                                            sound))
             return None
         return render(synth, soundfont, midi_path, wav_path)
 

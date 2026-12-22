@@ -455,6 +455,22 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_orchestrator.py::test_every_plan_dresses_its_places_and_films_the_whole_game
 - Not tested: whether the place reads as lived in or the game looks like a film, and any engine but three.js (D51)
 
+## G43. A game's sound fits its look and size, and never depends on a download: every style family has a sound world, every part ends in a generator that needs nothing installed, and AI models are used only with the person's yes and are listed for the store
+
+- Test: tests/skills/test_skill_audio_sourcing.py::test_every_style_family_has_a_sound_world_that_needs_nothing
+- Test: tests/skills/test_skill_audio_sourcing.py::test_a_pixel_game_never_gets_ai_models
+- Test: tests/skills/test_skill_audio_sourcing.py::test_ai_models_wait_for_the_persons_yes_and_a_computer_that_fits
+- Test: tests/skills/test_skill_audio_sourcing.py::test_a_model_makes_loops_and_leaves_a_record_for_the_store
+- Test: tests/skills/test_skill_audio_sourcing.py::test_a_missing_model_is_exit_3_and_a_dry_run_writes_nothing
+- Test: tests/skills/test_skill_audio_sfx_kit.py::test_every_recipe_builds_a_clean_sound
+- Test: tests/skills/test_skill_audio_sfx_kit.py::test_the_finishes_differ_and_chip_has_few_levels
+- Test: tests/skills/test_skill_audio_sfx_kit.py::test_loops_meet_their_start
+- Test: tests/skills/test_skill_audio_sfx_kit.py::test_a_broken_spec_is_bad_input
+- Test: tests/skills/test_skill_music_production_midi.py::test_every_built_in_instrument_is_in_tune
+- Test: tests/skills/test_skill_music_production_midi.py::test_chip_music_is_mono_and_a_studio_loop_carries_its_tail
+- Test: tests/skills/test_voice_babble.py::test_each_line_gets_a_wav_the_checker_accepts
+- Not tested: whether it sounds good to a person, and the models with their real weights (D52)
+
 ## G45. A 2D game's style can be proved in one composed scene, pixel or vector, drawn in parallax layers with nothing but its own colours, before the set is made
 
 - Test: tests/skills/test_skill_art_2d_scenes.py::test_every_pixel_scene_is_drawn_in_layers

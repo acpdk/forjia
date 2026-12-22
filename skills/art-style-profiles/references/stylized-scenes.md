@@ -9,7 +9,7 @@ dressing. Prove it in one frame before making the asset set (step 5 of the skill
 
 ## Files
 
-`assets/threejs/`, for `WebGLRenderer` and three.js 0.187 or later. No textures and no downloads.
+`assets/threejs/`, for `WebGLRenderer` and three.js (run with 0.188). No textures and no downloads.
 
 | File | Gives |
 |---|---|
@@ -82,6 +82,6 @@ The table comes from the engines' documentation; only three.js was run.
 
 - The proofs are still pictures: no wind, waves or characters move. Characters come from
   `model-sourcing`.
-- `occlude` runs once at load, in about a second for 120,000 triangles; for a phone export the mesh
+- `occlude` runs once at load (the low-poly proof, 119,000 triangles, was ready in under three seconds); for a phone export the mesh
   with its colours already baked.
 - `inkRenderer` draws the scene twice at double size. On a phone lower `over` to 1 and use FXAA.
