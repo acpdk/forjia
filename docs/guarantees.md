@@ -443,3 +443,17 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_game_code_quality.py::test_shaders_strings_and_regexes_are_not_code
 - Test: tests/skills/test_skill_game_code_quality.py::test_file_cap_and_baseline_ratchet
 - Not tested: whether the split a model makes is a good one, and whether the root cause it writes is the real one; the reviewer agent judges both (D50)
+
+## G42. People and creatures come from real anatomy: free packs are checked against a fixed hash before use, a person is always dressed, and the files are valid, rigged and animated
+
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_a_changed_pack_is_refused
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_a_pack_never_writes_outside_its_folder
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_no_network_is_a_clear_error
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_compressed_buffers_decode
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_a_creature_is_resized_recoloured_and_animated
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_a_realistic_creature_has_fur
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_bad_creature_input_is_refused
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_every_person_recipe_is_a_valid_dressed_character
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_bad_person_specs_are_refused
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_a_clip_keeps_its_direction_on_another_skeleton
+- Not tested: whether a face looks real, the real packs in CI, and the import into Godot, Unity and Unreal (D51)

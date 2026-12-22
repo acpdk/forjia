@@ -2,9 +2,9 @@
 name: model-sourcing
 description: >
   Gives every character, creature and key object of a 3D game a real model, never an engine
-  capsule or cube: a model map (docs/model-map.json), one source order (CC0 bank, Blender script,
-  own generators with no tools, primitive only as a placeholder), generators that write rigged,
-  animated characters, creatures, vehicles, buildings and props as .glb, stylised or realistic,
+  capsule or cube: a model map (docs/model-map.json), one source order (CC0 bank, Blender,
+  own generators, primitive only as a placeholder), generators that write people with
+  real anatomy, animals with fur or scales, creatures, vehicles, buildings and props as .glb, stylised or realistic,
   with nothing installed, a preview renderer, and a checker. Use for "the game uses boxes and capsules", "real
   models", "3D characters", no Blender, placeholders or a 3D one-shot run. Not for modelling craft
   in Blender (use blender-modeling or character-modeling) or engine import (use blender-to-engine).
@@ -51,7 +51,7 @@ look is judged by a fresh reviewer and the soul guardian from captures, not by t
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| Where may the characters come from? | A CC0 base reworked to the bible when one fits (fastest; recoloured and reshaped so it is not a stock look) / Made for this game (Blender script or make_model.py, much more work) | Before step 2, when the kickoff did not settle it (`free-assets` card); made for the game when the person asked for it |
+| Where may the characters come from? | A CC0 base reworked to the bible when one fits (fastest; recoloured and reshaped so it is not a stock look) / Made for this game (Blender script or a changed generator spec, more work) | Before step 2, when the kickoff did not settle it (`free-assets` card); made for the game when the person asked for it |
 | How stylised are the characters? | Chunky low-poly with a big head (reads at game distance, cheap) / Realistic (free scans, Blender, or the generator's realistic finish; more review) | Before step 3, when the art direction does not say |
 
 ## Workflow
@@ -75,14 +75,25 @@ look is judged by a fresh reviewer and the soul guardian from captures, not by t
    2. **Blender script** (`blender`): one generator per asset (`blender-modeling` step 4;
       characters with `character-modeling` and `blender-rigging-anim`), run with
       `forjia blender run`, exported with `forjia export`.
-   3. **No tools** (`generated`), with nothing installed. A missing Blender or network is never a
+   3. **Generators** (`generated`), with nothing installed. A missing Blender or network is never a
       reason to keep a primitive.
-      - A plain person, animal, barrel, lantern, bottle, mushroom, tree or rock: `python
+      - **A realistic person or a two-legged creature** (soldier, elf, orc, zombie, alien):
+        `python scripts/human_model.py recipe <nearest> --out art-source/<id>/<id>.json`, change
+        it to the character sheet, `human_model.py build <spec> --out <path>.glb`. Real anatomy,
+        face, clothes, hair and hand-made clips.
+      - **An animal, a dinosaur, a monster, a robot, or a stylised person**: `python
+        scripts/creature_model.py list`, then `build <name> --out <path>.glb --height <m>
+        --colours "..."`, with `--finish realistic` for fur, scales or skin.
+      - Both read [people and creatures](references/people-and-creatures.md) first, and download
+        free CC0 packs once (97 and 34 MB). With no network and no copy they stop with exit 2:
+        use the next two. A character in a game that is not blocky, tiny or abstract comes from
+        these two whenever the packs are there; tubes and blobs never look like a person.
+      - With no packs, a plain person or animal; and always a barrel, lantern, bottle, mushroom, tree or rock: `python
         scripts/make_model.py humanoid|quadruped|... --out <path>.glb --bible
         docs/style-bible.md` with `--height`, `--build`, `--head`, `--top` and `--seed` set from
         the character sheet.
-      - Anything else (a dressed or armed character, a creature, weapon, vehicle, building or
-        prop): `python scripts/model_kit.py list`, copy the nearest recipe with `model_kit.py
+      - Anything else (a weapon, vehicle, building, prop, or a body no pack has: a spider, a
+        snake, a dragon on four legs): `python scripts/model_kit.py list`, copy the nearest recipe with `model_kit.py
         recipe <name> --out art-source/<id>/<id>.json`, change its parts to the game's own design
         with [the spec format](references/model-kit-spec.md), then `model_kit.py build <spec>
         --out <path>.glb --bible docs/style-bible.md`.
@@ -117,6 +128,8 @@ look is judged by a fresh reviewer and the soul guardian from captures, not by t
 | Model format | `.glb` (glTF 2.0), Y up, metres, front +Z, origin at the feet | Khronos glTF 2.0 specification |
 | Fewest triangles | player and characters 200, creatures 150, objects 12 | common practice |
 | Shape tolerance | 4 % of the extent, before a mesh counts as a box, sphere, cylinder, capsule or cone | common practice |
+| People from `human_model.py` | 25,000 to 40,000 triangles, 54 joints with fingers, 5 to 15 materials, 3 to 7 MB | measured on the 13 recipes |
+| Animals from `creature_model.py` | stylised 600 to 12,000 triangles; realistic 16,000 to 80,000, most of it fur layers | measured on the library |
 | Characters | rig and at least one clip; the generators give idle, walk, run, jump, attack, hit and death on two or four legs, and fitting sets for spiders, flyers, snakes, fish, slimes and ghosts | common practice |
 | Generated triangles | props 150 to 1,200, characters 1,000 to 3,000, a blended hero creature up to 8,000 | measured on the recipes |
 | Realistic finish | props 400 to 5,000 triangles, creatures 6,000 to 38,000, a person 72,000; 1 to 6 materials; 512 px textures | measured on the recipes |
@@ -146,6 +159,9 @@ look is judged by a fresh reviewer and the soul guardian from captures, not by t
 | Symptom | Cause | Fix |
 |---|---|---|
 | The finished game shows capsules and cubes | The prototype's greybox was never replaced; nothing checked it | The map lists every model; `scenes` fails while a primitive stands in |
+| Characters look like mannequins: tube arms, a mask for a face | Built with `make_model.py` or `model_kit.py`, which know no anatomy | `human_model.py` or `creature_model.py`; keep the part generators for objects |
+| Two characters look like the same person in other clothes | Only clothes and hair were changed | Change age, origin, muscle, weight and three or more `shape` values per character |
+| Hair or fur has hard, noisy edges in the engine | Cut-out alpha without help | Turn on alpha to coverage, alpha hash or temporal anti-aliasing for those materials |
 | A worker reports "Blender missing, kept placeholders" | Primitive treated as the fallback | The fallback is `make_model.py` and `model_kit.py`, which need nothing |
 | A character is a capsule body with a sphere head | Built from engine shapes in code | `files` fails a model made only of primitive shapes; use a real mesh |
 | The model exists but the game shows the old shape | The scene still builds the primitive | `scenes` lists the line; load the `.glb` there |
@@ -169,6 +185,12 @@ refuses the build while any placeholder shape is still on screen."
 
 - `scripts/check_model_map.py`: `plan`, `files` and `scenes`; `--help` for the map format.
   Run at step 5 and in the review tasks.
+- `scripts/human_model.py`: realistic people and creatures with a human body, dressed, armed and
+  animated, from 13 recipes in `assets/people/`; `list`, `recipe`, `build`. Run at step 2.3.
+- `scripts/creature_model.py`: 80 rigged CC0 creatures, recoloured and resized, with an optional
+  realistic finish; `list`, `info`, `build`. Run at step 2.3.
+- `scripts/model_packs.py`: shows, downloads or takes from a file the two packs those need. Run it
+  before a stage that will have no network.
 - `scripts/make_model.py`: rigged characters and shaped props as `.glb` with the standard library
   only; `--list` shows kinds and options. Run at step 2.3.
 - `scripts/model_kit.py`: any other object, creature, vehicle or building from a JSON list of
@@ -176,6 +198,8 @@ refuses the build while any placeholder shape is still on screen."
   for PBR materials (`model_real.py`, `model_surface.py`). Run at step 2.3.
 - `scripts/model_preview.py`: a `.glb` as a PNG sheet (views, clips, silhouette) with no engine or
   browser. Run after every build at step 2.3, and on downloaded CC0 models.
+- [people and creatures](references/people-and-creatures.md): the person's spec, the creatures,
+  what to set in each engine. Read before using either script.
 - [model kit spec](references/model-kit-spec.md): shapes, colours, joints, clips, and the checks
   before a model is done. Read before writing or changing a spec.
 - [model map format](assets/model-map-format.md): every field with an example. Read at step 1.
@@ -204,5 +228,11 @@ refuses the build while any placeholder shape is still on screen."
   https://github.com/Yuki001/game-dev-skills and https://github.com/img2threejs/img2threejs
   (Apache-2.0); no code copied.
 - glTF metallic-roughness materials: Khronos glTF 2.0 specification, section 3.9.
-- Last verified: 2026-12-22 (every recipe, in both finishes, passes the Khronos glTF validator 2.0
+- MakeHuman base mesh, shapes, clothes and skins (CC0; its licence covers the exported models too):
+  http://www.makehumancommunity.org/wiki/FAQ:Can_I_create_a_commercial_closed_source_game_with_models_generated_by_MakeHuman%3F
+- Quaternius animated models (CC0): https://quaternius.com. Loop subdivision: C. Loop, "Smooth
+  Subdivision Surfaces Based on Triangles", University of Utah, 1987. Fur as shells: J. Lengyel and
+  others, "Real-Time Fur over Arbitrary Surfaces", 2001.
+- Last verified: 2026-12-22 (every person recipe and creature has no errors in the Khronos glTF
+  validator 2.0 and plays in three.js; none was opened in Godot, Unity or Unreal. Every recipe, in both finishes, passes the Khronos glTF validator 2.0
   without errors and plays in three.js; make_model.py output was imported into Blender 5.3 on 2026-12-19).

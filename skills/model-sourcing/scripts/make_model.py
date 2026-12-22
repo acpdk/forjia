@@ -588,6 +588,11 @@ def finish_gltf(name: str, doc: dict, out: Builder, primitives: list, rig: Rig |
     doc["meshes"] = [{"name": name, "primitives": primitives}]
     doc["nodes"][0]["children"].append(len(doc["nodes"]))
     doc["nodes"].append(mesh_node)
+    return pack_glb(doc, out)
+
+
+def pack_glb(doc: dict, out: Builder) -> bytes:
+    """The bytes of a .glb file: the document, then the data the builder collected."""
     doc["accessors"], doc["bufferViews"] = out.accessors, out.views
     while len(out.blob) % 4:
         out.blob.append(0)
