@@ -16,6 +16,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_install.py::test_project_uninstall_keeps_user_scope_mcp
 - Test: tests/test_install.py::test_instructions_block_is_added_refreshed_and_removed
 - Test: tests/test_install.py::test_no_instructions_flag_and_codex_override_warning
+- Test: tests/test_install.py::test_opencode_gets_the_block_and_never_hides_the_persons_claude_rules
 - Test: tests/test_config_files.py::test_backup_never_overwrites_a_different_backup
 - Test: tests/test_install.py::test_edited_copy_survives_uninstall_and_reinstall
 - Test: tests/test_install.py::test_copy_without_hash_is_compared_with_its_source
@@ -611,3 +612,10 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_task_gate.py::test_a_brief_with_an_unknown_guidance_is_refused
 - Test: tests/test_flow.py::test_an_agent_stuck_on_the_same_problems_gets_only_the_first
 - Not tested: which guide gives each model the best game for its tokens (D67)
+
+## G57. In a one-shot or phased run, the plan, the work order and the flow each name the subagent that does the work, in every host; a phase stop stays with the orchestrator
+
+- Test: tests/skills/test_task_gate.py::test_every_step_of_a_task_names_the_subagent_that_does_it
+- Test: tests/skills/test_task_gate.py::test_a_phase_stop_is_never_given_to_a_subagent
+- Test: tests/test_flow.py::test_a_run_is_told_to_give_each_stage_to_subagents
+- Not tested: how often a model obeys, in any host (D67)

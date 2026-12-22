@@ -86,16 +86,24 @@ model, so without help they may not notice that "make me a game" belongs to `gam
 - Codex CLI 0.176.0 and later list only skill names and locations by default
   ([docs](https://learn.chatgpt.com/docs/build-skills)).
 
-OpenCode lists every skill with its description at each step, so it needs no block. For Claude
-Code and Codex, `forjia install` adds a block between `<!-- forjia:start ... -->` and
+OpenCode lists every skill with its description, but it gets no flow hooks, so late in a long run
+nothing reminds the model to give the plan's tasks to subagents. For Claude Code, Codex and
+OpenCode, `forjia install` adds a block between `<!-- forjia:start ... -->` and
 `<!-- forjia:end -->` to the file the agent reads in every session: it names the entry skills
-(`gamedev-start`, `gamedev-router`, `game-orchestrator`) and how to load any skill by path or
-with the MCP tool `skill_read`.
+(`gamedev-start`, `gamedev-router`, `game-orchestrator`), how to load any skill by path or
+with the MCP tool `skill_read`, and that a one-shot or phased run starts a `game-<role>` subagent
+for each task.
 
 | Agent | File (user) | File (project) |
 |---|---|---|
 | Claude Code | `~/.claude/CLAUDE.md` | `CLAUDE.md` |
 | Codex CLI, ChatGPT desktop | `~/.codex/AGENTS.md` | `AGENTS.md` |
+| OpenCode | `~/.config/opencode/AGENTS.md` | `AGENTS.md` |
+
+OpenCode reads `~/.claude/CLAUDE.md` (in a project, `CLAUDE.md`) only while its own `AGENTS.md`
+does not exist ([docs](https://opencode.ai/docs/instructions/)). When only that file exists,
+install never creates an `AGENTS.md` that would hide it: the ForjIA block of Claude Code there
+already serves OpenCode, and without a block install warns you.
 
 Your own text in the file is kept; a re-install refreshes only the block and `forjia uninstall`
 removes only the block. If `~/.codex/AGENTS.override.md` exists, Codex reads it instead of

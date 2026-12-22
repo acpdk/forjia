@@ -104,9 +104,11 @@ recommended option and records with `"auto": true` (`decision-cards`).
    - Claude Code: the agent `game-<role>` (`forjia:game-<role>` from the plugin) through the
      Agent tool.
    - OpenCode: the subagent `game-<role>` that `forjia install` writes to
-     `~/.config/opencode/agents/`, through the `task` tool (V1) or the `subagent` tool (V2,
-     which returns at once; a `<subagent>` message arrives when each worker ends, so go back to
-     step 3 meanwhile).
+     `~/.config/opencode/agents/`. V1: the `task` tool, one call per task, all in the same
+     message, with `subagent_type: "game-<role>"`; the calls return together when the last
+     worker ends, so put every task and every waiting review in that message, and give fixes to
+     the same worker with its `task_id`. V2: the `subagent` tool, which returns at once; a
+     `<subagent>` message arrives when each worker ends, so go back to step 3 meanwhile.
    - Codex: the custom agent `game-<role>` in `~/.codex/agents/`, spawned by name.
    - Gemini CLI: the subagent tool `game-<role>` from `~/.gemini/agents/`.
    - Any other host, or `game-<role>` missing: the host's general subagent, with the "Every
@@ -258,6 +260,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | Workers sit idle while one slow task finishes | Waiting for the whole batch | Call `next` each time anything returns; reviews do not hold a slot |
 | Every worker runs on the most expensive model, or all on one model | No model per role, or `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` / `CLAUDE_CODE_EFFORT_LEVEL` set | The role agents carry the Models table; unset those two variables; in OpenCode `forjia install --strong-model provider/model --fast-model provider/model` sets it; elsewhere pass it |
 | Everything runs in the main session, one task after another | The host has no `game-<role>` agents, or the orchestrator did the work itself | `forjia install` writes them for Claude Code, OpenCode, Codex and Gemini CLI; step 4 always starts a subagent when the host has one |
+| The game is built first and the plan is filled in at the end, all in a few seconds | The orchestrator followed `forjia flow next` stage by stage in its own session | The stage says what must be true, the plan says who does it: call `next` and dispatch before any design or code |
 | The orchestrator's context fills up | It read assets and code itself | Read only plan, reports and check output; workers read files |
 | A long run spends far more than its budget | Workers read whole logs, full-size captures and walk the repository on every task | The map, the digests, `shot reduce` and `cache run` (roles, Every worker); `forjia tokens report` at each checkpoint shows the phase that overspends |
 | QA never ends: the same cases replay in every task and small flaws keep adding fixes | Polishing before delivering | First delivery and polish: play each case once, replay only what changed, leave the rest for the polish round |

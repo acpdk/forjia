@@ -1,6 +1,6 @@
 ---
 name: game-artist
-description: "Builds one art task of a ForjIA one-shot game run: models, sprites, textures, animation, lighting or effects, inside the files the task owns."
+description: "Builds one art task of a ForjIA one-shot game run: models, sprites, textures, animation, lighting or effects, inside the files the task owns. Use proactively for every artist task of .forjia/plan.json."
 model: sonnet
 effort: high
 ---

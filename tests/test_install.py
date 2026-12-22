@@ -254,7 +254,7 @@ def test_broken_role_briefs_warn_and_keep_the_manifest(isolated_home, forjia, tm
     code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp")
     assert code == 0
     assert any("guardian" in w for w in envelope["warnings"])
-    assert {e["kind"] for e in manifest.read()} == {"skill"}  # skills stay removable
+    assert {e["kind"] for e in manifest.read()} == {"skill", "instructions"}  # all stay removable
     forjia("uninstall")
     assert not (isolated_home / ".config" / "opencode" / "skills" / "alpha").exists()
 
@@ -338,6 +338,26 @@ def test_instructions_block_is_added_refreshed_and_removed(agents_home, forjia):
     code, envelope = forjia("uninstall")
     assert code == 0, envelope
     assert claude_md.read_text() == USER_NOTES
+
+
+def test_opencode_gets_the_block_and_never_hides_the_persons_claude_rules(agents_home, forjia):
+    home, source = agents_home
+    agents_md = home / ".config" / "opencode" / "AGENTS.md"
+    args = ("--source", source, "--no-mcp", "--no-hooks")
+    assert forjia("install", "--agents", "opencode", *args)[0] == 0
+    assert "game-<role>" in agents_md.read_text()
+    forjia("uninstall")
+    assert not agents_md.exists()
+    # OpenCode reads CLAUDE.md only while AGENTS.md does not exist.
+    claude_md = home / ".claude" / "CLAUDE.md"
+    claude_md.parent.mkdir(exist_ok=True)
+    claude_md.write_text(USER_NOTES, encoding="utf-8")
+    code, envelope = forjia("install", "--agents", "opencode", *args)
+    assert code == 0 and any("would hide your rules" in w for w in envelope["warnings"])
+    assert not agents_md.exists() and claude_md.read_text() == USER_NOTES
+    code, envelope = forjia("install", "--agents", "claude-code,opencode", *args)
+    assert code == 0 and not any("would hide" in w for w in envelope["warnings"])
+    assert not agents_md.exists() and instructions.START in claude_md.read_text()
 
 
 def test_no_instructions_flag_and_codex_override_warning(agents_home, forjia):

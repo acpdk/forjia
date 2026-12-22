@@ -1181,6 +1181,8 @@ def emit(args, ok: bool, summary_text: str, data: dict, warnings: list[str] | No
             print(f"  problem: {line}")
         for line in warnings or []:
             print(f"  warning: {line}")
+        if next_step:
+            print(f"  next: {next_step}")
     return 0 if ok else 1
 
 
@@ -1304,7 +1306,8 @@ def run(args) -> int:
                                     "Nothing new to start: wait for running tasks or replan "
                                     "failed ones."),
                     {"batch": chosen, "running": data["running"],
-                     "blocked_by_failed": data["blocked_by_failed"], "complete": data["complete"]})
+                     "blocked_by_failed": data["blocked_by_failed"], "complete": data["complete"]},
+                    next_step=work_order.dispatch(chosen))
     if args.command == "set":
         target = next((t for t in plan["tasks"] if t["id"] == args.id), {})
         gated = target if target.get("gate") == "delivery" else None
@@ -1359,7 +1362,8 @@ def run(args) -> int:
         if checked and args.status == "doing":
             task_gate.drop_report(root, args.id)
         return emit(args, True, f"{task['id']} is now {task['status']}.", data, notices,
-                    next_step="replan" if task["status"] == "failed" else None)
+                    next_step="replan" if task["status"] == "failed" else
+                    work_order.dispatch([task]) if task["status"] == "doing" else None)
     if args.command in ("order", "verify", "verdict"):
         return worker_command(args, plan, plan_path)
     if args.command == "add":
