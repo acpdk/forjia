@@ -54,7 +54,7 @@ record it with `"auto": true`, and send the before-and-after captures to a fresh
 ## Workflow
 
 1. **Confirm the GPU is the limit**: compare CPU and GPU frame times in the engine profiler
-   (`performance-optimization`). With vsync off, the larger one bounds the frame.
+   (`performance-optimization`). The larger one bounds the frame.
 2. **Resolution test**: render at half the internal resolution. Time drops by about half →
    pixel-bound (shaders, overdraw, post, bandwidth); barely moves → vertex-bound, draw
    submission or a fixed-cost pass (shadows, compute).
@@ -74,6 +74,16 @@ record it with `"auto": true`, and send the before-and-after captures to a fresh
    the end of the soak, not the start, must hold the budget.
 9. **Record** before and after timings, the change and the captures in `docs/performance.md`.
 
+## On a person's computer
+
+The card being measured also draws their desktop: a saturated card freezes the whole computer.
+
+- Keep vsync and the frame limit on, and read GPU time per frame instead of fps. In Chrome never pass
+  `--disable-gpu-vsync` or `--disable-frame-rate-limit`. Uncapped runs are for a machine nobody uses.
+- Run one quality at a time, lowest first, each under a time limit that closes the window. Do not go
+  up a level when the last one passed the frame budget.
+- Say what will open and for how long before the first run; stop at the first complaint.
+
 ## Defaults
 
 | Decision | Default | Source |
@@ -81,7 +91,7 @@ record it with `"auto": true`, and send the before-and-after captures to a fresh
 | Frame budget | 16.67 ms at 60 fps, 33.33 ms at 30 fps | Arithmetic |
 | Headroom kept free | 15 % on PC, 25 % on phones | Common practice (spikes, thermal throttling) |
 | Frames per capture set | 3 or more, median per pass | Common practice |
-| Build to measure | Release or development build on the device, vsync off | Common practice; `performance-optimization` |
+| Build to measure | Release or development build on the device, vsync off only on a machine nobody is using | Common practice; `performance-optimization` |
 | Soak length on phones | 10 to 15 minutes | Common practice |
 | First tool | The engine's GPU profiler, then a frame debugger for the slow pass | Common practice |
 

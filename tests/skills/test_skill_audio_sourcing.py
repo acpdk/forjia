@@ -97,7 +97,7 @@ def test_ai_models_wait_for_the_persons_yes_and_a_computer_that_fits(tmp_path):
     path.write_text(json.dumps(brief), encoding="utf-8")
     report = run("audio_route.py", "--brief", path, *STRONG)[1]
     assert report["data"]["offer"] is None and names(report, "music")[0] == "ai:ace-step"
-    assert names(report, "sfx") == ["cc0", "ai:stable-audio-sfx", "kit"]
+    assert names(report, "sfx") == ["library", "cc0", "ai:stable-audio-sfx", "kit"]
     weak = run("audio_route.py", "--brief", path, "--ram-gb", "16")[1]
     assert "ai:ace-step" not in names(weak, "music")
     tiny = run("audio_route.py", "--brief", path, "--ram-gb", "4")[1]
@@ -106,7 +106,32 @@ def test_ai_models_wait_for_the_persons_yes_and_a_computer_that_fits(tmp_path):
     brief["allowed"] = {"ai_audio": False, "network": False}
     path.write_text(json.dumps(brief), encoding="utf-8")
     report = run("audio_route.py", "--brief", path, *STRONG)[1]
-    assert report["data"]["offer"] is None and names(report, "sfx") == ["kit"]
+    assert report["data"]["offer"] is None and names(report, "sfx") == ["library", "kit"]
+
+
+def test_a_realistic_game_starts_from_recordings_at_every_scope():
+    for scope in ("jam", "indie", "aa", "aaa"):
+        report = run("audio_route.py", "--style-family", "realistic", "--scope", scope)[1]
+        assert names(report, "sfx")[0] == names(report, "ambience")[0] == "library"
+
+
+def test_a_realistic_game_may_not_make_its_sounds_in_code(tmp_path):
+    (tmp_path / "game.yaml").write_text("game:\n  style_family: realistic\n", encoding="utf-8")
+    code = tmp_path / "src/audio.js"
+    code.parent.mkdir()
+    code.write_text("const o = ctx.createOscillator();\nconst b = ctx.createBuffer(1, 9, 9);\n"
+                    "d[i] = Math.random() * 2 - 1;\n", encoding="utf-8")
+    status, report = run("check_sound_sources.py", tmp_path)
+    found = report["data"]["problems"]
+    assert status == 1 and len(found) == 3
+    assert found[0].startswith("src/audio.js:1") and found[1].startswith("src/audio.js:3")
+    assert run("check_sound_sources.py", tmp_path, "--world", "chip")[0] == 0
+
+    code.write_text("ctx.createOscillator(); // synth: the radar beeps\n", encoding="utf-8")
+    (tmp_path / "step.ogg").write_bytes(b"OggS")
+    assert run("check_sound_sources.py", tmp_path)[0] == 0
+    (tmp_path / "game.yaml").unlink()
+    assert run("check_sound_sources.py", tmp_path)[0] == 2
 
 
 def test_the_computer_is_read_from_env_detect(tmp_path):

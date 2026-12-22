@@ -5,6 +5,9 @@
 // Renderer: 'webgpu' (default) is WebGPURenderer, which falls back to WebGL 2 by itself and draws
 // node materials (TSL) only. 'webgl' is WebGLRenderer, for GLSL ShaderMaterial, onBeforeCompile
 // and EffectComposer. Set it in src/main.js: startGame({ renderer: 'webgl' }).
+//
+// The loop draws at most 60 frames a second, also on a faster screen, so that an open game does not
+// take the whole graphics card. Change it with startGame({ maxFps: 120 }).
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createInput } from './input.js';
 import inputMap from '../input-map.json';
@@ -141,6 +144,18 @@ function defaultCamera(kind) {
   return camera;
 }
 
+// True when a frame is due. Keeps the average rate on any screen: at 144 Hz it draws every second or
+// third refresh.
+export function frameCap(maxFps) {
+  const gap = 1000 / maxFps;
+  let next = 0;
+  return (now) => {
+    if (now < next - 1) return false;
+    next = Math.max(next + gap, now);
+    return true;
+  };
+}
+
 function resize(game) {
   const width = window.innerWidth;
   const height = window.innerHeight;
@@ -202,8 +217,10 @@ export async function startGame(options = {}) {
   }
   window.addEventListener('resize', () => resize(game));
   const fixed = params.has('fixed');
+  const due = frameCap(options.maxFps || 60);
   let last = performance.now();
   renderer.setAnimationLoop((now) => {
+    if (!due(now)) return;
     const dt = fixed ? FIXED_DT : Math.min((now - last) / 1000, MAX_DT);
     last = now;
     for (const script of game.scripts) script.update?.(dt);

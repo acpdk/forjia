@@ -433,6 +433,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_art_style_profiles_style_profile.py::test_no_engine_is_refused_or_discouraged_for_a_style
 - Test: tests/skills/test_art_style_profiles_style_profile.py::test_every_engine_has_a_technique_for_each_part_of_the_realistic_look
 - Test: tests/skills/test_art_style_profiles_style_profile.py::test_the_threejs_pipeline_the_realistic_profile_names_exists
+- Test: tests/skills/test_art_style_profiles_style_profile.py::test_the_threejs_pipeline_starts_light_and_frees_its_memory
 - Not tested: that each engine reaches the look; only the three.js frame was rendered, without a GPU (D49)
 
 ## G41. Game code written in a run stays in small files: every task that writes code gets the code rules, and none reaches review with a file over 500 lines or a function over 120, three.js games included
@@ -571,9 +572,19 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_every_effect_recipe_has_a_shape_and_the_guide_names_it
 - Not tested: whether an effect looks good or is seen on the screen, and the three.js kit in a real browser (D64)
 
-## G53. A person built for a near camera has its own painted skin, cloth and hair, shaded corners and a face that blinks, and no build falls back to the plain finish without being asked
+## G53. A realistic game of any size starts its sounds from real recordings that are free to use, and one whose code makes tones or noise instead is refused
+
+- Test: tests/skills/test_skill_audio_sourcing.py::test_a_realistic_game_starts_from_recordings_at_every_scope
+- Test: tests/skills/test_skill_audio_sourcing.py::test_a_realistic_game_may_not_make_its_sounds_in_code
+- Test: tests/skills/test_skill_audio_recordings.py::test_every_recording_is_there_free_and_signed
+- Test: tests/skills/test_skill_audio_recordings.py::test_the_realistic_finish_plays_recordings_and_the_others_do_not
+- Test: tests/skills/test_skill_audio_recordings.py::test_without_ffmpeg_the_kit_says_that_nothing_is_real
+- Test: tests/skills/test_skill_audio_recordings.py::test_the_web_player_never_repeats_a_take_and_survives_a_missing_file
+- Not tested: whether the sounds are good to hear (D65)
+
+## G54. A person built for a near camera has its own painted skin, cloth and hair, shaded corners and a face that blinks, and no build falls back to the plain finish without being asked
 
 - Test: tests/skills/test_skill_model_sourcing_people.py::test_a_close_person_is_painted_shaded_and_blinks
 - Test: tests/skills/test_skill_model_sourcing_people.py::test_bad_close_specs_are_refused
 - Test: tests/skills/test_skill_model_sourcing_people.py::test_without_its_libraries_the_close_finish_stops_and_says_how_to_run
-- Not tested: how it looks and how fast it draws on a real graphics card; the first two tests need the model packs and are skipped in CI (D65)
+- Not tested: how it looks and how fast it draws on a real graphics card; the first two tests need the model packs and are skipped in CI (D66)

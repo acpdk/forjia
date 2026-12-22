@@ -6,10 +6,11 @@
   python audio_route.py --style-family realistic --scope aa --ram-gb 32 --vram-gb 12 --ai yes
 
 A tiny pixel game and a photorealistic open world do not want the same tools: the first sounds
-right with a chip synthesiser that needs nothing, the second needs recordings, layered ambience
-and, when the person agrees, open AI models. The answer has, for effects, ambience, music and
-voice, the sources in the order to try, each with its command and why. The first source that
-works wins; the last one in every list needs nothing installed, so no game stays silent.
+right with a chip synthesiser that needs nothing, the second needs recordings at every size,
+layered ambience and, when the person agrees, open AI models. The answer has, for effects,
+ambience, music and voice, the sources in the order to try, each with its command and why. The
+first source that works wins; the last one in every list needs nothing installed, so no game stays
+silent.
 
 AI models are only an extra. They enter the order when the brief has `"allowed": {"ai_audio":
 true}` (or --ai yes) and this computer can run them. When they would help and the person has not
@@ -113,6 +114,9 @@ def sources(world: str, scope: str, network: bool, models: dict[str, list[str]])
     studio = source("composed", "written for this game with its motif; layers and loops line up",
                     f"{SONG} SONG.json --sound studio ...",
                     "nothing; uses FluidSynth and a SoundFont when installed")
+    library = source("library", "ForjIA's own real recordings, mixed and placed; start here and "
+                     "search only for what it lacks (`sfx_kit.py list --takes`)",
+                     f"{KIT} <recipe> --finish realistic --dry", "ffmpeg")
     babble = source("babble", "invented syllables with the character's own voice",
                     f"{BABBLE} docs/vo-lines.csv ...")
     actor = source("actor", "the best acting; the person records or hires", "voice-and-dialogue-"
@@ -132,7 +136,8 @@ def sources(world: str, scope: str, network: bool, models: dict[str, list[str]])
         speech = [*ai["voice"], piper, babble] if scope in ("aa", "aaa") else [babble, piper]
         return {"sfx": [kit, *free], "ambience": [kit, *free, *ai["ambience"]],
                 "music": [studio, *ai["music"]], "voice": speech}
-    return {"sfx": [*free, *ai["sfx"], kit], "ambience": [*free, *ai["ambience"], kit],
+    return {"sfx": [library, *free, *ai["sfx"], kit],
+            "ambience": [library, *free, *ai["ambience"], kit],
             "music": [*ai["music"], studio],
             "voice": [*([actor] if scope in ("aa", "aaa") else []), *ai["voice"], piper, babble]}
 
