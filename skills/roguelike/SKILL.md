@@ -32,7 +32,8 @@ action genre skill (`platformer`, `fps-shooter`) for moment-to-moment control.
    of hours, knowledge is the progression) or roguelite (real-time or turn-based, runs of
    20-60 minutes, some power or options persist). The Berlin Interpretation (RogueBasin, 2008)
    lists the traditional traits; use it as a vocabulary, not a checklist.
-2. **Lay out the run.** 3-4 acts or biomes, each ending in a boss or gate, with a choice
+2. **Lay out the run.** Decide first what wins a run (a last boss, floor or gate) and build it
+   early: a run that only ends in death is an unfinished game (`game-completion`). 3-4 acts or biomes, each ending in a boss or gate, with a choice
    between paths or rewards at least every few minutes. Plan a first death around 5-15
    minutes in for a new player, and make the death screen show the seed, depth, cause and
    what was unlocked.
@@ -129,4 +130,4 @@ Last verified: 2026-11-30.
 ---
 
 Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
-(Apache-2.0). Changes: ForjIA companions added.
+(Apache-2.0). Changes: ForjIA companions added; the run's win condition comes first.

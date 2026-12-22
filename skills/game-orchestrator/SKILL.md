@@ -19,7 +19,9 @@ nothing more; in a phased run you stop only at the phase stops of the plan and a
 cards, nothing else. The brief's `reach` says how much to build now: the full game, or a finished
 trial of one level or a few whose whole design is written so it grows later without rework. You
 plan, dispatch, verify and decide; role workers build; fresh reviewers judge, and a soul guardian
-rejects anything generic, so the game keeps the person's seed (`game-soul`). The outcome is every
+rejects anything generic, so the game keeps the person's seed (`game-soul`). The brief's
+`deliverable` says what was asked: a full game and a demo get the whole plan, a tech demo or a
+prototype a short one with no levels, story or music, and no guardian when it has no soul. The outcome is every
 task in `.forjia/plan.json` finished, release builds that start, `docs/final-review.md` with
 evidence for each acceptance criterion, and `docs/one-shot-report.md` for the person.
 
@@ -162,7 +164,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
    everything, then `set ID handoff --note "<what the person does>"` instead of the review.
 9. **Finish.** `final-review` reaches `done` only when release-checklist's
    `delivery_gate.py` passes (`orchestrate.py set` runs it: feature-qa coverage all green,
-   music the bot heard, CREDITS in the root and the builds); a failure becomes fix tasks with
+   music the bot heard, the ending reached, CREDITS in the root and the builds); a failure becomes fix tasks with
    `--feeds final-review`. Then run `orchestrate.py report .forjia/plan.json --brief
    .forjia/brief.json --out docs/one-shot-report.md` (it exits 1 and says "blocked" while the
    gate fails), commit, and tell the person with Explain to the user. After a trial, add that the whole game is designed and "extend to the
@@ -214,7 +216,8 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | Real models (3D) | `python <skills>/model-sourcing/scripts/check_model_map.py files docs/model-map.json --final`, then `scenes docs/model-map.json --root .` | exit 0: no character or key object is an engine primitive |
 | One style | `python <skills>/game-soul/scripts/check_soul.py cohesion .forjia/soul/cohesion.json --bible docs/style-bible.md --levels docs/levels/progression.json` | exit 0 |
 | Style target (AAA with `visual_target: aaa`) | `forjia review visual-verdict` on the art direction's style test and on each level, run with `--target` the brief's `visual_target`, else its `style_family` (and `--references docs/style-references` when it holds images) | exit 0: every pillar scored with evidence and gap; `docs/final-review.md` gives the percent per level and the widest gaps |
-| Delivery gate | `python <skills>/release-checklist/scripts/delivery_gate.py --root .` (also run by `set final-review done` and `report`) | exit 0: feature-qa coverage all green, music heard by the bot, CREDITS |
+| Played to its end | `python <skills>/game-completion/scripts/check_completion.py play --root .` | exit 0: the bot reached the ending from the title; a tech demo or prototype showed each promised item |
+| Delivery gate | `python <skills>/release-checklist/scripts/delivery_gate.py --root .` (also run by `set final-review done` and `report`) | exit 0: feature-qa coverage all green, music heard by the bot, the ending reached, CREDITS |
 | Report | `python scripts/orchestrate.py report ... --out docs/one-shot-report.md` | exit 0 |
 
 ## Gotchas

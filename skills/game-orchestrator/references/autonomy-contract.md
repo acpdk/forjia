@@ -159,6 +159,9 @@ mode, scope or effort, and also outside a one-shot run:
   of the plan generated from `docs/mechanics.json` and `docs/menu-flow.json` green;
 - music the bot heard at the game's real output (the bridge's `audio_out` measure: at least
   8 s of sound in a row) and every state's cue in the bot logs;
+- the end reached: `docs/completion.json` covers what the person asked for and the bot played
+  from the title through the climax to the ending (`game-completion`, `check_completion.py
+  play`). Never lower a full game to a demo to finish sooner;
 - depth in play: every progression step, variation and choice of `docs/core-loop.json` met by
   the bot, and the loop repeated (`fun-review`, `fun_review.py depth`);
 - `CREDITS.md` at the root and inside every build.
@@ -171,7 +174,7 @@ every build. A failure becomes fix tasks, never a waiver.
 ## The enforced flow
 
 `forjia flow next` (or the `flow_next` MCP tool) names the one step to do now, checked from the
-game's files: kickoff, plan, design, fun gate, every level played, depth, delivery, finished.
+game's files: kickoff, plan, design, fun gate, every level played, depth, ending, delivery, finished.
 Run it before the first task and after every checkpoint. `forjia install` adds hooks to Claude
 Code, Codex, Gemini CLI and Cursor that enforce it for any model: game code is refused until the
 design passes, the run cannot end while a stage fails (after three stops with no change it may,

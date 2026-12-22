@@ -363,3 +363,16 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_card_without_progression_is_blocked
 - Test: tests/skills/test_flow_real_checks.py::test_a_wow_demo_fails_depth
 - Not tested: whether the progression feels deeper to a person; the bot proves each planned step happens, not that it is good (D42)
+
+## G35. A delivery is what the person asked for: a full game of any genre is refused until the bot plays it from the title through its climax to an ending, a demo until it closes on purpose, and a tech demo or prototype owes only what it promised to show
+
+- Test: tests/skills/test_game_completion_check_completion.py::test_a_contract_with_a_hole_is_refused
+- Test: tests/skills/test_game_completion_check_completion.py::test_a_game_the_bot_did_not_finish_is_refused
+- Test: tests/skills/test_game_completion_check_completion.py::test_a_story_must_be_resolved
+- Test: tests/skills/test_game_completion_check_completion.py::test_a_demo_and_a_trial_close_on_purpose
+- Test: tests/skills/test_game_completion_check_completion.py::test_a_genre_with_no_list_names_its_own_pieces
+- Test: tests/skills/test_flow_real_checks.py::test_a_game_that_never_ends_is_held_at_the_ending_stage
+- Test: tests/skills/test_flow_real_checks.py::test_a_tech_demo_owes_only_what_it_shows
+- Test: tests/skills/test_game_orchestrator.py::test_the_brief_says_what_was_asked_for
+- Test: tests/skills/test_game_orchestrator.py::test_a_small_request_gets_a_small_plan_that_finishes
+- Not tested: whether the ending satisfies a player, and a real run with a model (D43)

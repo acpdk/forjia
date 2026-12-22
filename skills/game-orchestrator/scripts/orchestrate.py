@@ -77,6 +77,10 @@ MODES = ("oneshot", "phased")
 # full: every level; one-level and few-levels: a finished trial, extended later with `extend`.
 REACHES = ("full", "one-level", "few-levels")
 TRIAL_LEVELS = {"one-level": 1, "few-levels": 3}  # few: enough to show the progression
+# What the person asked for (game-completion). The small ones owe what they show, not a game.
+DELIVERABLES = ("full-game", "demo", "tech-demo", "prototype")
+SMALL = ("tech-demo", "prototype")
+WHOLE = ("full-game", "demo")  # template tasks with no `when.deliverable` are for these
 PASS_RE = re.compile(r"^polish-(\d+)$")
 LEVEL_RE = re.compile(r"^level-\d+$")
 EXTEND_REOPEN = ("environment-art",)  # built for the trial's levels, redone for the new ones
@@ -112,14 +116,6 @@ ART_SKILLS = {"2d": ["art-style-profiles", "art-2d", "tilemaps"],
               "3d": ["art-style-profiles", "model-sourcing", "free-assets", "blender-modeling",
                      "character-modeling", "materials-procedural", "blender-to-engine",
                      "textures-to-engine"]}
-GENRE_SKILLS = ("platformer", "rpg", "roguelike", "visual-novel", "card-game", "tower-defense",
-                "puzzle", "fps-shooter", "survival-crafting", "strategy-rts", "racing",
-                "fighting-game", "stealth", "metroidvania")
-# Common names for a genre that map to the skill that covers it.
-GENRE_ALIASES = {"rts": "strategy-rts", "strategy": "strategy-rts", "4x": "strategy-rts",
-                 "tactics": "strategy-rts", "fighting": "fighting-game",
-                 "fighter": "fighting-game", "kart-racing": "racing", "kart": "racing",
-                 "fps": "fps-shooter", "shooter": "fps-shooter"}
 # Owned paths that live at the repository root in every engine; any other owned path is game
 # content and goes under the engine's content folder (asset-conventions folder layout).
 PROJECT_LEVEL = ("docs/", "art-source/", "tests/", "tools/", ".github/", "build/", ".forjia/",
@@ -209,11 +205,33 @@ def reach_of(brief: dict) -> str:
     return brief.get("reach") or "full"
 
 
+def deliverable_of(brief: dict) -> str:
+    return brief.get("deliverable") or "full-game"
+
+
+def deliverable_problems(brief: dict) -> list[str]:
+    """What was asked is decided at kickoff from the person's words, never assumed later."""
+    kind = brief.get("deliverable")
+    if kind not in DELIVERABLES:
+        return [f"'deliverable' must say what the person asked for: {', '.join(DELIVERABLES)}; "
+                f"got {kind!r}"]
+    found = []
+    if kind != "full-game" and text(brief.get("deliverable_asked")) is None:
+        found.append(f"'deliverable_asked' must quote the person's words that ask for a {kind}; "
+                     "without them build the full game")
+    if kind in SMALL and reach_of(brief) != "full":
+        found.append(f"'reach' {brief['reach']} is a trial of a whole game: a {kind} uses full")
+    return found
+
+
 def brief_problems(brief) -> list[str]:
     if not isinstance(brief, dict):
         return ["the brief must be a JSON object"]
-    found = []
+    found = deliverable_problems(brief)
+    small = brief.get("deliverable") in SMALL
     for key in ("game", "pitch", "player_experience", "core_loop"):
+        if key == "core_loop" and brief.get("deliverable") == "tech-demo":
+            continue
         if text(brief.get(key)) is None:
             found.append(f"'{key}' must be a non-empty string")
     if text(brief.get("game")) and not ID_RE.match(brief["game"]):
@@ -255,9 +273,11 @@ def brief_problems(brief) -> list[str]:
             found.append("'content.languages' must list at least one language code")
     found += visual_target_problems(brief)
     found += platform_problems(brief.get("platform"), targets)
-    found += sibling_script("art-style-profiles", "style_profile").family_problems(
-        brief.get("style_family"), brief.get("dims"))
-    found += soul_problems(brief.get("soul"))
+    if not small or "style_family" in brief:
+        found += sibling_script("art-style-profiles", "style_profile").family_problems(
+            brief.get("style_family"), brief.get("dims"))
+    if not small or "soul" in brief:
+        found += soul_problems(brief.get("soul"))
     found += acceptance_problems(brief.get("acceptance"))
     allowed = brief.get("allowed", {})
     if not isinstance(allowed, dict) or not all(isinstance(v, bool) for v in allowed.values()):
@@ -387,6 +407,9 @@ def applies(when: dict, brief: dict) -> bool:
         elif key == "languages_over_one":
             if (len(set(content.get("languages", ["en"]))) > 1) != value:
                 return False
+        elif key == "deliverable":
+            if deliverable_of(brief) not in value:
+                return False
         elif key == "visual_target":
             if brief.get("visual_target") not in value:
                 return False
@@ -398,17 +421,21 @@ def applies(when: dict, brief: dict) -> bool:
     return True
 
 
+def wanted(row: dict, brief: dict) -> bool:
+    """A template task runs for a full game and a demo unless its `when` names others."""
+    return applies({"deliverable": WHOLE, **row.get("when", {})}, brief)
+
+
 def expand_skills(skills: list[str], brief: dict) -> list[str]:
     engine, dims = brief["engine"], brief["dims"]
-    genre = (brief.get("genre") or "").strip().lower().replace(" ", "-")
-    genre = GENRE_ALIASES.get(genre, genre)
     web = "web" in brief.get("targets", [])
     values = {
         "{engine}": [f"engine-{engine}"] if engine != "other" else [],
         "{code}": CODE_SKILLS.get(engine, []),
         "{test}": TEST_SKILLS.get(engine, []) + (["web-game-playtest"] if web else []),
         "{art}": ART_SKILLS[dims],
-        "{genre}": [genre] if genre in GENRE_SKILLS else [],
+        "{genre}": sibling_script("game-completion", "check_completion").genre_skills(
+            brief.get("genre") or ""),
     }
     result: list[str] = []
     for skill in skills:
@@ -475,6 +502,8 @@ def add_stops(tasks: list[dict], stops: list[dict]) -> list[dict]:
     for stop in stops:
         after = [t["id"] for t in result if t["phase"] in stop["after"]
                  and t["role"] != "orchestrator"]
+        if not after:  # a tech demo or a prototype has no such phase
+            continue
         ask = {"id": stop["id"], "phase": stop["phase"], "role": "orchestrator",
                "title": stop["title"], "skills": ["decision-cards"], "owns": [],
                "depends": after, "accept": [stop["accept"]], "ask": list(stop["questions"]),
@@ -489,7 +518,7 @@ def add_stops(tasks: list[dict], stops: list[dict]) -> list[dict]:
 
 
 def build_plan(brief: dict, template: dict) -> dict:
-    rows = [row for row in template["tasks"] if applies(row.get("when", {}), brief)]
+    rows = [row for row in template["tasks"] if wanted(row, brief)]
     every = {row["id"] for row in template["tasks"]}
     repeat = counts(brief)
     widths = {"levels": total_levels(brief), "passes": repeat["passes"]}
@@ -520,9 +549,11 @@ def build_plan(brief: dict, template: dict) -> dict:
         tasks = add_stops(tasks, template.get("stops", []))
     return {"game": brief["game"], "scope": brief["scope"], "effort": effort_of(brief),
             "mode": mode_of(brief), "reach": reach_of(brief),
+            "deliverable": deliverable_of(brief),
             "levels_total": total_levels(brief), "content_root": content_root(brief),
             "budget": budget_of(brief), "created": now(),
-            "max_attempts": ATTEMPTS[budget_of(brief)], "phases": list(PHASES),
+            "max_attempts": ATTEMPTS[budget_of(brief)],
+            "phases": [p for p in PHASES if any(r["phase"] == p for r in rows)],
             "tasks": tasks, "log": []}
 
 
@@ -563,6 +594,14 @@ def extend_plan(plan: dict, brief: dict, template: dict) -> dict:
         for task in plan["tasks"]:
             if passes[-1]["id"] in task["depends"] and not PASS_RE.match(task["id"]):
                 task["depends"] += [p["id"] for p in new_passes]
+    contract = next((r for r in template["tasks"] if r["id"] == "completion-contract"), None)
+    if contract and "completion-contract" in by_id and "integration" in by_id:
+        # the trial closed like a demo; the full game owes its own ending and pieces
+        whole = make_task(dict(contract, phase="production"), "completion-contract-full", "",
+                          [], brief)
+        whole["title"] = "The contract rewritten for the full game: its real ending and pieces"
+        by_id["integration"]["depends"].append(whole["id"])
+        added.append(whole)
     plan["tasks"] += added + new_passes
     reopen = {t["id"] for t in added + new_passes}
     # scenery is made per level by environment-art, not by the level tasks
@@ -716,7 +755,9 @@ def plan_problems(plan) -> tuple[list[str], list[str]]:
     if loop:
         problems.append("dependency cycle: " + " -> ".join(loop))
     present = {t.get("phase") for t in tasks.values()}
-    missing = [p for p in PHASES if p not in present]
+    small = plan.get("deliverable") in SMALL
+    missing = [p for p in (("setup", "design", "release") if small else PHASES)
+               if p not in present]
     if missing:
         problems.append("phases with no task: " + ", ".join(missing)
                         + "; a one-shot plan runs every phase from setup to release")
@@ -1007,8 +1048,11 @@ def token_lines(tokens: list) -> list[str]:
 def gate_markdown(verdict: dict) -> str:
     if verdict["ok"]:
         lines = ["", "## Delivery gate", "",
-                 "Passed: every feature-qa case is proven by a bot run (docs/qa/coverage.md), "
-                 "the bot heard the music play, and CREDITS lists every author."]
+                 ("Passed: every feature-qa case is proven by a bot run (docs/qa/coverage.md), "
+                  "the bot heard the music play, it played from the title to the ending, and "
+                  "CREDITS lists every author.") if "feature_qa" in verdict["checks"] else
+                 ("Passed: everything it promised to show worked in a bot run, and CREDITS "
+                  "lists every author.")]
     else:
         lines = ["", "## Delivery gate: blocked", "",
                  "The game is not finished and must not be shipped until these are fixed:", ""]
@@ -1020,11 +1064,15 @@ def gate_markdown(verdict: dict) -> str:
 def report_markdown(plan: dict, brief: dict, decisions: list, tokens: list | None = None) -> str:
     data = summary(plan)
     tasks = plan["tasks"]
-    kind = "phased" if plan.get("mode") == "phased" else "one-shot"
-    lines = [f"# {brief.get('game')}: {kind} report", "", brief.get("pitch", ""), "",
+    style = "phased" if plan.get("mode") == "phased" else "one-shot"
+    lines = [f"# {brief.get('game')}: {style} report", "", brief.get("pitch", ""), "",
              f"Scope {brief.get('scope')}, effort {plan.get('effort')}, token budget "
              f"{plan.get('budget', 'balanced')}, engine "
              f"{brief.get('engine')}. {data['finished']} of {data['total']} tasks finished.", ""]
+    kind = deliverable_of(brief)
+    if kind != "full-game":
+        lines += [f"This is a {kind}, as you asked: \"{brief.get('deliverable_asked')}\". "
+                  "Say \"make it the full game\" to go further.", ""]
     if plan.get("reach", "full") != "full":
         built = sum(1 for t in tasks if t["phase"] == "production"
                     and re.match(r"^level-\d+$", t["id"]))
@@ -1033,16 +1081,20 @@ def report_markdown(plan: dict, brief: dict, decisions: list, tokens: list | Non
                   "\"extend to the full game\" and the run adds the other levels from that "
                   "design without redoing anything.", ""]
     soul = brief.get("soul") if isinstance(brief.get("soul"), dict) else {}
-    lines += ["## The soul of the game", "",
-              f"- Seed: {soul.get('seed', '')}",
-              f"- Core emotion: {soul.get('core_emotion', '')}",
-              f"- Odd rule: {soul.get('odd_rule', '')}"]
+    if soul or kind not in SMALL:
+        lines += ["## The soul of the game", "",
+                  f"- Seed: {soul.get('seed', '')}",
+                  f"- Core emotion: {soul.get('core_emotion', '')}",
+                  f"- Odd rule: {soul.get('odd_rule', '')}"]
     if soul.get("seed_source") == "agent":
         lines.append("- You did not give a seed, so I wrote one from your pitch. Tell me one "
                      "true thing of yours and the game can be rebuilt around it.")
-    lines += ["- Clichés kept on purpose: see the Allowed on purpose section of "
-              "docs/style-bible.md."]
-    if brief.get("visual_target") == "aaa":
+    if kind not in SMALL:
+        lines += ["- Clichés kept on purpose: see the Allowed on purpose section of "
+                  "docs/style-bible.md."]
+    if kind in SMALL:
+        pass  # its art was never scored against a style target
+    elif brief.get("visual_target") == "aaa":
         lines += ["", "## The AAA look", "",
                   "You asked for a AAA look. Every art, lighting and post task aimed at it, and "
                   "each level was scored against it: the percent reached, the three widest gaps "
@@ -1087,9 +1139,10 @@ def report_markdown(plan: dict, brief: dict, decisions: list, tokens: list | Non
               for t in skipped] or ["- Nothing."]
     lines += token_lines(tokens or [])
     lines += ["", "## Limits to know", "",
-              "- The fun gate was passed by bot playthroughs and a reviewer agent, not by "
-              "people. Watch two or three people play before spending money on the game "
-              "(find-the-fun, people mode).",
+              ("- It was tried by bot playthroughs, not by people." if kind == "tech-demo" else
+               "- The fun gate was passed by bot playthroughs and a reviewer agent, not by "
+               "people. Watch two or three people play before spending money on the game "
+               "(find-the-fun, people mode)."),
               ""]
     return "\n".join(lines)
 
@@ -1142,9 +1195,9 @@ def run(args) -> int:
                         {"problems": problems})
         if not args.dry_run:
             save_plan(out, plan)
+        where = " (dry run, nothing written)." if args.dry_run else f" written to {out}."
         return emit(args, True, f"Plan with {len(plan['tasks'])} tasks across "
-                    f"{len(PHASES)} phases" + (" (dry run, nothing written)." if args.dry_run
-                                               else f" written to {out}."),
+                    f"{len(plan['phases'])} phases{where}",
                     {"tasks": len(plan["tasks"]), "counts": counts(brief),
                      "dry_run": args.dry_run}, warnings)
     plan_path = Path(args.plan)

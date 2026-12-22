@@ -4,6 +4,7 @@
   "pitch": "A lighthouse keeper defends the coast from storms that carry memories.",
   "player_experience": "Calm tension: every detour into the dark might pay off.",
   "core_loop": "Explore a floor, ration lamp oil, find secrets that refill it, climb.",
+  "deliverable": "full-game",
   "scope": "indie",
   "dims": "3d",
   "genre": "platformer",

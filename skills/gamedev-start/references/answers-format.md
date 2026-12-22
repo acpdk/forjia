@@ -13,6 +13,7 @@ validates them against `schemas/game.schema.json`. Required: `game.name` (lowerc
     "genre": "action-adventure",
     "art_style": "stylized low poly, warm lamp light against blue storms",
     "style_family": "low-poly",
+    "deliverable": "full-game",
     "scope": "indie",
     "targets": ["windows", "linux"],
     "platform": {"profiles": [
@@ -49,6 +50,8 @@ Notes:
   screen shapes (`platform-profile`).
 - `game.style_family`: one family from `art-style-profiles` that suits `game.dims`; `art_style`
   keeps the person's own words.
+- `game.deliverable`: `full-game`, `demo`, `tech-demo` or `prototype`, as the person asked
+  (`game-completion`). Missing means `full-game`.
 - `milestone`: always `concept` for a new game.
 - `collaboration`: `{"mode": "oneshot"}` after a one-shot kickoff, `{"mode": "phased"}` after
   a kickoff that chose stops at the end of each phase; guided mode uses

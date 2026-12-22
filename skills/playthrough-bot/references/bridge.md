@@ -38,6 +38,14 @@ dialogue or objectives:
 | `control` | `player` (true or false) | when a cutscene or conversation takes control away and when it gives it back |
 | `objective` | `id`, `state` (`active`, `done`, `failed`, `removed`), `text` on `active` | when an objective is shown, finished or dropped |
 
+Events the game logs for the completion check (`game-completion`):
+
+| Event | Fields | When |
+|---|---|---|
+| `ending` | `id` | an ending of `docs/completion.json` starts |
+| `piece` | `id` | a genre piece of the contract happens in play |
+| `shown` | `id` | tech demo and prototype: an item of `shows` worked |
+
 ## Protocol
 
 `forjia play run` listens on 127.0.0.1 with a random port and a one-time token, and starts the

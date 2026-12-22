@@ -24,7 +24,9 @@ without `--dry-run`. It adds the missing levels (from the progression already wr
 every level), a new set of improvement passes and the store page when the brief asks for
 one, and reopens only what must replay with the bigger game: scenery for the new levels,
 integration, reviews, builds, and in a phased run the later phase stops, which the new
-passes wait for. Finished levels, art, music and passes stay done.
+passes wait for. It also adds `completion-contract-full`: the trial closed like a demo, so
+`docs/completion.json` is rewritten for the full game before anything else (`forjia flow` holds
+game code until it is). Finished levels, art, music and passes stay done.
 
 ## Gotchas
 

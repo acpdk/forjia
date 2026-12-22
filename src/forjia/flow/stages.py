@@ -11,12 +11,17 @@ Stages, in order (mode: which collaboration modes include it):
 |---|---|---|
 | kickoff | all | game.yaml valid; one shot and phased: .forjia/brief.json passes check-brief |
 | plan | oneshot, phased | .forjia/plan.json passes orchestrate.py check |
-| design | all | style bible, core-loop card and its depth plan, mechanics, menus, audio, platform |
+| design | all | completion contract, style bible, core-loop card, mechanics, menus, audio, device |
 | fun | all | find-the-fun gate passed and confirmed |
 | played | all | the bot finished every level and the whole game (forjia play check --full-game) |
 | depth | all | fun_review.py depth: progression, variations and choices met in play |
+| ending | all | check_completion.py play: the bot reached the ending the person's request owes |
 | delivery | all | release-checklist's delivery gate |
 | finished | oneshot, phased | every plan task finished and docs/one-shot-report.md written |
+
+What the person asked for (the brief's `deliverable`) decides which stages apply: a full game and
+a demo pass all of them; a tech demo skips fun, played and depth; a prototype skips played and
+depth. Both still prove what they promised to show (the ending stage).
 """
 
 from __future__ import annotations
@@ -39,7 +44,11 @@ RUNS = f"{STATE_DIR_NAME}/bot-runs"
 CORE_LOOP = "docs/core-loop.json"
 LEVELS = "docs/levels/progression.json"
 REPORT = "docs/one-shot-report.md"
+COMPLETION = "docs/completion.json"
 MODES = ("oneshot", "phased", "guided")
+DELIVERABLES = ("full-game", "demo", "tech-demo", "prototype")
+SMALL = ("tech-demo", "prototype")  # owe what they show, not a whole game (game-completion)
+TRIAL_LEVELS = {"one-level": 1, "few-levels": 3}  # as orchestrate.py: the levels a trial builds
 DEFAULT_MODE = "oneshot"  # game-orchestrator: the mode when the brief names none
 CHECK_TIMEOUT_S = 180
 MAX_PROBLEMS = 8  # problems shown per stage; the check's own command prints them all
@@ -53,6 +62,8 @@ class Context:
     scope: str
     skills: Path | None
     tracked: bool  # game.yaml or .forjia/flow.json is here: the flow applies
+    deliverable: str = "full-game"  # what the person asked for; missing means a full game
+    reach: str = "full"
 
     def has(self, relative: str) -> bool:
         return (self.root / relative).exists()
@@ -73,6 +84,7 @@ class Stage:
     modes: tuple[str, ...]
     check: Callable[[Context], list[str]]
     person: bool = False  # stopping to ask the person is right while this stage is current
+    deliverables: tuple[str, ...] = DELIVERABLES
 
 
 # ------------------------------------------------------------------ project and context
@@ -109,16 +121,21 @@ def load_context(root: Path) -> Context:
         except Exception:  # an unreadable game.yaml is the kickoff stage's problem
             game = {}
     collab = game.get("collaboration") if isinstance(game.get("collaboration"), dict) else {}
-    mode = collab.get("mode") if collab.get("mode") in MODES else None
-    if mode is None:
-        brief = _json(root / BRIEF)
-        mode = brief.get("mode") if isinstance(brief, dict) and brief.get("mode") in MODES \
-            else DEFAULT_MODE
+    brief, plan = _object(root / BRIEF), _object(root / PLAN)
+    mode = next((m for m in (collab.get("mode"), brief.get("mode")) if m in MODES), DEFAULT_MODE)
     info = game.get("game") if isinstance(game.get("game"), dict) else {}
     scope = info.get("scope") if info.get("scope") in ("jam", "indie", "aa", "aaa") else "indie"
+    deliverable = next((d for d in (brief.get("deliverable"), info.get("deliverable"))
+                        if d in DELIVERABLES), "full-game")
+    reach = str(plan.get("reach") or brief.get("reach") or "full")
     marker = read_marker(root)
     tracked = (path.is_file() or bool(marker)) and marker.get("enforce") is not False
-    return Context(root, game, mode, scope, skills_dir(), tracked)
+    return Context(root, game, mode, scope, skills_dir(), tracked, deliverable, reach)
+
+
+def _object(path: Path) -> dict:
+    data = _json(path)
+    return data if isinstance(data, dict) else {}
 
 
 def _json(path: Path):
@@ -192,10 +209,24 @@ def check_plan(ctx: Context) -> list[str]:
 
 
 def check_design(ctx: Context) -> list[str]:
+    problems = needs(ctx, COMPLETION) or run_script(
+        ctx, "game-completion", "check_completion.py", ["plan", "--json"])
+    if ctx.deliverable != "tech-demo":
+        problems += needs(ctx, CORE_LOOP) or run_script(
+            ctx, "fun-review", "fun_review.py",
+            ["loop", CORE_LOOP, "--scope", ctx.scope, "--json"])
+    if ctx.deliverable not in SMALL:
+        problems += _whole_game_design(ctx)
+    if ctx.has(BRIEF):
+        problems += needs(ctx, "docs/platform.json") or run_script(
+            ctx, "platform-profile", "check_platform.py",
+            ["plan", "docs/platform.json", "--brief", BRIEF, "--json"])
+    return problems
+
+
+def _whole_game_design(ctx: Context) -> list[str]:
     problems = needs(ctx, "docs/style-bible.md") or run_script(
         ctx, "game-soul", "check_soul.py", ["--json", "bible", "docs/style-bible.md"])
-    problems += needs(ctx, CORE_LOOP) or run_script(
-        ctx, "fun-review", "fun_review.py", ["loop", CORE_LOOP, "--scope", ctx.scope, "--json"])
     for path, key in (("docs/mechanics.json", "mechanics"), ("docs/menu-flow.json", "screens")):
         data = _json(ctx.root / path)
         if not ctx.has(path):
@@ -205,10 +236,6 @@ def check_design(ctx: Context) -> list[str]:
                             "from it")
     problems += needs(ctx, "docs/audio-map.json") or run_script(
         ctx, "audio-to-engine", "check_audio_map.py", ["plan", "docs/audio-map.json", "--json"])
-    if ctx.has(BRIEF):
-        problems += needs(ctx, "docs/platform.json") or run_script(
-            ctx, "platform-profile", "check_platform.py",
-            ["plan", "docs/platform.json", "--brief", BRIEF, "--json"])
     return problems
 
 
@@ -227,7 +254,8 @@ def check_played(ctx: Context) -> list[str]:
     from forjia.play.check import check
 
     try:
-        envelope = check([str(ctx.root / RUNS)], str(ctx.root / LEVELS), None, True)
+        envelope = check([str(ctx.root / RUNS)], str(ctx.root / LEVELS),
+                         TRIAL_LEVELS.get(ctx.reach), True)
     except ForjiaError as exc:
         return [exc.summary]
     return [] if envelope.ok else [str(p) for p in envelope.data.get("problems", [])] or [
@@ -238,6 +266,12 @@ def check_depth(ctx: Context) -> list[str]:
     missing = needs(ctx, CORE_LOOP, RUNS)
     return missing or run_script(ctx, "fun-review", "fun_review.py",
                                  ["depth", CORE_LOOP, RUNS, "--json"])
+
+
+def check_ending(ctx: Context) -> list[str]:
+    missing = needs(ctx, COMPLETION, RUNS)
+    return missing or run_script(ctx, "game-completion", "check_completion.py",
+                                 ["play", "--json"])
 
 
 def check_delivery(ctx: Context) -> list[str]:
@@ -279,6 +313,7 @@ def _problems_json(text: str):
 
 ALL = ("oneshot", "phased", "guided")
 RUN = ("oneshot", "phased")
+WHOLE = ("full-game", "demo")
 
 STAGES: tuple[Stage, ...] = (
     Stage("kickoff", "Kickoff: the person's answers, game.yaml and the brief", "gamedev-start",
@@ -291,28 +326,38 @@ STAGES: tuple[Stage, ...] = (
           f"`python <skills>/game-orchestrator/scripts/orchestrate.py init --brief {BRIEF} "
           f"--out {PLAN}`. Then work only on the tasks `orchestrate.py next` returns.",
           RUN, check_plan),
-    Stage("design", "Design before code: soul, core loop with its depth plan, mechanics, menus, "
-          "audio, platform", "game-orchestrator",
-          "Do the design tasks of the plan (or, step by step, the skills game-soul, fun-review "
+    Stage("design", "Design before code: what the request owes, soul, core loop with its depth "
+          "plan, mechanics, menus, audio, platform", "game-orchestrator",
+          "Do the design tasks of the plan (or, step by step, the skills game-completion (what "
+          "this full game, demo, tech demo or prototype owes, and how it ends), game-soul, "
+          "fun-review "
           "(core-loop card with progression, variation and choice ids), mechanics-design, "
-          "menu-system, audio-to-engine and platform-profile). Each file must pass its own "
+          "menu-system, audio-to-engine and platform-profile; a tech demo or a prototype needs "
+          "only the files listed below). Each file must pass its own "
           "check. Game code is refused until this stage passes.", ALL, check_design),
     Stage("fun", "The fun gate: a greybox the bot plays, judged before content",
           "find-the-fun",
           "Build the greybox of the core loop, play it with the bot and run find-the-fun's "
           f"gate until {FUN_GATE} says passed and confirmed by a fresh reviewer.",
-          ALL, check_fun),
+          ALL, check_fun, deliverables=(*WHOLE, "prototype")),
     Stage("played", "Every level finished by the bot, and the whole game", "playthrough-bot",
           f"Write the levels in {LEVELS}, build them, and play each one and the whole game with "
           "`forjia play run` until `forjia play check .forjia/bot-runs --levels "
-          f"{LEVELS} --full-game` passes.", ALL, check_played),
+          f"{LEVELS} --full-game` passes.", ALL, check_played, deliverables=WHOLE),
     Stage("depth", "Depth in play: progression, variations and choices met by the bot",
           "fun-review",
           "Make the game log a `progress` event at each progression step, a `context` event "
           "when each variation first appears and a `choice` event for each choice of "
           f"{CORE_LOOP}; build what is missing and replay until `fun_review.py depth` passes. "
           "An impressive first screen with nothing behind it is a demo, not a game.",
-          ALL, check_depth),
+          ALL, check_depth, deliverables=WHOLE),
+    Stage("ending", "The ending reached in play: the game is what the person asked for",
+          "game-completion",
+          f"Build what {COMPLETION} promises and log it (`ending` when an ending starts, `piece` "
+          "when a genre piece happens, `shown` for each item of a tech demo or prototype), then "
+          "play the route whose level is 'game' from the title through the climax to the ending "
+          "and on to the screen after it, until `check_completion.py play` passes. A good loop "
+          "that never ends is not a full game.", ALL, check_ending),
     Stage("delivery", "Delivery gate: feature QA, music heard, depth, credits",
           "release-checklist",
           "Run feature-qa (`qa_cases.py plan`, one bot run per case, `qa_cases.py check "
@@ -327,8 +372,8 @@ STAGES: tuple[Stage, ...] = (
 CODE_UNLOCKED_AFTER = "design"  # game code may be written once this stage passes
 
 
-def stages_for(mode: str) -> list[Stage]:
-    return [s for s in STAGES if mode in s.modes]
+def stages_for(mode: str, deliverable: str = "full-game") -> list[Stage]:
+    return [s for s in STAGES if mode in s.modes and deliverable in s.deliverables]
 
 
 def evaluate(ctx: Context, every: bool = False) -> dict:
@@ -337,7 +382,7 @@ def evaluate(ctx: Context, every: bool = False) -> dict:
     Later stages are `pending` (not checked) unless every=True.
     """
     rows, current = [], None
-    for stage in stages_for(ctx.mode):
+    for stage in stages_for(ctx.mode, ctx.deliverable):
         if current is not None and not every:
             rows.append({"id": stage.id, "title": stage.title, "state": "pending"})
             continue
@@ -349,6 +394,7 @@ def evaluate(ctx: Context, every: bool = False) -> dict:
                      "problems": problems[:MAX_PROBLEMS],
                      "more_problems": max(len(problems) - MAX_PROBLEMS, 0)})
     return {"root": str(ctx.root), "mode": ctx.mode, "scope": ctx.scope,
+            "deliverable": ctx.deliverable,
             "complete": current is None, "current": _current(current, rows),
             "code_unlocked": code_unlocked(rows), "stages": rows}
 
