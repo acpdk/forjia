@@ -410,4 +410,4 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_art_2d_styles.py::test_the_consoles_keep_their_colour_limits
 - Test: tests/skills/test_skill_art_2d_styles.py::test_smooth_terrain_joins_without_seams
 - Test: tests/skills/test_skill_art_2d_styles.py::test_every_style_family_has_a_2d_style
-- Not tested: whether the result looks real or beautiful, and the import into Godot, Unity and Unreal (D45, D48)
+- Not tested: whether the result looks real or beautiful, and the import into Godot, Unity and Unreal (D48)
