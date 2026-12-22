@@ -21,8 +21,15 @@
    progression step reached, every variation seen, every choice taken two ways, the loop
    repeated with two kinds of success. A first screen that looks impressive with nothing
    behind it fails.
-4. Credits: a CREDITS file (CREDITS, CREDITS.md or CREDITS.txt) at the project root with text,
+4. Completion (game-completion): docs/completion.json covers what the person asked for and the
+   bot proved it (check_completion.py play, rerun here): one run from the title through the
+   opening, middle and climax to an ending and the screen after it, every ending, the lose
+   screen and every piece of the genre met. A good loop with no end fails.
+5. Credits: a CREDITS file (CREDITS, CREDITS.md or CREDITS.txt) at the project root with text,
    not only a heading; with --build, also a CREDITS file inside the build folder or zip.
+
+A tech demo or a prototype (the brief's `deliverable`) owes only 4 and 5: every item it promised
+to show worked in a bot run, and the credits.
 
 Usage:
   delivery_gate.py [--root DIR] [--runs DIR ...] [--build DIR] [--json]
@@ -334,6 +341,25 @@ def depth_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], 
     return problems + found, [], data
 
 
+# ------------------------------------------------------------------ completion
+
+
+def completion_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], dict]:
+    completion = sibling("game-completion", "check_completion")
+    try:
+        return completion.play_problems(root, runs), [], completion.asked(root)
+    except completion.InputError as exc:
+        return [str(exc)], [], {}
+
+
+def owes_whole_game(root: Path) -> bool:
+    completion = sibling("game-completion", "check_completion")
+    try:
+        return completion.asked(root)["deliverable"] not in completion.SMALL
+    except completion.InputError:
+        return True  # an unreadable request is checked as the strictest
+
+
 # ------------------------------------------------------------------ credits
 
 
@@ -382,12 +408,12 @@ def gate(root: Path, runs: list[Path] | None = None, build: Path | None = None) 
     if not root.is_dir():
         raise InputError(f"project folder not found: {root}")
     runs = runs or [root / RUNS]
+    whole = (("feature_qa", qa_problems), ("music", music_problems), ("depth", depth_problems))
+    found = [(name, check(root, runs)) for name, check in whole] if owes_whole_game(root) else []
+    found += [("completion", completion_problems(root, runs)),
+              ("credits", credit_problems(root, build))]
     checks = {}
-    for name, (problems, warnings, data) in (
-            ("feature_qa", qa_problems(root, runs)),
-            ("music", music_problems(root, runs)),
-            ("depth", depth_problems(root, runs)),
-            ("credits", credit_problems(root, build))):
+    for name, (problems, warnings, data) in found:
         checks[name] = {"ok": not problems, "problems": problems, "warnings": warnings, **data}
     problems = [f"{name}: {p}" for name, c in checks.items() for p in c["problems"]]
     warnings = [f"{name}: {w}" for name, c in checks.items() for w in c["warnings"]]
@@ -410,8 +436,8 @@ def main(argv: list[str] | None = None) -> int:
         result, code = {"ok": False, "summary": str(exc), "problems": [], "warnings": []}, 2
     else:
         failed = [n for n, c in result["checks"].items() if not c["ok"]]
-        result["summary"] = ("The game may be delivered: feature QA proven, music heard, "
-                             "depth shown in play, credits present." if result["ok"] else
+        result["summary"] = (f"It may be delivered: {', '.join(result['checks'])} passed."
+                             if result["ok"] else
                              f"Delivery blocked: {', '.join(failed)} failed.")
         code = 0 if result["ok"] else 1
     next_step = None if code == 0 else (

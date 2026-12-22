@@ -838,7 +838,8 @@ def test_brief_without_budget_runs_balanced_and_a_bad_budget_is_refused(tmp_path
 
 @pytest.mark.parametrize(("genre", "skill"), [
     ("metroidvania", "metroidvania"), ("RTS", "strategy-rts"), ("fighting", "fighting-game"),
-    ("Racing", "racing"), ("stealth", "stealth"), ("kart racing", "racing")])
+    ("Racing", "racing"), ("stealth", "stealth"), ("kart racing", "racing"),
+    ("action roguelite", "roguelike"), ("roguelike deckbuilder", "card-game")])
 def test_genre_names_reach_their_genre_skill(tmp_path, genre, skill):
     brief = brief_of()
     brief["genre"] = genre
@@ -942,7 +943,74 @@ def test_final_review_is_done_only_when_the_delivery_gate_passes(tmp_path):
 
 def test_the_gate_reads_the_project_that_holds_the_plan(tmp_path):
     root = make_project(tmp_path / "game")
-    brief, plan = init(root / ".forjia", brief_of("jam-2d-web"))
+    # the fixture's contract is a roguelike's
+    brief, plan = init(root / ".forjia", {**brief_of("jam-2d-web"), "genre": "roguelike"})
     code, out = run("report", plan, "--brief", brief, "--out", tmp_path / "report.md")
     assert code == 1 and out["data"]["unfinished"]  # the plan is new, the game is not
     assert out["data"]["delivery_gate"]["ok"], out
+
+
+def small_brief(kind):
+    brief = brief_of("jam-2d-web")
+    brief.update(deliverable=kind, deliverable_asked=f"just a {kind}")
+    for key in ("soul", "style_family"):
+        brief.pop(key)
+    return brief
+
+
+@pytest.mark.parametrize(("change", "expected"), [
+    ({"deliverable": None}, "'deliverable' must say"),
+    ({"deliverable": "teaser"}, "'deliverable' must say"),
+    ({"deliverable": "demo"}, "'deliverable_asked' must quote"),
+    ({"deliverable": "tech-demo", "deliverable_asked": "a tech demo", "reach": "one-level"},
+     "uses full")])
+def test_the_brief_says_what_was_asked_for(tmp_path, change, expected):
+    path = tmp_path / "brief.json"
+    path.write_text(json.dumps({**brief_of(), **change}), encoding="utf-8")
+    code, out = run("check-brief", path)
+    assert code == 1 and any(expected in p for p in out["data"]["problems"]), out
+
+
+@pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
+def test_every_plan_writes_the_contract_before_code_and_proves_the_ending(tmp_path, brief):
+    _, plan = init(tmp_path, json.loads(brief.read_text(encoding="utf-8")))
+    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    assert tasks["completion-contract"]["essential"]
+    assert "completion-contract" in tasks["core-loop"]["depends"]
+    assert any("check_completion.py play" in a for a in tasks["integration"]["accept"])
+    assert "showcase" not in tasks
+
+
+@pytest.mark.parametrize("mode", ["oneshot", "phased"])
+@pytest.mark.parametrize(("kind", "has", "lacks"), [
+    ("tech-demo", "showcase", {"core-loop", "fun-gate", "music", "level-01", "menus", "story"}),
+    ("prototype", "fun-gate", {"showcase", "music", "level-01", "menus", "story"})])
+def test_a_small_request_gets_a_small_plan_that_finishes(tmp_path, kind, has, lacks, mode):
+    brief, plan = init(tmp_path, {**small_brief(kind), "mode": mode})
+    ids = {t["id"] for t in load(plan)["tasks"]}
+    assert has in ids and not ids & lacks and len(ids) < 15
+    assert {"completion-contract", "small-build", "final-review"} <= ids
+    final = next(t for t in load(plan)["tasks"] if t["id"] == "small-build")
+    assert has in final["depends"]
+    make_project(tmp_path)
+    contract = {"deliverable": kind, "question": "Is hopping fun?",
+                "shows": [{"id": "hop", "what": "the hop", "pass": "seen in the capture"}]}
+    (tmp_path / "docs/completion.json").write_text(json.dumps(contract), encoding="utf-8")
+    log = tmp_path / ".forjia/bot-runs/final-review/game/events.jsonl"
+    log.write_text(json.dumps({"t": 1, "event": "shown", "id": "hop"}), encoding="utf-8")
+    (tmp_path / ".forjia/brief.json").write_text(brief.read_text(encoding="utf-8"),
+                                                 encoding="utf-8")
+    drive(plan)
+    code, out = run("report", plan, "--brief", brief, "--out", tmp_path / "report.md",
+                    "--root", tmp_path)
+    assert code == 0, out
+    report = (tmp_path / "report.md").read_text(encoding="utf-8")
+    assert f"This is a {kind}, as you asked" in report and "The soul of the game" not in report
+
+
+def test_extending_a_trial_rewrites_its_contract(tmp_path):
+    brief, plan = init(tmp_path, {**brief_of(), "reach": "one-level"})
+    assert run("extend", plan, "--brief", brief)[0] == 0
+    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    assert "completion-contract-full" in tasks["integration"]["depends"]
+    assert tasks["completion-contract-full"]["owns"] == ["docs/completion.json"]

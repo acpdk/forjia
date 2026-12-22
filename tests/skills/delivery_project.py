@@ -2,7 +2,7 @@
 time: a mechanics sheet and a menu flow, the feature-qa plan built from them, one route and one
 winning bot run per case, the coverage report, an audio map with its cues in the bot log, the
 bridge's measure of the sound output, the core-loop card with its progression proven in the bot
-log, and CREDITS.md."""
+log, the completion contract with its ending and genre pieces reached in play, and CREDITS.md."""
 
 import json
 import subprocess
@@ -11,6 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 QA = ROOT / "skills/feature-qa/scripts/qa_cases.py"
+CONTRACT = json.loads((ROOT / "skills/game-completion/assets/completion.json")
+                      .read_text(encoding="utf-8"))
 GATE = ROOT / "skills/release-checklist/scripts/delivery_gate.py"
 CARD = json.loads((ROOT / "skills/fun-review/assets/core-loop.json").read_text(encoding="utf-8"))
 
@@ -84,7 +86,10 @@ def music_events(run: str = "game") -> list[dict]:
             {"run": run, "t": 16.1, "event": "audio", "kind": "music", "file": "mus_play.ogg"},
             *depth_events(run),
             {"run": run, "t": 20.0, "event": "state", "state": "ending"},
-            {"run": run, "t": 21.0, "event": "run_end", "result": "win"}]
+            {"run": run, "t": 20.0, "event": "ending", "id": "lamp-lit"},
+            {"run": run, "t": 28.0, "event": "state", "state": "title"},
+            {"run": run, "t": 28.1, "event": "audio", "kind": "music", "file": "mus_title.ogg"},
+            {"run": run, "t": 32.0, "event": "run_end", "result": "win"}]
 
 
 def depth_events(run: str = "game") -> list[dict]:
@@ -98,6 +103,8 @@ def depth_events(run: str = "game") -> list[dict]:
                for option in ("a", "b")]
     events += [{"run": run, "t": 9.0 + i / 10, "event": "success", "what": f"secret-{i % 2}"}
                for i in range(4)]
+    events += [{"run": run, "t": 10.0 + i / 10, "event": "piece", "id": piece["id"]}
+               for i, piece in enumerate(CONTRACT["pieces"]) if "how" in piece]
     return events
 
 
@@ -113,7 +120,9 @@ def make_project(root: Path, longest_s: float = 14.0, engine: str = "web",
     write(root / "docs/menu-flow.json", MENUS)
     write(root / "docs/audio-map.json", AUDIO_MAP)
     write(root / "docs/core-loop.json", CARD)
-    write(root / "game.yaml", "game:\n  name: Lantern Keeper\n  scope: indie\n")
+    write(root / "docs/completion.json", CONTRACT)
+    write(root / "game.yaml", "game:\n  name: Lantern Keeper\n  scope: indie\n"
+          "  genre: roguelike\n")
     code, out = qa(root, "plan", "--mechanics", "docs/mechanics.json",
                    "--menus", "docs/menu-flow.json")
     assert code == 0, out

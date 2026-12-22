@@ -32,7 +32,7 @@ its token `budget`, which sets `max_attempts` (max 4, balanced 3, min 2).
 
 | Field | Meaning |
 |---|---|
-| `phase` | One of the eight phases. Every phase has at least one task: the run goes from setup to release in one go. |
+| `phase` | One of the eight phases. Every phase has at least one task: the run goes from setup to release in one go (a tech demo or a prototype has only the phases it needs). |
 | `role` | `designer`, `programmer`, `artist`, `audio`, `ui`, `qa` or `reviewer`; picks the worker brief in `references/roles.md`. `orchestrator` marks a phase stop of a phased run: no worker, the orchestrator asks the person its `ask` list. |
 | `ask` | Phase stops only: the key questions, one to three. A stop owns no paths, so it runs alone, and every task of a later phase waits for it. |
 | `skills` | Skills the worker loads, in order. Only these: a small context per worker keeps long runs sharp. |

@@ -69,6 +69,7 @@ starts, and none is asked again later; a phased run only adds the key cards of i
 |---|---|---|
 | How do you want to build it? | one shot: you answer everything now and I build the whole game without stopping / by phases: I build each phase alone and at its end ask you only the key choices, as cards / step by step: I ask at each creative choice | *Always*, first; store in `game.yaml` `collaboration.mode` (`oneshot`, `phased` or `guided`) and the brief's `mode` |
 | How much should I build first? | the whole game, every level start to finish / one test level, finished with art, music and polish, so you see if it convinces you / a few levels (the first 3) that show the progression | *Always* in one shot and by phases, right after the mode card; store as the brief's `reach` (`full`, `one-level`, `few-levels`) |
+| What do you want to have at the end? | a full game: it starts, grows and ends, at the size you chose / a demo: one part, polished, that closes by inviting to the rest / a tech demo: one technical thing shown working, no story or levels / a prototype: a rough test of whether an idea works | When the person's words leave it open ("a demo" alone does); with no hint it is a full game. Store as the brief's `deliverable` (`full-game`, `demo`, `tech-demo`, `prototype`), their words as `deliverable_asked`, and `game.deliverable` in `game.yaml` (`game-completion`) |
 | How involved do you want to be? | normal: a card at each creative choice / many: also details and visible trade-offs / few: only the big choices | *Always* in step-by-step (`guided`) mode, second; store in `collaboration.questions`. Not asked in one shot or by phases |
 | What true thing of yours is the seed? | open answer, with three prompts: something you lived / something you are obsessed with / a real place you know well | *Always*, right after the idea; store as the brief's `soul.seed` in their words |
 | What should the player feel? | three emotions past the five obvious ones for the pitch, built from the seed / Other | *Always*, after the seed; store as `soul.core_emotion` |
@@ -151,13 +152,14 @@ starts, and none is asked again later; a phased run only adds the key cards of i
    `game-sheet-template` and set the first milestone with `scope-and-milestones`; for jam, write
    the one-page pitch only. In every scope, no code is written before the core-loop card passes
    (`fun-review`): the loop, why it is fun, reference games (start from the person's loved
-   references) and every core anti-pattern answered. One shot or phased: skip this step; those
+   references) and every core anti-pattern answered; then `game-completion` writes what the
+   delivery owes and how it ends. One shot or phased: skip this step; those
    are tasks in the plan (`mechanics` writes the card).
 10. **Verify.** Run `verify` steps 2–5 on the empty project (it must open headless and log no
    errors), then `forjia doctor`. Report with the plain-language summary below.
 11. **Handoff (one shot or phased).** Write `.forjia/brief.json` from the answers
     (format in the `game-orchestrator` skill, `brief-format` reference), with today's date,
-    `mode` and `reach`, the `soul` object (seed verbatim, core emotion, odd rule, the person's
+    `mode`, `reach`, `deliverable` with the words that ask for it, the `soul` object (seed verbatim, core emotion, odd rule, the person's
     details and banned clichés, `seed_source`) and the `platform` profiles from the device and
     screen cards, then
     `python <skills>/game-orchestrator/scripts/orchestrate.py check-brief .forjia/brief.json`

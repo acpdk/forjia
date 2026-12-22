@@ -141,6 +141,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Determinism | lockstep, replays drift, desync, fixed point, checksums | `deterministic-simulation` |
 | Story | world, lore, factions, themes | `worldbuilding-and-story` |
 | Structure | branching, choices, story graph | `narrative-structure` |
+| Finished game | "it has no ending", "feels like a demo", "make a tech demo", "make it the full game" | `game-completion`, then `endings` |
 | Ending | "how does it end", multiple endings, final boss as climax | `endings` |
 | Quests | missions, side quests, journal | `quest-design` |
 | Dialogue | lines, barks, voice, choices | `dialogue-writing`, then `dialogue-systems` to implement |

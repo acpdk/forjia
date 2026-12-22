@@ -148,6 +148,7 @@ that every ending can be reached and depends on choices the player really made."
 ## Related skills
 
 - `narrative-structure`: the branching pattern and graph format.
+- `game-completion`: whether this delivery owes an ending, and the bot proof it is reached.
 - `worldbuilding-and-story`: theme question the ending answers.
 - `cinematics-and-camera`: shots for the non-playable parts.
 - `adaptive-music`: the musical arc of the finale.

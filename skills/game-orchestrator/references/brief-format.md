@@ -11,6 +11,8 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
   "pitch": "A lighthouse keeper defends the coast from storms that carry memories.",
   "player_experience": "Calm tension: every detour into the dark might pay off.",
   "core_loop": "Explore a floor, ration lamp oil, find secrets that refill it, climb.",
+  "deliverable": "full-game",
+  "deliverable_asked": "I want a game people can finish in an evening",
   "scope": "indie",
   "dims": "3d",
   "genre": "platformer",
@@ -61,6 +63,7 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
 | Field | Meaning |
 |---|---|
 | `game`, `pitch`, `scope`, `dims`, `engine`, `targets` | Same values as `game.yaml`. |
+| `deliverable`, `deliverable_asked` | Required. What the person asked for: `full-game`, `demo`, `tech-demo` or `prototype` (`game-completion`), and their words that say so, quoted; the quote is required for anything but a full game. It decides the tasks of the plan and what the delivery gate asks. A `tech-demo` needs no `core_loop`, and a `tech-demo` or `prototype` needs no `soul` or `style_family`. |
 | `platform` | Required. One profile per device the game is designed for: `device` (`pc` or `mobile`), `orientation` (`landscape`, or `portrait` for a phone game held upright) and `resolutions` (`WIDTHxHEIGHT`, the first is the base the UI is laid out at). Default when the person did not choose: one PC profile, landscape, `1920x1080`. A phone target (`android`, `ios`) needs a mobile profile, a mobile profile needs `android`, `ios` or `web` (a phone browser game), and each profile is designed for its device, not ported (`platform-profile`). The `platform-plan` task turns it into `docs/platform.json`. |
 | `art_style`, `style_family` | The look in the person's words, and the one style family (`art-style-profiles`: `pixel-art`, `illustrated-2d`, `low-poly`, `cartoon`, `toon`, `hand-painted`, `voxel`, `retro-3d`, `realistic`, `stylized-realism`, `anime-3d`, `hd-2d`, `vector-flat`, `silhouette`, `painterly-3d`, `papercraft`, `noir`, `retro-console`) whose profile every art task follows, and whose target (six pillars, `style-targets.md` reference) the art direction, each level and the final review are scored against. Required: the family must suit `dims`. The person's reference captures go in `docs/style-references/` and set the target's band. Same values as `game.yaml`. |
 | `visual_target` | Optional. `aaa` when the person asked for a AAA, "triple A" or big-studio look: every art, lighting and post task aims at the AAA target (`art-style-profiles`, `aaa-target.md` reference), and the art direction, each level and the final review are scored against it with `forjia review visual --target aaa` (`visual-review`). Needs `dims` `3d` and `style_family` `realistic`. A goal, not a promise: the report gives the measured gap. Absent: the style family's own target. |

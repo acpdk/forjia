@@ -1,0 +1,464 @@
+{
+ "_comment": "The pieces players expect of each genre, by common practice. core: a full game never drops it without another piece that does its job. aliases: words people use for the genre. skill: the genre skill loaded for it, or null. Read by check_completion.py; orchestrate.py uses the same names to pick the genre skill.",
+ "genres": {
+  "roguelike": {
+   "skill": "roguelike",
+   "aliases": [
+    "roguelite",
+    "rogue like",
+    "rogue lite",
+    "dungeon crawler"
+   ],
+   "pieces": [
+    {"id": "run-goal", "what": "a final boss, floor or gate that wins the run", "core": true},
+    {"id": "permadeath", "what": "death ends the run and a new one starts from the beginning", "core": true},
+    {"id": "run-variation", "what": "layout, enemies or rewards change between runs", "core": true},
+    {"id": "build-choice", "what": "the player picks between upgrades or items that change how the run plays", "core": true},
+    {"id": "meta-progress", "what": "something survives the run: an unlock, a character, a starting choice", "core": false},
+    {"id": "run-summary", "what": "an end-of-run screen with depth, cause and what was unlocked", "core": false},
+    {"id": "post-win", "what": "a harder mode or new goal after the first win", "core": false}
+   ]
+  },
+  "horde-survival": {
+   "skill": "roguelike",
+   "aliases": [
+    "survivors like",
+    "survivor like",
+    "survivorslike",
+    "bullet heaven",
+    "wave survival"
+   ],
+   "pieces": [
+    {"id": "run-goal", "what": "a time, wave or boss that wins the run", "core": true},
+    {"id": "rising-waves", "what": "waves grow in number and kind", "core": true},
+    {"id": "level-up-choice", "what": "levelling up offers a choice between upgrades", "core": true},
+    {"id": "build-synergy", "what": "two upgrades combine into something new", "core": false},
+    {"id": "meta-progress", "what": "something survives the run", "core": false}
+   ]
+  },
+  "platformer": {
+   "skill": "platformer",
+   "aliases": [
+    "platform game",
+    "precision platformer"
+   ],
+   "pieces": [
+    {"id": "movement-mastery", "what": "a movement skill that later levels demand more of", "core": true},
+    {"id": "checkpoints", "what": "a fall or death returns the player to a near checkpoint", "core": true},
+    {"id": "final-challenge", "what": "a last level or boss that uses every movement skill", "core": true},
+    {"id": "optional-collectible", "what": "optional pickups off the main path", "core": false}
+   ]
+  },
+  "metroidvania": {
+   "skill": "metroidvania",
+   "aliases": [
+    "metroid like"
+   ],
+   "pieces": [
+    {"id": "ability-gate", "what": "an ability opens places seen earlier", "core": true},
+    {"id": "backtracking", "what": "the player returns to an old area with a new ability", "core": true},
+    {"id": "map", "what": "a map that fills as the player explores", "core": true},
+    {"id": "final-boss", "what": "a last boss or gate that needs the abilities found", "core": true},
+    {"id": "shortcut", "what": "an opened shortcut joins two areas", "core": false}
+   ]
+  },
+  "rpg": {
+   "skill": "rpg",
+   "aliases": [
+    "role playing",
+    "role playing game",
+    "jrpg",
+    "action rpg",
+    "arpg",
+    "crpg"
+   ],
+   "pieces": [
+    {"id": "character-growth", "what": "the character grows through levels, skills or equipment", "core": true},
+    {"id": "build-choice", "what": "the player chooses how the character grows", "core": true},
+    {"id": "main-quest", "what": "one main quest that starts, turns and is resolved", "core": true},
+    {"id": "final-boss", "what": "a last confrontation that tests the build", "core": true},
+    {"id": "side-quest", "what": "an optional quest with its own ending", "core": false},
+    {"id": "npc-reaction", "what": "a character reacts to what the player did", "core": false}
+   ]
+  },
+  "soulslike": {
+   "skill": "rpg",
+   "aliases": [
+    "souls like",
+    "soulsborne"
+   ],
+   "pieces": [
+    {"id": "readable-enemies", "what": "enemies with learnable, telegraphed attacks", "core": true},
+    {"id": "rest-points", "what": "rest points that refill the player and bring enemies back", "core": true},
+    {"id": "death-stake", "what": "death costs something the player can recover", "core": true},
+    {"id": "final-boss", "what": "a last boss that ends the game", "core": true},
+    {"id": "shortcut", "what": "an opened shortcut back to a rest point", "core": false}
+   ]
+  },
+  "adventure": {
+   "skill": null,
+   "aliases": [
+    "action adventure",
+    "narrative adventure",
+    "story adventure",
+    "point and click",
+    "graphic adventure"
+   ],
+   "pieces": [
+    {"id": "main-goal", "what": "a goal given at the start and resolved at the end", "core": true},
+    {"id": "obstacle-variety", "what": "at least two kinds of obstacle (puzzle, traversal, fight, talk)", "core": true},
+    {"id": "key-item-or-ability", "what": "something found that changes what the player can do or reach", "core": true},
+    {"id": "climax", "what": "a last obstacle that uses what was learned", "core": true},
+    {"id": "optional-discovery", "what": "something to find off the main path", "core": false}
+   ]
+  },
+  "narrative": {
+   "skill": "visual-novel",
+   "aliases": [
+    "visual novel",
+    "interactive fiction",
+    "narrative game",
+    "story game",
+    "dating sim",
+    "otome"
+   ],
+   "pieces": [
+    {"id": "central-question", "what": "a question raised in the first scenes and answered at the end", "core": true},
+    {"id": "meaningful-choice", "what": "a choice whose effect the player sees later", "core": true},
+    {"id": "character-change", "what": "a character ends different from how they began", "core": true},
+    {"id": "resolution", "what": "the last scenes resolve the central conflict", "core": true},
+    {"id": "backlog-or-replay", "what": "past lines or branches can be read again", "core": false}
+   ]
+  },
+  "walking-sim": {
+   "skill": null,
+   "aliases": [
+    "walking simulator",
+    "exploration game"
+   ],
+   "pieces": [
+    {"id": "discovery-order", "what": "places or objects that build one story", "core": true},
+    {"id": "mystery-resolved", "what": "the question behind the place is answered at the end", "core": true},
+    {"id": "optional-discovery", "what": "details off the main path", "core": false}
+   ]
+  },
+  "puzzle": {
+   "skill": "puzzle",
+   "aliases": [
+    "puzzler",
+    "sokoban",
+    "match 3",
+    "match three"
+   ],
+   "pieces": [
+    {"id": "rule-taught", "what": "each rule is taught by a puzzle, not by text", "core": true},
+    {"id": "rule-combined", "what": "a later puzzle combines rules", "core": true},
+    {"id": "undo-or-reset", "what": "the player can undo or reset at once", "core": true},
+    {"id": "final-puzzle", "what": "a last puzzle that needs everything taught", "core": true},
+    {"id": "optional-hard-puzzle", "what": "optional harder puzzles", "core": false}
+   ]
+  },
+  "horror": {
+   "skill": null,
+   "aliases": [
+    "survival horror",
+    "psychological horror"
+   ],
+   "pieces": [
+    {"id": "threat", "what": "a threat the player must avoid or face", "core": true},
+    {"id": "tension-release", "what": "safe moments between tense ones", "core": true},
+    {"id": "scarcity", "what": "something the player must ration: light, ammo, breath, time", "core": true},
+    {"id": "final-escape", "what": "a last confrontation or escape that ends the threat or the character", "core": true},
+    {"id": "environment-story", "what": "the place tells what happened", "core": false}
+   ]
+  },
+  "stealth": {
+   "skill": "stealth",
+   "aliases": [],
+   "pieces": [
+    {"id": "detection-states", "what": "guards move through readable states: unaware, suspicious, alert", "core": true},
+    {"id": "escape-route", "what": "being seen can be recovered from", "core": true},
+    {"id": "tools", "what": "at least two ways past a guard", "core": true},
+    {"id": "final-infiltration", "what": "a last objective that uses every tool", "core": true}
+   ]
+  },
+  "fps-shooter": {
+   "skill": "fps-shooter",
+   "aliases": [
+    "fps",
+    "shooter",
+    "first person shooter",
+    "third person shooter",
+    "boomer shooter"
+   ],
+   "pieces": [
+    {"id": "weapon-roles", "what": "weapons with different uses", "core": true},
+    {"id": "enemy-roles", "what": "enemies that ask for different answers", "core": true},
+    {"id": "arena-escalation", "what": "fights that grow in mix and size", "core": true},
+    {"id": "final-fight", "what": "a last fight or boss that ends the campaign or match", "core": true},
+    {"id": "resupply", "what": "ammo and health are found by moving", "core": false}
+   ]
+  },
+  "shoot-em-up": {
+   "skill": null,
+   "aliases": [
+    "shmup",
+    "bullet hell",
+    "twin stick",
+    "twin stick shooter"
+   ],
+   "pieces": [
+    {"id": "enemy-patterns", "what": "readable enemy and bullet patterns", "core": true},
+    {"id": "power-up", "what": "a weapon or power that changes the shot", "core": true},
+    {"id": "stage-boss", "what": "a boss closes a stage", "core": true},
+    {"id": "score", "what": "a score or rank worth beating", "core": true}
+   ]
+  },
+  "survival-crafting": {
+   "skill": "survival-crafting",
+   "aliases": [
+    "survival",
+    "crafting",
+    "survival game"
+   ],
+   "pieces": [
+    {"id": "needs", "what": "needs that push the player to act", "core": true},
+    {"id": "crafting-tiers", "what": "crafted tools open the next tier", "core": true},
+    {"id": "shelter-or-base", "what": "a place the player builds or improves", "core": true},
+    {"id": "escape-or-goal", "what": "a long goal that ends the survival: escape, repair, summon", "core": true},
+    {"id": "world-threat", "what": "a threat that grows with time", "core": false}
+   ]
+  },
+  "strategy": {
+   "skill": "strategy-rts",
+   "aliases": [
+    "strategy rts",
+    "rts",
+    "4x",
+    "tactics",
+    "turn based strategy",
+    "real time strategy",
+    "tactical"
+   ],
+   "pieces": [
+    {"id": "victory-condition", "what": "a stated condition that wins the match or mission", "core": true},
+    {"id": "counters", "what": "every unit or option has an answer", "core": true},
+    {"id": "resource-decision", "what": "resources force a choice", "core": true},
+    {"id": "opponent", "what": "an opponent that pursues its own victory", "core": true},
+    {"id": "campaign-escalation", "what": "missions add units or rules", "core": false}
+   ]
+  },
+  "tower-defense": {
+   "skill": "tower-defense",
+   "aliases": [
+    "tower defence"
+   ],
+   "pieces": [
+    {"id": "wave-escalation", "what": "waves grow in number and kind", "core": true},
+    {"id": "tower-roles", "what": "towers with different uses", "core": true},
+    {"id": "upgrade-choice", "what": "money is spent on one of several upgrades", "core": true},
+    {"id": "final-wave", "what": "a last wave or boss that wins the map", "core": true},
+    {"id": "lives", "what": "a leak costs a life and losing them all ends the map", "core": false}
+   ]
+  },
+  "card-game": {
+   "skill": "card-game",
+   "aliases": [
+    "deckbuilder",
+    "deck builder",
+    "deck building",
+    "card battler",
+    "ccg",
+    "tcg"
+   ],
+   "pieces": [
+    {"id": "deck-change", "what": "the deck changes through the player's choices", "core": true},
+    {"id": "card-synergy", "what": "cards combine", "core": true},
+    {"id": "opponent-intent", "what": "the opponent's next move or rules can be read", "core": true},
+    {"id": "final-opponent", "what": "a last opponent or target that wins the run or match", "core": true}
+   ]
+  },
+  "racing": {
+   "skill": "racing",
+   "aliases": [
+    "racer",
+    "kart racing",
+    "kart",
+    "driving"
+   ],
+   "pieces": [
+    {"id": "laps-and-finish", "what": "a start, laps or a course and a finish line", "core": true},
+    {"id": "rivals-or-clock", "what": "rivals or a time to beat", "core": true},
+    {"id": "results", "what": "a results screen with position and times", "core": true},
+    {"id": "championship-end", "what": "a last race, cup or rank that closes the game", "core": true},
+    {"id": "handling-choice", "what": "vehicles or setups that drive differently", "core": false}
+   ]
+  },
+  "fighting-game": {
+   "skill": "fighting-game",
+   "aliases": [
+    "fighting",
+    "fighter",
+    "versus fighter"
+   ],
+   "pieces": [
+    {"id": "round-structure", "what": "rounds with a winner and a match end", "core": true},
+    {"id": "move-roles", "what": "strike, block and throw answer each other", "core": true},
+    {"id": "character-difference", "what": "characters who play differently, or a move set with styles", "core": true},
+    {"id": "ladder-end", "what": "an arcade ladder or last rival with its ending", "core": true}
+   ]
+  },
+  "beat-em-up": {
+   "skill": null,
+   "aliases": [
+    "brawler",
+    "hack and slash",
+    "action game"
+   ],
+   "pieces": [
+    {"id": "move-variety", "what": "at least three attacks with different uses", "core": true},
+    {"id": "enemy-roles", "what": "enemies that ask for different answers", "core": true},
+    {"id": "stage-boss", "what": "a boss closes a stage", "core": true},
+    {"id": "final-boss", "what": "a last boss that ends the game", "core": true}
+   ]
+  },
+  "arcade": {
+   "skill": null,
+   "aliases": [
+    "arcade game",
+    "score attack",
+    "one button",
+    "endless runner",
+    "runner"
+   ],
+   "pieces": [
+    {"id": "score", "what": "a score shown during and after the run", "core": true},
+    {"id": "difficulty-ramp", "what": "the run gets harder with time or score", "core": true},
+    {"id": "best-score", "what": "the best score is kept and shown", "core": true},
+    {"id": "fast-retry", "what": "a new run starts within seconds", "core": true},
+    {"id": "milestones", "what": "named goals inside the run", "core": false}
+   ]
+  },
+  "rhythm": {
+   "skill": null,
+   "aliases": [
+    "rhythm game",
+    "music game"
+   ],
+   "pieces": [
+    {"id": "beat-sync", "what": "input is judged against the beat", "core": true},
+    {"id": "judgement", "what": "each input gives a readable grade", "core": true},
+    {"id": "song-end", "what": "a song ends with results", "core": true},
+    {"id": "final-song", "what": "a last song or set that closes the game", "core": true}
+   ]
+  },
+  "sports": {
+   "skill": null,
+   "aliases": [
+    "sport",
+    "football",
+    "soccer",
+    "golf",
+    "basketball",
+    "tennis"
+   ],
+   "pieces": [
+    {"id": "rules-and-score", "what": "the sport's scoring and fouls", "core": true},
+    {"id": "match-end", "what": "a match ends with a winner", "core": true},
+    {"id": "opponent", "what": "an opponent that plays to win", "core": true},
+    {"id": "competition-end", "what": "a cup, season or last match that closes the game", "core": true}
+   ]
+  },
+  "management": {
+   "skill": null,
+   "aliases": [
+    "tycoon",
+    "simulation",
+    "simulator",
+    "city builder",
+    "colony sim",
+    "farming",
+    "farming sim",
+    "life sim",
+    "management sim"
+   ],
+   "pieces": [
+    {"id": "resource-loop", "what": "income and costs the player balances", "core": true},
+    {"id": "growth-goals", "what": "stated goals that open new things", "core": true},
+    {"id": "setback", "what": "something can go wrong and be recovered", "core": true},
+    {"id": "long-goal", "what": "a goal that completes the game, after which play may go on", "core": true},
+    {"id": "visitor-or-people", "what": "people react to how the place is run", "core": false}
+   ]
+  },
+  "idle": {
+   "skill": null,
+   "aliases": [
+    "incremental",
+    "clicker",
+    "idle game"
+   ],
+   "pieces": [
+    {"id": "automation", "what": "what was manual becomes automatic", "core": true},
+    {"id": "new-layer", "what": "a new layer changes the choices", "core": true},
+    {"id": "offline-or-save", "what": "progress is kept", "core": true},
+    {"id": "final-goal", "what": "a last goal that completes the game", "core": true}
+   ]
+  },
+  "sandbox": {
+   "skill": null,
+   "aliases": [
+    "creative game",
+    "building game",
+    "voxel sandbox"
+   ],
+   "pieces": [
+    {"id": "creation-tools", "what": "tools that make something the player keeps", "core": true},
+    {"id": "save-creations", "what": "creations are saved and loaded", "core": true},
+    {"id": "optional-goals", "what": "goals for players who want direction", "core": true},
+    {"id": "final-goal", "what": "a goal that completes the game, after which play may go on", "core": true}
+   ]
+  },
+  "party": {
+   "skill": null,
+   "aliases": [
+    "party game",
+    "minigames",
+    "mini games",
+    "couch game"
+   ],
+   "pieces": [
+    {"id": "players", "what": "every player acts at the same time or in short turns", "core": true},
+    {"id": "round-results", "what": "each round shows who won", "core": true},
+    {"id": "game-variety", "what": "several different rounds", "core": true},
+    {"id": "overall-winner", "what": "a match with one overall winner", "core": true}
+   ]
+  },
+  "trivia": {
+   "skill": null,
+   "aliases": [
+    "quiz",
+    "quiz game",
+    "trivia game",
+    "word game"
+   ],
+   "pieces": [
+    {"id": "question-pool", "what": "enough questions that a second game differs", "core": true},
+    {"id": "answer-feedback", "what": "each answer shows right or wrong and why", "core": true},
+    {"id": "final-result", "what": "a last round and a final result", "core": true}
+   ]
+  },
+  "educational": {
+   "skill": null,
+   "aliases": [
+    "learning game",
+    "edutainment",
+    "serious game"
+   ],
+   "pieces": [
+    {"id": "learning-goal", "what": "one thing the player can do at the end and could not at the start", "core": true},
+    {"id": "practice", "what": "practice with feedback", "core": true},
+    {"id": "mastery-check", "what": "a last challenge that shows it was learned", "core": true}
+   ]
+  }
+ }
+}

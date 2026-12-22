@@ -4,6 +4,7 @@
   "pitch": "A small moss creature unlocks a ruined greenhouse one overgrown room at a time.",
   "player_experience": "Gentle curiosity: every room hides one clever trick.",
   "core_loop": "Explore a room, grow vines to reach switches, open the next door.",
+  "deliverable": "full-game",
   "scope": "indie",
   "dims": "2d",
   "genre": "puzzle",
