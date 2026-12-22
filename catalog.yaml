@@ -55,6 +55,10 @@ skills:
     layer: tools
     source: forjia
     review: forjia
+  audio-sourcing:
+    layer: production
+    source: forjia
+    review: forjia
   audio-to-engine:
     layer: bridges
     source: forjia

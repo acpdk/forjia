@@ -3,8 +3,8 @@ name: voice-and-dialogue-audio
 description: >
   Produces a game's spoken voice, recorded or synthetic: how much to voice, a line list with ids
   shared by audio, subtitles and translations, casting and direction notes, home or remote
-  recording, an open-tool cleanup chain, TTS placeholders and licensed TTS with consent and
-  store disclosure, lip sync with Rhubarb, subtitle cues from the files, bark variation and
+  recording, an open-tool cleanup chain, TTS with consent and store disclosure, invented
+  syllable voices for small games, lip sync with Rhubarb, subtitle cues from the files, bark variation and
   localised voice folders. Use for voice acting, VO, barks, "record dialogue", TTS or AI voices,
   lip sync. Not for writing the lines (use dialogue-writing) or the full mix (use audio-mix).
 ---
@@ -56,7 +56,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How much of the game is spoken aloud? | key scenes and barks voiced, the rest text (most feeling for the cost) / every line voiced (more cost per line and per language) / only barks and grunts (cheap, keeps character) / no voice, text only | *Always*, before step 2 |
+| How much of the game is spoken aloud? | key scenes and barks voiced, the rest text (most feeling for the cost) / every line voiced (more cost per line and per language) / only barks and grunts (cheap, keeps character) / invented syllables while the text shows (charming in small stylised games, any language, free) / no voice, text only | *Always*, before step 2 |
 | Who gives the characters their voices? | TTS placeholders now, actors later (build timing early, then replace) / friends or actors you record and give me (real acting, needs a quiet room) / licensed TTS voices in the release (cheapest, weaker acting, store disclosure) | *Always*, before step 3 |
 | What should each main character sound like? | play 2–3 short samples (recorded reads or TTS voices) with the card and pick one / describe the voice in words (age, pitch, accent, energy) and record a test | before step 3, once per main character |
 | How should mouths move when characters talk? | Rhubarb mouth shapes timed to speech (6–9 drawings or blend shapes per face) / simple open-and-close flaps from loudness / none (portraits, distant cameras) | before step 8, when talking faces are visible |
@@ -67,13 +67,20 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    for each language, multiply. Record the count with the decision.
 2. **Export the line list.** Copy [the example](assets/vo-lines.csv) to `docs/vo-lines.csv` and
    fill it from the `dialogue-writing` line table: same ids, plus `voice` (`none`, `actor`,
-   `tts`), direction columns and `placeholder`. Format:
+   `tts`, `babble`), direction columns and `placeholder`. Format:
    [line list format](assets/vo-lines-format.md).
    Run `python scripts/check_vo_lines.py docs/vo-lines.csv` until it passes.
+   For invented syllables set `voice` to `babble`, write each character's pitch, size and speed in
+   `docs/voices.json` (`python scripts/voice_babble.py example --out docs/voices.json`), then
+   `python scripts/voice_babble.py lines docs/vo-lines.csv --voices docs/voices.json --out
+   audio/vo/<lang>`, or `blips` for one short syllable per few letters of a text box. They need no
+   licence, actor or lip sync: go to step 7.
 3. **Cast and direct.** Ask the who and voice-style cards; play samples with the style card.
    Write per line: context, emotion, intensity 1–5, pronunciation of names. Use
    [TTS and consent](references/tts-and-consent.md) for any synthetic voice: licence chain in
    `voice_licence`, written consent for any cloned voice in `consent_ref`.
+   `audio_route.py` (`audio-sourcing`) says which voices fit the look; its `ai_audio.py voice` makes
+   the lines with Kokoro or Qwen3-TTS when the person agreed.
 4. **Placeholder pass** (when chosen): generate every voiced line with TTS, name files
    `<id>.wav`, mark `placeholder` `yes`. Build timing and subtitles on them.
 5. **Record or generate the release voices** with
@@ -188,12 +195,14 @@ with its licence so it can be declared to the store or replaced by an actor."
   Rhubarb, mouth flaps, cue timing, reading speed and other languages.
 - [Engine playback](references/engine-playback.md): read at steps 9–11 for the dialogue bus,
   player, barks, streaming and localised voice in Godot, Unity, Unreal, O3DE and CRYENGINE.
+- `scripts/voice_babble.py`: step 2; invented voices per character, with nothing installed.
 - `scripts/check_vo_lines.py`: run at steps 2, 7 and 11. `--help`, `--json`, `--audio-dir`,
   `--cps`, `--rates`, `--id-pattern`, `--write-cues`, `--dry-run`; exit 0 pass, 1 problems,
   2 bad input.
 
 ## Related skills
 
+- `audio-sourcing`: which kind of voice fits the game, and the local speech models.
 - `dialogue-writing`: the lines, voice sheet, barks text and subtitle length on the text.
 - `localization`: string tables, translations and the voice-per-language decision.
 - `accessibility`: owns subtitle options, captions and the subtitles-on card.
@@ -222,6 +231,8 @@ with its licence so it can be declared to the store or replaced by an actor."
   https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/LICENSING.md,
   https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md,
   https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/CLI.md
+- Peterson and Barney (1952), vowel resonances used by `voice_babble.py`:
+  https://doi.org/10.1121/1.1906875
 - Kokoro-82M (Apache-2.0, voices and lang codes): https://huggingface.co/hexgrad/Kokoro-82M,
   https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
 - Chatterbox (MIT, multilingual quickstart, PerTh watermark):

@@ -170,6 +170,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Cinematic look | lenses, depth of field, "make it cinematic", camera moves, photo mode | `cinematography` |
 | Storyboard | storyboard, animatic, previs, editing a scene | `storyboard-and-previs` |
 | Faces | lip sync, expressions, blinking, "faces look dead" | `facial-animation` |
+| Which sound tools | "sounds too basic", realistic sound, AI music or voices, what fits this game | `audio-sourcing` |
 | Sound | sound effects, footsteps, hits | `audio-sfx`, `audio-design` |
 | Music | soundtrack, loops, adaptive music | `music-production`, `adaptive-music` |
 | Mix | "too loud", volume balance, loudness | `audio-mix` |
