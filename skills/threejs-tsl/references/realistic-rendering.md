@@ -32,8 +32,8 @@ The pipeline adds light transport, not detail. The same alley looked real only a
 1. `new THREE.WebGPURenderer({ antialias: false })`, shadows on, `await renderer.init()`.
 2. Copy `assets/realistic-pipeline.js` into the game and pass every shadowed light in `lights`.
 3. Fit `fog.min` and `fog.max` to the space; the march is spread over that box.
-4. Call `frame.render()` in the loop. Build it again after changing camera or quality; a resize is
-   followed by the passes.
+4. Call `frame.render()` in the loop. After changing camera or quality call `frame.dispose()` and
+   build it again; a resize is followed by the passes.
 5. For lenses, depth of field and motion blur pass `lens` (the
    `cinematography` skill's `assets/threejs-cine-camera.js`).
 6. Keep `renderer.toneMapping` out of it: the pipeline applies ACES once.
@@ -53,7 +53,21 @@ The pipeline adds light transport, not detail. The same alley looked real only a
 
 Screen-space GI, reflections and fog are the expensive passes. Lower `quality`, then the pixel
 ratio, then shadow map sizes. Measure on the weakest device in `platform.profiles`
-(`gpu-profiling`); this reference gives no fps because none was measured on a GPU.
+(`gpu-profiling`).
+
+One measurement exists: a horror corridor built from parts of this pipeline, 1.2 million triangles
+drawn per frame with its shadows, 1920x1080, GTX 1050 Ti 4 GB, 2026-12-22. Without GI, reflections and
+fog, drawn at 0.6 of the size and upscaled: 122 fps. With all three at 0.75: 16 fps. The computer froze
+during that benchmark, which ran with the frame limit off. The cause was not proven, but the
+desktop is drawn by the same card, so every realistic game does this:
+
+- Starts on `low`, the default. A higher level is the player's choice or follows a measurement.
+- Draws at most 60 frames a second and nothing while a menu or pause covers the scene. The ForjIA
+  runtime has the limit (`maxFps`); a game with its own loop writes it.
+- Lowers the quality by itself when the mean frame of two seconds passes 25 ms (common practice).
+- Refuses to start on a software renderer (`SwiftShader`, `llvmpipe` in the WebGL renderer name)
+  unless a test asks for it: the processor would draw every pixel.
+- Is measured as `gpu-profiling` says under "On a person's computer".
 
 ## Path-traced stills
 
@@ -91,6 +105,10 @@ renderer.setAnimationLoop(() => tracer.renderSample());
 
 ## Traps found
 
+- Video memory grows with every change of quality → `RenderPipeline.dispose()` frees only its last
+  quad, and the passes and effects keep their textures (about 180 MB per change at 1920x1080 for this asset) →
+  dispose every node, as `disposeNodes()` in the asset does; check that
+  `renderer.info.memory.texturesSize` returns to its first value.
 - Black screen on WebGPU, fine on the WebGL 2 fallback, console says "color attachment bytes per
   sample (40) exceeds maximum (32)" → five render targets in the scene pass → keep four: put
   metalness and roughness in the alpha of base colour and normal.
