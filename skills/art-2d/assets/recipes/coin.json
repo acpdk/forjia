@@ -1,0 +1,6 @@
+{"name": "coin", "about": "Gold coin that spins; the pickup of every platformer.", "size": [16, 16], "pivot": [8, 15], "rig": "spin",
+ "palette": {"gold": "#f0b43a"}, "bones": {"coin": [0, 7.5]},
+ "parts": [
+  {"note": "rim", "shape": "ellipse", "bone": "coin", "colour": "gold", "group": "coin", "at": [0, 7.5], "r": [5.6, 5.8]},
+  {"note": "face", "shape": "ellipse", "bone": "coin", "colour": "gold", "group": "coin", "flat": true, "shade": -1, "z": 1, "at": [0, 7.5], "r": [3.8, 4]},
+  {"note": "mark", "shape": "poly", "bone": "coin", "colour": "gold", "group": "coin", "flat": true, "shade": 1, "z": 2, "points": [[-1.1, 10], [1.1, 10], [1.1, 5], [-1.1, 5]]}]}

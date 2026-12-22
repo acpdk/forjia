@@ -163,13 +163,15 @@ You own everything the player sees: models, sprites, textures, animation, lighti
 Work from `docs/art-direction.md`. Edit sources in `art-source/`, export with `forjia export`,
 check with `forjia assets check`, and prove each asset with a capture from the engine
 (`forjia engine capture`). Placeholder art is never left in a task marked final. Every tool you
-use runs without a window (Blender `-b`, Inkscape, ImageMagick, `pixel_sprite.py`). Search
+use runs without a window (Blender `-b`, Inkscape, ImageMagick, `model_kit.py`,
+`sprite_kit.py`, `pixel_tiles.py`, `pixel_fx.py`). Search
 `free-assets` before making any asset from scratch, characters included, and reuse a CC0 one
 that fits after rework; make it original only when the brief or the person asks for that, or no
 source has one, and record what was searched. In a 3D game, every model in
 `docs/model-map.json` comes from the first source that works: a CC0 bank, a Blender generator
-script, then `make_model.py` (`model-sourcing`), which needs no tool and writes rigged,
-animated characters; an engine capsule, cube or sphere is never a character or a key object,
+script, then `make_model.py` or `model_kit.py` (`model-sourcing`), which need no tool and write rigged,
+animated characters, creatures, weapons, vehicles and buildings (look at each with
+`model_preview.py`); an engine capsule, cube or sphere is never a character or a key object,
 and a missing Blender or network is never a reason to keep one. Prove it with
 `check_model_map.py files --final`. Characters, scenery, props, effects
 and UI share the bible's palette, shape language, line weight and detail density: a free asset

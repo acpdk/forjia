@@ -1,0 +1,13 @@
+{"name": "chest", "about": "Treasure chest seen from the front, with a clip open.", "size": [32, 32], "pivot": [16, 28],
+ "palette": {"wood": "#9a5f35", "iron": "#5c6474", "gold": "#f0b43a"},
+ "bones": {"box": [0, 0], "lid": {"at": [0, 10], "parent": "box"}},
+ "parts": [
+  {"note": "gold", "shape": "poly", "bone": "box", "colour": "gold", "z": 0, "bevel": 3, "points": [[-10, 9], [-9.5, 13], [-4, 14.5], [0, 13.5], [4, 15], [9.5, 13], [10, 9]], "only": ["open"]},
+  {"note": "box", "shape": "poly", "bone": "box", "colour": "wood", "z": 1, "group": "box", "bevel": 2, "points": [[-11, 0], [11, 0], [11, 10], [-11, 10]]},
+  {"note": "lid", "shape": "poly", "bone": "lid", "colour": "wood", "z": 2, "group": "lid", "bevel": 3, "points": [[-11, 10], [11, 10], [11, 14], [9, 17], [-9, 17], [-11, 14]]},
+  {"note": "left band", "shape": "poly", "bone": "box", "colour": "iron", "z": 3, "group": "box", "bevel": 1, "points": [[-8, 0], [-5, 0], [-5, 10], [-8, 10]]},
+  {"note": "right band", "shape": "poly", "bone": "box", "colour": "iron", "z": 3, "group": "box", "bevel": 1, "points": [[5, 0], [8, 0], [8, 10], [5, 10]]},
+  {"note": "lid left band", "shape": "poly", "bone": "lid", "colour": "iron", "z": 3, "group": "lid", "bevel": 1, "points": [[-8, 10], [-5, 10], [-5, 17], [-8, 17]]},
+  {"note": "lid right band", "shape": "poly", "bone": "lid", "colour": "iron", "z": 3, "group": "lid", "bevel": 1, "points": [[5, 10], [8, 10], [8, 17], [5, 17]]},
+  {"note": "lock", "shape": "poly", "bone": "box", "colour": "gold", "z": 4, "bevel": 1, "points": [[-2, 6], [2, 6], [2, 10.5], [-2, 10.5]]}],
+ "clips": {"closed": {"frames": 1, "fps": 1}, "open": {"frames": 5, "fps": 10, "move": {"lid": [[0, 0, 0], [0.25, 0, -1], [0.5, 0, 5], [0.75, 0, 4], [1, 0, 4]]}, "scale": {"lid": [[0, 1, 1], [0.5, 1, 0.75], [1, 1, 0.6]]}}}}

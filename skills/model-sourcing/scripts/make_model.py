@@ -11,9 +11,11 @@ rigged and animated; props are shaped from a profile, never a plain cylinder, sp
   python make_model.py lantern --out props/lantern/lantern.glb --height 0.5
   python make_model.py --list
 
-Kinds: humanoid and quadruped (skinned, clips idle, walk and run), and the props barrel,
-lantern, bottle, mushroom, tree and rock. Colours: --palette "#rrggbb,..." or the `## Palette`
-section of --bible, in the order main, accent, skin, dark, hair; missing ones are derived.
+Kinds: humanoid and quadruped (skinned, clips idle, walk, run, jump, attack, hit
+and death), and the props barrel, lantern, bottle, mushroom, tree and rock. For anything else
+(weapons, vehicles, buildings, other creatures) use model_kit.py.
+Colours: --palette "#rrggbb,..." or the `## Palette` section of --bible, in the order
+main, accent, skin, dark, hair; missing ones are derived.
 Shape: --height in metres, --build (0.7 slim to 1.4 heavy), --head (head size, 1 = realistic
 eighth of the height, 1.5 = cartoon), --top (none, hair, hood, hat, ears) and --seed for small
 differences between characters of one cast.
@@ -49,6 +51,7 @@ RING_SIDES = 8        # low-poly look; common practice for stylised characters
 FLOAT, UBYTE, USHORT, UINT = 5126, 5121, 5123, 5125
 ARRAY_BUFFER, ELEMENT_ARRAY_BUFFER = 34962, 34963
 NEAREST = 9728
+GLOW = 0.65            # emission of a glowing colour; below 1 the facets still read
 
 
 class InputError(Exception):
@@ -207,12 +210,13 @@ def shade(base: str, role: str) -> str:
 
 
 def palette_png(colours: list[str]) -> bytes:
-    size = CELL_PX * GRID
+    grid = grid_for(len(colours))
+    size = CELL_PX * grid
     rows = []
     for y in range(size):
         row = bytearray([0])
         for x in range(size):
-            index = (y // CELL_PX) * GRID + x // CELL_PX
+            index = (y // CELL_PX) * grid + x // CELL_PX
             value = colours[index] if index < len(colours) else colours[0]
             row += bytes(int(value[i:i + 2], 16) for i in (1, 3, 5))
         rows.append(bytes(row))
@@ -225,8 +229,15 @@ def palette_png(colours: list[str]) -> bytes:
             + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) + chunk(b"IEND", b""))
 
 
-def cell_uv(index: int) -> tuple[float, float]:
-    return (((index % GRID) + 0.5) / GRID, ((index // GRID) + 0.5) / GRID)
+def grid_for(count: int) -> int:
+    """Cells per side of the palette texture: 4 holds 16 colours, 8 holds 64."""
+    if count > 64:
+        raise InputError(f"{count} colours; a palette texture holds 64")
+    return GRID if count <= GRID * GRID else GRID * 2
+
+
+def cell_uv(index: int, grid: int = GRID) -> tuple[float, float]:
+    return (((index % grid) + 0.5) / grid, ((index // grid) + 0.5) / grid)
 
 
 # ---------------------------------------------------------------- skeletons and bodies
@@ -272,6 +283,9 @@ def humanoid(args, colours, rng) -> tuple[Mesh, Rig]:
     mesh.tube([((0, hip - 0.02 * h, 0), (hw * 1.04, depth * 1.06), one(rig["hips"])),
                ((0, hip + 0.035 * h, 0), (hw * 1.02, depth * 1.04), one(rig["hips"]))],
               c["accent"])  # belt
+    mesh.tube([((0, shoulder, 0), (0.036 * h, 0.036 * h), one(rig["neck"])),
+               ((0, rest + head_h * 0.2, 0.004 * h), (0.034 * h, 0.034 * h), one(rig["head"]))],
+              c["skin"])
     centre = (0, rest + head_h * 0.48, 0.01 * h)
     mesh.blob(centre, (head_h * 0.42, head_h * 0.52, head_h * 0.45), c["skin"], one(rig["head"]),
               rng, rough=0.02, rows=6)
@@ -454,42 +468,6 @@ def prop(kind, args, c, rng) -> Mesh:
     return mesh
 
 
-# ---------------------------------------------------------------- animation
-
-def quat_x(angle: float) -> tuple[float, float, float, float]:
-    return (math.sin(angle / 2), 0.0, 0.0, math.cos(angle / 2))
-
-
-def clips(kind: str, rig: Rig, height: float) -> dict[str, dict]:
-    """name -> {"length": s, "rot": {joint: [angles per key]}, "bob": [hip offsets per key]}."""
-    keys = 9
-    phase = [2 * math.pi * k / (keys - 1) for k in range(keys)]
-    out = {"idle": {"length": 2.4, "rot": {}, "bob": [0.006 * height * math.sin(p)
-                                                      for p in phase]}}
-    out["idle"]["rot"][rig["chest"]] = [0.03 * math.sin(p) for p in phase]
-    out["idle"]["rot"][rig["head"]] = [-0.03 * math.sin(p + 0.6) for p in phase]
-    for name, length, swing in (("walk", 1.0, 0.45), ("run", 0.62, 0.8)):
-        rot: dict[int, list[float]] = {}
-        if kind == "humanoid":
-            for tag, sign in (("L", 1), ("R", -1)):
-                rot[rig[f"thigh_{tag}"]] = [sign * swing * math.sin(p) for p in phase]
-                rot[rig[f"shin_{tag}"]] = [0.9 * swing * max(0.0, sign * math.sin(p + 1.2))
-                                           for p in phase]
-                rot[rig[f"upperarm_{tag}"]] = [-sign * 0.7 * swing * math.sin(p) for p in phase]
-                rot[rig[f"forearm_{tag}"]] = [-0.3 - 0.3 * swing for _ in phase]
-            rot[rig["chest"]] = [0.06 * swing for _ in phase]
-        else:
-            for tag, offset in (("front_upper_L", 0), ("hind_upper_R", 0),
-                                ("front_upper_R", math.pi), ("hind_upper_L", math.pi)):
-                rot[rig[tag]] = [swing * 0.8 * math.sin(p + offset) for p in phase]
-                lower = rig[tag.replace("upper", "lower")]
-                rot[lower] = [0.6 * swing * max(0.0, math.sin(p + offset + 1.2)) for p in phase]
-            rot[rig["tail1"]] = [0.2 * math.sin(2 * p) for p in phase]
-        bob = [0.02 * height * swing * abs(math.sin(p)) for p in phase]
-        out[name] = {"length": length, "rot": rot, "bob": bob}
-    return out
-
-
 # ---------------------------------------------------------------- glTF writing
 
 class Builder:
@@ -526,22 +504,30 @@ class Builder:
 
 
 def build_gltf(name: str, mesh: Mesh, rig: Rig | None, colours: dict, animations: dict | None,
-               ) -> bytes:
-    roles = list(ROLES)
+               glow: frozenset[str] = frozenset()) -> bytes:
+    """glow: colour names that light themselves (an emissive cell in a second palette)."""
+    roles = list(colours)
+    grid = grid_for(len(roles))
+    cell = {colours[role]: cell_uv(index, grid) for index, role in
+            reversed(list(enumerate(roles)))}
     lift = -min(p[1] for tri in mesh.tris for p in tri[:3])  # origin at the feet
+    index_of: dict[tuple, int] = {}
+    order: list[int] = []
     positions, normals, uvs, joints, weights = [], [], [], [], []
-    for a, b, c, colour, wts in mesh.tris:
+    for a, b, c, colour, wts, *given in mesh.tris:
         a, b, c = (add(p, (0, lift, 0)) for p in (a, b, c))
-        normal = norm(cross(sub(b, a), sub(c, a)))
-        uv = cell_uv(roles.index(next(r for r in roles if colours[r] == colour)))
-        for point, weight in zip((a, b, c), wts):
-            positions.append(point)
-            normals.append(normal)
-            uvs.append(uv)
+        face = norm(cross(sub(b, a), sub(c, a)))
+        uv = cell[colour] if colour in cell else cell_uv(roles.index(colour), grid)
+        for point, weight, normal in zip((a, b, c), wts, given[0] if given else (face,) * 3):
             (j0, w0), (j1, w1) = weight
             total = (w0 + w1) or 1.0
-            joints.append((j0, j1 if w1 > 0 else 0, 0, 0))
-            weights.append((w0 / total, w1 / total if w1 > 0 else 0.0, 0.0, 0.0))
+            vertex = (point, normal, uv, (j0, j1 if w1 > 0 else 0, 0, 0),
+                      (w0 / total, w1 / total if w1 > 0 else 0.0, 0.0, 0.0))
+            if vertex not in index_of:
+                index_of[vertex] = len(positions)
+                for store, value in zip((positions, normals, uvs, joints, weights), vertex):
+                    store.append(value)
+            order.append(index_of[vertex])
     out = Builder()
     attributes = {
         "POSITION": out.accessor(positions, "VEC3", FLOAT, ARRAY_BUFFER, bounds=True),
@@ -549,7 +535,7 @@ def build_gltf(name: str, mesh: Mesh, rig: Rig | None, colours: dict, animations
         "TEXCOORD_0": out.accessor(uvs, "VEC2", FLOAT, ARRAY_BUFFER)}
     count = len(positions)
     index_type = USHORT if count < 65536 else UINT
-    indices = out.accessor(list(range(count)), "SCALAR", index_type, ELEMENT_ARRAY_BUFFER)
+    indices = out.accessor(order, "SCALAR", index_type, ELEMENT_ARRAY_BUFFER)
     image_view = out.view(palette_png([colours[r] for r in roles]))
     doc: dict = {
         "asset": {"version": "2.0", "generator": "forjia model-sourcing make_model.py"},
@@ -562,6 +548,13 @@ def build_gltf(name: str, mesh: Mesh, rig: Rig | None, colours: dict, animations
         "images": [{"name": f"T_{name}_palette", "bufferView": image_view,
                     "mimeType": "image/png"}],
     }
+    if glow:
+        lit = out.view(palette_png([colours[r] if r in glow else "#000000" for r in roles]))
+        doc["images"].append({"name": f"T_{name}_glow", "bufferView": lit,
+                              "mimeType": "image/png"})
+        doc["textures"].append({"sampler": 0, "source": 1})
+        doc["materials"][0].update({"emissiveTexture": {"index": 1},
+                                    "emissiveFactor": [GLOW] * 3})
     primitive = {"attributes": attributes, "indices": indices, "material": 0}
     mesh_node = {"name": f"{name}_mesh", "mesh": 0}
     if rig:
@@ -584,7 +577,8 @@ def build_gltf(name: str, mesh: Mesh, rig: Rig | None, colours: dict, animations
                          "skeleton": first + rig.parents.index(-1),
                          "inverseBindMatrices": out.accessor(inverse, "MAT4", FLOAT)}]
         mesh_node["skin"] = 0
-        doc["animations"] = animation_list(out, animations or {}, first, rig, world)
+        if animations:
+            doc["animations"] = animation_list(out, animations, first, rig, world)
     doc["meshes"] = [{"name": name, "primitives": [primitive]}]
     doc["nodes"][0]["children"].append(len(doc["nodes"]))
     doc["nodes"].append(mesh_node)
@@ -600,24 +594,24 @@ def build_gltf(name: str, mesh: Mesh, rig: Rig | None, colours: dict, animations
 
 
 def animation_list(out: Builder, animations: dict, first: int, rig: Rig, world) -> list[dict]:
+    """glTF animations from clips baked by model_clips.bake."""
     result = []
-    root = rig.parents.index(-1)
     for name, clip in animations.items():
-        keys = len(clip["bob"])
+        keys = clip["keys"]
         times = out.accessor([clip["length"] * k / (keys - 1) for k in range(keys)], "SCALAR",
                              FLOAT, bounds=True)
         samplers, channels = [], []
-        for joint, angles in clip["rot"].items():
-            samplers.append({"input": times, "interpolation": "LINEAR",
-                             "output": out.accessor([quat_x(a) for a in angles], "VEC4", FLOAT)})
-            channels.append({"sampler": len(samplers) - 1,
-                             "target": {"node": first + joint, "path": "rotation"}})
-        base = world[root]
-        samplers.append({"input": times, "interpolation": "LINEAR",
-                         "output": out.accessor([add(base, (0, y, 0)) for y in clip["bob"]],
-                                                "VEC3", FLOAT)})
-        channels.append({"sampler": len(samplers) - 1,
-                         "target": {"node": first + root, "path": "translation"}})
+        for part, path, kind in (("rot", "rotation", "VEC4"), ("move", "translation", "VEC3"),
+                                 ("scale", "scale", "VEC3")):
+            for joint, values in clip[part].items():
+                if part == "move":
+                    parent = rig.parents[joint]
+                    rest = sub(world[joint], world[parent]) if parent >= 0 else world[joint]
+                    values = [add(rest, v) for v in values]
+                samplers.append({"input": times, "interpolation": "LINEAR",
+                                 "output": out.accessor(values, kind, FLOAT)})
+                channels.append({"sampler": len(samplers) - 1,
+                                 "target": {"node": first + joint, "path": path}})
         result.append({"name": name, "samplers": samplers, "channels": channels})
     return result
 
@@ -669,7 +663,9 @@ def make(args) -> dict:
     else:
         mesh = prop(args.kind, args, colours, rng)
     if rig:
-        anims = clips(args.kind, rig, args.height)
+        import model_clips  # it imports this module
+        kind = "biped" if args.kind == "humanoid" else "quadruped"
+        anims = model_clips.bake(model_clips.presets(kind, rig), rig, mesh, args.height)
     data = build_gltf(name, mesh, rig, colours, anims)
     if not args.dry_run:
         out = Path(args.out)

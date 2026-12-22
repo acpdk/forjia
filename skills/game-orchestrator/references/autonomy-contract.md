@@ -69,7 +69,7 @@ else in the skill still applies. Every "one-shot run" in a skill means both mode
   installed. Never mute or remove music or a sound to fix a bug or a frame-time problem.
 - A missing tool never leaves an engine primitive on screen: in a 3D game every character and
   key object comes from a CC0 bank, a Blender script or, with nothing installed,
-  `make_model.py` (`model-sourcing`). A capsule or a cube is a prototype placeholder only, and
+  `make_model.py` or `model_kit.py` (`model-sourcing`). A capsule or a cube is a prototype placeholder only, and
   the `model-map`, `model-swap` and final checks refuse a build that still shows one.
 
 ## Gates that name the person

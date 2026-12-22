@@ -377,7 +377,20 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_orchestrator.py::test_a_small_request_gets_a_small_plan_that_finishes
 - Not tested: whether the ending satisfies a player, and a real run with a model (D43)
 
-## G36. The person decides what the game includes: every such choice in the brief quotes the words that settle it, any size may have any part, and a part they rule out, music included, is left out
+## G36. A game gets its own stylised 3D models and 2D art with nothing installed: every recipe, terrain and effect is a valid, bounded file, the same spec gives the same file, and a broken spec is refused
+
+- Test: tests/skills/test_skill_model_sourcing_kit.py::test_every_recipe_is_a_game_ready_gltf
+- Test: tests/skills/test_skill_model_sourcing_kit.py::test_the_documented_example_builds_the_same_file_twice
+- Test: tests/skills/test_skill_model_sourcing_kit.py::test_a_floating_part_is_refused_unless_it_is_meant
+- Test: tests/skills/test_skill_model_sourcing_kit.py::test_a_broken_spec_is_bad_input_not_a_crash
+- Test: tests/skills/test_skill_model_sourcing_kit.py::test_the_preview_draws_views_and_clips
+- Test: tests/skills/test_skill_art_2d_generators.py::test_every_recipe_draws_clean_frames
+- Test: tests/skills/test_skill_art_2d_generators.py::test_a_palette_is_the_only_source_of_colour
+- Test: tests/skills/test_skill_art_2d_generators.py::test_a_blob_set_covers_every_neighbour_case
+- Test: tests/skills/test_skill_art_2d_generators.py::test_every_effect_moves_and_stays_inside_its_canvas
+- Not tested: whether the art looks good, and the import into Godot, Unity and Unreal (D45)
+
+## G37. The person decides what the game includes: every such choice in the brief quotes the words that settle it, any size may have any part, and a part they rule out, music included, is left out
 
 - Test: tests/skills/test_person_decides.py::test_a_choice_nobody_settled_is_refused
 - Test: tests/skills/test_person_decides.py::test_a_jam_story_gets_a_short_intro_and_ending
@@ -385,4 +398,4 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_person_decides.py::test_music_is_left_out_only_with_the_persons_words
 - Test: tests/skills/test_person_decides.py::test_a_silent_game_passes_the_gate_only_when_asked
 - Test: tests/skills/test_person_decides.py::test_an_installed_engine_wins_a_close_call
-- Not tested: whether the quoted words really settle the choice, and a real kickoff with a model (D45)
+- Not tested: whether the quoted words really settle the choice, and a real kickoff with a model (D46)
