@@ -1,6 +1,6 @@
 ---
 name: game-guardian
-description: "Soul guardian for one creative task of a ForjIA one-shot game run: rejects clichés, obvious choices and look-alikes against the seed and the style bible, changes nothing, answers accept or fix."
+description: "Soul guardian for one creative task of a ForjIA one-shot game run: rejects clichés, obvious choices and look-alikes against the seed and the style bible, changes nothing, answers accept or fix. Use proactively when a task it judges in .forjia/plan.json reaches review."
 model: opus
 effort: high
 tools: Read, Grep, Glob, Bash

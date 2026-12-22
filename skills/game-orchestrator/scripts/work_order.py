@@ -27,8 +27,22 @@ HOW = {
 }
 
 
+def dispatch(tasks: list[dict]) -> str | None:
+    """Who does these tasks, said each time the plan hands them out: a long run forgets the
+    skill text, and a model with no reminder builds every task in its own session."""
+    workers = [t for t in tasks if t.get("role") != "orchestrator"]
+    if not workers:
+        return None
+    names = ", ".join(f"{t['id']} -> game-{t['role']}" for t in workers)
+    return ("start one subagent per task, all in one message, each with its `orchestrate.py "
+            f"order` text as the prompt: {names}. Do not do a task in this session unless the "
+            "host has no subagent tool.")
+
+
 def order(task: dict, guide: str, why: str, plan_path: str) -> str:
     lines = [f"# Work order: {task['id']}", "",
+             f"For the subagent `game-{task['role']}`. If you run the plan, start that subagent "
+             "with this text as its prompt; do not do the work yourself.", "",
              f"Task: {task['title']}", f"Guide: {guide} ({why})",
              "Owned paths: " + (", ".join(f"`{p}`" for p in task["owns"]) or
                                 "none: you run alone and may change any file"),

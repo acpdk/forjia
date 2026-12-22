@@ -1,6 +1,6 @@
 ---
 name: game-ui
-description: "Builds one interface task of a ForjIA one-shot game run: HUD, menus, settings, accessibility or localization, inside the files the task owns."
+description: "Builds one interface task of a ForjIA one-shot game run: HUD, menus, settings, accessibility or localization, inside the files the task owns. Use proactively for every ui task of .forjia/plan.json."
 model: sonnet
 effort: high
 ---

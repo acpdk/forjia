@@ -1,6 +1,6 @@
 ---
 name: game-audio
-description: "Builds one audio task of a ForjIA one-shot game run: effects, music, voice or mix, inside the files the task owns."
+description: "Builds one audio task of a ForjIA one-shot game run: effects, music, voice or mix, inside the files the task owns. Use proactively for every audio task of .forjia/plan.json."
 model: sonnet
 effort: high
 ---

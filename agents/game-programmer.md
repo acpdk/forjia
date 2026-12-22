@@ -1,6 +1,6 @@
 ---
 name: game-programmer
-description: "Builds one code or engine task of a ForjIA one-shot game run: core loop, systems, integration, performance or builds, inside the files the task owns."
+description: "Builds one code or engine task of a ForjIA one-shot game run: core loop, systems, integration, performance or builds, inside the files the task owns. Use proactively for every programmer task of .forjia/plan.json."
 model: opus
 effort: xhigh
 ---
