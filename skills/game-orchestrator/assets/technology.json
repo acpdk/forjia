@@ -19,6 +19,12 @@
       "words": ["physics", "jump", "jumps", "jumping", "collision", "collisions", "projectile", "projectiles", "platforming"],
       "tasks": {"core-loop": ["physics-tuning", "{physics}"]}
     },
+    "aiming-and-paths": {
+      "what": "anything shot or thrown at a target, that turns to face one, or that follows a curve",
+      "genres": ["fps-shooter", "shoot-em-up", "tower-defense", "soulslike", "vehicle-sim", "sports", "physics-puzzle", "horde-survival", "racing", "open-world"],
+      "words": ["aim", "aims", "aiming", "shoot", "shoots", "shooting", "throw", "throws", "projectile", "projectiles", "turret", "turrets", "cannon", "cannons", "grenade", "grenades", "arrow", "arrows", "catapult", "missile", "missiles"],
+      "tasks": {"core-loop": ["game-math"], "enemies-ai": ["game-math"]}
+    },
     "vehicles": {
       "what": "ground vehicles the player or others drive",
       "genres": ["racing"],

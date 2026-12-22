@@ -126,6 +126,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Feel | "floaty", "no impact", juice, screen shake, coyote time | `game-feel` |
 | Combat | enemies, bosses, damage, "too hard", "unfair hit" | `combat-design`, `ai-behavior-design` |
 | Movement AI | A*, navmesh, flow fields, "units get stuck", crowds, hundreds of agents | `pathfinding`, `crowd-simulation` |
+| Game maths | "the turret misses", aim ahead, throw an arc, turn to face, smooth at any frame rate, follow a curve | `game-math` |
 | Vehicles and destruction | car handling, tyres, suspension, karts; breakable walls, fracture, debris | `vehicle-physics`, `destruction` |
 | Economy | currency, prices, loot, XP curve, crafting balance | `economy-and-balancing` |
 | UI | HUD, readable text, controller navigation | `ui-hud-design`, `ux-onboarding` |
