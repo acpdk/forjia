@@ -5,9 +5,10 @@ description: >
   and their slots, Fn functions, uniforms, varyings, control flow, compute with storage
   buffers, post-processing with RenderPipeline, the automatic WebGL 2 fallback, and porting
   ShaderMaterial GLSL to nodes. A script scans the project for GLSL materials under
-  WebGPURenderer and for old import paths. Use for "TSL", "WebGPU shader in three.js", "node
-  material", "port my ShaderMaterial". Not for scene setup (use threejs-scene-setup) or
-  standard materials and lights (use threejs-materials-lighting).
+  WebGPURenderer and for old import paths. Includes a ready
+  realistic frame (GI, reflections, volumetric fog, TRAA). Use for "TSL", "photorealistic
+  three.js", "port my ShaderMaterial". Not for scene setup (use threejs-scene-setup) or standard
+  materials and lights (use threejs-materials-lighting).
 ---
 
 # three.js TSL
@@ -74,6 +75,9 @@ reviewer agent (autonomy contract in `game-orchestrator`).
 6. **Post**: `const pipeline = new THREE.RenderPipeline(renderer)`, `const scenePass =
    pass(scene, camera)`, chain nodes into `pipeline.outputNode`, then `pipeline.render()` in
    the loop instead of `renderer.render()`.
+   For a realistic look start from `assets/realistic-pipeline.js` (screen-space GI and occlusion,
+   stochastic reflections, volumetric fog, temporal anti-aliasing, bloom, grade) and read
+   [realistic rendering](references/realistic-rendering.md) for tuning and for path-traced stills.
 7. **Scan**: `python scripts/tsl_check.py src/`.
 8. **Capture both backends**: run the game in a browser with WebGPU and once with
    `new THREE.WebGPURenderer({ forceWebGL: true })`; capture the same view from each
@@ -138,7 +142,11 @@ in both modes to make sure it looks the same."
 
 - `assets/toon-water.js`: a three-band toon material and a water colour as node materials;
   runs on three.js 0.187.0.
+- `assets/realistic-pipeline.js`: `createRealisticPipeline()`, the whole frame of a realistic
+  game with three quality presets; copy it into the game. Runs on three.js 0.187.0.
 - `scripts/tsl_check.py`: run on the source folder after shader changes and before a release.
+- `references/realistic-rendering.md`: read for a realistic or AAA look in three.js: what the scene
+  must bring, wiring, tuning, path tracing, large levels, captures without a GPU, known traps.
 - `references/tsl-guide.md`: read when porting GLSL to TSL, writing compute or post nodes, or
   looking up node names.
 

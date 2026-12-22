@@ -423,6 +423,15 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_art_2d_styles.py::test_every_style_family_has_a_2d_style
 - Not tested: whether the result looks real or beautiful, and the import into Godot, Unity and Unreal (D48)
 
+## G40. The look the person asked for is the same goal in every engine: no style is refused, discouraged or scored down for an engine, and each one has a named technique for it
+
+- Test: tests/skills/test_skill_gamedev_start.py::test_a_style_never_takes_points_from_an_engine
+- Test: tests/skills/test_skill_gamedev_start.py::test_a_named_engine_wins_with_a_realistic_look
+- Test: tests/skills/test_art_style_profiles_style_profile.py::test_no_engine_is_refused_or_discouraged_for_a_style
+- Test: tests/skills/test_art_style_profiles_style_profile.py::test_every_engine_has_a_technique_for_each_part_of_the_realistic_look
+- Test: tests/skills/test_art_style_profiles_style_profile.py::test_the_threejs_pipeline_the_realistic_profile_names_exists
+- Not tested: that each engine reaches the look; only the three.js frame was rendered, without a GPU (D49)
+
 ## G41. Game code written in a run stays in small files: every task that writes code gets the code rules, and none reaches review with a file over 500 lines or a function over 120, three.js games included
 
 - Test: tests/skills/test_code_gate.py::test_every_code_task_gets_the_rules_in_every_plan

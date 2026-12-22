@@ -4,16 +4,16 @@
 The profiles live in ../assets/profiles.json: one per style family (pixel art, illustrated 2D,
 low poly, cartoon, toon, hand-painted, voxel, retro 3D, realistic, stylised realism, anime 3D,
 HD-2D, vector and flat, silhouette, painterly 3D, papercraft, noir, faithful 8 and 16-bit
-console), each with the 2D/3D modes it suits, budgets per device, the engines that fit it and the
-measurable checks for a capture.
+console), each with the 2D/3D modes it suits, budgets per device, the engines that fit it, how to
+reach it in the others, and the measurable checks for a capture.
 
 Subcommands (each prints one JSON object with --json):
   list                             the families and their one-line traits
   show FAMILY [--device D] [--engine E] [--dims X]
                                    the profile's budgets for the device, the shader skills that
                                    build its look (plus the engine's shader skill with --engine),
-                                   and whether the engine and the 2D/3D mode fit it (an engine to
-                                   avoid is a warning)
+                                   whether the 2D/3D mode fits it, and how to reach the look in
+                                   an engine where it takes extra work (a note, never a warning)
   brief FILE                       the brief (.forjia/brief.json) or answers file names a known
                                    "style_family" that suits its "dims"
   check CAPTURE.png --family F [--region X,Y,W,H]
@@ -79,11 +79,13 @@ def family_problems(family, dims) -> list[str]:
     return []
 
 
-def engine_warnings(family: str, engine: str | None) -> list[str]:
-    profile = families()[family]["engine"]
-    if engine and engine in profile["avoid"]:
-        return [f"{engine} is a poor fit for {family}: {profile['why']}; "
-                f"prefer {', '.join(profile['prefer'])}"]
+def engine_notes(family: str, engine: str | None) -> list[str]:
+    """How to reach the family's look in an engine where it takes extra work. The engine never
+    changes the look the person asked for, so this is a recipe, not a warning."""
+    how = families()[family]["engine"]["extra_work"].get(engine or "")
+    if how:
+        return [f"{family} in {engine} takes extra work; keep the look and the engine, and "
+                f"use: {how}"]
     return []
 
 
@@ -274,7 +276,7 @@ def run(args) -> tuple[bool, dict]:
                 "checks": profile["checks"],
                 "shaders": shader_skills(profile, args.engine),
                 "world": profile.get("world", []), "problems": problems,
-                "warnings": engine_warnings(args.family, args.engine)}
+                "notes": engine_notes(args.family, args.engine)}
         return not problems, data
     if args.command == "brief":
         path = Path(args.file)
@@ -290,9 +292,9 @@ def run(args) -> tuple[bool, dict]:
             brief = {**brief["game"], "engine": (brief.get("engine") or {}).get("name")}
         family = brief.get("style_family")
         problems = family_problems(family, brief.get("dims"))
-        warnings = engine_warnings(family, brief.get("engine")) if not problems else []
+        notes = engine_notes(family, brief.get("engine")) if not problems else []
         return not problems, {"style_family": family, "problems": problems,
-                              "warnings": warnings}
+                              "notes": notes}
     # check
     if args.family not in known:
         raise InputError(family_problems(args.family, None)[0])
@@ -337,8 +339,8 @@ def main(argv: list[str] | None = None) -> int:
     else:
         for problem in data.get("problems", []):
             print(f"problem: {problem}")
-        for warning in data.get("warnings", []):
-            print(f"warning: {warning}")
+        for note in data.get("notes", []):
+            print(f"note: {note}")
         if args.command in ("list", "show") or ok:
             print(json.dumps(data, indent=2))
     return 0 if ok else 1

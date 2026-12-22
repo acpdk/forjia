@@ -3,11 +3,13 @@
 
 Applies the criteria in assets/engine-matrix.md: editor OS support, hardware (Unreal and
 CryEngine deprioritised without a dedicated GPU or under 16 GB RAM), targets, scope, 2D/3D,
-cost preference, the art style family and an engine the person named. Realistic 3D at aa
-or aaa scope leans to Unreal (stylised realism a little); an engine the style family's
-profile advises against loses points. A browser-only game (targets: web and nothing else)
-gets three.js first; three.js is blocked for any other target. An engine already installed on
-this computer gains points, so it wins over a close alternative but not over a much better fit.
+cost preference, the art style family and an engine the person named. When no engine is named,
+realistic 3D at aa or aaa scope leans to Unreal (stylised realism a little). A style never takes
+points from an engine: the look asked for is the goal in all of them
+(art-style-profiles/references/engine-fidelity.md). A browser-only game (targets: web and
+nothing else) gets three.js first; three.js is blocked for any other target. An engine already
+installed on this computer gains points, so it wins over a close alternative but not over a much
+better fit.
 Host data and installed engines come from a saved `forjia env detect` envelope (--env) or from
 --os/--ram-gb/--gpu/--installed flags.
 
@@ -53,16 +55,6 @@ SCOPES = ("jam", "indie", "aa", "aaa")
 STYLES = ("pixel-art", "illustrated-2d", "low-poly", "cartoon", "toon", "hand-painted", "voxel",
           "retro-3d", "realistic", "stylized-realism", "anime-3d", "hd-2d", "vector-flat",
           "silhouette", "painterly-3d", "papercraft", "noir", "retro-console")
-STYLE_AVOID = {"pixel-art": {"unreal", "cryengine", "o3de"},
-               "illustrated-2d": {"cryengine", "o3de"},
-               "low-poly": {"cryengine"}, "cartoon": {"cryengine"}, "toon": {"cryengine"},
-               "hand-painted": {"cryengine"}, "voxel": {"cryengine"},
-               "retro-3d": {"unreal", "cryengine"}, "realistic": {"threejs"},
-               "stylized-realism": {"cryengine"}, "anime-3d": {"cryengine"},
-               "hd-2d": {"cryengine", "o3de"}, "vector-flat": {"unreal", "cryengine", "o3de"},
-               "silhouette": {"cryengine"}, "painterly-3d": {"cryengine"},
-               "papercraft": {"cryengine"}, "noir": {"cryengine"},
-               "retro-console": {"unreal", "cryengine", "o3de"}}
 REALISTIC_BONUS = {"unreal": 5, "unity": 1}  # common practice: Lumen, Nanite, scanned libraries
 STYLIZED_BONUS = {"unreal": 2, "unity": 1}  # common practice: GI and a post stack for a graded look
 
@@ -173,8 +165,8 @@ def style_score(engine: str, answers: dict, reasons: list[str], weak_host: bool)
     score = 0
     if style == "realistic" and answers["dims"] == "3d" and answers["scope"] in ("aa", "aaa"):
         if weak_host:
-            reasons.append("realistic look wanted, but this computer cannot run it well; offer "
-                           "grounded, stylised realism in the first engine instead")
+            reasons.append("realistic look kept as the goal: on this computer bake the light, "
+                           "edit at low settings and capture on the target machine")
         elif engine in REALISTIC_BONUS:
             score += REALISTIC_BONUS[engine]
             reasons.append("realistic 3D at aa or aaa: real-time GI and dense geometry")
@@ -182,9 +174,6 @@ def style_score(engine: str, answers: dict, reasons: list[str], weak_host: bool)
             and answers["scope"] in ("aa", "aaa") and not weak_host and engine in STYLIZED_BONUS:
         score += STYLIZED_BONUS[engine]
         reasons.append("stylised realism at aa or aaa: real-time GI and a graded post stack")
-    if engine in STYLE_AVOID.get(style, set()):
-        score -= 2
-        reasons.append(f"a poor fit for the {style} look (art-style-profiles)")
     return score
 
 

@@ -129,8 +129,9 @@ starts, and none is asked again later; a phased run only adds the key cards of i
 4. **Recommend the engine.** Run
    `python scripts/recommend_engine.py --env .forjia/env.json --dims 3d --scope indie --targets windows,linux --paid-ok yes --style low-poly`
    (fill in their answers; add `--prefer ENGINE` when they named one). `--style` takes the look
-   card's family: realistic 3D at aa or aaa leans to Unreal when the computer can run it
-   (stylised realism a little), and an engine the family's profile advises against loses points. It applies the criteria in
+   card's family: with no engine named, realistic 3D at aa or aaa leans to Unreal when the
+   computer can run it (stylised realism a little). A style never counts against an engine: the look
+   asked for is the goal in all of them (`art-style-profiles`, engine-fidelity reference). It applies the criteria in
    [the engine matrix](assets/engine-matrix.md), reads the engines `env detect` found installed, and
    returns a ranked list with reasons and blockers. When the person named no engine, ask the
    engine card: the first choice (recommended) and one or two alternatives, one
