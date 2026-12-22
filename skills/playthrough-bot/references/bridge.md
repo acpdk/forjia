@@ -57,6 +57,12 @@ bridge answers with the state, targets, new events and any capture. The game is 
 ticks, so game time does not depend on the machine and a run replays the same way. A connection
 without the token is refused.
 
+A browser page without `step(frames)` is paused and moved by its clock: timers,
+`requestAnimationFrame`, `Date` and `performance.now` advance with the ticks, so a minute of play
+takes seconds. CSS transitions, `Element.animate` and media files keep real time; a run that fails
+on a page that waits for one is repeated in real time before it is reported (`replayed` in
+`result.json`). Prefer game time for anything that changes the game's state.
+
 ## Recording
 
 - `events.jsonl`: every action, state change, game event, stuck and the run end, in the

@@ -27,7 +27,8 @@ The `playtest-harness` task of the plan builds it before the core loop:
     degenerate strategy that empties every choice.
   Each run has a time limit; reaching it is a `timeout`.
 - Headless runs: `forjia play run ROUTE` (`playthrough-bot`) plays any engine through its
-  controls with the `scripted`, `random` or `single` policy and writes this log format; a
+  controls with the `scripted`, `random` or `single` policy and writes this log format; `--seeds
+  16` plays a random route 16 times, each with its own seed, side by side; a
   `greedy` player needs the game's own knowledge, so the harness writes it. `forjia engine run
   --scene <scene> --seconds N` with an in-game bot, or Playwright (`web-game-playtest`), also
   work.

@@ -2,7 +2,8 @@
 
 Godot needs nothing in the project but the hook node (the bridge is a `-s` script). The web
 bridge drives a built folder or a local URL in headless Chromium through the project's own
-Playwright. Unity and Unreal take a player build with the bridge source installed
+Playwright, on a clock that runs as fast as the machine unless the route measures sound. Unity
+and Unreal take a player build with the bridge source installed
 (`forjia play bridge`). The engine's output goes to a log; its distinct errors are counted,
 and a run with errors does not pass.
 """
@@ -21,6 +22,7 @@ from forjia.lean.logdigest import digest_lines
 from forjia.locations import STATE_DIR_NAME, find_project
 from forjia.play import route as routes
 from forjia.play.brain import Bot
+from forjia.play.check import PROVING
 from forjia.play.session import BridgeError, Session
 from forjia.proc import which
 from forjia.project.game_file import load_game_or_empty
@@ -56,7 +58,9 @@ def web_command(project: Path, route: dict, address: str, render: bool, record: 
         raise ToolMissing("node", "https://nodejs.org/ (LTS), then `npm install -D playwright` "
                           "in the project", "let the bot play a web game")
     args = [node, str(HERE / "bridges" / "web_bridge.mjs"), "--project", str(project),
-            "--start", route["start"], "--address", address, "--fps", str(route["fps"])]
+            "--start", route["start"], "--address", address, "--fps", str(route["fps"]),
+            "--pace", "real" if route.get("sound") or record else "fast",
+            "--draw", "yes" if render or record else "no"]
     dist = build or (str(project / "dist") if (project / "dist").is_dir() else None)
     if dist:
         args += ["--dist", dist]
@@ -95,7 +99,7 @@ COMMANDS = {"godot": godot_command, "threejs": web_command, "web": web_command,
             "unity": unity_command, "unreal": unreal_command}
 
 
-def _engine_and_project(engine: str | None, project: str | None) -> tuple[str, Path]:
+def engine_and_project(engine: str | None, project: str | None) -> tuple[str, Path]:
     game = load_game_or_empty()
     name = engine or (game.get("engine") or {}).get("name")
     if name not in COMMANDS:
@@ -130,8 +134,14 @@ def _missing_controls(route: dict, hello: dict) -> list[str]:
 def play(route_path: str, engine: str | None = None, project: str | None = None,
          out: str | None = None, render: bool = False, record: bool = False,
          build: str | None = None, dry_run: bool = False) -> Envelope:
-    route = routes.load(route_path)
-    name, root = _engine_and_project(engine, project)
+    return play_route(routes.load(route_path), engine, project, out, render, record, build,
+                      dry_run)
+
+
+def play_route(route: dict, engine: str | None = None, project: str | None = None,
+               out: str | None = None, render: bool = False, record: bool = False,
+               build: str | None = None, dry_run: bool = False) -> Envelope:
+    name, root = engine_and_project(engine, project)
     folder = _out_dir(out, route)
     recording = (folder / "replay") if record else None
     if dry_run:
@@ -139,13 +149,24 @@ def play(route_path: str, engine: str | None = None, project: str | None = None,
         shown = COMMANDS[name](root, route, DRY_RUN_ADDRESS, render, recording, build)
         return ok(f"Would start {name} and play {route['level']} ({route['policy']}).",
                   {"command": shown, "out": str(folder), "dry_run": True})
+    result, real_waits = _launch(name, root, route, folder, render, recording, build)
+    if real_waits and not result.get("passed") and route["policy"] in PROVING:
+        # The page waits for something only real time brings: the fast clock may be the fault.
+        result, _ = _launch(name, root, {**route, "sound": True}, folder, render, recording,
+                            build)
+        result["replayed"] = "in real time: the page waits for a CSS animation or a media file"
+    return _finish(result, folder, folder / "engine.log")
+
+
+def _launch(name: str, root: Path, route: dict, folder: Path, render: bool,
+            recording: Path | None, build: str | None) -> tuple[dict, bool]:
+    """Play the route once. Also says whether the page waits for something in real time."""
     session = Session()
     try:
         command = COMMANDS[name](root, route, session.address(), render, recording, build)
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "route.json").write_text(json.dumps(route, indent=1), encoding="utf-8")
-        log_path = folder / "engine.log"
-        with log_path.open("w", encoding="utf-8", errors="replace") as log_file:
+        with (folder / "engine.log").open("w", encoding="utf-8", errors="replace") as log_file:
             process = subprocess.Popen(command, cwd=root, stdin=subprocess.DEVNULL,
                                        stdout=log_file, stderr=subprocess.STDOUT)
             try:
@@ -159,7 +180,7 @@ def play(route_path: str, engine: str | None = None, project: str | None = None,
                     process.wait()
     finally:
         session.close(quit_game=False)
-    return _finish(result, folder, log_path)
+    return result, session.real_waits
 
 
 def _play(session: Session, process, route: dict, folder: Path) -> dict:

@@ -270,7 +270,8 @@ def heard_problems(data: dict, measured: list[dict], audio) -> list[str]:
         if seen < audio.START_WITHIN_S:
             problems.append(f"state {state['state']} was on screen for {seen:.1f} s in the "
                             f"measured bot runs: hold the bot on it for at least "
-                            f"{audio.START_WITHIN_S:.0f} s (a wait step) so its music is heard")
+                            f"{audio.START_WITHIN_S:.0f} s (a hold or wait step, in a route with "
+                            '"sound": true) so its music is heard')
         elif heard < MIN_HEARD_SHARE * seen:
             problems.append(f"state {state['state']}: the bridge heard sound for {heard:.1f} of "
                             f"{seen:.1f} s on screen: its music {state['music']} does not play")
@@ -324,7 +325,8 @@ def music_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], 
                         "output yet: music is proved by the game's own audio events only")
     elif not measured:
         problems.append("no bot run measured the sound the game really plays: replay the full "
-                        "game with `forjia play run` (its bridge measures the audio output)")
+                        "game with `forjia play run` (its bridge measures the audio output of the "
+                        'route whose level is "game" and of any route with "sound": true)')
     if measured:
         problems += heard_problems(data, measured, audio)
     return problems, warnings, {"measured_runs": len(measured), "longest_audible_s": longest}

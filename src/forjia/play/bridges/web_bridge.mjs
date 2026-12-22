@@ -3,12 +3,16 @@
 // project's own Playwright, connects to `forjia play run` and plays in lockstep.
 //
 // node web_bridge.mjs --project DIR --start PATH_OR_URL --address HOST:PORT:TOKEN
-//                     [--dist DIR] [--fps 60] [--video DIR]
+//                     [--dist DIR] [--fps 60] [--video DIR] [--pace fast|real] [--draw yes|no]
 //
 // The page exposes window.forjia_bot = {state(), targets(), events(), step?(frames)}.
 // state() returns flat keys (player.position, level.complete, ...), targets() id -> [x, y(, z)],
 // events() the events since the last call. With step(frames) the game advances exactly that
-// many frames (lockstep); without it the bridge waits frames / fps seconds of real time.
+// many frames (lockstep). Without it, `--pace fast` (the default) puts the page on Playwright's
+// clock: timers, requestAnimationFrame, Date and performance.now advance frames / fps seconds
+// per tick as fast as the machine can, so a minute of play takes seconds. `--pace real` waits
+// real time, which measuring the sound needs. `--draw no` skips the WebGL draw calls except on
+// the ticks that capture: software drawing is most of the cost of a headless 3D frame.
 // Controls are KeyboardEvent key names ("ArrowLeft", "KeyE", " "), pressed with real key
 // events. Nothing is evaluated from forjia: the bridge only reads those functions.
 // The bridge also injects web_audio_probe.js and sends its measure of the sound the page
@@ -28,6 +32,32 @@ const MIME = {
   '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.woff2': 'font/woff2',
 };
 const READY_TIMEOUT_MS = 30000;
+const LOAD_TIMEOUT_MS = 10000;
+// The browser runs these on real time, whatever the clock says. A game that waits for one may
+// fail only because it was played fast, so `forjia play run` then repeats the run in real time.
+const REAL_WAITS = () => {
+  const types = ['transitionend', 'animationend', 'ended'];
+  const add = EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener = function (type, ...rest) {
+    if (types.includes(type)) window.__forjiaRealWaits = true;
+    return add.call(this, type, ...rest);
+  };
+  const animate = Element.prototype.animate;
+  Element.prototype.animate = function (...args) {
+    window.__forjiaRealWaits = true;
+    return animate.apply(this, args);
+  };
+};
+const NO_DRAW = () => {
+  const calls = ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements'];
+  window.__forjiaDraw = true;
+  for (const type of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+    for (const name of calls) {
+      const real = type?.prototype[name];
+      if (real) type.prototype[name] = function (...args) { if (window.__forjiaDraw) real.apply(this, args); };
+    }
+  }
+};
 const PROBE = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),
   'web_audio_probe.js'), 'utf8');
 
@@ -111,8 +141,24 @@ const context = await browser.newContext({
   viewport: { width: 1280, height: 720 },
   ...(opts.video ? { recordVideo: { dir: opts.video, size: { width: 1280, height: 720 } } } : {}),
 });
+const fast = opts.pace !== 'real';
+const skipDraw = opts.draw === 'no';
 await context.addInitScript(PROBE);
+if (skipDraw) await context.addInitScript(NO_DRAW);
 const page = await context.newPage();
+// Files still load in real time: the clock waits for them, or a slow load would look like a hang.
+const loading = new Set();
+page.on('request', (request) => loading.add(request));
+page.on('requestfinished', (request) => loading.delete(request));
+page.on('requestfailed', (request) => loading.delete(request));
+async function loaded() {
+  const until = Date.now() + LOAD_TIMEOUT_MS;
+  while (loading.size && Date.now() < until) await new Promise((resolve) => setTimeout(resolve, 10));
+}
+if (fast) {
+  await context.addInitScript(REAL_WAITS);
+  await page.clock.install();
+}
 page.on('pageerror', (error) => console.log('ERROR: page: ' + error.message));
 page.on('console', (msg) => {
   if (msg.type() === 'error') console.log('ERROR: console: ' + msg.text());
@@ -122,13 +168,31 @@ await page.goto(url);
 await page.waitForFunction(() => typeof window.forjia_bot?.state === 'function', null,
   { timeout: READY_TIMEOUT_MS }).catch(() => fail('the page has no window.forjia_bot.state()'));
 const lockstep = await page.evaluate(() => typeof window.forjia_bot.step === 'function');
+const clocked = fast && !lockstep;
+// The clock still runs while the order to stop it travels, so on a busy machine the stop time may
+// already be past: ask again for a later one.
+async function stopClock() {
+  for (const ahead of [100, 500, 2000, 8000]) {
+    try {
+      await page.clock.pauseAt(await page.evaluate((ms) => Date.now() + ms, ahead));
+      return;
+    } catch (error) {
+      if (!/past/.test(error.message)) throw error;
+    }
+  }
+  fail('the page is too busy to stop its clock; add "sound": true to the route to play it in real time');
+}
+if (clocked) {
+  await loaded();
+  await stopClock();
+}
 
 const socket = connect(Number(port), host);
 await new Promise((resolve, reject) => { socket.once('connect', resolve); socket.once('error', reject); })
   .catch((error) => fail('cannot connect to forjia: ' + error.message));
 const readLine = lineReader(socket);
 const send = (message) => socket.write(JSON.stringify(message) + '\n');
-send({ hello: token, engine: 'web', version: browser.version(), fps, actions: [], capture: true, lockstep });
+send({ hello: token, engine: 'web', version: browser.version(), fps, actions: [], capture: true, lockstep, pace: clocked ? 'fast' : 'real' });
 
 let held = new Set();
 let frame = 0;
@@ -151,7 +215,12 @@ for (;;) {
   for (const key of hold) if (!held.has(key)) await page.keyboard.down(key);
   held = hold;
   const frames = Math.max(1, Number(command.frames) || 1);
+  if (skipDraw) await page.evaluate((on) => { window.__forjiaDraw = on; }, Boolean(command.capture));
   if (lockstep) await page.evaluate((n) => window.forjia_bot.step(n), frames);
+  else if (clocked) {
+    await loaded();
+    await page.clock.runFor(Math.round((1000 * (frame + frames)) / fps) - Math.round((1000 * frame) / fps));
+  }
   else await page.waitForTimeout((1000 * frames) / fps);
   frame += frames;
   let captured = null;
@@ -165,5 +234,9 @@ for (;;) {
     events: window.forjia_bot.events?.() ?? [],
     audio: window.__forjia_audio(),
   }));
+  if (clocked) {
+    report.audio = { measured: false }; // sound plays in real time and the game did not
+    report.real_waits = await page.evaluate(() => window.__forjiaRealWaits === true);
+  }
   send({ tick: command.tick, t: frame / fps, ...report, captured });
 }
