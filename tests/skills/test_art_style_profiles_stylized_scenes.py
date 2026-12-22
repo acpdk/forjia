@@ -40,6 +40,7 @@ def test_every_import_exists(path):
 
 def test_the_skill_leads_to_the_kit():
     skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-    guide = (SKILL / "references/stylized-scenes.md").read_text(encoding="utf-8")
-    assert "references/stylized-scenes.md" in skill and len(FILES) == 4
-    assert all(path.name in guide for path in FILES)
+    guides = [f"references/{name}-scenes.md" for name in ("stylized", "material")]
+    assert all(guide in skill for guide in guides)
+    text = "".join((SKILL / guide).read_text(encoding="utf-8") for guide in guides)
+    assert len(FILES) == 14 and all(path.name in text for path in FILES)

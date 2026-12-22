@@ -69,7 +69,7 @@ export function inkRenderer(
     const flat = new THREE.Scene();
     flat.add(screen);
     const eye = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    return () => {
+    return (to = null) => {
         renderer.setRenderTarget(paint);
         renderer.render(scene, camera);
         const hidden = [];
@@ -93,7 +93,7 @@ export function inkRenderer(
         });
         renderer.shadowMap.autoUpdate = auto;
         renderer.setClearColor(clear);
-        renderer.setRenderTarget(null);
+        renderer.setRenderTarget(to);
         renderer.render(flat, eye);
     };
 }
