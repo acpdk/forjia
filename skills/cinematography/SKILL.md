@@ -1,24 +1,25 @@
 ---
 name: cinematography
 description: >
-  Works as the director of photography for in-engine scenes: picks focal lengths for emotion and
-  space, sets aperture and focus for depth of field, shutter angle for motion blur and exposure,
-  designs camera moves (dolly, crane, handheld, orbit, push-in) and lens plans per shot, and maps
-  them to Unreal CineCamera, Unity physical cameras and Godot CameraAttributesPhysical with a lens
-  calculator. Use for "make it cinematic", lens choice, depth of field, camera moves or a photo
-  mode. Not for shot sizes and coverage (use cinematics-and-camera) or framing rules (use
-  composition-and-framing).
+  Works as the director of photography for the whole game, from the title and gameplay camera to
+  the ending: picks focal lengths for emotion and space, aperture and focus, shutter angle, and
+  camera moves (dolly, crane, handheld, push-in), writes a lens plan per moment and shot, and maps
+  it to Unreal, Unity, Godot and three.js with a lens calculator. Use for "make it cinematic", "it
+  should look like a film", lens choice, depth of field, camera moves or a photo mode. Not for shot
+  sizes and coverage (use cinematics-and-camera) or framing rules (use composition-and-framing).
 ---
 
 # Cinematography
 
-Delivers a lens plan (`assets/lens-plan.csv`) for every cinematic scene and hero view, checked by
+Delivers a lens plan (`docs/lens-plan.csv`, from `assets/lens-plan.csv`) for every moment of the
+game (title, play, talk, reveal, ending) and every shot of its scenes, checked by
 `scripts/lens_calc.py plan`, and camera rigs in the engine that match it: each shot has a focal
 length chosen for a reason, a focus distance and aperture that keep the subject sharp, a shutter
 angle, and a camera move that serves the beat.
 
 ## When to use
 
+- Giving the whole game one film look, also while the player plays.
 - Making cutscenes, reveals, intros or trailers look filmed rather than placed.
 - Choosing a lens for a hero view or third-person camera, or converting FOV to focal length.
 - Depth of field and focus pulls, motion blur and exposure in physical camera units.
@@ -58,7 +59,12 @@ instead (autonomy contract in `game-orchestrator`).
 
 ## Workflow
 
-1. **Read the beat** of each shot from the shot list or animatic: what the viewer must feel and
+1. **Plan the whole game first** (`references/whole-game-look.md`): three to five focal lengths for
+   the game and one row per `moment` it has: `title`, `explore`, `action` or `aim`, `dialogue`,
+   `reveal`, `ending`. Follow the style family's row: a pixel-art game gets no lens blur. In a 2D
+   game write zoom, layers and moments in `docs/art-direction.md` instead and stop here. The
+   gameplay camera (`camera-systems`) takes its field of view from the `explore` row. Then **read
+   the beat** of each scene shot from the shot list or animatic: what the viewer must feel and
    see. Write it in the lens plan's notes.
 2. **Choose the camera personality** with the first card and keep it for the whole game or act;
    change it only at a story turn (`references/lens-language.md`).
@@ -77,13 +83,14 @@ instead (autonomy contract in `game-orchestrator`).
    intimacy, pull back for isolation) and starts and ends on a composed frame
    (`composition-and-framing`). Ease in and out; avoid moving and zooming at once unless it is a
    deliberate dolly zoom.
-7. **Write the lens plan** from `assets/lens-plan.csv` (scene, shot, focal_mm, fstop, focus_m,
-   shutter_angle, notes) and check it: `python scripts/lens_calc.py plan lens-plan.csv
-   --preset ff --min-dof-m 0.1`. Use the engine's sensor (`--sensor WxH`) when it is not full
+7. **Write the lens plan** from `assets/lens-plan.csv` (moment, scene, shot, focal_mm, fstop,
+   focus_m, shutter_angle, notes) and check it: `python scripts/lens_calc.py plan
+   docs/lens-plan.csv --preset ff --min-dof-m 0.1 --moments title,explore,ending` (name the
+   moments this game has). Use the engine's sensor (`--sensor WxH`) when it is not full
    frame.
 8. **Build it in the engine** (`references/engine-cameras.md`): Unreal CineCameraActor in
    Sequencer, Unity Cinemachine with a physical camera on Timeline, Godot Camera3D with
-   CameraAttributesPhysical and an AnimationPlayer. Capture key frames with `forjia engine
+   CameraAttributesPhysical and an AnimationPlayer, three.js `assets/threejs-cine-camera.js`. Capture key frames with `forjia engine
    capture` and compare against the storyboard.
 9. **Photo mode** (if chosen): free camera limited to the play area, focal length, focus
    distance, aperture, roll, grade presets from `color-grading-and-post`, and HUD hidden.
@@ -94,6 +101,8 @@ instead (autonomy contract in `game-orchestrator`).
 
 | Decision | Default | Source |
 |---|---|---|
+| Lenses in the whole game | 3 to 5 focal lengths, each with one job | Common practice (prime lens sets) |
+| Sharp zone while playing | At least 5 m deep, or no depth of field | `lens_calc.py` plan default, common practice |
 | Reference sensor | 36 × 24 mm (full frame); Godot's physical camera assumes it | Godot `CameraAttributesPhysical` source; common practice |
 | Circle of confusion | Sensor diagonal / 1500 (≈ 0.029 mm full frame) | Godot `CameraAttributesPhysical` uses this rule; common practice |
 | Lens kit | 18, 24, 35, 50, 85, 135 mm full-frame equivalents | Common practice (prime lens sets) |
@@ -107,21 +116,29 @@ instead (autonomy contract in `game-orchestrator`).
 
 | Scope | Deliver |
 |---|---|
-| jam | One lens per scene chosen by emotion; no depth of field or a gentle one; motion blur off. |
+| jam | One row each for title, play and ending; one lens per scene chosen by emotion; no depth of field or a gentle one; motion blur off. |
 | indie | Lens plan per cutscene checked by the script, physical camera settings, motion blur toggle. |
 | aa | Lens plan for every scene and hero view, focus pulls, designed camera moves, photo mode if chosen, per-platform quality. |
 | aaa | Cinematography guide per act, previs lens data carried to final, virtual camera or mocap camera sessions, review of every shot against the animatic. |
 
 ## Review gate
 
-- **Lens plan check** (always): `python scripts/lens_calc.py --json plan lens-plan.csv
-  --min-dof-m 0.1`. Pass: exit 0.
+- **Lens plan check** (always): `python scripts/lens_calc.py --json plan
+  docs/lens-plan.csv --min-dof-m 0.1 --moments <the game's moments>`. Pass: exit 0.
+- **The plan is in the game** (always): the field of view logged by the play camera equals the
+  `explore` row's vertical angle within 1 degree.
 - **Captures against the plan** (indie and up): key frames from the engine; the subject's eyes
   are sharp, framing matches the storyboard, and `focal_check.py` from `composition-and-framing`
   passes on each.
 - **Frame time** (aa and up): the heaviest shot within the budget on the weakest target.
 
 ## Gotchas
+
+- Cinematic cutscenes and a default camera in play → looks like two games → give play its own rows
+  in the same plan.
+- Background blur while playing → the player cannot read threats or the way → all sharp in play;
+  blur in talk, menus and scenes.
+- Film grain, blur and bars on a style that has none → looks like a filter → follow the style row.
 
 - Using FOV numbers as "zoom" → shots feel random and faces distort → think in focal lengths and
   camera distance; convert with the calculator.
@@ -150,14 +167,19 @@ have a reason, and a calculator checked that the faces stay sharp."
 - `scripts/lens_calc.py`: fov, focal, dof, shutter and plan subcommands.
 - `references/lens-language.md`: read when choosing focal lengths, camera personality or camera
   moves for a beat.
-- `references/engine-cameras.md`: read when building the camera in Unreal, Unity or Godot, or
-  converting FOV between engines.
+- `references/whole-game-look.md`: read at step 1: lenses per moment, rules while playing, joins,
+  styles and 2D.
+- `references/engine-cameras.md`: read when building the camera in Unreal, Unity, Godot or three.js,
+  or converting FOV between engines.
+- `assets/threejs-cine-camera.js`: lenses, focus, moves, depth of field and motion blur for
+  three.js.
 
 ## Related skills
 
 - `cinematics-and-camera`: shot list, sizes, coverage, skips and the hand-off.
 - `composition-and-framing`: what goes where in the frame.
 - `storyboard-and-previs`: the boards and animatic this plan follows.
+- `set-dressing`: what the lens finds in the place.
 - `lighting-and-mood`: exposure and light per shot.
 - `color-grading-and-post`: depth of field and motion blur quality, grade per scene.
 - `camera-systems`: gameplay camera rigs.
@@ -171,5 +193,6 @@ have a reason, and a calculator checked that the faces stay sharp."
   documentation and source.
 - Unreal Engine "Cinematic Cameras" documentation (CineCameraActor filmback, focal length,
   aperture, focus); Unity physical camera documentation.
+- three.js 0.187.0 source (`PerspectiveCamera`, `DepthOfFieldNode`, `VelocityNode`).
 - Lens language, shutter angle and camera move grammar: common practice in cinematography.
-- Last verified: 2026-12-18.
+- Last verified: 2026-12-22.

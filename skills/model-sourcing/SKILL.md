@@ -2,12 +2,12 @@
 name: model-sourcing
 description: >
   Gives every character, creature and key object of a 3D game a real model, never an engine
-  capsule or cube: a model map (docs/model-map.json), one source order (CC0 bank, Blender,
-  own generators, primitive only as a placeholder), generators that write people with
-  real anatomy, animals with fur or scales, creatures, vehicles, buildings and props as .glb, stylised or realistic,
-  with nothing installed, a preview renderer, and a checker. Use for "the game uses boxes and capsules", "real
-  models", "3D characters", no Blender, placeholders or a 3D one-shot run. Not for modelling craft
-  in Blender (use blender-modeling or character-modeling) or engine import (use blender-to-engine).
+  capsule or cube: a model map (docs/model-map.json), one source order (CC0 bank, Blender, own
+  generators, primitive only as a placeholder), generators that write people with real anatomy,
+  animals with fur or scales, vehicles, buildings and props as .glb, a preview renderer and a
+  checker. Use for "the game uses boxes and capsules", "the characters look bad", "real models",
+  "3D characters", no Blender, placeholders or a 3D one-shot run. Not for modelling craft in
+  Blender (use blender-modeling or character-modeling) or engine import (use blender-to-engine).
 ---
 
 # Model sourcing

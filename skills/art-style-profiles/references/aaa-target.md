@@ -55,7 +55,7 @@ aaa`). The rules are where to start; `docs/art-direction.md` keeps them in the g
 - Three layers in every frame: foreground props within 2 m, a dressed middle ground, a skyline
   or landmark. No empty floor or bare wall wider than a quarter of the frame (common practice).
 - Dress with story: debris where something fell, footpaths worn into grass, clutter near
-  doors, wreckage that shows what happened (`level-design`, environmental storytelling).
+  doors, wreckage that shows what happened (`set-dressing`).
 - Break every repeat: rotate, scale and tint copies; decals (cracks, stains, leaves, tyre marks)
   over tiled surfaces; no tile visible twice in one view.
 - Kits: modular walls and floors with variants and broken pieces, not one block repeated.
