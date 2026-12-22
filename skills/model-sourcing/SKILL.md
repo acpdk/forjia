@@ -4,8 +4,8 @@ description: >
   Gives every character, creature and key object of a 3D game a real model, never an engine
   capsule or cube: a model map (docs/model-map.json), one source order (CC0 bank, Blender script,
   own generators with no tools, primitive only as a placeholder), generators that write rigged,
-  animated characters, creatures, weapons, vehicles, buildings and props as .glb with nothing
-  installed, a preview renderer, and a checker. Use for "the game uses boxes and capsules", "real
+  animated characters, creatures, vehicles, buildings and props as .glb, stylised or realistic,
+  with nothing installed, a preview renderer, and a checker. Use for "the game uses boxes and capsules", "real
   models", "3D characters", no Blender, placeholders or a 3D one-shot run. Not for modelling craft
   in Blender (use blender-modeling or character-modeling) or engine import (use blender-to-engine).
 ---
@@ -52,7 +52,7 @@ look is judged by a fresh reviewer and the soul guardian from captures, not by t
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Where may the characters come from? | A CC0 base reworked to the bible when one fits (fastest; recoloured and reshaped so it is not a stock look) / Made for this game (Blender script or make_model.py, much more work) | Before step 2, when the kickoff did not settle it (`free-assets` card); made for the game when the person asked for it |
-| How stylised are the characters? | Chunky low-poly with a big head (reads at game distance, cheap) / Realistic proportions (needs Blender and more review) | Before step 3, when the art direction does not say |
+| How stylised are the characters? | Chunky low-poly with a big head (reads at game distance, cheap) / Realistic (free scans, Blender, or the generator's realistic finish; more review) | Before step 3, when the art direction does not say |
 
 ## Workflow
 
@@ -90,6 +90,10 @@ look is judged by a fresh reviewer and the soul guardian from captures, not by t
         <id>.png`, and with `--clips` for anything animated. Fix the spec and repeat, two or
         three rounds: parts that do not touch, a silhouette that does not read (`--silhouette`),
         proportions, colours.
+      - For a realistic game add `--finish realistic`: PBR materials with relief, rounded shapes
+        and 72,000-triangle people instead of flat colours. Use downloaded CC0 PBR folders for the
+        surfaces that fill the screen, and set the mesh budgets first ([realistic
+        finish](references/model-kit-spec.md)). A free scan still beats it where one fits.
       An unchanged recipe is a stock look, as an unchanged CC0 model is.
    4. **Primitive** (`primitive`): only in the prototype, with `"placeholder": true`, and only
       until step 2 gives the real model. No task that delivers art is done while one remains.
@@ -115,6 +119,7 @@ look is judged by a fresh reviewer and the soul guardian from captures, not by t
 | Shape tolerance | 4 % of the extent, before a mesh counts as a box, sphere, cylinder, capsule or cone | common practice |
 | Characters | rig and at least one clip; the generators give idle, walk, run, jump, attack, hit and death on two or four legs, and fitting sets for spiders, flyers, snakes, fish, slimes and ghosts | common practice |
 | Generated triangles | props 150 to 1,200, characters 1,000 to 3,000, a blended hero creature up to 8,000 | measured on the recipes |
+| Realistic finish | props 400 to 5,000 triangles, creatures 6,000 to 38,000, a person 72,000; 1 to 6 materials; 512 px textures | measured on the recipes |
 | Generated colours | the bible's `## Palette`, in the order main, accent, skin, dark, hair, light | ForjIA convention |
 
 ## Depth by scope
@@ -149,6 +154,8 @@ look is judged by a fresh reviewer and the soul guardian from captures, not by t
 | `model_kit.py` says a part floats | It touches nothing connected to the biggest part | Move it, or set `"floats": true` for a halo or an orbiting stone |
 | A weapon points the wrong way in a hand | Weapon recipes stand up along Y with the grip at the origin | `"anchor": "hand_R", "rot": [82, 0, 0]`, as in the `knight` recipe |
 | A jump goes twice as high as designed | Height added by the clip and by the physics | Generated clips have no height; move only the body |
+| `forjia review mesh` refuses a realistic model | The default budget is for stylised assets | Set `triangles_asset` and `materials_per_mesh` in `game.yaml` for the device, or lower `detail` |
+| A realistic model looks like plastic | Wrong or missing surface; no sky or shadows in the scene | Name the surface in `materials`; light it with a sky, a sun and shadows |
 | Walls fail `scenes` | Architecture made of boxes on purpose | List the file in `allowed_primitives` with the bible's rule |
 
 ## Explain to the user
@@ -165,7 +172,8 @@ refuses the build while any placeholder shape is still on screen."
 - `scripts/make_model.py`: rigged characters and shaped props as `.glb` with the standard library
   only; `--list` shows kinds and options. Run at step 2.3.
 - `scripts/model_kit.py`: any other object, creature, vehicle or building from a JSON list of
-  parts, with 27 recipes in `assets/recipes/`; `list`, `recipe`, `joints`, `build`. Run at step 2.3.
+  parts, with 31 recipes in `assets/recipes/`; `list`, `recipe`, `joints`, `build`; `--finish realistic`
+  for PBR materials (`model_real.py`, `model_surface.py`). Run at step 2.3.
 - `scripts/model_preview.py`: a `.glb` as a PNG sheet (views, clips, silhouette) with no engine or
   browser. Run after every build at step 2.3, and on downloaded CC0 models.
 - [model kit spec](references/model-kit-spec.md): shapes, colours, joints, clips, and the checks
@@ -195,5 +203,6 @@ refuses the build while any placeholder shape is still on screen."
 - Working order (parts, seeded build, preview of the exported file, repeat) shared with
   https://github.com/Yuki001/game-dev-skills and https://github.com/img2threejs/img2threejs
   (Apache-2.0); no code copied.
-- Last verified: 2026-12-22 (every recipe passes the Khronos glTF validator 2.0 without errors and
-  plays in three.js; make_model.py output was imported into Blender 5.3 on 2026-12-19).
+- glTF metallic-roughness materials: Khronos glTF 2.0 specification, section 3.9.
+- Last verified: 2026-12-22 (every recipe, in both finishes, passes the Khronos glTF validator 2.0
+  without errors and plays in three.js; make_model.py output was imported into Blender 5.3 on 2026-12-19).

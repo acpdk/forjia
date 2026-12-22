@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build almost any stylised object, creature or vehicle as a .glb from a JSON list of parts.
+"""Build almost any object, creature or vehicle as a .glb from a JSON list of parts.
 
   python model_kit.py list                                 ready recipes, shapes and rigs
   python model_kit.py recipe spider --out art-source/spider/spider.json
@@ -10,8 +10,10 @@
 
 Start from the nearest recipe, change its parts and colours to the game's own design, build,
 look at the preview, repeat. The spec format (shapes, colours, joints, clips) is in
-references/model-kit-spec.md. The .glb is glTF 2.0 like make_model.py's: one mesh, one material
-with a palette texture, Y up, front +Z, metres, origin at the feet, clips by rig.
+references/model-kit-spec.md. The .glb is glTF 2.0 like make_model.py's: one mesh, Y up, front
++Z, metres, origin at the feet, clips by rig. The stylised finish (default) has one material with
+a palette texture; --finish realistic rounds the shapes and gives each surface (skin, cloth, bark,
+steel...) a PBR material with relief, and shades the creases.
 
 build reports triangles, joints and clips, and fails on a part that floats in the air away from
 the rest (mark a deliberate one "floats": true) or a model over --max-triangles.

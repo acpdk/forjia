@@ -399,3 +399,15 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_person_decides.py::test_a_silent_game_passes_the_gate_only_when_asked
 - Test: tests/skills/test_person_decides.py::test_an_installed_engine_wins_a_close_call
 - Not tested: whether the quoted words really settle the choice, and a real kickoff with a model (D46)
+
+## G39. The same spec becomes realistic 3D or 2D art of the game's own style: PBR materials with relief on valid files inside the triangle limit, and every 2D style on characters, terrain and effects, with the consoles' colour limits kept
+
+- Test: tests/skills/test_skill_model_sourcing_realistic.py::test_a_realistic_model_has_pbr_materials
+- Test: tests/skills/test_skill_model_sourcing_realistic.py::test_every_surface_tiles_and_has_relief
+- Test: tests/skills/test_skill_model_sourcing_realistic.py::test_a_downloaded_texture_folder_is_used
+- Test: tests/skills/test_skill_model_sourcing_realistic.py::test_a_bad_material_is_refused
+- Test: tests/skills/test_skill_art_2d_styles.py::test_every_style_draws_a_character
+- Test: tests/skills/test_skill_art_2d_styles.py::test_the_consoles_keep_their_colour_limits
+- Test: tests/skills/test_skill_art_2d_styles.py::test_smooth_terrain_joins_without_seams
+- Test: tests/skills/test_skill_art_2d_styles.py::test_every_style_family_has_a_2d_style
+- Not tested: whether the result looks real or beautiful, and the import into Godot, Unity and Unreal (D45, D48)

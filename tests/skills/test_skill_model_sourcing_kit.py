@@ -16,7 +16,9 @@ SKILL = Path(__file__).resolve().parents[2] / "skills/model-sourcing"
 KIT, PREVIEW = SKILL / "scripts/model_kit.py", SKILL / "scripts/model_preview.py"
 CHECK = SKILL / "scripts/check_model_map.py"
 RECIPES = sorted(p.stem for p in (SKILL / "assets/recipes").glob("*.json"))
-ALIVE = {"bird", "dragon", "fish", "ghost", "knight", "robot", "slime", "snake", "spider"}
+ALIVE = {"bird", "dragon", "fish", "ghost", "knight", "person", "robot", "slime", "snake",
+         "spider", "wolf"}
+REAL = {"oak", "person", "rocks", "wolf"}  # their finish needs the budgets the skill asks for
 BLOCK = {"shape": "box", "size": [1, 1, 1], "at": [0, 0.5, 0]}
 
 
@@ -48,7 +50,8 @@ def test_every_recipe_is_a_game_ready_gltf(tmp_path, name):
     assert code == 0, data
     report = gltf.analyse(out)
     assert report["warnings"] == []
-    assert gltf_problems(report, mesh_limits({})) == []
+    budgets = {"triangles_asset": 80000, "materials_per_mesh": 6} if name in REAL else {}
+    assert gltf_problems(report, mesh_limits({"budgets": budgets})) == []
     alive = name in ALIVE
     if alive:
         assert report["skins"] == 1 and report["animations"] >= 4

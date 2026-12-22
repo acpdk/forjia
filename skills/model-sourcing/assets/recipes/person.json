@@ -1,4 +1,4 @@
-{"name": "Person", "about": "Realistic adult in field clothes, 35 thousand triangles; seven clips.", "height": 1.8, "finish": "realistic", "rig": "biped",
+{"name": "Person", "about": "Realistic adult in field clothes, 72 thousand triangles; seven clips.", "height": 1.8, "finish": "realistic", "rig": "biped",
  "palette": {"skin": "#c98f6e", "hair": "#3a2a20", "jacket": "#5d6147", "shirt": "#a39c8a", "trousers": "#4c5563", "boots": "#4a3425", "belt": "#33261c", "buckle": "#b7b2a6", "lips": "#a8655a", "white": "#ded8cf", "iris": "#4d6a78", "pupil": "#15120f"},
  "materials": {"jacket": "cloth", "shirt": "cloth", "trousers": "cloth", "lips": "skin", "buckle": "metal", "iris": "plain"},
  "joints": {"hips": [0, 0.96, 0], "spine": {"at": [0, 1.06, 0], "parent": "hips"}, "chest": {"at": [0, 1.24, 0], "parent": "spine"}, "neck": {"at": [0, 1.48, -0.02], "parent": "chest"}, "head": {"at": [0, 1.57, -0.01], "parent": "neck"},

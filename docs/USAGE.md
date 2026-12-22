@@ -113,8 +113,8 @@ any of them.
   that music plays in every game state and every event makes a sound;
 - reuses free assets first (CC0 before anything else) and makes an asset from scratch only when
   you asked for it or no free one fits the style bible (`free-assets`), in Blender when it is
-  installed, and otherwise with ForjIA's own generators (3D models, sprites, terrain and effects
-  built from parts, nothing to install);
+  installed, and otherwise with ForjIA's own generators (3D models, stylised or realistic, and
+  sprites, terrain and effects in eleven 2D styles, nothing to install);
 - before release, gives every mechanic, mechanic limit, combination, menu screen, button, cancel
   and game flow its own bot case, and waits until every case passes on the release build
   (`feature-qa`);
