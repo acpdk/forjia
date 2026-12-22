@@ -33,7 +33,7 @@ import presets and collision (`blender-to-engine`), 2D sprites (`art-2d`).
 
 ## Inputs
 
-- `docs/asset-list.md` or `docs/assets.csv` (`asset-production-plan`): what the game needs.
+- `docs/assets.csv` (`asset-production-plan`): what the game needs.
 - `docs/style-bible.md` (`game-soul`): Palette and the art Cohesion rows; `docs/art-direction.md`.
 - `.forjia/brief.json` `allowed` (`install_tools`, `network`) and `forjia env detect`: whether a
   bank can be reached and whether Blender is there.

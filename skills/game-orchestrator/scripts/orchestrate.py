@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import functools
 import importlib.util
 import json
 import os
@@ -49,7 +50,9 @@ import tempfile
 from pathlib import Path
 
 import code_gate
+import engine_skills
 import game_tech
+from engine_skills import content_root, owned_paths
 from plan_schedule import FINISHED, batch, critical_path, cycle, normal, ready
 
 # Windows consoles default to a legacy code page; plans and notes may be in any language.
@@ -131,22 +134,6 @@ ROLES_FILE = Path(__file__).resolve().parents[1] / "references" / "roles.md"
 HOST_COLUMNS = {"claude-code": "claude code", "codex": "codex", "gemini-cli": "gemini cli"}
 EFFORT_ORDER = ("low", "medium", "high", "xhigh", "max")
 HOST_EFFORTS = {"claude-code": EFFORT_ORDER, "codex": EFFORT_ORDER[:4], "gemini-cli": ()}
-CODE_SKILLS = {"godot": ["godot-gdscript", "godot-nodes-scenes"],
-               "unity": ["unity-csharp-scripting"],
-               "unreal": ["unreal-cpp-gameplay", "unreal-blueprints"],
-               "threejs": ["threejs-scene-setup", "threejs-gltf-loading",
-                           "threejs-materials-lighting"]}
-TEST_SKILLS = {"godot": ["godot-gdscript-headless-testing"]}
-ART_SKILLS = {"2d": ["art-style-profiles", "art-2d", "tilemaps"],
-              "2.5d": ["art-style-profiles", "model-sourcing", "free-assets", "blender-modeling",
-                       "materials-procedural", "blender-to-engine"],
-              "3d": ["art-style-profiles", "model-sourcing", "free-assets", "blender-modeling",
-                     "character-modeling", "materials-procedural", "blender-to-engine",
-                     "textures-to-engine"]}
-# Owned paths that live at the repository root in every engine; any other owned path is game
-# content and goes under the engine's content folder (asset-conventions folder layout).
-PROJECT_LEVEL = ("docs/", "art-source/", "tests/", "tools/", ".github/", "build/", ".forjia/",
-                 ".gitignore", ".gitattributes", "CREDITS.md")
 DRIVE_RE = re.compile(r"^[A-Za-z]:")
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -376,6 +363,7 @@ def visual_target_problems(brief: dict) -> list[str]:
     return []
 
 
+@functools.lru_cache
 def sibling_script(skill: str, name: str):
     """Load a check script from a skill installed next to this one."""
     script = Path(__file__).resolve().parents[2] / skill / "scripts" / f"{name}.py"
@@ -514,22 +502,9 @@ def wanted(row: dict, brief: dict) -> bool:
 
 
 def expand_skills(skills: list[str], brief: dict) -> list[str]:
-    engine, dims = brief["engine"], brief["dims"]
-    web = "web" in brief.get("targets", [])
-    values = {
-        "{engine}": [f"engine-{engine}"] if engine != "other" else [],
-        "{code}": code_gate.with_code_skill(CODE_SKILLS.get(engine, [])),
-        "{test}": TEST_SKILLS.get(engine, []) + (["web-game-playtest"] if web else []),
-        "{art}": ART_SKILLS[dims],
-        "{genre}": sibling_script("game-completion", "check_completion").genre_skills(
-            brief.get("genre") or ""),
-    }
-    result: list[str] = []
-    for skill in skills:
-        for name in values.get(skill, [skill]):
-            if name not in result:
-                result.append(name)
-    return result
+    genre = sibling_script("game-completion", "check_completion").genre_skills(
+        brief.get("genre") or "")
+    return engine_skills.expand(skills, brief, {"{genre}": genre})
 
 
 def genres(brief: dict) -> list[str]:
@@ -553,21 +528,6 @@ def counts(brief: dict) -> dict[str, int]:
             "passes": PASSES[effort_of(brief)]}
 
 
-def content_root(brief: dict) -> str:
-    """Folder that holds game content inside the engine project (asset-conventions)."""
-    if brief["engine"] == "unity":
-        return "Assets/_Game/"
-    if brief["engine"] == "threejs":
-        return "src/"
-    if brief["engine"] == "unreal":
-        return "Content/" + "".join(w.capitalize() for w in brief["game"].split("-")) + "/"
-    return ""
-
-
-def rooted(path: str, root: str) -> str:
-    return path if not root or path.startswith(PROJECT_LEVEL) else root + path
-
-
 def accept_lines(items: list, brief: dict) -> list[str]:
     """Template checks: a string always applies; {"text", "when"} only when the brief matches
     (a 3D game's model checks, for example)."""
@@ -583,7 +543,7 @@ def make_task(row: dict, task_id: str, number: str, depends: list[str], brief: d
         "id": task_id, "phase": row["phase"], "role": row["role"],
         "title": row["title"].replace("{n}", number),
         "skills": skills,
-        "owns": [rooted(p.replace("{n}", number), content_root(brief)) for p in row["owns"]],
+        "owns": owned_paths(row, number, brief),
         "depends": list(dict.fromkeys(depends)),
         "accept": [a.replace("{n}", number).replace("{content}", content_root(brief))
                    .replace("{delivery}", DELIVERIES[polish_of(brief)])
@@ -718,7 +678,10 @@ def extend_plan(plan: dict, brief: dict, template: dict) -> dict:
         raise InputError("the plan already builds the full game; nothing to extend")
     full = build_plan(dict(brief, reach="full", mode=plan.get("mode", "oneshot")), template)
     by_id = {t["id"]: t for t in plan["tasks"]}
-    added = [t for t in full["tasks"] if t["id"] not in by_id and not PASS_RE.match(t["id"])]
+    # a design task this plan never had comes from a newer template: the design is finished,
+    # so adding it would reopen everything built on it
+    added = [t for t in full["tasks"] if t["id"] not in by_id and not PASS_RE.match(t["id"])
+             and t["phase"] not in ("setup", "design")]
     final_ids = set(by_id) | {t["id"] for t in added}
     for task in full["tasks"]:
         if task["id"] in by_id:

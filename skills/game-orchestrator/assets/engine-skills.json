@@ -1,0 +1,65 @@
+{
+  "_comment": "What each {placeholder} of plan-template.json stands for. Read by scripts/engine_skills.py. engines: placeholder to the skills of each engine, a list or a list per dims; an engine with no entry adds nothing, because its engine-<name> skill covers it. art and rigging: by dims. looks: added to {look} by the brief's style_family. stores: added to {stores} by each of the brief's targets. content: the folder that holds game content (asset-conventions), added to every owned path that is not project level. code: where an engine keeps code apart from content; programmer and ui tasks own the same path there too. settings: the project files behind the owned path {settings}; <Name> is the game's name in PascalCase. An engine skill that no plan can load is listed in tests/skills/test_plan_fits_together.py with its reason.",
+  "engines": {
+    "{code}": {"godot": ["godot-gdscript", "godot-nodes-scenes"], "unity": ["unity-csharp-scripting"], "unreal": ["unreal-cpp-gameplay", "unreal-blueprints"], "threejs": ["threejs-scene-setup", "threejs-gltf-loading", "threejs-materials-lighting"]},
+    "{test}": {"godot": ["godot-gdscript-headless-testing"]},
+    "{input}": {"godot": ["godot-signals-groups"], "unity": ["unity-input-system"], "unreal": ["unreal-enhanced-input"]},
+    "{ui}": {"godot": ["godot-ui-control"]},
+    "{audio}": {"godot": ["godot-audio"]},
+    "{animation}": {"godot": ["godot-animation"], "unity": ["unity-animation"], "threejs": ["threejs-gltf-loading"]},
+    "{ai}": {"unreal": ["unreal-behavior-trees"]},
+    "{data}": {"godot": ["godot-resources"], "unity": ["unity-scriptableobjects"]},
+    "{world}": {"godot": {"2d": ["godot-tilemap"], "2.5d": ["godot-3d-essentials"], "3d": ["godot-3d-essentials"]}, "unity": {"2d": ["unity-tilemap-2d"]}, "threejs": ["threejs-materials-lighting"]},
+    "{look}": {"godot": ["godot-shaders"], "unity": ["unity-shaders"], "unreal": ["unreal-materials"], "threejs": ["threejs-tsl"]},
+    "{effects}": {"godot": ["godot-shaders"], "unity": ["unity-shaders"], "unreal": ["unreal-niagara"], "threejs": ["threejs-tsl"]},
+    "{export}": {"godot": ["godot-export"], "unity": ["unity-build-pipeline"], "unreal": ["unreal-packaging"]},
+    "{build-size}": {"unity": ["unity-build-size"]}
+  },
+  "art": {
+    "2d": ["art-style-profiles", "art-2d", "tilemaps"],
+    "2.5d": ["art-style-profiles", "model-sourcing", "free-assets", "blender-modeling", "materials-procedural", "blender-to-engine"],
+    "3d": ["art-style-profiles", "model-sourcing", "free-assets", "blender-modeling", "character-modeling", "materials-procedural", "blender-to-engine", "textures-to-engine"]
+  },
+  "rigging": {
+    "2d": [],
+    "2.5d": ["blender-uv-bake", "blender-rigging-anim"],
+    "3d": ["blender-uv-bake", "blender-rigging-anim"]
+  },
+  "looks": {
+    "toon": ["toon-shading"],
+    "anime-3d": ["toon-shading"]
+  },
+  "stores": {
+    "windows": ["steam-publish", "itch-publish"],
+    "linux": ["steam-publish", "itch-publish"],
+    "macos": ["steam-publish", "itch-publish"],
+    "steamdeck": ["steam-publish"],
+    "vr": ["steam-publish"],
+    "web": ["itch-publish"],
+    "android": ["google-play-publish"],
+    "ios": ["apple-publish"],
+    "switch": ["console-publish"],
+    "playstation": ["console-publish"],
+    "xbox": ["console-publish"]
+  },
+  "content": {
+    "unity": "Assets/_Game/",
+    "unreal": "Content/<Name>/",
+    "o3de": "Assets/",
+    "cryengine": "Assets/",
+    "threejs": "src/"
+  },
+  "code": {
+    "unreal": "Source/<Name>/",
+    "o3de": "Gem/Code/",
+    "cryengine": "Code/"
+  },
+  "settings": {
+    "godot": ["project.godot", "export_presets.cfg", "default_bus_layout.tres"],
+    "unity": ["ProjectSettings/", "Packages/", "Assets/Settings/"],
+    "unreal": ["Config/", "<Name>.uproject"],
+    "o3de": ["project.json", "Registry/", "CMakeLists.txt"],
+    "cryengine": ["<Name>.cryproject"],
+    "threejs": ["package.json", "package-lock.json", "vite.config.js", "index.html"]
+  }
+}

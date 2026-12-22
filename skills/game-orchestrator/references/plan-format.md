@@ -1,6 +1,6 @@
 # Plan format
 
-Contents: fields, status machine, parallel slots, critical path, adding tasks, extending a trial.
+Contents: fields, shared ledgers, status machine, parallel slots, critical path, adding tasks, extending a trial.
 
 `.forjia/plan.json` is made by `orchestrate.py init` from the brief and
 [the template](../assets/plan-template.json), and changed only through `orchestrate.py set`,
@@ -38,13 +38,20 @@ its token `budget`, which sets `max_attempts` (max 4, balanced 3, min 2).
 | `ask` | Phase stops only: the key questions, one to three. A stop owns no paths, so it runs alone, and every task of a later phase waits for it. |
 | `skills` | Skills the worker loads, in order. Only these: a small context per worker keeps long runs sharp. |
 | `technology` (of the plan) | The entries of [technology.json](../assets/technology.json) the game needs, from its genre and the brief. They add skills to tasks and the tasks `generation`, `world`, `vehicles`, `destruction`, `crowds`, `water` and `character-motion`. |
-| `owns` | Paths relative to the repository root that only this task may change. `init` puts game content under the engine's content folder (Unity `Assets/_Game/`, Unreal `Content/<GameName>/`, `asset-conventions`, recorded as `content_root`); `docs/`, `art-source/`, `tests/`, `tools/`, `build/` and `.github/` stay at the root. An empty list means the task may touch anything and runs alone. Paths compare with forward slashes and without case. |
+| `owns` | Paths relative to the repository root that only this task may change. `init` puts game content under the engine's content folder (Unity `Assets/_Game/`, Unreal `Content/<GameName>/`, `asset-conventions`, recorded as `content_root`); `docs/`, `art-source/`, `tests/`, `tools/`, `build/`, `store/` and `.github/` stay at the root. Where an engine keeps code apart from content (Unreal `Source/<GameName>/`, O3DE `Gem/Code/`, CRYENGINE `Code/`), a programmer or ui task owns the same path there too, and `{settings}` in the template becomes the engine's project files ([engine table](../assets/engine-skills.json)). An empty list means the task may touch anything and runs alone. Paths compare with forward slashes and without case. |
 | `depends` | Task ids that must be `done`, `skipped` or `handoff` first. |
 | `accept` | Checks that prove the task is done: a command and its pass condition, or an artifact. |
 | `human` | `true` only for steps that need the person's own account, money or signature (store upload). |
 | `status` | See the state machine below. |
 | `attempts` | Review rounds that sent the task back. At `max_attempts` it becomes `failed`. |
 | `notes` | Evidence, fix lists and reasons, newest last. |
+
+## Shared ledgers
+
+`docs/assets.csv`, `docs/licences/`, `art-source/free/` (downloads), `THIRD_PARTY_NOTICES.md` and
+`docs/debt.md` collect rows and files from many tasks: any worker may add its own without owning
+the path, and none rewrites another's. The
+task that owns one creates it. Every other file has one owner at a time.
 
 ## Status machine
 
