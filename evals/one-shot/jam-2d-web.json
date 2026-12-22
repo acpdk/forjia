@@ -4,6 +4,7 @@
   "pitch": "Tap to keep a tiny boat afloat between waves that grow with every beat of the music.",
   "player_experience": "A minute of panic that always ends in a laugh and one more try.",
   "core_loop": "Read the next wave, tap to time the hop, survive, score, retry instantly.",
+  "deliverable": "full-game",
   "scope": "jam",
   "dims": "2d",
   "genre": "arcade",

@@ -4,6 +4,7 @@
   "pitch": "A postal worker on a tidal island sorts letters between tides before the causeway floods.",
   "player_experience": "Brisk, warm focus: a short shift that always ends with one letter you remember.",
   "core_loop": "Swipe letters into the right bags before the tide, deliver, read the one that stands out.",
+  "deliverable": "full-game",
   "scope": "indie",
   "dims": "2d",
   "genre": "puzzle",

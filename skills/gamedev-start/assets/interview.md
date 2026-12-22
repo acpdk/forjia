@@ -51,6 +51,15 @@ levels: the first three, to show how the game grows" / Other. Say plainly that w
 whole game is still designed, and that "extend to the full game" later continues from there
 without redoing anything. Store as the brief's `reach`: `full`, `one-level` or `few-levels`.
 
+The deliverable comes from the person's words (`game-completion`): a full game unless they ask
+for something else. When it is open ("a demo"), the card: "What do you want to have at the end?"
+Options: "A full game (recommended): it starts, grows and ends, even if it is small" / "A demo:
+one polished part that closes by inviting people to the rest" / "A tech demo: one technical thing
+shown working, with no story or levels" / "A prototype: a rough test of whether the idea works" /
+Other. Store as `deliverable` and quote their words in `deliverable_asked`. A tech demo or a
+prototype skips the soul, look, polish and store cards and asks instead what must be seen
+working. The start card names it: "a full game with an ending", "a tech demo of the water".
+
 In one shot or by phases, settle everything in this order before building anything: ask the
 shown cards in one prompt of at most four, and record the rest as inferred or decided. Skip question 0
 and 10. Phased mode asks the same round; its only later cards are the phase stops' key ones.

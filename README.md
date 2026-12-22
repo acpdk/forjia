@@ -8,8 +8,8 @@ first. ForjIA gives any AI agent (Claude, ChatGPT/Codex, Antigravity, OpenCode, 
 Cursor, Copilot) the professional knowledge of each game discipline and the commands to operate
 the engines and content tools.
 
-- **203 skills** in the open [Agent Skills](https://agentskills.io) format: design, levels, combat,
-  economy, story, endings, dialogue, characters, modeling, animation, facial animation,
+- **204 skills** in the open [Agent Skills](https://agentskills.io) format: design, levels, combat,
+  economy, story, endings, complete games, dialogue, characters, modeling, animation, facial animation,
   lighting, colour, composition, cinematography, storyboards, colour grading, effects, shaders
   (toon, water, volumes, GPU compute, Unity, Unreal and three.js), sound, music, UI,
   accessibility, localization, performance and GPU profiling, playtesting, PC and mobile design

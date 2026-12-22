@@ -33,7 +33,9 @@ def audit_steps(requirements: Path) -> list[tuple[str, list[str]]]:
         ("export lockfile", ["uv", "export", "--format", "requirements-txt", "--all-extras",
                              "--no-emit-project", "--quiet", "--output-file", str(requirements)]),
         ("dependency audit", ["pip-audit", "--requirement", str(requirements), "--disable-pip",
-                              "--require-hashes", "--progress-spinner", "off"]),
+                              "--require-hashes", "--progress-spinner", "off",
+                              # no fixed Pillow yet; ImageMath is never used (debt D44)
+                              "--ignore-vuln", "CVE-2026-137940"]),
     ]
 
 

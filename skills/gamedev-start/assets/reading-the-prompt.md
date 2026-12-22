@@ -1,6 +1,6 @@
 # Reading the opening prompt
 
-Contents: why, the five readings, the card plan, the question budget, when the person's ask
+Contents: why, the six readings, the card plan, the question budget, when the person's ask
 works against their goal, worked examples, the record.
 
 Most people do not write a good first prompt. They write three words ("make me a zombie
@@ -10,7 +10,7 @@ game they love. So read the opening message, however short, before showing any c
 it into a card plan: what is answered, what you can infer, what you decide, and the few things
 you must ask. Ask few questions, and make each one count.
 
-## The five readings
+## The six readings
 
 Read the whole message, word by word, and write each finding into the card plan below. A
 one-line prompt still gives an answer for most rows.
@@ -38,7 +38,11 @@ one-line prompt still gives an answer for most rows.
 4. **Soul seed.** Anything true and personal in the message: a place, a person, a pet, a job,
    an obsession, a memory. It is the most valuable word in the prompt (`game-soul`). Keep it
    verbatim; never paraphrase it into something generic.
-5. **Conflicts.** Asks that contradict each other or the person's goal (see below).
+5. **What they want to hold at the end.** A full game, a demo, a tech demo or a prototype
+   (`game-completion`, deliverables reference). "A game", "a small game", "a jam game" → a full
+   game with an ending, however small. "Show the water", "test 500 enemies" → a tech demo.
+   "See if this is fun" → a prototype. "A demo" alone fits several: ask. Quote the words.
+6. **Conflicts.** Asks that contradict each other or the person's goal (see below).
 
 ## The card plan
 
@@ -68,6 +72,8 @@ goes on the start card as "I will not ...".
      pitches built from whatever the message holds (each a genre, a hook and an example
      game), not an open "describe your game". People without a clear idea choose well from
      good options and badly from a blank page.
+     When the words leave open whether it is a full game, a demo, a tech demo or a prototype,
+     ask that card here too: it changes what gets built more than any other answer.
   3. Device (PC or mobile), when nothing implies it.
   4. Playing together, when nothing implies it and the pitch could go either way.
   5. 2D or 3D, size and reach, when the pitch does not settle them.

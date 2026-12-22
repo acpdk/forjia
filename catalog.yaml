@@ -272,6 +272,10 @@ skills:
     layer: method
     source: forjia
     review: forjia
+  game-completion:
+    layer: method
+    source: forjia
+    review: forjia
   game-docs:
     layer: production
     source: "upstream@70affc7"

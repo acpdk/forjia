@@ -83,7 +83,7 @@ Last verified is upstream's own date in each skill's Version notes.
 | `roblox-simulator-economy` | engines | 2026-11-30 | adopted | unchanged |
 | `roblox-studio-workflow` | engines | 2026-11-30 | adopted | description lengthened, renamed links |
 | `roblox-ui` | engines | 2026-11-30 | adopted | renamed links |
-| `roguelike` | genres | 2026-11-30 | adopted | ForjIA companions added |
+| `roguelike` | genres | 2026-11-30 | adopted | ForjIA companions added; workflow step 2 decides first what wins a run |
 | `rpg` | genres | 2026-11-11 | adopted | ForjIA companions added, renamed links |
 | `save-systems` | craft | 2026-11-11 | adopted | ForjIA companions added |
 | `shader-programming` | craft | 2026-11-30 | adopted | ForjIA companions added; a `style-effects.md` reference (pixel snap, palette lock, dither, HD-2D billboard, grain, fog layers per style family) |

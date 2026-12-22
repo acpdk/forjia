@@ -47,7 +47,8 @@ def test_a_self_approved_game_is_blocked(tmp_path):
             audio=beeps)
     code, out = gate(root)
     assert code == 1
-    assert not out["ok"] and "feature_qa, music, depth, credits failed" in out["summary"]
+    assert not out["ok"] and "feature_qa, music, depth, completion, credits failed" in \
+        out["summary"]
     assert any("docs/qa/test-plan.json is missing" in p for p in problems(out, "feature_qa"))
     assert any("not evidence" in w for w in out["warnings"])
     assert any("audio-map.json is missing" in p for p in problems(out, "music"))

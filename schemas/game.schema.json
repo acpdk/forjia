@@ -19,6 +19,11 @@
           "description": "Art style family whose profile every art task follows (art-style-profiles).",
           "enum": ["pixel-art", "illustrated-2d", "low-poly", "cartoon", "toon", "hand-painted", "voxel", "retro-3d", "realistic"]
         },
+        "deliverable": {
+          "type": "string",
+          "description": "What the person asked for (game-completion). Missing means full-game.",
+          "enum": ["full-game", "demo", "tech-demo", "prototype"]
+        },
         "scope": {"type": "string", "enum": ["jam", "indie", "aa", "aaa"]},
         "targets": {
           "type": "array",

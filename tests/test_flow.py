@@ -11,7 +11,8 @@ from forjia.flow import agent_hooks, guard, hooks, stages
 def fake_stages(monkeypatch, failing: dict[str, list[str]]):
     """Replace each stage's check: a stage fails with the problems given for it."""
     swapped = tuple(stages.Stage(s.id, s.title, s.skill, s.do, s.modes,
-                                 (lambda _ctx, sid=s.id: failing.get(sid, [])), s.person)
+                                 (lambda _ctx, sid=s.id: failing.get(sid, [])), s.person,
+                                 s.deliverables)
                     for s in stages.STAGES)
     monkeypatch.setattr(stages, "STAGES", swapped)
     monkeypatch.setattr(stages, "phase_stop", lambda ctx: False)

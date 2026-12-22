@@ -4,6 +4,7 @@
   "pitch": "Steer a paper kite through a windy canyon, riding gusts and dodging rocks.",
   "player_experience": "Light, breezy flow that turns tense when the wind changes.",
   "core_loop": "Read the wind, steer into a gust, collect ribbons, avoid rocks, beat the best distance.",
+  "deliverable": "full-game",
   "scope": "jam",
   "dims": "3d",
   "genre": "arcade",
