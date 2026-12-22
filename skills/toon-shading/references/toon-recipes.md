@@ -166,7 +166,9 @@ start.
   `NearestFilter` and `generateMipmaps = false`.
 - With `WebGPURenderer`: `MeshToonNodeMaterial`, or a TSL `colorNode` that steps N·L
   (`threejs-tsl`'s `assets/toon-water.js`).
-- Outlines: `OutlineEffect` from the addons for `WebGLRenderer`, or a hull mesh with
+- Outlines on the whole frame, steady in pixels: `inkRenderer` of `art-style-profiles`'
+  `assets/threejs/ink-outline.js` (`WebGLRenderer`).
+- Outlines per object: `OutlineEffect` from the addons for `WebGLRenderer`, or a hull mesh with
   `side: BackSide` and a `positionNode` that offsets along the normal.
 
 ## Tuning table

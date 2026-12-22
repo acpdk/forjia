@@ -1,0 +1,45 @@
+"""Tests for skills/art-style-profiles/assets/threejs: the kit parses, imports only what exists,
+downloads nothing, and the skill leads an agent to it."""
+
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+SKILL = Path(__file__).resolve().parents[2] / "skills/art-style-profiles"
+KIT = SKILL / "assets/threejs"
+FILES = sorted(KIT.glob("*.js"))
+IMPORT = re.compile(r"import\s+(?:\*\s+as\s+\w+|\{([^}]*)\})\s+from\s+'([^']+)'")
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.name)
+def test_the_kit_parses(path):
+    result = subprocess.run(["node", "--input-type=module", "--check"], capture_output=True,
+                            input=path.read_text(encoding="utf-8"), text=True, encoding="utf-8",
+                            timeout=60)
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.name)
+def test_every_import_exists(path):
+    text = path.read_text(encoding="utf-8")
+    found = IMPORT.findall(text)
+    assert found and len(found) == len(re.findall(r"^import ", text, re.M))
+    for names, source in found:
+        if source.startswith("./"):
+            exported = re.findall(r"export (?:function|class|const) (\w+)",
+                                  (KIT / source[2:]).read_text(encoding="utf-8"))
+            assert {n.strip() for n in names.split(",") if n.strip()} <= set(exported)
+        else:
+            assert source == "three" or source.startswith("three/addons/")
+    assert "http" not in text and "fetch(" not in text
+
+
+def test_the_skill_leads_to_the_kit():
+    skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    guide = (SKILL / "references/stylized-scenes.md").read_text(encoding="utf-8")
+    assert "references/stylized-scenes.md" in skill and len(FILES) == 4
+    assert all(path.name in guide for path in FILES)

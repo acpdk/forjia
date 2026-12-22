@@ -495,11 +495,31 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_model_sourcing_people.py::test_a_clip_keeps_its_direction_on_another_skeleton
 - Not tested: whether a face looks real, the real packs in CI, and the import into Godot, Unity and Unreal (D54)
 
-## G46. A shot solved by `game-math` hits a target that moves at constant speed, with or without gravity, at any tick rate, and a shot that cannot reach says so
+## G46. A 2D game's style can be proved in one composed scene, pixel or vector, drawn in parallax layers with nothing but its own colours, before the set is made
+
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_every_pixel_scene_is_drawn_in_layers
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_pixel_scene_is_the_same_every_time
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_light_and_mist_add_no_colour
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_scene_over_the_colour_limit_is_not_written
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_bad_pixel_item_is_named
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_every_vector_scene_is_valid_svg_in_layers
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_bad_vector_item_is_refused
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_missing_browser_is_reported_and_keeps_the_svg
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_hand_picked_ramp_and_ink_are_used_as_written
+- Not tested: whether a scene looks good, the PNG files a browser makes from the SVG, and the import of the layers in an engine (D55)
+
+## G47. Low poly and toon games have a worked scene and a kit without downloads to prove their style before the asset set is made
+
+- Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_the_kit_parses
+- Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_every_import_exists
+- Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_the_skill_leads_to_the_kit
+- Not tested: the picture, its speed on a real graphics card, and any engine but three.js (D56)
+
+## G48. A shot solved by `game-math` hits a target that moves at constant speed, with or without gravity, at any tick rate, and a shot that cannot reach says so
 
 - Test: tests/skills/test_game_math_aim_solver.py::test_a_solved_shot_hits_at_every_tick_rate
 - Test: tests/skills/test_game_math_aim_solver.py::test_out_of_reach_gives_the_speed_that_works
 - Test: tests/skills/test_game_math_aim_solver.py::test_the_high_arc_takes_longer
 - Test: tests/skills/test_game_math_aim_solver.py::test_ignoring_the_step_makes_the_shot_miss
 - Test: tests/skills/test_game_math_aim_solver.py::test_godot_code_gives_the_same_shot
-- Not tested: shots with drag, targets that turn, and Unity and Unreal (D55)
+- Not tested: shots with drag, targets that turn, and Unity and Unreal (D57)

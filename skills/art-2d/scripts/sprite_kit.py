@@ -70,12 +70,16 @@ def read_spec(path: Path) -> dict:
     spec["size"] = [int(s) for s in size]
     spec["pivot"] = [int(v) for v in numbers(spec.get("pivot", [size[0] // 2, size[1] - 1]),
                                              "pivot", 2)]
-    if spec.get("outline", "colour") not in ("colour", "dark", "none"):
-        raise InputError("outline must be colour, dark or none")
+    if spec.get("outline", "colour") not in ("colour", "dark", "ink", "none"):
+        raise InputError("outline must be colour, dark, ink or none")
     palette = spec.get("palette")
     if not isinstance(palette, dict) or not palette or not all(
-            HEX.fullmatch(str(v)) for v in palette.values()):
-        raise InputError("palette must map names to #rrggbb")
+            HEX.fullmatch(str(c)) for v in palette.values()
+            for c in (v if isinstance(v, list) and len(v) == LEVELS else [v])):
+        raise InputError(f"palette must map names to #rrggbb or to {LEVELS} of them, dark to light")
+    # a hand-picked ramp keeps its five colours; its fourth is the colour itself
+    spec["ramps"] = {n: v if isinstance(v, list) else ramp(v.lower()) for n, v in palette.items()}
+    spec["palette"] = {n: v[3] if isinstance(v, list) else v for n, v in palette.items()}
     for i, part in enumerate(spec["parts"]):
         check_part(i, part, spec)
     return spec
@@ -303,8 +307,8 @@ def finish(cells: list[list], spec: dict) -> list[list]:
         rank[spec["parts"][i].get("group", f"part{i}")] = i
     out: list[list] = [[None] * width for _ in range(height)]
     style = spec.get("outline", "colour")
-    darkest = min(spec["palette"], key=lambda n: sum(
-        int(spec["palette"][n][i:i + 2], 16) for i in (1, 3, 5)))
+    darkest = min(spec["ramps"], key=lambda n: sum(
+        int(spec["ramps"][n][0][i:i + 2], 16) for i in (1, 3, 5)))
     for y in range(height):
         for x in range(width):
             here = cells[y][x]
@@ -316,13 +320,15 @@ def finish(cells: list[list], spec: dict) -> list[list]:
                         other = at(x + a, y + b)
                         if other and not other[3] and other[2] != group \
                                 and rank[other[2]] > rank[group]:
+                            if style == "ink":
+                                name, level = darkest, OUTLINE
                             level = min(level, 1)
                 out[y][x] = (name, level)
             elif style != "none":
                 near = [at(x + a, y + b) for a, b in sides]
                 near = [n for n in near if n]
                 if near:
-                    out[y][x] = (darkest, OUTLINE) if style == "dark" else (
+                    out[y][x] = (darkest, OUTLINE) if style in ("dark", "ink") else (
                         max((n[0] for n in near), key=[n[0] for n in near].count), OUTLINE)
     return out
 
@@ -406,8 +412,8 @@ def build(args) -> dict:
     poses, clips = poses_of(spec)
     frames = {key: draw(spec, pose, clip) for key, pose, clip, _ in poses}
     colours = {}
-    for name, value in spec["palette"].items():
-        for level, shade in enumerate(ramp(value.lower())):
+    for name, shades in spec["ramps"].items():
+        for level, shade in enumerate(shades):
             colours[name, level] = nearest(shade, allowed) if allowed else shade
     if style == "8-bit":  # an outline, the colour and a light: three per palette
         colours = {(n, level): colours[n, (0, 3, 3, 3, 4)[level]] for n, level in colours}
