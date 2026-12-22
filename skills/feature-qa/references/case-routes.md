@@ -11,7 +11,7 @@ A case route is a `playthrough-bot` route in `docs/qa/cases/<case id>.json`. Val
 - `level` is `qa.<case id>`; `policy` is `scripted` (the default); `goal_at` is `"end"`, so the
   goal is checked once, after every step passed.
 - At least one `expect` or `wait` before the first input and one after the last input
-  (`press`, `hold`, `go`, `talk`).
+  (`press`, `hold`, `sequence`, `go`, `talk`).
 - At least one key checked before the first input has a different value after the last input.
   A steady case (`undo.*`, `flow.rapid-input`) instead checks one key with the same value before
   and after.

@@ -131,3 +131,25 @@ def test_silent_states_gaps_wrong_cues_and_unheard_sounds_fail(tmp_path):
     assert "state ending was never visited" in found
     assert "event jump: its sound" in found
     assert run("play", path, tmp_path / "nothing")[0] == 2
+
+
+def test_a_pause_that_keeps_the_music_of_any_level(tmp_path):
+    states = [*audio_map()["states"], {"state": "pause", "kind": "menu", "music": "keep"}]
+    data = write(tmp_path / "map.json", audio_map(states=states))
+    assert run("plan", data)[0] == 0
+    files = run("files", data, "--root", tmp_path)[1]["data"]["problems"]
+    assert not [p for p in files if "keep" in p or "pause" in p], files
+    paused = [{"run": "r1", "t": 20, "event": "state", "state": "pause"},
+              {"run": "r1", "t": 40, "event": "state", "state": "level-01"}]
+    log_file = log(tmp_path / "ok.jsonl", sorted([*full_run(), *paused], key=lambda e: e["t"]))
+    code, out = run("play", data, log_file)
+    assert code == 0, out
+    stops = {"run": "r1", "t": 21, "event": "audio", "kind": "music", "file": "mus_harbour.ogg",
+             "playing": False}
+    log_file = log(tmp_path / "bad.jsonl",
+                   sorted([*full_run(), *paused, stops], key=lambda e: e["t"]))
+    code, out = run("play", data, log_file)
+    assert code == 1 and "music stopped in state pause" in "\n".join(out["data"]["problems"])
+    states[-1] = {"state": "level-02", "kind": "play", "music": "keep"}
+    code, out = run("plan", write(tmp_path / "map.json", audio_map(states=states)))
+    assert code == 1 and "names its own music" in "\n".join(out["data"]["problems"])

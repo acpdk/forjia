@@ -10,6 +10,8 @@ Contents: sources · synthesised effects · ffmpeg recipes · sox recipes · noi
 | `sfx_kit.py` (layered recipes) | Footsteps by surface, weapons, doors, magic, machines, weather and place loops, in four finishes | Yours |
 | ForjIA's library (`sfx_kit.py --finish realistic`, `list --takes`) | Steps, doors, breath, creatures, metal, glass, water, places, frights | CC0; no credit owed |
 | CC0 libraries: Freesound filtered by CC0 (`free-assets`), Kenney audio packs | Realistic impacts, ambiences, Foley | Check each file's licence; CC-BY needs credits, CC-NC is not allowed for commercial games |
+| ESC-50 on GitHub (`karolpiczak/ESC-50`), 2,000 clips of 5 s from Freesound, no key | Birds, crows, sheep, church bells, rain, wind, fire, crowds, engines: what the library lacks | Its `LICENSE` file gives each clip's author and licence: take only lines marked `[CC0]` and write the Freesound page of each in the credits. The collection as a whole is non-commercial |
+| VCSL and VSCO 2 Community Edition on GitHub (`sgossner/VCSL`, `sgossner/VSCO-2-CE`) | Bells, metal, wood and drums struck once, tuned by note | CC0 |
 | Recordings the person supplies at kickoff | Footsteps, cloth, objects | Theirs; record dry (small room, close mic) |
 | Synthesis (`sfx_synth.py`, sox `synth`) | UI, sci-fi, magic | Yours |
 

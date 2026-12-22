@@ -14,6 +14,23 @@ from test_play import ROUTE, FakeGame, _global_playwright, events, play
 BRIDGES = Path(__file__).resolve().parents[1] / "src/forjia/play/bridges"
 
 
+class LateProbe(FakeGame):
+    """Music all the time, measured every tenth tick, as a page that draws slowly does."""
+
+    def extra(self) -> dict:
+        self.ticks = getattr(self, "ticks", 0) + 1
+        return {"audio": {"measured": True, "audible_s": self.ticks // 10 * 1.0,
+                          "wall": self.ticks * 0.1}}
+
+    def state(self) -> dict:
+        return {**super().state(), "game.state": "level-01"}
+
+
+def test_sound_measured_now_and_then_is_not_lost_between_ticks(tmp_path):
+    state = play(tmp_path, ROUTE, LateProbe)["audio_out"]["states"]["level-01"]
+    assert state["seen_s"] > 2 and state["audible_s"] >= state["seen_s"] - 1.0, state
+
+
 class LoudGame(FakeGame):
     """Plays music the bridge measures, and tries to report a measure of its own."""
 
@@ -51,6 +68,23 @@ class ScreensGame(FakeGame):
                 "game.state": "level-01"}
 
 
+class CueGame(FakeGame):
+    """Starts the level's music in the same tick as the level."""
+
+    def extra(self) -> dict:
+        return {"events": [{"event": "audio", "kind": "music", "file": "mus_level.ogg"}]
+                if self.frame == 18 else []}
+
+    def state(self) -> dict:
+        return {**super().state(), "game.state": "intro" if self.frame < 18 else "level-01"}
+
+
+def test_music_that_starts_with_a_state_is_logged_after_it(tmp_path):
+    log = [e for e in events(play(tmp_path, ROUTE, CueGame)) if e["event"] in ("state", "audio")]
+    assert [e.get("state") or e.get("file") for e in log] == ["intro", "level-01",
+                                                              "mus_level.ogg"]
+
+
 def test_the_measure_is_split_by_screen_and_game_state(tmp_path):
     result = play(tmp_path, ROUTE, ScreensGame)
     states = result["audio_out"]["states"]
@@ -77,6 +111,10 @@ addEventListener('keydown', () => {
   v.connect(c.destination);
   o.start();
   if (MODE === 'beep') o.stop(c.currentTime + 0.1);
+  // a page that draws slowly: its timers run late, the sound does not stop
+  if (MODE === 'busy') setInterval(() => {
+    for (const end = performance.now() + 690; performance.now() < end;);
+  }, 700);
 });
 window.forjia_bot = {
   state: () => ({'level.complete': g.started > 0 && performance.now() - g.started > 2500}),
@@ -86,6 +124,7 @@ window.forjia_bot = {
 
 @pytest.mark.skipif(_global_playwright() is None, reason="node and Playwright not installed")
 @pytest.mark.parametrize(("mode", "at_least", "at_most"), [("music", 2.0, 60.0),
+                                                           ("busy", 2.0, 60.0),
                                                            ("beep", 0.0, 0.5)])
 def test_the_web_probe_tells_music_from_beeps(tmp_path, forjia, mode, at_least, at_most):
     project = tmp_path / "web"
@@ -106,6 +145,7 @@ def test_the_web_probe_tells_music_from_beeps(tmp_path, forjia, mode, at_least, 
     heard = envelope["data"]["audio_out"]
     assert heard["measured"] is True and heard["sources"] >= 1, heard
     assert at_least <= heard["longest_s"] <= at_most, heard
+    assert at_least * 0.8 <= heard["audible_s"] <= at_most, heard
     assert heard["max_peak"] > 0.1 and heard["wall"] > 2.0, heard
 
 

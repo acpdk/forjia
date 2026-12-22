@@ -50,6 +50,37 @@ def test_one_new_mechanic_per_level_taught_before_use(tmp_path):
     assert "'lantern_radius' was already introduced in level 'level-01'" in found
 
 
+def test_basics_may_be_used_from_the_first_level_without_a_lesson(tmp_path):
+    data = copy.deepcopy(EXAMPLE)
+    data["levels"][0]["uses"] = ["move", "pickup"]
+    code, result = check(tmp_path, data)
+    assert code == 1 and "uses 'move' before any level introduces it" in problems(result)
+    data["basics"] = ["move", "pickup"]
+    code, result = check(tmp_path, data)
+    assert code == 0, result
+    assert result["data"]["basics"] == ["move", "pickup"]
+
+
+def test_basics_are_few_and_not_taught_twice(tmp_path):
+    data = copy.deepcopy(EXAMPLE)
+    data["basics"] = ["move", "jump", "look", "crouch", "lantern_radius"]
+    code, result = check(tmp_path, data)
+    found = problems(result)
+    assert code == 1
+    assert "5 basics" in found and "at most 4" in found
+    assert "'lantern_radius' is in 'basics' and introduced here" in found
+    data["basics"] = "move"
+    assert check(tmp_path, data)[0] == 2
+
+
+def test_a_core_mechanic_may_be_a_basic(tmp_path):
+    data = copy.deepcopy(EXAMPLE)
+    data["basics"] = ["lantern_radius"]
+    data["levels"][0]["new"] = []
+    code, result = check(tmp_path, data, "--mechanics", SHEET)
+    assert code == 0, result
+
+
 def test_a_mechanic_never_used_again_warns(tmp_path):
     data = copy.deepcopy(EXAMPLE)
     data["levels"][1]["new"] = ["walk_noise"]

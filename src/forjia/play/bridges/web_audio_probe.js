@@ -70,7 +70,7 @@
   const now = () => performance.now() / 1000;
   const stats = { peak: 0, max_peak: 0, audible_s: 0, longest_s: 0, sources: 0 };
   const born = now();
-  let start = null, last = null;
+  let start = null, last = null, sampled = born, quiet = true;
   setInterval(() => {
     let peak = 0;
     media.forEach(attach);
@@ -80,16 +80,21 @@
       getData.call(tap.analyser, tap.data);
       for (const v of tap.data) peak = Math.max(peak, Math.abs(v));
     }
-    const t = now();
+    // A busy page (a software renderer, a long load) runs this timer late: count the real time
+    // since the last sample, not the interval asked for. A long wait between two audible samples is
+    // sound; next to a silent one it counts as half a second at most.
+    const t = now(), passed = quiet ? Math.min(t - sampled, GAP_S) : t - sampled;
+    sampled = t;
     stats.peak = peak;
     stats.max_peak = Math.max(stats.max_peak, peak);
     stats.sources = taps.length + media.filter((m) => m.analyser).length;
     if (peak >= AUDIBLE) {
-      if (last === null || t - last > GAP_S) start = t;
+      if (last === null || (quiet && t - last > GAP_S)) start = t;
       last = t;
-      stats.audible_s += SAMPLE_MS / 1000;
+      stats.audible_s += passed;
       stats.longest_s = Math.max(stats.longest_s, last - start + SAMPLE_MS / 1000);
     }
+    quiet = peak < AUDIBLE;
   }, SAMPLE_MS);
   Object.defineProperty(window, '__forjia_audio', {
     configurable: false, writable: false, enumerable: false,

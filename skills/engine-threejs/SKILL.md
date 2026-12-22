@@ -70,13 +70,13 @@ bot run stands in for the person.
 
 | User says | Operation | Command |
 |---|---|---|
-| "Start a new game" | project.create | `forjia engine project.create --engine threejs --path game --name lantern-keeper --template 3d --version r187` |
+| "Start a new game" | project.create | `forjia engine project.create --engine threejs --path . --name lantern-keeper --template 3d --version r187` |
 | "What's in the project?" | project.info | `forjia engine project.info` |
 | "Use this model/texture/sound" | asset.import | `forjia engine asset.import --file hero.glb` (to `src/assets/models/`) |
 | "Make a level" | scene.create | `forjia engine scene.create --name level-01 --kind 3d` |
 | "Put X in the level" | scene.add | `forjia engine scene.add --scene level-01 --asset src/assets/models/hero.glb --position 0,0,0` |
 | "Make it move / add logic" | script.add | `forjia engine script.add --name player --code-file player.js --scene level-01 --parent hero` |
-| "Jump with space or A" | input.map | `forjia engine input.map --actions '{"jump": ["space", "joy:a"]}'` |
+| "Jump with space or A" | input.map | `forjia engine input.map --actions '{"jump": ["space", "joy:a"], "left": ["a", "left", "joy:left", "joy:ls-left"]}'` |
 | "Does it run?" | run | `forjia engine run --scene level-01 --seconds 5` |
 | "Show me" | capture | `forjia engine capture --scene level-01 --resolution 1280x720` |
 | "Any errors?" | logs | `forjia engine logs --since 30m` |
@@ -123,6 +123,7 @@ bot run stands in for the person.
 | Desktop, phones | Electron 45 with electron-builder 26, Capacitor 9 (needs Node.js 24) | npm registry, 2026-12-22 |
 | Units and axes | 1 unit = 1 m, +Y up, glTF 2.0 binary for models | glTF 2.0 specification; three.js uses +Y up |
 | Frame step | Variable delta capped at 0.1 s; `run` and `capture` use a fixed 1/60 s step | common practice |
+| Rules at a fixed step | Draw everything that moves between its last two steps (`last + (now - last) * owed / step`), never the last step as it is: one frame holds one step, the next three, and the player trembles. Prove it with a `smooth` step (`playthrough-bot`) | common practice; found by a player on a real screen |
 | Shadows | Off; a scene turns them on with `"shadows": true` | common practice for phones and laptops |
 | Folders | `src/scenes`, `src/scripts`, `src/assets/{models,textures,audio}`, `tests` | forjia template |
 | Download budget | Under 20 MB for a jam game, first scene playable under 5 s on a laptop | common practice |

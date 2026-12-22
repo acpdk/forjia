@@ -133,6 +133,20 @@ def test_summarizer_computes_the_bot_measures(tmp_path):
     assert any("needs 'run'" in p for p in result["data"]["problems"])
 
 
+def test_random_runs_do_not_make_a_game_of_skill_look_unreadable(tmp_path):
+    logs = tmp_path / "logs.jsonl"
+    greedy = [events(f"g{i}", "win", ["jump"], policy="greedy") for i in range(9)]
+    greedy += [events("g9", "timeout", ["jump"], policy="greedy")]
+    random = [events(f"r{i}", "timeout", ["jump"], policy="random") for i in range(10)]
+    logs.write_text("\n".join(greedy + random), encoding="utf-8")
+    measures = json.loads(run(SUMMARY, logs, "--json")[1])["data"]["measures"]
+    assert measures["stuck_rate"] == 0.1 and measures["random_stuck_rate"] == 1.0
+    assert measures["completion_rate"] == 0.45, "every other measure still counts them"
+    logs.write_text("\n".join(random), encoding="utf-8")
+    measures = json.loads(run(SUMMARY, logs, "--json")[1])["data"]["measures"]
+    assert measures["stuck_rate"] == 1.0, "with nobody reading, the random runs are the measure"
+
+
 def test_summarizer_measures_pass_the_gate_checker(tmp_path):
     logs = tmp_path / "logs.jsonl"
     runs = [events(f"r{i}", "win" if i % 3 else "lose", ["jump", "dash", "lamp"],

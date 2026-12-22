@@ -13,7 +13,7 @@ what they return. The bridge is never part of a release build.
 | Godot 4 | Any node in the group `forjia_bot` (template: `tools/bot/forjia_bot_hooks.gd`) | `forjia_state() -> Dictionary`, `forjia_targets() -> Dictionary` (id -> Vector2/Vector3), `forjia_events() -> Array` |
 | Unity 6 (Input System) | One MonoBehaviour implementing `Forjia.Bot.IForjiaBotHooks` | `ForjiaState()`, `ForjiaTargets()`, `ForjiaEvents()`; the bridge compiles only into development builds and the editor |
 | Unreal 5 (Enhanced Input) | One actor implementing `IForjiaBotHooks` (C++ or Blueprint) | `GetForjiaState()`, `GetForjiaTargets()`, `GetForjiaEvents()` return JSON text; compiled out of Shipping; the module needs `Sockets`, `Networking`, `Json`, `EnhancedInput` |
-| Browser (three.js or any) | `window.forjia_bot` (template: `tools/bot/forjia_bot.js`) | `state()`, `targets()`, `events()`, optional `step(frames)` for lockstep |
+| Browser (three.js or any) | `window.forjia_bot` (template: `tools/bot/forjia_bot.js`) | `state()`, `targets()`, `events()`, optional `step(frames)` for lockstep, optional `frame(dt)` for the `smooth` step: one frame as the game's own loop makes it, returning where the player's model is drawn |
 
 State keys the bot reads: `player.position` (required: `[x, y]` or `[x, y, z]`, or
 `player.x`/`player.y`/`player.z`), the goal keys, `player.dead`, `dialogue.open`,
@@ -56,6 +56,12 @@ knows; then each tick forjia sends the controls to hold and how many frames to a
 bridge answers with the state, targets, new events and any capture. The game is paused between
 ticks, so game time does not depend on the machine and a run replays the same way. A connection
 without the token is refused.
+
+Lockstep gives the game perfect frames of 1/60 s, which no screen does. A game with a fixed step
+that draws the last step as it is looks steady in every bot run and trembles for the player,
+because one frame holds one step and the next three. The `smooth` step plays with the frame times
+of a 60 Hz screen and of a 144 Hz screen capped at 60, and fails when the player's drawn speed
+changes by more than 25% between frames (common practice). Only the browser bridge has it.
 
 ## Recording
 

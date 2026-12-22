@@ -1,6 +1,8 @@
 // What the forjia bot may read from a browser game. Import it in a debug build and fill the
 // three functions from your game; the bridge only calls them. step(frames) is optional:
-// with it the game advances exactly that many frames per bot tick (lockstep).
+// with it the game advances exactly that many frames per bot tick (lockstep). frame(dt) is one
+// frame as the game's own loop makes it, dt seconds after the last; it returns where the player's
+// model was drawn, so the `smooth` step of a route can tell a steady run from a trembling one.
 const events = [];
 
 export function installForjiaBot(game) {
@@ -19,6 +21,7 @@ export function installForjiaBot(game) {
     targets: () => Object.fromEntries(game.npcs.map((npc) => [`npc:${npc.id}`, [npc.x, npc.y]])),
     events: () => events.splice(0),
     step: (frames) => { for (let i = 0; i < frames; i += 1) game.update(1 / 60); game.render(); },
+    frame: (dt) => { game.update(dt); game.render(); return game.playerModel.position.toArray(); },
   };
 }
 

@@ -142,6 +142,7 @@ it in `dispose`, and create the pass again when the window changes size.
 | a `KeyboardEvent.code` such as `KeyW`, `F5`, `NumpadEnter` | `key:KeyW` |
 | `mouse:left`, `mouse:middle`, `mouse:right` | `mouse:0`, `mouse:1`, `mouse:2` |
 | `joy:a` `b` `x` `y` `lb` `rb` `lt` `rt` `select` `start` `ls` `rs` `up` `down` `left` `right` | `pad:0` ... `pad:15` (standard gamepad mapping) |
+| `joy:ls-left` `ls-right` `ls-up` `ls-down`, the same with `rs-` | `pad:axis0-` ... `pad:axis3+`: a stick leaning more than 0.4 that way reads as a button |
 
 Keys use physical positions (`code`), so WASD works on AZERTY keyboards.
 

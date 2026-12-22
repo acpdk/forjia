@@ -8,6 +8,8 @@ free API key is noted. Licences change: re-read the asset's page or API record w
 | Poly Haven | PBR textures, HDRIs, 3D models | CC0 | API, `fetch_free_assets.py polyhaven` |
 | ambientCG | PBR materials, HDRIs, decals, models | CC0 | API, `fetch_free_assets.py ambientcg` |
 | Freesound | Sound effects and ambiences | Mixed; filter to CC0 | API with a free key (`FREESOUND_API_KEY`) |
+| VCSL, VSCO 2 Community Edition | Recorded instruments, note by note, to play a written score with real sound | CC0 | GitHub: `sgossner/VCSL`, `sgossner/VSCO-2-CE` |
+| ESC-50 | 2,000 clips of 5 s from Freesound: animals, weather, bells, crowds, machines | Per clip, in its `LICENSE`: use the ones marked `[CC0]` | GitHub: `karolpiczak/ESC-50`; no key |
 | Kenney | 2D sprites, UI packs, 3D kits, audio | CC0 | Direct ZIP download from each pack page on kenney.nl |
 | Quaternius | Low-poly 3D models and characters | CC0 | Direct ZIP download from quaternius.com; 80 of its animated creatures come through `creature_model.py` (`model-sourcing`) |
 | MakeHuman | Realistic human body, clothes, hair, skins | CC0 | Through `human_model.py` (`model-sourcing`) |

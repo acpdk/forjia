@@ -223,7 +223,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 
 | Scope | What changes |
 |---|---|
-| jam | About 30 tasks; few systems; the whole run is hours. |
+| jam | About 43 tasks with one level, one more per extra level; few systems; the whole run is hours. |
 | indie | About 50 tasks with levels, menus, save and accessibility. |
 | aa | Adds CI and more levels; runs for days. Story, cinematics, voice and languages follow the brief at every scope. |
 | aaa | The most tasks and passes; the same phases with no milestone stops, so only the time grows. The art direction, every level and the final review are scored against the style target (the AAA target with `visual_target: aaa`) and the gap is reported. |

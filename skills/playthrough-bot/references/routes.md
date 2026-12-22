@@ -33,6 +33,8 @@ that step, `note` is free text.
 | `talk` | `{"talk": "npc:keeper"}` | Walks there, presses `interact`, and keeps pressing while `dialogue.open` is true. |
 | `press` | `{"press": "jump"}` | Taps a control for one tick. |
 | `hold` | `{"hold": ["move_right", 1.5]}` | Holds a control for that many seconds (runs, charged jumps). A list holds several at once: `{"hold": [["move_right", "jump"], 0.4]}` is a running jump. |
+| `sequence` | `{"sequence": [[["right"], 0.4], [["right", "jump"], 0.3], [["right"], 0.5]]}` | Holds one after another without letting go between them: `right` stays down through the jump. `[[], 0.2]` lets go of everything. Use it for action games and to replay recorded input; two `hold` steps release every control for a tick in between. |
+| `smooth` | `{"smooth": [["right"], 1.0]}` | Browser games: holds the controls with the uneven frame times of real screens and fails when the player trembles (the speed at which it is drawn jumps between frames). Give it a clear, flat stretch; one per game is enough. |
 | `wait` | `{"wait": {"door.open": true}, "timeout_s": 10}` | Waits for state (a cutscene, an elevator); stuck if it never comes. |
 | `expect` | `{"expect": {"quest.keeper": "done"}}` | The state must already hold; otherwise the run fails at that step. |
 | `capture` | `{"capture": "after-keeper"}` | Saves `captures/after-keeper.png` (needs `--render`). |

@@ -27,7 +27,8 @@ from pathlib import Path
 from forjia.envelope import BadInput
 
 POLICIES = ("scripted", "explore", "random", "single")
-STEP_OPS = ("go", "talk", "press", "hold", "wait", "expect", "capture", "explore")
+STEP_OPS = ("go", "talk", "press", "hold", "sequence", "smooth",
+            "wait", "expect", "capture", "explore")
 TOP_KEYS = {"level", "start", "policy", "controls", "goal", "goal_at", "timeout_s", "stuck_s",
             "reach", "steps", "seed", "action", "frames_per_tick", "fps", "notes", "allow_deaths"}
 # "any": the run wins the first tick the goal holds (levels). "end": the goal is checked only
@@ -80,6 +81,14 @@ def held_controls(value) -> list[str]:
     return names if all(isinstance(n, str) for n in names) else []
 
 
+def _hold_ok(value, names: set[str], *, empty: bool = False) -> bool:
+    """[controls, seconds]: the controls are the route's; `empty` lets go of everything."""
+    if not (isinstance(value, list) and len(value) == 2 and _number(value[1], 0.01, 600)):
+        return False
+    held = held_controls(value[0])
+    return set(held) <= names and (bool(held) or (empty and value[0] == []))
+
+
 def _controls_problems(controls, walks: bool) -> list[str]:
     if not isinstance(controls, dict) or not controls:
         return ["controls: give at least the move controls, e.g. "
@@ -128,11 +137,14 @@ def _step_problems(index: int, step, controls: dict) -> list[str]:
     elif op == "press":
         if arg not in names:
             return [f"{where}: '{arg}' is not one of the route's controls"]
-    elif op == "hold":
-        if not (isinstance(arg, list) and len(arg) == 2 and _number(arg[1], 0.01, 600)
-                and held_controls(arg[0]) and set(held_controls(arg[0])) <= names):
-            return [f"{where}: hold takes [control, seconds] or [[control, control], seconds] "
+    elif op in ("hold", "smooth"):
+        if not _hold_ok(arg, names):
+            return [f"{where}: {op} takes [control, seconds] or [[control, control], seconds] "
                     "with controls of the route"]
+    elif op == "sequence":
+        if not (isinstance(arg, list) and arg and all(_hold_ok(p, names, empty=True) for p in arg)):
+            return [f"{where}: sequence takes a list of [[control, ...], seconds] with controls of "
+                    "the route; [[], seconds] lets go of all of them"]
     elif op in ("wait", "expect"):
         if not _flat(arg):
             return [f"{where}: {op} takes a flat object of state keys and values"]

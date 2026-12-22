@@ -88,7 +88,8 @@ bot run stands in for the person.
    from the game), and release-checklist's `delivery_gate.py` needs 8 s of sound in a row there:
    a running AudioContext or one beep per event is not music. Music belongs to every screen,
    not only to play: the map has a state with music for each title, main menu, game over and
-   results screen of `docs/menu-flow.json` (a pause may keep a reasoned silence; one state may
+   results screen of `docs/menu-flow.json` (a pause may keep a reasoned silence; one that leaves the level's music playing has
+   `"music": "keep"`; one state may
    cover several screens with `"screens": [...]`), and the gate needs each music state to sound
    for at least half of the time the bot spent on it, over at least 3 s. When the person asked for
    no music or no sound effects (`content.music` or `content.sfx` `false` in the brief, or in

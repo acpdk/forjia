@@ -588,3 +588,22 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_model_sourcing_people.py::test_bad_close_specs_are_refused
 - Test: tests/skills/test_skill_model_sourcing_people.py::test_without_its_libraries_the_close_finish_stops_and_says_how_to_run
 - Not tested: how it looks and how fast it draws on a real graphics card; the first two tests need the model packs and are skipped in CI (D66)
+
+## G59. The browser bot plays recorded input without letting go between parts, fails a game whose player trembles while moving on a real screen, and counts the sound of a slow page in real time
+
+- Test: tests/test_play.py::test_a_sequence_never_lets_go_of_a_control_it_keeps
+- Test: tests/test_play.py::test_a_sequence_is_a_list_of_known_controls_and_seconds
+- Test: tests/test_play.py::test_the_web_bot_sees_a_player_that_trembles
+- Test: tests/test_play.py::test_a_smooth_step_needs_the_frame_hook
+- Test: tests/test_play_audio.py::test_the_web_probe_tells_music_from_beeps
+- Test: tests/test_play_audio.py::test_sound_measured_now_and_then_is_not_lost_between_ticks
+- Test: tests/test_play_audio.py::test_music_that_starts_with_a_state_is_logged_after_it
+- Not tested: a trembling camera or enemy, and the other engines (D69)
+
+## G60. The gates judge a game of skill by the runs that read the screen, let a first level use the basics of its genre, and let a pause keep the music of its level
+
+- Test: tests/skills/test_find_the_fun_bot_mode.py::test_random_runs_do_not_make_a_game_of_skill_look_unreadable
+- Test: tests/skills/test_level_design_check_progression.py::test_basics_may_be_used_from_the_first_level_without_a_lesson
+- Test: tests/skills/test_level_design_check_progression.py::test_basics_are_few_and_not_taught_twice
+- Test: tests/skills/test_level_design_check_progression.py::test_a_core_mechanic_may_be_a_basic
+- Test: tests/skills/test_skill_audio_to_engine_audio_map.py::test_a_pause_that_keeps_the_music_of_any_level

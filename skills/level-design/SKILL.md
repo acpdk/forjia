@@ -62,7 +62,8 @@ bot run stands in for the person.
 0. **Plan the progression once per game**, before any level: copy
    [the progression example](assets/level-progression.json) to `docs/levels/progression.json`,
    one entry per level with `purpose`, at most one `new` mechanic, the earlier ones it `uses`
-   and a planned `intensity`. Every core mechanic gets a level; each is used again later.
+   and a planned `intensity`. What the first level assumes (running and jumping in a platformer,
+   pickups, checkpoints) goes in the top-level `basics` list, at most four. Every core mechanic gets a level; each is used again later.
    Difficulty rises in waves to the last level. Run `python scripts/check_progression.py
    docs/levels/progression.json --mechanics docs/mechanics.json`. Each level's brief starts
    from its entry here, so levels built in parallel stay one game.
@@ -109,7 +110,7 @@ bot run stands in for the person.
 | Item | Default | Source |
 |---|---|---|
 | New mechanics per level section | 1 | Unity, Level design basics |
-| New mechanics per level (progression) | ≤ 1; each reused in a later level | common practice |
+| New mechanics per level (progression) | ≤ 1; each reused in a later level; ≤ 4 `basics` known from the start | common practice |
 | Difficulty between levels | rises ≤ 0.3 per level, ≤ 3 rises in a row, last level among the hardest | common practice |
 | Pacing from play | calm room (< 0.4): ≤ 0.5 bot fails per run; stuck in one room: ≤ 10% of runs | common practice |
 | Teaching sequence | show it, try it safely, prove it in a challenge | Unity, Level design basics |

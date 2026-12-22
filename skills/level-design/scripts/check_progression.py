@@ -4,10 +4,13 @@
 Reads the JSON written from assets/level-progression.json: the levels in play order, each with
 `id`, `purpose` (teach, develop, twist, test, rest, story), `new` (the mechanics it introduces),
 `uses` (mechanics from earlier levels it builds on) and `intensity` 0..1 (planned difficulty).
+An optional top-level `basics` lists what the first level assumes: the verbs of the genre a player
+knows at once (move, jump, look) and the things met without a lesson (pickups, checkpoints).
 
 Checks that:
 - the first level teaches, and no level introduces more than one new mechanic (common practice);
-- every mechanic a level uses was introduced in that level or an earlier one;
+- every mechanic a level uses is a basic or was introduced in that level or an earlier one;
+- at most --max-basics basics, and none of them introduced again by a level;
 - every mechanic is introduced once, and used again in a later level (develop, twist, test);
 - with --mechanics docs/mechanics.json: every core mechanic of the sheet is introduced, and
   every mechanic named here exists in the sheet (by id or verb);
@@ -35,6 +38,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 PURPOSES = {"teach", "develop", "twist", "test", "rest", "story"}
 MAX_NEW = 1  # new mechanics per level; common practice (Unity, Level design basics)
+MAX_BASICS = 4  # what a first level can assume before it is a tutorial; common practice
 MAX_BYTES = 2_000_000
 
 
@@ -59,11 +63,14 @@ def names(value) -> list[str]:
     return [v for v in value if isinstance(v, str)] if isinstance(value, list) else []
 
 
-def load(path: Path) -> list[dict]:
+def load(path: Path) -> tuple[list[dict], list[str]]:
     data = read_json(path, "progression")
     levels = data.get("levels") if isinstance(data, dict) else None
     if not isinstance(levels, list) or not levels:
         raise InputError("the progression needs a non-empty 'levels' list")
+    basics = data.get("basics", [])
+    if not isinstance(basics, list) or len(names(basics)) != len(basics):
+        raise InputError("'basics' must be a list of mechanic ids")
     seen = set()
     for index, level in enumerate(levels, start=1):
         if not isinstance(level, dict) or not isinstance(level.get("id"), str):
@@ -75,13 +82,17 @@ def load(path: Path) -> list[dict]:
         if isinstance(intensity, bool) or not isinstance(intensity, int | float) or \
                 not math.isfinite(intensity) or not 0 <= intensity <= 1:
             raise InputError(f"level '{level['id']}': 'intensity' must be a number from 0 to 1")
-    return levels
+    return levels, basics
 
 
-def check_teaching(levels: list[dict]) -> tuple[list[str], list[str], dict]:
+def check_teaching(levels: list[dict], basics: list[str],
+                   max_basics: int) -> tuple[list[str], list[str], dict]:
     problems, warnings = [], []
     introduced: dict[str, int] = {}
     used_later: set[str] = set()
+    if len(basics) > max_basics:
+        problems.append(f"{len(basics)} basics ({', '.join(basics)}); at most {max_basics}, "
+                        "introduce the others in a level")
     if levels[0].get("purpose") != "teach":
         problems.append(f"the first level '{levels[0]['id']}' has purpose "
                         f"'{levels[0].get('purpose')}', not teach")
@@ -94,12 +105,17 @@ def check_teaching(levels: list[dict]) -> tuple[list[str], list[str], dict]:
             problems.append(f"{label}: introduces {len(new)} mechanics ({', '.join(new)}); "
                             f"at most {MAX_NEW} per level, split it or move one later")
         for mechanic in new:
-            if mechanic in introduced:
+            if mechanic in basics:
+                problems.append(f"{label}: '{mechanic}' is in 'basics' and introduced here; "
+                                "keep one of the two")
+            elif mechanic in introduced:
                 problems.append(f"{label}: '{mechanic}' was already introduced in level "
                                 f"'{levels[introduced[mechanic]]['id']}'")
             else:
                 introduced[mechanic] = index
         for mechanic in names(level.get("uses")):
+            if mechanic in basics:
+                continue
             if mechanic not in introduced:
                 problems.append(f"{label}: uses '{mechanic}' before any level introduces it")
             elif introduced[mechanic] < index:
@@ -159,9 +175,10 @@ def check_curve(levels: list[dict], max_step: float, max_rise: int) -> list[str]
     return problems
 
 
-def check_specs(levels: list[dict], folder: Path) -> tuple[list[str], list[str]]:
+def check_specs(levels: list[dict], folder: Path,
+                basics: list[str]) -> tuple[list[str], list[str]]:
     problems, warnings = [], []
-    known: set[str] = set()
+    known = set(basics)
     for level in levels:
         known |= set(names(level.get("new")))
         path = folder / f"{level['id']}.json"
@@ -187,18 +204,21 @@ def main(argv: list[str] | None = None) -> int:
                         help="largest rise in intensity between two levels (common practice)")
     parser.add_argument("--max-rise", type=int, default=3,
                         help="harder levels allowed in a row before an easier one")
+    parser.add_argument("--max-basics", type=int, default=MAX_BASICS,
+                        help="mechanics the first level may assume (common practice)")
     parser.add_argument("--json", action="store_true", help="print one JSON object")
     args = parser.parse_args(argv)
     try:
-        levels = load(Path(args.path))
-        problems, warnings, introduced = check_teaching(levels)
+        levels, basics = load(Path(args.path))
+        problems, warnings, introduced = check_teaching(levels, basics, args.max_basics)
+        placed = {**introduced, **dict.fromkeys(basics, 0)}
         problems += check_curve(levels, args.max_step, args.max_rise)
         if args.mechanics:
-            p, w = check_sheet(Path(args.mechanics), introduced)
+            p, w = check_sheet(Path(args.mechanics), placed)
             problems += p
             warnings += w
         if args.levels:
-            p, w = check_specs(levels, Path(args.levels))
+            p, w = check_specs(levels, Path(args.levels), basics)
             problems += p
             warnings += w
     except InputError as exc:
@@ -208,7 +228,8 @@ def main(argv: list[str] | None = None) -> int:
     ok = not problems
     summary = ("Progression passes: one new mechanic at a time, each reused, difficulty in "
                "waves." if ok else f"{len(problems)} progression problem(s).")
-    data = {"levels": len(levels), "mechanics": sorted(introduced), "problems": problems}
+    data = {"levels": len(levels), "basics": basics, "mechanics": sorted(introduced),
+            "problems": problems}
     if args.json:
         print(json.dumps({"ok": ok, "summary": summary, "data": data, "warnings": warnings,
                           "next": None}, indent=2, ensure_ascii=False))

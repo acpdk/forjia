@@ -22,9 +22,11 @@ from __future__ import annotations
 
 import contextlib
 import fnmatch
+import itertools
 import json
 import math
 import random
+import statistics
 from pathlib import Path
 
 from forjia.play.route import held_controls
@@ -35,6 +37,11 @@ MOVE_SHARE = 0.35          # a control helps when it points within ~70 degrees o
 MIN_STEP = 1e-3
 UNSTICK_TRIES = 2
 DIALOGUE_PRESSES = 60
+# Seconds between drawn frames on real screens: a 60 Hz one with a clock that wavers, then a
+# 144 Hz one capped at 60 (every second or third refresh). Lockstep alone never shows them.
+SCREEN_FRAMES = (0.0162, 0.0171, 0.0169, 0.0159, 0.0174, 2 / 144, 3 / 144, 2 / 144, 3 / 144)
+SMOOTH_SETTLE_S = 0.5      # the player reaches full speed first
+SMOOTH_LIMIT = 0.25        # a frame this far from the usual speed is seen as a tremble
 SETTLE_S = 3.0
 AUDIO_KEYS = ("peak", "max_peak", "audible_s", "longest_s", "sources")
 BRIDGE_ONLY_EVENTS = {"audio_out"}  # measured by the bridge; a game may not report them
@@ -104,6 +111,7 @@ class Bot:
         self.cheats = False
         self.audio: dict = {"measured": False}
         self.audio_states: dict[str, dict[str, float]] = {}
+        self.heard: dict[str, float] = {}
         self.held: dict[str, float] = {}
         self.axes: dict[str, list[float]] = {}
         self.directions: list[tuple[str, list[float]]] = []
@@ -124,7 +132,8 @@ class Bot:
         self.log_handle.write(json.dumps(record) + "\n")
 
     def tick(self, hold: dict[str, float] | None = None,
-             axes: dict[str, list[float]] | None = None, capture: str | None = None) -> dict:
+             axes: dict[str, list[float]] | None = None, capture: str | None = None,
+             frame_dt: float | None = None) -> dict:
         hold = hold or {}
         axes = axes or {}
         if hold != self.held or axes != self.axes:
@@ -133,11 +142,12 @@ class Bot:
             for action in sorted(set(axes) - set(self.axes)):
                 self.log("action", action=action, value=axes[action])
         self.held, self.axes = hold, axes
-        reply = self.session.step(self.frames, hold, axes, capture)
+        reply = self.session.step(self.frames, hold, axes, capture, frame_dt)
         self.t = float(reply.get("t", self.t + self.dt))
         self.state = reply.get("state") or {}
         self.targets = reply.get("targets") or {}
         self._hear(reply.get("audio"))
+        self._note_state()  # before the events: a new state and its music start together
         for event in reply.get("events") or []:
             if isinstance(event, dict) and isinstance(event.get("event"), str) \
                     and event["event"] not in BRIDGE_ONLY_EVENTS:
@@ -162,8 +172,11 @@ class Bot:
             heard = max(measure.get("audible_s", 0.0) - last.get("audible_s", 0.0), 0.0)
             if name is not None:
                 row = self.audio_states.setdefault(name, {"seen_s": 0.0, "audible_s": 0.0})
+                # The probe measures now and then and the bot ticks often, so what was heard over
+                # many ticks arrives in one: only the sum may not pass the time seen.
+                self.heard[name] = self.heard.get(name, 0.0) + heard
                 row["seen_s"] = round(row["seen_s"] + seen, 3)
-                row["audible_s"] = round(row["audible_s"] + min(heard, seen), 3)
+                row["audible_s"] = round(min(self.heard[name], row["seen_s"]), 3)
         if isinstance(audio.get("wall"), (int, float)) and math.isfinite(audio["wall"]):
             measure["wall"] = round(float(audio["wall"]), 3)
         measure["states"] = self.audio_states
@@ -179,13 +192,15 @@ class Bot:
             return state
         return screen if isinstance(screen, str) and screen else None
 
-    def _watch(self) -> None:
-        if self.state.get("debug.cheats") is True:
-            self.cheats = True
+    def _note_state(self) -> None:
         current = self.state.get("game.state")
         if current is not None and current != self.game_state:
             self.game_state = current
             self.log("state", state=current)
+
+    def _watch(self) -> None:
+        if self.state.get("debug.cheats") is True:
+            self.cheats = True
         if self.state.get("player.dead") is True and not getattr(self, "_dead", False):
             self._dead = True
             self.deaths += 1
@@ -200,7 +215,7 @@ class Bot:
             raise Outcome("timeout", f"the goal was not reached in {self.route['timeout_s']} s")
 
     def ticks(self, seconds: float) -> int:
-        return max(1, math.ceil(seconds / self.dt))
+        return max(1, math.ceil(seconds / self.dt - 1e-6))  # 0.3 s of 0.1 s ticks is 3, not 4
 
     def idle(self, seconds: float) -> None:
         for _ in range(self.ticks(seconds)):
@@ -321,6 +336,39 @@ class Bot:
         self.tick(hold={action: 1.0})
         self.tick()
 
+    def sequence(self, parts: list) -> None:
+        """Holds one after another with nothing released between them unless a part leaves it
+        out: a run with jumps in it, or the recorded input of another player."""
+        for held, seconds in parts:
+            for _ in range(self.ticks(float(seconds))):
+                self.tick(hold=dict.fromkeys(held_controls(held), 1.0))
+        self.tick()
+
+    def smooth(self, arg: list, name: str) -> None:
+        """Holds the controls with the uneven frames of a real screen and measures where the
+        player is drawn: its speed on screen must not change from one frame to the next."""
+        held = dict.fromkeys(held_controls(arg[0]), 1.0)
+        points, count, start = [], 0, self.t
+        while self.t - start < SMOOTH_SETTLE_S + float(arg[1]):
+            dt = SCREEN_FRAMES[count % len(SCREEN_FRAMES)]
+            drawn = self.tick(hold=held, frame_dt=dt).get("drawn")
+            count += 1
+            if not isinstance(drawn, list) or not drawn:
+                raise Stuck(name, "the game has no frame(dt) hook that returns where the player "
+                            "is drawn (playthrough-bot, The bridge)")
+            points.append((dt, [float(v) for v in drawn], self.t - start))
+        speeds = [norm(sub(b[1], a[1])) / b[0] for a, b in itertools.pairwise(points)
+                  if a[2] >= SMOOTH_SETTLE_S]
+        usual = statistics.median(speeds) if speeds else 0.0
+        if usual < MIN_STEP:
+            raise Stuck(name, "the player did not move while the movement was measured")
+        worst = max(abs(speed - usual) / usual for speed in speeds)
+        self.log("smooth", usual_speed=round(usual, 3), worst=round(worst, 3))
+        self.tick()
+        if worst > SMOOTH_LIMIT:
+            raise Stuck(name, f"the player trembles while moving: its speed on screen changes by "
+                        f"{worst:.0%} between frames; draw it between its last two steps")
+
     def talk(self, target, reach: float, limit: float) -> None:
         self.go(target, reach, limit)
         interact = self.route["controls"]["interact"]
@@ -422,6 +470,10 @@ class Bot:
                 for _ in range(self.ticks(float(arg[1]))):
                     self.tick(hold=dict.fromkeys(held_controls(arg[0]), 1.0))
                 self.tick()
+            elif op == "sequence":
+                self.sequence(arg)
+            elif op == "smooth":
+                self.smooth(arg, f"step {index + 1}")
             elif op == "wait":
                 self.wait(arg, limit, f"step {index + 1}")
             elif op == "expect":

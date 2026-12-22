@@ -36,6 +36,10 @@ A state may list the menu screens it plays under ("screens": ["main_menu"]): rel
 delivery gate needs a state with music for every title, main menu, pause (or a reasoned
 silence), game over and results screen of docs/menu-flow.json.
 
+A pause or results screen over a level usually leaves the level's music playing, lower or muffled:
+give such a state `"music": "keep"`. It passes while any music goes on; title, play and ending
+states name their own file.
+
 A person may ask for a game with no music or no sound effects. `plan` reads that from the
 project (--root): .forjia/brief.json with `content.music` or `content.sfx` false and a `settled`
 entry that quotes the person, or, with no brief, game.yaml with `music: false` or `sfx: false`
@@ -64,6 +68,7 @@ SILENT_PEAK = 0.01  # a WAV whose peak stays under this share of full scale is s
 START_WITHIN_S = 3.0  # music must start this soon after a state begins; common practice
 GAP_S = 3.0  # music stopped this long inside a non-silent state is a gap; common practice
 SOUND_PARTS = ("music", "sfx")
+KEEP = "keep"  # as `music`: the music of the state before goes on
 PERSON_SAID = ("said", "asked")  # leaving sound out is never inferred or delegated
 AUDIO_MAGIC = {b"RIFF": "wav", b"OggS": "ogg", b"fLaC": "flac", b"ID3": "mp3"}
 INSTRUMENTS_RE = re.compile(r"^\s*(?:[-*]\s+)?\**instruments\**\s*:\s*(.+)$", re.IGNORECASE)
@@ -160,6 +165,8 @@ def plan_problems(data: dict, instruments: set[str] | None, levels: list[str],
         if bool(music) == bool(silence):
             problems.append(f"{label}: give either 'music' (a file) or 'silence' (the reason), "
                             "not both and not neither")
+        if music == KEEP and kind in (*NEVER_SILENT, "ending"):
+            problems.append(f"{label}: a {kind} state names its own music, not '{KEEP}'")
         if music and "music" in without:
             problems.append(f"{label}: the person asked for no music; give 'silence' instead")
         if silence and kind in NEVER_SILENT and "music" not in without:
@@ -212,7 +219,8 @@ def file_problems(data: dict, root: Path, only: str | None) -> list[str]:
     problems: list[str] = []
     wanted = []
     if only in (None, "music"):
-        wanted += [("music", s["state"], s["music"]) for s in data["states"] if s.get("music")]
+        wanted += [("music", s["state"], s["music"]) for s in data["states"]
+                   if s.get("music") not in (None, "", KEEP)]
     if only in (None, "sfx"):
         wanted += [("sfx", e["event"], e["sound"]) for e in data["events"] if e.get("sound")]
     for kind, owner, name in wanted:
@@ -295,17 +303,19 @@ def one_run(name: str, events: list[dict], by_state: dict[str, dict],
             close(t)
             now["state"], now["entered"] = str(event.get("state")), t
             visited.add(now["state"])
-            now["started"] = bool(cue() and now["playing"]
-                                  and stem(now["playing"]) == stem(cue()))
+            now["started"] = bool(cue() and now["playing"] and
+                                  (cue() == KEEP or stem(now["playing"]) == stem(cue())))
             now["quiet"] = None if now["started"] else t
         elif kind == "audio" and event.get("kind") == "music":
             if not event.get("playing", True):
-                now["playing"], now["quiet"] = None, t
+                if now["playing"] or now["quiet"] is None:  # told twice, it stopped once
+                    now["quiet"] = t
+                now["playing"] = None
                 continue
             now["playing"] = str(event.get("file", ""))
             if not cue():
                 continue
-            if stem(now["playing"]) != stem(cue()):
+            if cue() != KEEP and stem(now["playing"]) != stem(cue()):
                 problems.append(f"{name}: state {now['state']} played {now['playing']}, "
                                 f"the map says {cue()}")
                 continue

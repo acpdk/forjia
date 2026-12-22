@@ -9,6 +9,7 @@
 // The loop draws at most 60 frames a second, also on a faster screen, so that an open game does not
 // take the whole graphics card. Change it with startGame({ maxFps: 120 }).
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createInput } from './input.js';
 import inputMap from '../input-map.json';
 
@@ -148,9 +149,10 @@ function defaultCamera(kind) {
 // third refresh.
 export function frameCap(maxFps) {
   const gap = 1000 / maxFps;
+  const slack = gap / 5; // a screen's own clock wavers by a few milliseconds
   let next = 0;
   return (now) => {
-    if (now < next - 1) return false;
+    if (now < next - slack) return false;
     next = Math.max(next + gap, now);
     return true;
   };
@@ -199,7 +201,7 @@ export async function startGame(options = {}) {
   document.body.appendChild(renderer.domElement);
   const game = {
     THREE, renderer, mixers: [], scripts: [], state: status.state,
-    loader: new GLTFLoader(), input: createInput(inputMap, renderer.domElement),
+    loader: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), input: createInput(inputMap, renderer.domElement),
   };
   game.loadScene = async (name) => {
     for (const script of game.scripts) script.dispose?.();

@@ -100,10 +100,13 @@ class Session:
             raise BridgeError(f"The game closed the bot connection ({exc}).") from exc
 
     def step(self, frames: int, hold: dict[str, float] | None = None,
-             axes: dict[str, list[float]] | None = None, capture: str | None = None) -> dict:
+             axes: dict[str, list[float]] | None = None, capture: str | None = None,
+             frame_dt: float | None = None) -> dict:
         self.tick_number += 1
         message = {"tick": self.tick_number, "frames": frames, "hold": hold or {},
                    "axes": axes or {}, "capture": capture}
+        if frame_dt is not None:  # one drawn frame of this many seconds, not whole frames
+            message["frame_dt"] = frame_dt
         self._send(message)
         reply = self._read()
         if reply.get("tick") != self.tick_number:
