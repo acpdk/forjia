@@ -433,6 +433,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_art_style_profiles_style_profile.py::test_no_engine_is_refused_or_discouraged_for_a_style
 - Test: tests/skills/test_art_style_profiles_style_profile.py::test_every_engine_has_a_technique_for_each_part_of_the_realistic_look
 - Test: tests/skills/test_art_style_profiles_style_profile.py::test_the_threejs_pipeline_the_realistic_profile_names_exists
+- Test: tests/skills/test_art_style_profiles_style_profile.py::test_the_threejs_pipeline_starts_light_and_frees_its_memory
 - Not tested: that each engine reaches the look; only the three.js frame was rendered, without a GPU (D49)
 
 ## G41. Game code written in a run stays in small files: every task that writes code gets the code rules, and none reaches review with a file over 500 lines or a function over 120, three.js games included
