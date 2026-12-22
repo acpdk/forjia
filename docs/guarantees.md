@@ -443,3 +443,14 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_game_code_quality.py::test_shaders_strings_and_regexes_are_not_code
 - Test: tests/skills/test_skill_game_code_quality.py::test_file_cap_and_baseline_ratchet
 - Not tested: whether the split a model makes is a good one, and whether the root cause it writes is the real one; the reviewer agent judges both (D50)
+
+## G42. Places are dressed from a story without repeated copies, and one lens plan covers the whole game: every 3D plan checks both, and a play moment stays sharp
+
+- Test: tests/skills/test_set_dressing_dress_place.py::test_the_sample_is_laid_out_and_passes_with_any_seed
+- Test: tests/skills/test_set_dressing_dress_place.py::test_three_equal_crates_in_a_corner_are_refused
+- Test: tests/skills/test_set_dressing_dress_place.py::test_each_layout_mistake_is_found
+- Test: tests/skills/test_set_dressing_dress_place.py::test_a_place_without_a_story_is_refused
+- Test: tests/skills/test_cinematography_lens_calc.py::test_the_plan_covers_the_moments_of_the_game
+- Test: tests/skills/test_cinematography_lens_calc.py::test_blur_while_playing_is_refused
+- Test: tests/skills/test_game_orchestrator.py::test_every_plan_dresses_its_places_and_films_the_whole_game
+- Not tested: whether the place reads as lived in or the game looks like a film, and any engine but three.js (D51)

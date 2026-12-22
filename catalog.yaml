@@ -675,6 +675,10 @@ skills:
     layer: production
     source: forjia
     review: forjia
+  set-dressing:
+    layer: craft
+    source: forjia
+    review: forjia
   settings-and-options:
     layer: craft
     source: forjia

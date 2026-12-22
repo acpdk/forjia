@@ -1,6 +1,6 @@
 # Physical cameras per engine
 
-Contents: Unreal · Unity · Godot · converting FOV · checking the result
+Contents: Unreal · Unity · Godot · three.js · converting FOV · checking the result
 
 Read the version notes of the engine skill before relying on a property name; these are the
 names in the engines' documentation at the date in the skill's Sources.
@@ -39,6 +39,25 @@ names in the engines' documentation at the date in the skill's Sources.
   the end (`cinematics-and-camera`).
 - Without physical attributes, `Camera3D.fov` is vertical by default (`keep_aspect` =
   keep height), 75°.
+
+## three.js
+
+three.js has no physical camera. `assets/threejs-cine-camera.js` gives it one:
+
+- `CineCamera(camera, LOOKS)`: a look per moment of `docs/lens-plan.csv`. `cut(name)` and
+  `to(name, seconds)` change focal length, aperture and handheld together; `focusOn(object)` pulls
+  focus; `move({ to, lookAt, seconds })` is an eased dolly or crane that can be stopped by a skip.
+- The game moves `cine.body` and never the camera inside it, so handheld does not fight follow code.
+- `lensEffects(image, cine, buffers, { shutter })` adds depth of field (three.js `dof` node, with
+  the blur size computed from the lens) and motion blur. It needs `WebGPURenderer`. With the
+  realistic pipeline of `threejs-tsl`: `createRealisticPipeline(renderer, scene, camera, { lens:
+  (image, buffers) => lensEffects(image, cine, buffers) })`. Write `velocity` in the scene pass of
+  any other pipeline.
+- With `WebGLRenderer` import only the class part, with `three` in place of `three/webgpu`: lenses
+  and moves work, blur does not.
+- `PerspectiveCamera.setFocalLength()` uses a 35 mm gauge on the longer side, so its angle depends on
+  the aspect ratio and is not the one of `lens_calc.py`. `CineCamera` uses the 24 mm height.
+- `PerspectiveCamera.fov` is vertical.
 
 ## Converting FOV
 

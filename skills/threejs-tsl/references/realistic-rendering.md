@@ -34,7 +34,9 @@ The pipeline adds light transport, not detail. The same alley looked real only a
 3. Fit `fog.min` and `fog.max` to the space; the march is spread over that box.
 4. Call `frame.render()` in the loop. Build it again after changing camera or quality; a resize is
    followed by the passes.
-5. Keep `renderer.toneMapping` out of it: the pipeline applies ACES once.
+5. For lenses, depth of field and motion blur pass `lens` (`cinematography`,
+   `assets/threejs-cine-camera.js`).
+6. Keep `renderer.toneMapping` out of it: the pipeline applies ACES once.
 
 ## Tuning
 

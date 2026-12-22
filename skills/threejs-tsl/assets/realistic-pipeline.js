@@ -8,6 +8,7 @@
 //   await renderer.init();
 //   const frame = createRealisticPipeline(renderer, scene, camera, {
 //     lights: [sun, lamp], fog: { min: [-9, 0, -26], max: [9, 9, 3] },
+//     lens: (image, buffers) => lensEffects(image, cine, buffers), // optional film camera
 //   });
 //   renderer.setAnimationLoop(() => frame.render());
 import * as THREE from 'three/webgpu';
@@ -52,6 +53,7 @@ function fogVolume({ min, max }, steps, depth, frame) {
 export function createRealisticPipeline(renderer, scene, camera, {
   lights = [], fog = null, fogAmount = 0.1, bounce = 5, occlusion = 1.3, reach = 6,
   reflectionDistance = 22, bloomStrength = 0.22, vignette = 0.42, quality = 'high',
+  lens = null,
 } = {}) {
   const q = QUALITY[quality];
   const frame = uniform(0);
@@ -113,8 +115,12 @@ export function createRealisticPipeline(renderer, scene, camera, {
   }
 
   const stable = traa(vec4(lit, 1), depth, scenePass.getTextureNode('velocity'), camera);
-  const glow = bloom(stable, bloomStrength, 0.65, 1); // threshold 1: only true highlights
-  const display = renderOutput(stable.add(glow), THREE.ACESFilmicToneMapping, THREE.SRGBColorSpace);
+  // Depth of field and motion blur: lensEffects() of cinematography's threejs-cine-camera.js.
+  const filmed = lens ? lens(stable, {
+    viewZ: scenePass.getViewZNode(), velocity: scenePass.getTextureNode('velocity'),
+  }) : stable;
+  const glow = bloom(filmed, bloomStrength, 0.65, 1); // threshold 1: only true highlights
+  const display = renderOutput(filmed.add(glow), THREE.ACESFilmicToneMapping, THREE.SRGBColorSpace);
 
   const pipeline = new THREE.RenderPipeline(renderer);
   pipeline.outputColorTransform = false; // renderOutput above already did it

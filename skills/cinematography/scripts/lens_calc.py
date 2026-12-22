@@ -6,7 +6,8 @@ Subcommands:
   focal    (--vfov DEG | --hfov DEG) [--sensor | --preset] focal length that gives that FOV
   dof      --focal MM --fstop N --focus-m M [--coc MM]     near and far limits, hyperfocal
   shutter  --angle DEG --fps N                            exposure time and motion blur share
-  plan     CSV [--sensor | --preset] [--min-dof-m M]      check and fill a lens plan
+  plan     CSV [--sensor | --preset] [--min-dof-m M] [--moments title,explore,ending]
+                                                          check and fill a lens plan
 
 Formulas (thin-lens, standard photography):
   FOV = 2 atan(sensor / (2 f));  hyperfocal H = f^2 / (N c) + f;
@@ -16,7 +17,9 @@ The circle of confusion defaults to sensor diagonal / 1500, the rule Godot's
 CameraAttributesPhysical uses (with a 36 x 24 mm sensor and vertical FOV).
 
 Lens plan CSV columns: scene, shot, focal_mm, fstop, focus_m, shutter_angle
-(optional: fps, notes). The check fails on values outside real lens ranges and, with
+(optional: moment, fps, notes). --moments names the moments of the game that need a row; a row for
+explore, action or aim must stay sharp over PLAY_DEPTH_M, because the player reads it.
+The check fails on values outside real lens ranges and, with
 --min-dof-m, on shots whose depth of field is thinner than that, which in real time looks like a
 focus mistake when characters move.
 
@@ -46,6 +49,10 @@ PRESETS = {
 COLUMNS = {"scene", "shot", "focal_mm", "fstop", "focus_m", "shutter_angle"}
 FOCAL_RANGE = (4.0, 1200.0)
 FSTOP_RANGE = (0.7, 64.0)
+MOMENTS = ("title", "explore", "action", "aim", "dialogue", "reveal", "menu", "intro", "cutscene",
+           "ending")
+PLAY = ("explore", "action", "aim")
+PLAY_DEPTH_M = 5.0  # common practice
 
 
 class InputError(Exception):
@@ -102,8 +109,16 @@ def shutter(angle: float, fps: float) -> dict:
             "blur_share_of_frame": round(angle / 360, 3)}
 
 
-def plan(path: Path, sensor: tuple[float, float], min_dof: float | None
-         ) -> tuple[list[dict], list[str]]:
+def moment_problems(rows: list[dict], needed: list[str]) -> list[str]:
+    seen = {row.get("moment", "") for row in rows}
+    found = [f"no row for the moment '{name}'" for name in needed if name not in seen]
+    found += [f"unknown moment '{name}' (use {', '.join(MOMENTS)})"
+              for name in sorted(seen - {""} - set(MOMENTS))]
+    return found
+
+
+def plan(path: Path, sensor: tuple[float, float], min_dof: float | None,
+         needed: list[str]) -> tuple[list[dict], list[str]]:
     if not path.is_file():
         raise InputError(f"File not found: {path}")
     with path.open(encoding="utf-8-sig", newline="") as handle:
@@ -115,7 +130,7 @@ def plan(path: Path, sensor: tuple[float, float], min_dof: float | None
     if not rows:
         raise InputError("lens plan has no shots")
     coc = math.hypot(*sensor) / 1500
-    out, problems = [], []
+    out, problems = [], moment_problems(rows, needed)
     for index, row in enumerate(rows):
         name = f"{row['scene']}/{row['shot'] or index + 1}"
         try:
@@ -143,6 +158,9 @@ def plan(path: Path, sensor: tuple[float, float], min_dof: float | None
         if min_dof is not None and depth["depth_m"] is not None and depth["depth_m"] < min_dof:
             problems.append(f"{name}: depth of field {depth['depth_m']} m (min {min_dof}); "
                             "stop down or step back, or the subject drifts out of focus")
+        if row.get("moment") in PLAY and (depth["depth_m"] or math.inf) < PLAY_DEPTH_M:
+            problems.append(f"{name}: only {depth['depth_m']} m are sharp while playing "
+                            f"(min {PLAY_DEPTH_M:g}); stop down, or leave depth of field out")
     return out, problems
 
 
@@ -193,6 +211,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("plan")
     p.add_argument("csv")
     p.add_argument("--min-dof-m", type=float)
+    p.add_argument("--moments", default="", help="comma-separated moments that need a row")
     with_sensor(p)
     args = parser.parse_args(argv)
     try:
@@ -209,7 +228,10 @@ def main(argv: list[str] | None = None) -> int:
                         dof(args.focal, args.fstop, args.focus_m, coc), 0)
         if args.command == "shutter":
             return emit(args.json, True, "Shutter.", shutter(args.angle, args.fps), 0)
-        shots, problems = plan(Path(args.csv), sensor_of(args), args.min_dof_m)
+        needed = [name.strip() for name in args.moments.split(",") if name.strip()]
+        if unknown := [name for name in needed if name not in MOMENTS]:
+            raise InputError(f"unknown moment(s) {', '.join(unknown)}; use {', '.join(MOMENTS)}")
+        shots, problems = plan(Path(args.csv), sensor_of(args), args.min_dof_m, needed)
     except InputError as exc:
         return emit(args.json, False, str(exc), {}, 2)
     ok = not problems
