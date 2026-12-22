@@ -28,8 +28,8 @@ steps in https://raw.githubusercontent.com/acpdk/forjia/main/docs/AGENT-INSTALL.
    cursor, vscode-copilot, or agents for any other) and run doctor again. When a command fails,
    read its JSON "summary" and "next", fix the cause and retry once.
 4. Check what this computer can make: run `forjia env detect` and tell me the OS, CPU, RAM, GPU,
-   which engines and content tools (Godot, Blender, ffmpeg...) are already here, and which engine
-   ForjIA would likely pick for a 2D game, a small 3D game and a large 3D game.
+   which engines and content tools (Node.js, Blender, ffmpeg...) are already here, and whether
+   three.js, the engine ForjIA uses unless I name another, is ready to run.
 5. Finish with a short report: what you installed, what doctor says, and only the steps that need
    me (restart this agent so it loads the skills and the forjia MCP server; an Epic Games account
    for Unreal or a Unity Hub sign-in only if I want those engines; an optional FREESOUND_API_KEY
@@ -103,6 +103,23 @@ removes only the block. If `~/.codex/AGENTS.override.md` exists, Codex reads it 
 In Claude Code you can also raise the listing budget with the `skillListingBudgetFraction`
 setting (for example `0.03`) so more descriptions stay visible.
 
+## Skills of other engines
+
+three.js is the default engine, so `forjia install` lists its skills and every skill that is not
+tied to an engine. The skills of Godot, Unity, Unreal, O3DE and CRYENGINE are not linked: the
+agent does not see their names or descriptions. When you ask for one of those engines, or the
+project already uses it, the agent reads them with the MCP tool `skill_read` or from the folder
+that `forjia skills path NAME` prints.
+
+```sh
+forjia install --engines godot          # list the Godot skills in every session too
+forjia install --engines godot --scope project   # only in the current game
+forjia install --engines none           # back to three.js only
+```
+
+An update keeps the engines you chose, and removes the links of the others that an older version
+had added. A copy you edited stays.
+
 ## The flow hooks
 
 A skill is text a model may skip. The flow hooks make ForjIA's steps hold for any model: each
@@ -172,6 +189,7 @@ forjia install --dry-run                    # show what would change
 forjia install --agents claude-code,codex   # only these agents
 forjia install --scope project              # into the current project instead of your user folder
 forjia install --copy                       # copy instead of symlink (Windows without developer mode)
+forjia install --engines godot,unity        # also list these engines' skills (default: three.js)
 forjia install --no-mcp                     # skills only
 forjia install --no-instructions            # no ForjIA block in CLAUDE.md or AGENTS.md
 forjia install --no-hooks                   # no flow hooks (the steps are then only advice)
@@ -186,6 +204,7 @@ forjia uninstall                            # remove exactly what install added 
 ## Other routes
 
 - **Claude Code plugin:** `/plugin marketplace add acpdk/forjia`, then `/plugin install forjia@forjia`.
+  The plugin lists the same skills as `forjia install`; its MCP server serves the other engines'.
   The plugin's MCP server runs `forjia mcp`, so install the toolkit too
   (`uv tool install "forjia[mcp,images] @ git+https://github.com/acpdk/forjia"`).
 - **skills CLI:** `npx skills add acpdk/forjia` copies the skills only; install the toolkit as

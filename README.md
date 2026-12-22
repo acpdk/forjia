@@ -17,9 +17,9 @@ the engines and content tools.
   ragdolls, springs, motion matching), pathfinding and crowds, terrain, foliage, open-world
   streaming and LOD, vehicles and destruction, ECS, data-driven content and modding, and
   strategy, racing, fighting, stealth and metroidvania games.
-- **Six engines** behind one contract: Godot, Unity, Unreal Engine, Open 3D Engine (O3DE),
-  CRYENGINE and three.js for browser-only games. The agent asks which engine to use when a
-  project starts and recommends one from your computer and your idea.
+- **three.js by default**, with Rapier for physics: one game for the web, PC and phones, with no
+  editor or account. Godot, Unity, Unreal Engine, Open 3D Engine (O3DE) and CRYENGINE work behind
+  the same contract, and their skills load only when you ask for that engine.
 - **Content tools that run without a window**: Blender (headless), Material Maker, Inkscape,
   ImageMagick, Tiled, FluidSynth, Piper, ffmpeg and sox, so agents make 2D, 3D, textures, sound
   and music alone. Free assets come first, CC0 before anything else: textures and HDRIs from
@@ -89,8 +89,8 @@ steps in https://raw.githubusercontent.com/acpdk/forjia/main/docs/AGENT-INSTALL.
    cursor, vscode-copilot, or agents for any other) and run doctor again. When a command fails,
    read its JSON "summary" and "next", fix the cause and retry once.
 4. Check what this computer can make: run `forjia env detect` and tell me the OS, CPU, RAM, GPU,
-   which engines and content tools (Godot, Blender, ffmpeg...) are already here, and which engine
-   ForjIA would likely pick for a 2D game, a small 3D game and a large 3D game.
+   which engines and content tools (Node.js, Blender, ffmpeg...) are already here, and whether
+   three.js, the engine ForjIA uses unless I name another, is ready to run.
 5. Finish with a short report: what you installed, what doctor says, and only the steps that need
    me (restart this agent so it loads the skills and the forjia MCP server; an Epic Games account
    for Unreal or a Unity Hub sign-in only if I want those engines; an optional FREESOUND_API_KEY
@@ -126,9 +126,9 @@ uninstalling: [docs/INSTALL.md](docs/INSTALL.md).
 
 Only these steps need you, and only once, because they need your own accounts:
 
-- **Unreal Engine** (large 3D games): create an Epic Games account, accept the EULA and install
+- **Unreal Engine** (only if you ask for it): create an Epic Games account, accept the EULA and install
   Unreal Engine 5. Every later step runs from the command line with no editor window.
-- **Unity**: sign in to Unity Hub, activate a licence and install an editor.
+- **Unity** (only if you ask for it): sign in to Unity Hub, activate a licence and install an editor.
 - **Optional, more free sounds**: set a free Freesound key as `FREESOUND_API_KEY` in the terminal
   before you open the agent. Never paste keys into the chat.
 
@@ -193,10 +193,8 @@ skills that own it.
 | "Prepare a build for itch.io." | `build-and-ship`, `itch-publish` |
 | "Publish it on Google Play and the App Store." | `store-listing`, `google-play-publish`, `apple-publish` |
 
-Which engine you get: three.js when the game plays only in a browser, Godot for 2D and for 3D
-jam, indie or aa games, Unreal only for 3D aaa games on a computer that can run it, Unity for
-phone-first C# teams; the engine you name wins unless your system cannot run its editor, and you are told when
-your computer is too weak for it.
+Which engine you get: three.js, unless you name another, the project already uses one, or the game
+must ship to a console. You are told when your computer cannot run the engine you name.
 
 How many tokens it spends is your choice at kickoff: **maximum**, **balanced** (default) or
 **minimum**. The budget picks the model tier and effort of each role agent and the review
@@ -230,12 +228,12 @@ Every skill and its layer is listed in [catalog.yaml](catalog.yaml). Guide:
 
 | Engine | Access | Status |
 |---|---|---|
+| three.js (default) | Node, Vite, Vitest and headless Chromium through Playwright; Electron and Capacitor | Every operation through the CLI; run, capture and the Linux app tested by hand, not yet in CI |
 | Godot 4.x | CLI (headless), optional MCP add-on | Tested with a real Godot binary |
 | Unity 6 | Official Unity MCP, batch mode CLI | Commands built, not yet run against Unity |
 | Unreal Engine 5 | Built-in MCP (experimental), editor command line, RunUAT | Commands built, not yet run against Unreal |
 | O3DE | `o3de` CLI, Editor Python | Experimental |
 | CRYENGINE | Manual steps with checks | Experimental; Windows only, no public updates since 2022 |
-| three.js (browser only) | Node, Vite, Vitest and headless Chromium through Playwright | Every operation through the CLI; run and capture tested by hand, not yet in CI |
 
 ## Principles
 

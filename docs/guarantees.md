@@ -549,3 +549,14 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_reading_budget.py::test_the_tasks_that_own_a_plan_are_sent_to_its_full_workflow
 - Test: tests/test_skills.py::test_sources_inside_a_forjia_skill_are_refused
 - Not tested: whether a game built from the shorter skills is as good as before (D59)
+
+## G51. A new game uses three.js unless the person names another engine or a target blocks it, and no skill of another engine is listed to the agent until that engine is asked for or is in `game.yaml`
+
+- Test: tests/skills/test_skill_gamedev_start.py::test_threejs_is_the_default_for_every_game
+- Test: tests/skills/test_skill_gamedev_start.py::test_only_a_console_or_the_person_replaces_threejs
+- Test: tests/test_engine_groups.py::test_install_lists_other_engines_only_when_asked
+- Test: tests/test_engine_groups.py::test_an_update_removes_unasked_engines_and_keeps_the_chosen
+- Test: tests/test_engine_groups.py::test_skills_list_counts_other_engines_until_game_yaml_names_one
+- Test: tests/test_engine_groups.py::test_a_hidden_skill_can_still_be_found_and_read
+- Test: tests/test_engine_groups.py::test_the_plugin_lists_the_same_skills_as_install
+- Not tested: an agent choosing the engine in a real session (D62), and the three.js stack on a real WebGPU adapter or a phone (D60)

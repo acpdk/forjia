@@ -171,14 +171,21 @@ def recommend(*args):
     return run(ENGINE, "--os", "linux", "--ram-gb", "32", "--gpu", "yes", *args)[1]
 
 
+def first_after_threejs(out):
+    return next(r for r in out["ranking"] if r["engine"] != "threejs" and not r["blockers"])
+
+
 def test_an_installed_engine_wins_a_close_call(tmp_path):
     game = ("--dims", "3d", "--scope", "indie", "--targets", "windows")
-    assert recommend(*game)["recommended"] == "godot"
+    assert first_after_threejs(recommend(*game))["engine"] == "godot"
     out = recommend(*game, "--installed", "unity")
-    assert out["recommended"] == "unity" and out["ranking"][0]["installed"]
+    assert out["recommended"] == "threejs"  # installed software never replaces the default
+    best = first_after_threejs(out)
+    assert best["engine"] == "unity" and best["installed"]
     # never over a much better fit, a blocker or the engine they named
     flat = ("--dims", "2d", "--scope", "indie", "--targets")
-    assert recommend(*flat, "windows", "--installed", "unreal")["recommended"] == "godot"
+    assert first_after_threejs(recommend(*flat, "windows", "--installed", "unreal"))["engine"] \
+        == "godot"
     assert recommend(*flat, "web", "--installed", "unreal,unity")["recommended"] == "threejs"
     assert recommend(*game, "--installed", "unity", "--prefer", "godot")["recommended"] == "godot"
     env = {"data": {"host": {"os": "linux", "ram_gb": 32, "gpus": [{"vendor": "nvidia"}]},
@@ -187,4 +194,5 @@ def test_an_installed_engine_wins_a_close_call(tmp_path):
     write(tmp_path / "env.json", env)
     code, out = run(ENGINE, "--env", tmp_path / "env.json", *game)
     assert code == 0 and out["host"]["installed"] == {"unity": "6000.3"}
-    assert out["recommended"] == "unity" and "(6000.3)" in str(out["ranking"][0]["reasons"])
+    best = first_after_threejs(out)
+    assert best["engine"] == "unity" and "(6000.3)" in str(best["reasons"])

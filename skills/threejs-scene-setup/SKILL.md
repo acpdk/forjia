@@ -124,10 +124,11 @@ controls.enableDamping = true;
 // In the loop, before render: controls.update(); (required every frame with damping)
 ```
 
-### 6. WebGPURenderer, only when needed
+### 6. WebGPURenderer, the default for a new ForjIA game
 
-Stay on `WebGLRenderer` by default. Switch when the project needs TSL node materials or
-compute shaders; `WebGPURenderer` falls back to a WebGL 2 backend where WebGPU is missing.
+A project made by `forjia engine project.create` starts on `WebGPURenderer`, which falls back to a
+WebGL 2 backend where WebGPU is missing. An existing project keeps its renderer. Use
+`WebGLRenderer` (Pattern 2) when the look needs GLSL materials or `EffectComposer`.
 
 ```js
 // Official WebGPU examples map both "three" and "three/webgpu" to

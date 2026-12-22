@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Rank game engines for a new project from the host and the interview answers.
 
-Applies the criteria in assets/engine-matrix.md: editor OS support, hardware (Unreal and
-CryEngine deprioritised without a dedicated GPU or under 16 GB RAM), targets, scope, 2D/3D,
-cost preference, the art style family and an engine the person named. When no engine is named,
-realistic 3D at aa or aaa scope leans to Unreal (stylised realism a little). A style never takes
-points from an engine: the look asked for is the goal in all of them
-(art-style-profiles/references/engine-fidelity.md). A browser-only game (targets: web and
-nothing else) gets three.js first; three.js is blocked for any other target. An engine already
-installed on this computer gains points, so it wins over a close alternative but not over a much
-better fit.
+The order is a rule, then a score. First the engine the person named (--prefer), then three.js,
+the default of every new game, then the rest by score. An engine with a blocker (its editor does
+not run on this computer, or it cannot ship to a target) goes last whatever its place, so a
+console target is the one answer that takes three.js out.
+
+The score orders the engines after three.js by the criteria in assets/engine-matrix.md: hardware
+(Unreal and CryEngine deprioritised without a dedicated GPU or under 16 GB RAM), targets, scope,
+2D/3D, cost preference, the art style family and what is installed. A style never takes points
+from an engine: the look asked for is the goal in all of them
+(art-style-profiles/references/engine-fidelity.md).
 Host data and installed engines come from a saved `forjia env detect` envelope (--env) or from
 --os/--ram-gb/--gpu/--installed flags.
 
@@ -37,6 +38,7 @@ HEAVY = {"unreal", "cryengine"}
 MIN_RAM_GB = 16
 OPEN_LICENCE = {"godot", "o3de", "threejs"}
 DESKTOP = {"windows", "linux", "macos", "steamdeck"}
+PHONES = {"android", "ios"}
 CONSOLES = {"switch", "playstation", "xbox"}
 # Target support: True ships, None needs checking or a third party, False not available.
 TARGETS = {
@@ -45,11 +47,11 @@ TARGETS = {
     "unreal": {"web": False, "android": True, "ios": True, "console": True, "vr": True},
     "o3de": {"web": False, "android": None, "ios": None, "console": None, "vr": None},
     "cryengine": {"web": False, "android": False, "ios": False, "console": True, "vr": None},
-    "threejs": {"web": True, "android": False, "ios": False, "console": False, "vr": None},
+    "threejs": {"web": True, "android": True, "ios": True, "console": False, "vr": None},
 }
-DESKTOP_TARGETS = {"o3de": {"windows", "linux"}, "cryengine": {"windows"}, "threejs": set()}
+DESKTOP_TARGETS = {"o3de": {"windows", "linux"}, "cryengine": {"windows"}}
 INSTALLED_BONUS = 3  # common practice: nothing to download, account and licence already set up
-BROWSER_ONLY_BONUS = 8  # outranks every fit score: the person's rule for web-only games
+DEFAULT_ENGINE = "threejs"  # the project owner's rule: other engines only when asked for
 SCOPES = ("jam", "indie", "aa", "aaa")
 # Style families from art-style-profiles/assets/profiles.json; kept here so this script runs alone.
 STYLES = ("pixel-art", "illustrated-2d", "low-poly", "cartoon", "toon", "hand-painted", "voxel",
@@ -92,8 +94,7 @@ def score_engine(engine: str, host: dict, answers: dict) -> dict:
     for target in answers["targets"]:
         if target in DESKTOP:
             allowed = DESKTOP_TARGETS.get(engine)
-            if allowed is not None and target not in allowed and (
-                    target != "steamdeck" or not allowed):
+            if allowed is not None and target not in allowed and target != "steamdeck":
                 blockers.append(f"cannot ship to {target}")
             continue
         support = TARGETS[engine].get(target_key(target))
@@ -102,8 +103,6 @@ def score_engine(engine: str, host: dict, answers: dict) -> dict:
         elif support is None:
             score -= 1
             reasons.append(f"{target}: check current support or a porting partner")
-    if engine == "threejs" and not browser_only(answers):
-        blockers.append("three.js is used only for games whose sole target is the web browser")
     score += fit_score(engine, answers, reasons, weak_host)
     score += style_score(engine, answers, reasons, weak_host)
     installed = host.get("installed") or {}
@@ -112,23 +111,23 @@ def score_engine(engine: str, host: dict, answers: dict) -> dict:
         version = f" ({installed[engine]})" if installed[engine] else ""
         reasons.append(f"already installed on this computer{version}")
     if engine == answers.get("prefer"):
-        score += 10
         reasons.append("named by the person")
     return {"engine": engine, "score": score, "installed": engine in installed,
             "reasons": reasons, "blockers": blockers}
 
 
-def browser_only(answers: dict) -> bool:
-    return answers["targets"] == ["web"]
-
-
 def fit_score(engine: str, answers: dict, reasons: list[str], weak_host: bool = False) -> int:
     scope, dims, score = answers["scope"], answers["dims"], 0
     if engine == "threejs":
-        if browser_only(answers):
-            score += BROWSER_ONLY_BONUS
-            reasons.append("browser-only game: plain web tech, small download, runs on any "
-                           "device with a browser, full CLI for forjia")
+        reasons.append("the default: no editor or account, every operation through the CLI, and "
+                       "the agent opens, captures and fixes the game itself")
+        shells = [name for name, group in (("Electron", DESKTOP), ("Capacitor", PHONES))
+                  if group & set(answers["targets"])]
+        if shells:
+            reasons.append(f"ships to these targets inside {' and '.join(shells)}")
+        if scope == "aaa":
+            reasons.append("very large worlds are limited by browser memory: stream the world, "
+                           "or name another engine")
         return score + (2 if not answers["paid_ok"] else 0)
     # Unreal leads only at aaa on a computer that runs it; jam, indie and aa 3D, and aaa on a
     # weak computer, favour light, fully automated engines (Godot first).
@@ -179,7 +178,9 @@ def style_score(engine: str, answers: dict, reasons: list[str], weak_host: bool)
 
 def rank(host: dict, answers: dict) -> list[dict]:
     results = [score_engine(e, host, answers) for e in ENGINES]
-    return sorted(results, key=lambda r: (bool(r["blockers"]), -r["score"], r["engine"]))
+    return sorted(results, key=lambda r: (
+        bool(r["blockers"]), r["engine"] != answers.get("prefer"), r["engine"] != DEFAULT_ENGINE,
+        -r["score"], r["engine"]))
 
 
 def parse_args(argv):

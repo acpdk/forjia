@@ -15,6 +15,7 @@ from forjia.install import (
     skills_link,
     source,
 )
+from forjia.skills import engine_groups
 
 SKILL_ACTIONS = ("linked", "copied", "refreshed", "present")
 
@@ -56,10 +57,11 @@ def install(agents: str = "auto", scope: str = "user", copy: bool = False,
             fast_model: str | None = None, strong_model: str | None = None,
             budget: str = role_agents.DEFAULT_BUDGET,
             models: list[str] | None = None, guide: bool = True,
-            hooks: bool = True) -> Envelope:
+            hooks: bool = True, engines: str | None = None) -> Envelope:
     if budget not in role_agents.budgets():
         raise BadInput(f"--budget {budget!r} must be one of {', '.join(role_agents.budgets())}")
     overrides = model_overrides(models, fast_model, strong_model)
+    asked = engine_groups.parse(engines)
     project = Path(project_dir or Path.cwd()).resolve()
     skills_src, repo = source.resolve(source_dir, dry_run)
     chosen = registry.resolve(agents)
@@ -71,6 +73,7 @@ def install(agents: str = "auto", scope: str = "user", copy: bool = False,
     added: list[dict] = []
     report: dict[str, dict] = {}
     done_dirs: dict[Path, str] = {}
+    shown: set[str] = set()
     for agent in chosen:
         if not agent.skills_verified():
             warnings.append(f"{agent.id}: the {scope} skills folder location is unverified; "
@@ -78,12 +81,15 @@ def install(agents: str = "auto", scope: str = "user", copy: bool = False,
         dest_root = agent.skills_dir(scope, project)
         agent_report = {"skills_dir": str(dest_root) if dest_root else None}
         if dest_root and dest_root not in done_dirs:
+            wanted = _chosen_engines(existing, dest_root) if asked is None else asked
             counts, entries, more = _place_all(agent.id, scope, skills_src, dest_root, copy,
-                                               existing, dry_run)
+                                               existing, dry_run, wanted)
+            shown |= {f.name for f in _listed_folders(skills_src, wanted)}
             agent_report["skills"] = counts
             added += entries
             warnings += more
-            existing, dropped, more = _drop_retired(existing, skills_src, dest_root, dry_run)
+            existing, dropped, more = _drop_retired(existing, skills_src, dest_root, dry_run,
+                                                    wanted)
             if dropped:
                 counts["retired"] = len(dropped)
             warnings += more
@@ -99,7 +105,8 @@ def install(agents: str = "auto", scope: str = "user", copy: bool = False,
         added += entries
         warnings += more
         if guide:
-            entry, more = instructions.install(agent, scope, project, dest_root, dry_run)
+            entry, more = instructions.install(agent, scope, project, dest_root, skills_src,
+                                               dry_run)
             if entry:
                 agent_report["instructions"] = entry["file"]
                 added.append(entry)
@@ -123,19 +130,33 @@ def install(agents: str = "auto", scope: str = "user", copy: bool = False,
     if not dry_run:
         manifest.write(manifest.merge(existing, added))
     verb = "Would install" if dry_run else "Installed"
-    count = len(skills_link.skill_folders(skills_src)) if skills_src.is_dir() else 0
-    return ok(f"{verb} {count} skills for {', '.join(a.id for a in chosen)} ({scope} scope).",
+    total = len(skills_link.skill_folders(skills_src)) if skills_src.is_dir() else 0
+    on_demand = total - len(shown)
+    note = (f" {on_demand} skills of other engines load only when asked for (--engines)."
+            if on_demand and shown else "")
+    return ok(f"{verb} {len(shown)} skills for {', '.join(a.id for a in chosen)} "
+              f"({scope} scope).{note}",
               {"source": str(skills_src), "agents": report, "dry_run": dry_run,
-               "manifest": str(manifest.manifest_path())},
+               "on_demand": on_demand, "manifest": str(manifest.manifest_path())},
               warnings, next="forjia doctor")
 
 
-def _place_all(agent_id, scope, skills_src, dest_root, copy, existing, dry_run):
+def _chosen_engines(existing: list[dict], dest_root: Path) -> set[str]:
+    """Engines an earlier `--engines` asked for in this folder; an update keeps them."""
+    return {entry["engine"] for entry in existing if entry["kind"] == "skill"
+            and entry.get("engine") and Path(entry.get("path", "")).parent == dest_root}
+
+
+def _listed_folders(skills_src: Path, engines: set[str]) -> list[Path]:
+    folders = skills_link.skill_folders(skills_src) if skills_src.is_dir() else []
+    return [folder for folder in folders if engine_groups.listed(folder.name, engines)]
+
+
+def _place_all(agent_id, scope, skills_src, dest_root, copy, existing, dry_run, engines):
     counts: dict[str, int] = {}
     entries: list[dict] = []
     warnings: list[str] = []
-    folders = skills_link.skill_folders(skills_src) if skills_src.is_dir() else []
-    for folder in folders:
+    for folder in _listed_folders(skills_src, engines):
         dest = dest_root / folder.name
         owned_entry = manifest.skill_entry(existing, dest)
         owned = owned_entry is not None
@@ -152,14 +173,17 @@ def _place_all(agent_id, scope, skills_src, dest_root, copy, existing, dry_run):
         if result.action in SKILL_ACTIONS and (result.action != "present" or owned):
             entry = {"kind": "skill", "agent": agent_id, "scope": scope,
                      "path": str(dest), "source": str(folder), "mode": result.mode}
+            if engine_groups.engine_of(folder.name):
+                entry["engine"] = engine_groups.engine_of(folder.name)
             if result.mode == "copy" and not dry_run:
                 entry["hash"] = skills_link.tree_hash(dest)
             entries.append(entry)
     return counts, entries, warnings
 
 
-def _drop_retired(existing, skills_src, dest_root, dry_run):
-    """Remove what forjia placed from this source for a skill the source no longer has.
+def _drop_retired(existing, skills_src, dest_root, dry_run, engines):
+    """Remove what forjia placed from this source for a skill the source no longer has, or that
+    belongs to an engine nobody asked for.
 
     An edited copy or a link that now points elsewhere belongs to the user and stays."""
     if not skills_src.is_dir() or not skills_link.skill_folders(skills_src):
@@ -169,13 +193,14 @@ def _drop_retired(existing, skills_src, dest_root, dry_run):
         source_dir, path = Path(entry.get("source", "")), Path(entry.get("path", ""))
         retired = (entry["kind"] == "skill" and path.parent == dest_root
                    and source_dir.parent == skills_src
-                   and not (source_dir / skills_link.SKILL_FILE).is_file())
+                   and not ((source_dir / skills_link.SKILL_FILE).is_file()
+                            and engine_groups.listed(path.name, engines)))
         if not retired:
             keep.append(entry)
         elif skills_link.edited_copy(path, entry):
             keep.append(entry)
-            warnings.append(f"{path} is no longer part of ForjIA, but you edited it; left "
-                            "untouched. Delete it by hand if you do not need it.")
+            warnings.append(f"{path} is no longer installed by ForjIA, but you edited it; "
+                            "left untouched. Delete it by hand if you do not need it.")
         else:
             warnings += _undo(entry, dry_run)
             dropped.append(str(path))

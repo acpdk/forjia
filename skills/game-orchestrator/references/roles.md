@@ -90,7 +90,8 @@ task as JSON (`id`, `title`, `skills`, `owns`, `accept`, `notes`) and the paths 
 2. Load the skills in `skills`, in order, and follow their workflows. A skill your skill tool
    does not list, or lists without a description, is still installed: read its `SKILL.md`
    with `skill_read` on the `forjia` MCP server, or from the folder that holds the
-   `game-orchestrator` skill. Where a skill has a
+   `game-orchestrator` skill. The skills of engines other than three.js are never listed; when
+   they are not in that folder, `forjia skills path NAME` prints where they are. Where a skill has a
    decision point, do not ask: take the option the brief already implies, else the recommended
    one, and list it in your report under `decisions`. Do not write `.forjia/decisions.json`
    yourself: workers run in parallel, so the orchestrator records them (`decision-cards`).

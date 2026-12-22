@@ -82,8 +82,9 @@ try {
 const page = await browser.newPage({ viewport: { width, height } });
 page.on('console', (msg) => {
   if (msg.type() === 'error') note('ERROR', msg.text());
-  // SwiftShader reports ReadPixels stalls on every capture; they say nothing about the game.
-  else if (msg.type() === 'warning' && !msg.text().includes('GL Driver Message')) note('WARNING', msg.text());
+  // SwiftShader reports ReadPixels stalls on every capture, and WebGPURenderer reports its WebGL 2
+  // fallback (returned as `backend`); neither says anything about the game.
+  else if (msg.type() === 'warning' && !/GL Driver Message|WebGPU is not available|No available adapters/.test(msg.text())) note('WARNING', msg.text());
 });
 page.on('pageerror', (error) => note('ERROR', `uncaught ${error.message}`));
 page.on('requestfailed', (req) => note('ERROR', `request failed ${req.url()} (${req.failure()?.errorText})`));
@@ -110,6 +111,7 @@ try {
   result.scene = end.scene;
   result.frames = end.frames;
   result.state = end.state;
+  result.backend = end.backend;
   if (end.error) problems.push(end.error);
   if (opts.mode !== 'capture' && end.frames <= start.frames) problems.push('the render loop stopped');
 } catch (error) {

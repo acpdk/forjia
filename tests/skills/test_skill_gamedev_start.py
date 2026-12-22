@@ -9,6 +9,12 @@ from pathlib import Path
 SCRIPT = Path(__file__).resolve().parents[2] / "skills/gamedev-start/scripts/recommend_engine.py"
 
 
+def after_default(report):
+    """The first engine that fits once three.js, the default, is set aside."""
+    return next(r["engine"] for r in report["ranking"]
+                if r["engine"] != "threejs" and not r["blockers"])
+
+
 def run(*args):
     result = subprocess.run([sys.executable, str(SCRIPT), *map(str, args), "--json"],
                             capture_output=True, text=True)
@@ -19,7 +25,7 @@ def test_small_3d_on_weak_linux_picks_godot():
     code, report = run("--os", "linux", "--ram-gb", "8", "--gpu", "no", "--dims", "3d",
                        "--scope", "indie", "--targets", "windows,linux")
     assert code == 0
-    assert report["recommended"] == "godot"
+    assert after_default(report) == "godot"
     unreal = next(r for r in report["ranking"] if r["engine"] == "unreal")
     assert any("deprioritised" in reason for reason in unreal["reasons"])
 
@@ -28,7 +34,7 @@ def test_aaa_3d_on_strong_windows_picks_unreal():
     code, report = run("--os", "windows", "--ram-gb", "64", "--gpu", "yes", "--dims", "3d",
                        "--scope", "aaa", "--targets", "windows,playstation")
     assert code == 0
-    assert report["recommended"] == "unreal"
+    assert after_default(report) == "unreal"
 
 
 def test_aa_and_indie_3d_on_strong_windows_pick_godot():
@@ -36,7 +42,7 @@ def test_aa_and_indie_3d_on_strong_windows_pick_godot():
         code, report = run("--os", "windows", "--ram-gb", "64", "--gpu", "yes", "--dims", "3d",
                            "--scope", scope, "--targets", "windows")
         assert code == 0
-        assert report["recommended"] == "godot", scope
+        assert after_default(report) == "godot", scope
 
 
 def test_cryengine_blocked_on_mac_even_when_preferred():
@@ -54,24 +60,29 @@ def test_web_target_blocks_unreal_and_env_file(tmp_path):
                         "web,windows")
     unreal = next(r for r in report["ranking"] if r["engine"] == "unreal")
     assert unreal["blockers"]
-    assert report["recommended"] in {"godot", "unity"}
+    assert after_default(report) in {"godot", "unity"}
 
 
-def test_browser_only_game_picks_threejs():
-    for dims, scope in (("3d", "jam"), ("2d", "indie"), ("3d", "aaa")):
-        code, report = run("--os", "linux", "--ram-gb", "16", "--gpu", "yes", "--dims", dims,
-                           "--scope", scope, "--targets", "web")
-        assert code == 0
-        assert report["recommended"] == "threejs", (dims, scope)
+def test_threejs_is_the_default_for_every_game():
+    for targets in ("web", "windows,linux,steamdeck", "web,android", "ios", ""):
+        for dims, scope, style in (("3d", "jam", "low-poly"), ("2d", "indie", "pixel-art"),
+                                   ("3d", "aaa", "realistic")):
+            code, report = run("--os", "windows", "--ram-gb", "64", "--gpu", "yes", "--dims",
+                               dims, "--scope", scope, "--targets", targets, "--style", style,
+                               "--installed", "godot,unity,unreal")
+            assert code == 0
+            assert report["recommended"] == "threejs", (targets, dims, scope)
 
 
-def test_threejs_blocked_unless_web_is_the_only_target():
-    for targets in ("web,android", "windows", "steamdeck", ""):
-        _code, report = run("--os", "windows", "--dims", "3d", "--scope", "jam", "--targets",
-                            targets, "--prefer", "threejs")
+def test_only_a_console_or_the_person_replaces_threejs():
+    base = ("--os", "windows", "--ram-gb", "64", "--gpu", "yes", "--dims", "3d", "--scope", "jam")
+    for engine in ("godot", "unity", "unreal", "o3de", "cryengine"):
+        report = run(*base, "--targets", "windows", "--prefer", engine)[1]
+        assert report["recommended"] == engine
+    for extra in ((), ("--prefer", "threejs")):
+        report = run(*base, "--targets", "windows,switch", *extra)[1]
         three = next(r for r in report["ranking"] if r["engine"] == "threejs")
-        assert three["blockers"], targets
-        assert report["recommended"] != "threejs"
+        assert three["blockers"] and report["recommended"] == "godot"
 
 
 def test_preferred_engine_wins_when_possible():
@@ -90,14 +101,14 @@ def test_realistic_style_leans_to_unreal_at_aa_on_strong_windows():
     code, report = run("--os", "windows", "--ram-gb", "32", "--gpu", "yes", "--dims", "3d",
                        "--scope", "aa", "--targets", "windows", "--style", "realistic")
     assert code == 0
-    assert report["recommended"] == "unreal"
+    assert after_default(report) == "unreal"
 
 
 def test_realistic_style_never_overrides_weak_hardware():
     code, report = run("--os", "windows", "--ram-gb", "16", "--gpu", "no", "--dims", "3d",
                        "--scope", "aaa", "--targets", "windows", "--style", "realistic")
     assert code == 0
-    assert report["recommended"] != "unreal"
+    assert after_default(report) != "unreal"
     unreal = next(r for r in report["ranking"] if r["engine"] == "unreal")
     assert any("realistic look kept" in reason for reason in unreal["reasons"])
     assert not any("stylised" in reason for r in report["ranking"] for reason in r["reasons"])
@@ -108,14 +119,14 @@ def test_aaa_3d_on_weak_host_falls_back_to_godot():
         code, report = run("--os", "windows", "--ram-gb", "16", "--gpu", "no", "--dims", "3d",
                            "--scope", "aaa", "--targets", "windows", *style)
         assert code == 0
-        assert report["recommended"] == "godot"
+        assert after_default(report) == "godot"
 
 
 def test_realistic_style_at_indie_keeps_godot():
     code, report = run("--os", "windows", "--ram-gb", "64", "--gpu", "yes", "--dims", "3d",
                        "--scope", "indie", "--targets", "windows", "--style", "realistic")
     assert code == 0
-    assert report["recommended"] == "godot"
+    assert after_default(report) == "godot"
 
 
 def test_a_style_never_takes_points_from_an_engine():
@@ -152,4 +163,4 @@ def test_new_style_families_reach_the_engine_choice():
     assert code == 0 and any("stylised realism" in r for r in unreal["reasons"])
     code, report = run("--os", "windows", "--ram-gb", "32", "--gpu", "yes", "--dims", "2d",
                        "--scope", "indie", "--targets", "windows", "--style", "retro-console")
-    assert code == 0 and report["recommended"] != "unreal"
+    assert code == 0 and after_default(report) != "unreal"

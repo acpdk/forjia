@@ -7,9 +7,10 @@
         "2.5d": ["godot-physics", "godot-3d-essentials"],
         "3d": ["godot-physics", "godot-3d-essentials"]
       },
-      "unity": ["unity-physics"]
+      "unity": ["unity-physics"],
+      "threejs": ["threejs-physics"]
     },
-    "{navigation}": {"unity": ["unity-navmesh"]},
+    "{navigation}": {"unity": ["unity-navmesh"], "threejs": ["threejs-physics"]},
     "{netcode}": {"godot": ["godot-multiplayer"]}
   },
   "technologies": {

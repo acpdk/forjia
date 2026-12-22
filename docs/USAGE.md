@@ -20,8 +20,8 @@ because they need your own accounts or keys:
 |---|---|---|
 | Install ForjIA | Always, once | Paste the [install prompt](AGENT-INSTALL.md#the-prompt) into your agent, or run `curl -LsSf https://raw.githubusercontent.com/acpdk/forjia/main/install.sh \| sh` (Windows: `irm https://raw.githubusercontent.com/acpdk/forjia/main/install.ps1 \| iex`), see [INSTALL.md](INSTALL.md) |
 | Check the install | Always, once | `forjia doctor` answers `ok: true`, or lists what is missing |
-| Unreal Engine | Only if the game will use Unreal (large 3D games) | Create an Epic Games account, accept the Unreal Engine EULA and install Unreal Engine 5. After that every step runs from the command line with no editor window. |
-| Unity | Only if the game will use Unity | Sign in to Unity Hub, activate a licence and install an editor version. After that forjia runs the editor in batch mode. |
+| Unreal Engine | Only if you ask for Unreal | Create an Epic Games account, accept the Unreal Engine EULA and install Unreal Engine 5. After that every step runs from the command line with no editor window. |
+| Unity | Only if you ask for Unity | Sign in to Unity Hub, activate a licence and install an editor version. After that forjia runs the editor in batch mode. |
 | Freesound key | Optional, for more CC0 sound effects | Get a free API key on freesound.org and set it as an environment variable before you open the agent (below). |
 
 Godot and three.js need no account. After you say yes on the tools card, the kickoff installs
@@ -43,20 +43,20 @@ the engine you choose, and `gamedev-start` asks the account card before the run 
 
 `gamedev-start` recommends an engine from your answers and your computer
 (`recommend_engine.py`, criteria in the [engine matrix](../skills/gamedev-start/assets/engine-matrix.md)).
-You can always pick another one on the engine card.
+You can always name another one.
 
 | Your game | First choice | Why |
 |---|---|---|
-| Plays only in a web browser, any size | three.js | Plain web tech, no export step, runs on any device with a browser; never chosen when another platform is a target |
-| 2D, any size | Godot | Light, dedicated 2D tools, every engine operation through its CLI |
-| 3D, jam, indie or aa | Godot | Free, fast to iterate, every engine operation through its CLI |
-| 3D, aaa, on a computer with a dedicated GPU and 16 GB RAM or more | Unreal Engine, run with no editor window | High-end 3D pipeline; needs the Epic account step above |
-| Phones or web first and a C# team | Unity | Mature mobile and web exports; needs the Unity account step above |
-| You name an engine | That engine | Unless it cannot run on your system; then you get the reason and the best alternative |
+| Any new game | three.js | No editor or account; the agent opens, plays, captures and fixes the game itself. It ships to the web, to PC inside Electron and to phones inside Capacitor |
+| You name an engine, or the project already uses one | That engine | Unless it cannot run on your system; then you get the reason and the best alternative |
+| Consoles are a target | Godot, Unity or Unreal, whichever fits best | three.js cannot ship there; you choose on the engine card |
 
-Example: a 3D indie or aa game gets Godot, even on a strong Windows desktop; the same idea at
-`aaa` on a Windows desktop with 32 GB RAM and an 8 GB GPU gets Unreal. On a laptop with no
-dedicated GPU, Unreal is ranked lower and an aaa game gets another engine, with the reason.
+To use another engine, say so in your first message: "make it in Godot". The skills of the other
+engines stay unloaded until then, so they take no room in the agent's memory
+([how](INSTALL.md#skills-of-other-engines)).
+
+A very large open world is the weak spot of three.js: a browser limits how much memory a game can
+use. ForjIA loads such a world in pieces, or you can ask for Unreal.
 
 The engine never lowers the look you ask for. Realistic, toon, pixel art or any other style is the
 same goal in all of them; ForjIA uses the best technique each engine has
@@ -346,7 +346,7 @@ OpenCode and say "continue the run".
 |---|---|---|
 | Answering the seed card with something generic | The game drifts to the genre's default look and story | Give one specific memory, place or obsession |
 | Pasting an API key into the chat | It ends up in the conversation history | Set it as an environment variable before opening the agent |
-| Choosing Unreal or Unity without the account step | The run cannot create the project and switches engine | Do the one-time account step first, or pick Godot or three.js |
+| Choosing Unreal or Unity without the account step | The run cannot create the project and switches engine | Do the one-time account step first, or keep three.js |
 | Asking "aaa" and expecting it in an hour | The run takes days | Start with jam or indie to learn the flow |
 | Editing files while a one-shot run is working | Workers own their files; your edit may be overwritten | Wait for the report, then use guided mode for changes |
 | Starting a new kickoff in a folder that already has a game | `forjia project init` refuses to overwrite `game.yaml` | Say "continue the run", or start in a new folder |

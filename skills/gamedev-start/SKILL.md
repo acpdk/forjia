@@ -88,7 +88,7 @@ and none is asked again later; a phased run only adds the key cards of its phase
 | Where will people get it? | PC: their own OS + Windows / also a web browser / also Steam Deck; mobile: Android and iPhone / Android only; consoles later | *Always*, after the screens; store as `targets` |
 | Playing together | single-player / local co-op / online | *Always* |
 | Paid tools | only free and open / free to start, pay if it earns | When the engine choice depends on it |
-| Engine | first and second from `recommend_engine.py`, each with one reason and whether it is already installed | After the interview, when the person named no engine; joined with the tools card |
+| Engine | the first two unblocked engines of `recommend_engine.py`, each with one reason and whether it is installed | Only when three.js is blocked (a console target) and the person named no engine; joined with the tools card. Otherwise it is three.js, read back on the start card |
 | Tools to install | install all now / only the essentials now / show me each one | *Always*, before any install; in one shot the answer is `allowed.install_tools` for the whole run |
 | Online asset services? | free sources with no account only (Poly Haven, ambientCG, Kenney) / also services that need your free key, set now as environment variables (Freesound: `FREESOUND_API_KEY`) / also paid generators for images, voices or music, within a budget you give | *Always* in one shot; `allowed.asset_keys` and `allowed.paid_tools`; keys are never written to any file |
 | AI-made sound? | no: free recordings and ForjIA's own generators, nothing to declare / yes: free AI models on this computer for realistic music, places and voices; several GB to download, and the store page must say it | Only when `audio_route.py` (`audio-sourcing`) returns an `offer` for the look, scope and computer; never for pixel or retro games; store as `allowed.ai_audio` |
@@ -130,12 +130,13 @@ and none is asked again later; a phased run only adds the key cards of its phase
 4. **Recommend the engine.** Run
    `python scripts/recommend_engine.py --env .forjia/env.json --dims 3d --scope indie --targets windows,linux --paid-ok yes --style low-poly`
    (fill in their answers; add `--prefer ENGINE` when they named one). `--style` takes the look
-   card's family: with no engine named, realistic 3D at aa or aaa leans to Unreal when the
-   computer can run it (stylised realism a little). A style never counts against an engine: the look
+   card's family. three.js comes first in every new game unless the person named another engine or
+   a target blocks it, so with no engine named take it without a card and say so on the start card;
+   never offer the others unasked. A style never counts against an engine: the look
    asked for is the goal in all of them (`art-style-profiles`, engine-fidelity reference). It applies the criteria in
    [the engine matrix](assets/engine-matrix.md), reads the engines `env detect` found installed, and
-   returns a ranked list with reasons and blockers. When the person named no engine, ask the
-   engine card: the first choice (recommended) and one or two alternatives, one
+   returns a ranked list with reasons and blockers. When three.js is blocked and the person named no
+   engine, ask the engine card: the first choice (recommended) and one alternative, one
    sentence each, saying "already installed" or "I would install it", plus "Other". Use the installed
    version when the engine's skill supports it. Their named engine wins unless it is blocked on their OS; then
    say why and offer the best alternative.
@@ -185,10 +186,8 @@ and none is asked again later; a phased run only adds the key cards of its phase
 
 | Decision | Default | Why |
 |---|---|---|
-| Engine for a game whose only target is the web browser, any scope or dims | three.js (r187 in 2026-12) through `engine-threejs` | Plain web tech, small download, runs on any device with a browser, full CLI so forjia can drive every contract operation; `recommend_engine.py` blocks it for any other target |
-| Engine for jam, indie or aa (2D or 3D), and 2D at any scope | Godot, latest stable (4.8 in 2026-12) | Free, small download, runs on all three desktop OSs, full CLI so forjia can drive every contract operation |
-| Engine for aaa 3D, Windows with dedicated GPU and 32 GB RAM | Unreal Engine | Highest-end 3D pipeline; Epic recommends 32 GB RAM, 8 GB VRAM, DirectX 12 GPU |
-| Engine when mobile or web is a main target and the team wants C# | Unity | Mature mobile and web exports |
+| Engine for every new game, any scope, dims or look | three.js (r187 in 2026-12) through `engine-threejs`: web, desktop inside Electron, phones inside Capacitor | The project owner's rule. No editor or account; forjia drives, captures and checks every step itself |
+| Another engine | Only when the person names it, the project already uses it, or a console is a target; then the ranking orders Godot, Unity, Unreal and O3DE ([engine matrix](assets/engine-matrix.md)) | Their skills stay unloaded until then: read them with `skill_read` or `forjia skills path NAME` |
 | Device and screen when the person says "you decide" | PC, landscape, 1920x1080; mobile only when the pitch names phones or touch | 1920x1080 is the most common primary display in the Steam Hardware Survey |
 | Unreal or CryEngine on a machine without dedicated GPU or under 16 GB RAM | Deprioritised, with the reason given | common practice |
 | CryEngine | Only when the person asks for it; Windows only | Editor runs on Windows only |
@@ -209,7 +208,7 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
 
 | Scope | What changes |
 |---|---|
-| jam | Short interview: the pitch and the *Always* cards; skip references, paid tools and team. Engine the person already has, else three.js for a browser-only game, else Godot. Guided: hand to `game-jam` (it owns the deadline) after step 7. One shot: continue to step 11 like any scope. |
+| jam | Short interview: the pitch and the *Always* cards; skip references, paid tools and team. Engine: three.js unless they named another. Guided: hand to `game-jam` (it owns the deadline) after step 7. One shot: continue to step 11 like any scope. |
 | indie | Full interview. Game sheet and asset list. Tests set up with the project. |
 | aa | Full interview plus team size and roles. Reference hardware written down. CI planned at start. Engine version pinned in its own commit. |
 | aaa | As aa, plus platform holders' developer programs named early and a reviewer agent checking the engine choice. In one shot the milestones are checkpoints of the same run, not pauses. |
@@ -285,8 +284,8 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
 
 ## Explain to the user
 
-"Your computer runs Linux with 16 GB of memory and no separate graphics card, so I picked Godot:
-it is free, light and works well for a small 3D game like yours. I wrote down your game's
+"I will build it with three.js: it is free, needs no account, and I can open, play and fix the
+game myself while I make it. It runs in a browser and as a PC program. I wrote down your game's
 description and settings in a file called game.yaml so every later step follows the same plan.
 The empty project opens without errors; next we make the first playable piece."
 

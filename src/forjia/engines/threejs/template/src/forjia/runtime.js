@@ -1,7 +1,10 @@
 // ForjIA runtime: builds a three.js scene from src/scenes/*.json, runs the scripts attached
 // to its nodes and reports its state on window.__forjia for `forjia engine run|capture`.
 // Owned by forjia: regenerate it with `forjia engine project.create` rather than editing it.
-import * as THREE from 'three';
+//
+// Renderer: 'webgpu' (default) is WebGPURenderer, which falls back to WebGL 2 by itself and draws
+// node materials (TSL) only. 'webgl' is WebGLRenderer, for GLSL ShaderMaterial, onBeforeCompile
+// and EffectComposer. Set it in src/main.js: startGame({ renderer: 'webgl' }).
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createInput } from './input.js';
 import inputMap from '../input-map.json';
@@ -12,8 +15,9 @@ const ASSETS = import.meta.glob('../assets/**/*', { eager: true, query: '?url', 
 const MAX_DT = 0.1;
 const FIXED_DT = 1 / 60;
 const DEG = Math.PI / 180;
+let THREE; // the three.js build of the chosen renderer, set once by startGame
 
-const status = { ready: false, frames: 0, scene: null, state: {}, error: null };
+const status = { ready: false, frames: 0, scene: null, state: {}, error: null, backend: null };
 window.__forjia = status;
 
 export function assetUrl(path) {
@@ -152,9 +156,30 @@ function resize(game) {
   camera.updateProjectionMatrix();
 }
 
+async function createRenderer(kind) {
+  if (kind !== 'webgpu' && kind !== 'webgl') throw new Error(`Unknown renderer: ${kind} (webgpu or webgl)`);
+  // Both builds share three.core.js, so classes imported from 'three' work with either one.
+  THREE = kind === 'webgl' ? await import('three') : await import('three/webgpu');
+  if (kind === 'webgl') {
+    status.backend = 'webgl';
+    return new THREE.WebGLRenderer({ antialias: true });
+  }
+  const renderer = new THREE.WebGPURenderer({ antialias: true });
+  await renderer.init();
+  status.backend = renderer.backend.isWebGPUBackend ? 'webgpu' : 'webgl2-fallback';
+  return renderer;
+}
+
 export async function startGame(options = {}) {
   const params = new URLSearchParams(window.location.search);
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  let renderer;
+  try {
+    renderer = await createRenderer(options.renderer || 'webgpu');
+  } catch (error) {
+    status.error = String(error);
+    console.error(error);
+    throw error;
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   document.body.appendChild(renderer.domElement);
   const game = {

@@ -1,5 +1,9 @@
 # Engine matrix
 
+**three.js is the engine of every new game.** Another one is used only when the person names it, an
+existing project already uses it, or a target blocks three.js (consoles). The rest of this page
+orders the other engines for those cases, and tells the person what each one can do.
+
 The criteria `scripts/recommend_engine.py` applies. Facts change with releases: re-check the
 linked pages before quoting them to a person, and never quote prices or royalty rates from memory.
 
@@ -19,13 +23,13 @@ linked pages before quoting them to a person, and never quote prices or royalty 
 - Unreal and CryEngine are deprioritised when `forjia env detect` finds no dedicated GPU or
   under 16 GB RAM. Epic recommends 32 GB RAM, 8 GB VRAM and a DirectX 12 GPU for the Unreal
   Editor on Windows (Unreal 5.9 page, verified 2026-12).
-- Godot runs on integrated graphics and modest laptops; it is the safe choice when unsure.
+- Godot runs on integrated graphics and modest laptops; it is the safe choice among the engines with an editor.
 
 ## Installed software (common practice)
 
 - `forjia env detect` lists the engines found on this computer. An installed engine gets a bonus:
   it needs no download, and its account and licence are usually ready. It wins over a close
-  alternative, never over a blocker, the person's named engine or a much better fit (a 2D game
+  alternative, never over three.js, a blocker, the person's named engine or a much better fit (a 2D game
   stays in Godot when only Unreal is installed).
 - Unity Hub without an editor does not count as Unity installed.
 - CryEngine is not detected: ask when the person mentions it.
@@ -34,9 +38,9 @@ linked pages before quoting them to a person, and never quote prices or royalty 
 
 | Target | Godot | Unity | Unreal | O3DE | CryEngine | three.js |
 |---|---|---|---|---|---|---|
-| Windows / Linux / macOS | yes | yes | yes | Windows, Linux | Windows | no (browser only) |
+| Windows / Linux / macOS | yes | yes | yes | Windows, Linux | Windows | yes, inside Electron |
 | Web browser | yes | yes | no official export | no | no | yes, natively |
-| Android / iOS | yes | yes | yes | check current docs | no | only in the phone's browser |
+| Android / iOS | yes | yes | yes | check current docs | no | yes, inside Capacitor |
 | Consoles | through third-party porting partners | through the platform holder's developer program | through the platform holder's developer program | check current docs | through the platform holder's developer program | no |
 
 Console development always requires an approved developer account with Sony, Microsoft or
@@ -44,14 +48,16 @@ Nintendo and their own tools under NDA; no engine removes that step.
 
 ## Fit by project
 
+The rows after the first apply only when three.js is blocked or the person rules it out.
+
 | Situation | First choice | Why |
 |---|---|---|
-| The only target is the web browser | three.js | Native web tech: no export step, small download, plays on any device with a browser. Blocked for every other target. |
+| No engine named and no console target | three.js | The default: no editor or account, one game for web, PC and phones, and the agent can open, capture and fix it. Very large worlds are limited by browser memory: stream them |
 | 2D at any scope | Godot | Dedicated 2D engine, pixel-perfect tools, light |
 | 3D jam, indie or aa | Godot | Free, fast iteration, full CLI for forjia |
 | 3D aaa with strong hardware | Unreal | High-end rendering, animation and world tools built in |
 | 3D aaa without a dedicated GPU or 16 GB RAM | Godot | The editor of a high-end engine would crawl; the look stays the goal, with baked light and captures on the target machine |
-| Realistic 3D (`--style realistic`) at aa or aaa with strong hardware and no engine named | Unreal | Lumen GI, Nanite geometry and scanned libraries; without the hardware, the same realistic goal in the first engine with baked light |
+| Realistic 3D (`--style realistic`) at aa or aaa with strong hardware | Unreal | Lumen GI, Nanite geometry and scanned libraries; without the hardware, the same realistic goal in the first engine with baked light |
 | A style that takes extra work in the engine (pixel art in Unreal, realistic in three.js) | The same engine | The look does not depend on the engine: `art-style-profiles` says how to reach it there |
 | Mobile or web first, C# team | Unity | Mature mobile and web exports, large asset store |
 | Person asks only for open-source tools | Godot (O3DE for large 3D on Windows/Linux) | Open licences |

@@ -17,14 +17,16 @@ game/
 ├── vite.config.js          # base './', 127.0.0.1 dev server
 ├── package.json            # three pinned with ~, dev: vite, vitest, playwright
 ├── src/
-│   ├── main.js             # entry; calls startGame()
+│   ├── main.js             # entry; calls startGame({ renderer })
 │   ├── input-map.json      # forjia engine input.map
 │   ├── scenes/*.json       # forjia engine scene.create / scene.add
 │   ├── scripts/*.js        # forjia engine script.add
 │   ├── assets/{models,textures,audio}/
+│   ├── lib/                # modules copied from skills, such as physics-world.js
 │   └── forjia/             # runtime.js and input.js, owned by forjia
 ├── tests/*.test.js         # Vitest
 ├── dist/                   # build output, not committed
+├── release/                # desktop apps, not committed
 └── .forjia/                # logs, captures, preview build, not committed
 ```
 
@@ -33,7 +35,7 @@ matching `asset-conventions`.
 
 ## Git
 
-- `.gitignore`: `project.create` writes a minimal one (`node_modules/`, `dist/`, `.forjia/`);
+- `.gitignore`: `project.create` writes a minimal one (`node_modules/`, `dist/`, `release/`, `.forjia/`);
   `env/gitignore/threejs.gitignore` is the full version.
 - `.gitattributes`: `env/gitattributes/threejs.gitattributes` followed by
   `common.gitattributes`; `forjia setup apply` writes both. Models, images and audio go through

@@ -450,7 +450,7 @@ def test_an_edited_copy_or_foreign_link_of_a_removed_skill_stays(agents_home, fo
     shutil.rmtree(source / "beta")
     _, envelope = forjia(*args)
     assert (root / "beta" / "SKILL.md").read_text() == "mine"
-    assert any("no longer part of ForjIA" in w for w in envelope["warnings"])
+    assert any("no longer installed by ForjIA" in w for w in envelope["warnings"])
     other = tmp_path / "other"
     other.mkdir()
     shutil.rmtree(root / "beta")

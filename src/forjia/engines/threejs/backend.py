@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 
 from forjia.engines.base import EngineBackend, log_issues
+from forjia.engines.threejs import packaging
 from forjia.envelope import BadInput, Envelope, ToolMissing, checked, failed, ok
 from forjia.proc import run, which
 
@@ -277,9 +278,12 @@ class ThreejsBackend(EngineBackend):
                       log_issues(result.output)["errors"][:10])
 
     def op_build(self, p: dict) -> Envelope:
-        if p.get("platform") not in (None, "web"):
-            raise BadInput("three.js builds only for the web; use another engine for "
-                           f"{p['platform']}.")
+        platform = p.get("platform") or "web"
+        if platform not in packaging.PLATFORMS:
+            raise BadInput(f"three.js has no build for {platform!r}; use one of "
+                           f"{', '.join(packaging.PLATFORMS)}. Consoles need another engine.")
+        if platform != "web":
+            return self._package(platform, p)
         project = self._require_runtime()
         out = Path(p.get("out") or project / "dist")
         out = out if out.is_absolute() else project / out
@@ -291,6 +295,19 @@ class ThreejsBackend(EngineBackend):
             envelope.data.update(artifact=str(out / "index.html"), bytes=size)
             envelope.summary = f"Built {out.name}/ ({size / 1024**2:.1f} MB); upload the folder."
         return envelope
+
+    def _package(self, platform: str, p: dict) -> Envelope:
+        project = self._require_runtime()
+        if p.get("dry_run"):
+            return ok(f"Would build the web game and wrap it for {platform} with "
+                      f"{packaging.wrapper(platform)}.", {"platform": platform})
+        npm = which("npm")
+        if not npm:
+            raise ToolMissing("npm", self.install_hint, f"build for {platform}")
+        built = self._vite_build(project / "dist", "build")
+        if not built.ok:
+            return built
+        return packaging.package(project, platform, npm, self._log)
 
     # ------------------------------------------------------------------ helpers
 
@@ -404,7 +421,8 @@ class ThreejsBackend(EngineBackend):
                             f"the browser driver exited with code {result.returncode}")
         issues = log_issues(result.output)
         data = {"scene": payload.get("scene"), "frames": payload.get("frames"),
-                "state": payload.get("state"), "seconds_wall": round(time.time() - started, 1),
+                "state": payload.get("state"), "backend": payload.get("backend"),
+                "seconds_wall": round(time.time() - started, 1),
                 "log": log}
         return checked(problems, done, f"The {mode} reported {len(problems)} problem(s).", data,
                        issues["warnings"])
@@ -439,7 +457,7 @@ def write_template(target: Path, name: str, three: str, kind: str = "3d") -> Non
         (target / "src" / "assets" / folder / ".gitkeep").touch(exist_ok=True)
     gitignore = target / ".gitignore"
     if not gitignore.exists():
-        gitignore.write_text("node_modules/\ndist/\n.forjia/\n", encoding="utf-8")
+        gitignore.write_text("node_modules/\ndist/\nrelease/\n.forjia/\n", encoding="utf-8")
     (target / "src" / "scripts").mkdir(exist_ok=True)
     (target / "src" / "scripts" / ".gitkeep").touch(exist_ok=True)
 
