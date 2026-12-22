@@ -167,7 +167,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Engine shaders | Shader Graph, URP HLSL, SRP Batcher; Unreal materials and instances; three.js TSL and WebGPU | `unity-shaders`, `unreal-materials`, `threejs-tsl` (Godot: `godot-shaders`) |
 | Effects | particles, explosions, magic | `vfx`, then the engine particle skill |
 | Camera | cutscenes, shots, camera follow | `cinematics-and-camera`, `camera-systems` |
-| Cinematic look | lenses, depth of field, "make it cinematic", camera moves, photo mode | `cinematography` |
+| Cinematic look | lenses, depth of field, "make it cinematic", "like a film", camera moves, photo mode | `cinematography` |
+| Scenery | props, clutter, wear, "looks empty", "the boxes repeat", "nobody lives here" | `set-dressing` |
 | Storyboard | storyboard, animatic, previs, editing a scene | `storyboard-and-previs` |
 | Faces | lip sync, expressions, blinking, "faces look dead" | `facial-animation` |
 | Sound | sound effects, footsteps, hits | `audio-sfx`, `audio-design` |

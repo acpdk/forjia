@@ -1,6 +1,11 @@
-scene,shot,focal_mm,fstop,focus_m,shutter_angle,fps,notes
-c01_ferry,1,24,8,20,180,60,Wide establishing; deep focus; slow crane down through the fog
-c01_ferry,2,50,2.8,2.5,180,60,Over the shoulder; natural lens; master in focus
-c01_ferry,3,85,4,2.2,180,60,Medium close-up; long lens isolates him from the harbour
-c01_ferry,4,35,5.6,4,180,60,Tracks with him along the pier; dolly at walking pace
-c01_ferry,5,35,8,6,180,60,Matches the gameplay camera before the blend
+moment,scene,shot,focal_mm,fstop,focus_m,shutter_angle,fps,notes
+title,title,1,35,4,6,180,60,The pier at dusk; lamp off; the ending repeats this view with it lit
+explore,play,1,24,11,5,180,60,Third person; low behind the keeper; all sharp
+action,play,2,20,11,5,90,60,Wider and further back; no handheld
+dialogue,play,3,65,4,2.5,180,60,Talks on the pier; same lens on both speakers
+intro,c01_ferry,1,24,8,20,180,60,Wide establishing; deep focus; slow crane down through the fog
+intro,c01_ferry,2,50,2.8,2.5,180,60,Over the shoulder; natural lens; master in focus
+intro,c01_ferry,3,85,4,2.2,180,60,Medium close-up; long lens isolates him from the harbour
+intro,c01_ferry,4,35,5.6,4,180,60,Tracks with him along the pier; dolly at walking pace
+intro,c01_ferry,5,24,11,5,180,60,Lands on the gameplay camera before the blend
+ending,ending,1,35,4,6,180,60,The title's view and lens; now the lamp is lit
