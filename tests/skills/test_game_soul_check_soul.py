@@ -361,3 +361,29 @@ def test_a_track_is_measured_never_described_as_heard(tmp_path):
     assert code == 1 and "an agent cannot hear" in out["data"]["problems"][0]
     track["measured"] = "-18 LUFS, D dorian, 72 BPM, harmonium and drum in the score"
     assert run("screenshots", write(tmp_path / "s.json", data), "--root", tmp_path)[0] == 0
+
+
+def test_what_the_person_asked_for_is_never_a_repeated_idea(tmp_path):
+    path = project(tmp_path / "game", BIBLE.replace("Andrew Wyeth, Christina's World",
+                                                    "El Principito, Saint-Exupéry"))
+    brief = tmp_path / "game/.forjia/brief.json"
+    write(brief, {"notes": "A game inspired by The Little Prince."})
+    assert run("bible", path)[0] == 0
+    # the agent's own choices are not the person's words
+    for other in ({"references": ["The Little Prince"], "pitch": "The Little Prince in space"},
+                  {"soul": {"seed": "The Little Prince", "seed_source": "agent"}}):
+        write(brief, other)
+        assert run("bible", path)[0] == 1
+
+
+def test_a_second_part_may_take_from_the_first(tmp_path):
+    data = json.loads((SKILL / "assets/obvious.json").read_text(encoding="utf-8"))
+    for name in ("el-farol", "two"):
+        project(tmp_path / name, BIBLE)
+        write(tmp_path / name / ".forjia/soul/obvious.json", data)
+    files = [("bible", tmp_path / "two/docs/style-bible.md"),
+             ("obvious", tmp_path / "two/.forjia/soul/obvious.json")]
+    assert [run(*f)[0] for f in files] == [1, 1]
+    write(tmp_path / "two/.forjia/brief.json",
+          {"settled": {"genre": {"from": "said", "words": "la segunda parte de El Farol"}}})
+    assert [run(*f)[0] for f in files] == [0, 0]

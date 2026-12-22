@@ -642,5 +642,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_soul_check_soul.py::test_a_reference_every_model_gives_needs_a_reason
 - Test: tests/skills/test_game_soul_check_soul.py::test_an_idea_of_another_game_of_the_person_is_refused
 - Test: tests/skills/test_game_soul_check_soul.py::test_a_choice_of_another_game_is_refused_unless_it_is_on_purpose
+- Test: tests/skills/test_game_soul_check_soul.py::test_what_the_person_asked_for_is_never_a_repeated_idea
+- Test: tests/skills/test_game_soul_check_soul.py::test_a_second_part_may_take_from_the_first
 - Test: tests/skills/test_game_soul_check_soul.py::test_a_track_is_measured_never_described_as_heard
 - Not tested: whether an answer is true, and whether a model stops repeating itself (D69)
