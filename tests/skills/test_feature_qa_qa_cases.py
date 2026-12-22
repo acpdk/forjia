@@ -171,3 +171,21 @@ def test_the_example_case_is_a_valid_bot_route():
     from forjia.play import route as routes
 
     assert routes.problems(EXAMPLE) == []
+
+
+def test_a_playable_delivery_leaves_only_the_finer_cases_for_later(tmp_path):
+    make_plan(tmp_path)
+    (tmp_path / ".forjia/bot-runs").mkdir(parents=True)
+    code, out = run(tmp_path, "check", "docs/qa/test-plan.json", "--delivery", "playable",
+                    "--report", "docs/qa/coverage.md")
+    assert code == 1
+    later = set(out["data"]["later"])
+    plan = json.loads((tmp_path / "docs/qa/test-plan.json").read_text("utf-8"))
+    finer = {c["id"] for c in plan["cases"] if c["kind"] in ("limit", "interaction")}
+    assert finer and later == finer | {"flow.rapid-input"}
+    # every mechanic, screen, button, cancel and other flow still fails while it is not proven
+    assert len(out["data"]["problems"]) == len(plan["cases"]) - len(later)
+    assert "| later |" in (tmp_path / "docs/qa/coverage.md").read_text("utf-8")
+    code, out = run(tmp_path, "check", "docs/qa/test-plan.json")
+    assert code == 1 and out["data"]["later"] == []
+    assert len(out["data"]["problems"]) == len(plan["cases"])

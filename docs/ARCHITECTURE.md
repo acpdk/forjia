@@ -78,8 +78,10 @@ send its work to a fresh reviewer.
    [plan template](../skills/game-orchestrator/assets/plan-template.json) into
    `.forjia/plan.json`: eight phases (setup, design, prototype, fun gate, production, systems,
    polish, release), each task with a role, the skills to load, the paths it owns, its
-   dependencies and acceptance checks. A bigger scope or effort adds tasks and passes; it never
-   adds a stop.
+   dependencies and acceptance checks. A bigger scope adds tasks; it never
+   adds a stop. The first delivery is complete and playable, with each QA case played once;
+   `orchestrate.py polish` then adds a round of improvement passes and the finest cases when the
+   person asks.
 3. **Batches**: `orchestrate.py next` returns ready tasks whose owned paths do not overlap, and
    each goes to a role worker: the plugin agents in [`agents/`](../agents) for Claude Code,
    generated from the role briefs by `scripts/sync_agents.py`; the same briefs as general
@@ -164,8 +166,8 @@ what changes per tier. Defaults:
 | aa | 5–50 people, 1–2 years | GDD per pillar, bibles for story and art | All gates, second reviewer for story and art | CI per engine, performance budgets enforced |
 | aaa | 50+ people, years | Full documentation set, milestone reviews | All gates, external reviewers | Full CI, soak tests, platform certification |
 
-Every scope runs every phase in a one-shot run. A larger scope means more tasks, more
-improvement passes and more review, so the run takes longer (hours for a jam game, days for the
+Every scope runs every phase in a one-shot run. A larger scope means more tasks
+and more review, so the run takes longer (hours for a jam game, days for the
 largest), and more steps become handoffs that only the person can do (platform accounts, voice
 actors, paid assets). In guided mode the same skills apply milestone by milestone.
 

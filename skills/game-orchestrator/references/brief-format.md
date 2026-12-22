@@ -26,6 +26,7 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
   "platform": {"profiles": [
     {"device": "pc", "orientation": "landscape", "resolutions": ["1920x1080", "2560x1440"],
      "lowest_hardware": "A laptop with integrated graphics and 8 GB of RAM"}]},
+  "polish": "later",
   "effort": "overdrive",
   "budget": "balanced",
   "mode": "oneshot",
@@ -54,7 +55,7 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
     {"id": "A1", "criterion": "The game runs from the title screen to the ending.",
      "check": "bot full run: .forjia/bot-runs/full-*.jsonl ends with run_end result=win"},
     {"id": "A2", "criterion": "A first session lasts at least 20 minutes.",
-     "check": "median bot session minutes in docs/playtests/final.md"},
+     "check": "median bot session minutes in docs/final-review.md"},
     {"id": "A3", "criterion": "Steady 60 fps on the reference machine.",
      "check": "performance-budgets frame stats report"}
   ],
@@ -84,7 +85,8 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
 | `core_loop` | The loop the fun gate tests. |
 | `mode` | `oneshot` (default): nothing is asked after the kickoff. `phased`: the same run, with a stop after design, the fun gate, production and polish where the orchestrator asks one to three key cards. Same value as `game.yaml` `collaboration.mode`. |
 | `reach` | `full` (default): every level. `one-level` or `few-levels` (the first 3): a trial finished with art, music and polish, while every level is still designed; `orchestrate.py extend` grows it into the full game later. A trial prepares no store page, and needs a game with more levels than it builds. |
-| `effort` | `quick`, `arcade`, `overdrive`, `insane` or `ultra`: the number of improvement passes (game-loop effort table). It changes how long the run takes, never whether it finishes. |
+| `polish` | `later` (default): the first delivery is the complete, playable game, with each QA case played once and no improvement passes; the person asks for polish rounds afterwards (`orchestrate.py polish`). `now`: the passes of `effort` and every QA case come before the first delivery, which takes much longer; only when the person asked for it. |
+| `effort` | Used with `polish: now`. `quick`, `arcade`, `overdrive`, `insane` or `ultra`: the number of improvement passes (game-loop effort table). It changes how long the run takes, never whether it finishes. |
 | `budget` | `max`, `balanced` (default) or `min`: how many tokens the run may spend. It picks the model tier and effort of each role and the review rounds (Models table in [roles](roles.md)); in every budget design, code and the guardian never sit on a weaker tier than another role. It changes cost and how carefully each task is checked, never whether the run finishes. |
 | `content` | What the plan template expands: number of levels (default by scope: jam 1, indie 5, aa 12, aaa 30; common practice), story (`narrative`), `cinematics` (`none`; `short`: an intro and an ending; `full`: also the key moments), `voice`, combat, enemies, economy, multiplayer, `music`, `sfx`, languages, and whether store pages are prepared. Any size may have any part: the scope never adds or removes one. Every field is required except in a tech demo or a prototype. |
 | `settled` | Required. Where each choice that is the person's came from: `from` is `said` (their words), `implied` (their words have one reading), `asked` (a card) or `delegated` ("you decide"), and `words` quotes them. The example is shortened; the keys are `deliverable`, `scope`, `dims`, `genre`, `style_family`, `platform`, `lowest_hardware` and every `content` field (a tech demo or a prototype: `deliverable`, `dims`, `platform`, `lowest_hardware`). A missing key is a doubt nobody asked about: ask it. `music` or `sfx` `false` must be `said` or `asked`. |

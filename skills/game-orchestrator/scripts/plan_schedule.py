@@ -1,0 +1,117 @@
+"""Which plan tasks may start now: owned paths, dependencies and the critical path.
+
+Imported by orchestrate.py; it has no command line. Python 3.10+, standard library only.
+"""
+
+from __future__ import annotations
+
+import posixpath
+
+FINISHED = {"done", "skipped", "handoff"}  # a dependency on these is satisfied
+
+
+def normal(path: str) -> str:
+    return posixpath.normpath(path.replace("\\", "/")).casefold()
+
+
+def overlaps(first: str, second: str) -> bool:
+    """Two owned paths overlap when one is the other or lies inside it. Paths are compared
+    with forward slashes and without case, because Windows and macOS file systems ignore it."""
+    a, b = normal(first), normal(second)
+    return a == b or a.startswith(b + "/") or b.startswith(a + "/")
+
+
+def cycle(tasks: dict[str, dict]) -> list[str] | None:
+    state: dict[str, int] = {}
+    for start in tasks:
+        if state.get(start):
+            continue
+        stack = [(start, iter(tasks[start]["depends"]))]
+        path = [start]
+        state[start] = 1
+        while stack:
+            node, deps = stack[-1]
+            dep = next(deps, None)
+            if dep is None:
+                state[node] = 2
+                stack.pop()
+                path.pop()
+            elif dep in tasks and state.get(dep) == 1:
+                return [*path[path.index(dep):], dep]
+            elif dep in tasks and not state.get(dep):
+                state[dep] = 1
+                stack.append((dep, iter(tasks[dep]["depends"])))
+                path.append(dep)
+    return None
+
+
+def chains(plan: dict) -> dict[str, list[str]]:
+    """For each unfinished task, the longest chain of unfinished tasks that starts with it and
+    follows the tasks waiting for it. Its length is how many steps the run still needs after
+    the task starts, so the longest chains go first."""
+    open_ids = {t["id"] for t in plan["tasks"] if t["status"] not in FINISHED}
+    waiting_for: dict[str, list[str]] = {tid: [] for tid in open_ids}
+    for task in plan["tasks"]:
+        if task["id"] in open_ids:
+            for dep in task["depends"]:
+                if dep in waiting_for:
+                    waiting_for[dep].append(task["id"])
+    found: dict[str, list[str]] = {}
+
+    def walk(tid: str) -> list[str]:
+        if tid not in found:
+            found[tid] = [tid]  # guards a cycle in a hand-edited plan; check reports it
+            longest = max((walk(n) for n in waiting_for[tid]), key=len, default=[])
+            found[tid] = [tid, *longest]
+        return found[tid]
+
+    for tid in sorted(open_ids):
+        walk(tid)
+    return found
+
+
+def critical_path(plan: dict) -> list[str]:
+    """The longest chain of unfinished tasks: the least time the rest of the run can take."""
+    return max(chains(plan).values(), key=len, default=[])
+
+
+def ready(plan: dict) -> tuple[list[dict], list[str]]:
+    by_id = {t["id"]: t for t in plan["tasks"]}
+    waiting, blocked = [], []
+    for task in plan["tasks"]:
+        if task["status"] != "todo":
+            continue
+        deps = [by_id[d] for d in task["depends"] if d in by_id]
+        if any(d["status"] == "failed" for d in deps):
+            blocked.append(task["id"])
+        elif all(d["status"] in FINISHED for d in deps):
+            waiting.append(task)
+    found = chains(plan)
+    waiting.sort(key=lambda t: -len(found.get(t["id"], [])))  # stable: plan order breaks ties
+    return waiting, blocked
+
+
+def batch(plan: dict, limit: int) -> list[dict]:
+    """Ready tasks to start now. Owned paths never overlap, with each other or with tasks
+    already running, and an ownerless task runs alone. `limit` counts workers building
+    (`doing`); a task in `review` keeps its paths, since a fix comes back to them, but not a
+    worker slot, so the next task builds while the last one is reviewed. Ready tasks come
+    longest remaining chain first, so the critical path never waits for a free slot."""
+    running = [t for t in plan["tasks"] if t["status"] in ("doing", "review")]
+    building = sum(t["status"] == "doing" for t in running)
+    taken = [p for t in running for p in t["owns"]]
+    if any(not t["owns"] for t in running):
+        return []
+    chosen: list[dict] = []
+    for task in ready(plan)[0]:
+        if len(chosen) + building >= limit:
+            break
+        if not task["owns"]:
+            if not chosen and not running:
+                return [task]
+            continue
+        if any(overlaps(a, b) for a in task["owns"] for b in taken):
+            continue
+        chosen.append(task)
+        taken += task["owns"]
+    return chosen

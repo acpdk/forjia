@@ -150,8 +150,9 @@ commit, and continue with the next phase in the same run.
 ## Scope
 
 Every scope runs every phase from setup to release. A larger scope means more tasks (more
-levels, more content, more checks) and more improvement passes, so the run takes longer; it
-never means stopping after a milestone.
+levels, more content, more checks), so the run takes longer; it never means stopping after a
+milestone. The first delivery is complete and playable, not perfect: improvement passes run
+before it only with the brief's `polish: now`, else in a polish round the person asks for.
 
 ## Honesty
 
@@ -165,7 +166,8 @@ No game is finished, packaged, uploaded or reported as QA-approved until
 mode, scope or effort, and also outside a one-shot run:
 
 - `docs/qa/coverage.md`, written by `feature-qa`'s `qa_cases.py check --report`, with every case
-  of the plan generated from `docs/mechanics.json` and `docs/menu-flow.json` green;
+  of the plan generated from `docs/mechanics.json` and `docs/menu-flow.json` green (the first,
+  playable delivery may leave mechanic limits, combinations and rapid input `later`);
 - music the bot heard at the game's real output (the bridge's `audio_out` measure: at least
   8 s of sound in a row) and every state's cue in the bot logs;
 - the end reached: `docs/completion.json` covers what the person asked for and the bot played

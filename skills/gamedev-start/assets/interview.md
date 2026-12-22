@@ -82,15 +82,16 @@ and 10. Phased mode asks the same round; its only later cards are the phase stop
    part. With a story, at any size, recommend a short intro and ending
    (`content.cinematics: short`); `full` adds scenes at the key moments, `none` tells it all in
    play. Say what each set leaves out, so nothing is missing by surprise.
-5. Polish card: "How much polish?" The effort for the scope first (jam arcade, indie overdrive,
-   aa insane, aaa ultra), then one level less ("done sooner") and one level more ("takes
-   longer"). Say plainly that polish changes how long the run takes, not whether it finishes.
+5. Polish card: "When do I polish it?" "First a complete game you can play, then polish rounds
+   whenever you ask (recommended)" (`polish: later`) / "Polish it before delivering; takes much
+   longer" (`polish: now`, with the effort for the scope: jam arcade, indie overdrive, aa insane,
+   aaa ultra) / Other. Say plainly that both are finished games, from the title to the ending.
 6. Token card: "How many tokens should I spend?" (`budget`). "Balanced (recommended): a
    stronger model where a mistake costs most (design, code, the soul check), a faster one for
    the rest" / "Maximum: the best models and more review rounds everywhere; costs about twice
    as much" / "Minimum: faster and cheaper models, fewer review rounds; costs about half, with
    more small flaws left" / Other (cost estimates from Claude list prices). Say plainly that
-   polish (card 5) sets how much is built and this card how much each step may spend, and name
+   polish (card 5) sets when the improvement passes run and this card how much each step may spend, and name
    the model the orchestrator should run on for the choice (`game-orchestrator`, roles
    reference, Models).
 7. Finished card: "When is it finished?" Propose three checks from the pitch, each measurable:

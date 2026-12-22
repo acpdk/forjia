@@ -42,7 +42,7 @@
   "soul": {"seed": "My mother sorted mail in a coastal town and memorised which houses got letters only at Christmas.", "core_emotion": "Quiet attention: noticing who is waiting for news.", "odd_rule": "The tide clock only moves while you hold a letter; reading one stops time but costs a delivery.", "personal_details": ["rubber bands on the wrist", "a house that only gets postcards"], "banned": ["magic letter"]},
   "acceptance": [
     {"id": "A1", "criterion": "The game runs from the title screen to the ending with touch only.", "check": "bot full run with touch actions ends with run_end result=win"},
-    {"id": "A2", "criterion": "One shift fits a short break.", "check": "median bot shift under 4 minutes in docs/playtests/final.md"},
+    {"id": "A2", "criterion": "One shift fits a short break.", "check": "median bot shift under 4 minutes in docs/final-review.md"},
     {"id": "A3", "criterion": "Steady 30 fps after 15 minutes on the reference phone.", "check": "performance-budgets soak report"}
   ],
   "allowed": {"install_tools": true, "paid_tools": false, "network": true},

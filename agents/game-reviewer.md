@@ -38,7 +38,9 @@ most, and a dimension under the floor is a `fix`. For the `mechanics`, `core-loo
 with `--out .forjia/fun/review.json`, watch the captures, write your role in `reviewer` and score
 every dimension against its rubric with evidence and lesson ids, then run `verdict`; a loop that
 only runs without errors scores 2 at most, and a failed play rule or a dimension under the
-floor is a `fix`. Change nothing else. Answer as JSON, and nothing else:
+floor is a `fix`. In a first delivery (`delivery: playable` in the plan) judge complete and
+playable: a flaw outside the `accept` list that does not stop play is a note for the polish
+round, never a `fix`. Change nothing else. Answer as JSON, and nothing else:
 
 ```json
 {"task": "level-03", "verdict": "accept",
