@@ -2,8 +2,8 @@
 name: music-production
 description: >
   Produces game music files with no window: songs composed as note data, written as MIDI and
-  rendered with FluidSynth and a General MIDI SoundFont (LMMS projects rendered by its command
-  line as an alternative), full tracks and stems, sample-accurate loops at the right tempo length, export formats
+  rendered with FluidSynth and a General MIDI SoundFont, or with built-in instruments
+  (a stereo studio set and an 8-bit chip set) when nothing is installed, full tracks and stems, sample-accurate loops at the right tempo length, export formats
   and loudness for delivery, and a check script that catches clicks at the loop seam, render
   tails and drifting lengths. Use when the user asks for a soundtrack, a menu or level theme,
   "make a loop", stems or "the music clicks when it repeats". Not for designing how music reacts
@@ -35,8 +35,10 @@ import and streaming (`audio-to-engine`).
 - `game.yaml`: `game.genre`, `game.art_style` (chiptune, orchestral, synth), `targets`.
 - The style bible's Music section (`game-soul`): instruments, key and mode, tempo range and the
   motif every cue quotes, so the whole score sounds like one game.
+- The source of each cue from `audio_route.py` (`audio-sourcing`): composed here, or an AI bed when
+  the person agreed.
 - FluidSynth and a SoundFont on the machine (`forjia env detect`, tool `fluidsynth`) for the
-  best instruments; without them `midi_song.py` renders with its built-in synthesiser
+  best instruments; without them `midi_song.py` renders with its built-in instruments
   (`--synth builtin`), so music is never missing for lack of a tool.
 
 ## Decision points
@@ -76,6 +78,10 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    `--soundfont` it looks for `FORJIA_SOUNDFONT` and the usual system paths; with no FluidSynth
    or SoundFont it renders with the built-in synthesiser and says so in `warnings`. LMMS projects:
    `lmms render music/src/level1.mmp -f wav -o music/render/level1_loop.wav -l -s 48000`.
+   For chip music add `--sound chip`: pulse waves, a stepped triangle bass and noise drums; keep to
+   three voices and drums, as the hardware had. For the built-in studio set choose each track's
+   `instrument` (`pad`, `strings`, `epiano`, `synthbass`...), `pan`, `echo` and `reverb`, and the
+   song's `room`; its tails already ring into the loop start, so step 3's tail wrap is done.
 5. **Render stems** when layering: add `--stems music/render/level1_stems/` (one WAV per track,
    same length as the mix); LMMS: `lmms rendertracks ...` (the output folder must exist).
 6. **Check every loop and stem.**
@@ -158,6 +164,8 @@ rendered separate layers so the game can add drums or melody as things get tense
 
 - `scripts/midi_song.py`: steps 2, 4 and 5; song JSON to MIDI, checks, FluidSynth or built-in
   render, and stems.
+- `scripts/synth_voices.py`: the built-in instruments, used by `midi_song.py`; the names for a
+  track's `instrument` are at its top.
 - [LMMS guide](references/lmms-guide.md): read at steps 2–5 when using LMMS (project structure,
   editing `.mmp`, instruments, render commands, version differences).
 - `scripts/loop_check.py`: seam, length against tempo, tail silence, clipping; reads WAV, and
@@ -165,6 +173,7 @@ rendered separate layers so the game can add drums or melody as things get tense
 
 ## Related skills
 
+- `audio-sourcing`: when a cue is composed and when an AI bed fits.
 - `adaptive-music`: cue sheet, layers, transitions, stingers.
 - `audio-mix`: music level against dialogue and effects, ducking.
 - `audio-to-engine`: streaming, loop points and formats in each engine.
@@ -181,5 +190,7 @@ rendered separate layers so the game can add drums or melody as things get tense
 - FluidSynth command line (`-n`, `-i`, `-F` fast render to file, `-r` sample rate):
   https://github.com/FluidSynth/fluidsynth/wiki/UserManual
 - Godot audio import (Ogg Vorbis for music, loop and loop offset): https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_audio_samples.html
+- NES audio hardware (pulse duty cycles, 32-step triangle, noise register), the model for the chip
+  set: https://www.nesdev.org/wiki/APU
 - EBU R 128 loudness: https://tech.ebu.ch/publications/r128
 - Last verified: 2026-12.

@@ -1,11 +1,10 @@
 ---
 name: audio-sfx
 description: >
-  Produces game sound effects with no window, all by command: retro effects synthesised from
-  sfxr-style presets, CC0 sources (Freesound, Kenney) and supplied recordings cleaned with
-  ffmpeg and sox, silence trimming, peak or loudness normalisation, pitch and volume
-  variations, mono/stereo and WAV/OGG choices, and a naming scheme. Use when the user asks for
-  sounds, "a jump sound", footsteps, impacts, UI clicks, or "the sounds are too loud or
+  Produces game sound effects and ambience with no window and nothing installed: retro presets, a
+  layered sound kit (55 recipes in chip, retro, designed and realistic finishes), CC0 sources and supplied
+  recordings cleaned with ffmpeg and sox, trimming, normalisation, variations and a naming scheme. Use when the user asks for
+  sounds, "a jump sound", footsteps, explosions, rain, UI clicks, or "the sounds are too loud or
   repetitive". Not for mixing levels in the game (use audio-mix) or music (use
   music-production).
 ---
@@ -55,17 +54,25 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 
 ## Workflow
 
-1. **Pick the source per sound**: ask the sound-character, pickups and source cards, then use
-   [sources and tools](references/sources-and-tools.md): retro and arcade →
-   `python skills/audio-sfx/scripts/sfx_synth.py PRESET --out audio/source/<category>`;
-   realistic → CC0 libraries (`free-assets`) or supplied recordings; designed UI sounds →
-   synthesis or layered sources. Record source and
+1. **Pick the source per sound**: ask the sound-character, pickups and source cards. The sound
+   world and the order of sources come from `audio_route.py` (`audio-sourcing`), recorded in
+   `docs/audio-direction.md`; details in [sources and tools](references/sources-and-tools.md):
+   - chip: `python skills/audio-sfx/scripts/sfx_synth.py PRESET --out audio/source/<category>`;
+   - retro, designed, and anything a recording does not give: the sound kit. `python
+     skills/audio-sfx/scripts/sfx_kit.py list`, copy the nearest recipe with `recipe NAME --out
+     art-source/audio/sfx/<thing>.json`, change its layers to the game's own sound with [the kit
+     spec](references/sfx-kit-spec.md), then `build <spec> --out audio/source/<category>
+     --finish <finish> --variations 4`. Every area also gets its ambience loop from here;
+   - realistic: CC0 libraries (`free-assets`) or supplied recordings first, then the kit with
+     `--finish realistic`.
+   Record source and
    licence in the asset plan.
 2. **Collect raw files** in `audio/source/<category>/` (never edited in place).
 3. **Process in batch** (variation count from its card).
    `python skills/audio-sfx/scripts/sfx_batch.py audio/source/footsteps/*.wav --out audio/sfx/footsteps --variations 4 --format wav`
    trims silence, peak-normalises to −1 dBFS, writes `<stem>_01..04` with ±150 cent pitch and
-   up to −2 dB volume changes (seeded). For longer sounds (ambiences over ~3 s) use
+   up to −2 dB volume changes (seeded). Kit sounds are already trimmed, normalised and varied: skip this step for them.
+   For longer sounds (ambiences over ~3 s) use
    `forjia audio normalize IN --target -18 --peak -1 --out OUT` instead.
 4. **Fine edits** when a sound needs more than batch processing (fade, EQ, noise reduction,
    layering): sox or ffmpeg recipes in the reference.
@@ -96,7 +103,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 
 | Scope | What changes |
 |---|---|
-| jam | `sfx_synth.py` plus CC0; one file per event; peak-normalise in one batch. |
+| jam | `sfx_synth.py` and `sfx_kit.py` plus CC0; one file per event; peak-normalise in one batch. |
 | indie | Audio list, variations for repeated events, naming scheme, measured with `forjia audio report`. |
 | aa | Recorded and designed sounds, layered (attack/body/tail), per-surface footstep sets, middleware or engine random containers, loudness per category documented. |
 | aaa | Sound libraries with metadata, field recordings, Foley sessions, per-platform formats, automated batch processing in CI, sound designer review of every category in context. |
@@ -126,6 +133,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   peak-normalise short sounds.
 - **Pitch-shifted variation sounds chipmunky** → shift too large → keep within ±200 cents;
   use different source takes for bigger differences.
+- **The kit's sound is recognisable from another game** → an unchanged recipe → change its
+  materials, sizes and one signature layer to the bible's sound world.
 - **Open question "how should it sound?"** → a non-expert stalls → ask a card with concrete
   options and a quick sample, plus "Other".
 - **An audio editor is opened and the run stalls** → it needs a window and a person → every
@@ -143,10 +152,14 @@ versions so they don't feel repetitive. Everything is named so the game and you 
   libraries, sox and ffmpeg recipes, noise reduction, layering).
 - [naming](assets/naming.md): naming scheme and folder layout; copy into the project.
 - `scripts/sfx_batch.py`: trim, peak-normalise, variations, format; `--dry-run`.
+- `scripts/sfx_kit.py`: almost any effect or ambience loop from layers (`list`, `recipe`,
+  `build`), with `sfx_dsp.py` beside it; `--finish`, `--size`, `--distance`, `--space`, `--seed`.
+- [kit spec](references/sfx-kit-spec.md): read before writing or changing a kit spec.
 - `scripts/sfx_synth.py`: seeded sfxr-style presets to WAV; `--list`, `--variations`, `--seed`.
 
 ## Related skills
 
+- `audio-sourcing`: which source and finish fit this game, and AI models when the person agrees.
 - `spatial-audio`: how placed sounds behave in 3D space.
 - `voice-and-dialogue-audio`: recorded and synthetic voice lines.
 - `audio-mix`: buses, ducking, in-game loudness targets.
@@ -162,5 +175,6 @@ versions so they don't feel repetitive. Everything is named so the game and you 
 - sfxr presets and parameters (wave, frequency slide, envelope, vibrato), the model for `sfx_synth.py`: https://github.com/chr15m/jsfxr
 - SoX effects (`noiseprof`, `noisered`, `synth`, `-m`): https://sox.sourceforge.net/sox.html
 - Unreal audio import (16-bit recommended): https://dev.epicgames.com/documentation/unreal-engine/importing-audio-files
+- Audio EQ Cookbook (the kit's filters): https://www.w3.org/TR/audio-eq-cookbook/
 - EBU R 128 (400 ms gating blocks for integrated loudness): https://tech.ebu.ch/publications/r128
 - Last verified: 2026-12. `sfx_batch.py` tested with ffmpeg on Linux.

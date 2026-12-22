@@ -92,3 +92,38 @@ def test_missing_fluidsynth_still_renders_music_that_loops(tmp_path):
     run(song(tmp_path), "--out", tmp_path / "s.mid", "--render", tmp_path / "s.wav",
         "--synth", "builtin")
     assert (tmp_path / "s.wav").read_bytes() == first  # same song, same file
+
+
+def test_every_built_in_instrument_is_in_tune():
+    """The strongest period of a held A3 is 220 Hz within 1 % (17 cents), for every voice."""
+    sys.path.insert(0, str(SCRIPT.parent))
+    import synth_voices
+
+    kit, lag = synth_voices.Kit(), synth_voices.RATE / 220
+    for name in synth_voices.INSTRUMENTS:
+        part = kit.note(name, 57, 9000, 6)[0][1500:7500]
+        scores = {k: sum(a * b for a, b in zip(part, part[k:]))
+                  for k in range(int(lag * 0.8), int(lag * 1.2))}
+        assert abs(max(scores, key=scores.get) - lag) <= lag * 0.01 + 0.5, name
+
+
+def test_chip_music_is_mono_and_a_studio_loop_carries_its_tail(tmp_path):
+    ending = [{"name": "bell", "instrument": "bell", "notes": [[7.5, 0.5, "A4", 110]]}]
+    for sound, channels in (("chip", 1), ("studio", 2)):
+        path = song(tmp_path, tracks=ending)
+        wav = tmp_path / f"{sound}.wav"
+        code, report = run(path, "--out", tmp_path / "s.mid", "--render", wav, "--synth", "builtin",
+                           "--sound", sound)
+        assert code == 0 and report["data"]["sound"] == sound
+        with wave.open(str(wav), "rb") as audio:
+            assert audio.getnchannels() == channels and audio.getnframes() == 4 * 44100
+            opening = array.array("h", audio.readframes(4410))
+        # the last note rings into the start of the loop only where there is a tail
+        assert (max(map(abs, opening)) > 300) is (sound == "studio")
+
+
+def test_a_wrong_instrument_or_room_is_refused(tmp_path):
+    bad = [{"name": "x", "instrument": "kazoo", "notes": [[0, 1, "C4"]]}]
+    code, report = run(song(tmp_path, tracks=bad), "--out", tmp_path / "x.mid")
+    assert code == 2 and "kazoo" in report["summary"]
+    assert run(song(tmp_path, room="stadium"), "--out", tmp_path / "x.mid")[0] == 2
