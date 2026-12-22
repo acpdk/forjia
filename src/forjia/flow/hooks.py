@@ -167,7 +167,7 @@ def on_stop(payload: dict, cwd: Path) -> Reply:
                                        "problems": current["problems"]}})
         return Reply()
     write_state(root, {**state, "stop": {"key": key, "blocks": blocks}})
-    text = stages.brief_text(result)
+    text = stages.brief_text(result, one_step=blocks > 1)
     if current["person"]:
         text += ("\nIf you need the person's answers, ask them now as questions; otherwise do "
                  "the step.")

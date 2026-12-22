@@ -12,4 +12,10 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
 - OpenCode agents (`mode: subagent`, the `subagent` tool, V1 frontmatter still read):
   https://opencode.ai/docs/agents/, https://opencode.ai/docs/tools/,
   https://opencode.ai/docs/migrate-v1/
-- Last verified: 2026-12-18.
+- How closed the steps are per tier: match specificity to the task and test with every model,
+  since a small one needs more guidance and a strong one less
+  (https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices,
+  https://geminicli.com/docs/cli/skills-best-practices/); step-by-step recipes can hold back the
+  newest models (https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra).
+  The three guides and their tiers are common practice, not measured (D67).
+- Last verified: 2026-12-22.

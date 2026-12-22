@@ -86,6 +86,11 @@ check or update a number. How to tell the person what was done is one rule for e
 
 - Imperative, short sentences. Numbered steps for procedures, tables for options.
 - Explain the reason behind a rule in one clause instead of using capitals.
+- One text for every model: never write a version per vendor or model. State the outcome, the
+  limits and the check in full; the work order (`game-orchestrator`) opens or closes the steps by
+  the model's tier. Keep an exact sequence only where another order breaks something.
+- A rule a script can check becomes a check, and its text shrinks to the command. In a plan, write
+  the check as a whole command that `exits 0`, so the plan runs it itself.
 - Cut what a capable model already knows; keep what moves it off its defaults: traps, numbers,
   decisions it gets wrong.
 - Never invent APIs, numbers or sources. If a value is a convention rather than a published
