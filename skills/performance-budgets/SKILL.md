@@ -54,7 +54,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What is the weakest device the game must run well on? | Your own computer (recommended for indie) / an older or cheaper computer too (more players, less detail) / a handheld or phone (strict memory and heat limits) | *Always*, at step 1 |
+| What is the weakest device the game must run well on? (In a one-shot run the brief's `lowest_hardware` answers it.) | A normal laptop with no graphics card (recommended: more players, less detail) / your own computer / a handheld or phone (strict memory and heat limits) | *Always*, at step 1 |
 | How smooth must the game feel? | 60 frames per second (recommended for fast action and PC) / 30 (fine for slower games on weak hardware; frees time for visuals) / 120 (very fast play on high-refresh screens; needs strong hardware) | *Always*, at step 1 |
 | The game is too slow on the weakest device: what gives? | Lower visual detail on weak devices with a quality setting (recommended: the game plays the same) / lower the frame rate target / cut or simplify content in the heaviest scene | At step 9 |
 

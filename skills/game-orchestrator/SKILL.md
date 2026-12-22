@@ -54,7 +54,8 @@ project (`gamedev-router`); a single test of one mechanic (`prototype-fast`).
 ## First delivery and polish
 
 The first delivery is a complete, playable game, not a perfect one: every level, menu, sound,
-the music and the ending work, each proven once. Improvement passes and the finer QA (mechanics
+the music and the ending work, each proven once. A part the person left out (`content` in the
+brief, music included) is never asked for by QA. Improvement passes and the finer QA (mechanics
 at their limits, combinations, rapid input, one replay per device) wait for a polish round the
 person asks for, unless the brief says `polish: now`. In the first delivery:
 
@@ -84,7 +85,8 @@ recommended option and records with `"auto": true` (`decision-cards`).
    `python scripts/orchestrate.py check-brief .forjia/brief.json`. A problem goes back to
    `gamedev-start`, the only place that asks the person.
 2. **Plan or resume.** No plan: `python scripts/orchestrate.py init --brief .forjia/brief.json
-   --out .forjia/plan.json` ([plan format](references/plan-format.md)). A plan exists: run
+   --out .forjia/plan.json` ([plan format](references/plan-format.md)), then skip each task that only
+   makes something the brief's `constraints` rule out, with their words as the note. A plan exists: run
    `orchestrate.py status .forjia/plan.json`, set each `doing` task back to `todo` (its worker
    ended with the session) and send each `review` task to a fresh reviewer again; never set a
    `review` task to `todo` on resume, which would count a review round. Never re-init over a
@@ -209,6 +211,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | Context per worker | the task, its skills and its owned files only | common practice |
 | Soul guardian | every designer, artist, audio and ui task, and `soul-review` | `game-soul` |
 | Music and sound | a cue for every game state and a sound for every event, proved by bot logs; essential, never cut | common practice |
+| Story scenes | the brief's `cinematics`: `short` (intro and ending) is recommended for a story at any scope | this skill |
 | Style | one direction in the style bible (palette, music, sound, cohesion rules) for every domain | `game-soul` |
 | Device and screen | the brief's `platform`; when absent at kickoff, PC, landscape, 1920x1080 | `platform-profile` |
 
@@ -217,8 +220,8 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | Scope | What changes |
 |---|---|
 | jam | About 30 tasks; few systems; the whole run is hours. |
-| indie | About 50 tasks with story, levels, menus, save and accessibility. |
-| aa | Adds CI, voice, localization and more levels; runs for days. |
+| indie | About 50 tasks with levels, menus, save and accessibility. |
+| aa | Adds CI and more levels; runs for days. Story, cinematics, voice and languages follow the brief at every scope. |
 | aaa | The most tasks and passes; the same phases with no milestone stops, so only the time grows. The art direction, every level and the final review are scored against the style target (the AAA target with `visual_target: aaa`) and the gap is reported. |
 
 ## Review gate

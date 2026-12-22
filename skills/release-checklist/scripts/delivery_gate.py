@@ -18,6 +18,8 @@
    stayed audible for at least 8 s in a row in one bot run, and for at least half of the time
    the bot spent on each music state, measured over at least 3 s of it. Short effects (beeps
    per event), a running AudioContext with nothing playing, and music only during play fail.
+   When the person asked, in quoted words, for no music (check_audio_map.py `left_out`), only
+   the plan is checked: every state is silent on purpose, and a warning says so.
 3. Depth in play: docs/core-loop.json passes fun_review.py loop (a progression, variations and
    choices with ids) and the bot logs prove it (fun_review.py depth, rerun here): every
    progression step reached, every variation seen, every choice taken two ways, the loop
@@ -286,13 +288,17 @@ def music_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], 
         data = audio.load_map(path)
     except audio.InputError as exc:
         return [str(exc)], warnings, {}
-    if not any(s.get("music") for s in data["states"]):
+    without = audio.left_out(root)
+    if "music" not in without and not any(s.get("music") for s in data["states"]):
         problems.append(f"{AUDIO_MAP} gives no state a music track: the game has no music")
     try:
         levels = audio.level_ids(root / LEVELS) if (root / LEVELS).is_file() else []
     except audio.InputError as exc:
         levels, problems = [], [*problems, str(exc)]
-    problems += [f"{AUDIO_MAP}: {p}" for p in audio.plan_problems(data, None, levels)]
+    problems += [f"{AUDIO_MAP}: {p}" for p in audio.plan_problems(data, None, levels, without)]
+    if "music" in without:
+        return problems, ["the game has no music because the person asked for none"], \
+            {"left_out": sorted(without)}
     problems += screen_problems(data, root)
     existing = [r for r in runs if r.exists()]
     try:

@@ -21,6 +21,15 @@ linked pages before quoting them to a person, and never quote prices or royalty 
   Editor on Windows (Unreal 5.9 page, verified 2026-12).
 - Godot runs on integrated graphics and modest laptops; it is the safe choice when unsure.
 
+## Installed software (common practice)
+
+- `forjia env detect` lists the engines found on this computer. An installed engine gets a bonus:
+  it needs no download, and its account and licence are usually ready. It wins over a close
+  alternative, never over a blocker, the person's named engine or a much better fit (a 2D game
+  stays in Godot when only Unreal is installed).
+- Unity Hub without an editor does not count as Unity installed.
+- CryEngine is not detected: ask when the person mentions it.
+
 ## Targets (where the game can ship)
 
 | Target | Godot | Unity | Unreal | O3DE | CryEngine | three.js |

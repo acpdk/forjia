@@ -18,7 +18,8 @@ Contents: rules, one-shot round, questions 0–11, closing summary.
 - Never ask about engine versions, file formats, folders, renderers or programming languages here;
   the engine skills ask the few visible trade-offs later, in plain words.
 - **Read the opening message first** ([reading the prompt](reading-the-prompt.md)). Only the
-  cards in its "Asked" group are shown, at most four in one key-questions prompt; answers it
+  cards in its "Asked" group are shown, up to four per prompt, until no doubt is left or the
+  person says "you decide the rest"; answers it
   infers or decides are recorded with `"inferred": true` and a quoting `reason`, and read back
   on the start card. The order below is the order of the record and the read-back, not a list
   of cards to show.
@@ -26,8 +27,7 @@ Contents: rules, one-shot round, questions 0–11, closing summary.
   card clearly (a mode, a seed, a size, "you may install free tools"), do not ask that card:
   record the answer in their words with `"kickoff": true` and `"from_prompt": true`, and read it
   back in the start card. When it answers only in part or could mean two things ("small",
-  "retro"), the card goes to the plan's "Asked" group with their answer as the recommended option, or, when it
-does not make the top four, is decided as their likely meaning and marked on the start card. Never skip the start card,
+  "retro"), the card goes to the plan's "Asked" group with their answer as the recommended option. Never skip the start card,
   and never treat silence on a permission (tools, paid services, keys, computer use) as yes.
 - Write each answer into `.forjia/answers.json` (see `references/answers-format.md`) and the
   decision log `.forjia/decisions.json` as you go.
@@ -35,8 +35,8 @@ does not make the top four, is decided as their likely meaning and marked on the
 ## One-shot round
 
 Every card below has a place in the round, but only the cards in the card plan's "Asked"
-group are shown ([reading the prompt](reading-the-prompt.md)); the rest are inferred or decided
-and read back on the start card. The mode card is first: "How do you want to build it?" When
+group are shown ([reading the prompt](reading-the-prompt.md)): every open doubt about the game. The rest
+are already answered or inferred, or are how the work is done, and are read back on the start card. The mode card is first: "How do you want to build it?" When
 nothing in the message hints at it, decide one shot and read it back. Options: "One shot (recommended): you
 answer everything now and I build the whole game, start to finish, without stopping to ask" /
 "By phases: I build each phase on my own and, at its end, show you what I made and ask only the
@@ -61,21 +61,27 @@ prototype skips the soul, look, polish and store cards and asks instead what mus
 working. The start card names it: "a full game with an ending", "a tech demo of the water".
 
 In one shot or by phases, settle everything in this order before building anything: ask the
-shown cards in one prompt of at most four, and record the rest as inferred or decided. Skip question 0
+open cards in prompts of up to four, and record the rest. Skip question 0
 and 10. Phased mode asks the same round; its only later cards are the phase stops' key ones.
 
 1. The idea (question 1), then the soul (11: seed, feeling, odd rule), then 2D or 3D, genre
    and look (2–4), references (5). Build the genre, look and content options from the soul.
 2. Size (6), then the AAA look card when they asked for AAA (4, AAA look), the references card
    (4, style target), device, screens and stores (7), playing together (8), money (9).
-3. Engine card and tools card (gamedev-start steps 4–5). The tools answer becomes
+3. Engine and tools card (gamedev-start steps 4–5): when the person named no engine, propose the
+   first one or two that fit the game and its platforms, saying which are already installed here. The tools answer becomes
    `allowed.install_tools`; money becomes `allowed.paid_tools`. Then the online asset services
    card (`allowed.asset_keys`, keys only as environment variables) and, when the engine is Unreal
    or Unity, the one-time account steps card (gamedev-start Decision points).
-4. Content card: "What should the game have?" Build the options from the pitch and the size,
-   for example "5 levels, a short story, enemies, no shop (recommended)" / "fewer levels, no
-   story, done sooner" / "more levels and a full story, takes longer" / Other. Then
-   "Which languages?" only when targets suggest more than one market.
+4. Content card: "What should the game have?" It covers only what the message left open: levels,
+   story, cinematics, voices, combat, enemies, shop or upgrades, playing together, music, sound
+   effects, languages, store pages. Build complete sets from the pitch and the size, for example
+   "5 levels, a short story with a brief intro and ending, enemies, no shop (recommended)" /
+   "fewer levels, no story, done sooner" / "more levels and a full story with cinematics, takes
+   longer" / Other; or a list to tick when the tool takes several answers. Any size may have any
+   part. With a story, at any size, recommend a short intro and ending
+   (`content.cinematics: short`); `full` adds scenes at the key moments, `none` tells it all in
+   play. Say what each set leaves out, so nothing is missing by surprise.
 5. Polish card: "When do I polish it?" "First a complete game you can play, then polish rounds
    whenever you ask (recommended)" (`polish: later`) / "Polish it before delivering; takes much
    longer" (`polish: now`, with the effort for the scope: jam arcade, indie overdrive, aa insane,
@@ -190,7 +196,7 @@ Default: indie, or jam for a first game.
 
 ## 7. Device, screens and stores (game.platform, game.targets)
 
-Four cards, in this order, because the device changes the whole design, not only the build:
+Five cards, in this order, because the device changes the whole design, not only the build:
 controls, how the rules work, the size of buttons and text, how long a session and a level last,
 and what the game can afford to draw (`platform-profile`).
 
@@ -217,8 +223,14 @@ Ask the device card alone in its prompt, then build the other three from its ans
 card names the device it is about. With "both", ask the screens and stores cards once per
 device ("Screens on PC?", "Screens on phones?") and the orientation card for the phones.
 
+5. Weakest machine: "What is the most modest machine it must run well on?" PC: "A normal laptop
+   with no graphics card (recommended: most people can play)" / "This computer: <what `env detect`
+   found>" / "A gaming PC" / Other. Phones: "A mid-range phone a few years old (recommended)" /
+   "Recent phones only" / Other. Recommend what the look and size can really reach, and say what a
+   weaker machine costs in detail. Never assume this computer.
+
 Store them as `game.platform.profiles` (one per device: `device` `pc` or `mobile`,
-`orientation`, `resolutions`) and `game.targets`; the brief gets the same `platform`. "You
+`orientation`, `resolutions`, `lowest_hardware`) and `game.targets`; the brief gets the same `platform`. "You
 decide" gives one PC profile, landscape, `1920x1080`.
 
 ## 8. Playing together (game.multiplayer)
@@ -271,5 +283,5 @@ before `design-pillars`.
 
 Read back the answers as a short paragraph, the recommended engine with one reason, and the
 tools to install. Mark each inferred answer "I assumed ..., because you said ..." and each
-decided one "I chose ...", so the person sees what they did not say and can change it. Close with a card: "Start with this plan (recommended)" / "Change an answer" /
+decided one "I chose ...", and say what the game includes and what it leaves out, so the person sees what they did not say and can change it. Close with a card: "Start with this plan (recommended)" / "Change an answer" /
 "Other: tell me what to adjust". Nothing is installed before that yes.

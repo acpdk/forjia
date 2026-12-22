@@ -4,10 +4,10 @@ Contents: why the first message matters, what to put in it, a template to copy, 
 other prompts, what to leave out.
 
 "Make me a game" works: the kickoff (`gamedev-start`) reads the message, however short, for
-what it says, what it implies and the goal behind it, decides what it can, and asks only the
-few cards that would change the game (at most four in one prompt). Everything else is read back
-on the start card, where one tap changes any answer. A first message that already answers
-those cards does better: fewer guesses, often no key questions at all. The answers become
+what it says, what it implies and the goal behind it, and asks every doubt that is left, up to
+four cards per prompt. "You decide the rest" ends the questions whenever you like. The start card
+reads everything back, and one tap changes any answer. You decide what the game includes; a first
+message that says it gets fewer questions. The answers become
 `.forjia/brief.json`, and every task, review and the final report are judged against it.
 
 Write in any language. Answers do not need to follow the template's order or labels; the
@@ -27,9 +27,9 @@ In order of how much each changes the game:
 | Look | Your words, plus a style family if you know one (pixel art, low poly, toon, hand-painted, realistic...); a reference from outside games; whether you have captures for `docs/style-references/` | `art_style`, `style_family` |
 | AAA look | Say "AAA" or "triple A" in so many words if you want it. It needs realistic 3D, and the report gives the measured gap per level | `visual_target` |
 | Size | jam, indie, aa or aaa | `scope` |
-| Device | PC or mobile (or both, each designed for its own), the screens (the first is the UI base), how a phone is held, where people get it | `platform`, `targets` |
-| Content | Number of levels, story or none, enemies, combat, economy, multiplayer, languages, store pages | `content` |
-| Engine | Only if you have a preference; otherwise it is recommended from your computer and the game | `engine` |
+| Device | PC or mobile (or both, each designed for its own), the screens (the first is the UI base), how a phone is held, the most modest machine it must run on, where people get it | `platform`, `targets` |
+| Content | Number of levels, story or none, cinematics (none, a short intro and ending, or full), voices, enemies, combat, economy, multiplayer, music, sound effects, languages, store pages. Any size may have any part, and "no music" is respected | `content` |
+| Engine | Only if you have a preference; otherwise it is proposed from the game, its platforms and what is installed on your computer | `engine` |
 | Polish and tokens | Polish: later (default: first a complete, playable game, then rounds when you say "polish it") or before delivering, with arcade, overdrive, insane or ultra passes. Tokens: maximum, balanced or minimum (model tier and review rounds, [MODELS.md](MODELS.md)) | `polish`, `effort`, `budget` |
 | Permissions | Install free tools or not; asset services whose free key you set as an environment variable; paid generators and a budget; control of your screen for editor-only steps | `allowed` |
 | Finished | Two or three checks a bot or a tool can measure: plays from title to ending, session length, frame rate on this computer | `acceptance` |
@@ -59,7 +59,8 @@ Look: <your words>, <style family>, like <a film, painter or craft>. Captures: y
 
 Size: jam | indie | aa | aaa.
 Device: PC at 1920x1080 (+ other screens) | mobile, portrait | landscape. Stores: ...
-Content: <N> levels, story yes | no, enemies, combat, economy, multiplayer, languages, store pages yes | no.
+Weakest machine it must run on: ...
+Content: <N> levels, story yes | no, cinematics none | short | full, voices, music, enemies, combat, economy, multiplayer, languages, store pages yes | no.
 Engine: you decide | <engine>.
 Polish: later | before delivering (arcade | overdrive | insane | ultra). Tokens: balanced | maximum | minimum.
 Permissions: install free tools yes | no; asset keys yes | no; paid tools no | budget <amount>; screen control no | yes.
@@ -67,7 +68,7 @@ Finished when: <check 1>; <check 2>; <check 3>.
 Never: ...
 ```
 
-Leave out any line you do not care about: the kickoff decides it from the rest of your message and shows it on the start card, where you can change it.
+Leave out any line you like: the kickoff infers it when your words settle it, and asks when they do not.
 
 ## A full example
 

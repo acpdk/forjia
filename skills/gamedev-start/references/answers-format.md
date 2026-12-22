@@ -47,11 +47,14 @@ Notes:
 - `budgets`: start values per scope come from `scope-and-milestones`; omit them at jam scope.
 - `game.platform`: one profile per device from the device and screen cards; the default is one
   PC profile, landscape, `1920x1080`. A mobile profile names its orientation and at least two
-  screen shapes (`platform-profile`).
+  screen shapes (`platform-profile`). `lowest_hardware` is the most modest machine the game must
+  run well on, in the person's words.
 - `game.style_family`: one family from `art-style-profiles` that suits `game.dims`; `art_style`
   keeps the person's own words.
 - `game.deliverable`: `full-game`, `demo`, `tech-demo` or `prototype`, as the person asked
   (`game-completion`). Missing means `full-game`.
+- `game.music`, `game.sfx`: only in guided mode, and only `false`, when the person asked for a game
+  without them; `game.left_out_asked` quotes their words. One-shot runs use the brief instead.
 - `milestone`: always `concept` for a new game.
 - `collaboration`: `{"mode": "oneshot"}` after a one-shot kickoff, `{"mode": "phased"}` after
   a kickoff that chose stops at the end of each phase; guided mode uses

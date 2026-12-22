@@ -23,9 +23,15 @@ else in the skill still applies. Every "one-shot run" in a skill means both mode
   phase stops of a `phased` run: only the orchestrator asks, only at a stop task of the plan,
   and only that stop's key questions (`game-orchestrator` step 3). Workers never ask.
 - Outside those stops, once `.forjia/brief.json` exists, no skill, worker or orchestrator asks
-  the person anything.
+  the person anything. That is why the kickoff leaves no doubt open: a brief with a choice nobody
+  settled goes back to `gamedev-start` before the plan.
+- What the game includes is the person's: never add a part the brief leaves out, or drop one it
+  includes, because the genre, the scope or a default says so. `constraints` binds every task: skip
+  a task that only makes something it rules out (an essential one gets a version without it,
+  `add --replaces`). A doubt that appears later takes the reading closest to their words and goes in the report.
 - A message from the person during the run is new input, not an interruption: record it in the
-  brief's `notes`, add the tasks it needs with `orchestrate.py add`, and keep going.
+  brief's `notes`, update `content` and `settled` when it changes what the game includes, add the
+  tasks it needs with `orchestrate.py add`, skip the ones it removes, and keep going.
 
 ## Decisions
 
@@ -47,7 +53,10 @@ else in the skill still applies. Every "one-shot run" in a skill means both mode
 
 - Music and sound are half of the game. Every game state in `docs/audio-map.json` has its music
   (title, every level, ending) unless the map gives a reasoned silence, and every event has its
-  sound. No skill's depth table, scope or effort level makes music optional.
+  sound. No skill's depth table, scope or effort level makes music optional. Only the person can
+  leave music or sound effects out, in their own words (`content.music` or `content.sfx` `false`,
+  `settled` `said` or `asked`): then the plan has no such tasks, the audio map gives each state
+  its silence or no events, and the gates ask for none.
 - The style bible is the one direction for everything the player sees and hears: art, scenery,
   characters, effects, UI, music and sound follow its Palette, Sound, Music and Cohesion
   sections. A part that is good alone but looks or sounds like another game is redone.
