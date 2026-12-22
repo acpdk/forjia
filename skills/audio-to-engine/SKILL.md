@@ -67,6 +67,11 @@ bot run stands in for the person.
 5. **3D sources.** Mono files on 3D players/emitters with an attenuation (distance) curve; 2D
    for UI and music. Check the panning by running the game (`forjia engine run`); ask the
    listen card.
+   In three.js copy [sound-scene.js](assets/threejs/sound-scene.js) (Web Audio only) into the
+   game: it places each sound for headphones, never repeats a take twice running, crossfades beds,
+   ducks them, pauses, and gives everything the echo of one place. It wants the dry sounds
+   and the room of `audio-sfx` (`sfx_kit.py --dry`, `sfx_room.py make`): the manifest is in the file's
+   header. Call `listen` every frame.
 6. **Variation containers.** Ask the variation card. Footsteps, impacts: engine random containers (Godot
    AudioStreamRandomizer, Unity a script picking clips with random pitch, Unreal Sound Cue with
    Random and Modulator nodes or MetaSounds).
@@ -145,6 +150,8 @@ about 200 KB each even when idle.
 - **The game ships silent in a state** (no music on the title, a level with only effects) → a
   cue was never assigned or never started → every state in the audio map; `check_audio_map.py
   play` on a full run from title to ending.
+- **A web game that beeps** → sounds written with oscillators in the code → play files;
+  `check_sound_sources.py` (`audio-sourcing`) refuses it in a realistic game.
 - **No sound at all in the browser** → the `AudioContext` stays suspended until a user gesture →
   resume it on the first input; the bot's first action is a real input event.
 
@@ -155,6 +162,7 @@ about 200 KB each even when idle.
 - `assets/audio-import-settings.json`: settings per engine and class (read by the script).
 - `scripts/audio_import_plan.py`: probe, classify, recommend and flag; `--engine`, `--spatial-prefixes`.
 - `scripts/check_audio_map.py`: `plan`, `files`, `play`; the audio map and the bot proof (step 8).
+- `assets/threejs/sound-scene.js`: placed sound, beds and one shared echo for a web game (step 5).
 - [audio map example](assets/audio-map.json): the format of step 8.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.
 

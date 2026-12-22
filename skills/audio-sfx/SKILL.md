@@ -2,8 +2,8 @@
 name: audio-sfx
 description: >
   Produces game sound effects and ambience with no window and nothing installed: retro presets, a
-  layered sound kit (55 recipes in chip, retro, designed and realistic finishes), CC0 sources and supplied
-  recordings cleaned with ffmpeg and sox, trimming, normalisation, variations and a naming scheme. Use when the user asks for
+  layered sound kit (chip, retro, designed and realistic finishes), its own library of real CC0
+  recordings with the echo of each place, and supplied recordings cleaned with ffmpeg and sox, trimming, normalisation, variations and a naming scheme. Use when the user asks for
   sounds, "a jump sound", footsteps, explosions, rain, UI clicks, or "the sounds are too loud or
   repetitive". Not for mixing levels in the game (use audio-mix) or music (use
   music-production).
@@ -58,8 +58,12 @@ bot run stands in for the person.
      art-source/audio/sfx/<thing>.json`, change its layers to the game's own sound with [the kit
      spec](references/sfx-kit-spec.md), then `build <spec> --out audio/source/<category>
      --finish <finish> --variations 4`. Every area also gets its ambience loop from here;
-   - realistic: CC0 libraries (`free-assets`) or supplied recordings first, then the kit with
-     `--finish realistic`.
+   - realistic, at every scope: never tones or noise made by the game's code. `sfx_kit.py list`
+     names the recipes made from recordings (steps, doors, breath, metal, creatures, water, places,
+     frights) and `list --takes` the takes your own specs can use. Build with `--finish realistic
+     --dry`, make the echo of each place once with `sfx_room.py make`, and play both with
+     `audio-to-engine`'s placed sound. What the library lacks (guns, vehicles, crowds, birds) comes
+     from CC0 libraries (`free-assets`) or supplied recordings: a spec takes any file as its `take`.
    Record source and
    licence in the asset plan.
 2. **Collect raw files** in `audio/source/<category>/` (never edited in place).
@@ -128,6 +132,10 @@ bot run stands in for the person.
   peak-normalise short sounds.
 - **Pitch-shifted variation sounds chipmunky** → shift too large → keep within ±200 cents;
   use different source takes for bigger differences.
+- **`recorded: false` in a realistic build** → no ffmpeg, or no recording for that recipe → install
+  ffmpeg (`forjia setup`), or find a CC0 take; synthesis does not pass for real.
+- **Real recordings that do not sound like one place** → each keeps the room it was recorded in, or
+  has none → build `--dry` and give all of them the same `sfx_room.py` echo.
 - **The kit's sound is recognisable from another game** → an unchanged recipe → change its
   materials, sizes and one signature layer to the bible's sound world.
 - **Open question "how should it sound?"** → a non-expert stalls → ask a card with concrete
@@ -142,7 +150,9 @@ bot run stands in for the person.
 - [naming](assets/naming.md): naming scheme and folder layout; copy into the project.
 - `scripts/sfx_batch.py`: trim, peak-normalise, variations, format; `--dry-run`.
 - `scripts/sfx_kit.py`: almost any effect or ambience loop from layers (`list`, `recipe`,
-  `build`), with `sfx_dsp.py` beside it; `--finish`, `--size`, `--distance`, `--space`, `--seed`.
+  `build`), with `sfx_dsp.py` and `sfx_takes.py` beside it; `--finish`, `--dry`, `--size`,
+  `--distance`, `--space`, `--seed`.
+- `scripts/sfx_room.py`: the echo of a room of a given size and surface, as one WAV (`list`, `make`).
 - [kit spec](references/sfx-kit-spec.md): read before writing or changing a kit spec.
 - `scripts/sfx_synth.py`: seeded sfxr-style presets to WAV; `--list`, `--variations`, `--seed`.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.

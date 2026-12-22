@@ -26,7 +26,7 @@ It does not reach consoles.
 | Physics, characters, vehicles | Rapier | `threejs-physics` |
 | Exact hits on detailed meshes | three-mesh-bvh | `threejs-physics` |
 | Paths for enemies | recast-navigation | `threejs-physics` |
-| Art, sound, music | ForjIA's own generators and Web Audio | `art-2d`, `model-sourcing`, `audio-sfx`, `music-production` |
+| Art, sound, music | ForjIA's own generators, its recordings and Web Audio | `art-2d`, `model-sourcing`, `audio-sfx`, `music-production` |
 | Desktop, phones | Electron, Capacitor | this skill |
 
 Install a library only when the game needs it: a puzzle or card game uses three.js and sound alone.
@@ -169,7 +169,8 @@ bot run stands in for the person.
 - **Run fails with "Chromium for Playwright"** → the browser is not downloaded → run
   `npx playwright install chromium` in the project, or set `FORJIA_CHROMIUM` to a Chrome binary.
 - **Audio silent in the browser** → browsers block sound until the first click or key → start
-  the `AudioContext` on the first input event.
+  the `AudioContext` on the first input event. For placed sound use `audio-to-engine`'s
+  `sound-scene.js`; do not write effects with oscillators unless the look is chip.
 - **Edits to `src/forjia/` lost** → that folder belongs to forjia → put game code in
   `src/scripts/` and `src/main.js`.
 
