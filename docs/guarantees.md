@@ -570,3 +570,10 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_vfx_check_vfx_sheet.py::test_every_effect_must_start_in_a_bot_run
 - Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_every_effect_recipe_has_a_shape_and_the_guide_names_it
 - Not tested: whether an effect looks good or is seen on the screen, and the three.js kit in a real browser (D64)
+
+## G53. A person built for a near camera has its own painted skin, cloth and hair, shaded corners and a face that blinks, and no build falls back to the plain finish without being asked
+
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_a_close_person_is_painted_shaded_and_blinks
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_bad_close_specs_are_refused
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_without_its_libraries_the_close_finish_stops_and_says_how_to_run
+- Not tested: how it looks and how fast it draws on a real graphics card; the first two tests need the model packs and are skipped in CI (D65)
