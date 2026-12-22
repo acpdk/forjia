@@ -72,9 +72,10 @@ fix task (autonomy contract in `game-orchestrator`).
    route that checks nothing before or after its input, or whose input changes nothing it checks.
 4. **Play every case once.** In a first, playable delivery (`delivery: playable` in
    `.forjia/plan.json`) the cases `limit.*`, `combo.*` and `flow.rapid-input` may wait for the
-   polish round: pass `--delivery playable` to `check`, which marks them `later`. For each route:
-   `forjia play run docs/qa/cases/<id>.json --out .forjia/bot-runs/<task id>/<id>`, with
-   `--render` on menu cases so a failure leaves `_failure.png`. In a polished
+   polish round: pass `--delivery playable` to `check`, which marks them `later`. All in one
+   command: `forjia play run docs/qa/cases/*.json --out .forjia/bot-runs/<task id>`. It plays
+   them side by side and lists every failure, grouped by cause; add `--render` when a failure
+   needs its picture and the engine is not the browser. In a polished
    delivery, once per device profile of `docs/platform.json` when the profiles use different controls (copy the routes per profile
    with that profile's controls).
 5. **Check.** `python scripts/qa_cases.py check docs/qa/test-plan.json --runs
@@ -84,8 +85,9 @@ fix task (autonomy contract in `game-orchestrator`).
    step, expected and actual state, the capture, and the steps to reproduce. In a one-shot run
    each issue goes to the orchestrator under `requests`, which adds a fix task with
    `--feeds <this task>`. Fix the game, not the route; change a route only when a fresh reviewer
-   agrees the route was wrong. Replay the case into a new run folder,
-   with the other cases of the mechanic or screen you changed, never the whole plan. After two
+   agrees the route was wrong. Read the whole list first and fix every cause in one pass, then
+   build once and repeat the command of step 4 with `--pending`: it replays the cases that have
+   not passed. Replay too the cases of the mechanic or screen you changed, never the whole plan. After two
    fixes that did not work, make the feature simpler, or remove it with its design entry when it
    is not a core mechanic.
 7. **Keep the plan current.** `python scripts/qa_cases.py plan ... --check` exits 1 when the
@@ -104,7 +106,7 @@ fix task (autonomy contract in `game-orchestrator`).
 | Menu press | one `press` per button, then an `expect` on `ui.screen` or `ui.focus` | common practice |
 | Rapid input | accept and back alternately, 20 presses one tick apart | common practice |
 | Fix rounds per case | 2, then simplify or remove the feature | common practice |
-| Failure capture | `--render` on every menu case | a failed menu step is understood from a picture |
+| Failure capture | `--render` on every menu case (the browser always captures) | a failed menu step is understood from a picture |
 | Cases per mechanic | one for the rule; core mechanics add one for its limits | common practice |
 | Run folder | `.forjia/bot-runs/<task id>/<case id>` | `playthrough-bot` layout |
 
@@ -136,7 +138,8 @@ fix task (autonomy contract in `game-orchestrator`).
 | "the game reports no player.position" on a menu case | Old route with `controls.move` | Leave `controls.move` out of a route that never walks; the bot then skips calibration |
 | The hooks answer only inside a level | The hooks node sits in the level scene | Put it in an autoload or the main scene and report `ui.screen` everywhere |
 | The plan misses a new button | The button was added to the scene, not to `docs/menu-flow.json` | Update the menu flow, rerun `plan`; `plan --check` fails until you do |
-| QA takes longer than building the game | The whole plan replayed after each fix and in several tasks | Play it once in the `feature-qa` task, replay only failed and touched cases |
+| QA takes longer than building the game | One case played, read and fixed at a time, or the whole plan replayed after each fix | One command for all the cases, all the causes fixed together, then `--pending` |
+| The worker writes a second test script (Playwright, Node) beside the cases | It wants more proof | The bot already plays, captures and measures; nothing else counts in the delivery gate |
 | An old run passes a changed route | Runs were matched by name only | `check` compares the played `route.json` with the current route and asks for a new run |
 | Retry starts with the player dead or still moving | State and held input not reset on retry | `flow.game-over-retry` expects full health and a still player after Retry |
 | QA "passed" in 1 s with goals like `scored` or `audioOK` | The worker wrote its own check and its own goals instead of this plan | Only the plan generated from the design files counts; the delivery gate ignores any other pass file |

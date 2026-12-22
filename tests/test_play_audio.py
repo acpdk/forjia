@@ -97,7 +97,7 @@ def test_the_web_probe_tells_music_from_beeps(tmp_path, forjia, mode, at_least, 
     route = project / "route.json"
     route.write_text(json.dumps({
         "level": "level-01", "start": "index.html", "goal": {"level.complete": True},
-        "controls": {"start": "Enter"}, "timeout_s": 30,
+        "sound": True, "controls": {"start": "Enter"}, "timeout_s": 30,
         "steps": [{"press": "Enter"}, {"wait": {"level.complete": True}, "timeout_s": 10}]}),
         encoding="utf-8")
     code, envelope = forjia("play", "run", route, "--engine", "web", "--project", project,
@@ -113,6 +113,8 @@ def test_the_probe_is_injected_before_the_game_and_cannot_be_replaced():
     bridge = (BRIDGES / "web_bridge.mjs").read_text(encoding="utf-8")
     assert bridge.index("addInitScript(PROBE)") < bridge.index("page.goto(url)")
     assert "audio: window.__forjia_audio()" in bridge
+    # The probe keeps real time: it must reach the page before the clock that replaces its timers.
+    assert bridge.index("addInitScript(PROBE)") < bridge.index("page.clock.install()")
     probe = (BRIDGES / "web_audio_probe.js").read_text(encoding="utf-8")
     assert "writable: false" in probe and "configurable: false" in probe
 

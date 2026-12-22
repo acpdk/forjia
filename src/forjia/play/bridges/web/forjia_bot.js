@@ -1,6 +1,7 @@
 // What the forjia bot may read from a browser game. Import it in a debug build and fill the
-// three functions from your game; the bridge only calls them. step(frames) is optional:
-// with it the game advances exactly that many frames per bot tick (lockstep).
+// three functions from your game; the bridge only calls them. step(frames) is optional: with it
+// the game advances exactly that many frames per bot tick. Delete it when the game keeps its own
+// loop (the three.js template does): the bridge then moves the page's clock, just as fast.
 const events = [];
 
 export function installForjiaBot(game) {

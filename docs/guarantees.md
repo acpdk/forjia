@@ -611,3 +611,14 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_task_gate.py::test_a_brief_with_an_unknown_guidance_is_refused
 - Test: tests/test_flow.py::test_an_agent_stuck_on_the_same_problems_gets_only_the_first
 - Not tested: which guide gives each model the best game for its tokens (D67)
+
+## G57. A test round is one command: every failure of the round comes back at once, only what has not passed is replayed, and a browser game is not waited for in real time
+
+- Test: tests/test_play_batch.py::test_every_failure_comes_back_at_once_grouped_by_its_cause
+- Test: tests/test_play_batch.py::test_pending_replays_only_what_has_not_passed_and_keeps_the_history
+- Test: tests/test_play_batch.py::test_a_name_with_a_number_is_not_the_history_of_another_route
+- Test: tests/test_play_batch.py::test_seeds_play_a_random_route_many_times_and_losing_is_a_result
+- Test: tests/test_play_batch.py::test_only_the_title_to_ending_route_measures_sound_by_default
+- Test: tests/test_play_batch.py::test_a_minute_of_a_browser_game_is_played_in_seconds
+- Test: tests/test_play_batch.py::test_a_game_that_waits_for_a_css_transition_is_played_again_in_real_time
+- Not tested: how much shorter a whole run of a small model becomes (D68)
