@@ -148,7 +148,7 @@ def test_batches_never_share_owned_paths(tmp_path):
 
 
 def test_ownerless_task_runs_alone(tmp_path):
-    _, plan = init(tmp_path, brief_of("jam-2d-web"))
+    _, plan = init(tmp_path, dict(brief_of("jam-2d-web"), polish="now"))
     data = load(plan)
     for task in data["tasks"]:
         if task["phase"] not in ("polish", "release"):
@@ -284,7 +284,7 @@ def test_replanned_failed_task_gets_its_review_rounds_back(tmp_path):
 
 
 def test_replacement_tasks_hold_back_the_dependents(tmp_path):
-    _, plan = init(tmp_path, brief_of("jam-2d-web"))
+    _, plan = init(tmp_path, dict(brief_of("jam-2d-web"), polish="now"))
     split = {"id": "mechanics-core-only", "phase": "design", "role": "designer",
              "title": "Mechanics for the core verb only", "owns": ["docs/mechanics-core.md"],
              "depends": ["pillars"], "accept": ["mechanics-design review gate passes"]}
@@ -336,6 +336,7 @@ def test_engine_content_folder_prefixes_game_content(tmp_path):
 def test_effort_defaults_by_scope_and_dates_must_be_real(tmp_path):
     brief = copy.deepcopy(brief_of("jam-2d-web"))
     del brief["effort"]
+    brief["polish"] = "now"
     _, plan = init(tmp_path / "a", brief)
     data = load(plan)
     assert data["effort"] == "arcade"
@@ -540,6 +541,8 @@ def test_systems_build_alongside_production(tmp_path):
     assert "save" in started and "level-progression" in started
     production = {i for i, t in tasks.items() if t["phase"] == "production"}
     assert production <= set(tasks["integration"]["depends"])
+    _, plan = init(tmp_path / "now", dict(brief_of("indie-2d-godot"), polish="now"))
+    tasks = {t["id"]: t for t in load(plan)["tasks"]}
     # Performance runs beside the full playtest; the release build waits for both.
     assert "full-playtest" not in tasks["performance"]["depends"]
     assert {"performance", "full-playtest"} <= set(tasks["release-build"]["depends"])
@@ -556,8 +559,12 @@ def test_every_plan_tests_every_mechanic_and_menu_before_release(tmp_path, brief
     assert "test-plan" in tasks["integration"]["depends"]
     assert "feature-qa" in tasks["release-build"]["depends"]
     assert "feature-qa" in tasks["final-review"]["depends"]
-    for task_id in ("test-plan", "integration", "feature-qa", "final-review"):
+    for task_id in ("test-plan", "feature-qa"):
         assert any("qa_cases.py check" in a for a in tasks[task_id]["accept"]), task_id
+    # the whole plan is played once per delivery, not again in every task
+    played = [t for t in tasks if any("qa_cases.py check" in a and "--routes-only" not in a
+                                      for a in tasks[t]["accept"])]
+    assert played == ["feature-qa"]
     assert any("--check" in a for a in tasks["feature-qa"]["accept"])
 
 
@@ -627,7 +634,7 @@ def test_one_shot_plans_have_no_phase_stops(tmp_path):
 
 
 def test_phased_run_stops_after_key_phases_and_waits_for_the_answers(tmp_path):
-    brief = dict(brief_of("indie-2d-godot"), mode="phased")
+    brief = dict(brief_of("indie-2d-godot"), mode="phased", polish="now")
     _, plan = init(tmp_path, brief)
     data = load(plan)
     tasks = {t["id"]: t for t in data["tasks"]}
@@ -697,7 +704,8 @@ def test_trial_designs_the_whole_game_but_builds_a_few_levels(tmp_path, reach, b
 
 
 def test_extend_grows_a_finished_trial_without_redoing_it(tmp_path):
-    brief = dict(brief_of("indie-2d-godot"), reach="one-level", mode="phased")
+    brief = dict(brief_of("indie-2d-godot"), reach="one-level", mode="phased",
+                 polish="now")
     brief_path, plan = init(tmp_path, brief)
     drive(plan)
     code, out = run("report", plan, "--brief", brief_path, "--out", tmp_path / "report.md")
@@ -1014,3 +1022,57 @@ def test_extending_a_trial_rewrites_its_contract(tmp_path):
     tasks = {t["id"]: t for t in load(plan)["tasks"]}
     assert "completion-contract-full" in tasks["integration"]["depends"]
     assert tasks["completion-contract-full"]["owns"] == ["docs/completion.json"]
+
+
+def test_the_first_delivery_is_playable_and_leaves_polish_for_later(tmp_path):
+    brief_path, plan = init(tmp_path, brief_of("indie-2d-godot"))
+    data = load(plan)
+    tasks = {t["id"]: t for t in data["tasks"]}
+    assert data["delivery"] == "playable"
+    assert not [i for i in tasks if i.startswith("polish-")] and "full-playtest" not in tasks
+    for task_id in ("soul-review", "platform-review", "feature-qa", "performance"):
+        assert tasks[task_id]["depends"] == ["integration"], task_id
+    assert any("--delivery playable" in a for a in tasks["feature-qa"]["accept"])
+    code, out = run("polish", plan, "--brief", brief_path)
+    assert code == 2 and "deliver the playable game first" in out["summary"]
+    # what a finished game needs is still essential in the first delivery
+    assert {"music", "integration", "feature-qa", "soul-review", "final-review"} <= {
+        i for i, t in tasks.items() if t["essential"]}
+
+
+def test_a_polish_round_improves_a_delivered_game_and_repeats(tmp_path):
+    brief_path, plan = init(tmp_path, brief_of("indie-2d-godot"))
+    drive(plan)
+    before = load(plan)
+    code, out = run("polish", plan, "--brief", brief_path, "--dry-run")
+    assert code == 0 and load(plan) == before
+    code, out = run("polish", plan, "--brief", brief_path)
+    assert code == 0, out
+    assert set(out["data"]["added"]) == {"polish-01", "polish-02", "polish-03", "full-playtest"}
+    assert {"feature-qa", "soul-review", "platform-review", "performance", "release-build",
+            "final-review"} <= set(out["data"]["reopened"])
+    data = load(plan)
+    tasks = {t["id"]: t for t in data["tasks"]}
+    assert data["delivery"] == "polished"
+    assert tasks["integration"]["status"] == tasks["level-01"]["status"] == "done"
+    assert any("--delivery polished" in a for a in tasks["feature-qa"]["accept"])
+    assert "full-playtest" in tasks["release-build"]["depends"]
+    assert run("check", plan)[0] == 0
+    started = drive(plan)
+    assert started[:3] == ["polish-01", "polish-02", "polish-03"]
+    assert started[-1] == "final-review" or "final-review" in started[-2:]
+    code, out = run("polish", plan, "--brief", brief_path, "--effort", "arcade")
+    assert code == 0, out
+    assert out["data"]["added"][0] == "polish-04" and out["data"]["added"][-1] == "polish-11"
+    assert "full-playtest" in out["data"]["reopened"]
+    assert drive(plan)[0] == "polish-04"
+
+
+def test_extending_a_playable_trial_adds_no_passes(tmp_path):
+    brief_path, plan = init(tmp_path, dict(brief_of("indie-2d-godot"), reach="one-level"))
+    drive(plan)
+    code, out = run("extend", plan, "--brief", brief_path)
+    assert code == 0, out
+    assert not [i for i in out["data"]["added"] if i.startswith("polish-")]
+    assert "feature-qa" in out["data"]["reopened"]
+    drive(plan)

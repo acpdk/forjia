@@ -80,7 +80,9 @@ after a death, so the test plan (`feature-qa`) has one case per mechanic, mechan
 combination, menu screen, button, cancel and game flow, each a bot route that checks the state
 before and after the input. Write expectations from the design files (`docs/mechanics.json`,
 `docs/menu-flow.json`), never from what the game does now, and file every failing case as an
-issue under `requests`. Never write your own check script, route goals or pass file
+issue under `requests`. Play each case once; after a fix replay only the failed cases and those of
+what changed. In a first, playable delivery a flaw that does not stop play goes to
+`docs/debt.md`, not to a fix task. Never write your own check script, route goals or pass file
 (`.forjia/qa.json`) and call the game tested: only the feature-qa plan, its bot runs and
 `docs/qa/coverage.md` count, and release-checklist's `delivery_gate.py` rereads them. In the soul and cohesion review, put the captures of the title, every level, the
 HUD, the menus and the ending side by side with every music cue and the effects, and judge each

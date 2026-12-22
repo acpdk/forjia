@@ -30,7 +30,7 @@ In order of how much each changes the game:
 | Device | PC or mobile (or both, each designed for its own), the screens (the first is the UI base), how a phone is held, where people get it | `platform`, `targets` |
 | Content | Number of levels, story or none, enemies, combat, economy, multiplayer, languages, store pages | `content` |
 | Engine | Only if you have a preference; otherwise it is recommended from your computer and the game | `engine` |
-| Polish and tokens | Polish: arcade, overdrive, insane or ultra (how many improvement passes). Tokens: maximum, balanced or minimum (model tier and review rounds, [MODELS.md](MODELS.md)) | `effort`, `budget` |
+| Polish and tokens | Polish: later (default: first a complete, playable game, then rounds when you say "polish it") or before delivering, with arcade, overdrive, insane or ultra passes. Tokens: maximum, balanced or minimum (model tier and review rounds, [MODELS.md](MODELS.md)) | `polish`, `effort`, `budget` |
 | Permissions | Install free tools or not; asset services whose free key you set as an environment variable; paid generators and a budget; control of your screen for editor-only steps | `allowed` |
 | Finished | Two or three checks a bot or a tool can measure: plays from title to ending, session length, frame rate on this computer | `acceptance` |
 | Limits | Anything the game must never do, in your words | `constraints` |
@@ -61,7 +61,7 @@ Size: jam | indie | aa | aaa.
 Device: PC at 1920x1080 (+ other screens) | mobile, portrait | landscape. Stores: ...
 Content: <N> levels, story yes | no, enemies, combat, economy, multiplayer, languages, store pages yes | no.
 Engine: you decide | <engine>.
-Polish: arcade | overdrive | insane | ultra. Tokens: balanced | maximum | minimum.
+Polish: later | before delivering (arcade | overdrive | insane | ultra). Tokens: balanced | maximum | minimum.
 Permissions: install free tools yes | no; asset keys yes | no; paid tools no | budget <amount>; screen control no | yes.
 Finished when: <check 1>; <check 2>; <check 3>.
 Never: ...
@@ -89,7 +89,7 @@ Look: warm lamp light against blue storms, low poly, like Edward Hopper's painti
 
 Size: indie. Device: PC at 1920x1080 and 2560x1440, Windows and Linux.
 Content: 5 levels, a short story, enemies but no combat, English and Spanish, no store pages.
-Engine: you decide. Polish: overdrive. Tokens: balanced.
+Engine: you decide. Polish: later. Tokens: balanced.
 Permissions: install free tools yes, asset keys no, paid tools no, screen control no.
 Finished when: it plays from the title screen to the ending; a first session lasts 20 minutes or
 more; steady 60 fps on this computer.
@@ -102,6 +102,7 @@ Never: gore.
 |---|---|
 | Carry on after the session ended | "continue the run" (same folder) |
 | Grow a finished test level into the whole game | "extend to the full game" |
+| Improve a delivered game | "polish it", or "polish it: the jump feels heavy" |
 | One change in a game you are steering step by step | the change in plain words, for example "the jump feels floaty" (`gamedev-router` picks the skills) |
 | A quick test of one mechanic, not a game | "prototype <mechanic> quickly" (`prototype-fast`) |
 | Improve a game that already exists | "improve this game", with what bothers you (`game-loop`) |

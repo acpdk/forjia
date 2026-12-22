@@ -1,7 +1,7 @@
-# Phased runs and extending a trial
+# Phased runs, extending a trial and polish rounds
 
 Read this only in a phased run when `next` returns a stop, or when the person asks to extend a
-trial to the full game. A one-shot run that is not extended never needs it.
+trial to the full game or to polish a delivered game. Any other one-shot run never needs it.
 
 ## Phase stop
 
@@ -21,12 +21,27 @@ never ask a detail: the rest you decide and record.
 Append "extended to the full game" and the date to the brief's `notes`,
 then `orchestrate.py extend .forjia/plan.json --brief .forjia/brief.json --dry-run`, then
 without `--dry-run`. It adds the missing levels (from the progression already written for
-every level), a new set of improvement passes and the store page when the brief asks for
+every level), new improvement passes (only when the trial was polished) and the store page when the brief asks for
 one, and reopens only what must replay with the bigger game: scenery for the new levels,
 integration, reviews, builds, and in a phased run the later phase stops, which the new
 passes wait for. It also adds `completion-contract-full`: the trial closed like a demo, so
 `docs/completion.json` is rewritten for the full game before anything else (`forjia flow` holds
 game code until it is). Finished levels, art, music and passes stay done.
+
+## Polish round
+
+Only on a delivered game (`final-review` done), and only when the person asks.
+
+1. `git tag forjia/delivered-<n>` first, so the playable game is always one step away.
+2. How many passes: from their words ("a quick polish" 3, "polish it well" 8), else 3. Do not ask.
+   `orchestrate.py polish .forjia/plan.json --brief .forjia/brief.json --effort quick --dry-run`,
+   then without `--dry-run`. It adds the passes and the full playtest, and reopens `feature-qa`
+   (now with every case), the reviews, the performance check and the builds. Levels, art and
+   music stay done.
+3. Each thing the person named ("the jump feels heavy") is a task before the passes:
+   `orchestrate.py add ... --feeds <the first new pass>`. The passes start with the flaws in
+   `docs/debt.md` and the cases marked `later` in `docs/qa/coverage.md`.
+4. When the round is delivered, stop and say what changed. The person decides on another round.
 
 ## Gotchas
 

@@ -376,3 +376,14 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_orchestrator.py::test_the_brief_says_what_was_asked_for
 - Test: tests/skills/test_game_orchestrator.py::test_a_small_request_gets_a_small_plan_that_finishes
 - Not tested: whether the ending satisfies a player, and a real run with a model (D43)
+
+## G36. The first delivery is a complete, playable game without open-ended QA: each case is played in one task, improvement passes and the finest cases wait for a polish round the person asks for, and that round is repeatable and asks for every case
+
+- Test: tests/skills/test_game_orchestrator.py::test_the_first_delivery_is_playable_and_leaves_polish_for_later
+- Test: tests/skills/test_game_orchestrator.py::test_every_plan_tests_every_mechanic_and_menu_before_release
+- Test: tests/skills/test_game_orchestrator.py::test_a_polish_round_improves_a_delivered_game_and_repeats
+- Test: tests/skills/test_game_orchestrator.py::test_extending_a_playable_trial_adds_no_passes
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_the_first_delivery_may_leave_rapid_input_for_the_polish_round
+- Test: tests/skills/test_feature_qa_qa_cases.py::test_a_playable_delivery_leaves_only_the_finer_cases_for_later
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_the_first_delivery_still_needs_every_mechanic_screen_and_button
+- Not tested: how long a real run with a model takes, and whether the model keeps to two fixes per case (D45)

@@ -249,3 +249,38 @@ def test_a_card_without_progression_is_blocked(tmp_path):
     code, out = gate(root)
     assert code == 1
     assert any("progression: at least" in p for p in out["data"]["checks"]["depth"]["problems"])
+
+
+def forget(root, prefix: str) -> None:
+    """Drop the bot runs of the cases whose id starts with prefix, and rewrite the report."""
+    for folder in (root / ".forjia/bot-runs/feature-qa").glob(f"{prefix}*"):
+        shutil.rmtree(folder)
+    qa(root, "check", "docs/qa/test-plan.json", "--runs", ".forjia/bot-runs",
+       "--delivery", "playable", "--report", "docs/qa/coverage.md")
+
+
+def test_the_first_delivery_may_leave_rapid_input_for_the_polish_round(tmp_path):
+    root = make_project(tmp_path)
+    forget(root, "flow.rapid-input")
+    for plan in (None, {"delivery": "playable"}):
+        if plan:
+            write(root / ".forjia/plan.json", plan)
+        code, out = gate(root)
+        assert code == 0, out
+        later = out["data"]["checks"]["feature_qa"]["later"]
+        assert "flow.rapid-input" in later
+    # after a polish round, and in a plan from before the field, every case counts
+    for plan in ({"delivery": "polished"}, {"tasks": []}):
+        write(root / ".forjia/plan.json", plan)
+        code, out = gate(root)
+        assert code == 1
+        assert any("flow.rapid-input" in p for p in problems(out, "feature_qa"))
+
+
+def test_the_first_delivery_still_needs_every_mechanic_screen_and_button(tmp_path):
+    for prefix in ("mech.", "screen.", "item.", "flow.boot-to-play"):
+        root = make_project(tmp_path / prefix.strip("."))
+        forget(root, prefix)
+        code, out = gate(root)
+        assert code == 1, prefix
+        assert any(prefix in p for p in problems(out, "feature_qa")), prefix

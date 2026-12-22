@@ -18,6 +18,9 @@ Subcommands (each prints one JSON object with --json):
   extend PLAN --brief B        grow a trial (one level or a few) into the full game: add the
                                missing levels and passes, reopen what must replay; nothing
                                finished is rebuilt
+  polish PLAN --brief B [--effort E]
+                               a polish round on a delivered game: add improvement passes and
+                               the full QA, reopen the reviews and builds; repeatable
   models PLAN [--host H]       model tier and effort of each role for the run's token budget
                                (Models table of references/roles.md), with the host's models
   status PLAN [--progress MD]  counts per phase, milestone reached, and the progress file
@@ -81,8 +84,15 @@ TRIAL_LEVELS = {"one-level": 1, "few-levels": 3}  # few: enough to show the prog
 DELIVERABLES = ("full-game", "demo", "tech-demo", "prototype")
 SMALL = ("tech-demo", "prototype")
 WHOLE = ("full-game", "demo")  # template tasks with no `when.deliverable` are for these
+# later: the first delivery is complete and playable, with no improvement passes; a polish round
+# follows when the person asks (`polish`). now: the passes run before the first delivery.
+POLISH = ("later", "now")
+DELIVERIES = {"later": "playable", "now": "polished"}  # what the delivery gate asks for
+ROUND_EFFORT = "quick"  # passes of a polish round when the person did not choose: short, repeatable
 PASS_RE = re.compile(r"^polish-(\d+)$")
 LEVEL_RE = re.compile(r"^level-\d+$")
+ROUTES_LINE = ("a route in docs/qa/cases/ for each case docs/qa/coverage.md marked later, written "
+               "before the cases are played")
 EXTEND_REOPEN = ("environment-art",)  # built for the trial's levels, redone for the new ones
 SOUL_KEYS = ("seed", "core_emotion", "odd_rule")
 DIMS = ("2d", "2.5d", "3d")
@@ -205,6 +215,15 @@ def reach_of(brief: dict) -> str:
     return brief.get("reach") or "full"
 
 
+def polish_of(brief: dict) -> str:
+    return brief.get("polish") or "later"
+
+
+def delivery_of(plan: dict) -> str:
+    """playable or polished. A plan from before this field always ran its passes."""
+    return plan.get("delivery") or "polished"
+
+
 def deliverable_of(brief: dict) -> str:
     return brief.get("deliverable") or "full-game"
 
@@ -238,7 +257,8 @@ def brief_problems(brief) -> list[str]:
         found.append("'game' must be lowercase words joined by hyphens, as in game.yaml")
     if "effort" in brief and brief["effort"] not in EFFORTS:
         found.append(f"'effort' must be one of {', '.join(EFFORTS)}; got {brief['effort']!r}")
-    for key, allowed in (("mode", MODES), ("reach", REACHES), ("budget", BUDGETS)):
+    for key, allowed in (("mode", MODES), ("reach", REACHES), ("budget", BUDGETS),
+                         ("polish", POLISH)):
         if key in brief and brief[key] not in allowed:
             found.append(f"'{key}' must be one of {', '.join(allowed)}; got {brief[key]!r}")
     trial = TRIAL_LEVELS.get(brief.get("reach"))
@@ -410,6 +430,9 @@ def applies(when: dict, brief: dict) -> bool:
         elif key == "deliverable":
             if deliverable_of(brief) not in value:
                 return False
+        elif key == "polish":
+            if polish_of(brief) not in value:
+                return False
         elif key == "visual_target":
             if brief.get("visual_target") not in value:
                 return False
@@ -487,6 +510,7 @@ def make_task(row: dict, task_id: str, number: str, depends: list[str], brief: d
         "owns": [rooted(p.replace("{n}", number), content_root(brief)) for p in row["owns"]],
         "depends": list(dict.fromkeys(depends)),
         "accept": [a.replace("{n}", number).replace("{content}", content_root(brief))
+                   .replace("{delivery}", DELIVERIES[polish_of(brief)])
                    for a in accept_lines(row["accept"], brief)],
         "human": bool(row.get("human", False)),
         "essential": bool(row.get("essential", False)),
@@ -537,11 +561,12 @@ def build_plan(brief: dict, template: dict) -> dict:
             for dep in row.get("depends", []):
                 if dep in instances:
                     depends += instances[dep]
+                elif dep in every:
+                    continue  # this brief does not need that task
                 elif dep in PHASES:
                     depends += [t for r in rows if r["phase"] == dep for t in instances[r["id"]]]
-                elif dep not in every:
+                else:
                     raise InputError(f"template task {row['id']}: unknown dependency {dep!r}")
-                # a dependency on a template task this brief does not need is dropped
             if row.get("chain") and index:
                 depends.append(instances[row["id"]][index - 1])
             tasks.append(make_task(row, task_id, number, depends, brief))
@@ -550,6 +575,7 @@ def build_plan(brief: dict, template: dict) -> dict:
     return {"game": brief["game"], "scope": brief["scope"], "effort": effort_of(brief),
             "mode": mode_of(brief), "reach": reach_of(brief),
             "deliverable": deliverable_of(brief),
+            "delivery": DELIVERIES[polish_of(brief)],
             "levels_total": total_levels(brief), "content_root": content_root(brief),
             "budget": budget_of(brief), "created": now(),
             "max_attempts": ATTEMPTS[budget_of(brief)],
@@ -557,11 +583,59 @@ def build_plan(brief: dict, template: dict) -> dict:
             "tasks": tasks, "log": []}
 
 
+def add_passes(plan: dict, brief: dict, template: dict, effort: str, ids: set) -> list[dict]:
+    """New improvement passes numbered after the last one. Whatever waited for the last pass,
+    or for the wired game when there was none, waits for the new ones."""
+    passes = sorted((t for t in plan["tasks"] if PASS_RE.match(t["id"])),
+                    key=lambda t: int(PASS_RE.match(t["id"]).group(1)))
+    row = next(r for r in template["tasks"] if r["id"] == "polish")
+    last = passes[-1]["id"] if passes else None
+    width = len(PASS_RE.match(last).group(1)) if last else 2
+    start = int(PASS_RE.match(last).group(1)) if last else 0
+    # a phased run asks at the earlier stops before any new pass starts
+    stops = [t["id"] for t in plan["tasks"] if t.get("role") == "orchestrator"
+             and PHASES.index(t["phase"]) < PHASES.index(row["phase"])]
+    result, previous = [], last
+    for n in range(start + 1, start + PASSES[effort] + 1):
+        number = f"{n:0{width}d}"
+        depends = [d for d in row["depends"] if d in ids] + ([previous] if previous else [])
+        result.append(make_task(row, f"polish-{number}", number, depends + stops, brief))
+        previous = result[-1]["id"]
+    for task in plan["tasks"]:
+        waits = last in task["depends"] if last else \
+            "integration" in task["depends"] and task["phase"] in ("polish", "release")
+        if waits and not PASS_RE.match(task["id"]):
+            task["depends"] += [p["id"] for p in result]
+    return result
+
+
+def reopen_after(plan: dict, new: set[str], note: str, added_note: str) -> list[str]:
+    """Send every finished task that waits for a new one back to todo, and log both."""
+    stamp, reopen, changed = now(), set(new), True
+    while changed:
+        changed = False
+        for task in plan["tasks"]:
+            # a skipped task was cut on purpose and stays cut
+            if task["id"] in reopen or PASS_RE.match(task["id"]) \
+                    or task["status"] not in ("done", "handoff"):
+                continue
+            if any(d in reopen for d in task["depends"]):
+                plan["log"].append({"at": stamp, "task": task["id"], "from": task["status"],
+                                    "to": "todo", "note": note})
+                task.update(status="todo", attempts=0)
+                task["notes"].append(note)
+                reopen.add(task["id"])
+                changed = True
+    plan["log"] += [{"at": stamp, "task": t["id"], "from": None, "to": "todo",
+                     "note": added_note} for t in plan["tasks"] if t["id"] in new]
+    return sorted(reopen - new)
+
+
 def extend_plan(plan: dict, brief: dict, template: dict) -> dict:
     """Grow a trial into the full game. The full design was written for every level, so only
-    the missing levels, a new set of improvement passes and the store page are added; tasks
-    that must replay with the bigger game (integration, reviews, builds, later phase stops)
-    go back to todo. Finished levels, art, music and the trial's passes stay as they are."""
+    the missing levels, the store page and (in a polished plan) new improvement passes are
+    added; tasks that must replay with the bigger game (integration, reviews, builds, later
+    phase stops) go back to todo. Finished levels, art, music and the trial's passes stay as they are."""
     if plan.get("reach", "full") == "full":
         raise InputError("the plan already builds the full game; nothing to extend")
     full = build_plan(dict(brief, reach="full", mode=plan.get("mode", "oneshot")), template)
@@ -573,27 +647,9 @@ def extend_plan(plan: dict, brief: dict, template: dict) -> dict:
             mine = by_id[task["id"]]
             mine["depends"] += [d for d in task["depends"]
                                 if d in final_ids and d not in mine["depends"]]
-    # a new set of improvement passes for the new content, after the trial's passes
-    passes = sorted((t for t in plan["tasks"] if PASS_RE.match(t["id"])),
-                    key=lambda t: int(PASS_RE.match(t["id"]).group(1)))
-    row = next(r for r in template["tasks"] if r["id"] == "polish")
-    width = len(PASS_RE.match(passes[-1]["id"]).group(1)) if passes else 2
-    start = int(PASS_RE.match(passes[-1]["id"]).group(1)) if passes else 0
-    previous = passes[-1]["id"] if passes else None
-    new_passes = []
-    for n in range(start + 1, start + PASSES[plan.get("effort") or effort_of(brief)] + 1):
-        number = f"{n:0{width}d}"
-        depends = [d for d in row["depends"] if d in final_ids] + ([previous] if previous else [])
-        # a phased run asks at the reopened stops before any new pass starts
-        depends += [t["id"] for t in plan["tasks"] if t.get("role") == "orchestrator"
-                    and PHASES.index(t["phase"]) < PHASES.index(row["phase"])]
-        task = make_task(row, f"polish-{number}", number, depends, brief)
-        new_passes.append(task)
-        previous = task["id"]
-    if passes:
-        for task in plan["tasks"]:
-            if passes[-1]["id"] in task["depends"] and not PASS_RE.match(task["id"]):
-                task["depends"] += [p["id"] for p in new_passes]
+    # new improvement passes for the new content only when this plan polishes before delivering
+    new_passes = add_passes(plan, brief, template, plan.get("effort") or effort_of(brief),
+                            final_ids) if delivery_of(plan) == "polished" else []
     contract = next((r for r in template["tasks"] if r["id"] == "completion-contract"), None)
     if contract and "completion-contract" in by_id and "integration" in by_id:
         # the trial closed like a demo; the full game owes its own ending and pieces
@@ -609,33 +665,58 @@ def extend_plan(plan: dict, brief: dict, template: dict) -> dict:
         if task["id"] in EXTEND_REOPEN and task["status"] in ("done", "handoff"):
             task["depends"] += [t["id"] for t in added if t["phase"] == task["phase"]
                                 and t["id"] not in task["depends"] and LEVEL_RE.match(t["id"])]
-    stamp = now()
-    changed = True
-    while changed:
-        changed = False
-        for task in plan["tasks"]:
-            # a skipped task was cut on purpose and stays cut
-            if task["id"] in reopen or PASS_RE.match(task["id"]) \
-                    or task["status"] not in ("done", "handoff"):
-                continue
-            if any(d in reopen for d in task["depends"]):
-                note = "reopened: the trial grows into the full game"
-                plan["log"].append({"at": stamp, "task": task["id"], "from": task["status"],
-                                    "to": "todo", "note": note})
-                task.update(status="todo", attempts=0)
-                task["notes"].append(note)
-                reopen.add(task["id"])
-                changed = True
-    for task in added + new_passes:
-        plan["log"].append({"at": stamp, "task": task["id"], "from": None, "to": "todo",
-                            "note": "added: the trial grows into the full game"})
+    reopened = reopen_after(plan, reopen, "reopened: the trial grows into the full game",
+                            "added: the trial grows into the full game")
     plan["reach"] = "full"
     plan["levels_total"] = total_levels(brief)
     problems, _ = plan_problems(plan)
     if problems:
         raise InputError("extending broke the plan: " + "; ".join(problems[:5]))
     return {"added": [t["id"] for t in added + new_passes],
-            "reopened": sorted(reopen - {t["id"] for t in added + new_passes})}
+            "reopened": reopened}
+
+
+def polish_plan(plan: dict, brief: dict, template: dict, effort: str) -> dict:
+    """A polish round on a delivered game: improvement passes, the QA left for later, and the
+    reviews and builds again. Levels, art and music already made are not rebuilt."""
+    if plan.get("deliverable") in SMALL:
+        raise InputError(f"a {plan['deliverable']} has no polish round; make it the full game "
+                         "first")
+    final = next((t for t in plan["tasks"] if t["id"] == "final-review"), None)
+    if final is None or final["status"] != "done":
+        raise InputError("deliver the playable game first: final-review is not done")
+    now_brief = dict(brief, polish="now", reach=plan.get("reach", "full"), mode="oneshot")
+    full = {t["id"]: t for t in build_plan(now_brief, template)["tasks"]}
+    by_id = {t["id"]: t for t in plan["tasks"]}
+    # the first round adds what the playable delivery left out; later rounds find it there
+    added = [t for t in full.values() if t["id"] not in by_id and not PASS_RE.match(t["id"])
+             and t["phase"] in ("polish", "release")]
+    for task in added:
+        task["depends"] = [d for d in task["depends"] if not PASS_RE.match(d)]
+    plan["tasks"] += added
+    ids = {t["id"] for t in plan["tasks"]}
+    new_passes = add_passes(plan, now_brief, template, effort, ids)
+    fresh = {t["id"] for t in added + new_passes}
+    for task in plan["tasks"]:
+        whole = full.get(task["id"])
+        if whole is None or task["id"] in fresh or PASS_RE.match(task["id"]):
+            continue
+        if whole["phase"] in ("polish", "release"):
+            task["accept"] = whole["accept"]  # the checks of a polished delivery
+            task["depends"] += [d for d in whole["depends"]
+                                if d in ids and d not in task["depends"]]
+    plan["tasks"] += new_passes
+    # the limits and combinations get their routes in feature-qa, not in a rebuilt test plan
+    qa = next((t for t in plan["tasks"] if t["id"] == "feature-qa"), None)
+    if qa is not None and ROUTES_LINE not in qa["accept"]:
+        qa["accept"].insert(0, ROUTES_LINE)
+    reopened = reopen_after(plan, set(fresh), "reopened: polish round", "added: polish round")
+    plan["delivery"] = "polished"
+    plan["effort"] = effort
+    problems, _ = plan_problems(plan)
+    if problems:
+        raise InputError("the polish round broke the plan: " + "; ".join(problems[:5]))
+    return {"added": sorted(fresh), "reopened": reopened}
 
 
 # ---------------------------------------------------------------- check
@@ -1048,7 +1129,8 @@ def token_lines(tokens: list) -> list[str]:
 def gate_markdown(verdict: dict) -> str:
     if verdict["ok"]:
         lines = ["", "## Delivery gate", "",
-                 ("Passed: every feature-qa case is proven by a bot run (docs/qa/coverage.md), "
+                 ("Passed: every feature-qa case this delivery asks for is proven by a bot run "
+                  "(docs/qa/coverage.md), "
                   "the bot heard the music play, it played from the title to the ending, and "
                   "CREDITS lists every author.") if "feature_qa" in verdict["checks"] else
                  ("Passed: everything it promised to show worked in a bot run, and CREDITS "
@@ -1058,6 +1140,13 @@ def gate_markdown(verdict: dict) -> str:
                  "The game is not finished and must not be shipped until these are fixed:", ""]
         lines += [f"- {p}" for p in verdict["problems"]]
     lines += [f"- Warning: {w}" for w in verdict.get("warnings", [])]
+    later = verdict["checks"].get("feature_qa", {}).get("later", [])
+    if later:
+        lines += ["", "## Left for a polish round", "",
+                  "The game is complete and playable. These finer cases (mechanics at their "
+                  "limits, combinations, rapid input) are not proven yet. Say \"polish it\" and a "
+                  "short round of improvements covers them:", ""]
+        lines += [f"- {case}" for case in later]
     return "\n" + "\n".join(lines) + "\n"
 
 
@@ -1231,6 +1320,19 @@ def run(args) -> int:
                     f"added, {len(result['reopened'])} reopened"
                     + (" (dry run, nothing written)." if args.dry_run else "."),
                     dict(result, dry_run=args.dry_run))
+    if args.command == "polish":
+        brief = read_json(Path(args.brief), "brief")
+        found = brief_problems(brief)
+        if found:
+            return emit(args, False, "The brief has problems; fix them first.",
+                        {"problems": found})
+        result = polish_plan(plan, brief, read_json(TEMPLATE, "template"), args.effort)
+        if not args.dry_run:
+            save_plan(plan_path, plan)
+        return emit(args, True, f"Polish round of {PASSES[args.effort]} passes: "
+                    f"{len(result['added'])} task(s) added, {len(result['reopened'])} reopened"
+                    + (" (dry run, nothing written)." if args.dry_run else "."),
+                    dict(result, dry_run=args.dry_run))
     if args.command == "next":
         chosen = batch(plan, args.max)
         data = summary(plan)
@@ -1315,7 +1417,8 @@ def parser() -> argparse.ArgumentParser:
     init.add_argument("--out", required=True)
     init.add_argument("--force", action="store_true", help="replace an existing plan")
     init.add_argument("--dry-run", action="store_true", help="build and check, write nothing")
-    for name in ("check", "next", "set", "add", "extend", "models", "status", "report"):
+    for name in ("check", "next", "set", "add", "extend", "polish", "models", "status",
+                 "report"):
         cmd = sub.add_parser(name)
         cmd.add_argument("plan")
         if name == "next":
@@ -1337,6 +1440,12 @@ def parser() -> argparse.ArgumentParser:
         elif name == "extend":
             cmd.add_argument("--brief", required=True)
             cmd.add_argument("--dry-run", action="store_true", help="extend and check, write "
+                             "nothing")
+        elif name == "polish":
+            cmd.add_argument("--brief", required=True)
+            cmd.add_argument("--effort", choices=EFFORTS, default=ROUND_EFFORT,
+                             help="improvement passes of this round (default %(default)s)")
+            cmd.add_argument("--dry-run", action="store_true", help="plan and check, write "
                              "nothing")
         elif name == "status":
             cmd.add_argument("--progress", help="also write this progress file")

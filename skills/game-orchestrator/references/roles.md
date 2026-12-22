@@ -216,7 +216,9 @@ after a death, so the test plan (`feature-qa`) has one case per mechanic, mechan
 combination, menu screen, button, cancel and game flow, each a bot route that checks the state
 before and after the input. Write expectations from the design files (`docs/mechanics.json`,
 `docs/menu-flow.json`), never from what the game does now, and file every failing case as an
-issue under `requests`. Never write your own check script, route goals or pass file
+issue under `requests`. Play each case once; after a fix replay only the failed cases and those of
+what changed. In a first, playable delivery a flaw that does not stop play goes to
+`docs/debt.md`, not to a fix task. Never write your own check script, route goals or pass file
 (`.forjia/qa.json`) and call the game tested: only the feature-qa plan, its bot runs and
 `docs/qa/coverage.md` count, and release-checklist's `delivery_gate.py` rereads them. In the soul and cohesion review, put the captures of the title, every level, the
 HUD, the menus and the ending side by side with every music cue and the effects, and judge each
@@ -252,7 +254,9 @@ most, and a dimension under the floor is a `fix`. For the `mechanics`, `core-loo
 with `--out .forjia/fun/review.json`, watch the captures, write your role in `reviewer` and score
 every dimension against its rubric with evidence and lesson ids, then run `verdict`; a loop that
 only runs without errors scores 2 at most, and a failed play rule or a dimension under the
-floor is a `fix`. Change nothing else. Answer as JSON, and nothing else:
+floor is a `fix`. In a first delivery (`delivery: playable` in the plan) judge complete and
+playable: a flaw outside the `accept` list that does not stop play is a note for the polish
+round, never a `fix`. Change nothing else. Answer as JSON, and nothing else:
 
 ```json
 {"task": "level-03", "verdict": "accept",
