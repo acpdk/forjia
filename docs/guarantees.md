@@ -481,7 +481,21 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_tech.py::test_levels_wait_for_the_world_they_stand_on
 - Not tested: whether the added skills make a better game, and whether the kickoff agent lists everything the game needs (D53)
 
-## G45. A 2D game's style can be proved in one composed scene, pixel or vector, drawn in parallax layers with nothing but its own colours, before the set is made
+## G45. People and creatures come from real anatomy: free packs are checked against a fixed hash before use, a person is always dressed, and the files are valid, rigged and animated
+
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_a_changed_pack_is_refused
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_a_pack_never_writes_outside_its_folder
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_no_network_is_a_clear_error
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_compressed_buffers_decode
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_a_creature_is_resized_recoloured_and_animated
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_a_realistic_creature_has_fur
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_bad_creature_input_is_refused
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_every_person_recipe_is_a_valid_dressed_character
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_bad_person_specs_are_refused
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_a_clip_keeps_its_direction_on_another_skeleton
+- Not tested: whether a face looks real, the real packs in CI, and the import into Godot, Unity and Unreal (D54)
+
+## G46. A 2D game's style can be proved in one composed scene, pixel or vector, drawn in parallax layers with nothing but its own colours, before the set is made
 
 - Test: tests/skills/test_skill_art_2d_scenes.py::test_every_pixel_scene_is_drawn_in_layers
 - Test: tests/skills/test_skill_art_2d_scenes.py::test_a_pixel_scene_is_the_same_every_time
@@ -492,11 +506,11 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_art_2d_scenes.py::test_a_bad_vector_item_is_refused
 - Test: tests/skills/test_skill_art_2d_scenes.py::test_a_missing_browser_is_reported_and_keeps_the_svg
 - Test: tests/skills/test_skill_art_2d_scenes.py::test_a_hand_picked_ramp_and_ink_are_used_as_written
-- Not tested: whether a scene looks good, the PNG files a browser makes from the SVG, and the import of the layers in an engine (D54)
+- Not tested: whether a scene looks good, the PNG files a browser makes from the SVG, and the import of the layers in an engine (D55)
 
-## G46. Low poly and toon games have a worked scene and a kit without downloads to prove their style before the asset set is made
+## G47. Low poly and toon games have a worked scene and a kit without downloads to prove their style before the asset set is made
 
 - Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_the_kit_parses
 - Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_every_import_exists
 - Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_the_skill_leads_to_the_kit
-- Not tested: the picture, its speed on a real graphics card, and any engine but three.js (D55)
+- Not tested: the picture, its speed on a real graphics card, and any engine but three.js (D56)
