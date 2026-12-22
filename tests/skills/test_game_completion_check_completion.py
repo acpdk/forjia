@@ -169,6 +169,11 @@ def test_a_tech_demo_proves_only_what_it_shows(root):
     ("puzzle platformer", ["puzzle", "platformer"], ["puzzle", "platformer"]),
     ("survival horror", ["horror"], []),
     ("visual novels", ["narrative"], ["visual-novel"]),
+    ("flight simulator", ["vehicle-sim"], []),
+    ("space sim", ["vehicle-sim"], []),
+    ("farming simulator", ["management"], []),
+    ("open world RPG", ["open-world", "rpg"], ["rpg"]),
+    ("physics puzzles", ["physics-puzzle"], []),
     ("gardening poem", [], [])])
 def test_genres_are_read_from_any_wording(words, genres, skills):
     code, out = check("pieces", words)

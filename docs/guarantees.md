@@ -454,3 +454,13 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_cinematography_lens_calc.py::test_blur_while_playing_is_refused
 - Test: tests/skills/test_game_orchestrator.py::test_every_plan_dresses_its_places_and_films_the_whole_game
 - Not tested: whether the place reads as lived in or the game looks like a film, and any engine but three.js (D51)
+
+## G43. A game that needs physics, vehicles, pathfinding, a large world or netcode gets those skills in its plan, with their checks, and a game that needs none stays light
+
+- Test: tests/skills/test_game_tech.py::test_each_kind_of_game_gets_its_skills
+- Test: tests/skills/test_game_tech.py::test_a_card_game_loads_no_physics
+- Test: tests/skills/test_game_tech.py::test_every_technology_reaches_a_task_with_real_skills
+- Test: tests/skills/test_game_tech.py::test_words_are_used_only_without_a_list
+- Test: tests/skills/test_game_tech.py::test_a_technology_task_brings_its_check
+- Test: tests/skills/test_game_tech.py::test_levels_wait_for_the_world_they_stand_on
+- Not tested: whether the added skills make a better game, and whether the kickoff agent lists everything the game needs (D52)

@@ -165,7 +165,8 @@ starts, and none is asked again later; a phased run only adds the key cards of i
    errors), then `forjia doctor`. Report with the plain-language summary below.
 11. **Handoff (one shot or phased).** Write `.forjia/brief.json` from the answers
     (format in the `game-orchestrator` skill, `brief-format` reference), with today's date,
-    `mode`, `reach`, `deliverable` with the words that ask for it, every `content` field, `settled` with
+    `mode`, `reach`, `deliverable` with the words that ask for it, every `content` field, `technology` (what the game needs:
+    physics, vehicles, a large world... chosen by you from `technology.json`, never asked), `settled` with
     the source and words of each choice, the `soul` object (seed verbatim, core emotion, odd rule, the person's
     details and banned clichés, `seed_source`) and the `platform` profiles from the device and
     screen cards, then
