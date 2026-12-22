@@ -84,7 +84,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 8. **Environmental stories** (indie and up): for each main area, plan one to three stories the
    space tells without words (a staged scene, traces, change over time, a short note), using
    [environmental storytelling](references/environmental-storytelling.md). Fill the bible's
-   Environmental stories table and hand it to `level-design` for dressing.
+   Environmental stories table and hand it to `set-dressing`.
 9. **Write the bible** from `assets/story-bible.md`. Delete sections the scope does not need.
 10. **Check it**: `python scripts/check_bible.py story-bible.md` (scope from `game.yaml`). Fix and
    rerun until it passes.

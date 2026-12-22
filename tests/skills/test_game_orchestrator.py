@@ -915,6 +915,24 @@ def test_every_run_is_scored_against_its_style_target(tmp_path):
     assert "style-targets.md" in " ".join(str(a) for a in tasks["art-direction"]["accept"])
 
 
+@pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
+def test_every_plan_dresses_its_places_and_films_the_whole_game(tmp_path, brief):
+    data = json.loads(brief.read_text(encoding="utf-8"))
+    _, plan = init(tmp_path, data)
+    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    scenery = tasks["environment-art"]
+    assert "set-dressing" in scenery["skills"] and "docs/dressing/" in scenery["owns"]
+    assert "cinematography" in tasks["art-direction"]["skills"]
+    if "cinematics" in tasks:
+        assert "cinematography" in tasks["cinematics"]["skills"]
+    checks = {tid: " ".join(t["accept"]) for tid, t in tasks.items()}
+    in_3d = data["dims"] != "2d"
+    assert ("dress_place.py check" in checks["environment-art"]) is in_3d
+    assert ("lens_calc.py plan docs/lens-plan.csv" in checks["art-direction"]) is in_3d
+    if in_3d:
+        assert "explore row of docs/lens-plan.csv" in checks["model-swap"]
+
+
 def test_final_review_is_done_only_when_the_delivery_gate_passes(tmp_path):
     brief, plan = init(tmp_path, brief_of("jam-2d-web"))
     final = next(t for t in load(plan)["tasks"] if t["id"] == "final-review")
