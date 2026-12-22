@@ -62,8 +62,8 @@ person asks for, unless the brief says `polish: now`. In the first delivery:
   cases of the mechanic or screen you changed, never the whole plan.
 - A case that still fails after two fixes is not tried a third time: make the feature simpler,
   or remove it from the game and its design file when it is not a core mechanic.
-- A flaw that does not stop the person from playing to the end goes to `docs/debt.md` for the
-  polish round. It never becomes a fix task.
+- A flaw that does not stop the person from playing to the end goes to `docs/debt.md`
+  (phase `post-release`) for the polish round. It never becomes a fix task.
 
 ## Decision points
 

@@ -184,7 +184,7 @@ starts, and none is asked again later; a phased run only adds the key cards of i
 | Unreal or CryEngine on a machine without dedicated GPU or under 16 GB RAM | Deprioritised, with the reason given | common practice |
 | CryEngine | Only when the person asks for it; Windows only | Editor runs on Windows only |
 | 3D modelling | Blender | Free, scriptable through `forjia blender run` |
-| 2D art and pixel art | Sprite specs (`art-2d` `pixel_sprite.py`), Inkscape for SVG, ImageMagick for batches | Free, run with no window, so agents work alone |
+| 2D art and pixel art | Own generators (`art-2d`: `sprite_kit.py`, `pixel_tiles.py`, `pixel_fx.py`, `pixel_sprite.py`), Inkscape for SVG, ImageMagick for batches | Free, run with no window, so agents work alone |
 | Free assets | Poly Haven, ambientCG, the Open Source 3D Assets registry, Freesound CC0, Kenney through `free-assets`, before anything is made from scratch | CC0, fetched by script, logged with licence |
 | Level maps for 2D tile games | Tiled, or the engine's own tilemap | Free, engine importers exist |
 | Audio edit | ffmpeg and sox; loudness through `forjia audio`; effects synthesised by `audio-sfx` | Free, run with no window |

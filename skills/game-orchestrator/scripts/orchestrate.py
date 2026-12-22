@@ -635,7 +635,8 @@ def extend_plan(plan: dict, brief: dict, template: dict) -> dict:
     """Grow a trial into the full game. The full design was written for every level, so only
     the missing levels, the store page and (in a polished plan) new improvement passes are
     added; tasks that must replay with the bigger game (integration, reviews, builds, later
-    phase stops) go back to todo. Finished levels, art, music and the trial's passes stay as they are."""
+    phase stops) go back to todo. Finished levels, art, music and the trial's
+    passes stay as they are."""
     if plan.get("reach", "full") == "full":
         raise InputError("the plan already builds the full game; nothing to extend")
     full = build_plan(dict(brief, reach="full", mode=plan.get("mode", "oneshot")), template)

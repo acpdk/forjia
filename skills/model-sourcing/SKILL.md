@@ -2,13 +2,12 @@
 name: model-sourcing
 description: >
   Gives every character, creature and key object of a 3D game a real model, never an engine
-  capsule, cube or sphere: a model map (docs/model-map.json), one fixed source order (CC0 bank,
-  Blender generator script, make_model.py with no tools, primitive only as a placeholder), a
-  generator that writes rigged, animated low-poly characters and shaped props as .glb with
-  nothing installed, and a checker that fails the build while a primitive stands in. Use for
-  "the game uses boxes and capsules", "real models", "3D characters", placeholders or a 3D
-  one-shot run. Not for modelling craft in Blender (use blender-modeling or character-modeling)
-  or engine import (use blender-to-engine).
+  capsule or cube: a model map (docs/model-map.json), one source order (CC0 bank, Blender script,
+  own generators with no tools, primitive only as a placeholder), generators that write rigged,
+  animated characters, creatures, weapons, vehicles, buildings and props as .glb with nothing
+  installed, a preview renderer, and a checker. Use for "the game uses boxes and capsules", "real
+  models", "3D characters", no Blender, placeholders or a 3D one-shot run. Not for modelling craft
+  in Blender (use blender-modeling or character-modeling) or engine import (use blender-to-engine).
 ---
 
 # Model sourcing
@@ -76,12 +75,22 @@ look is judged by a fresh reviewer and the soul guardian from captures, not by t
    2. **Blender script** (`blender`): one generator per asset (`blender-modeling` step 4;
       characters with `character-modeling` and `blender-rigging-anim`), run with
       `forjia blender run`, exported with `forjia export`.
-   3. **No tools** (`generated`): `python scripts/make_model.py humanoid|quadruped|barrel|
-      lantern|bottle|mushroom|tree|rock --out <path>.glb --bible docs/style-bible.md` with
-      `--height`, `--build`, `--head`, `--top` and `--seed` set from the character sheet. It
-      writes a rigged character with idle, walk and run, or a shaped prop, in the bible's
-      palette, with nothing installed. A missing Blender or network is never a reason to keep a
-      primitive.
+   3. **No tools** (`generated`), with nothing installed. A missing Blender or network is never a
+      reason to keep a primitive.
+      - A plain person, animal, barrel, lantern, bottle, mushroom, tree or rock: `python
+        scripts/make_model.py humanoid|quadruped|... --out <path>.glb --bible
+        docs/style-bible.md` with `--height`, `--build`, `--head`, `--top` and `--seed` set from
+        the character sheet.
+      - Anything else (a dressed or armed character, a creature, weapon, vehicle, building or
+        prop): `python scripts/model_kit.py list`, copy the nearest recipe with `model_kit.py
+        recipe <name> --out art-source/<id>/<id>.json`, change its parts to the game's own design
+        with [the spec format](references/model-kit-spec.md), then `model_kit.py build <spec>
+        --out <path>.glb --bible docs/style-bible.md`.
+      - Look at every result before it goes on: `python scripts/model_preview.py <path>.glb --out
+        <id>.png`, and with `--clips` for anything animated. Fix the spec and repeat, two or
+        three rounds: parts that do not touch, a silhouette that does not read (`--silhouette`),
+        proportions, colours.
+      An unchanged recipe is a stock look, as an unchanged CC0 model is.
    4. **Primitive** (`primitive`): only in the prototype, with `"placeholder": true`, and only
       until step 2 gives the real model. No task that delivers art is done while one remains.
 3. **Shape it to the game.** Characters follow `character-design` (silhouette, proportions);
@@ -89,7 +98,8 @@ look is judged by a fresh reviewer and the soul guardian from captures, not by t
    `forjia review palette` on its capture.
 4. **Put it in the game.** The scene or code that showed the placeholder loads the model
    instead (Godot: instance the imported `.glb`; three.js: `GLTFLoader`; Unity and Unreal: the
-   imported asset), plays its `idle` and `walk` clips, and keeps its collision shape (a capsule
+   imported asset), plays its clips (`idle` and the one it moves with, then `attack`, `hit`,
+   `jump` and `death` on their events; the clips stay in place and the game moves the body), and keeps its collision shape (a capsule
    *collider* is fine; only the visible mesh must be the model).
 5. **Check.** `python scripts/check_model_map.py plan docs/model-map.json`, then `files
    docs/model-map.json --final`, then `scenes docs/model-map.json --root .`; capture each model
@@ -99,20 +109,21 @@ look is judged by a fresh reviewer and the soul guardian from captures, not by t
 
 | Item | Default | Source |
 |---|---|---|
-| Source order | CC0 bank, Blender script, make_model.py, primitive placeholder | ForjIA rule: reuse a free model before making one, unless the person asks for it made |
+| Source order | CC0 bank, Blender script, make_model.py or model_kit.py, primitive placeholder | ForjIA rule: reuse a free model before making one, unless the person asks for it made |
 | Model format | `.glb` (glTF 2.0), Y up, metres, front +Z, origin at the feet | Khronos glTF 2.0 specification |
 | Fewest triangles | player and characters 200, creatures 150, objects 12 | common practice |
 | Shape tolerance | 4 % of the extent, before a mesh counts as a box, sphere, cylinder, capsule or cone | common practice |
-| Characters | rig and at least one clip; make_model.py gives idle, walk and run | common practice |
+| Characters | rig and at least one clip; the generators give idle, walk, run, jump, attack, hit and death on two or four legs, and fitting sets for spiders, flyers, snakes, fish, slimes and ghosts | common practice |
+| Generated triangles | props 150 to 1,200, characters 1,000 to 3,000, a blended hero creature up to 8,000 | measured on the recipes |
 | Generated colours | the bible's `## Palette`, in the order main, accent, skin, dark, hair, light | ForjIA convention |
 
 ## Depth by scope
 
 | Scope | What changes |
 |---|---|
-| jam | A CC0 base for every model that has one; make_model.py for the rest. |
-| indie | CC0 bases for props and for characters that fit the bible; Blender scripts, else make_model.py, for what has no base or the person wants made. |
-| aa | Every character from Blender (`character-modeling`); make_model.py only as a stand-in that a later task replaces. |
+| jam | A CC0 base for every model that has one; the generators for the rest. |
+| indie | CC0 bases for props and for characters that fit the bible; Blender scripts, else the generators, for what has no base or the person wants made. |
+| aa | Every character from Blender (`character-modeling`); the generators only for props and as a stand-in that a later task replaces. |
 | aaa | Every hero model original; CC0 only for background props; the checker in CI on every asset change. |
 
 ## Review gate
@@ -130,11 +141,14 @@ look is judged by a fresh reviewer and the soul guardian from captures, not by t
 | Symptom | Cause | Fix |
 |---|---|---|
 | The finished game shows capsules and cubes | The prototype's greybox was never replaced; nothing checked it | The map lists every model; `scenes` fails while a primitive stands in |
-| A worker reports "Blender missing, kept placeholders" | Primitive treated as the fallback | The fallback is `make_model.py`, which needs nothing |
+| A worker reports "Blender missing, kept placeholders" | Primitive treated as the fallback | The fallback is `make_model.py` and `model_kit.py`, which need nothing |
 | A character is a capsule body with a sphere head | Built from engine shapes in code | `files` fails a model made only of primitive shapes; use a real mesh |
 | The model exists but the game shows the old shape | The scene still builds the primitive | `scenes` lists the line; load the `.glb` there |
 | A CC0 character looks like a stock demo | Taken as it was downloaded | Recolour to the palette and change the proportions, or generate one from the sheet |
 | The character slides without moving its legs | Model loaded without its clips | Play `walk` while moving and `idle` while still |
+| `model_kit.py` says a part floats | It touches nothing connected to the biggest part | Move it, or set `"floats": true` for a halo or an orbiting stone |
+| A weapon points the wrong way in a hand | Weapon recipes stand up along Y with the grip at the origin | `"anchor": "hand_R", "rot": [82, 0, 0]`, as in the `knight` recipe |
+| A jump goes twice as high as designed | Height added by the clip and by the physics | Generated clips have no height; move only the body |
 | Walls fail `scenes` | Architecture made of boxes on purpose | List the file in `allowed_primitives` with the bible's rule |
 
 ## Explain to the user
@@ -150,6 +164,12 @@ refuses the build while any placeholder shape is still on screen."
   Run at step 5 and in the review tasks.
 - `scripts/make_model.py`: rigged characters and shaped props as `.glb` with the standard library
   only; `--list` shows kinds and options. Run at step 2.3.
+- `scripts/model_kit.py`: any other object, creature, vehicle or building from a JSON list of
+  parts, with 27 recipes in `assets/recipes/`; `list`, `recipe`, `joints`, `build`. Run at step 2.3.
+- `scripts/model_preview.py`: a `.glb` as a PNG sheet (views, clips, silhouette) with no engine or
+  browser. Run after every build at step 2.3, and on downloaded CC0 models.
+- [model kit spec](references/model-kit-spec.md): shapes, colours, joints, clips, and the checks
+  before a model is done. Read before writing or changing a spec.
 - [model map format](assets/model-map-format.md): every field with an example. Read at step 1.
 
 ## Related skills
@@ -171,5 +191,9 @@ refuses the build while any placeholder shape is still on screen."
   https://threejs.org/docs/#api/en/geometries/BoxGeometry
 - Unity `GameObject.CreatePrimitive`:
   https://docs.unity3d.com/ScriptReference/GameObject.CreatePrimitive.html
-- Last verified: 2026-12-19 (documentation only; make_model.py output checked by importing it
-  into Blender 5.3 and with `forjia review mesh`).
+- Smooth minimum used by `blend`: https://iquilezles.org/articles/smin
+- Working order (parts, seeded build, preview of the exported file, repeat) shared with
+  https://github.com/Yuki001/game-dev-skills and https://github.com/img2threejs/img2threejs
+  (Apache-2.0); no code copied.
+- Last verified: 2026-12-22 (every recipe passes the Khronos glTF validator 2.0 without errors and
+  plays in three.js; make_model.py output was imported into Blender 5.3 on 2026-12-19).

@@ -377,7 +377,20 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_orchestrator.py::test_a_small_request_gets_a_small_plan_that_finishes
 - Not tested: whether the ending satisfies a player, and a real run with a model (D43)
 
-## G36. The first delivery is a complete, playable game without open-ended QA: each case is played in one task, improvement passes and the finest cases wait for a polish round the person asks for, and that round is repeatable and asks for every case
+## G36. A game gets its own stylised 3D models and 2D art with nothing installed: every recipe, terrain and effect is a valid, bounded file, the same spec gives the same file, and a broken spec is refused
+
+- Test: tests/skills/test_skill_model_sourcing_kit.py::test_every_recipe_is_a_game_ready_gltf
+- Test: tests/skills/test_skill_model_sourcing_kit.py::test_the_documented_example_builds_the_same_file_twice
+- Test: tests/skills/test_skill_model_sourcing_kit.py::test_a_floating_part_is_refused_unless_it_is_meant
+- Test: tests/skills/test_skill_model_sourcing_kit.py::test_a_broken_spec_is_bad_input_not_a_crash
+- Test: tests/skills/test_skill_model_sourcing_kit.py::test_the_preview_draws_views_and_clips
+- Test: tests/skills/test_skill_art_2d_generators.py::test_every_recipe_draws_clean_frames
+- Test: tests/skills/test_skill_art_2d_generators.py::test_a_palette_is_the_only_source_of_colour
+- Test: tests/skills/test_skill_art_2d_generators.py::test_a_blob_set_covers_every_neighbour_case
+- Test: tests/skills/test_skill_art_2d_generators.py::test_every_effect_moves_and_stays_inside_its_canvas
+- Not tested: whether the art looks good, and the import into Godot, Unity and Unreal (D45)
+
+## G37. The first delivery is a complete, playable game without open-ended QA: each case is played in one task, improvement passes and the finest cases wait for a polish round the person asks for, and that round is repeatable and asks for every case
 
 - Test: tests/skills/test_game_orchestrator.py::test_the_first_delivery_is_playable_and_leaves_polish_for_later
 - Test: tests/skills/test_game_orchestrator.py::test_every_plan_tests_every_mechanic_and_menu_before_release
@@ -386,4 +399,4 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_release_checklist_delivery_gate.py::test_the_first_delivery_may_leave_rapid_input_for_the_polish_round
 - Test: tests/skills/test_feature_qa_qa_cases.py::test_a_playable_delivery_leaves_only_the_finer_cases_for_later
 - Test: tests/skills/test_release_checklist_delivery_gate.py::test_the_first_delivery_still_needs_every_mechanic_screen_and_button
-- Not tested: how long a real run with a model takes, and whether the model keeps to two fixes per case (D45)
+- Not tested: how long a real run with a model takes, and whether the model keeps to two fixes per case (D46)

@@ -114,8 +114,8 @@ def test_every_kind_is_a_game_ready_gltf(tmp_path, kind):
     assert report["meshes"] == 1 and report["materials"] == 1 and report["images"] == 1
     assert report["size_m"][1] == pytest.approx(data["height_m"], rel=0.15)
     if kind in ("humanoid", "quadruped"):
-        assert report["skins"] == 1 and report["animations"] == 3
-        assert data["animations"] == ["idle", "run", "walk"]
+        assert report["skins"] == 1 and report["animations"] == 7
+        assert data["animations"] == ["attack", "death", "hit", "idle", "jump", "run", "walk"]
 
 
 def test_generated_models_follow_the_bible_and_the_seed(tmp_path):
