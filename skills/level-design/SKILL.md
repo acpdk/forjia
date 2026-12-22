@@ -103,7 +103,8 @@ bot run stands in for the person.
     fix, re-run step 6 after every geometry change, and only then hand to art for dressing.
 11. **Check against the progression and the lessons:** `python scripts/check_progression.py
     docs/levels/progression.json --levels docs/levels/` and the level anti-patterns
-    (`design-lessons`: `lessons.py review`).
+    (`design-lessons`: `lessons.py review docs/design-review-levels.json --areas
+    level-design,pacing`).
 
 ## Defaults
 

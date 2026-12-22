@@ -631,7 +631,23 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play_batch.py::test_a_game_that_waits_for_a_css_transition_is_played_again_in_real_time
 - Not tested: how much shorter a whole run of a small model becomes (D68)
 
-## G59. The browser bot plays recorded input without letting go between parts, fails a game whose player trembles while moving on a real screen, and counts the sound of a slow page in real time
+## G59. A game answers every known error its genre can have, the ones a bot can measure are measured, and it is not delivered with its plan undone or with an idea that repeats
+
+- Test: tests/skills/test_design_lessons_lessons.py::test_every_known_error_of_the_game_needs_an_answer
+- Test: tests/skills/test_design_lessons_lessons.py::test_answers_that_say_nothing_are_refused
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_known_error_with_no_answer_or_shown_in_play_blocks
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_nothing_is_delivered_with_the_plan_undone
+- Test: tests/skills/test_task_gate.py::test_a_verdict_copied_from_another_task_is_refused
+- Test: tests/skills/test_game_orchestrator.py::test_a_small_request_gets_a_small_plan_that_finishes
+- Test: tests/skills/test_game_soul_check_soul.py::test_a_reference_every_model_gives_needs_a_reason
+- Test: tests/skills/test_game_soul_check_soul.py::test_an_idea_of_another_game_of_the_person_is_refused
+- Test: tests/skills/test_game_soul_check_soul.py::test_a_choice_of_another_game_is_refused_unless_it_is_on_purpose
+- Test: tests/skills/test_game_soul_check_soul.py::test_what_the_person_asked_for_is_never_a_repeated_idea
+- Test: tests/skills/test_game_soul_check_soul.py::test_a_second_part_may_take_from_the_first
+- Test: tests/skills/test_game_soul_check_soul.py::test_a_track_is_measured_never_described_as_heard
+- Not tested: whether an answer is true, and whether a model stops repeating itself (D69)
+
+## G60. The browser bot plays recorded input without letting go between parts, fails a game whose player trembles while moving on a real screen, and counts the sound of a slow page in real time
 
 - Test: tests/test_play.py::test_a_sequence_never_lets_go_of_a_control_it_keeps
 - Test: tests/test_play.py::test_a_sequence_is_a_list_of_known_controls_and_seconds
@@ -640,9 +656,9 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play_audio.py::test_the_web_probe_tells_music_from_beeps
 - Test: tests/test_play_audio.py::test_sound_measured_now_and_then_is_not_lost_between_ticks
 - Test: tests/test_play_audio.py::test_music_that_starts_with_a_state_is_logged_after_it
-- Not tested: a trembling camera or enemy, and the other engines (D69)
+- Not tested: a trembling camera or enemy, and the other engines (D70)
 
-## G60. The gates judge a game of skill by the runs that read the screen, let a first level use the basics of its genre, and let a pause keep the music of its level
+## G61. The gates judge a game of skill by the runs that read the screen, let a first level use the basics of its genre, and let a pause keep the music of its level
 
 - Test: tests/skills/test_find_the_fun_bot_mode.py::test_random_runs_do_not_make_a_game_of_skill_look_unreadable
 - Test: tests/skills/test_level_design_check_progression.py::test_basics_may_be_used_from_the_first_level_without_a_lesson

@@ -6,15 +6,18 @@ Subcommands:
   check   validate the catalogue: unique kebab-case ids, required fields, kinds, areas and
           genres from fixed lists, a source citation, example years from 1900 to this year,
           boolean verified, and trigger tags on every anti-pattern
-  review  read a design description (feature tags) and report the anti-patterns it triggers
+  review  every anti-pattern that can happen in the game (its genres and `any`) has an answer in
+          the design review: how this game avoids it, or {"accepted": "why it stays"}. An
+          unanswered one is printed with its signs and a way out. The answers of core-loop.json,
+          in the same folder, count. --areas reviews only those areas
 
 The catalogue defaults to ../assets/lessons.json next to this script; --catalogue overrides it.
 
 Usage:
   lessons.py find [--area A] [--genre G] [--kind pattern|anti-pattern] [--text WORDS] [--json]
   lessons.py check [--json]
-  lessons.py review DESIGN.json [--json]
-Exit codes: 0 ok, 1 problems found (check failures, triggered anti-patterns), 2 bad input.
+  lessons.py review DESIGN.json [--areas A,B] [--json]
+Exit codes: 0 ok, 1 problems found (check failures, unanswered anti-patterns), 2 bad input.
 Python 3.10+, standard library only.
 """
 
@@ -37,7 +40,13 @@ MAX_BYTES = 2_000_000  # the catalogue is ~100 KB; anything this big is not a ca
 KINDS = ("pattern", "anti-pattern")
 AREAS = ("core-loop", "game-feel", "pacing", "onboarding", "level-design", "combat",
          "progression-economy", "difficulty-fairness", "randomness", "narrative", "ui-ux",
-         "multiplayer-social", "monetisation", "session-time", "accessibility", "production")
+         "multiplayer-social", "monetisation", "session-time", "accessibility", "production",
+         "art", "audio", "animation", "camera", "controls")
+TEAM_AREAS = ("production",)  # errors of the team, not of the game: reviewed at milestones
+# Areas a whole game can lack; the rest exist in every game.
+OPTIONAL_AREAS = ("combat", "progression-economy", "randomness", "narrative",
+                  "multiplayer-social", "monetisation")
+MIN_ANSWER_WORDS = 5  # shorter says "avoided", not how; common practice
 GENRES = ("any", "action", "adventure", "card-game", "fighting", "fps-shooter", "horror",
           "live-service", "mmo", "mobile", "multiplayer", "platformer", "puzzle", "racing",
           "roguelike", "rpg", "simulation", "sports", "strategy", "survival", "tower-defense",
@@ -199,51 +208,69 @@ def find(lessons: list[dict], args) -> list[dict]:
     return found
 
 
-def design_tags(design) -> tuple[list[str], list[dict]]:
-    """Feature tags and accepted (id, reason) exceptions from a design description."""
-    if isinstance(design, list):
-        features, accepted = design, []
-    elif isinstance(design, dict):
-        features, accepted = design.get("features"), design.get("accepted", [])
-    else:
-        raise InputError("The design must be a list of feature tags or an object with "
-                         "'features'.")
-    if not isinstance(features, list) or not all(isinstance(t, str) for t in features):
-        raise InputError("'features' must be a list of tag strings.")
-    if not isinstance(accepted, list) or not all(
-            isinstance(a, dict) and isinstance(a.get("id"), str) for a in accepted):
-        raise InputError("'accepted' must be a list of objects with 'id' and 'reason'.")
-    return [t.strip().lower() for t in features if t.strip()], accepted
+def read_design(design, card) -> tuple[list[str], dict, dict]:
+    """(genres, answers by lesson id, areas the game does not have with their reason). The answers
+    of the core-loop card count too, so nothing is answered twice."""
+    if not isinstance(design, dict):
+        raise InputError('The design must be an object: {"genres": [...], "answers": {...}}.')
+    genres, answers, absent = (design.get(k, d) for k, d in
+                               (("genres", None), ("answers", {}), ("not_in_game", {})))
+    if not string_list(genres) or not set(genres) <= set(GENRES):
+        raise InputError(f"'genres' must list the nearest of {', '.join(GENRES)}; 'any' alone "
+                         "asks for every known error.")
+    if not isinstance(answers, dict) or not isinstance(absent, dict):
+        raise InputError("'answers' and 'not_in_game' must be objects.")
+    known = card.get("anti_patterns") if isinstance(card, dict) else None
+    return genres, {**(known if isinstance(known, dict) else {}), **answers}, absent
 
 
-def review(lessons: list[dict], design) -> tuple[list[str], list[str], dict]:
-    tags, accepted = design_tags(design)
-    reasons = {a["id"]: a.get("reason") for a in accepted}
-    known = {t for e in lessons for t in e.get("triggers", [])}
-    by_id = {e["id"]: e for e in lessons}
-    problems: list[str] = []
-    warnings: list[str] = []
-    hits = []
-    for entry in lessons:
-        matched = sorted(set(entry.get("triggers", [])) & set(tags))
-        if not matched:
-            continue
-        hit = {"id": entry["id"], "title": entry["title"], "matched": matched,
-               "how_to_avoid": entry["how_to_avoid"], "source": entry["source"]["citation"],
-               "accepted": entry["id"] in reasons}
-        hits.append(hit)
-        line = f"{entry['id']} ({', '.join(matched)}): {entry['how_to_avoid']}"
-        if entry["id"] not in reasons:
-            problems.append(line)
-        elif not text(reasons[entry["id"]]):
-            problems.append(f"{entry['id']}: accepted without a 'reason'")
+def concerns(entry: dict, genres: list[str], areas: list[str]) -> bool:
+    """The known error can happen in this game, so the design owes it an answer."""
+    if entry["kind"] != "anti-pattern":
+        return False
+    if entry["area"] not in areas if areas else entry["area"] in TEAM_AREAS:
+        return False
+    return genres == ["any"] or bool({"any", *genres} & set(entry["genres"]))
+
+
+def answer_problem(entry: dict, answer) -> str | None:
+    if isinstance(answer, dict):
+        return None if text(answer.get("accepted")) else "accepted without a reason"
+    if not text(answer):
+        return (f"no answer. {entry['title']}; signs: {', '.join(entry['triggers'])}. One way "
+                f"out: {entry['how_to_avoid']}")
+    if len(answer.split()) < MIN_ANSWER_WORDS or answer.strip() == entry["how_to_avoid"]:
+        return "the answer must say what this game does, in its own words"
+    return None
+
+
+def review(lessons: list[dict], design, card=None, areas=()) -> tuple[list[str], list[str], dict]:
+    """Every known error that can happen in this game has an answer: how the game avoids it, or
+    why the person keeps it."""
+    genres, answers, absent = read_design(design, card)
+    problems, warnings = [], []
+    for area, reason in absent.items():
+        if area not in OPTIONAL_AREAS or not text(reason):
+            problems.append(f"not_in_game.{area}: only {', '.join(OPTIONAL_AREAS)} can be left "
+                            "out, each with its reason")
+    owed = [e for e in lessons if concerns(e, genres, list(areas)) and e["area"] not in absent]
+    seen: dict[str, str] = {}
+    accepted = {}
+    for entry in owed:
+        lid, answer = entry["id"], answers.get(entry["id"])
+        problem = answer_problem(entry, answer)
+        if problem:
+            problems.append(f"{lid}: {problem}")
+        elif isinstance(answer, dict):
+            accepted[lid] = answer["accepted"]
+            warnings.append(f"accepted {lid}: {answer['accepted']}")
+        elif (key := " ".join(answer.lower().split())) in seen:
+            problems.append(f"{lid}: the same answer as {seen[key]}; each error needs its own")
         else:
-            warnings.append(f"accepted {entry['id']}: {reasons[entry['id']]}")
-    for tag in sorted(set(tags) - known):
-        warnings.append(f"tag '{tag}' matches no anti-pattern trigger")
-    for lid in sorted(set(reasons) - set(by_id)):
-        warnings.append(f"accepted id '{lid}' is not in the catalogue")
-    return problems, warnings, {"features": tags, "anti_patterns": hits}
+            seen[key] = lid
+    unknown = sorted(set(answers) - {e["id"] for e in lessons})
+    problems += [f"{lid}: not an id of the catalogue" for lid in unknown]
+    return problems, warnings, {"owed": [e["id"] for e in owed], "accepted": accepted}
 
 
 def emit(args, ok: bool, summary: str, data: dict, warnings: list[str], lines: list[str]):
@@ -281,12 +308,18 @@ def run(args) -> int:
         emit(args, True, f"{len(found)} lesson(s) match.", {"lessons": found}, [],
              [entry_line(e) for e in found])
         return 0
-    design = read_json(Path(args.design), "Design")
-    problems, warnings, data = review(lessons, design)
+    path = Path(args.design)
+    areas = [a for a in (args.areas or "").split(",") if a]
+    if not set(areas) <= set(AREAS):
+        raise InputError(f"--areas must be from {', '.join(AREAS)}")
+    card = path.with_name("core-loop.json")
+    problems, warnings, data = review(lessons, read_json(path, "Design"), read_json(
+        card, "Core-loop card") if card.is_file() else None, areas)
     data["problems"] = problems
     ok = not problems
-    summary = ("No anti-pattern triggered." if ok
-               else f"{len(problems)} anti-pattern(s) triggered.")
+    summary = (f"All {len(data['owed'])} known errors of this kind of game have an answer." if ok
+               else f"{len(problems)} problem(s) in the answers to {len(data['owed'])} known "
+                    "errors.")
     emit(args, ok, summary, data, warnings, [f"problem: {p}" for p in problems])
     return 0 if ok else 1
 
@@ -305,8 +338,9 @@ def parser() -> argparse.ArgumentParser:
     f.add_argument("--text", help="words that must all appear in the lesson")
     f.add_argument("--verified-only", action="store_true", help="only verified lessons")
     sub.add_parser("check", parents=[common], help="validate the catalogue")
-    r = sub.add_parser("review", parents=[common], help="flag anti-patterns in a design")
-    r.add_argument("design", help="design JSON: a list of tags or {\"features\": [...]}")
+    r = sub.add_parser("review", parents=[common], help="every known error has an answer")
+    r.add_argument("design", help='design review JSON: {"genres": [...], "answers": {...}}')
+    r.add_argument("--areas", help="only these areas, comma-separated")
     return main
 
 

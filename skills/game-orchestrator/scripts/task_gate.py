@@ -308,8 +308,14 @@ def record_verdict(plan: dict, task: dict, judge: str, raw: str) -> dict:
         raise InputError("'evidence' must list what the judge opened or ran")
     if not isinstance(fixes, list) or bool(fixes) != (data["verdict"] == "fix"):
         raise InputError("'fixes' must list each fix with `fix`, and be empty with `accept`")
+    evidence = [str(e) for e in evidence]
+    copied = [t["id"] for t in plan["tasks"] if t is not task and any(
+        v["evidence"] == evidence for v in t.get("verdicts", {}).values())]
+    if copied:
+        raise InputError(f"'evidence' is the same as in {copied[0]}: each verdict lists what the "
+                         "judge opened or ran for this task")
     task.setdefault("verdicts", {})[judge] = {
-        "verdict": data["verdict"], "evidence": [str(e) for e in evidence],
+        "verdict": data["verdict"], "evidence": evidence,
         "fixes": [str(f) for f in fixes]}
     return task["verdicts"]
 

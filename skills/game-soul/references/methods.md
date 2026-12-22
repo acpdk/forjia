@@ -70,8 +70,9 @@ retired bus driver who still punches tickets", "a pine plantation in rows, with 
 The test catches a game that could be mistaken for a known one. For each capture (title screen,
 first level, a busy moment, the ending), one text excerpt and one music clip:
 
-1. Write a blind description of the artifact in one or two sentences, without the game's name or
-   the bible open.
+1. Write a blind description of the capture or text in one or two sentences, without the game's
+   name or the bible open. You cannot hear: for a music clip write in `measured` what a tool gives
+   (levels, key, tempo, instruments of the score) and compare that.
 2. Read the neighbours list from the bible (the best-known games of the genre and look).
 3. Ask: would a player who knows these games take the artifact for one of them, or for a
    screenshot of a generic asset-store demo? If yes, `confused_with` names it and the verdict is
