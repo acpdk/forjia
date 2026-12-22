@@ -454,3 +454,16 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_cinematography_lens_calc.py::test_blur_while_playing_is_refused
 - Test: tests/skills/test_game_orchestrator.py::test_every_plan_dresses_its_places_and_films_the_whole_game
 - Not tested: whether the place reads as lived in or the game looks like a film, and any engine but three.js (D51)
+
+## G45. A 2D game's style can be proved in one composed scene, pixel or vector, drawn in parallax layers with nothing but its own colours, before the set is made
+
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_every_pixel_scene_is_drawn_in_layers
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_pixel_scene_is_the_same_every_time
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_light_and_mist_add_no_colour
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_scene_over_the_colour_limit_is_not_written
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_bad_pixel_item_is_named
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_every_vector_scene_is_valid_svg_in_layers
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_bad_vector_item_is_refused
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_missing_browser_is_reported_and_keeps_the_svg
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_hand_picked_ramp_and_ink_are_used_as_written
+- Not tested: whether a scene looks good, the PNG files a browser makes from the SVG, and the import of the layers in an engine (D54)

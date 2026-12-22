@@ -12,7 +12,7 @@ below protects that.
 
 | Stage | What to do |
 |---|---|
-| Art | Follow `art-2d` and its Codixel method: reference first, then pixelate, rig, animate. One base resolution and one tile size for the whole game. |
+| Art | Prove the look in one composed scene first (`art-2d`, `pixel_scene.py`). Follow `art-2d` and its Codixel method: reference first, then pixelate, rig, animate. One base resolution and one tile size for the whole game. |
 | Palette | One palette file for the game, 16 to 32 colours; every sprite, tile and UI piece uses only it. Shade by stepping hue as well as value (shadows cooler, lights warmer), not by darkening alone. |
 | Outlines | Pick one rule and keep it: dark coloured outline, black outline, or none (selective outline). |
 | Import | Nearest filtering, no mipmaps, no lossy compression. Godot: project `rendering/textures/canvas_textures/default_texture_filter` = Nearest. Unity: Filter Mode Point, Compression None. |
@@ -54,7 +54,7 @@ reads instantly and scales to any screen, and it shows every sloppy curve and od
 
 | Stage | What to do |
 |---|---|
-| Art | Build from primitives (circle, rounded rectangle, triangle) in a vector tool (`art-2d`: Inkscape, or its generators with `--style vector`). One corner radius scale and one stroke rule (one weight or none) for the whole game, written in the art direction. |
+| Art | Prove the look in one composed scene first (`art-2d`, `vector_scene.py`), with one shape language: round, straight or tall. Build from primitives (circle, rounded rectangle, triangle) in a vector tool (`art-2d`: Inkscape, or its generators with `--style vector`). One corner radius scale and one stroke rule (one weight or none) for the whole game, written in the art direction. |
 | Palette | 4 to 8 colours per screen from a game palette of 12 to 24; one colour reserved for what the player can touch (common practice). Shade with a second flat tone, never a gradient across a whole shape unless the art direction allows one. |
 | Import | Vectors rasterised per resolution or kept as meshes; linear filtering, premultiplied alpha. Snap shapes to whole pixels at the base resolution so edges stay sharp. |
 | Shaders | Few: flat colour, a soft drop shadow as an offset shape, a dissolve or wipe for transitions. |
