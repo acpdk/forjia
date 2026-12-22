@@ -76,8 +76,11 @@ fresh reviewer and the soul guardian from captures, not by the person.
       reason to keep a primitive.
       - **A realistic person or a two-legged creature** (soldier, elf, orc, zombie, alien):
         `python scripts/human_model.py recipe <nearest> --out art-source/<id>/<id>.json`, change
-        it to the character sheet, `human_model.py build <spec> --out <path>.glb`. Real anatomy,
-        face, clothes, hair and hand-made clips.
+        it to the character sheet, `uv run --with pillow --with numpy python
+        scripts/human_model.py build <spec> --out <path>.glb`. Real anatomy, skin with pores, worn
+        clothes with folds, strands of hair, a face that blinks, hand-made clips. Never ship
+        `--finish plain` for anyone the camera comes near. In three.js also use `threejs-tsl`'s
+        `realistic-characters.js`: without it skin is clay and hair is a helmet.
       - **An animal, a dinosaur, a monster, a robot, or a stylised person**: `python
         scripts/creature_model.py list`, then `build <name> --out <path>.glb --height <m>
         --colours "..."`, with `--finish realistic` for fur, scales or skin.
@@ -125,7 +128,8 @@ fresh reviewer and the soul guardian from captures, not by the person.
 | Model format | `.glb` (glTF 2.0), Y up, metres, front +Z, origin at the feet | Khronos glTF 2.0 specification |
 | Fewest triangles | player and characters 200, creatures 150, objects 12 | common practice |
 | Shape tolerance | 4 % of the extent, before a mesh counts as a box, sphere, cylinder, capsule or cone | common practice |
-| People from `human_model.py` | 25,000 to 40,000 triangles, 54 joints with fingers, 5 to 15 materials, 3 to 7 MB | measured on the 13 recipes |
+| People from `human_model.py` | 32,000 to 51,000 triangles, 54 joints with fingers, 6 to 15 materials | measured on the 14 recipes |
+| Video memory of one person's textures | About 50 MB at `--detail 1024`, a quarter of that at 512, four times at 2048 | uncompressed RGBA with mipmaps, computed from the pixels of two built characters |
 | Animals from `creature_model.py` | stylised 600 to 12,000 triangles; realistic 16,000 to 80,000, most of it fur layers | measured on the library |
 | Characters | rig and at least one clip; the generators give idle, walk, run, jump, attack, hit and death on two or four legs, and fitting sets for spiders, flyers, snakes, fish, slimes and ghosts | common practice |
 | Generated triangles | props 150 to 1,200, characters 1,000 to 3,000, a blended hero creature up to 8,000 | measured on the recipes |

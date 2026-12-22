@@ -563,8 +563,10 @@ def build_gltf(name: str, mesh: Mesh, rig: Rig | None, colours: dict, animations
 
 
 def finish_gltf(name: str, doc: dict, out: Builder, primitives: list, rig: Rig | None,
-                animations: dict | None, lift: float) -> bytes:
-    """Adds the mesh, the skeleton and its clips to a document and packs the file."""
+                animations: dict | None, lift: float, face: tuple = ((), ())) -> bytes:
+    """Adds the mesh, the skeleton and its clips to a document and packs the file.
+
+    face: primitives with morph targets, which become a mesh of their own, and the names."""
     mesh_node = {"name": f"{name}_mesh", "mesh": 0}
     if rig:
         first = len(doc["nodes"])
@@ -588,6 +590,12 @@ def finish_gltf(name: str, doc: dict, out: Builder, primitives: list, rig: Rig |
     doc["meshes"] = [{"name": name, "primitives": primitives}]
     doc["nodes"][0]["children"].append(len(doc["nodes"]))
     doc["nodes"].append(mesh_node)
+    if face[0]:
+        doc["meshes"].append({"name": f"{name}_face", "primitives": list(face[0]),
+                              "weights": [0.0] * len(face[1]),
+                              "extras": {"targetNames": list(face[1])}})
+        doc["nodes"][0]["children"].append(len(doc["nodes"]))
+        doc["nodes"].append({**mesh_node, "name": f"{name}_face", "mesh": 1})
     return pack_glb(doc, out)
 
 

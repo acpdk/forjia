@@ -16,7 +16,9 @@ repeat. The spec format is in references/people-and-creatures.md.
 A character is always dressed: with no outfit it gets trousers, and a shirt unless it is a male
 adult. The .glb is glTF 2.0: Y up, front +Z, metres, origin at the feet, no extensions.
 Prints one JSON object with --json. --dry-run writes nothing. Exit codes: 0 written, 1 a check
-failed (nothing written), 2 bad input. Python 3.10+, standard library only.
+failed (nothing written), 2 bad input. Python 3.10+. The close finish (the default) needs Pillow
+and numpy (`uv run --with pillow --with numpy python human_model.py ...`); --finish plain needs only
+the standard library and is for crowds and characters seen from far.
 """
 
 from __future__ import annotations
@@ -45,7 +47,8 @@ SPEC_KEYS = {"name", "about", "height", "male", "age", "muscle", "weight", "prop
              "shape", "expression", "size", "posture", "skin", "skin_colour", "skin_rough", "eyes",
              "eye_glow", "brows", "brow_colour",
              "lashes", "hair", "hair_colour", "outfit", "outfit_colour",
-             "shoes", "shoes_colour", "hat", "covers", "gear", "palette", "materials", "clips"}
+             "shoes", "shoes_colour", "hat", "covers", "gear", "palette", "materials", "clips",
+             "skin_marks", "cloth", "hair_style", "faces"}
 COVER_KEYS = {"area", "colour", "surface", "out", "depth", "smooth", "from", "to", "note", "mirror",
               "rough", "metal", "bump"}
 SIZES = {"head": ("head",), "arms": ("upperarm_L", "upperarm_R"), "hands": ("hand_L", "hand_R"),
@@ -247,6 +250,10 @@ class Person:
                                           **spec.get("palette", {})})
         self.shape_body()
 
+    def face_parts(self) -> tuple:
+        """The primitives that carry facial expressions and the names of those."""
+        return (), ()
+
     # ------------------------------------------------ the body
 
     def shape_body(self) -> None:
@@ -411,7 +418,8 @@ class Person:
         self.sheet.add(surface, self.sheet.material(
             "eyes", rough=0.12, base=self.file(look["diffuse"]), mask=0.5, **more))
 
-    def skin(self) -> None:
+    def skin_look(self) -> tuple:
+        """The skin's picture file, its tint and its roughness."""
         spec = self.spec
         age = "young" if self.age < 38 else "middleage" if self.age < 62 else "old"
         name = spec.get("skin") or f"{age}_{self.origin}_{'fe' if self.male < 0.5 else ''}male"
@@ -423,9 +431,12 @@ class Person:
             tone = next((t for k, t in TONES.items() if k in name), TONES["caucasian"])
             tint = tuple(a / b for a, b in zip(linear(self.palette.hex(colour)), linear(tone)))
             tint = mul(tint, 1 / max(1.0, *tint))
+        return look[shaved], tint, number(spec, "skin_rough", 0.52, 0.05, 1)
+
+    def skin(self) -> None:
+        picture, tint, rough = self.skin_look()
         self.sheet.add(self.body.skin_surface(self.hidden), self.sheet.material(
-            "skin", tint,
-            number(spec, "skin_rough", 0.52, 0.05, 1), base=self.file(look[shaved])))
+            "skin", tint, rough, base=self.file(picture)))
 
     # ------------------------------------------------ covers cut from the body's own surface
 
@@ -856,14 +867,22 @@ def build(args) -> dict:
     if args.height:
         spec["height"] = args.height
     name = re.sub(r"[^A-Za-z0-9_]", "_", str(spec.get("name") or Path(args.out).stem))
-    person = Person(spec, name, args.texture)
+    if args.finish == "close":
+        import model_close
+        model_close.ready()
+        from human_close import ClosePerson
+        person = ClosePerson(spec, name, args.texture, args.detail)
+    else:
+        if isinstance(spec.get("outfit_colour"), dict):
+            spec["outfit_colour"] = next(iter(spec["outfit_colour"].values()), None)
+        person = Person(spec, name, args.texture)
     person.dress()
     if person.sheet.triangle_count > args.max_triangles:
         raise CheckError(f"{person.sheet.triangle_count} triangles, over {args.max_triangles}")
     clips = person.clips(args.clips.split(",") if args.clips else
                          spec.get("clips", DEFAULT_CLIPS))
     data = base.finish_gltf(name, person.sheet.tidy(), person.sheet.out, person.sheet.primitives,
-                            person.rig, clips, 0.0)
+                            person.rig, clips, 0.0, person.face_parts())
     if not args.dry_run:
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -908,6 +927,11 @@ def parser() -> argparse.ArgumentParser:
     b.add_argument("--clips", help="comma list; wins over the spec")
     b.add_argument("--texture", type=int, choices=model_kit.TEXTURES, default=512,
                    help="pixels of the generated surfaces (covers and gear)")
+    b.add_argument("--finish", choices=("close", "plain"), default="close",
+                   help="close: skin, cloth and hair for a camera near the character (needs Pillow "
+                        "and numpy); plain: the raw model, for crowds and far away")
+    b.add_argument("--detail", type=int, choices=(512, 1024, 2048), default=1024,
+                   help="close finish: pixels of the outfit, the skin and the hair")
     b.add_argument("--max-triangles", type=int, default=MAX_TRIANGLES)
     b.add_argument("--dry-run", action="store_true")
     return p

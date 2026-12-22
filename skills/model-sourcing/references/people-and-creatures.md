@@ -33,12 +33,31 @@ One JSON object. Copy the nearest recipe and change it. Every field but `name` i
 | `skin`, `skin_colour`, `skin_rough` | A photographic skin; a tint for creatures (the colour the skin should end up); 0.3 is wet, 0.55 normal |
 | `eyes`, `eye_glow`, `brows`, `brow_colour`, `lashes` | `brows` and `lashes` take `false` |
 | `hair`, `hair_colour`, `hat` | Hair above a hat's band is cut away; none is drawn under a `helmet` cover |
-| `outfit`, `outfit_colour`, `shoes`, `shoes_colour` | One name, or a list for `outfit`. A colour replaces the garment's print and keeps its folds |
+| `outfit`, `outfit_colour`, `shoes`, `shoes_colour` | One name, or a list for `outfit`. A colour tints the photographed cloth. `outfit_colour` also takes `{"top": "#4d5342", "bottom": null}`: null keeps the photograph's own colour, which is best for jeans |
+| `skin_marks` | 0 to 1 each: `sockets` (tired, sunken eyes), `veins`, `grime`, `blood` (from the mouth), `pallor` |
+| `cloth` | `folds` 1, `wear` 0.35, `dirt` 0.25, `torn`, `stains`, `loose` (a dress hangs instead of holding the waist): the values are the defaults, the last three 0 |
+| `hair_style` | `count` of strips, `length` and `lift` in metres, `veil` 0 to 1 (wet locks over the face) |
+| `faces` | Named expressions the game can play, from the units of `expression`: `{"scream": {"mouth-open": 1}}`. `blink` and `talk` are always there |
 | `covers`, `gear`, `palette`, `materials` | Below; palette and materials as in the model kit |
 | `clips` | Default idle, walk, run, jump, attack, hit, death; also punch, kick, aim, shoot, run_shoot, guard, interact, wave, roll, run_back, run_left, run_right |
 
 Every character needs its own face: change age, origin and at least three `face` shapes (nose,
 chin, cheek, mouth, eyes, head) before the clothes.
+
+## The two finishes
+
+`--finish close`, the default, paints each character's pictures on its own shape: pores and creases
+taken from the photographed skin, oily and dry zones, folds at the elbows and the knees, dark seams
+and pale worn edges, dirt from the ground up, strips of strands over the hair, and the shade of
+every corner of the body in the vertex colours. Nobody looks real without `cloth` and `skin_marks`
+set to what the person has lived: a night watchman wears `wear` 0.8 and `dirt` 0.6, a bride 0.
+
+`--detail` is the video memory: 1024 for a hero, 512 for others or for a card with 4 GB or less that
+also draws a rich place, 2048 only for a film-close shot. `--finish plain` is the raw model: one
+colour of skin, hair and cloth. It is for crowds and far away.
+
+Light and dark matter more than detail: black hair, a black coat and a dark room make a black
+shape. Give the coat a middle value (`#4d5342`, not `#1c1f1a`) and put a light behind the character.
 
 ## Covers: clothes and armour cut from the body
 
@@ -98,22 +117,25 @@ stylised film look and never for a realistic game.
 
 ## In the engine
 
-A good model still looks like plastic under one flat light. For a realistic game set these.
+A good model still looks like plastic under one flat light. For a realistic game set these. In
+three.js copy `threejs-tsl/assets/realistic-characters.js`: `dressCharacter(gltf.scene)` gives the
+skin, hair and eyes their light, and `Life` adds breath, a wandering head, leaning and blinking over
+any clip.
 
 | Part | Unreal | Unity HDRP | Godot | three.js |
 |---|---|---|---|---|
-| Skin | Subsurface Profile shading model | Lit, Subsurface Scattering with a skin diffusion profile | `subsurf_scatter_enabled`, skin mode, strength 0.1 to 0.3 | `MeshPhysicalMaterial` with a little sheen, or `MeshSSSNodeMaterial` on WebGPU |
-| Hair and fur | Masked, dithered, with TSR | Alpha clipping with TAA | Alpha hash, with TAA | `alphaHash` with TAA, or `alphaToCoverage` with MSAA |
+| Skin | Subsurface Profile shading model | Lit, Subsurface Scattering with a skin diffusion profile | `subsurf_scatter_enabled`, skin mode, strength 0.1 to 0.3 | `dressCharacter`: light wraps red around the shape and glows through ears and fingers |
+| Hair and fur | Masked, dithered, with TSR | Alpha clipping with TAA | Alpha hash, with TAA | `dressCharacter`: two highlights along the strands; the mask stays at 0.35 |
 | Eyes | Low roughness and one clear light to reflect | the same | the same | the same |
 | Face light | A key light from the side, a weaker rim from behind, sky light | the same | the same | the same |
 
-Add blinking (the lids are the `eye-left-closure` shape; there are no morph targets in the file, so
-use a second face mesh or skip it at distance), a small random offset in the idle clip of each
+The face is a mesh of its own with the morph targets `blink`, `talk` and those of `faces`; play them
+with `Life.face(name, 0 to 1)` or the engine's blend shapes. Add a small random offset in the idle clip of each
 character in a group, and a blend of 0.15 to 0.25 s between clips (common practice).
 
 ## Limits
 
-No cloth or hair simulation, no morph targets, no lip-sync, one level of detail. A film-close face
+No cloth or hair simulation, no lip-sync shapes beyond `talk`, one level of detail. A film-close face
 needs a sculpted or scanned head (`character-modeling`, `free-assets`).
 
 ## Licence
