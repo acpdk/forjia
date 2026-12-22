@@ -1,5 +1,6 @@
 {"name": "Tower", "about": "Round stone watchtower with battlements, a door and a flag.", "height": 9,
  "palette": {"accent": "#b8342f", "light": "#ffd98a", "stone": "#9a9ea4"},
+ "materials": {"hair": "wood", "stone": "blocks"},
  "parts": [
   {"note": "shaft", "shape": "lathe", "colour": "stone", "sides": 12, "profile": [[0, 2.1], [0.5, 1.95], [0.55, 1.75], [5.3, 1.45], [5.9, 1.85], [6.5, 1.85]]},
   {"note": "stone bands", "shape": "torus", "colour": "stone-", "radius": 1.62, "thickness": 0.1, "sides": 12, "at": [0, 2.6, 0]},

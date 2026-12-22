@@ -1,8 +1,9 @@
 ---
 name: art-2d
 description: >
-  Produces 2D game art with no editor window, all by command: pixel sprites and animated
-  characters built from parts on bones, autotile terrain, effects, text-grid sprites, vector icons and UI written as SVG and
+  Produces 2D game art with no editor window, all by command: animated characters built
+  from parts on bones, autotile terrain and effects in pixel art or ten more styles (vector,
+  cartoon, illustrated, painterly, papercraft, silhouette, noir, 8 and 16-bit), SVG icons and UI
   exported with Inkscape, batch edits with ImageMagick, CC0 packs, and optional image
   generation through an API; pixel art follows the reference-first Codixel method. Use when the user asks for
   sprites, a character sheet, tiles, icons, a HUD or menu art. Not for laying out levels from
@@ -69,6 +70,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    `pixel_sprite.py` for small sprites drawn pixel by pixel and for retouching; SVG written by the agent and exported with Inkscape for icons, UI shapes and
    flat vector characters; ImageMagick for batch fixes on many files; `free-assets` for CC0
    packs. Every tool runs without a window, so a one-shot run never waits on a person.
+   The generators draw pixel art by default; for any other look pass `--style` with the game's
+   `style_family` ([art styles](references/sprite-kit-spec.md)) on characters, terrain and effects.
 3. **Pixel art → Codixel method** ([pixel art](references/pixel-art-codixel.md)): ask the reference
    card first, pixelate, rig, animate, preview in context before writing game files, measure instead
    of eyeballing. Use the Codixel skill if installed.
@@ -144,6 +147,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   proportions, palette and gear from the character sheet before the first build.
 - **A jump or a hop goes too high** → height in the clip and in the physics → `sprite_kit.py` jump
   frames stay in place; the game moves the body.
+- **Terrain, hero and effects look like three games** → different `--style` or `--scale` → one of
+  each for the whole game, written in the style guide.
 - **Sprite jitters while animating** → pivot or canvas size changes between frames → fixed
   canvas, same pivot pixel; `sprite_check.py` flags different frame sizes.
 - **Blurry pixel art** → linear filtering, mipmaps or non-integer scale → nearest filtering,
@@ -183,6 +188,7 @@ looks in the game at its real size."
   recipes in `assets/recipes/`; `list`, `recipe`, `build`.
 - [sprite kit spec](references/sprite-kit-spec.md): shapes, shading, bones, clips and the look
   checklist. Read before writing or changing a kit spec.
+- `scripts/sprite_styles.py`: the art styles behind `--style`; not run alone.
 - `scripts/pixel_tiles.py`: nine terrains as 47-tile blob, 16-tile corner or plain sets.
 - `scripts/pixel_fx.py`: ten effects as frames and a sheet.
 - `scripts/pixel_sprite.py`: text grids and a palette to PNG frames and a sheet with its JSON.
@@ -205,4 +211,4 @@ looks in the game at its real size."
 - Hue-shifted ramps, coloured outlines, frames as functions of a pose, look and fix in rounds:
   also the practice of https://github.com/Gamezxz/pixel-art-studio (MIT); no code copied.
 - Blob (47) and corner (16) autotile sets: https://www.redblobgames.com/articles/autotile/
-- Last verified: 2026-12.
+- Last verified: 2026-12-22.

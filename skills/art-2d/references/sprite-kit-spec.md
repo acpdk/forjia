@@ -1,6 +1,6 @@
 # Sprite kit spec
 
-Contents: a small example, the file, parts, shading, bones and rigs, clips, output and engines,
+Contents: a small example, the file, parts, art styles, bones and rigs, clips, output and engines,
 before a sprite is done.
 
 `sprite_kit.py` draws parts on bones at the sprite's real pixel size. X points right, Y up, and
@@ -28,6 +28,7 @@ game flips it.
 | `palette` | Names to `#rrggbb`. Each name becomes a ramp of five shades, with cool shadows and warm lights. |
 | `light` | Where light comes from, default `[-1, 1]` (upper left). The same for the whole game. |
 | `outline` | `colour` (dark shade of the colour it borders, default), `dark` (one colour) or `none`. |
+| `style`, `accent` | An art style (see below); the colours that stay in `noir`, such as `["cape"]`. |
 | `rig`, `bones` | See below. |
 | `parts`, `clips` | See below. |
 
@@ -46,6 +47,35 @@ between them: give an arm's two halves one group), `shade` (-2 to 2; -1 on the f
 
 A part under about 1.2 pixels of radius breaks up when it turns. Two pixels is the thinnest limb
 that stays clean.
+
+## Art styles
+
+`--style NAME` on `sprite_kit.py`, `pixel_tiles.py` and `pixel_fx.py` draws the same spec, terrain
+or effect in another style; use one style for the whole game.
+
+| Style | Look | `art-style-profiles` families |
+|---|---|---|
+| `pixel` | Shaded pixel art (default) | `pixel-art`, `hd-2d`, `voxel`, `retro-3d` |
+| `vector` | Flat shapes, one soft shadow shape, no line | `vector-flat`, `low-poly` |
+| `cartoon` | Thick ink line, two hard tones | `cartoon`, `toon`, `anime-3d` |
+| `illustrated` | Thin line, soft shading, paper grain | `illustrated-2d` |
+| `painterly` | Brush strokes, no line | `hand-painted`, `painterly-3d`, `stylized-realism`, `realistic` |
+| `papercraft` | Cut paper layers, light edges, drop shadows | `papercraft` |
+| `silhouette` | Dark shape with a rim of light | `silhouette` |
+| `noir` | Black, white and hatching, one accent colour | `noir` |
+| `16-bit` | At most 15 colours a sheet from 512 | `retro-console` |
+| `8-bit` | About 50 fixed colours, 3 per 8x8 tile, 4 palettes | none: name it |
+| `handheld` | Three greens and transparent | none: name it |
+
+- A family name works as a style. The seven smooth ones are drawn from the shapes, not enlarged:
+  `--scale 4` makes a 48x48 spec 192x192. Import them with linear filtering; the pixel and console
+  ones with nearest.
+- `--smooth 2` draws twice the frames at twice the speed; smooth styles need it more than pixels.
+- `--palette` snaps the base colours; strokes, grain and soft edges add shades between them.
+- For `8-bit`, make characters from few big areas: a tile holds three colours, so small details
+  of another colour vanish. Retouch with `--grid`.
+- A 2D "realistic" game is painted here, not photographic: for photo realism render 3D models
+  (`model-sourcing`) or use free photo textures.
 
 ## Bones and rigs
 

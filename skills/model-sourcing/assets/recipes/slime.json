@@ -1,5 +1,6 @@
 {"name": "Slime", "about": "Jelly blob that squashes and hops; the simplest enemy.", "height": 0.7, "rig": "blob",
  "palette": {"main": "#4fb06a", "light": "#f4f1e4", "dark": "#1d2b24"},
+ "materials": {"main": "gem", "dark": "plain", "light": "plain"},
  "joints": {"root": [0, 0, 0]},
  "parts": [
   {"note": "body", "shape": "blend", "smooth": 0.18, "detail": 16, "colour": "main", "items": [

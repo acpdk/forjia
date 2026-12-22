@@ -92,6 +92,10 @@ class Model:
                 "glow": self.image(material.get("emissiveTexture")) if uv else None,
                 "shine": material.get("emissiveFactor", [0, 0, 0]),
                 "joints": self.values(attrs["JOINTS_0"]) if "JOINTS_0" in attrs else None,
+                "colours": self.values(attrs["COLOR_0"]) if "COLOR_0" in attrs else None,
+                "bumps": self.image(material.get("normalTexture")) if uv else None,
+                "orm": self.image(pbr.get("metallicRoughnessTexture")) if uv else None,
+                "metal": pbr.get("metallicFactor", 1.0), "rough": pbr.get("roughnessFactor", 1.0),
                 "weights": self.values(attrs["WEIGHTS_0"]) if "WEIGHTS_0" in attrs else None})
         return out
 
@@ -243,6 +247,8 @@ def draw_cell(model: Model, posed, view: str, size: int, frame, silhouette: bool
     """One cell as rows of RGB; frame is (centre x, centre y, metres across)."""
     look = camera(view)
     scale = size * 0.9 / frame[2]
+    yaw, pitch = (math.radians(v) for v in VIEWS[view])
+    eye = (math.sin(yaw) * math.cos(pitch), math.sin(pitch), math.cos(yaw) * math.cos(pitch))
     paper = (255, 255, 255) if silhouette else BACKGROUND
     canvas = [[paper] * size for _ in range(size)]
     depth = [[-1e9] * size for _ in range(size)]
@@ -258,6 +264,9 @@ def draw_cell(model: Model, posed, view: str, size: int, frame, silhouette: bool
         for f in range(0, len(index) - 2, 3):
             i, j, k = index[f:f + 3]
             a, b, c = flat[i], flat[j], flat[k]
+            if part["colours"] and not silhouette:
+                shade_triangle(canvas, depth, part, points, normals, (i, j, k), (a, b, c), eye)
+                continue
             area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
             if area >= 0:  # back face (screen Y points down)
                 continue
@@ -295,6 +304,65 @@ def draw_cell(model: Model, posed, view: str, size: int, frame, silhouette: bool
                     if z > near[x]:
                         near[x], line[x] = z, colour
     return canvas
+
+
+def shade_triangle(canvas, depth, part, points, normals, corners, flat, eye) -> None:
+    """A PBR triangle, pixel by pixel: textures, vertex colours, bumps and a soft highlight."""
+    a, b, c = flat
+    area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    if area >= 0:
+        return
+    size, i, j, k = len(canvas), *corners
+    uv, bumps = part["uv"], part["bumps"]
+    if bumps:  # directions of U and V on the surface
+        e1, e2 = sub(points[j], points[i]), sub(points[k], points[i])
+        (u0, v0), (u1, v1), (u2, v2) = uv[i], uv[j], uv[k]
+        det = (u1 - u0) * (v2 - v0) - (u2 - u0) * (v1 - v0)
+        if abs(det) < 1e-12:
+            bumps = None
+        else:
+            along = norm(mul(sub(mul(e1, v2 - v0), mul(e2, v1 - v0)), 1 / det))
+            # texture rows go down, so +Y of a normal map points towards smaller V
+            across = norm(mul(sub(mul(e2, u1 - u0), mul(e1, u2 - u0)), -1 / det))
+    half = norm(add(LIGHT, eye))
+    top, bottom = max(0, math.ceil(min(a[1], b[1], c[1]) - .5)), \
+        min(size - 1, math.floor(max(a[1], b[1], c[1]) - .5))
+    left, right = max(0, math.ceil(min(a[0], b[0], c[0]) - .5)), \
+        min(size - 1, math.floor(max(a[0], b[0], c[0]) - .5))
+    for y in range(top, bottom + 1):
+        for x in range(left, right + 1):
+            px, py = x + .5, y + .5
+            r = ((px - a[0]) * (c[1] - a[1]) - (py - a[1]) * (c[0] - a[0])) / area
+            s = ((b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0])) / area
+            q = 1 - r - s
+            if r < -1e-6 or s < -1e-6 or q < -1e-6:
+                continue
+            z = a[2] * q + b[2] * r + c[2] * s
+            if z <= depth[y][x]:
+                continue
+            depth[y][x] = z
+            n = norm(add(add(mul(normals[i], q), mul(normals[j], r)), mul(normals[k], s)))
+            colour = [f * (part["colours"][i][m] * q + part["colours"][j][m] * r
+                           + part["colours"][k][m] * s) for m, f in enumerate(part["factor"])]
+            metal, rough, at = part["metal"], part["rough"], None
+            if uv:
+                at = tuple(uv[i][m] * q + uv[j][m] * r + uv[k][m] * s for m in (0, 1))
+            if at and part["image"]:
+                colour = [v * (t / 255) ** 2.2 for v, t in zip(colour, texel(part["image"], at))]
+            if at and part["orm"]:
+                _, g, m = texel(part["orm"], at)
+                rough, metal = rough * g / 255, metal * m / 255
+            if at and bumps:
+                nx, ny, nz = (v / 127.5 - 1 for v in texel(bumps, at))
+                n = norm(add(add(mul(along, nx), mul(across, ny)), mul(n, nz)))
+            lit = 0.42 + 0.16 * n[1] + 1.1 * max(0.0, dot(n, LIGHT))
+            power = 2 / max(0.02, rough) ** 3
+            shine = max(0.0, dot(n, half)) ** power * (1 - rough) ** 2 * 2.5
+            sky = 0.25 + 0.75 * max(0.0, 2 * n[1] * dot(n, eye) - eye[1] + 0.35)  # what it mirrors
+            canvas[y][x] = tuple(min(255, int(255 * min(1.0, (
+                v * lit * (1 - 0.75 * metal) + v * metal * sky * 0.9
+                + shine * (v * metal + 0.3 * (1 - metal)) + v * e) ** (1 / 2.2))))
+                                 for v, e in zip(colour, part["shine"]))
 
 
 def png(rows: list) -> bytes:

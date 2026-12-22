@@ -1,5 +1,6 @@
 {"name": "Boat", "about": "Small sailing boat, bow towards +Z; clip float rocks it.", "height": 4,
  "palette": {"accent": "#b8433a", "main": "#35589a", "hair": "#8a5a38", "sail": "#efe6d2"},
+ "materials": {"hair": "wood", "main": "paint", "accent": "paint"},
  "joints": {"root": [0, 0, 0]},
  "parts": [
   {"note": "hull", "shape": "tube", "colour": "hair", "sides": 10, "caps": "flat", "path": [[0, 0.62, -1.8, 0.5, 0.3], [0, 0.55, -1.4, 0.68, 0.42], [0, 0.5, -0.3, 0.85, 0.5], [0, 0.52, 0.8, 0.7, 0.46], [0, 0.65, 1.6, 0.34, 0.32], [0, 0.85, 2.1, 0.05, 0.12]], "paint": [{"below": 0.38, "colour": "accent"}]},

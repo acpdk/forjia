@@ -1,5 +1,6 @@
 {"name": "Crystal", "about": "Cluster of glowing crystals on a rock.", "height": 1.0,
  "palette": {"light": "#8fe6ff", "accent": "#5a8fe0", "dark": "#4a4658"},
+ "materials": {"dark": "stone", "accent": "gem"},
  "parts": [
   {"note": "rock", "shape": "blob", "colour": "dark", "radii": [0.42, 0.16, 0.36], "rough": 0.25, "seed": 5, "at": [0, 0.06, 0]},
   {"note": "big", "shape": "lathe", "colour": "light", "glow": true, "sides": 6, "profile": [[0, 0.09], [0.6, 0.14], [0.92, 0.004]], "rot": [4, 0, -5]},

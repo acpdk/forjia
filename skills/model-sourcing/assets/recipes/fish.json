@@ -1,5 +1,6 @@
 {"name": "Fish", "about": "Swimming body: seg0 at the head, the wave grows towards the tail; clips idle, swim, attack, hit, death.", "height": 0.5, "rig": "swimmer",
  "palette": {"main": "#2f8fa8", "accent": "#f08a3c", "light": "#f1ead2"},
+ "materials": {"main": "scales", "accent": "leather", "light": "scales", "dark": "plain"},
  "joints": {"seg0": [0, 0.25, 0.2], "seg1": {"at": [0, 0.25, 0], "parent": "seg0"}, "seg2": {"at": [0, 0.25, -0.2], "parent": "seg1"}, "seg3": {"at": [0, 0.25, -0.38], "parent": "seg2"}},
  "parts": [
   {"note": "body", "shape": "tube", "colour": "main", "sides": 8, "shading": "smooth", "joints": ["seg0", "seg0", "seg0", "seg1", "seg2", "seg3"],

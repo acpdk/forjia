@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build almost any stylised object, creature or vehicle as a .glb from a JSON list of parts.
+"""Build almost any object, creature or vehicle as a .glb from a JSON list of parts.
 
   python model_kit.py list                                 ready recipes, shapes and rigs
   python model_kit.py recipe spider --out art-source/spider/spider.json
@@ -10,8 +10,10 @@
 
 Start from the nearest recipe, change its parts and colours to the game's own design, build,
 look at the preview, repeat. The spec format (shapes, colours, joints, clips) is in
-references/model-kit-spec.md. The .glb is glTF 2.0 like make_model.py's: one mesh, one material
-with a palette texture, Y up, front +Z, metres, origin at the feet, clips by rig.
+references/model-kit-spec.md. The .glb is glTF 2.0 like make_model.py's: one mesh, Y up, front
++Z, metres, origin at the feet, clips by rig. The stylised finish (default) has one material with
+a palette texture; --finish realistic rounds the shapes and gives each surface (skin, cloth, bark,
+steel...) a PBR material with relief, and shades the creases.
 
 build reports triangles, joints and clips, and fails on a part that floats in the air away from
 the rest (mark a deliberate one "floats": true) or a model over --max-triangles.
@@ -26,27 +28,31 @@ import json
 import math
 import re
 import sys
+import zlib
 from pathlib import Path
 
 import make_model as base
 import model_clips
+import model_real
 import model_shapes as shapes
 from make_model import InputError, add, mul, sub
 
 RECIPES = Path(__file__).resolve().parents[1] / "assets" / "recipes"
-SHAPES = ("tube", "lathe", "box", "extrude", "blob", "torus", "blend", "use")
+SHAPES = ("tube", "lathe", "box", "extrude", "blob", "torus", "leaves", "blend", "use")
 SPEC_KEYS = {"name", "about", "height", "palette", "base", "rig", "joints", "parts", "clips",
-             "shading"}
+             "shading", "finish", "materials"}
 COMMON_KEYS = {"shape", "note", "colour", "glow", "joint", "anchor", "at", "rot", "scale",
-               "mirror", "repeat", "ring", "paint", "shading", "floats"}
+               "mirror", "repeat", "ring", "paint", "shading", "floats", "bump"}
 SHAPE_KEYS = {"tube": {"path", "sides", "caps", "joints", "spin"}, "lathe": {"profile", "sides"},
               "box": {"size", "bevel", "taper"}, "extrude": {"points", "depth", "bevel"},
               "blob": {"radii", "detail", "rough", "seed"},
               "torus": {"radius", "thickness", "sides", "tube_sides", "arc"},
+              "leaves": {"radii", "count", "leaf", "hollow", "seed"},
               "blend": {"items", "smooth", "detail"}, "use": {"model", "colours"}}
 MAX_USE_DEPTH = 4
 MAX_COPIES = 64
-MAX_TRIANGLES = 20000  # common practice for one stylised hero model; props stay far lower
+FINISHES = {"stylised": 20000, "realistic": 80000}  # triangle limit of a hero, common practice
+TEXTURES = (128, 256, 512, 1024)
 FLOAT_GAP = 0.015      # share of the model's size two parts may be apart and still touch
 
 
@@ -97,14 +103,20 @@ class Colours:
         self.named = named
         self.cells: dict[str, str] = {}
         self.glow: set[str] = set()
+        self.materials: model_real.Materials | None = None  # set for the realistic finish
+        self.surfaces: dict[str, tuple] = {}  # colour key -> (material key, shaded colour)
+        self.alias: dict[str, str] = {}       # renamed colours keep the outer model's material
 
-    def child(self, own: dict, renamed: dict) -> Colours:
+    def child(self, own: dict, renamed: dict, materials: dict) -> Colours:
         """The colours of a used model: roles follow this palette, its other names keep theirs."""
         named = {**{k: v for k, v in own.items() if k not in base.ROLES}, **self.named}
         for name, target in renamed.items():
             named[name] = self.hex(target)
         inner = Colours(named)
-        inner.cells, inner.glow = self.cells, self.glow
+        inner.cells, inner.glow, inner.surfaces = self.cells, self.glow, self.surfaces
+        if self.materials:
+            inner.materials = self.materials.child(materials)
+            inner.alias = {k: self.material(v.rstrip("+-")) for k, v in renamed.items()}
         return inner
 
     def hex(self, name: str) -> str:
@@ -119,9 +131,18 @@ class Colours:
             value = "#" + "".join(f"{round(c):02x}" for c in rgb)
         return value.lower()
 
+    def material(self, stem: str, glow: bool = False) -> str:
+        if stem in self.alias and not glow:
+            return self.alias[stem]
+        return self.materials.key(stem, glow)
+
     def use(self, name: str, glow: bool = False) -> str:
         value = self.hex(name)
         key = value + ("*" if glow else "")
+        if self.materials:
+            material = self.material(str(name).rstrip("+-"), glow)
+            key += f"|{material}"
+            self.surfaces[key] = (material, value)
         self.cells[key] = value
         if glow:
             self.glow.add(key)
@@ -169,6 +190,10 @@ def make_shape(part: dict):
     if kind == "blob":
         return shapes.blob(vector(part.get("radii"), "blob radii"), int(number(part, "detail", 2)),
                            number(part, "rough", 0), int(number(part, "seed", 1))), None
+    if kind == "leaves":
+        return shapes.leaves(vector(part.get("radii"), "leaves radii"), number(part, "count", 200),
+                             vector(part.get("leaf", [0.12, 0.06]), "leaf", 2),
+                             number(part, "hollow", 0.55), int(number(part, "seed", 1))), None
     if kind == "torus":
         return shapes.torus(number(part, "radius"), number(part, "thickness"),
                             int(number(part, "sides", 14)), int(number(part, "tube_sides", 6)),
@@ -296,7 +321,8 @@ class Assembly:
             inner = read_spec(path)
             if inner.get("base"):
                 raise InputError(f"{label}: a model with a 'base' cannot be used as a part")
-            child = colours.child(inner.get("palette", {}), part.get("colours", {}))
+            child = colours.child(inner.get("palette", {}), part.get("colours", {}),
+                                  inner.get("materials", {}))
             for place in spots:
                 for flip in flips:
                     def change(p, place=place, flip=flip):
@@ -309,11 +335,12 @@ class Assembly:
                         self.add_part(plain, f"{label} > {i}", child, change,
                                       swap_side(joint) if flip else joint, path.parent, depth + 1)
             return
+        real = colours.materials is not None
         try:
-            shape, owners = make_shape(part)
+            shape, owners = make_shape(model_real.denser(part, self.own_finish) if real else part)
         except InputError as exc:
             raise InputError(f"{label}: {exc}") from exc
-        style = part.get("shading", "smooth" if kind == "blend" else None) or self.shading
+        style = part.get("shading", "smooth" if real or kind == "blend" else None) or self.shading
         for place in spots:
             for flip in flips:
                 def change(p, place=place, flip=flip):
@@ -324,9 +351,34 @@ class Assembly:
                           swap_side(joint) if flip else joint, flip, colours)
 
     shading = "flat"
+    own_finish = False  # the spec itself asks for the realistic finish
+
+    def add_body(self, body: base.Mesh) -> None:
+        """The triangles of a make_model.py body, smooth and with textures when realistic."""
+        if self.colours.materials is None:
+            for a, b, c, role, weights in body.tris:
+                self.mesh.tris.append((a, b, c, self.colours.use(role), weights))
+            return
+        index: dict[tuple, int] = {}
+        verts, faces = [], []
+        for tri in body.tris:
+            face = []
+            for p in tri[:3]:
+                key = tuple(round(c, 6) for c in p)
+                if key not in index:
+                    index[key] = len(verts)
+                    verts.append(p)
+                face.append(index[key])
+            faces.append(tuple(face))
+        shape = shapes.Shape(verts, faces)
+        uvs = model_real.face_uvs("base", verts, faces)
+        for tri, normals, uv in zip(body.tris, shapes.smooth_normals(shape), uvs):
+            self.mesh.tris.append((*tri[:3], self.colours.use(tri[3]), tri[4], normals, uv, "base"))
 
     def emit(self, part, label, shape, owners, change, style, joint, flip, colours) -> None:
         moved = shape.moved(change)
+        real = colours.materials is not None
+        moved.local = shape.verts if real else None
         # a mirrored or negatively scaled copy is inside out: turn it back
         volume = sum(base.dot(moved.verts[a], base.cross(moved.verts[b], moved.verts[c]))
                      for a, b, c in moved.faces)
@@ -334,7 +386,7 @@ class Assembly:
         volume -= sum(base.dot(middle, base.cross(sub(moved.verts[b], moved.verts[a]),
                                                   sub(moved.verts[c], moved.verts[a])))
                       for a, b, c in moved.faces)
-        if volume < 0:
+        if volume < 0 and part["shape"] != "leaves":
             moved.faces = [(a, c, b) for a, b, c in moved.faces]
         for rule in part.get("paint", []):
             for level in {rule.get("above"), rule.get("below")} - {None}:
@@ -347,13 +399,32 @@ class Assembly:
                        for row in moved.weights]
         else:
             weights = [base.one(self.joint(joint))] * len(moved.verts)
-        normals = shapes.smooth_normals(moved) if style == "smooth" else None
+        normals = shapes.smooth_normals(moved) if style == "smooth" or part.get("bump") else None
+        if part.get("bump"):
+            amount, size = vector(part["bump"], "bump", 2)
+            if size <= 0:
+                raise InputError(f"{label}: bump is [height, size of a bump], both in metres")
+            model_real.bump(moved, normals, amount, size, zlib.crc32(label.encode()))
+            normals = shapes.smooth_normals(moved) if style == "smooth" else None
+        if real:
+            grown = math.dist(change((0, 0, 0)), change((1, 1, 1))) / math.sqrt(3)
+            uvs = model_real.face_uvs(part["shape"], [mul(p, grown) for p in moved.local],
+                                      moved.faces)
+        if part["shape"] == "leaves" and style == "smooth":  # a crown is lit as one round mass
+            normals = [tuple(base.norm(sub(moved.verts[i], middle)) for i in face)
+                       for face in moved.faces]
         glow, main = bool(part.get("glow")), part.get("colour", "main")
         for f, (a, b, c) in enumerate(moved.faces):
             points = (moved.verts[a], moved.verts[b], moved.verts[c])
             name = painted(part, points, owners[f] if owners else main)
             tri = (*points, colours.use(name, glow), (weights[a], weights[b], weights[c]))
-            self.mesh.tris.append((*tri, normals[f]) if normals else tri)
+            if real:
+                flat = (base.norm(base.cross(sub(points[1], points[0]),
+                                             sub(points[2], points[0]))),) * 3
+                tri = (*tri, normals[f] if normals else flat, uvs[f], label)
+            elif normals:
+                tri = (*tri, normals[f])
+            self.mesh.tris.append(tri)
         self.solids.append({"label": label, "floats": bool(part.get("floats")),
                             "low": tuple(map(min, zip(*moved.verts))),
                             "high": tuple(map(max, zip(*moved.verts)))})
@@ -391,6 +462,13 @@ def painted(part: dict, points, colour: str) -> str:
 
 # ---------------------------------------------------------------- building
 
+def finish_of(spec: dict, args) -> str:
+    finish = getattr(args, "finish", None) or spec.get("finish", "stylised")
+    if finish not in FINISHES:
+        raise InputError(f"finish must be one of {', '.join(FINISHES)}")
+    return finish
+
+
 def make_rig(spec: dict, args) -> tuple[base.Rig, base.Mesh | None, str, dict]:
     """The rig, a make_model.py body when the spec has a base, and the clip preset."""
     rig, body, kind, roles = base.Rig(), None, spec.get("rig", "none"), {}
@@ -405,7 +483,12 @@ def make_rig(spec: dict, args) -> tuple[base.Rig, base.Mesh | None, str, dict]:
         made = argparse.Namespace(**options)
         roles = {r: r for r in base.ROLES}
         maker = base.humanoid if options["kind"] == "humanoid" else base.quadruped
-        body, rig = maker(made, roles, base.random.Random(options["seed"]))
+        sides = base.RING_SIDES
+        base.RING_SIDES = 24 if finish_of(spec, args) == "realistic" else sides
+        try:
+            body, rig = maker(made, roles, base.random.Random(options["seed"]))
+        finally:
+            base.RING_SIDES = sides
         kind = "biped" if options["kind"] == "humanoid" else "quadruped"
         lift = (0, -min(p[1] for tri in body.tris for p in tri[:3]), 0)
         body.tris = [(*(add(p, lift) for p in tri[:3]), *tri[3:]) for tri in body.tris]
@@ -454,14 +537,18 @@ def assemble(spec: dict, args, folder: Path | None = None) -> dict:
         if not given or name not in base.ROLES:
             named[name] = value.lower()
     colours = Colours(named)
+    real = finish_of(spec, args) == "realistic"
+    if real:
+        colours.materials = model_real.Materials(dict(spec.get("materials", {})), folder,
+                                                 args.texture, 1)
     rig, body, kind, _ = make_rig(spec, args)
     made = Assembly(colours, rig)
     made.shading = spec.get("shading", "flat")
     if made.shading not in ("flat", "smooth"):
         raise InputError("shading must be flat or smooth")
+    made.own_finish = spec.get("finish") == "realistic"
     if body:
-        for a, b, c, role, weights in body.tris:
-            made.mesh.tris.append((a, b, c, colours.use(role), weights))
+        made.add_body(body)
         points = [p for tri in body.tris for p in tri[:3]]
         made.solids.append({"label": "base", "floats": False,
                             "low": tuple(map(min, zip(*points))),
@@ -486,8 +573,9 @@ def assemble(spec: dict, args, folder: Path | None = None) -> dict:
     problems = [f"{label} floats away from the rest; move it until it touches, or mark it "
                 "\"floats\": true" for label in floating_parts(made.solids,
                                                                math.dist(low, high))]
-    if len(made.mesh.tris) > args.max_triangles:
-        problems.append(f"{len(made.mesh.tris)} triangles, over {args.max_triangles}; lower "
+    limit = args.max_triangles or FINISHES[finish_of(spec, args)]
+    if len(made.mesh.tris) > limit:
+        problems.append(f"{len(made.mesh.tris)} triangles, over {limit}; lower "
                         "'detail' and 'sides'")
     warnings = []
     if given:
@@ -497,7 +585,7 @@ def assemble(spec: dict, args, folder: Path | None = None) -> dict:
         if extra:
             warnings.append(f"colours outside the bible palette: {', '.join(extra)}")
     return {"mesh": made.mesh, "rig": rig if clips else None, "clips": clips, "size": size,
-            "colours": colours, "problems": problems, "warnings": warnings}
+            "colours": colours, "scale": scale, "problems": problems, "warnings": warnings}
 
 
 def custom_clips(clips: dict) -> dict:
@@ -534,8 +622,12 @@ def build(args) -> dict:
     skip = {k for k, v in spec.get("clips", {}).items() if v is None}
     wanted = {k: v for k, v in made["clips"].items() if k not in skip}
     baked = model_clips.bake(wanted, rig, made["mesh"], made["size"][1]) if wanted else {}
-    data = base.build_gltf(name, made["mesh"], rig, colours.cells, baked,
-                           frozenset(colours.glow))
+    if colours.materials:
+        data = model_real.build_gltf(name, made["mesh"], rig, colours.surfaces, baked,
+                                     colours.materials, made["scale"])
+    else:
+        data = base.build_gltf(name, made["mesh"], rig, colours.cells, baked,
+                               frozenset(colours.glow))
     written = not made["problems"] and not args.dry_run
     if written:
         out = Path(args.out)
@@ -545,6 +637,8 @@ def build(args) -> dict:
             "joints": len(rig.names) if rig else 0, "size_m": made["size"],
             "animations": sorted(baked),
             "loops": sorted(n for n, c in wanted.items() if c.get("loop")),
+            "finish": finish_of(spec, args),
+            "materials": sorted({v[0].rstrip("|") for v in colours.surfaces.values()}),
             "colours": len(colours.cells), "glows": bool(colours.glow), "bytes": len(data),
             "problems": made["problems"], "warnings": made["warnings"], "written": written}
 
@@ -566,11 +660,16 @@ def parser() -> argparse.ArgumentParser:
     one.add_argument("--out", required=True)
     one.add_argument("--name")
     one.add_argument("--height", type=float, help="metres; the whole model is scaled to it")
-    one.add_argument("--max-triangles", type=int, default=MAX_TRIANGLES)
+    one.add_argument("--max-triangles", type=int,
+                     help=f"default {', '.join(f'{v} {k}' for k, v in FINISHES.items())}")
+    one.add_argument("--texture", type=int, choices=TEXTURES, default=512,
+                     help="pixels of a realistic surface's tile (default 512)")
     one.add_argument("--dry-run", action="store_true")
     joints = sub_.add_parser("joints", help="joint names and positions of a spec")
     joints.add_argument("spec")
     for cmd in (one, joints):
+        cmd.add_argument("--finish", choices=sorted(FINISHES),
+                         help="stylised (flat palette colours) or realistic (PBR materials)")
         cmd.add_argument("--palette", help='"#rrggbb,..." in the order ' + ", ".join(base.ROLES))
         cmd.add_argument("--bible", help="docs/style-bible.md, for its ## Palette")
     copy = sub_.add_parser("recipe", help="copy a ready spec to start from")

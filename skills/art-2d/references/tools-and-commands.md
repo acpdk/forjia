@@ -13,6 +13,11 @@ Every tool here runs from the command line with no window, so an agent can make,
 | Ground, walls, water | `pixel_tiles.py KIND --out DIR --preview MAP.png` (`--set corners` for a dual grid, `--view side` for platforms) | `sprite_check.py DIR/KIND.png --frame 16x16 --tileset` |
 | An explosion, slash, fire, smoke | `pixel_fx.py KIND --out DIR --preview P.png` | `--seed` for another one, `--colour` to match the element |
 
+All take `--style vector|cartoon|illustrated|painterly|papercraft|silhouette|noir|16-bit|8-bit|handheld`
+(or a style family of `art-style-profiles`) and `--scale` for the smooth ones; the default is pixel
+art. The table of styles is in the sprite kit spec reference. A smooth tile set at `--scale 4` has
+64 px tiles: `sprite_check.py ... --frame 64x64 --tileset`.
+
 All take `--palette docs/style-bible.md`, which snaps every shade to the bible's colours; with
 fewer than about 12 colours in the bible, leave it out and check with `forjia review palette`.
 

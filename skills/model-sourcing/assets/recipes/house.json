@@ -1,5 +1,6 @@
 {"name": "House", "about": "Timber cottage: door towards +Z, lit windows, chimney.", "height": 5.2,
  "palette": {"hair": "#6b452e", "light": "#ffd98a", "wall": "#e6dcc4", "roof": "#a3483a", "stone": "#8a8d92"},
+ "materials": {"hair": "wood"},
  "parts": [
   {"note": "base", "shape": "box", "colour": "stone", "size": [4.4, 0.5, 3.6], "bevel": 0.08, "at": [0, 0.25, 0]},
   {"note": "walls", "shape": "extrude", "colour": "wall", "depth": 3.8, "rot": [0, 90, 0], "at": [0, 0.45, 0], "points": [[-1.5, 0], [1.5, 0], [1.5, 2.1], [0, 3.6], [-1.5, 2.1]]},

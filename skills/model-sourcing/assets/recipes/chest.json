@@ -1,5 +1,6 @@
 {"name": "Chest", "about": "Treasure chest with a hinged lid; clips open and close.", "height": 0.62,
  "palette": {"hair": "#7d4f2e", "accent": "#e5b84a", "gold": "#e5b84a"},
+ "materials": {"hair": "wood", "accent": "metal"},
  "joints": {"root": [0, 0, 0], "lid": {"at": [0, 0.36, -0.24], "parent": "root"}},
  "parts": [
   {"note": "body", "shape": "box", "colour": "hair", "size": [0.8, 0.36, 0.5], "bevel": 0.02, "at": [0, 0.2, 0]},

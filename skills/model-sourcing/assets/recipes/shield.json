@@ -1,5 +1,6 @@
 {"name": "Shield", "about": "Kite shield facing +Z with a rim, a boss and a chevron; handle at the origin.", "height": 0.8,
  "palette": {"main": "#35589a", "accent": "#e5b84a", "steel": "#b9c4cf"},
+ "materials": {"hair": "wood", "accent": "metal", "main": "paint"},
  "parts": [
   {"note": "rim", "shape": "extrude", "colour": "steel", "depth": 0.05, "bevel": 0.012, "at": [0, 0, 0.05],
    "points": [[0, -0.47], [0.17, -0.22], [0.25, 0.06], [0.25, 0.27], [0.12, 0.31], [0, 0.34], [-0.12, 0.31], [-0.25, 0.27], [-0.25, 0.06], [-0.17, -0.22]]},

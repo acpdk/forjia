@@ -34,7 +34,7 @@ a visible material and a steady hand.
 
 | Stage | What to do |
 |---|---|
-| Art | Draw at 2x the display size, or as vectors exported per resolution (`art-2d`, Inkscape). One line weight per depth layer, written in the art direction. |
+| Art | Draw at 2x the display size, or as vectors exported per resolution (`art-2d`: Inkscape, or its generators with `--style illustrated`, `cartoon`, `papercraft` or `noir`). One line weight per depth layer, written in the art direction. |
 | Palette | 4 to 8 key colours from the style bible plus their tints; the material (paper grain, ink bleed) is a shared texture overlay, not repainted per asset. |
 | Import | Linear filtering with mipmaps for scaled art; premultiplied alpha on soft edges to avoid dark halos. |
 | Shaders | Paper grain or brush overlay in screen space, a wobble ("boil") on lines at 8 to 12 changes a second for a hand-drawn feel (common practice). |
@@ -54,7 +54,7 @@ reads instantly and scales to any screen, and it shows every sloppy curve and od
 
 | Stage | What to do |
 |---|---|
-| Art | Build from primitives (circle, rounded rectangle, triangle) in a vector tool (`art-2d`, Inkscape). One corner radius scale and one stroke rule (one weight or none) for the whole game, written in the art direction. |
+| Art | Build from primitives (circle, rounded rectangle, triangle) in a vector tool (`art-2d`: Inkscape, or its generators with `--style vector`). One corner radius scale and one stroke rule (one weight or none) for the whole game, written in the art direction. |
 | Palette | 4 to 8 colours per screen from a game palette of 12 to 24; one colour reserved for what the player can touch (common practice). Shade with a second flat tone, never a gradient across a whole shape unless the art direction allows one. |
 | Import | Vectors rasterised per resolution or kept as meshes; linear filtering, premultiplied alpha. Snap shapes to whole pixels at the base resolution so edges stay sharp. |
 | Shaders | Few: flat colour, a soft drop shadow as an offset shape, a dissolve or wipe for transitions. |

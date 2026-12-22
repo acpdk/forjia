@@ -1,5 +1,6 @@
 {"name": "Snake", "about": "Slithering body of any length (seg0, seg1... from the middle of the body outwards to the tail).", "height": 0.42, "rig": "chain",
  "palette": {"main": "#6a9a3e", "accent": "#c9542f", "light": "#ead98f"},
+ "materials": {"main": "scales", "accent": "scales", "light": "scales", "dark": "plain"},
  "joints": {"seg0": [0, 0.08, 0.45], "head": {"at": [0, 0.36, 0.62], "parent": "seg0"},
   "seg1": {"at": [0, 0.08, 0.2], "parent": "seg0"}, "seg2": {"at": [0, 0.08, -0.05], "parent": "seg1"}, "seg3": {"at": [0, 0.08, -0.3], "parent": "seg2"},
   "seg4": {"at": [0, 0.07, -0.55], "parent": "seg3"}, "seg5": {"at": [0, 0.06, -0.8], "parent": "seg4"}, "seg6": {"at": [0, 0.045, -1.05], "parent": "seg5"}},

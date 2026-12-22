@@ -1,7 +1,7 @@
 # Model kit spec
 
-Contents: a small example, the file, placing a part, shapes, colours, joints and rigs, clips,
-before a model is done, other tools that work without Blender.
+Contents: a small example, the file, placing a part, shapes, colours, realistic finish, joints and
+rigs, clips, before a model is done, other tools that work without Blender.
 
 `model_kit.py` turns one JSON file into one `.glb`. Metres, Y up, the model looks towards +Z, its
 left side is +X. Keep the spec in `art-source/`; it is the source of the model.
@@ -32,6 +32,7 @@ left side is +X. Keep the spec in `art-source/`; it is the source of the model.
 | `parts` | The list of shapes. |
 | `clips` | Extra clips, or `null` to remove a ready one. |
 | `shading` | `flat` (default, faceted) or `smooth` for every part. |
+| `finish`, `materials` | `realistic`, and what each colour is made of: see Realistic finish. |
 
 ## Placing a part
 
@@ -48,6 +49,7 @@ Order: `scale`, `rot`, `ring`, `repeat`, `at`, `anchor`, `mirror`.
 | `colour`, `glow` | A colour; `glow: true` makes it give light (eyes, windows, crystals, engines). |
 | `paint` | Rules over the colour, last wins: `{"axis": "y", "below": 0.3, "colour": "light"}`, `{"near": [x, y, z], "radius": 0.1, "colour": "accent"}`, `{"facing": [0, -1, 0], "colour": "light"}`. World positions before the final scaling. |
 | `shading` | `flat` or `smooth` for this part. |
+| `bump` | `[height, size]` in metres: uneven surface with lumps of that size (muscle, folds, rock). |
 | `floats` | `true` when the part is meant to touch nothing. |
 
 ## Shapes
@@ -60,6 +62,7 @@ Order: `scale`, `rot`, `ring`, `repeat`, `at`, `anchor`, `mirror`.
 | `extrude` | `points` `[x, y]` around an outline (concave is fine), `depth`, `bevel` (half the depth gives an edge) | Blades, wings, roofs, fins, flags, car bodies |
 | `blob` | `radii`, `detail` 1 to 4, `rough`, `seed` | Heads, rocks, eyes, bushes |
 | `torus` | `radius`, `thickness`, `arc`, `sides`, `tube_sides` | Rings, tyres, handles, arches |
+| `leaves` | `radii`, `count`, `leaf` `[length, width]`, `hollow` 0 to 1, `seed` | Tree crowns, bushes, tufts of grass |
 | `blend` | `items`, `smooth` (metres of fusion), `detail` (cells along the longest side) | One skin over a whole creature |
 | `use` | `model` (a recipe, or a `.json` path next to this spec), `colours` such as `{"main": "accent"}` | A weapon in a hand, props on a building |
 
@@ -73,6 +76,41 @@ to 26 for a prop or a small creature, up to 60 for a hero.
 
 A role, a name of `palette` or `#rrggbb`, then any number of `+` (lighter) or `-` (darker):
 `main-`, `steel++`. Two or three steps of one colour on neighbouring parts read as detail.
+
+## Realistic finish
+
+`"finish": "realistic"` in the spec, or `--finish realistic` on any recipe. Shapes get more
+sides and rounded edges, every surface gets a PBR material (colour, normal and roughness textures
+computed by the script, seamless), and creases are darkened. `materials` names the surface of a
+palette colour; colours not named are guessed from their name (`skin`, `steel`, `bark`...).
+
+```json
+"materials": {"coat": "leather", "blade": {"surface": "metal", "rough": 0.4},
+              "wall": {"folder": "free/castle_brick", "tile": 2}}
+```
+
+| Kind | Surfaces |
+|---|---|
+| Body | `skin`, `hair`, `fur`, `scales`, `bone` |
+| Worn | `cloth`, `leather`, `rubber`, `plastic` |
+| Hard | `metal`, `rust`, `paint`, `glass`, `gem`, `plain` (smooth, no texture) |
+| Built | `wood`, `stone`, `blocks`, `brick`, `plaster`, `tiles`, `thatch` |
+| Nature | `bark`, `ground`, `foliage` |
+
+- Settings: `tile` (metres per repeat), `rough` and `metal` 0 to 1, `bump` 0 to 4 (relief),
+  `alpha` 0 to 1 for see-through ones.
+- `folder` is a downloaded PBR texture folder next to the spec (`free-assets`, Poly Haven or
+  ambientCG, CC0): the scan looks more real than a computed surface, so prefer it for whatever fills the
+  screen. Files are found by name (`albedo` or `diff`, `nor_gl`, `arm`), PNG or JPG, best at 1k.
+- `--texture 128|256|512|1024` sets the computed size (512 by default); a file is 0.4 to 6 MB.
+- `--max-triangles` rises to 80,000. The recipes have 400 to 72,000 triangles and 1 to 6
+  materials, over the default mesh budgets: write `triangles_asset` and `materials_per_mesh` in
+  the `budgets` of `game.yaml` first, sized for the target device, and stay under them.
+- Realism comes from proportion first. Start from `person`, `wolf`, `oak` or `rocks`, work from
+  photos and real measurements, build bodies with `blend` and `bump`, use asymmetry, muted
+  colours, and light it in the engine with a sky and shadows.
+- What it reaches: believable props, plants, animals and people at gameplay distance. It does not
+  reach a scanned face or film quality: for a close-up hero use a scan or Blender.
 
 ## Joints and rigs
 

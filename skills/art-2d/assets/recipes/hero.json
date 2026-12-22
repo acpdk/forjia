@@ -1,4 +1,4 @@
-{"name": "hero", "about": "Side-view hero facing right with sword, cape and headband; seven clips.", "size": [64, 48], "pivot": [30, 45], "rig": "biped",
+{"name": "hero", "about": "Side-view hero facing right with sword, cape and headband; seven clips.", "size": [64, 48], "pivot": [30, 45], "rig": "biped", "accent": ["cape"],
  "palette": {"skin": "#e8b48a", "hair": "#6b3f2a", "tunic": "#3b7dc4", "trousers": "#5a4a63", "cape": "#c23b3b", "steel": "#b8c6d4", "leather": "#7a4f30"},
  "bones": {"hips": [0, 13], "chest": {"at": [0, 15], "parent": "hips"}, "head": {"at": [0.5, 23], "parent": "chest"},
   "upperarm_F": {"at": [1.5, 22], "parent": "chest"}, "forearm_F": {"at": [1.5, 17.5], "parent": "upperarm_F"},

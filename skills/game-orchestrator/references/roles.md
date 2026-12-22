@@ -164,7 +164,8 @@ Work from `docs/art-direction.md`. Edit sources in `art-source/`, export with `f
 check with `forjia assets check`, and prove each asset with a capture from the engine
 (`forjia engine capture`). Placeholder art is never left in a task marked final. Every tool you
 use runs without a window (Blender `-b`, Inkscape, ImageMagick, `model_kit.py`,
-`sprite_kit.py`, `pixel_tiles.py`, `pixel_fx.py`). Search
+`sprite_kit.py`, `pixel_tiles.py`, `pixel_fx.py`, with `--finish` or `--style` set to the game's
+style). Search
 `free-assets` before making any asset from scratch, characters included, and reuse a CC0 one
 that fits after rework; make it original only when the brief or the person asks for that, or no
 source has one, and record what was searched. In a 3D game, every model in

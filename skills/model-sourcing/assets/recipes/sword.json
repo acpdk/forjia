@@ -1,5 +1,6 @@
 {"name": "Sword", "about": "One-handed sword; grip at the origin, blade up (use with rot [90, 0, 0] in a hand).", "height": 1.0,
  "palette": {"steel": "#b9c4cf"},
+ "materials": {"accent": "metal", "hair": "leather"},
  "parts": [
   {"note": "blade", "shape": "extrude", "colour": "steel", "at": [0, 0.09, 0], "depth": 0.026, "bevel": 0.013,
    "points": [[-0.034, 0], [0.034, 0], [0.028, 0.6], [0, 0.72], [-0.028, 0.6]]},

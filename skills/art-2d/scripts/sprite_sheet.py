@@ -74,7 +74,7 @@ def read_allowed(source: str | None) -> list[str]:
 # ---------------------------------------------------------------- sheets
 
 def sheet_files(name: str, pixels: dict, clips: dict, pivot, out: Path, picture: str | None,
-                zoom: int) -> list[tuple[Path, bytes]]:
+                zoom: int, scale: int = 1) -> list[tuple[Path, bytes]]:
     """(path, content) of every frame, the sheet with one clip per row, its JSON and preview."""
     first = next(iter(pixels.values()))
     width, height = len(first[0]), len(first)
@@ -90,7 +90,7 @@ def sheet_files(name: str, pixels: dict, clips: dict, pivot, out: Path, picture:
     writes = [(out / f"{n}.png", pixel_sprite.png_bytes(p)) for n, p in pixels.items()]
     if clips:
         info = {"frames": layout, "clips": clips,
-                "meta": {"image": f"{name}.png", "scale": 1, "pivot": list(pivot),
+                "meta": {"image": f"{name}.png", "scale": scale, "pivot": list(pivot),
                          "size": {"w": width * columns, "h": height * len(lines)}}}
         writes += [(out / f"{name}.png", pixel_sprite.png_bytes(sheet)),
                    (out / f"{name}.json", json.dumps(info, indent=2).encode())]

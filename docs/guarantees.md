@@ -410,3 +410,15 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_feature_qa_qa_cases.py::test_a_playable_delivery_leaves_only_the_finer_cases_for_later
 - Test: tests/skills/test_release_checklist_delivery_gate.py::test_the_first_delivery_still_needs_every_mechanic_screen_and_button
 - Not tested: how long a real run with a model takes, and whether the model keeps to two fixes per case (D47)
+
+## G39. The same spec becomes realistic 3D or 2D art of the game's own style: PBR materials with relief on valid files inside the triangle limit, and every 2D style on characters, terrain and effects, with the consoles' colour limits kept
+
+- Test: tests/skills/test_skill_model_sourcing_realistic.py::test_a_realistic_model_has_pbr_materials
+- Test: tests/skills/test_skill_model_sourcing_realistic.py::test_every_surface_tiles_and_has_relief
+- Test: tests/skills/test_skill_model_sourcing_realistic.py::test_a_downloaded_texture_folder_is_used
+- Test: tests/skills/test_skill_model_sourcing_realistic.py::test_a_bad_material_is_refused
+- Test: tests/skills/test_skill_art_2d_styles.py::test_every_style_draws_a_character
+- Test: tests/skills/test_skill_art_2d_styles.py::test_the_consoles_keep_their_colour_limits
+- Test: tests/skills/test_skill_art_2d_styles.py::test_smooth_terrain_joins_without_seams
+- Test: tests/skills/test_skill_art_2d_styles.py::test_every_style_family_has_a_2d_style
+- Not tested: whether the result looks real or beautiful, and the import into Godot, Unity and Unreal (D48)
