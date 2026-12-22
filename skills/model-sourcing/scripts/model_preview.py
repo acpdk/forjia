@@ -17,6 +17,7 @@ library only.
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import math
 import struct
@@ -85,6 +86,8 @@ class Model:
             factor = pbr.get("baseColorFactor", [0.8, 0.8, 0.8, 1]
                              if "baseColorTexture" not in pbr else [1, 1, 1, 1])
             out.append({
+                "cut": {"MASK": material.get("alphaCutoff", 0.5), "BLEND": 0.4}.get(
+                    material.get("alphaMode")),
                 "node": node_index, "skin": node.get("skin"), "points": points,
                 "index": list(index), "uv": uv, "factor": factor[:3],
                 "normals": self.values(attrs["NORMAL"]) if "NORMAL" in attrs else None,
@@ -97,6 +100,9 @@ class Model:
                 "orm": self.image(pbr.get("metallicRoughnessTexture")) if uv else None,
                 "metal": pbr.get("metallicFactor", 1.0), "rough": pbr.get("roughnessFactor", 1.0),
                 "weights": self.values(attrs["WEIGHTS_0"]) if "WEIGHTS_0" in attrs else None})
+            part = out[-1]
+            if part["image"] and part["image"][0] > 64 and part["normals"] and not part["colours"]:
+                part["colours"] = [(1.0, 1.0, 1.0, 1.0)] * len(points)  # a photo: draw every pixel
         return out
 
     def image(self, ref: dict | None):
@@ -104,12 +110,12 @@ class Model:
             return None
         source = self.doc["textures"][ref["index"]].get("source")
         entry = self.doc["images"][source] if source is not None else {}
-        if entry.get("mimeType") != "image/png" or "bufferView" not in entry:
-            return None  # other formats: the factor alone is drawn
+        if "bufferView" not in entry:
+            return None  # a picture outside the file: the factor alone is drawn
         if source not in self.images:
             view = self.doc["bufferViews"][entry["bufferView"]]
             start = view.get("byteOffset", 0)
-            self.images[source] = read_png(self.blob[start:start + view["byteLength"]])
+            self.images[source] = read_picture(self.blob[start:start + view["byteLength"]])
         return self.images[source]
 
     # ------------------------------------------------------------ posing
@@ -187,6 +193,23 @@ class Model:
         return out
 
 
+def read_picture(data: bytes) -> tuple[int, int, int, list[bytes]]:
+    """Any texture: PNG with the standard library, JPEG and the rest with Pillow when it is
+    installed, else one neutral colour, so the shape can still be judged."""
+    if data[:4] == b"\x89PNG" and data[24] == 8 and data[25] in (2, 6) and not data[28]:
+        return read_png(data)
+    try:
+        from PIL import Image
+    except ImportError:
+        return 1, 1, 3, [bytes((176, 150, 134))]
+    with Image.open(io.BytesIO(data)) as opened:
+        opened.thumbnail((512, 512))
+        picture = opened.convert("RGBA")
+    raw, stride = picture.tobytes(), picture.width * 4
+    return picture.width, picture.height, 4, [raw[y * stride:(y + 1) * stride]
+                                              for y in range(picture.height)]
+
+
 def read_png(data: bytes) -> tuple[int, int, int, list[bytes]]:
     """(width, height, channels, rows) of an 8-bit RGB or RGBA PNG without interlace."""
     width, height, depth, kind, _, _, lace = struct.unpack(">IIBBBBB", data[16:29])
@@ -228,6 +251,13 @@ def texel(image, uv) -> tuple:
     width, height, n, rows = image
     x, y = int(uv[0] % 1.0 * width), int(uv[1] % 1.0 * height)
     return tuple(rows[y][x * n:x * n + 3])
+
+
+def alpha(image, uv) -> float:
+    width, height, n, rows = image
+    if n < 4:
+        return 1.0
+    return rows[int(uv[1] % 1.0 * height)][int(uv[0] % 1.0 * width) * n + 3] / 255
 
 
 # ---------------------------------------------------------------- drawing
@@ -340,6 +370,11 @@ def shade_triangle(canvas, depth, part, points, normals, corners, flat, eye) -> 
             z = a[2] * q + b[2] * r + c[2] * s
             if z <= depth[y][x]:
                 continue
+            if part["cut"] and uv and part["image"]:  # hair, lashes and fur are cut out
+                shade = part["colours"][i][3] if len(part["colours"][i]) > 3 else 1
+                if shade * alpha(part["image"], tuple(
+                        uv[i][m] * q + uv[j][m] * r + uv[k][m] * s for m in (0, 1))) < part["cut"]:
+                    continue
             depth[y][x] = z
             n = norm(add(add(mul(normals[i], q), mul(normals[j], r)), mul(normals[k], s)))
             colour = [f * (part["colours"][i][m] * q + part["colours"][j][m] * r
