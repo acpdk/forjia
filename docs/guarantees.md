@@ -508,7 +508,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_art_2d_scenes.py::test_a_hand_picked_ramp_and_ink_are_used_as_written
 - Not tested: whether a scene looks good, the PNG files a browser makes from the SVG, and the import of the layers in an engine (D55)
 
-## G47. Low poly and toon games have a worked scene and a kit without downloads to prove their style before the asset set is made
+## G47. Low poly, toon, voxel, papercraft, watercolour, hand-painted and anime games have a worked scene and a kit without downloads to prove their style before the asset set is made
 
 - Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_the_kit_parses
 - Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_every_import_exists

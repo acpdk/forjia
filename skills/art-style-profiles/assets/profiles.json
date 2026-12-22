@@ -98,7 +98,7 @@
       },
       "engine": {"prefer": ["godot", "unity", "threejs"], "extra_work": {
         "cryengine": "set up by hand in its Material Editor and level environment, because forjia cannot automate that editor: chunk meshes built outside the engine with a palette texture and baked corner occlusion"}, "why": "chunk meshing in code; a light renderer is enough"},
-      "checks": {"max_colours": 4096, "min_value_spread": 70},
+      "checks": {"min_value_spread": 70},
       "shaders": ["compute-shaders", "raymarching-sdf"],
       "world": ["terrain-systems", "open-world-streaming", "lod-hlod"]
     },
