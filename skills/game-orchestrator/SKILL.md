@@ -5,8 +5,8 @@ description: >
   few key cards at the end of each phase (phased): turns .forjia/brief.json into a phased task plan, sends each task to a role subagent with the files
   it owns, verifies it, has a fresh reviewer and a soul guardian accept or return it,
   checkpoints and resumes on its own, and ends with a report. Use after the kickoff in
-  gamedev-start, for "make the whole game", "continue the run", resuming, or "extend to the full
-  game" after a trial of one level or a few.
+  gamedev-start, for "make the whole game", "continue the run", resuming, "extend to the full
+  game" after a trial of one level or a few, or "polish it" after a delivery.
   Not for one change in a guided project (use gamedev-router) or the kickoff questions (use
   gamedev-start).
 ---
@@ -32,6 +32,7 @@ evidence for each acceptance criterion, and `docs/one-shot-report.md` for the pe
   unfinished tasks (a new session, a crash, "continue", "keep going"): resume.
 - A finished trial (`reach` `one-level` or `few-levels`) and the person says "extend to the full
   game": step 10.
+- A delivered game and the person says "polish it", "improve it" or "one more pass": step 11.
 - The person asks to build the whole game from an existing brief.
 
 **Not this skill:** the kickoff questions and the brief (`gamedev-start`); one change in a guided
@@ -49,6 +50,21 @@ project (`gamedev-router`); a single test of one mechanic (`prototype-fast`).
   one-shot run. Read it before the first task and give it to every worker.
 - Decide yourself and record: worker count, task splits, replans, tool fallbacks, when an `ultra`
   run adds passes.
+
+## First delivery and polish
+
+The first delivery is a complete, playable game, not a perfect one: every level, menu, sound,
+the music and the ending work, each proven once. A part the person left out (`content` in the
+brief, music included) is never asked for by QA. Improvement passes and the finer QA (mechanics
+at their limits, combinations, rapid input, one replay per device) wait for a polish round the
+person asks for, unless the brief says `polish: now`. In the first delivery:
+
+- A case is played once, in `feature-qa`. After a fix, replay only the cases that failed and the
+  cases of the mechanic or screen you changed, never the whole plan.
+- A case that still fails after two fixes is not tried a third time: make the feature simpler,
+  or remove it from the game and its design file when it is not a core mechanic.
+- A flaw that does not stop the person from playing to the end goes to `docs/debt.md`
+  (phase `post-release`) for the polish round. It never becomes a fix task.
 
 ## Decision points
 
@@ -151,8 +167,8 @@ recommended option and records with `"auto": true` (`decision-cards`).
    verdict replans the prototype and the production tasks around the lesson, it never ends the
    run. `level-progression` plans every level of the whole game, also in a trial, and runs before every `level` task, so levels built in parallel share
    one plan of mechanics and difficulty; a level that needs another mechanic or difficulty asks
-   for it in `requests`, never changes the progression itself. `polish`:
-   each pass follows `game-loop` (play, pick the weakest moment, change one thing, replay) and
+   for it in `requests`, never changes the progression itself. `polish` (only with `polish: now` or in a polish
+   round): each pass follows `game-loop` (play, pick the weakest moment, change one thing, replay) and
    must keep every cue and sound (`check_audio_map.py play` on its replay); two
    passes in a row that the reviewer finds not worth keeping end the passes early (mark the rest
    `skipped`); in `ultra` add passes while they still pay off, each with
@@ -169,9 +185,12 @@ recommended option and records with `"auto": true` (`decision-cards`).
    `--feeds final-review`. Then run `orchestrate.py report .forjia/plan.json --brief
    .forjia/brief.json --out docs/one-shot-report.md` (it exits 1 and says "blocked" while the
    gate fails), commit, and tell the person with Explain to the user. After a trial, add that the whole game is designed and "extend to the
-   full game" continues from there.
+   full game" continues from there. After a playable delivery, say that it can be played now
+   and that "polish it" starts a short round of improvements.
 10. **Extend a trial.** Follow [phased runs and extending](references/phased-and-extend.md),
     Extend a trial, then continue from step 3.
+11. **Polish round.** Follow [phased runs, extending and polish](references/phased-and-extend.md),
+    Polish round, then continue from step 3. Only when the person asks: never start one yourself.
 
 ## Defaults
 
@@ -180,6 +199,8 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | Workers building at once | 4; 1 without subagents; reviews and guardians run on top | common practice |
 | Model and effort per role | the Models table in [roles](references/roles.md) | Claude Code subagent docs (aliases, effort order); Anthropic's effort guidance for the current families (`xhigh` for coding and agentic work, `high` as the floor for judgement), checked 2026-12 |
 | Review rounds before a task fails | 3 | common practice |
+| First delivery | playable: no improvement passes, each QA case played once; `polish: now` runs the passes first | common practice |
+| Polish round | 3 passes (`quick`), then deliver again; repeat as often as the person asks | common practice |
 | Improvement passes | quick 3, arcade 8, overdrive 16, insane 32, ultra 32 then open-ended | `game-loop` effort table |
 | Effort by scope when the person did not choose | jam arcade, indie overdrive, aa insane, aaa ultra | common practice |
 | Levels when the brief has no number | jam 1, indie 5, aa 12, aaa 30 | common practice |
@@ -219,7 +240,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | One style | `python <skills>/game-soul/scripts/check_soul.py cohesion .forjia/soul/cohesion.json --bible docs/style-bible.md --levels docs/levels/progression.json` | exit 0 |
 | Style target (AAA with `visual_target: aaa`) | `forjia review visual-verdict` on the art direction's style test and on each level, run with `--target` the brief's `visual_target`, else its `style_family` (and `--references docs/style-references` when it holds images) | exit 0: every pillar scored with evidence and gap; `docs/final-review.md` gives the percent per level and the widest gaps |
 | Played to its end | `python <skills>/game-completion/scripts/check_completion.py play --root .` | exit 0: the bot reached the ending from the title; a tech demo or prototype showed each promised item |
-| Delivery gate | `python <skills>/release-checklist/scripts/delivery_gate.py --root .` (also run by `set final-review done` and `report`) | exit 0: feature-qa coverage all green, music heard by the bot, the ending reached, CREDITS |
+| Delivery gate | `python <skills>/release-checklist/scripts/delivery_gate.py --root .` (also run by `set final-review done` and `report`) | exit 0: every feature-qa case this delivery asks for green, music heard by the bot, the ending reached, CREDITS |
 | Report | `python scripts/orchestrate.py report ... --out docs/one-shot-report.md` | exit 0 |
 
 ## Gotchas
@@ -236,6 +257,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | A task passes on "looks good" | The worker reviewed itself | A fresh reviewer for every task, with evidence |
 | The game is "done" in minutes with no music, no CREDITS and QA passed by its own goals | A light model wrote its own check and skipped feature-qa | The delivery gate: `set final-review done` and `report` refuse it; pass files a worker wrote are ignored |
 | The same task loops forever | No attempt limit | `set ... todo` counts attempts; at the plan's `max_attempts` it fails and is replanned |
+| QA never ends: the same cases replay in every task and small flaws keep adding fixes | Polishing before delivering | First delivery and polish: play each case once, replay only what changed, leave the rest for the polish round |
 | A crash loses an hour of work | No checkpoint | Status, progress file and a commit after every finished task; a tag per finished phase |
 | The run stopped overnight and nobody said "continue" | The session ended (crash, usage limit, full context) with no one watching | Start long runs under `forjia supervise --host <host>`: it resumes from the plan in a fresh session until the plan is complete |
 | A run skips a quality task or a reviewer lets a generic result through | The task looks optional when read alone | Read [why the plan has each task](references/plan-gotchas.md) before you skip, replace or accept a design, art, audio, platform or level task |
@@ -249,7 +271,8 @@ recommended option and records with `"auto": true` (`decision-cards`).
 Every task was checked by a separate reviewer, a second one threw out anything generic or out of
 style, bots proved the music and sounds play in every part of the game, and the
 report lists each decision I took for you, the steps that need your own accounts (like uploading
-to a store), and anything I had to cut. The fun was tested by bots playing it; watch two or three
+to a store), and anything I had to cut. It is complete and ready to play, not perfect: say
+"polish it" and I do a short round of improvements, as many times as you want. The fun was tested by bots playing it; watch two or three
 people play before you spend money on it."
 
 ## Resources
@@ -260,14 +283,14 @@ people play before you spend money on it."
   and 6.
 - [autonomy contract](references/autonomy-contract.md): one-shot rules for every skill. Read
   before step 3 and pass to every worker.
-- [phased runs and extending](references/phased-and-extend.md): the phase stop and `extend`.
-  Read only in a phased run when `next` returns a stop, or when the person extends a trial.
+- [phased runs, extending and polish](references/phased-and-extend.md): the phase stop, `extend`
+  and `polish`. Read only when `next` returns a stop, or the person extends or polishes a game.
 - [why the plan has each task](references/plan-gotchas.md): the failures each quality task
   prevents. Read before you skip, replace or accept such a task.
 - [plan template](assets/plan-template.json): the tasks a brief expands into; edit it to change
   every future plan.
 - `scripts/orchestrate.py`: `check-brief`, `init`, `check`, `next`, `set`, `add`, `extend`,
-  `status`, `report`. `--help` on each; `--json`; exit 0 ok, 1 problems or unfinished, 2 bad input.
+  `polish`, `status`, `report`. `--help` on each; `--json`; exit 0 ok, 1 problems or unfinished, 2 bad input.
 - `<skills>/audio-to-engine/scripts/check_audio_map.py`: the audio map, its files and bot
   proof that music and sounds are heard.
 - `forjia supervise`, `forjia tokens`, `forjia map`: unattended resumption, the token meter and

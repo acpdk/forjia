@@ -20,9 +20,15 @@ fails a case when:
 - no run played it, the newest run played an older version of the route, or that run did not
   win, used cheats or logged engine errors.
 
+`--delivery playable` is the first delivery: cases of mechanic limits, combinations and rapid
+input that are not proven get the status `later` instead of failing, and wait for the polish
+round. Everything else (each mechanic, screen, button, cancel and flow) must pass in every
+delivery. The default, `polished`, needs every case.
+
 Usage:
   qa_cases.py plan [--mechanics M.json] [--menus F.json] [--out PLAN] [--check] [--json]
-  qa_cases.py check PLAN [--runs DIR ...] [--only KINDS] [--routes-only] [--report MD] [--json]
+  qa_cases.py check PLAN [--runs DIR ...] [--only KINDS] [--routes-only]
+                    [--delivery playable|polished] [--report MD] [--json]
 Exit codes: 0 pass, 1 problems (or a stale plan with --check), 2 bad input.
 Python 3.10+, standard library only.
 """
@@ -48,6 +54,9 @@ CHECK_OPS = ("expect", "wait")
 AUTO_KINDS = {"boot", "splash", "legal", "loading"}
 DESTRUCTIVE = {"quit", "quit_to_menu", "overwrite_save", "delete_save", "discard_changes",
                "reset_settings", "new_game_overwrite", "abandon_run"}
+DELIVERIES = ("polished", "playable")
+# Case ids the first delivery may leave for the polish round: the game is complete without them.
+LATER = ("limit.", "combo.", "flow.rapid-input")
 SAFE_ID = re.compile(r"[^a-z0-9_.-]+")
 # Flows the menu kinds imply: (case id, screen kind that implies it or None for always, check).
 FLOWS = (
@@ -383,7 +392,8 @@ def run_problem(runs: list[dict], route: dict) -> tuple[str | None, str | None]:
     return None, last["_file"]
 
 
-def check_plan(plan: dict, runs: dict | None, only: set[str] | None) -> tuple[list, list, list]:
+def check_plan(plan: dict, runs: dict | None, only: set[str] | None,
+               delivery: str = "polished") -> tuple[list, list, list]:
     rows, problems, warnings = [], [], []
     for case in as_list(plan.get("cases"), "test plan: cases"):
         if not isinstance(case.get("id"), str) or case.get("kind") not in KINDS:
@@ -417,6 +427,8 @@ def check_plan(plan: dict, runs: dict | None, only: set[str] | None) -> tuple[li
                 row.update(status="fail" if reason else "pass", run=result)
                 if reason:
                     row["reason"] = reason
+        if row["status"] == "fail" and delivery == "playable" and case["id"].startswith(LATER):
+            row["status"] = "later"
         if row["status"] == "fail":
             problems.append(f"{case['id']}: {row['reason']}")
         rows.append(row)
@@ -428,7 +440,7 @@ def check_plan(plan: dict, runs: dict | None, only: set[str] | None) -> tuple[li
 def report_markdown(rows: list[dict]) -> str:
     lines = ["# Feature QA coverage", "",
              "Written by `qa_cases.py check --report`. A case passes only with a winning bot run "
-             "of its current route.", "",
+             "of its current route; `later` waits for the polish round.", "",
              "| Case | Kind | Status | What it proves | Run or reason |", "|---|---|---|---|---|"]
     for row in rows:
         detail = row.get("reason") or row.get("run") or ""
@@ -469,6 +481,8 @@ def main(argv: list[str] | None = None) -> int:
     check_p.add_argument("--only", help="comma-separated kinds: " + ",".join(KINDS))
     check_p.add_argument("--routes-only", action="store_true",
                          help="check the routes only, before any run")
+    check_p.add_argument("--delivery", choices=DELIVERIES, default="polished",
+                         help="playable: limits, combinations and rapid input may wait")
     check_p.add_argument("--report", help="write a Markdown table of every case")
     check_p.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
@@ -513,17 +527,20 @@ def check_command(args) -> int:
     if only and only - set(KINDS):
         raise InputError(f"--only: unknown kind(s) {', '.join(sorted(only - set(KINDS)))}")
     runs = None if args.routes_only else find_runs(args.runs)
-    rows, problems, warnings = check_plan(plan, runs, only)
+    rows, problems, warnings = check_plan(plan, runs, only, args.delivery)
     if args.report:
         Path(args.report).parent.mkdir(parents=True, exist_ok=True)
         Path(args.report).write_text(report_markdown(rows), encoding="utf-8")
     done = sum(r["status"] in ("pass", "route ok", "n/a") for r in rows)
     what = "routes are valid" if args.routes_only else "cases are proven by a bot run"
+    later = [r["id"] for r in rows if r["status"] == "later"]
     ok = not problems
-    summary = (f"All {len(rows)} {what}." if ok
+    summary = (f"All {len(rows) - len(later)} {what}."
+               + (f" {len(later)} wait for the polish round." if later else "") if ok
                else f"{len(problems)} of {len(rows)} cases fail; {done} pass.")
     emit(args.json, ok, summary,
-         {"cases": rows, "passed": done, "total": len(rows), "problems": problems}, warnings,
+         {"cases": rows, "passed": done, "total": len(rows), "problems": problems,
+          "later": later}, warnings,
          None if ok else "File each failing case as an issue with its failed step and capture; "
          "fix the game, not the expectation, unless the case's check shows the route was wrong; "
          "then run the route again.")

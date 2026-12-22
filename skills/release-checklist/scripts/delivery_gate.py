@@ -7,7 +7,9 @@
    `qa_cases.py check --report` with every case of the plan `pass` (a flow case `n/a` with its
    reason). Goals the agent wrote for itself (its own check script, its own route, a
    `.forjia/qa.json` that says "passed") are not evidence: only the test plan generated from
-   the design files counts.
+   the design files counts. The first delivery (`delivery: playable` in .forjia/plan.json, or
+   no plan) may leave the limits, combinations and rapid-input cases `later`; a polished one
+   (a polish round, or a plan with no `delivery`) needs every case.
 2. Music in every state, heard: docs/audio-map.json passes check_audio_map.py plan (a title,
    play and ending state, music on title and play states) and covers every title, main menu,
    pause, game over and results screen of docs/menu-flow.json with music (pause may give a
@@ -62,6 +64,7 @@ COVERAGE = "docs/qa/coverage.md"
 AUDIO_MAP = "docs/audio-map.json"
 CORE_LOOP = "docs/core-loop.json"
 GAME_FILE = "game.yaml"
+RUN_PLAN = ".forjia/plan.json"
 SCOPE = re.compile(r"^\s*scope\s*:\s*['\"]?(jam|indie|aa|aaa)['\"]?\s*(#.*)?$", re.MULTILINE)
 RUNS = ".forjia/bot-runs"
 CREDITS_NAMES = ("credits", "credits.md", "credits.txt")
@@ -128,6 +131,19 @@ def coverage_rows(path: Path) -> dict[str, str] | None:
     return rows
 
 
+def delivery_of(root: Path) -> str:
+    """What this delivery owes: playable for a first delivery, polished after a polish round."""
+    path = root / RUN_PLAN
+    if not path.is_file():
+        return "playable"
+    try:
+        plan = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return "polished"  # an unreadable plan is checked as the strictest
+    return "playable" if isinstance(plan, dict) and plan.get("delivery") == "playable" \
+        else "polished"
+
+
 def qa_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], dict]:
     qa = sibling("feature-qa", "qa_cases")
     problems, warnings = [], []
@@ -156,7 +172,8 @@ def qa_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], dic
         if "screen" not in kinds:
             problems.append(f"{PLAN} has no menu screen case: {MENUS} lists no screen")
         try:
-            rows, failing, _ = qa.check_plan(plan, qa.find_runs([str(r) for r in runs]), None)
+            rows, failing, _ = qa.check_plan(plan, qa.find_runs([str(r) for r in runs]), None,
+                                             delivery_of(root))
         except qa.InputError as exc:
             return [*problems, str(exc)], warnings, {}
     problems += [f"feature-qa case {line}" for line in failing]
@@ -176,13 +193,17 @@ def qa_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], dic
             for cid in sorted(set(written) - set(fresh)):
                 problems.append(f"{COVERAGE} lists case {cid}, which is not in the test plan")
             for cid, status in sorted(written.items()):
-                if cid in fresh and status not in PROVEN:
+                if cid in fresh and status not in PROVEN and \
+                        not status == fresh[cid] == "later":
                     problems.append(f"{COVERAGE}: case {cid} is {status}")
                 elif cid in fresh and status != fresh[cid]:
                     problems.append(f"{COVERAGE} says {cid} is {status}, but its bot runs say "
                                     f"{fresh[cid]}: write the report again")
     passed = sum(s in PROVEN for s in fresh.values())
-    return problems, warnings, {"cases": len(fresh), "proven": passed}
+    later = sorted(cid for cid, status in fresh.items() if status == "later")
+    if later:
+        warnings.append(f"{len(later)} finer case(s) wait for the polish round")
+    return problems, warnings, {"cases": len(fresh), "proven": passed, "later": later}
 
 
 # ------------------------------------------------------------------ music

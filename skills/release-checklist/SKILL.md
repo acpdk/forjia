@@ -84,7 +84,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    On a failed item, ask the hold-or-ship card.
    **Delivery gate:** `python scripts/delivery_gate.py --root . --build BUILD_PATH` for every
    build or zip. The game is not finished, packaged or QA-approved until it exits 0: feature-qa's
-   `docs/qa/coverage.md` with every case green, music the bot heard at the game's real output
+   `docs/qa/coverage.md` with every case green (a first, playable delivery may leave limits,
+   combinations and rapid input `later`, for the polish round), music the bot heard at the game's real output
    for at least 8 s in a row (not only an AudioContext that runs, not beeps) and on every
    screen that needs it (title, main menu, game over, results, pause unless silent on
    purpose, every play state), depth in play (every progression step, variation and choice

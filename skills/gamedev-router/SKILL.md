@@ -67,7 +67,7 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    off to `gamedev-start`. If it is missing but engine files exist, keep that engine. If it has
    `collaboration.mode: oneshot` or `phased` and `.forjia/brief.json` exists, hand off to
    `game-orchestrator`: it resumes the run, grows a trial into the full game ("extend to the
-   full game"), or adds the request to the plan as new tasks without asking anything. Run
+   full game"), starts a polish round on a delivered game ("polish it"), or adds the request to the plan as new tasks without asking anything. Run
    `forjia flow next`: it names the game's current stage from its files; a request that skips
    past it (a release before the delivery gate, code before the design) does that stage first.
 2. **Name the stage.** Match the request to a row in [Route by stage](#route-by-stage). A request

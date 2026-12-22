@@ -87,7 +87,7 @@ The full list of choices, in order: build mode (one shot, by phases or step by s
 (the whole game, one test level or a few levels), the idea, your seed (one true thing of
 yours), the feeling, an odd rule, clichés to ban (optional), 2D or 3D, genre, look, references you
 love, size, device (PC or phone), screens, the most modest machine and stores, playing together, money, engine, tools to install, online asset services,
-account steps (Unreal or Unity only), what goes in the game, how much polish, what "finished"
+account steps (Unreal or Unity only), what goes in the game, when to polish, what "finished"
 means, store pages, and finally "Start building?". What your message already settles is not asked,
 and the engine is proposed from the game, its platforms and what you have installed. The start
 card lists every answer and marks each one as said in your message, inferred (with the words it
@@ -115,11 +115,11 @@ any of them.
   you asked for it or no free one fits the style bible (`free-assets`), in Blender when it is
   installed, and otherwise with ForjIA's own generators (3D models, sprites, terrain and effects
   built from parts, nothing to install);
-- before release, gives every mechanic, mechanic limit, combination, menu screen, button, cancel
-  and game flow its own bot case, and waits until every case passes on the release build
+- before release, gives every mechanic, menu screen, button, cancel and game flow its own bot
+  case and plays each one once; after a fix it replays only what failed or changed
   (`feature-qa`);
 - refuses to call the game finished, write the final report as passed or let a build ship
-  until the delivery gate passes: `docs/qa/coverage.md` with every case green, music the bot
+  until the delivery gate passes: `docs/qa/coverage.md` with every case of this delivery green, music the bot
   heard really playing for at least 8 s in a row, depth in play (every step of the core-loop
   card's progression, every variation and choice reached by the bot, so an impressive first
   screen with nothing behind it fails), the ending reached by playing from the title screen
@@ -133,6 +133,13 @@ any of them.
 **4. Wait.** A jam game takes hours; an indie game longer; aa and aaa take days. A bigger game
 only takes longer, it never adds stops.
 
+**5. Play it, then polish it if you want.** The first delivery is a complete game you can play
+from the title to the ending, not a perfect one. Say "polish it", with what bothers you if you
+know it, and the run does a short round: your changes, three improvement passes, the finest test
+cases (mechanics at their limits, combinations, rapid input) and new builds. The delivered
+version stays tagged in Git. Ask for as many rounds as you like, or choose "polish it before
+delivering" at the start.
+
 ### By phases instead of one shot
 
 Choose "by phases" on the first card when you want to see the game grow and steer it without
@@ -144,7 +151,7 @@ shows you what it made, and asks only the key choices as cards:
 | After design | The style bible, the pillars, the core mechanic and the odd rule | Keep this direction or change one thing? |
 | After the fun gate | A playable prototype of the core loop | Does it feel right, or change one thing first? |
 | After production | The whole game, from the title screen to the ending | Should a level, character, sound or song change? Is the length and difficulty right? |
-| After polish | The polished build | Release it as it is, or one last change? |
+| Before release | The finished build | Deliver it as it is (you can polish later), or one last change? |
 
 Each card offers "keep going as it is" first, one or two concrete changes and your own words.
 Every other choice is still taken for you and listed in the report. Step-by-step mode (the third
@@ -159,7 +166,7 @@ progression. Either way the whole game is designed (every level is planned in
 
 > Extend to the full game.
 
-The run adds the missing levels from that design and a new round of polish, replays only what
+The run adds the missing levels from that design, replays only what
 the bigger game changes (integration, reviews, builds), and keeps everything already made. A trial
 prepares no store page; the full game does, if you asked for one.
 
