@@ -73,7 +73,7 @@ Bot mode measures, from `scripts/summarize_bot_runs.py` (keys with `seconds` mus
 | Key | Meaning |
 |---|---|
 | `completion_rate` | share of runs that won; 0.2–0.95 for `passed` (required) |
-| `stuck_rate` | share of runs with a stuck event or a timeout; at most 0.1 for `passed` (required) |
+| `stuck_rate` | share of runs with a stuck event or a timeout, random runs apart; at most 0.1 for `passed` (required) |
 | `action_variety_rate` | mean share of available actions each run used; at least 0.5 for `passed` (required) |
 | `median_seconds_to_first_success` | median seconds to the first success event (required) |
 | `median_seconds_played` | median run length |

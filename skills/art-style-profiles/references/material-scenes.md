@@ -69,7 +69,8 @@ and sails, small accents (shutters, awnings, hulls). The sky shader paints blue 
 - **Four tones per material**: shade (violet), base, light, worn edge. Low parts take the shade, tops
   the light, before any lamp is on.
 - **Dabs in world space** (`paintedMaterial`): overlapping brush marks with bristles, the same size on
-  every asset; each shifts warm or cool, not only lighter or darker.
+  every asset; each shifts warm or cool, not only lighter or darker. They are drawn once into a tile
+  when the first material is built: a shader that draws them per pixel is too slow for small cards.
 - **Hot against cold**: lava and hearth on one side, teal crystals and sky on the other. Give every shining
   thing a point light and a soft halo.
 - Exaggerate: capitals wider than their tower, hammers as big as a door.

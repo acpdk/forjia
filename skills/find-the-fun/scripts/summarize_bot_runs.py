@@ -15,9 +15,10 @@ line (format: references/bot-fun-gate.md):
   {"run": "r1", "t": 61.0, "event": "run_end", "result": "win"}
 
 Prints the measures to paste into the round: bot_runs, completion_rate (runs that end in a win),
-stuck_rate (runs with a stuck event or a timeout), action_variety_rate (mean share of the
-available actions each run used), median_seconds_to_first_success, median_seconds_played and
-fails_per_run, plus the places where bots got stuck most.
+stuck_rate (runs with a stuck event or a timeout, over the runs that read the screen),
+action_variety_rate (mean share of the available actions each run used),
+median_seconds_to_first_success, median_seconds_played and fails_per_run, plus the places where
+bots got stuck most.
 
 Depth measures, from the bot policy on run_start (scripted, random, greedy, single):
 skill_gap (win rate of greedy runs minus random runs: playing well must pay off),
@@ -25,6 +26,9 @@ single_action_win_rate (single runs press one action only and should almost neve
 unbalanced_choices (choice groups where one option is taken in more than 80% of picks or an
 offered option in under 5%, once a group has 20 picks; common practice). Core measures leave
 single runs out, because they probe for a degenerate strategy, not for how players play.
+stuck_rate also leaves random runs out when there are scripted or greedy ones: pressing keys
+without looking gets nowhere in a good game of skill, and says nothing about readable spaces.
+Their share is printed apart, as random_stuck_rate.
 
 Usage: summarize_bot_runs.py PATH [PATH ...] [--json]
 Exit codes: 0 measures printed, 1 no complete run found, 2 bad input.
@@ -187,6 +191,10 @@ def depth(complete: list[dict]) -> tuple[dict, list[dict]]:
     return result, balance
 
 
+def stuck_rate(runs: list[dict]) -> float:
+    return round(sum(bool(r["stuck"]) or r["result"] == "timeout" for r in runs) / len(runs), 3)
+
+
 def measures(runs: dict[str, dict]) -> dict:
     every = [r for r in runs.values() if r["start"] is not None and r["end"] is not None]
     complete = [r for r in every if r["policy"] != "single"]
@@ -197,16 +205,19 @@ def measures(runs: dict[str, dict]) -> dict:
               if r["first_success"] is not None]
     variety = [len(r["used"] & r["available"]) / len(r["available"])
                for r in complete if r["available"]]
+    blind = [r for r in complete if r["policy"] == "random"]
+    readers = [r for r in complete if r["policy"] != "random"]
     stuck_places = Counter(place for r in complete for place in r["stuck"])
     result = {
         "bot_runs": count,
         "completion_rate": round(sum(r["result"] == "win" for r in complete) / count, 3),
-        "stuck_rate": round(sum(bool(r["stuck"]) or r["result"] == "timeout"
-                                for r in complete) / count, 3),
+        "stuck_rate": stuck_rate(readers or complete),
         "median_seconds_played": round(statistics.median(r["end"] - r["start"]
                                                          for r in complete), 1),
         "fails_per_run": round(sum(r["fails"] for r in complete) / count, 2),
     }
+    if blind and readers:
+        result["random_stuck_rate"] = stuck_rate(blind)
     if variety:
         result["action_variety_rate"] = round(statistics.fmean(variety), 3)
     if firsts:

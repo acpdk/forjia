@@ -4,6 +4,7 @@ tools are installed."""
 
 from __future__ import annotations
 
+import itertools
 import json
 import math
 import shutil
@@ -215,6 +216,36 @@ def test_hold_presses_several_controls_at_once(tmp_path):
     route = {**ROUTE, "goal": {"player.position": [60.0, 60.0]},
              "steps": [{"hold": [["move_right", "move_down"], 0.5]}]}
     assert play(tmp_path, route)["outcome"] == "win"
+
+
+def test_a_sequence_never_lets_go_of_a_control_it_keeps(tmp_path):
+    parts = [[["move_right"], 0.3], [["move_right", "move_down"], 0.3], [[], 0.1],
+             [["move_down"], 0.2]]
+    holds = []
+
+    class Watched(FakeGame):
+        def step(self, hold: dict) -> None:
+            holds.append(tuple(sorted(hold)))
+            super().step(hold)
+
+    route = {**ROUTE, "controls": {"right": "move_right", "down": "move_down"},
+             "goal": {"player.position": [72.0, 60.0]}, "goal_at": "end",
+             "steps": [{"sequence": parts}]}
+    result = play(tmp_path, route, Watched)
+    assert result["outcome"] == "win", result
+    assert [(held, len(list(run))) for held, run in itertools.groupby(holds)][1:5] == [
+        (("move_right",), 18), (("move_down", "move_right"), 18), ((), 6), (("move_down",), 12)]
+
+
+@pytest.mark.parametrize("parts", [[], [["move_right", 1, 2]], [[["jump"], 1]], [[[], 0]], "x"])
+def test_a_sequence_is_a_list_of_known_controls_and_seconds(parts):
+    assert any("sequence takes" in p
+               for p in routes.problems({**ROUTE, "steps": [{"sequence": parts}]}))
+
+
+def test_a_smooth_step_needs_the_frame_hook(tmp_path):
+    result = play(tmp_path, {**ROUTE, "steps": [{"smooth": ["move_right", 0.5]}]})
+    assert result["outcome"] == "stuck" and "no frame(dt) hook" in result["reason"]
 
 
 def test_a_wall_makes_the_bot_stuck_with_the_failed_step(tmp_path):
@@ -451,6 +482,47 @@ def test_web_bot_finishes_a_browser_level(tmp_path, forjia):
     code, envelope = forjia("play", "run", route, "--engine", "web", "--project", project,
                             "--out", tmp_path / "run")
     assert code == 0, envelope
+
+
+# A game with a fixed step of 1/120 s. DRAW says what the player sees: the last step as it is, or
+# the place between the last two.
+FIXED_STEP_GAME = """<!doctype html><script>
+const g = {x: 0, was: 0, owed: 0, keys: new Set()};
+addEventListener('keydown', (e) => g.keys.add(e.key));
+addEventListener('keyup', (e) => g.keys.delete(e.key));
+function frame(dt) {
+  for (g.owed += dt; g.owed >= 1 / 120; g.owed -= 1 / 120) {
+    g.was = g.x;
+    if (g.keys.has('ArrowRight')) g.x += 7 / 120;
+  }
+  return [DRAW === 'between' ? g.was + (g.x - g.was) * g.owed * 120 : g.x, 0];
+}
+window.forjia_bot = {state: () => ({'player.position': [g.x, 0], 'moved': g.x > 5}),
+  targets: () => ({}), events: () => [], frame,
+  step: (n) => { for (let i = 0; i < n; i++) frame(1 / 60); }};
+</script>"""
+
+
+@pytest.mark.skipif(_global_playwright() is None, reason="node and Playwright not installed")
+@pytest.mark.parametrize(("draw", "passes"), [("between", True), ("last", False)])
+def test_the_web_bot_sees_a_player_that_trembles(tmp_path, forjia, draw, passes):
+    # Every lockstep run of a real game looked steady while its player saw the hero shake.
+    project = tmp_path / "web"
+    (project / "dist").mkdir(parents=True)
+    page = FIXED_STEP_GAME.replace("DRAW", json.dumps(draw))
+    (project / "dist" / "index.html").write_text(page, encoding="utf-8")
+    (project / "node_modules").mkdir()
+    (project / "node_modules" / "playwright").symlink_to(_global_playwright())
+    route = project / "route.json"
+    route.write_text(json.dumps({
+        "level": "level-01", "start": "index.html", "goal": {"moved": True}, "goal_at": "end",
+        "controls": {"right": "ArrowRight"},
+        "steps": [{"smooth": ["ArrowRight", 1.0]}]}), encoding="utf-8")
+    code, envelope = forjia("play", "run", route, "--engine", "web", "--project", project,
+                            "--out", tmp_path / "run")
+    assert (code == 0) is passes, envelope
+    if not passes:
+        assert "trembles while moving" in envelope["data"]["reason"]
 
 
 @pytest.mark.skipif(_global_playwright() is None, reason="node and Playwright not installed")

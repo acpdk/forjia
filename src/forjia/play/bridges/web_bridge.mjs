@@ -5,7 +5,7 @@
 // node web_bridge.mjs --project DIR --start PATH_OR_URL --address HOST:PORT:TOKEN
 //                     [--dist DIR] [--fps 60] [--video DIR] [--pace fast|real] [--draw yes|no]
 //
-// The page exposes window.forjia_bot = {state(), targets(), events(), step?(frames)}.
+// The page exposes window.forjia_bot = {state(), targets(), events(), step?(frames), frame?(dt)}.
 // state() returns flat keys (player.position, level.complete, ...), targets() id -> [x, y(, z)],
 // events() the events since the last call. With step(frames) the game advances exactly that
 // many frames (lockstep). Without it, `--pace fast` (the default) puts the page on Playwright's
@@ -13,6 +13,8 @@
 // per tick as fast as the machine can, so a minute of play takes seconds. `--pace real` waits
 // real time, which measuring the sound needs. `--draw no` skips the WebGL draw calls except on
 // the ticks that capture: software drawing is most of the cost of a headless 3D frame.
+// frame(dt) draws one frame dt seconds after the last and returns where the player is drawn; the
+// `smooth` step of a route uses it to play with the uneven frames of a real screen.
 // Controls are KeyboardEvent key names ("ArrowLeft", "KeyE", " "), pressed with real key
 // events. Nothing is evaluated from forjia: the bridge only reads those functions.
 // The bridge also injects web_audio_probe.js and sends its measure of the sound the page
@@ -195,7 +197,7 @@ const send = (message) => socket.write(JSON.stringify(message) + '\n');
 send({ hello: token, engine: 'web', version: browser.version(), fps, actions: [], capture: true, lockstep, pace: clocked ? 'fast' : 'real' });
 
 let held = new Set();
-let frame = 0;
+let clock = 0;
 async function finish(code) {
   for (const key of held) await page.keyboard.up(key).catch(() => {});
   await context.close();
@@ -216,13 +218,16 @@ for (;;) {
   held = hold;
   const frames = Math.max(1, Number(command.frames) || 1);
   if (skipDraw) await page.evaluate((on) => { window.__forjiaDraw = on; }, Boolean(command.capture));
-  if (lockstep) await page.evaluate((n) => window.forjia_bot.step(n), frames);
+  let drawn = null;
+  if (command.frame_dt) {
+    drawn = await page.evaluate((dt) => window.forjia_bot.frame?.(dt) ?? null, command.frame_dt);
+  } else if (lockstep) await page.evaluate((n) => window.forjia_bot.step(n), frames);
   else if (clocked) {
     await loaded();
-    await page.clock.runFor(Math.round((1000 * (frame + frames)) / fps) - Math.round((1000 * frame) / fps));
+    await page.clock.runFor(Math.round(1000 * (clock + frames / fps)) - Math.round(1000 * clock));
   }
   else await page.waitForTimeout((1000 * frames) / fps);
-  frame += frames;
+  clock += command.frame_dt || frames / fps;
   let captured = null;
   if (command.capture) {
     await page.screenshot({ path: command.capture });
@@ -238,5 +243,5 @@ for (;;) {
     report.audio = { measured: false }; // sound plays in real time and the game did not
     report.real_waits = await page.evaluate(() => window.__forjiaRealWaits === true);
   }
-  send({ tick: command.tick, t: frame / fps, ...report, captured });
+  send({ tick: command.tick, t: clock, ...report, captured, drawn });
 }

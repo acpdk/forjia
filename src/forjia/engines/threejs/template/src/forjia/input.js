@@ -1,5 +1,8 @@
 // Input actions from src/input-map.json (written by `forjia engine input.map`).
-// Bindings are canonical: "key:<KeyboardEvent.code>", "mouse:<button>", "pad:<standard button>".
+// Bindings are canonical: "key:<KeyboardEvent.code>", "mouse:<button>", "pad:<standard button>",
+// and "pad:axis<0-3><+ or ->" for a stick pushed one way (0 and 1 left stick, 2 and 3 right; + is right and down).
+const STICK = 0.4; // how far a stick must lean to count as pressed
+
 export function createInput(map, element) {
   const down = new Set();
   const pressed = new Set();
@@ -17,6 +20,7 @@ export function createInput(map, element) {
     const now = new Set();
     for (const pad of navigator.getGamepads?.() || []) {
       pad?.buttons.forEach((button, i) => { if (button.pressed) now.add('pad:' + i); });
+      pad?.axes.forEach((value, i) => { if (Math.abs(value) > STICK) now.add(`pad:axis${i}${value > 0 ? '+' : '-'}`); });
     }
     for (const id of now) if (!pads.has(id)) press(id);
     for (const id of pads) if (!now.has(id)) release(id);

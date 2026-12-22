@@ -63,7 +63,7 @@ bot run stands in for the person.
      frights) and `list --takes` the takes your own specs can use. Build with `--finish realistic
      --dry`, make the echo of each place once with `sfx_room.py make`, and play both with
      `audio-to-engine`'s placed sound. What the library lacks (guns, vehicles, crowds, birds) comes
-     from CC0 libraries (`free-assets`) or supplied recordings: a spec takes any file as its `take`.
+     from CC0 libraries (`free-assets`; the CC0 clips of ESC-50 need no key) or supplied recordings: a spec takes any file as its `take`.
    Record source and
    licence in the asset plan.
 2. **Collect raw files** in `audio/source/<category>/` (never edited in place).

@@ -139,6 +139,9 @@ def test_canonical_binding_rejects_unknown_names():
     assert canonical_binding("KeyW") == "key:KeyW"
     assert canonical_binding("7") == "key:Digit7"
     assert canonical_binding("key:Space") == "key:Space"
+    assert canonical_binding("joy:ls-left") == "pad:axis0-"
+    assert canonical_binding("joy:rs-down") == "pad:axis3+"
+    assert canonical_binding("pad:axis1-") == "pad:axis1-"
     with pytest.raises(BadInput):
         canonical_binding("joy:banana")
     with pytest.raises(BadInput):

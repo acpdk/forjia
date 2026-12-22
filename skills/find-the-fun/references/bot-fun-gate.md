@@ -68,7 +68,7 @@ One JSON object per line in `.forjia/bot-runs/<round>/*.jsonl`:
 | Measure | Proxy for | Passing band (common practice) |
 |---|---|---|
 | `completion_rate` | Learnable but not trivial | 0.2 to 0.95 of runs win |
-| `stuck_rate` | Readable spaces and goals | at most 0.1 |
+| `stuck_rate` | Readable spaces and goals | at most 0.1, over the `scripted` and `greedy` runs; `random` runs, which cannot read, are reported apart as `random_stuck_rate` |
 | `action_variety_rate` | Every verb earns its place | at least 0.5 |
 | `median_seconds_to_first_success` | Time to the first fun moment | recorded; lower is better between rounds |
 | `skill_gap` | Mastery: playing well pays off | at least 0.1 (greedy wins minus random wins) |
