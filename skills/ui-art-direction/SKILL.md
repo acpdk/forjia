@@ -42,15 +42,11 @@ the person approves, and the theme applied once in the engine so every menu inhe
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option. Show a rendered sample with every card here: the mock-up SVG,
-a font specimen, or colour swatches. People choose looks by seeing them.
+Decision cards (`decision-cards`). Show a rendered sample with every card here: the mock-up SVG, a
+font specimen, or colour swatches. People choose looks by seeing them.
 
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+One-shot or phased run: ask none; take the option the brief or pillars imply, else the recommended
+one, and record it with `"auto": true`. A reviewer agent or a bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -158,13 +154,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   only, with the tool and terms recorded.
 - **Colours typed on each widget** → theme changes miss screens → tokens in one theme asset.
 
-## Explain to the user
-
-"I gave the menus one look that matches the mood of your game: two fonts that are free to
-ship and cover all your languages, colours that stay readable, and buttons that clearly show
-which one is selected, even on a controller from the couch. A script checks the contrast and
-sizes, and you approved a mock-up before I built it in the engine."
-
 ## Resources
 
 - [Style guide template](references/style-guide-template.md): read at steps 1–2; copy to
@@ -178,56 +167,10 @@ sizes, and you approved a mock-up before I built it in the engine."
 - [Example theme spec](assets/ui-theme.example.json): copy at step 8.
 - `scripts/check_ui_theme.py`: run at steps 8–9. `--help`, `--json`, `--languages`,
   `--min-px`, `--mockup`; exit 0 pass, 1 problems, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `ui-hud-design`: what is on screen, hierarchy, text size and contrast rules, safe areas.
-- `menu-system`: menu screens, the screen stack and navigation.
-- `settings-and-options`: the settings screen, including text size and reduced motion.
-- `art-2d`: drawing and exporting panels, icons and UI sprites.
 - `color-theory`: the palette and accent the UI colour tokens come from.
 - `composition-and-framing`: one focal element per screen, title screens and key art.
-- `accessibility`: the full checklist that this theme feeds.
-- `localization`: languages, glyph coverage and text length per language.
 - `game-feel`: press juice and screen effects outside menus.
-- `audio-sfx`: making the hover, confirm, back and error sounds.
-- `design-pillars`: the pillars the mood words come from.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- WCAG 2.2 (SC 1.4.3, 1.4.11, 2.2.2, 2.3.3, 2.4.7, 2.4.13): https://www.w3.org/TR/WCAG22/
-- WCAG relative luminance: https://www.w3.org/WAI/WCAG22/Understanding/relative-luminance.html
-- Xbox Accessibility Guidelines 113 (focus) and 117 (motion):
-  https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/113
-  and /117
-- Game Accessibility Guidelines, background movement:
-  https://gameaccessibilityguidelines.com/provide-an-option-to-turn-off-hide-background-movement/
-- Material motion, duration and easing: https://m1.material.io/motion/duration-easing.html
-- Material 3 motion tokens:
-  https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md
-- Apple HIG, Motion: https://developer.apple.com/design/human-interface-guidelines/motion
-- Apple reduced-motion criteria:
-  https://developer.apple.com/help/app-store-connect/manage-app-accessibility/reduced-motion-evaluation-criteria
-- SIL OFL FAQ: https://openfontlicense.org/ofl-faq/
-- Google Fonts licence metadata (OFL for Inter, Noto Sans, Noto Sans JP/SC/KR, Cinzel and
-  others): https://github.com/google/fonts/tree/main/ofl
-- Noto CJK licence: https://github.com/notofonts/noto-cjk
-- Penpot (MPL-2.0, open source): https://github.com/penpot/penpot
-- Godot class reference (Theme, StyleBoxFlat, StyleBoxTexture, Button, Font):
-  https://docs.godotengine.org/en/stable/classes/class_styleboxflat.html and
-  https://github.com/godotengine/godot/tree/master/doc/classes
-- Unity UI Toolkit: TSS https://docs.unity3d.com/Manual/UIE-tss.html, pseudo-classes
-  https://docs.unity3d.com/Manual/UIE-USS-Selectors-Pseudo-Classes.html, properties
-  https://docs.unity3d.com/Manual/UIE-USS-SupportedProperties.html, transitions
-  https://docs.unity3d.com/Manual/UIE-Transitions.html; uGUI transitions
-  https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/script-SelectableTransition.html
-- Unreal: UMG styling
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/umg-styling-in-unreal-engine,
-  ButtonStyle and CommonButtonStyle Python API pages, Font asset
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/font-asset-and-editor-in-unreal-engine
-- O3DE LyShine states, navigation and sliced images:
-  https://docs.o3de.org/docs/user-guide/interactivity/user-interface/
-- CRYENGINE 5 Scaleform UI tutorial (licensing not confirmed):
-  https://cryengine.com/docs/static/engines/cryengine-5/categories/23756816/pages/89456793
-- Last verified: 2026-12-17.

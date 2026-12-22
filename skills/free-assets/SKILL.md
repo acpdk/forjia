@@ -39,12 +39,9 @@ game; anything else is recorded with what its licence demands.
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always
-a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the brief
-or the pillars imply, else the recommended one, and record it with `"auto": true`. The style
-match is judged by the soul guardian and a fresh reviewer from captures, not by the person.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. The style match is
+judged by the soul guardian and a fresh reviewer from captures, not by the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -125,41 +122,13 @@ match is judged by the soul guardian and a fresh reviewer from captures, not by 
 | A 3D game keeps capsules where characters should be | Characters were kept "original" and nothing made them | `model-sourcing`: Blender script or `make_model.py`, checked by `check_model_map.py` |
 | Textures look too sharp or too real | Photo-scanned CC0 textures in a stylised game | Lower resolution, posterise to the palette, or make them procedurally (`materials-procedural`) |
 
-## Explain to the user
-
-"I used free assets with a CC0 licence wherever one fitted, recoloured to your game's palette,
-so the work went to what makes your game different. They cost nothing and need no credit, and
-every one is listed with where it came from. Tell me anything you want made from scratch
-instead."
-
 ## Resources
 
 - `scripts/fetch_free_assets.py`: `search` and `get` for Poly Haven, ambientCG, Freesound and
   the Open Source 3D Assets registry, with the ledger row. `--dry-run` writes nothing.
 - [sources](references/sources.md): every free source, its licence, API and limits. Read at step 2.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `asset-production-plan`: the asset list, licences and the notices file.
-- `art-2d`, `blender-modeling`, `audio-sfx`, `music-production`: original assets.
-- `textures-to-engine`, `audio-to-engine`, `blender-to-engine`: import.
-- `model-sourcing`: the order every 3D model is sourced in, and the check against primitives.
 - `game-soul`: what must stay original.
-
-## Sources
-
-- Poly Haven API (base URL, `/assets`, `/info/{id}`, `/files/{id}`, CC0, credit "Powered by
-  Poly Haven" when building on the live API): https://github.com/Poly-Haven/Public-API and
-  https://api.polyhaven.com/api-docs/swagger.json
-- ambientCG API v3 (`/api/v3/assets`, `q`, `type`, `include=downloads`):
-  https://docs.ambientcg.com/api/v3/assets/
-- Freesound API (`/apiv2/search/`, filterable `license` with value "Creative Commons 0",
-  `fields`, page size up to 150, `preview-hq-ogg`/`preview-hq-mp3`, OAuth2 only for the
-  original download): https://freesound.org/docs/api/resources_apiv2.html
-- Open Source 3D Assets registry (`data/projects.json` with a licence per collection,
-  `data/assets/<id>.json` with `model_file_url`, raw GitHub URLs, CC0 metadata):
-  https://github.com/ToxSam/open-source-3D-assets (AGENTS.md and README), fetched live on
-  2026-12-20.
-- Creative Commons CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
-- Last verified: 2026-12-18 (documentation only; the live APIs were not reachable from the
-  authoring machine, so the scripts are tested against recorded responses).

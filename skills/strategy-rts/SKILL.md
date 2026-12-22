@@ -39,12 +39,9 @@ curves in depth (`economy-and-balancing`); AI architecture (`game-ai`,
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-option the pillars imply, else the recommended one, record it with `"auto": true`, and let AI
-versus AI matches stand in for the person's playtests in step 9.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the pillars
+imply, else the recommended one, record it with `"auto": true`, and let AI versus AI matches stand
+in for the person's playtests in step 9.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -117,12 +114,6 @@ versus AI matches stand in for the person's playtests in step 9.
 - Desync in multiplayer → floating point and order differences → lockstep with a deterministic
   core and checksums.
 
-## Explain to the user
-
-"Every unit now has something that beats it, and a script checks that no unit wins against
-everything for its price. The economy has brakes so the first lead doesn't decide the match,
-and the computer opponent scouts you and adapts without cheating at normal difficulty."
-
 ## Resources
 
 - `assets/units.json`: example roster with tags and multipliers.
@@ -130,23 +121,8 @@ and the computer opponent scouts you and adapts without cheating at normal diffi
   counter; run after any change to the roster.
 - `references/rts-recipes.md`: read when building selection and orders, fog of war, AI build
   orders, or turn-based and 4X variants.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `pathfinding`, `crowd-simulation`: moving armies.
-- `deterministic-simulation`: lockstep and replays.
-- `economy-and-balancing`: income curves and costs.
-- `game-ai`, `ai-behavior-trees-utility-ai`: AI architecture.
 - `ui-hud-design`, `input-systems`: control of many units.
-- `tower-defense`: the neighbouring genre.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Frederick W. Lanchester, *Aircraft in Warfare: The Dawn of the Fourth Arm*, 1916 (linear and
-  square laws).
-- Paul Bettner and Mark Terrano, "1500 Archers on a 28.8: Network Programming in Age of
-  Empires and Beyond", GDC 2001.
-- Dave Pottinger, "Coordinated Unit Movement", Game Developer Magazine, 1999.
-- Counter strength, match length and resource counts are common practice.
-- Last verified: 2026-12-19. `counter_check.py` is tested on fixtures.

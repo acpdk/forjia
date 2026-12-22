@@ -83,6 +83,10 @@ def install(agents: str = "auto", scope: str = "user", copy: bool = False,
             agent_report["skills"] = counts
             added += entries
             warnings += more
+            existing, dropped, more = _drop_retired(existing, skills_src, dest_root, dry_run)
+            if dropped:
+                counts["retired"] = len(dropped)
+            warnings += more
             done_dirs[dest_root] = agent.id
         elif dest_root:
             agent_report["skills"] = f"shared with {done_dirs[dest_root]}"
@@ -152,6 +156,30 @@ def _place_all(agent_id, scope, skills_src, dest_root, copy, existing, dry_run):
                 entry["hash"] = skills_link.tree_hash(dest)
             entries.append(entry)
     return counts, entries, warnings
+
+
+def _drop_retired(existing, skills_src, dest_root, dry_run):
+    """Remove what forjia placed from this source for a skill the source no longer has.
+
+    An edited copy or a link that now points elsewhere belongs to the user and stays."""
+    if not skills_src.is_dir() or not skills_link.skill_folders(skills_src):
+        return existing, [], []
+    keep, dropped, warnings = [], [], []
+    for entry in existing:
+        source_dir, path = Path(entry.get("source", "")), Path(entry.get("path", ""))
+        retired = (entry["kind"] == "skill" and path.parent == dest_root
+                   and source_dir.parent == skills_src
+                   and not (source_dir / skills_link.SKILL_FILE).is_file())
+        if not retired:
+            keep.append(entry)
+        elif skills_link.edited_copy(path, entry):
+            keep.append(entry)
+            warnings.append(f"{path} is no longer part of ForjIA, but you edited it; left "
+                            "untouched. Delete it by hand if you do not need it.")
+        else:
+            warnings += _undo(entry, dry_run)
+            dropped.append(str(path))
+    return keep, dropped, warnings
 
 
 def uninstall(agents: str | None = None, scope: str | None = None,

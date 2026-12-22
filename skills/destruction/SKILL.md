@@ -37,11 +37,8 @@ destruction in level flow and cover (`level-design`, `combat-design`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and let a bot run the stress test in step 7.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and let a bot run the stress test in step 7.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -113,13 +110,6 @@ recommended option, record it with `"auto": true`, and let a bot run the stress 
   debris may differ.
 - Holes show nothing inside → interior faces without material → separate interior material.
 
-## Explain to the user
-
-"Things can now break apart in the places you chose. The pieces are cut ahead of time, so
-breaking costs little, and they disappear after a few seconds so the game stays smooth. A
-script checked the worst case against the frame budget and I blew everything up at once to
-prove it."
-
 ## Resources
 
 - `assets/destruction.json`: example table to copy to `docs/destruction.json`.
@@ -127,21 +117,8 @@ prove it."
   adding or changing a destructible.
 - `references/destruction-recipes.md`: read when fracturing in Blender, setting up Chaos
   Geometry Collections or building chunk pools in Unity, Godot or the web.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `vfx`: dust, sparks and explosion effects that hide the swap.
-- `physics-tuning`: sleep, CCD and solver settings.
-- `vehicle-physics`: crash damage.
 - `netcode-authoritative`, `deterministic-simulation`: replicating gameplay destruction.
-- `performance-budgets`: the physics budget.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Unreal Engine documentation, "Chaos Destruction" and "Geometry Collections" (fracture,
-  clusters, damage thresholds, caching).
-- Blender manual, Cell Fracture add-on (Voronoi fracture with interior material).
-- Erin Catto, "Physics for Game Programmers" talks (sleeping, islands), GDC.
-- Chunk counts, lifetimes and body caps are common practice.
-- Last verified: 2026-12-19. `destruction_budget.py` is tested on fixtures.

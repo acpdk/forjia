@@ -36,14 +36,9 @@ materials (`texture-painting`, `materials-procedural`), channel packing and comp
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -133,31 +128,14 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **AO is pitch black** → the low mesh itself occludes, or the high mesh is inside out →
   recalculate normals on the high mesh; bake AO from the high mesh only (selected to active).
 
-## Explain to the user
-
-"I flattened the model's surface into a layout for its texture, with the same detail per metre
-as the rest of the game so nothing looks blurry next to something sharp. Then I copied the fine
-detail from the high-detail version into two images, so the game model looks detailed while
-staying cheap to draw."
-
 ## Resources
 
 - [baking guide](references/baking-guide.md): read at step 5 and whenever a bake shows
   artefacts (cages, explosions, mirrored UVs, lightmap UVs, extra maps).
 - `scripts/uv_unwrap.py`: step 3; `--resolution`, `--padding-px`, `--method`, `--atlas`, `--force`.
 - `scripts/bake_maps.py`: step 6; `--high`, `--low`, `--maps`, `--extrusion`, `--cage`, `--max-ray`.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `blender-modeling`: mesh, transforms, LODs (LODs reuse LOD0's UVs).
-- `texture-painting`, `materials-procedural`: colour, roughness, metal on top of the bakes.
-- `textures-to-engine`: packing, normal map convention per engine, compression.
 - `verify`: final in-engine capture.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Blender bake settings (margin, extrusion, cage, max ray distance): https://docs.blender.org/manual/en/latest/render/cycles/baking.html
-- Smart UV Project, Pack Islands, Average Islands Scale: https://docs.blender.org/manual/en/latest/modeling/meshes/editing/uv.html
-- MikkTSpace tangent basis: http://www.mikktspace.com/
-- Last verified: 2026-12. Scripts tested with the bpy 5.0.1 module (Cycles CPU bake headless).

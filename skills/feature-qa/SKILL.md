@@ -43,12 +43,9 @@ how screens look at each resolution (`platform-profile`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always
-a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option and record it with `"auto": true`. A failing case is never waved through: it
-becomes an issue and a fix task (autonomy contract in `game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option
+and record it with `"auto": true`. A failing case is never waved through: it becomes an issue and a
+fix task (autonomy contract in `game-orchestrator`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -145,15 +142,6 @@ becomes an issue and a fix task (autonomy contract in `game-orchestrator`).
 | QA "passed" in 1 s with goals like `scored` or `audioOK` | The worker wrote its own check and its own goals instead of this plan | Only the plan generated from the design files counts; the delivery gate ignores any other pass file |
 | The worker changed the expectation to make a case pass | Testing what the game does instead of what the design says | The expectation comes from the case's `check`; a reviewer returns any edit that weakens it |
 
-## Explain to the user
-
-"Before calling the game done, a bot pressed every button of every menu, used every mechanic as
-the design describes it, and went through pause, game over, retry, settings
-and continue, checking the game's state before and after each press. Anything that did not do
-what the design says was logged with a picture and fixed, and the game is not
-delivered while one of them fails. The finest cases, like mechanics at their limits, are checked
-when you ask for a polish round."
-
 ## Resources
 
 - [case routes](references/case-routes.md): the route of each case kind, with examples. Read
@@ -162,24 +150,9 @@ when you ask for a polish round."
 - `scripts/qa_cases.py`: `plan` and `check`; `--help`; `--json`; exit 0 pass, 1 problems, 2 bad
   input.
 - `forjia play validate|run`: the bot (`playthrough-bot`).
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `playthrough-bot`: the bridge, hooks and route steps these cases use; level completion.
-- `menu-system`: the menu flow the screen and item cases come from.
-- `mechanics-design`: the mechanics sheet the mechanic cases come from.
 - `settings-and-options`, `save-systems`: what the settings and continue flows must do.
 - `playtesting`: the issue log format and human sessions.
-- `game-orchestrator`: where the test plan, the replays and the gate sit in a one-shot run.
-
-## Sources
-
-- Requirements-based test coverage (one test per requirement, traced back to its source):
-  ISTQB Foundation Level syllabus, test analysis and traceability,
-  https://www.istqb.org/certifications/certified-tester-foundation-level
-- Building games with a debug state interface and browser-driven tests:
-  https://developers.openai.com/ja-JP/blog/how-to-build-games-with-astra
-- Godot focus: `Control.grab_focus()` and `Viewport.gui_get_focus_owner()`:
-  https://docs.godotengine.org/en/stable/classes/class_control.html,
-  https://docs.godotengine.org/en/stable/classes/class_viewport.html
-- Last verified: 2026-12-20.

@@ -39,13 +39,12 @@ code (`camera-systems`), the palette itself (`color-theory`), light placement
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option. Show two framings side by side when cheap.
+Decision cards (`decision-cards`). Show two framings side by side when cheap.
 
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option
-the brief, the style bible or the shot list implies, else the recommended one, and record it with
-`"auto": true`. Any look at captures that waits on the person goes to a fresh reviewer agent
-instead (autonomy contract in `game-orchestrator`).
+One-shot or phased run: ask none; take the option the brief, the style bible or the shot list
+implies, else the recommended one, and record it with `"auto": true`. Any look at captures that
+waits on the person goes to a fresh reviewer agent instead (autonomy contract in
+`game-orchestrator`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -121,34 +120,14 @@ instead (autonomy contract in `game-orchestrator`).
 - HUD over the focal point → the moment is hidden → frame the focal point away from HUD zones.
 - Framed only for 16:9 → the goal is cropped on phones or ultrawide → check every target ratio.
 
-## Explain to the user
-
-"I composed each important view so your eye lands on what matters first: the strongest contrast,
-the accent colour and the lines of the scene all point there. A script looks at screenshots and
-confirms the brightest, busiest spot is the one we meant, with nothing competing."
-
 ## Resources
 
 - `assets/frame-review.md`: intent and check result per key view.
 - `scripts/focal_check.py`: attention peak, thirds and focus check; `--out` writes an overlay.
 - `references/composition-rules.md`: read when blocking thumbnails, fixing a failed check, or
   framing menus and key art.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `cinematography`: lens choice and camera movement for the frame.
-- `cinematics-and-camera`: shot sizes and continuity in cutscenes.
-- `level-design`: sightlines, landmarks and paths that composition frames.
-- `color-theory`: the accent and value bands that mark the focal point.
-- `lighting-and-mood`: light that carries the contrast.
 - `ui-hud-design`: HUD zones that must stay off the focal point.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Rule of thirds, leading lines, lead room, depth layers and focal hierarchy are common practice
-  in painting, photography and cinematography.
-- Attention cues (local contrast, global contrast, colour) follow the saliency literature, for
-  example Itti, Koch and Niebur, "A Model of Saliency-Based Visual Attention for Rapid Scene
-  Analysis", IEEE PAMI 1998; `focal_check.py` is a much simpler model.
-- Last verified: 2026-12-18.

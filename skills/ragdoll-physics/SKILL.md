@@ -35,12 +35,8 @@ secondary motion (`procedural-animation`); props, vehicles and solver settings i
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and have a reviewer agent judge the drop
-captures of step 8.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and have a reviewer agent judge the drop captures of step 8.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -112,12 +108,6 @@ captures of step 8.
 - Character flies off at death → the death impulse is in the wrong units or applied to every
   body → apply one impulse at the hit body, sized to mass.
 
-## Explain to the user
-
-"Characters now go limp and fall with real weight when they die, then settle instead of
-twitching. Their weight is split like a real body and each joint bends only as far as a real one
-does; a script checks those numbers and I recorded falls down stairs and off ledges."
-
 ## Resources
 
 - `assets/ragdoll.json`: example humanoid ragdoll table.
@@ -125,21 +115,8 @@ does; a script checks those numbers and I recorded falls down stairs and off led
   changing the ragdoll.
 - `references/ragdoll-engines.md`: read when building the ragdoll in Godot, Unity, Unreal or
   three.js, or setting up powered ragdolls.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `inverse-kinematics`: IK on animated characters.
-- `procedural-animation`: springs and procedural motion.
-- `physics-tuning`: solver and timestep.
 - `combat-design`, `game-feel`: hit reactions and their timing.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- David A. Winter, *Biomechanics and Motor Control of Human Movement*, 4th ed., Wiley, 2009,
-  Table 4.1 (segment masses from Dempster).
-- Unreal Engine documentation, "Physics Asset Editor" and "Physical Animation Component".
-- Unity manual, "Ragdoll Wizard" and "Character Joint"; Godot documentation, "Ragdoll system"
-  (`PhysicalBoneSimulator3D` and `PhysicalBone3D`).
-- Joint ranges, ratios and iteration counts are common practice.
-- Last verified: 2026-12-19. `ragdoll_check.py` is tested on fixtures.

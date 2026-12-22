@@ -43,14 +43,9 @@ streaming (`loading-and-streaming`); asset optimisation in the tools
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -129,13 +124,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Choosing 30 or 60 fps without asking** → the person feels the difference and did not
   choose it → ask the smoothness card with the trade-off in plain words.
 
-## Explain to the user
-
-"I set performance targets for your game, like 'each frame must take under 16.6 milliseconds so it
-runs at 60 frames per second on a Steam Deck', and limits for memory and model detail. I measure a
-fixed route through the heaviest scene ten times, judging the slowest moments too, because stutter
-is what players notice. New models and textures are checked against the limits as they arrive."
-
 ## Resources
 
 - [Budget tables](references/budget-tables.md): read at steps 1–3 for frame splits, platform memory
@@ -146,26 +134,13 @@ is what players notice. New models and textures are checked against the limits a
   [benchmark route](assets/benchmark-route.md): fill at steps 4–5.
 - `scripts/frame_stats.py`: run at step 7. `--help`, `--json`; exit 0 pass, 1 over budget or too
   few runs, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `platform-profile`: the per-device budgets this skill measures.
-- `engine-optimization`: profiling and fixing per engine when a budget fails.
-- `loading-and-streaming`: load times, streaming and shader stutter.
-- `performance-optimization` (upstream): the generic profile-and-fix loop.
 - `gpu-profiling`: GPU captures and pass timings when the GPU misses the budget.
-- `verify`: runs `forjia budget` on every change.
 - `asset-conventions`, `asset-production-plan`: budgets per asset type in the production plan.
-- `blender-modeling`, `textures-to-engine`: making assets that fit.
 - `release-checklist`: final measurement on each platform.
 - `settings-and-options`: graphics presets and the frame cap, each measured against these budgets.
 - `lod-hlod`, `vegetation-foliage`, `open-world-streaming`, `net_budget` in
   `netcode-authoritative`: per-system plans checked against these budgets.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Upstream `performance-optimization` skill, awesome-gamedev-agent-skills (Apache-2.0): frame-budget
-  arithmetic, release-build rule, mobile headroom.
-- Platform memory figures: manufacturers' published specifications (see the budget tables).
-- Last verified: 2026-12-17.

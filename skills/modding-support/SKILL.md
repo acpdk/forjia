@@ -36,12 +36,9 @@ multiplayer cheating rules (`multiplayer-design`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and check the example mods with the script
-in CI instead of a person.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and check the example mods with the script in CI instead of a
+person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -116,13 +113,6 @@ in CI instead of a person.
 - Saves break when a mod is removed → saves store mod content by value → store ids and handle
   missing ids gracefully.
 
-## Explain to the user
-
-"Players can now add their own content through mods: each mod describes itself in a small
-file, the game loads them in a safe order and tells the player when two mods clash or one
-needs another. Scripts in mods can only use the game functions we allow, so a mod can't touch
-the player's files."
-
 ## Resources
 
 - `assets/mods/`: two example mods with manifests.
@@ -130,21 +120,9 @@ the player's files."
   code and the load order; run in CI on the example mods and by players on theirs.
 - `references/modding-recipes.md`: read when writing the loader, the Lua sandbox, or
   integrating Steam Workshop or mod.io.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `data-driven-design`: tables and schemas mods build on.
 - `save-systems`: saves that survive mods coming and going.
-- `steam-publish`: the base game's Steam setup.
-- `multiplayer-design`: mods in online play.
 - `localization`: text keys in mods.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Semantic Versioning 2.0.0: https://semver.org/
-- Lua 5.4 Reference Manual (environments, `load`): https://www.lua.org/manual/5.4/
-- Steamworks documentation, "Steam Workshop" and the UGC API:
-  https://partner.steamgames.com/doc/features/workshop
-- mod.io documentation (SDKs, platforms): https://docs.mod.io/
-- Last verified: 2026-12-19. `mod_check.py` is tested on fixtures.

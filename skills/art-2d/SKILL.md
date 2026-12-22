@@ -43,14 +43,9 @@ engine. Exports are always scripted so a change in the source file rebuilds ever
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -185,13 +180,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **A tool opens a window and the run stalls** → a GUI editor was chosen → use only the
   commands in the tools reference; none needs a screen.
 
-## Explain to the user
-
-"I set the exact pixel sizes first, then drew or generated the art in that frame, and exported
-everything with commands so we can change a source file and rebuild all images at once. A
-checker confirmed every frame has the same size and real transparency, and here is how it
-looks in the game at its real size."
-
 ## Resources
 
 - [tools and commands](references/tools-and-commands.md): read at steps 3 and 6 (sprite specs,
@@ -214,23 +202,9 @@ looks in the game at its real size."
 - `scripts/pixel_tiles.py`: nine terrains as 47-tile blob, 16-tile corner or plain sets.
 - `scripts/pixel_fx.py`: ten effects as frames and a sheet.
 - `scripts/pixel_sprite.py`: text grids and a palette to PNG frames and a sheet with its JSON.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `tilemaps`: tile size, collision and building levels from these tilesets.
 - `animation`: timing and posing of the frames.
-- `character-design`: silhouettes and shape language.
-- `asset-conventions`: names and folders. `asset-production-plan`: the list and the style guide.
 - Engine skills: sprite import, filtering, atlases.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Inkscape 1.x command line: https://www.mankier.com/1/inkscape
-- ImageMagick command line (`mogrify`, `montage`, `-remap`, `-filter point`): https://imagemagick.org/script/command-line-options.php
-- PNG format (chunks, filter byte, RGBA colour type 6), used by `pixel_sprite.py`: https://www.w3.org/TR/png/
-- Codixel (MIT): https://github.com/mankidev/codixel
-- Hue-shifted ramps, coloured outlines, frames as functions of a pose, look and fix in rounds:
-  also the practice of https://github.com/Gamezxz/pixel-art-studio (MIT); no code copied.
-- Blob (47) and corner (16) autotile sets: https://www.redblobgames.com/articles/autotile/
-- Last verified: 2026-12-22.

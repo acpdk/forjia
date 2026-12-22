@@ -137,11 +137,11 @@ Run these yourself before handing the prototype to the user:
 - `game-jam`: the same scope discipline under a deadline with a submission.
 - `level-design`: when the question is about a level's layout rather than a mechanic.
 - `game-feel`: juice, only after the verb is proven.
-- Engine cores (`godot-gdscript`, `phaser-core`, `love2d-core`, `unity-csharp-scripting`, ...)
+- Engine cores (`godot-gdscript`, `unity-csharp-scripting`, ...)
   for the greybox itself and for the rewrite after a keep.
 - ForjIA companions: `scope-and-milestones`, `design-pillars` (what the prototype must prove).
 
 ---
 
 Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
-(Apache-2.0). Changes: ForjIA companions added.
+(Apache-2.0). Changes: ForjIA companions added, renamed links.

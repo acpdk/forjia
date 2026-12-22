@@ -38,14 +38,9 @@ default engine for jam and indie scope: free, small, text-based scenes, and a fu
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -150,12 +145,6 @@ Screenshots come from `capture` (under `xvfb-run` on Linux without a display).
 - **An editor plugin waits for a person** → plugins that need the open editor stall an
   autonomous run → use only plugins that work under `--headless` (GUT, gdUnit4).
 
-## Explain to the user
-
-"I set up the game in Godot, a free engine that saves scenes as readable text, so every change is
-easy to review and undo. After each change I start the game without a window, take a screenshot
-and read the error log, so you only see work that actually runs."
-
 ## Resources
 
 - [contract](references/contract.md): read before running any operation by hand, editing `.tscn`
@@ -164,6 +153,7 @@ and read the error log, so you only see work that actually runs."
   or setting project settings for AI work.
 - [project structure](references/project-structure.md): read when creating a project, adding
   folders, naming files or setting up Git and LFS.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
@@ -181,14 +171,3 @@ and read the error log, so you only see work that actually runs."
 - `verify`: the full check loop; `blender-to-engine`: exports into this project;
   `build-and-ship`: release builds and stores; `game-code-quality`: code structure rules.
 - `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Godot command line reference (`--headless`, `--import`, `--export-release`, `-s`, `--check-only`,
-  `--quit-after`, `--fixed-fps`, `--write-movie`): https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html
-- Import configuration and `EditorScenePostImport`: https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_3d_scenes/import_configuration.html
-- Node type customization with name suffixes: https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_3d_scenes/node_type_customization.html
-- TSCN file format: https://docs.godotengine.org/en/stable/engine_details/file_formats/tscn.html
-- Version baseline: awesome-gamedev-agent-skills `docs/VERSION-SUPPORT.md` (Apache-2.0).
-- GUT: https://github.com/bitwes/Gut · gdUnit4: https://github.com/MikeSchulze/gdUnit4
-- Last verified 2026-12-17.

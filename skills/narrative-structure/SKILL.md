@@ -35,14 +35,9 @@ delivered (`endings`), writing lines (`dialogue-writing`), quest chains in an op
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -127,30 +122,9 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - Open map without state → the player can wander forever → give the map a goal and an ending
   node; the gate reports loops with no way out.
 
-## Explain to the user
-
-"I chose a story shape your budget can carry: choices split the story and then meet again at key
-moments, and what you chose is remembered so it matters later. I ran a check that walks every
-path, so no player can get stuck or miss an ending by accident."
-
 ## Resources
 
 - `assets/story-graph.json`: starter graph (branch and bottleneck with two endings).
 - `references/patterns.md`: read when choosing or combining patterns; it lists each pattern with
   cost, agency and the games that used it.
-
-## Related skills
-
-- `worldbuilding-and-story`: premise, themes and the bible this graph realises.
-- `endings`: planning endings and the flag check.
-- `quest-design`: quest-shaped content inside a larger game.
-- `dialogue-writing`: the lines inside each node.
-- `dialogue-systems`: Ink, Yarn or JSON runtime for the graph.
-- `visual-novel`: reader features for choice-driven stories.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Sam Kabo Ashwell, "Standard Patterns in Choice-Based Games" (2015), mirrored at
-  https://www.ifwiki.org/Standard_Patterns_in_Choice-Based_Games
-- Last verified: 2026-12-17.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.

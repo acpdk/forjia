@@ -39,12 +39,9 @@ time and dashes (`platformer`); combat and bosses (`combat-design`); saving (`sa
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and let the script and a bot following the
-ability order stand in for the person's run in step 9.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and let the script and a bot following the ability order stand in
+for the person's run in step 9.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -115,13 +112,6 @@ ability order stand in for the person's run in step 9.
 - Room transitions hitch → whole areas loaded at once → stream per room (`open-world-streaming`
   ideas at a smaller scale).
 
-## Explain to the user
-
-"Your world is now a map of rooms connected by paths that need certain abilities. A script
-walks it the way a player would, picking up each ability in turn, and proves that every room
-can be reached and that no drop or door can trap the player. Shortcuts bring you back to the
-hubs so going back feels rewarding."
-
 ## Resources
 
 - `assets/world-graph.json`: example world graph with gates, a one-way drop and saves.
@@ -129,20 +119,8 @@ hubs so going back feels rewarding."
   spacing; run after any change to rooms or gates.
 - `references/metroidvania-recipes.md`: read when designing gates and abilities, building the
   map, or streaming rooms in an engine.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `level-design`: each room's layout and guidance.
-- `platformer`: movement that the gates are made of.
-- `combat-design`: bosses as gates.
-- `save-systems`: save rooms and state.
 - `quest-design`: optional goals across the world.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Mark Brown, "Boss Keys" series (graph analysis of Zelda and Metroid worlds), Game Maker's
-  Toolkit.
-- Steve Lee, "An Approach to Holistic Level Design", GDC 2017 (critical path and gating).
-- Spacing, pacing and gate counts are common practice.
-- Last verified: 2026-12-19. `gate_check.py` is tested on fixtures.

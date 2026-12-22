@@ -44,13 +44,9 @@ pages and uploads (`build-and-ship`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always
-a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the brief
-or the pillars imply, else the recommended one, and record it with `"auto": true`. Any step that
-waits on the person (a confirmation, a play test, a second reviewer) is done by a fresh reviewer
-agent or a bot run instead (autonomy contract in `game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -152,38 +148,16 @@ agent or a bot run instead (autonomy contract in `game-orchestrator`).
 - **Edits to `src/forjia/` lost** → that folder belongs to forjia → put game code in
   `src/scripts/` and `src/main.js`.
 
-## Explain to the user
-
-"Your game is a web page: it runs in any modern browser, on a laptop or a phone, with nothing to
-install. After each change I open it in a hidden browser, take a screenshot and read the error
-console, so you only see work that actually runs. To publish it we upload one folder to a site
-such as itch.io."
-
 ## Resources
 
 - [contract](references/contract.md): read before editing a scene JSON or a script by hand,
   writing a test, or when a forjia command fails.
 - [project and setup](references/project-and-setup.md): read when installing Node and Chromium,
   creating a project, setting up Git, or publishing the build.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `threejs-scene-setup`: renderer, camera, loop, resize, WebGPU.
-- `threejs-gltf-loading`: GLTFLoader, Draco, KTX2, Meshopt, animation clips.
-- `threejs-materials-lighting`: materials, lights, shadows, environment maps.
 - `threejs-tsl`: TSL node materials, compute and post-processing on `WebGPURenderer`.
-- `web-game-playtest`: Playwright playtests with real input and screenshots.
-- `gamedev-start`: chooses three.js when the game is browser only.
 - `verify`: the full check loop; `blender-to-engine`: `.glb` exports; `build-and-ship`:
   uploads to web portals; `game-code-quality`: code structure rules.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- three.js manual and docs (r187): https://threejs.org/manual/ · https://threejs.org/docs/
-- three.js releases: https://github.com/mrdoob/three.js/releases
-- Vite build options and `base`: https://vite.dev/config/shared-options.html#base
-- Vitest CLI and JSON reporter: https://vitest.dev/guide/cli.html
-- Playwright for Node: https://playwright.dev/docs/intro
-- glTF 2.0 specification: https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html
-- Last verified 2026-12-18.

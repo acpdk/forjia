@@ -44,14 +44,9 @@ throwaway mechanic test (`prototype-fast`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -246,11 +241,6 @@ Cross-engine systems (saves, input, physics, AI code, shaders, procedural genera
 - **Picking the next task silently on "continue".** The person loses the steering wheel. Ask
   the next-task card with 2–3 tasks from the plan, recommended first.
 
-## Explain to the user
-
-"I'll use the level design guide to lay out this area and the Godot guide to build it. When it's
-done I'll run the game and show you a screenshot."
-
 ## Resources
 
 - [references/engine-detection.md](references/engine-detection.md): project fingerprints and
@@ -259,18 +249,7 @@ done I'll run the game and show you a screenshot."
   workflow skills with trigger words and companions.
 - [references/custom-engines.md](references/custom-engines.md): working inside an engine with no
   skill.
-
-## Related skills
-
-- `gamedev-start`: before any project exists.
-- `gamedev-method`: how every change is made and reviewed.
-- `verify`: how every change is checked.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Upstream `router` skill, awesome-gamedev-agent-skills (Apache-2.0): engine detection, custom
-  engines and the routing table, adapted for a flat layout and the ForjIA skills.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ---
 

@@ -50,14 +50,9 @@ multiplayer or an open world should plan one tier up.
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -137,13 +132,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Estimating from intuition** → measure the slice's cost per minute of content and extrapolate.
 - **Online multiplayer added in beta** → architecture rewrite → decide at concept.
 
-## Explain to the user
-
-"We build your game in stages. First a rough version to check the main idea is fun, then one
-small part made to final quality, then the whole game with placeholders, then polish. Each stage
-ends with checks you can see, so we always know where we are. If time gets short, we cut whole
-features that matter least to your game's core qualities instead of making everything worse."
-
 ## Resources
 
 - [milestones](references/milestones.md): exit criteria per milestone and scope. Read at steps 2 and 7.
@@ -151,20 +139,11 @@ features that matter least to your game's core qualities instead of making every
 - [milestone plan](assets/milestone-plan.md), [risk list](assets/risk-list.md): copy at steps 2–3.
 - `scripts/set_milestone.py`: moves `game.yaml` one milestone forward. `--help`, `--json`,
   `--dry-run`, `--force`; exit 0 moved, 1 refused, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `find-the-fun`: the fun gate that must pass before the vertical slice.
 - `gamedev-method`, `game-sheet-template`: how work runs; phases in the sheet.
-- `asset-production-plan`: per-milestone asset targets.
-- `release-checklist`: the release milestone's gate.
 - `playtesting`, `design-pillars`, `performance-budgets`: inputs to reviews.
 - Upstream `game-jam`, `prototype-fast`, `game-docs`.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Scope tiers: `docs/ARCHITECTURE.md` in this repository.
-- Milestone names: `schemas/game.schema.json` in this repository.
-- Milestone definitions and contingency: common industry practice; no single published standard.
-- Last verified: 2026-12.

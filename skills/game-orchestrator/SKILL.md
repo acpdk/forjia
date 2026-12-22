@@ -305,29 +305,9 @@ people play before you spend money on it."
   proof that music and sounds are heard.
 - `forjia supervise`, `forjia tokens`, `forjia map`: unattended resumption, the token meter and
   the project map workers read.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `gamedev-start`: the kickoff round and the brief.
-- `game-soul`: the seed, the style bible, the cliché checks and the guardian.
-- `platform-profile`: what each device and screen changes, and the checks that prove it.
-- `decision-cards`: how automatic decisions are recorded.
-- `find-the-fun`: the fun gate, in bot mode here.
-- `game-loop`: each improvement pass.
 - `scope-and-milestones`: moving `game.yaml` at each checkpoint.
 - `verify`, `playtesting`: the evidence reviewers ask for.
-- `gamedev-router`: guided work, and resuming a one-shot run.
-
-## Sources
-
-- Codex persistent mode (a goal with checkable success criteria, run until met):
-  https://the-decoder.com/openai-details-codexs-persistent-mode-for-keeping-gpt-6-3-astra-working-without-repeated-prompts/
-- Orchestrator pattern with file-ownership contracts and a fresh reviewer (astra-orchestrator):
-  https://www.agensi.io/skills/astra-orchestrator
-- Building games with Astra (debug state interface, named test scenes, browser-driven tests):
-  https://developers.openai.com/ja-JP/blog/how-to-build-games-with-astra
-- Claude Code plugin agents (`agents/` folder): https://code.claude.com/docs/en/plugins-reference
-- OpenCode agents (`mode: subagent`, the `subagent` tool, V1 frontmatter still read):
-  https://opencode.ai/docs/agents/, https://opencode.ai/docs/tools/,
-  https://opencode.ai/docs/migrate-v1/
-- Last verified: 2026-12-18.

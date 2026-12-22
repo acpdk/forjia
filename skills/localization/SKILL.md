@@ -39,14 +39,9 @@ rules (`accessibility`); store-page text and release (`release-checklist`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -132,14 +127,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   language groups and what each costs, plus "Other".
 - **Voice recorded before the script is final** → expensive re-records → lock the script first.
 
-## Explain to the user
-
-"I put every piece of text in a single table instead of inside the game's code, written as whole
-sentences, so translators can work without breaking anything. Before any translation exists, I run
-the game in a fake language with accents and longer words: anything that shows up without them was
-missed, and anything cut off needs more room. That way adding Spanish or Japanese later is a matter
-of filling a column."
-
 ## Resources
 
 - [i18n rules](references/i18n-rules.md): read at steps 3–8 for keys, placeholders, plurals,
@@ -148,27 +135,12 @@ of filling a column."
 - [Translator kit brief](assets/loc-kit-brief.md): fill at step 9.
 - `scripts/check_strings.py`: run at steps 6, 7 and 10. `--help`, `--json`, `--pseudo`,
   `--require-complete`; exit 0 pass, 1 problems, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `dialogue-writing`: the lines, written with placeholders and context in mind.
-- `ui-hud-design`: layouts that grow with text.
 - `ui-art-direction`: fonts and fallbacks that cover every language; `menu-system`,
   `settings-and-options`: the menu and setting labels to translate.
-- `accessibility`: subtitles presentation in every language.
 - `audio-mix`: VO loudness per language.
 - `voice-and-dialogue-audio`: recording voices per language, voice folders, subtitle cues and
   lip sync per language.
-- `dialogue-systems` (upstream): localisation IDs in Ink and Yarn.
-- `release-checklist`: store pages and ratings per region.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- W3C Internationalization, "Text size in translation" (IBM expansion figures):
-  https://www.w3.org/International/articles/article-text-size
-- Unicode CLDR, plural rules: https://cldr.unicode.org/index/cldr-spec/plural-rules
-- W3C Internationalization, structural markup and right-to-left text:
-  https://www.w3.org/International/questions/qa-html-dir
-- Godot, Internationalizing games: https://docs.godotengine.org/en/stable/tutorials/i18n/internationalizing_games.html
-- Last verified: 2026-12-17.

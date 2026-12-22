@@ -28,7 +28,7 @@ and see others move smoothly, while the server stays the only judge.
 **Not this skill:** session type, authority per system and the cheating surface
 (`multiplayer-design`); peer-to-peer rollback for fighting and sports games (`rollback-netcode`);
 lockstep and bit-exact simulation (`deterministic-simulation`); engine replication APIs
-(`godot-multiplayer`, `roblox-networking`, `engine-unity`, `engine-unreal`).
+(`godot-multiplayer`, `engine-unity`, `engine-unreal`).
 
 ## Inputs
 
@@ -41,12 +41,9 @@ lockstep and bit-exact simulation (`deterministic-simulation`); engine replicati
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and have a bot client run the latency test
-in step 9 instead of a person.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and have a bot client run the latency test in step 9 instead of a
+person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -131,13 +128,6 @@ in step 9 instead of a person.
   controls; interpolate the rest.
 - Testing only on localhost → every bug hides at 0 ms → always test with simulated latency.
 
-## Explain to the user
-
-"Your game now trusts only the server, so cheaters can't move faster or claim fake hits. Your
-own character still responds instantly because your computer predicts the move and quietly
-corrects it, and other players move smoothly because we show them a tenth of a second in the
-past. I tested it with a simulated slow connection."
-
 ## Resources
 
 - `assets/netcode.json`: the plan file to copy to `docs/netcode.json`.
@@ -145,24 +135,8 @@ past. I tested it with a simulated slow connection."
   every change to the plan.
 - `references/netcode-recipes.md`: read when writing the prediction loop, the rewind, the
   snapshot encoder or setting up the bad-network test per engine.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `multiplayer-design`: session type, authority per system, cheating surface.
-- `rollback-netcode`: peer-to-peer rollback for fighting and sports games.
-- `deterministic-simulation`: lockstep and checksums.
-- `godot-multiplayer`, `roblox-networking`, `engine-unity`, `engine-unreal`: replication APIs.
 - `fps-shooter`, `combat-design`: hit rules that the rewind serves.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Valve, "Source Multiplayer Networking" (tick, snapshots, 100 ms interpolation, lag
-  compensation, `sv_maxunlag`): https://developer.valvesoftware.com/wiki/Source_Multiplayer_Networking
-- Gabriel Gambetta, "Fast-Paced Multiplayer" (prediction, reconciliation, interpolation, lag
-  compensation): https://www.gabrielgambetta.com/client-server-game-architecture.html
-- Glenn Fiedler, "Networked Physics" and "Snapshot Compression": https://gafferongames.com/
-- Yahn Bernier, "Latency Compensating Methods in Client/Server In-game Protocol Design and
-  Optimization", GDC 2001.
-- Tick, redundancy, payload and test numbers marked common practice have no single source.
-- Last verified: 2026-12-19. `net_budget.py` is tested on fixtures.

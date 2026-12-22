@@ -44,15 +44,11 @@ time limits such as Xbox XR-001 (`menu-system`); texture formats and audio load 
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always
-a free "Other" option. Times in the options are common practice, not published limits; the
-platform limits live in `menu-system`.
+Decision cards (`decision-cards`). Times in the options are common practice, not published limits;
+the platform limits live in `menu-system`.
 
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+One-shot or phased run: ask none; take the option the brief or pillars imply, else the recommended
+one, and record it with `"auto": true`. A reviewer agent or a bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -166,14 +162,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Player falls through the world when driving fast** → load distance too short for top
   speed → larger loading range, speed cap, or block on slow streaming (counts as a hitch).
 
-## Explain to the user
-
-"I measured how long your game takes to start and to load a level on the slowest machine and
-storage your players use, first run and repeat run. I removed the stutters that appear the
-first time an effect shows up by preparing shaders while the game loads, and I made loading run
-in the background so the screen never freezes. A checker confirms every platform meets the
-times we agreed on and that no stutter is left during play."
-
 ## Resources
 
 - [Measuring load times](references/measuring-load-times.md): read at step 3 for cold and warm
@@ -192,75 +180,11 @@ times we agreed on and that no stutter is left during play."
 - `scripts/check_load_report.py`: run at steps 4 and 9. `--frames FILE`, `--frames-platform ID`,
   `--column NAME`, `--json`; exit 0 pass, 1 problems, 2 bad input. `--frames` needs
   `performance-budgets` installed alongside (it reuses `frame_stats.py`'s reader).
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `performance-budgets`: owns the budgets, reference hardware and measuring protocol this
-  skill's targets come from.
-- `performance-optimization` (upstream): the general profile-and-fix loop and first-use hitch
-  notes.
-- `engine-optimization`: frame-rate bottlenecks per engine once loading is ruled out.
-- `menu-system`: loading screens, progress display and platform time limits (XR-001).
-- `textures-to-engine`: GPU compression, mipmaps and import settings that streaming depends on.
-- `audio-to-engine`: audio load types and streaming audio.
-- `build-and-ship`: packaging, compression settings in the build, build size.
 - `engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`, `engine-cryengine`,
   `engine-threejs`: running builds and captures in each engine.
 - `open-world-streaming`: cell size, loading ranges and origin shifting for large worlds;
   `lod-hlod` for what distant cells show.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Unreal Engine, PSO Precaching:
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/pso-precaching-for-unreal-engine
-- Unreal Engine, Manually Creating Bundled PSO Caches:
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/manually-creating-bundled-pso-caches-in-unreal-engine
-- Unreal Engine, Asynchronous Asset Loading:
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/asynchronous-asset-loading-in-unreal-engine
-- Unreal Engine, Streaming project settings:
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/streaming-settings-of-the-unreal-engine-project-settings
-- Unreal Engine, World Partition:
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/world-partition-in-unreal-engine
-- Unreal Engine, Texture Streaming Configuration:
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/texture-streaming-configuration-in-unreal-engine
-- Unreal Engine, Oodle Data: https://dev.epicgames.com/documentation/en-us/unreal-engine/oodle-data
-- Unity 6 manual, PSO tracing and warming (`GraphicsStateCollection`):
-  https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reduce-stalling/shader-prevent-stutter/shader-pso-trace-warming
-  and https://docs.unity3d.com/6000.4/Documentation/Manual/shader-prewarm.html
-- Unity manual, other shader warm-up methods:
-  https://docs.unity3d.com/6000.4/Documentation/Manual/shader-prewarm-other.html
-- Unity manual, shader variant stripping: https://docs.unity3d.com/Manual/shader-variant-stripping.html
-- Unity, `AsyncOperation.allowSceneActivation`:
-  https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/asyncoperation/allowsceneactivation
-- Unity Addressables, loading scenes:
-  https://docs.unity.com/en-us/com.unity.addressables/4.1.2/manual/loading-scenes
-- Unity manual, AssetBundle compression formats:
-  https://docs.unity.com/zh-cn/engine/6000.7/manual/assets-and-media/assets-managing-runtime/assetbundles-section/creating/compression-format
-- Unity, `Resources.UnloadUnusedAssets`:
-  https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/resources/unloadunusedassets
-- Unity manual, configure mipmap streaming:
-  https://docs.unity.com/en-us/engine/6000.5/manual/materials-and-shaders/textures/texture-loading/texture-streaming/configure
-- Unity manual, DirectStorage on Windows:
-  https://docs.unity.com/en-us/engine/current/manual/platform-specific/windows/develop/directstorage;
-  Unity Discussions, "Direct Storage in Unity - Where We Are and What's Next":
-  https://discussions.unity.com/t/direct-storage-in-unity-where-we-are-and-whats-next/1716802
-- Godot docs, Reducing stutter from shader (pipeline) compilations:
-  https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html
-- Godot docs, Background loading:
-  https://docs.godotengine.org/en/stable/tutorials/io/background_loading.html; class
-  reference XML: https://github.com/godotengine/godot/blob/master/doc/classes/ResourceLoader.xml
-- Godot texture streaming (4.8): https://docs.godotengine.org/en/stable/tutorials/rendering/texture_streaming.html,
-  https://github.com/godotengine/godot/blob/master/doc/classes/TextureStreaming.xml,
-  https://godotengine.org/article/dev-snapshot-godot-4-8-dev-5/
-- O3DE docs, Shader Build Pipeline, Shader Variant Options, Fallback Key, Spawn and Despawn a
-  Prefab: https://docs.o3de.org/docs/atom-guide/dev-guide/shaders/shader-build-pipeline/,
-  https://docs.o3de.org/docs/atom-guide/dev-guide/shaders/azsl/shader-variant-options/,
-  https://docs.o3de.org/docs/learning-guide/tutorials/entities-and-prefabs/spawn-a-prefab/
-  (source: https://github.com/o3de/o3de.org)
-- CRYENGINE 5 docs, ShaderCache Generation (page did not render on the check date):
-  https://www.cryengine.com/docs/static/engines/cryengine-5/categories/23756813/pages/23306646
-- Last verified: 2026-12-17 (UE 5.x docs pages for 5.9, Unity 6.4–6.7 manual, Addressables
-  4.1.2, Godot 4.8 stable and master class XML, O3DE docs source). Not verified: CRYENGINE
-  shader cache cvars and pak names, O3DE pipeline cache and runtime variant compilation,
-  Unreal PC DirectStorage, engine cache folder paths per OS, CRYENGINE and O3DE streaming APIs.

@@ -39,15 +39,10 @@ launch checklist (`release-checklist`), other Android stores (follow their own d
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`). Account creation, payment, identity checks and every Play Console click
-stay the person's: prepare them as the plan's `store-page` task and never wait on them.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person. Account creation, payment, identity checks and every Play Console
+click stay the person's: prepare them as the plan's `store-page` task and never wait on them.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -144,38 +139,16 @@ stay the person's: prepare them as the plan's `store-page` task and never wait o
 - **App name shows as a placeholder for testers** → first upload → normal for up to 48 hours
   (Play Console Help, set up a test).
 
-## Explain to the user
-
-"I prepared everything Google Play asks for: the signed game file, the store page, and the
-answers for the age rating and privacy forms. Google needs you for the parts tied to your
-identity: opening the developer account, confirming who you are, and pressing publish. If your
-account is new and personal, Google first asks for a two-week test with at least 12 people, and
-I'll guide you through finding them and applying for production."
-
 ## Resources
 
 - [Play Console steps](references/play-console-steps.md): read at steps 4, 6 and 9. Every
   screen in order with what to paste, the production-access answers template, and the fastlane
   CI setup.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `build-and-ship`: the AAB, upload key and size check; `godot-export`, `unity-build-pipeline`,
   `unreal-packaging` for engine settings.
-- `store-listing`: text, icon, feature graphic and screenshots.
 - `release-checklist`: stores, price, privacy and rating answers; `localization` for listing text.
 - `apple-publish`: the same game on iPhone and iPad.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Register a developer account: https://support.google.com/googleplay/android-developer/answer/6112435
-- App testing requirements for new personal accounts: https://support.google.com/googleplay/android-developer/answer/14151465
-- Target API level requirements: https://developer.android.com/google/play/requirements/target-sdk
-- Set up an open, closed or internal test: https://support.google.com/googleplay/android-developer/answer/9845334
-- Set the price of your app (free cannot become paid): https://support.google.com/googleplay/android-developer/answer/6334373
-- Android developer verification FAQ (D-U-N-S for organisations, registration of apps): https://developer.android.com/developer-verification/guides/faq
-- Android App Bundle FAQ: https://developer.android.com/guide/app-bundle/faq
-- bundletool: https://developer.android.com/tools/bundletool
-- fastlane supply: https://docs.fastlane.tools/actions/supply/
-- Last verified: 2026-12-19. Google changes these rules every year; recheck before quoting dates.

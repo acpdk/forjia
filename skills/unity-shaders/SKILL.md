@@ -41,14 +41,11 @@ differ and are out of scope.
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option. Shader Graph versus HLSL, keywords, precision and passes are
-technical: decide them with the Defaults and record them in `docs/art-direction.md`'s shader
-plan.
+Decision cards (`decision-cards`). Shader Graph versus HLSL, keywords, precision and passes are
+technical: decide them with the Defaults and record them in `docs/art-direction.md`'s shader plan.
 
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and send any look review to a fresh
-reviewer agent (autonomy contract in `game-orchestrator`).
+One-shot or phased run: ask none; take the recommended option, record it with `"auto": true`, and
+send any look review to a fresh reviewer agent (autonomy contract in `game-orchestrator`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -126,12 +123,6 @@ reviewer agent (autonomy contract in `game-orchestrator`).
 - Transparent water draws over particles → render queue → set queue and depth write
   explicitly.
 
-## Explain to the user
-
-"I built the game's materials in Unity's shader tools so they render quickly in batches,
-compile once without thousands of hidden copies, and look the same on every platform. A
-script checks every hand-written shader keeps the settings Unity needs to batch it."
-
 ## Resources
 
 - `assets/ToonLit.shader`: a URP toon shader with a ShadowCaster pass, SRP Batcher
@@ -139,26 +130,8 @@ script checks every hand-written shader keeps the settings Unity needs to batch 
 - `scripts/srp_batcher_check.py`: run on `Assets/` after any `.shader` change.
 - `references/urp-shaders.md`: read when writing HLSL for URP, a Custom Function node,
   keywords and variant stripping, or a renderer feature.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `engine-unity`: project setup, builds and captures.
-- `shader-programming`: GLSL to HLSL and effect maths.
-- `toon-shading`, `water-shaders`, `raymarching-sdf`: effect recipes this skill implements.
-- `compute-shaders`: ComputeShader and GraphicsBuffer.
-- `gpu-profiling`: Frame Debugger, RenderDoc and pass costs.
-- `unity-build-size`: shader size in the build.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Unity manual, "Make a URP shader compatible with the SRP Batcher" (UnityPerMaterial and
-  UnityPerDraw):
-  https://docs.unity3d.com/Manual/urp/shaders-in-universalrp-srp-batcher.html
-- Unity manual, "SRP Batcher materials compatibility" (Inspector status):
-  https://docs.unity3d.com/Manual/SRPBatcher-Materials.html
-- Unity manual, "Declare shader keywords" (`shader_feature`, `multi_compile`, `_local`).
-- Unity Shader Graph documentation, "Custom Function Node" (File mode, precision suffixes).
-- Unity manual, "Upgrade to Unity 6.1" (`_CLUSTER_LIGHT_LOOP` replaces `_FORWARD_PLUS`).
-- Last verified: 2026-12-19 against Unity 6.3 LTS documentation. `srp_batcher_check.py` is
-  tested on fixtures; the Inspector stays the final word.

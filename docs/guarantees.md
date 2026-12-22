@@ -21,6 +21,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_install.py::test_copy_without_hash_is_compared_with_its_source
 - Test: tests/test_install.py::test_copy_fallback_and_empty_folder_edit_are_kept
 - Test: tests/test_install.py::test_owned_skill_replaced_by_a_file_is_not_reported_refreshed
+- Test: tests/test_install.py::test_a_skill_removed_from_the_source_leaves_the_agents
+- Test: tests/test_install.py::test_an_edited_copy_or_foreign_link_of_a_removed_skill_stays
 
 ## G2. Every command answers with one JSON envelope and a documented exit code
 
@@ -540,3 +542,10 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_flow.py::test_a_folder_with_code_is_never_locked_by_a_prompt
 - Test: tests/test_flow.py::test_a_game_request_marks_the_folder
 - Not tested: whether the skills a task loads give a better game in a real run, and flags of skill scripts, which the tests do not read (D58)
+
+## G50. No task makes its worker read more skill text than its budget, a skill's sources stay out of `SKILL.md`, and the tasks that make a plan are sent to its full workflow
+
+- Test: tests/skills/test_reading_budget.py::test_no_task_loads_more_than_its_budget
+- Test: tests/skills/test_reading_budget.py::test_the_tasks_that_own_a_plan_are_sent_to_its_full_workflow
+- Test: tests/test_skills.py::test_sources_inside_a_forjia_skill_are_refused
+- Not tested: whether a game built from the shorter skills is as good as before (D59)

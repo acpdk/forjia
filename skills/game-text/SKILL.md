@@ -39,13 +39,9 @@ translating and string tables (`localization`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a read-through) is done by a fresh reviewer
-agent or a bot run instead (autonomy contract in `game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -109,32 +105,10 @@ agent or a bot run instead (autonomy contract in `game-orchestrator`).
 - Names differ between dialogue and item text ("Lantern" here, "Lamp" there) → the world feels
   stitched → copy names from the glossary.
 
-## Explain to the user
-
-"I wrote all the small texts (tutorial hints, objectives, items, menus, achievements) so they
-sound like the same game as the story, while staying perfectly clear where clarity matters. A
-check makes sure every text fits on screen, survives translation, and that button hints show the
-right button on keyboard, gamepad or touch."
-
 ## Resources
 
 - `assets/game-text.csv`: template table with one example of most kinds.
 - `references/voice-in-systems.md`: the voice ladder, rules per kind, before and after examples,
   humour in system text. Read at step 2.
 - `scripts/check_game_text.py`: run after every edit; `--strings` for localization.
-
-## Related skills
-
-- `ux-onboarding`: what the tutorial teaches and when.
-- `quest-design`: quest structure behind the objectives and the quest log.
-- `menu-system`, `ui-hud-design`: where the text appears and the glyphs.
-- `localization`: the string table and translation.
-- `dialogue-writing`: spoken lines and the voice sheets the text should match.
-- `narrative-review`: the `systems_text` score.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Xbox Accessibility Guideline 107 (input remapping),
-  https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/107
-- Last verified: 2026-12-19.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.

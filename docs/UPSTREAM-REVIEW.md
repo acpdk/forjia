@@ -11,7 +11,7 @@ records what was done with each upstream skill. The vendored tests in `tests/ups
 | replaced | A ForjIA skill took over the job; the upstream text was used as one of its sources. |
 | adopted | Vendored under its own name, flat in `skills/`. Checked: frontmatter and links pass `forjia skills validate --strict`, names of replaced skills were updated, and skills that overlap a ForjIA skill now name it under "Related skills". The body is upstream's. Every adopted skill that ForjIA changed ends with a "Modified by ForjIA" notice, as Apache-2.0 section 4(b) requires; `unchanged` skills are byte-identical to upstream. |
 | improved | Adopted and then rewritten in part by ForjIA. None yet. |
-| dropped | Not vendored. None: the engines outside ForjIA's five-engine contract stay available for people who already use them. |
+| dropped | Vendored at first and removed on 2026-12-22, because ForjIA cannot run or check a game in their engines, so no plan ever loads them: `bevy-ecs`, `defold-core`, `ebitengine-game`, `love2d-core`, `phaser-arcade-physics`, `phaser-core`, `pixijs-rendering`, `pygame-core`, `roblox-characters`, `roblox-datastores`, `roblox-luau`, `roblox-networking`, `roblox-physics`, `roblox-simulator-economy`, `roblox-studio-workflow`, `roblox-ui`. A project in one of those engines follows the `gamedev-router` custom-engines reference. |
 
 An adopted skill keeps upstream's section layout (no Review gate or Depth by scope), so the
 validator applies the ForjIA section rules only to `source: forjia` skills.
@@ -33,17 +33,14 @@ Last verified is upstream's own date in each skill's Version notes.
 |---|---|---|---|---|
 | `ai-behavior-trees-utility-ai` | craft | 2026-11-11 | adopted | ForjIA companions added |
 | `audio-design` | craft | 2026-11-30 | adopted | ForjIA companions added, renamed links |
-| `bevy-ecs` | engines | 2026-11-30 | adopted | unchanged |
 | `camera-systems` | craft | 2026-11-30 | adopted | ForjIA companions added |
 | `card-game` | genres | 2026-11-11 | adopted | ForjIA companions added, renamed links |
 | `create-game-assets` | craft | 2026-11-30 | adopted | ForjIA companions added, renamed links; Pillow floor raised to 13.0.0 for GHSA-8g5g-8vmr-9782 (requires-python kept at upstream's >=3.10; Pillow 13 itself needs 3.11) |
-| `defold-core` | engines | 2026-12-14 | adopted | renamed links |
 | `dialogue-systems` | craft | 2026-11-30 | adopted | ForjIA companions added, renamed links |
-| `ebitengine-game` | engines | 2026-12-14 | adopted | renamed links |
-| `fps-shooter` | genres | 2026-11-11 | adopted | ForjIA companions added |
+| `fps-shooter` | genres | 2026-11-11 | adopted | ForjIA companions added, renamed links |
 | `game-ai` | craft | 2026-11-11 | adopted | ForjIA companions added |
 | `game-docs` | production | — | adopted | ForjIA companions added; test helper `testing` marked `__test__ = False` so pytest does not collect it |
-| `game-jam` | production | 2026-11-30 | adopted | ForjIA companions added |
+| `game-jam` | production | 2026-11-30 | adopted | ForjIA companions added, renamed links |
 | `game-loop` | production | — | adopted | ForjIA companions added |
 | `game-visuals` | craft | — | adopted | ForjIA companions added; a "look AAA" row and a "best of any style" row in the words table pointing to the AAA and style targets |
 | `godot-2d-movement` | engines | 2026-12-16 | adopted | unchanged |
@@ -54,7 +51,7 @@ Last verified is upstream's own date in each skill's Version notes.
 | `godot-export` | engines | 2026-12-16 | adopted | ForjIA companions added |
 | `godot-gdscript` | engines | 2026-12-16 | adopted | unchanged |
 | `godot-gdscript-headless-testing` | engines | 2026-12-16 | adopted | unchanged |
-| `godot-multiplayer` | engines | 2026-12-16 | adopted | ForjIA companions added |
+| `godot-multiplayer` | engines | 2026-12-16 | adopted | ForjIA companions added, renamed links |
 | `godot-nodes-scenes` | engines | 2026-12-16 | adopted | unchanged |
 | `godot-physics` | engines | 2026-12-16 | adopted | unchanged |
 | `godot-resources` | engines | 2026-12-16 | adopted | unchanged |
@@ -64,34 +61,21 @@ Last verified is upstream's own date in each skill's Version notes.
 | `godot-ui-control` | engines | 2026-12-16 | adopted | ForjIA companions added, renamed links |
 | `input-systems` | craft | 2026-11-11 | adopted | ForjIA companions added, renamed links |
 | `itch-publish` | production | 2026-11-30 | adopted | ForjIA companions added |
-| `love2d-core` | engines | — | adopted | unchanged |
-| `performance-optimization` | craft | — | adopted | ForjIA companions added |
-| `phaser-arcade-physics` | engines | 2026-12-14 | adopted | unchanged |
-| `phaser-core` | engines | 2026-12-14 | adopted | renamed links |
-| `physics-tuning` | craft | 2026-11-11 | adopted | unchanged |
-| `pixijs-rendering` | engines | 2026-12-14 | adopted | renamed links |
-| `platformer` | genres | 2026-11-30 | adopted | ForjIA companions added |
+| `performance-optimization` | craft | — | adopted | ForjIA companions added, renamed links |
+| `physics-tuning` | craft | 2026-11-11 | adopted | renamed links |
+| `platformer` | genres | 2026-11-30 | adopted | ForjIA companions added, renamed links |
 | `procedural-gen` | craft | 2026-11-11 | adopted | ForjIA companions added |
-| `prototype-fast` | production | — | adopted | ForjIA companions added |
+| `prototype-fast` | production | — | adopted | ForjIA companions added, renamed links |
 | `puzzle` | genres | 2026-11-11 | adopted | ForjIA companions added |
-| `pygame-core` | engines | — | adopted | unchanged |
-| `roblox-characters` | engines | 2026-11-30 | adopted | unchanged |
-| `roblox-datastores` | engines | 2026-11-30 | adopted | unchanged |
-| `roblox-luau` | engines | — | adopted | unchanged |
-| `roblox-networking` | engines | 2026-11-30 | adopted | unchanged |
-| `roblox-physics` | engines | 2026-11-30 | adopted | unchanged |
-| `roblox-simulator-economy` | engines | 2026-11-30 | adopted | unchanged |
-| `roblox-studio-workflow` | engines | 2026-11-30 | adopted | description lengthened, renamed links |
-| `roblox-ui` | engines | 2026-11-30 | adopted | renamed links |
 | `roguelike` | genres | 2026-11-30 | adopted | ForjIA companions added; workflow step 2 decides first what wins a run |
 | `rpg` | genres | 2026-11-11 | adopted | ForjIA companions added, renamed links |
-| `save-systems` | craft | 2026-11-11 | adopted | ForjIA companions added |
-| `shader-programming` | craft | 2026-11-30 | adopted | ForjIA companions added; a `style-effects.md` reference (pixel snap, palette lock, dither, HD-2D billboard, grain, fog layers per style family) |
+| `save-systems` | craft | 2026-11-11 | adopted | ForjIA companions added, renamed links |
+| `shader-programming` | craft | 2026-11-30 | adopted | ForjIA companions added; a `style-effects.md` reference (pixel snap, palette lock, dither, HD-2D billboard, grain, fog layers per style family), renamed links |
 | `steam-publish` | production | 2026-11-30 | adopted | ForjIA companions added |
 | `survival-crafting` | genres | 2026-11-11 | adopted | ForjIA companions added, renamed links |
 | `threejs-gltf-loading` | engines | 2026-11-30 | adopted | unchanged |
 | `threejs-materials-lighting` | engines | 2026-11-11 | adopted | unchanged |
-| `threejs-scene-setup` | engines | 2026-12-14 | adopted | unchanged |
+| `threejs-scene-setup` | engines | 2026-12-14 | adopted | renamed links |
 | `tower-defense` | genres | 2026-11-30 | adopted | ForjIA companions added, renamed links |
 | `unity-animation` | engines | 2026-11-11 | adopted | ForjIA companions added |
 | `unity-build-pipeline` | engines | — | adopted | ForjIA companions added |
@@ -109,7 +93,7 @@ Last verified is upstream's own date in each skill's Version notes.
 | `unreal-niagara` | engines | — | adopted | ForjIA companions added |
 | `unreal-packaging` | engines | — | adopted | ForjIA companions added |
 | `visual-novel` | genres | 2026-11-30 | adopted | ForjIA companions added, renamed links |
-| `web-game-playtest` | engines | 2026-12-14 | adopted | ForjIA companions added |
+| `web-game-playtest` | engines | 2026-12-14 | adopted | ForjIA companions added, renamed links |
 ## Updating from upstream
 
 1. Clone upstream at the new commit next to this repository.

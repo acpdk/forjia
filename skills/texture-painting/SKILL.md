@@ -39,14 +39,9 @@ with a render that shows it on the model.
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -132,34 +127,14 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **A painting app is chosen and the run stalls** → it needs a window and a person → use the
   paint spec and ImageMagick; both run on a server.
 
-## Explain to the user
-
-"I painted the model by script: each part got its colour from the game's palette, wear on the
-edges and dirt in the corners, so I can repaint it in seconds if you want it cleaner or more
-worn. I measured the images to make sure they are complete and physically sensible, and here
-is the model with its new textures."
-
 ## Resources
 
 - [tool choice](references/tool-choice.md): read at steps 2 and 6 (paint spec, free materials,
   ImageMagick decal and touch-up recipes).
 - `scripts/paint_wear.py`: step 4; Blender headless bake of base colour, roughness, metallic.
 - `scripts/map_set_check.py`: step 5; `--set`, `--name`, `--max-decode`, `--json`.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `blender-uv-bake`: UVs and bakes this skill paints on.
-- `materials-procedural`: tileable base materials to start layers from.
-- `art-2d`: ImageMagick and Inkscape work for 2D art.
-- `free-assets`: CC0 materials per part.
-- `textures-to-engine`: packing, compression and colour spaces.
 - `character-design`, `character-modeling`: the look and the mesh.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Blender Cycles baking (EMIT bake, margin, CPU device) and the Geometry node's Pointiness
-  output: https://docs.blender.org/manual/en/latest/render/cycles/baking.html and
-  https://docs.blender.org/manual/en/latest/render/shader_nodes/input/geometry.html
-- Adobe PBR Guide (value ranges): https://www.adobe.com/learn/substance-3d-designer/web/the-pbr-guide-part-2
-- Last verified: 2026-12.

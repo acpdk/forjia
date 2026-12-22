@@ -39,12 +39,8 @@ itself (`economy-and-balancing`, `combat-design`); engine-specific data asset AP
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and run the lint in CI instead of a
-person's review.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and run the lint in CI instead of a person's review.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -110,13 +106,6 @@ person's review.
   fixed locale and lint ranges.
 - Data loaded lazily mid-fight → hitch → load tables at start or level load.
 
-## Explain to the user
-
-"The game's numbers and content (weapons, enemies, items) now live in tables you can edit
-without touching code. A checker reads every table before the game builds and stops typos,
-missing references and impossible values, and while testing you can change a value and see it
-in the running game."
-
 ## Resources
 
 - `assets/schema.json`: example schema for two tables.
@@ -125,20 +114,8 @@ in the running game."
   run in CI and on hot reload.
 - `references/data-pipelines.md`: read when building spreadsheet exports, engine importers or
   hot reload.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `economy-and-balancing`, `combat-design`: the values in the tables.
-- `modding-support`: data that players add.
-- `save-systems`: saves that store ids.
-- `godot-resources`, `unity-scriptableobjects`: engine data assets.
 - `localization`: text keys in data.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Unreal Engine documentation, "Data Driven Gameplay Elements" (DataTables from CSV and JSON).
-- Unity manual, "ScriptableObject"; Godot documentation, "Resources".
-- JSON Schema specification (types, ranges, enums): https://json-schema.org/
-- Practices in this skill are common practice.
-- Last verified: 2026-12-19. `data_lint.py` is tested on fixtures.

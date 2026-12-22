@@ -44,14 +44,9 @@ store uploads (`build-and-ship`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -151,13 +146,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **MCP exposed** → editor bridges run arbitrary editor actions without strong auth → keep them on
   loopback, never forward the port, stop the bridge when idle.
 
-## Explain to the user
-
-"Unity runs here in two ways: without a window for importing, compiling, testing and building, so
-every result is repeatable, and through an assistant connection for live changes in the editor.
-I never edit scene files by hand; Unity writes them, so nothing breaks silently, and every change
-is checked by a compile, a test or a screenshot."
-
 ## Resources
 
 - [contract](references/contract.md): read before any operation by hand, writing editor scripts
@@ -166,6 +154,7 @@ is checked by a compile, a test or a screenshot."
   official MCP, or setting project settings.
 - [project structure](references/project-structure.md): read when creating a project, adding
   folders, configuring Git, LFS, locking and Smart Merge.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
@@ -178,13 +167,3 @@ is checked by a compile, a test or a screenshot."
 - `unity-shaders`: Shader Graph, URP HLSL and SRP Batcher checks.
 - `verify`, `blender-to-engine`, `build-and-ship`, `game-code-quality`.
 - `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Unity Editor command-line arguments (6000.x): https://docs.unity.com/en-us/engine/6000.7/manual/unity-editor/command-line-arguments/editor
-- Test Framework command line (`-runTests`, `-testPlatform`, `-testResults`, `-testFilter`): https://docs.unity.com/en-us/engine/6000.7/manual/programming-environment/test-framework-introduction/reference-command-line
-- Smart merge (UnityYAMLMerge): https://docs.unity.com/en-us/engine/6000.7/manual/get-started/project-configuration/version-control/smart-merge
-- How to author scenes and prefabs with version control (Unity blog, 2024-07-15): https://unity.com/blog/author-scenes-and-prefabs-with-verson-control
-- Unity AI MCP, how to get started (Unity blog, 2026-05-11): https://unity.com/blog/unity-ai-mcp-how-to-get-started
-- Version baseline: awesome-gamedev-agent-skills `docs/VERSION-SUPPORT.md` (Apache-2.0).
-- Last verified 2026-12-17.

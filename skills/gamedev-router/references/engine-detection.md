@@ -3,22 +3,23 @@
 Start with the files the user wants to change. Use evidence in that subproject. A monorepo
 can have several games, a renderer, an editor and a web site. Follow imports in the target
 when several signals match. For a port, identify the source and destination separately.
-A custom engine may have no matching skill. Keep its existing tools and APIs.
+ForjIA has no skill for the engines marked `custom-engines.md`, nor for a custom engine: keep the
+project on its engine with its existing tools and APIs, and follow that reference.
 
 | # | Engine | Primary signal (project files) | Secondary signals | Skills |
 |:-:|--------|--------------------------------|-------------------|----------------|
 | 1 | Godot | `project.godot` | `*.tscn`, `*.gd`, `*.gdshader`, `*.tres`, `export_presets.cfg` | `engine-godot`, then `godot-*` |
 | 2 | Unreal | `*.uproject` | `Source/**/*.Build.cs`, `Config/Default*.ini`, `*.uasset`, `Content/` | `engine-unreal`, then `unreal-*` |
 | 3 | Unity | `Assets/` **and** `ProjectSettings/ProjectVersion.txt` | `*.unity`, `*.prefab`, `*.asmdef`, `Packages/manifest.json` | `engine-unity`, then `unity-*` |
-| 4 | Ebitengine | `go.mod` requiring `github.com/hajimehoshi/ebiten/v2` | Go imports of that module, `ebiten.RunGame`, `*.kage` | `ebitengine-game` |
-| 5 | Bevy | `Cargo.toml` with a `bevy` dependency | `*.rs` with `App::new()` / `use bevy::prelude` | `bevy-ecs` |
-| 6 | Phaser | `package.json` dep `phaser` | `import Phaser`, `new Phaser.Game` | `phaser-core`, `phaser-arcade-physics` |
-| 7 | PixiJS | `package.json` dep `pixi.js` | `import * as PIXI`, `new PIXI.Application` | `pixijs-rendering` |
+| 4 | Ebitengine | `go.mod` requiring `github.com/hajimehoshi/ebiten/v2` | Go imports of that module, `ebiten.RunGame`, `*.kage` | `custom-engines.md`, no engine skill |
+| 5 | Bevy | `Cargo.toml` with a `bevy` dependency | `*.rs` with `App::new()` / `use bevy::prelude` | `custom-engines.md`, no engine skill |
+| 6 | Phaser | `package.json` dep `phaser` | `import Phaser`, `new Phaser.Game` | `custom-engines.md`, no engine skill |
+| 7 | PixiJS | `package.json` dep `pixi.js` | `import * as PIXI`, `new PIXI.Application` | `custom-engines.md`, no engine skill |
 | 8 | three.js | `package.json` dep `three` | `import * as THREE`, `*.gltf` / `*.glb` | `threejs-scene-setup`, `threejs-gltf-loading`, `threejs-materials-lighting` |
-| 9 | Defold | `game.project` | `*.collection`, `*.go`, `*.script`, `*.gui_script`, `*.atlas`, `*.input_binding`, `/builtins/` paths | `defold-core` |
-| 10 | LÖVE | `conf.lua`, or `main.lua` calling `love.*` | `*.love` | `love2d-core` |
-| 11 | pygame | `*.py` with `import pygame` | `pygame.init()`, `pygame.display.set_mode` | `pygame-core` |
-| 12 | Roblox | `*.rbxl` / `*.rbxlx`, or `*.project.json` (Rojo) | `*.luau`, `DataStoreService`, `game:GetService` | `roblox-*` |
+| 9 | Defold | `game.project` | `*.collection`, `*.go`, `*.script`, `*.gui_script`, `*.atlas`, `*.input_binding`, `/builtins/` paths | `custom-engines.md`, no engine skill |
+| 10 | LÖVE | `conf.lua`, or `main.lua` calling `love.*` | `*.love` | `custom-engines.md`, no engine skill |
+| 11 | pygame | `*.py` with `import pygame` | `pygame.init()`, `pygame.display.set_mode` | `custom-engines.md`, no engine skill |
+| 12 | Roblox | `*.rbxl` / `*.rbxlx`, or `*.project.json` (Rojo) | `*.luau`, `DataStoreService`, `game:GetService` | `custom-engines.md`, no engine skill |
 | 13 | O3DE | `project.json` with `project_name` and an `engine` field | `Gem/`, `Registry/*.setreg`, `*.prefab` (JSON), `CMakeLists.txt` calling `ly_add_target` | `engine-o3de` |
 | 14 | CRYENGINE | `*.cryproject` | `Assets/*.cry` levels, `Code/` with `CRYENGINE` CMake | `engine-cryengine` |
 

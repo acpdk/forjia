@@ -40,13 +40,12 @@ LUTs and post effects (`color-grading-and-post`), UI colour tokens and contrast 
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option. Show small swatches when the host can render them.
+Decision cards (`decision-cards`). Show small swatches when the host can render them.
 
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option
-the brief, the style bible or the pillars imply, else the recommended one, and record it with
-`"auto": true`. Any step that waits on the person (a look at swatches, a second opinion) goes to a
-fresh reviewer agent instead (autonomy contract in `game-orchestrator`).
+One-shot or phased run: ask none; take the option the brief, the style bible or the pillars imply,
+else the recommended one, and record it with `"auto": true`. Any step that waits on the person (a
+look at swatches, a second opinion) goes to a fresh reviewer agent instead (autonomy contract in
+`game-orchestrator`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -139,13 +138,6 @@ fresh reviewer agent instead (autonomy contract in `game-orchestrator`).
 - Copying a famous game's palette → the game looks borrowed → start from the emotion and an
   outside reference (`game-soul`).
 
-## Explain to the user
-
-"I built the game's colours in layers: first light and dark so everything reads even in
-grayscale, then a main colour family, a supporting one and one accent kept only for goals. A
-script checks the palette for colour-blind players, and the colour script shows how the colours
-change with the story."
-
 ## Resources
 
 - `assets/palette.json`: palette template with roles; one per area when the script changes it.
@@ -153,24 +145,4 @@ change with the story."
 - `scripts/palette_check.py`: run on every palette and on key captures.
 - `references/color-harmony.md`: read when choosing a scheme, temperature pairs, saturation
   hierarchy or a colour script, or when the palette check fails.
-
-## Related skills
-
-- `lighting-and-mood`: light temperature and ratios that carry these colours.
-- `color-grading-and-post`: the screen-wide grade that keeps the colour script.
-- `composition-and-framing`: colour contrast as a focal tool.
-- `ui-art-direction`: UI colour tokens and text contrast.
-- `accessibility`: colour-blind options and redundant cues.
-- `game-soul`: the emotion and outside references the palette starts from.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Machado, Oliveira, Fernandes, "A Physiologically-based Model for Simulation of Color Vision
-  Deficiency", IEEE TVCG 2009 (simulation matrices, severity 1.0).
-- CIE 1976 L*a*b* colour space and ΔE (CIE76); sRGB transfer function (IEC 61966-2-1).
-- National Eye Institute, "Color Blindness" facts (prevalence of red-green deficiency).
-- Value-first painting, colour harmony schemes and the 60-30-10 split are common practice in
-  illustration and interior design; colour scripts are a common practice from animation
-  pre-production.
-- Last verified: 2026-12-18.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.

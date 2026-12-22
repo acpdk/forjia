@@ -39,12 +39,8 @@ balance (`fighting-game`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and let two bot clients run the latency
-test in step 8.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and let two bot clients run the latency test in step 8.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -122,13 +118,6 @@ test in step 8.
 - Physics engine inside the rolled-back state → most engine physics cannot be saved and
   restored exactly → write the game's own simple physics for the rolled-back part.
 
-## Explain to the user
-
-"Online matches now play like the same couch: your inputs are used straight away, and when your
-opponent's input arrives a little late the game quietly rewinds a few frames and replays them.
-A script checked that even the longest rewind fits in one frame, and I tested it on a slow
-simulated connection."
-
 ## Resources
 
 - `assets/rollback.json`: plan file to copy to `docs/rollback.json`.
@@ -136,20 +125,4 @@ simulated connection."
   fits the frame; run after any change to the step or the plan.
 - `references/rollback-recipes.md`: read when choosing a library, writing save and load, or
   setting up the latency test.
-
-## Related skills
-
-- `deterministic-simulation`: bit-exact steps and checksum logs.
-- `netcode-authoritative`: dedicated-server alternative.
-- `multiplayer-design`: whether rollback fits the game.
-- `fighting-game`: frame data and move design that rollback must preserve.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- GGPO SDK, "GGPO Developer Guide" (input delay, prediction, save/load/advance callbacks):
-  https://github.com/pond3r/ggpo
-- GGRS, Rust rollback library (default max prediction 8): https://github.com/gschup/ggrs
-- Tony Cannon, interview "Fight the lag!", Game Developer Magazine, September 2012.
-- Infil, "Netcode explained" (rollback vs delay-based): https://words.infil.net/w02-netcode.html
-- Last verified: 2026-12-19. `rollback_budget.py` is tested on fixtures.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.

@@ -37,14 +37,9 @@ difficulty tables (`combat-design`); subtitle text and timing files (`dialogue-w
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -128,13 +123,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   card with concrete options and what each changes for players, plus "Other".
 - **n/a without a reason** → hides skipped work → the script requires `reason:`.
 
-## Explain to the user
-
-"I added the basic accessibility options every game should have, such as subtitles, remappable
-controls, separate volume sliders, a screen-shake slider and information that never depends on
-colour or sound alone. Each one is proven by a screenshot in a checklist, and the build is blocked
-until the list passes. This lets more people play, and several platforms and stores check for it."
-
 ## Resources
 
 - [Implementation notes](references/implementation-notes.md): read at step 2 for subtitles,
@@ -142,6 +130,7 @@ until the list passes. This lets more people play, and several platforms and sto
 - [Accessibility checklist](assets/accessibility-checklist.md): copy at step 1.
 - `scripts/check_checklist.py`: run at step 6 before every build. `--help`, `--json`; exit 0 pass,
   1 open items, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
@@ -149,22 +138,7 @@ until the list passes. This lets more people play, and several platforms and sto
   indicators and the mono downmix.
 - `voice-and-dialogue-audio`: subtitle cue timing from the voice files (this skill owns the
   subtitles-on card).
-- `ui-hud-design`: contrast, text size and navigation checks.
-- `game-feel`: shake slider, reduce flashing, reduce motion.
 - `settings-and-options`: the settings screen, comfort toggles and their persistence.
 - `menu-system`: menu navigation, focus and Back; `ui-art-direction`: focus visibility, UI
   contrast and reduced UI motion.
-- `combat-design`: difficulty multipliers and assists.
-- `ux-onboarding`: interactive tutorials, recall of controls and objectives.
-- `localization`: subtitles in every language.
 - `release-checklist`: store-page accessibility documentation.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Game Accessibility Guidelines (basic, intermediate, advanced): https://gameaccessibilityguidelines.com/
-- Xbox Accessibility Guidelines (101–123): https://learn.microsoft.com/en-us/gaming/accessibility/guidelines
-  (archived; current at https://docs.xbox.com/build/game-principles/accessibility/xbox-accessibility-guidelines)
-- XAG 104 Subtitles and captions: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/104
-- WCAG 2.2 SC 2.3.1 Three flashes: https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html
-- Last verified: 2026-12-17.

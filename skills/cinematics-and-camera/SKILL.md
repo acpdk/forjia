@@ -36,14 +36,9 @@ and impact (`game-feel`), what the scene says (`dialogue-writing`), the ending's
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -127,34 +122,18 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - Gameplay event happens in a cutscene the player cannot affect → loss of agency → make it
   playable or show it in a partial-control moment.
 
-## Explain to the user
-
-"I planned the camera like a film director: which shots show what, in which order, and how long.
-I kept you in control wherever I could, every cutscene can be skipped, and the camera always
-hands back smoothly so you know where you are when play resumes."
-
 ## Resources
 
 - `assets/shot-list.csv`: shot-list template with a five-shot example scene.
 - `scripts/check_shot_list.py`: run after every shot-list change.
 - `references/shot-grammar.md`: read when choosing shot sizes, angles and moves, staging
   dialogue, or planning playable cinematic moments.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `camera-systems`: gameplay camera code, rigs and blends.
-- `game-feel`: shake and impact timing.
-- `endings`: playable climaxes and digest space.
-- `dialogue-writing`: lines and subtitle timing for the scene.
-- `lighting-and-mood`: lighting each shot.
 - `cinematography`: lens, focus, shutter and camera moves per shot (the lens plan).
 - `storyboard-and-previs`: boards, animatic and previs before the shot list is built.
 - `composition-and-framing`: what goes where inside each frame.
 - `facial-animation`: lip sync and expressions in dialogue close-ups.
 - `animation`: performance in the scene.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Shot sizes, the 180-degree rule and coverage are standard film grammar (common practice).
-- Last verified: 2026-12-17.

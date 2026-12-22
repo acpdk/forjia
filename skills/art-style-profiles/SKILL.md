@@ -46,12 +46,10 @@ and renderer features (`game-visuals`), drawing sprites (`art-2d`), 3D modelling
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always
-a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot`) ask none of these after the kickoff: the family
-comes from the brief, any other choice takes the recommended option and is recorded with
-`"auto": true`, and a review that waits on the person goes to a fresh reviewer agent.
+Decision cards (`decision-cards`). In a one-shot run (`collaboration.mode: oneshot`) ask none of
+these after the kickoff: the family comes from the brief, any other choice takes the recommended
+option and is recorded with `"auto": true`, and a review that waits on the person goes to a fresh
+reviewer agent.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -182,13 +180,6 @@ comes from the brief, any other choice takes the recommended option and is recor
 - Mixed families across assets (a realistic rock in a low-poly world) → the game looks
   assembled → every asset from `free-assets` is restyled or rejected against the profile.
 
-## Explain to the user
-
-"I picked the style family that matches what you described and set one set of rules for it:
-how models, textures, light, animation and menus are made, and how much each may cost on your
-devices. A check on screenshots makes sure the whole game keeps that look; it describes the look
-in its own words and never copies another game's characters or art."
-
 ## Resources
 
 - `assets/profiles.json`: budgets, engine fit, capture checks and shader skills per family;
@@ -214,16 +205,14 @@ in its own words and never copies another game's characters or art."
   references replace the defaults.
 - `references/aaa-target.md`: read when the brief sets `visual_target: aaa` or the person asks
   for a AAA look: six reference scenes in words, eight pillars with rules, scoring.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `game-soul`: the style bible, palette and the screenshot test against look-alikes.
 - `visual-review`: scores captures against the family's target (`--target FAMILY`) or the AAA
   target (`--target aaa`).
-- `gamedev-start`: the look card and engine recommendation that use the family.
 - `art-2d`, `blender-modeling`, `character-modeling`, `texture-painting`,
   `materials-procedural`: make the assets the profile describes.
-- `lighting-and-mood`, `game-visuals`: lighting and renderer features for the family.
 - `toon-shading`, `water-shaders`, `raymarching-sdf`, `compute-shaders`, `gpu-profiling`: the
   shader skills a family's `shaders` list names; `godot-shaders`, `unity-shaders`,
   `unreal-materials`, `threejs-tsl` for the engine.
@@ -234,22 +223,3 @@ in its own words and never copies another game's characters or art."
   `procedural-animation`, `inverse-kinematics`, `motion-matching`, `ragdoll-physics`: the
   skills a family's `world` list names.
 - `performance-budgets`, `platform-profile`: frame-time budgets and device rules.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Epic Games, hardware and software specifications for Unreal Engine (32 GB RAM, 8 GB VRAM
-  recommendation): https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine
-- Godot documentation, multiple resolutions (stretch mode and integer scaling):
-  https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html
-- Godot documentation, BaseMaterial3D (toon diffuse and specular, per-vertex shading):
-  https://docs.godotengine.org/en/stable/classes/class_basematerial3d.html
-- three.js documentation, MeshToonMaterial: https://threejs.org/docs/#api/en/materials/MeshToonMaterial
-- Frank Thomas and Ollie Johnston, *The Illusion of Life* (1981): the twelve principles of
-  animation used by the cartoon profile.
-- Console resolutions, palettes and sprite limits: NESdev wiki, PPU
-  (https://www.nesdev.org/wiki/PPU), and Wikipedia, "List of video game console palettes"
-  (https://en.wikipedia.org/wiki/List_of_video_game_console_palettes), "Game Boy", "Sega
-  Genesis" and "Super Nintendo Entertainment System" technical specifications.
-- Budgets, thresholds and band counts are common practice unless named above.
-- Last verified: 2026-12-19.

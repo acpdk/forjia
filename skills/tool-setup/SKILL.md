@@ -36,14 +36,9 @@ is not offered.
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -139,35 +134,15 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Installing an optional plugin because it was in the list** → the person did not choose it
   → ask the optional-extras card; skipped extras stay out of `game.yaml`.
 
-## Explain to the user
-
-"I installed Blender, the Godot engine and the command-line tools for images and sound using
-your computer's official app store, so the AI can use all of them on its own without opening
-any window. Large art files are stored with Git LFS, which keeps the project history fast and
-safe."
-
 ## Resources
 
 - [MCP security](references/mcp-security.md): read before adding any MCP server to an agent.
 - [Git LFS per engine](references/git-lfs.md): read at step 7 or when files conflict.
 - `scripts/check_mcp_config.py`: reviews agent MCP configs (JSON, TOML). `--help`, `--json`,
   `--strict`; exit 0 pass, 1 problems, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `gamedev-start`: chooses the tools this skill installs.
-- `asset-conventions`: the rules the tool settings serve.
-- `verify`: final checks.
 - Engine skills (`engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`,
   `engine-cryengine`, `engine-threejs`): how forjia reaches each engine once installed.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- MCP specification, transports (local servers bind to localhost, validate Origin): https://modelcontextprotocol.io/specification/2025-06-18/basic/transports
-- MCP security best practices: https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices
-- Git LFS and file locking: https://git-lfs.com and https://github.com/git-lfs/git-lfs/wiki/File-Locking
-- Unity smart merge (UnityYAMLMerge): https://docs.unity3d.com/Manual/SmartMerge.html
-- Unity version control settings: https://docs.unity3d.com/Manual/Versioncontrolintegration.html
-- Plugins and install commands: `env/tools.yaml` in this repository (last verified 2026-12).
-- Last verified: 2026-12.

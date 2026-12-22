@@ -40,12 +40,9 @@ Trees (`unreal-behavior-trees`); local avoidance between many agents (`crowd-sim
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and check every level map with the script
-instead of a person's playthrough.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and check every level map with the script instead of a person's
+playthrough.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -117,12 +114,6 @@ instead of a person's playthrough.
 - Big units stuck in gaps → paths planned for small units → clearance per cell or one map per
   size class.
 
-## Explain to the user
-
-"Units now find their way with a search that plans around walls and costly ground, and big
-groups share one map of directions instead of each planning separately, which keeps the game
-smooth. A script checked every level so no spot that should be reachable is cut off."
-
 ## Resources
 
 - `scripts/path_check.py`: A* between every start and goal, flow field reachability, nodes
@@ -130,24 +121,9 @@ smooth. A script checked every level so no spot that should be reachable is cut 
 - `assets/level.txt`: example map format.
 - `references/pathfinding-recipes.md`: read when choosing a representation, writing A*,
   HPA*, JPS or flow fields, or using Godot, Unreal or web navigation.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `game-ai`: decisions, perception and basic steering.
-- `crowd-simulation`: local avoidance and many agents.
-- `unity-navmesh`: Unity navigation components.
 - `strategy-rts`, `tower-defense`: genres that lean on flow fields.
 - `level-design`: maps that read and route well.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Amit Patel, "Amit's A* Pages" and "Introduction to A*": https://theory.stanford.edu/~amitp/GameProgramming/
-- Adi Botea, Martin Müller, Jonathan Schaeffer, "Near Optimal Hierarchical Path-Finding",
-  Journal of Game Development, 2004.
-- Daniel Harabor and Alban Grastien, "Online Graph Pruning for Pathfinding on Grid Maps"
-  (Jump Point Search), AAAI 2011.
-- Elijah Emerson, "Crowd Pathfinding and Steering Using Flow Field Tiles", *Game AI Pro*, 2013.
-- Godot documentation, "Using NavigationServer"; Unreal Engine documentation, "Navigation
-  System".
-- Last verified: 2026-12-19. `path_check.py` is tested on fixtures.

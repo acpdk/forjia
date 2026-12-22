@@ -24,8 +24,8 @@ each other. A script checks the per-system table; the engine skill builds it.
 - Players report lag, rubber-banding, "I hit him on my screen", desync or cheating.
 - Designing matchmaking, parties, voice and text chat, reporting.
 
-**Not this skill:** replication, RPCs, network APIs and transport (`godot-multiplayer`,
-`roblox-networking`, or the engine skill in `game.yaml` such as `engine-unity`); server hosting and
+**Not this skill:** replication, RPCs, network APIs and transport (`godot-multiplayer`
+or the engine skill in `game.yaml` such as `engine-unity`); server hosting and
 operations; shared economies' numbers (`economy-and-balancing`, using the authority chosen here);
 split-screen camera rigs (`camera-systems` upstream).
 
@@ -39,14 +39,9 @@ split-screen camera rigs (`camera-systems` upstream).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -132,14 +127,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   concrete options and what each costs, plus "Other".
 - **Rewinding too far for lag compensation** → victims die behind cover → cap the rewind window.
 
-## Explain to the user
-
-"I decided who is in charge of each part of the game online: the server decides anything that
-affects other players, so cheating is hard, while your own movement responds instantly on your
-screen and is corrected quietly if needed. Attacks have short wind-ups that also hide network delay.
-We'll test with fake lag from the start, because problems that only appear online are expensive to
-fix late."
-
 ## Resources
 
 - [Sessions and authority](references/sessions-and-authority.md): read at steps 1–3 for session
@@ -149,26 +136,12 @@ fix late."
 - [Net systems table](assets/net-systems.csv): copy at step 7.
 - `scripts/check_net_design.py`: run at step 7. `--help`, `--json`; exit 0 pass, 1 problems,
   2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- Engine networking skills (`godot-multiplayer`, `roblox-networking` upstream; Unity and Unreal
+- Engine networking skills (`godot-multiplayer` upstream; Unity and Unreal
   networking through `engine-unity` and `engine-unreal`): implementation.
 - `combat-design`: windups that double as latency masks; lag-compensated hits.
-- `economy-and-balancing`: server-authoritative economies and trading.
-- `game-feel`: local-only hit-stop and cosmetic-first feedback.
-- `accessibility`: chat alternatives and communication options.
-- `playtesting`: remote sessions under real latency.
 - `netcode-authoritative`, `rollback-netcode`, `deterministic-simulation`: building the model
   chosen here (server authority with prediction, rollback, or lockstep).
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Gambetta, G. "Fast-Paced Multiplayer" (client-server architecture, client-side prediction and
-  server reconciliation, entity interpolation, lag compensation):
-  https://www.gabrielgambetta.com/client-server-game-architecture.html
-- Valve Developer Community, "Source Multiplayer Networking":
-  https://developer.valvesoftware.com/wiki/Source_Multiplayer_Networking
-- GGPO rollback networking SDK: https://www.ggpo.net/
-- Last verified: 2026-12-17 (the Valve page could not be fetched on that date; cited for concepts only).

@@ -35,14 +35,9 @@ packing and compressing textures (`textures-to-engine`), engine-side scene setup
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -130,13 +125,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **A bridge needs both apps open** → live links between Blender and an engine editor stall an
   autonomous run → export with `forjia export`, import with `forjia engine asset.import`.
 
-## Explain to the user
-
-"I exported the model with the settings your engine expects, so it arrives at the right size,
-facing the right way, with its collision and lower-detail versions recognised automatically.
-I imported it, checked the engine's log for warnings and took a screenshot next to a 1-metre
-cube to prove the scale."
-
 ## Resources
 
 - [naming cheat sheet](assets/naming-cheatsheet.md): read at step 1; per-engine prefixes and
@@ -146,24 +134,12 @@ cube to prove the scale."
 - `assets/export-presets.json`: exporter arguments per engine and kind.
 - `scripts/naming_report.py`: names vs conventions; in Blender or with `--names` standalone.
 - `scripts/export_with_preset.py`: export with a preset (rigged, web, custom).
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `engine-optimization`: when a frame-rate fix asks for LOD meshes or lighter geometry.
 - `blender-modeling`, `blender-rigging-anim`, `blender-uv-bake`: what gets exported.
-- `textures-to-engine`: the textures of the same asset.
 - `asset-conventions`: names and folders across the project.
 - Engine skills (`engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`): import operation and logs.
 - `verify`: capture and logs.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Godot import name suffixes (`-col`, `-convcol`, `-colonly`, `-convcolonly`, `-navmesh`, `-occ`,
-  `-occonly`, `-rigid`, `-vehicle`, `-wheel`, `-noimp`, `-alpha`, `-vcol`; separators `-`, `$`,
-  `_`; case-insensitive; `loop`/`cycle` for animations): https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_3d_scenes/node_type_customization.html
-- Unreal FBX static mesh pipeline (`UBX_`, `UCP_`, `USP_`, `UCX_<RenderMeshName>_##`, `SOCKET_`): https://dev.epicgames.com/documentation/en-us/unreal-engine/fbx-static-mesh-pipeline-in-unreal-engine
-- Unity LOD import naming (`_LOD0`, up to 8 levels, FBX): https://docs.unity3d.com/Manual/importing-lod-meshes.html
-- Blender glTF exporter: https://docs.blender.org/manual/en/latest/addons/import_export/scene_gltf2.html
-- Blender FBX exporter: https://docs.blender.org/manual/en/latest/addons/import_export/scene_fbx.html
-- Last verified: 2026-12. Presets exported successfully with the bpy 5.0.1 module.

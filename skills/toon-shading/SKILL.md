@@ -41,13 +41,11 @@ maths shared by all shaders such as dissolve and fresnel (`shader-programming`),
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option. Show the same character rendered per option when cheap.
+Decision cards (`decision-cards`). Show the same character rendered per option when cheap.
 
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-option the art direction or the style bible implies, else the recommended one, and record it
-with `"auto": true`. A look at captures that waits on the person goes to a fresh reviewer agent
-(autonomy contract in `game-orchestrator`).
+One-shot or phased run: ask none; take the option the art direction or the style bible implies,
+else the recommended one, and record it with `"auto": true`. A look at captures that waits on the
+person goes to a fresh reviewer agent (autonomy contract in `game-orchestrator`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -134,13 +132,6 @@ with `"auto": true`. A look at captures that waits on the person goes to a fresh
   shadow tint map.
 - Ramp darkens in sRGB → imported as colour → mark the ramp linear (data).
 
-## Explain to the user
-
-"I made the light fall in two or three hard steps instead of a smooth gradient, the way a
-drawn comic or anime frame looks, and added clean outlines that stay the same thickness near
-and far. A script checks the light ramp stays crisp, and screenshots at three distances
-confirm the look holds."
-
 ## Resources
 
 - `scripts/toon_ramp.py`: writes a ramp PNG; `--check` counts bands and flags soft edges.
@@ -150,25 +141,9 @@ confirm the look holds."
   band, outline width from vertex colour), `painterly-3d` (edge darkening, bleeding, paper and
   granulation passes), `noir` (hard ramp and accent grade) or `papercraft` (wrap and
   transmission).
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `art-style-profiles`: the toon family's rules and budgets this skill builds.
-- `shader-programming`: fresnel, spaces and GLSL to HLSL porting.
-- `godot-shaders`, `unity-shaders`, `unreal-materials`, `threejs-tsl`: engine syntax.
-- `character-modeling`: normals and vertex colours for bands and outlines.
 - `lighting-and-mood`: the main light the shader reads.
 - `gpu-profiling`: the cost of the outline pass.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Junya C. Motomura, "GuiltyGearXrd's Art Style: The X Factor Between 2D and 3D", GDC 2015
-  (ramp lighting, vertex-colour outline control, edited normals).
-- Godot documentation, Spatial shaders (`light()`, `DIFFUSE_LIGHT`, `ATTENUATION`):
-  https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/spatial_shader.html
-- three.js documentation, MeshToonMaterial (`gradientMap` with NearestFilter):
-  https://threejs.org/docs/#api/en/materials/MeshToonMaterial
-- Band counts, widths and thresholds are common practice unless named above.
-- Last verified: 2026-12-19. The GLSL in the reference compiles with glslangValidator 15.1.0;
-  the Godot shader compiles headless in Godot 4.5.1.

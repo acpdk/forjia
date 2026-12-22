@@ -44,13 +44,12 @@ code for custom effects (`shader-programming`), renderer features such as GI (`g
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option. Show the same capture graded per option when cheap.
+Decision cards (`decision-cards`). Show the same capture graded per option when cheap.
 
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option
-the brief, the style bible or the colour script implies, else the recommended one, and record it
-with `"auto": true`. Any look at graded captures that waits on the person goes to a fresh reviewer
-agent instead (autonomy contract in `game-orchestrator`).
+One-shot or phased run: ask none; take the option the brief, the style bible or the colour script
+implies, else the recommended one, and record it with `"auto": true`. Any look at graded captures
+that waits on the person goes to a fresh reviewer agent instead (autonomy contract in
+`game-orchestrator`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -146,12 +145,6 @@ agent instead (autonomy contract in `game-orchestrator`).
 - Motion blur with no toggle → motion sickness complaints → toggles in the stack file, checked by
   the script.
 
-## Explain to the user
-
-"I gave the final image one consistent look and a grade per part of the story, so the colours
-change with the mood. Effects like blur, grain and lens tints are gentle, and players can turn off
-any that bother them. A check makes sure nothing became unreadable after grading."
-
 ## Resources
 
 - `assets/post-stack.json`: the project's tonemapper, LUT, effects and per-scene grades.
@@ -159,22 +152,8 @@ any that bother them. A check makes sure nothing became unreadable after grading
 - `scripts/neutral_lut.py`: writes a neutral LUT strip or .cube; `--verify` reads a graded strip.
 - `references/post-recipes.md`: read when grading (lift, gamma, gain), importing LUTs per engine,
   or tuning a specific effect.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `color-theory`: palettes and the colour script the grade follows.
-- `lighting-and-mood`: exposure, tonemapping calibration and the value check.
-- `cinematography`: depth of field and motion blur per shot.
 - `composition-and-framing`: the focal check after grading.
-- `settings-and-options` and `accessibility`: where the toggles live.
-- `performance-budgets`: post cost per platform.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Unreal Engine, "Using Lookup Tables for Color Grading" (16³ LUT as a 256 × 16 texture, Color
-  Lookup Table texture group, no mipmaps).
-- Unity HDRP, "Authoring LUTs in Photoshop" (Grading LUT Size, 32 recommended, .cube import).
-- Adobe Cube LUT Specification 1.0 (.cube format, red changes fastest).
-- Lift / gamma / gain grading and post-effect restraint: common practice in colour grading.
-- Last verified: 2026-12-18.

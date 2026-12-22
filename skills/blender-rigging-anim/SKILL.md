@@ -38,14 +38,9 @@ cutscene staging (`cinematics-and-camera`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -143,12 +138,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **`rigify_generate` poll fails headless** → metarig not active or not in object mode → set
   `view_layer.objects.active = metarig` and `mode_set(mode="OBJECT")` first.
 
-## Explain to the user
-
-"I gave the character a skeleton and checked that every part of the mesh follows it. Each
-animation is saved separately with a clear name, so the game can play idle, run or attack on
-demand, and the looping ones repeat without a hitch. Here is a frame from each one."
-
 ## Resources
 
 - [rigging guide](references/rigging-guide.md): read at step 2–5 (rig choice, Rigify headless,
@@ -157,25 +146,9 @@ demand, and the looping ones repeat without a hitch. Here is a frame from each o
   loop and root motion per engine).
 - `scripts/anim_report.py`: weights, clips, NLA; run at steps 5 and before export.
 - `scripts/actions_to_nla.py`: one NLA track per action; `--loop`, `--prefix`.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `animation`: what each clip should be (timing, spacing, anticipation).
-- `character-modeling`: topology that deforms well.
 - `facial-animation`: the expressions and mouth shapes the face rig must reach.
-- `blender-to-engine`: export presets, deform-only bones, axis and scale.
 - Engine skills: animation state machines and retargeting in the engine.
-- `verify`: final run and capture.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Rigify manual: https://docs.blender.org/manual/en/latest/addons/rigging/rigify/index.html
-- NLA editor: https://docs.blender.org/manual/en/latest/editors/nla/index.html
-- glTF exporter animation modes (Actions, NLA Tracks, Scene): https://docs.blender.org/manual/en/latest/addons/import_export/scene_gltf2.html
-- glTF 2.0 skins (4 joints per set, normalised weights): https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html
-- Godot loop naming (`loop`/`cycle` prefix or suffix): https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_3d_scenes/node_type_customization.html
-- Unity root motion: https://docs.unity3d.com/Manual/RootMotion.html
-- Unreal root motion: https://dev.epicgames.com/documentation/en-us/unreal-engine/root-motion-in-unreal-engine
-- Last verified: 2026-12. Muted NLA tracks exporting as separate named glTF animations tested
-  with the bpy 5.0.1 module.

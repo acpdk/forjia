@@ -36,14 +36,9 @@ accessibility design
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -150,15 +145,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Inventing console requirements** → certification failure → only the platform holder's documents count.
 - **Patch breaks old saves** → players lose progress → the old-save fixture test is a release item.
 
-## Explain to the user
-
-"Before release I went through a checklist: the game was built for each platform and tested on
-a clean computer, it fits its size and speed targets, the basic accessibility options are in, the
-translations are complete, and every borrowed asset is credited as its licence requires. A
-final gate refused to call it done until a bot had pressed every button and used every mechanic,
-had heard the music really playing, and found the credits file in the build. What
-is left needs you: playing the final build and approving it."
-
 ## Resources
 
 - [release checklist](assets/release-checklist.md): copy at step 1.
@@ -170,26 +156,11 @@ is left needs you: playing the final build and approving it."
 - [certification](references/certification.md): console and platform holder process. Read at step 8.
 - `scripts/check_release.py`: checks the filled checklist by scope and required files. `--help`,
   `--json`; exit 0 ready, 1 open items, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `build-and-ship`: export presets, packaging, signing.
-- `store-listing`: the store page text and art for every store.
-- `steam-publish`, `itch-publish`, `epic-publish`, `gog-publish`, `google-play-publish`,
-  `apple-publish`: store setup and uploads; `console-publish`: consoles.
 - `accessibility`, `localization`, `performance-budgets`, `playtesting`.
 - `asset-production-plan`: licences and credits; `scope-and-milestones`: the release milestone.
-- `verify`: the evidence for each build.
 - `feature-qa`, `audio-to-engine`, `playthrough-bot`: the coverage, music cues and bot runs the
   delivery gate rereads.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Game Accessibility Guidelines: https://gameaccessibilityguidelines.com
-- Xbox Accessibility Guidelines: https://learn.microsoft.com/en-us/gaming/accessibility/guidelines
-- Godot, complying with licenses: https://docs.godotengine.org/en/stable/about/complying_with_licenses.html
-- Creative Commons attribution practices: https://wiki.creativecommons.org/wiki/Recommended_practices_for_attribution
-- International Age Rating Coalition: https://www.globalratings.com
-- Semantic Versioning: https://semver.org
-- Last verified: 2026-12. Not legal advice.

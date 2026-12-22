@@ -45,14 +45,9 @@ space (`ai-behavior-design`); encounter numbers (`combat-design`); light colour 
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -175,13 +170,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Inconsistent visual language** (a climbable ledge colour used on decoration) → broken trust →
   one meaning per colour, everywhere.
 
-## Explain to the user
-
-"I laid the level out with plain blocks at the real size of your character first, so we can play
-it before spending time on art. The level teaches one new thing safely, then tests it, and uses
-light and landmarks to show the way instead of arrows. A checker confirmed players can always reach
-the end and can't get stuck."
-
 ## Resources
 
 - [Guidance and teaching](references/guidance-and-teaching.md): read at steps 4 and 8 for the seven
@@ -195,36 +183,16 @@ the end and can't get stuck."
   exit 0 pass, 1 problems, 2 bad input.
 - `scripts/check_level.py`: run at step 6, after every geometry change and with `--bot-log` at
   step 10. `--help`, `--json`; exit 0 pass, 1 problems, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `platform-profile`: level length and input per device.
-- `design-lessons`: level patterns and anti-patterns with sources.
-- `design-pillars`: what the level must serve.
-- `tilemaps`: painting 2D levels from the greybox.
-- `procedural-gen`: generated variety; author the beats that need intent.
-- `combat-design`: encounter tables placed in the level's beats.
-- `lighting-and-mood`: final lighting that keeps the guidance the greybox established.
 - `set-dressing`: props, clutter and wear once the greybox plays.
 - `composition-and-framing`: framing vistas and landmarks so the eye finds the goal.
 - `narrative-structure`, `quest-design`: story beats and objectives placed in the level.
-- `playtesting`: the observation sessions that validate guidance.
 - Upstream `platformer`, `camera-systems`: jump tuning and what the camera shows.
 - `metroidvania`, `stealth`, `racing`, `strategy-rts`: genre layouts;
   `terrain-systems` for outdoor ground and `pathfinding` for where agents can go.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Unity Technologies, "Level design basics: Guiding players without telling them" (2026):
-  https://unity.com/blog/level-design-basics
-- Upstream `level-design` skill, awesome-gamedev-agent-skills (Apache-2.0), rewritten here: room
-  graph with keys, pacing check and metric ratios.
-- Kishōtenketsu in level design: widely attributed to Nintendo's practice on Super Mario 3D Land
-  (Koichi Hayashida, GDC 2012, reported at
-  https://www.nintendolife.com/news/2012/04/super_mario_3d_land_director_shares_level_design_inspirations);
-  treated here as common practice.
-- Last verified: 2026-12-17.
 
 ---
 

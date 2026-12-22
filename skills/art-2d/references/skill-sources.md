@@ -1,0 +1,12 @@
+# Sources of art-2d
+
+Where the rules and numbers in `SKILL.md` come from. Read only to check or update one.
+
+- Inkscape 1.x command line: https://www.mankier.com/1/inkscape
+- ImageMagick command line (`mogrify`, `montage`, `-remap`, `-filter point`): https://imagemagick.org/script/command-line-options.php
+- PNG format (chunks, filter byte, RGBA colour type 6), used by `pixel_sprite.py`: https://www.w3.org/TR/png/
+- Codixel (MIT): https://github.com/mankidev/codixel
+- Hue-shifted ramps, coloured outlines, frames as functions of a pose, look and fix in rounds:
+  also the practice of https://github.com/Gamezxz/pixel-art-studio (MIT); no code copied.
+- Blob (47) and corner (16) autotile sets: https://www.redblobgames.com/articles/autotile/
+- Last verified: 2026-12-22.

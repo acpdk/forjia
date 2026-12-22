@@ -40,12 +40,8 @@ level guidance (`level-design`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and use the bot routes of step 9 instead of
-a person's playtest.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and use the bot routes of step 9 instead of a person's playtest.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -115,13 +111,6 @@ a person's playtest.
 - Guards forget at once → no searching state → search for a set time, then return.
 - Player unsure if seen → no feedback → meters, sounds, icons per state.
 
-## Explain to the user
-
-"Guards now fill up a suspicion meter based on how close you are, how lit you are and whether
-you're crouching, so being seen is never instant and darkness really protects you. A script
-checks those numbers against fairness rules, and a test bot proves the dark route is safe and
-the lit one isn't."
-
 ## Resources
 
 - `assets/stealth.json`: example perception numbers and fairness targets.
@@ -129,22 +118,8 @@ the lit one isn't."
   targets; run after changing any perception number.
 - `references/stealth-recipes.md`: read when writing perception code, the alert state machine,
   noise propagation or the visibility indicator.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `game-ai`, `ai-behavior-trees-utility-ai`: perception and state code.
-- `ai-behavior-design`: what guards want and how they react.
-- `level-design`: routes, sightlines and hiding spots.
-- `spatial-audio`: footsteps and occlusion.
 - `accessibility`: detection speed options and cues.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Randy Smith, "Level Design and Stealth Gameplay" (Thief series) talks, GDC.
-- Thief: The Dark Project developer postmortems (light gem, sound propagation), Game Developer
-  Magazine.
-- Human simple reaction time about 0.25 s: Robert J. Kosinski, "A Literature Review on
-  Reaction Time", Clemson University, 2013.
-- Cone sizes, ranges and timings are common practice.
-- Last verified: 2026-12-19. `detection_check.py` is tested on fixtures.

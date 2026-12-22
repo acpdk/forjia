@@ -142,19 +142,9 @@ words. If you'd like more or fewer questions, just say so."
   recording the first decision.
 - `scripts/check_card.py`: checks a text card. Run when writing cards by hand.
 - `scripts/check_decisions.py`: checks the decision log. Run after recording.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `gamedev-start`: the first interview, asked as cards; in one shot, the only round of cards.
-- `game-orchestrator`: records the automatic decisions of a one-shot run.
 - `gamedev-router`: routes the work; each skill it loads lists its decision points.
 - `design-pillars`: pillars are the tie-breaker when recommending an option.
-
-## Sources
-
-- Hick–Hyman law (decision time grows with the number of choices): Hick, W. E. (1952), "On the
-  rate of gain of information", Quarterly Journal of Experimental Psychology 4(1).
-- Claude Code `AskUserQuestion` tool (choice prompts with an "Other" free-text answer):
-  https://code.claude.com/docs/en/agent-sdk/user-input (1–4 questions per call,
-  2–4 options each)
-- Last verified: 2026-12-17.

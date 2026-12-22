@@ -40,13 +40,9 @@ bot logs.
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a read-through) is done by a fresh reviewer
-agent or a bot run instead (autonomy contract in `game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -130,36 +126,15 @@ agent or a bot run instead (autonomy contract in `game-orchestrator`).
 - **Flags in a language other than English are missed** → the patterns are English → the
   reviewer reads for the same faults in that language.
 
-## Explain to the user
-
-"A separate reviewer, who did not write the text, scored the writing on eleven things that make
-game writing good: distinct voices, what is left unsaid, short lines, conversations that do not
-stop play, varied enemy chatter, choices that matter, and more. A script backs it up: it counts
-walls of text and repeated lines and checks in real play that no scene takes control away for
-too long. The scores say how far we are and the three changes that would help most."
-
 ## Resources
 
 - [rubric](references/rubric.md): the 0–4 scale and anchors per dimension, how to write scores.
   Read at step 3, before scoring.
 - `scripts/narrative_review.py`: `prepare` (step 1), `verdict` (step 5), `play` (step 6); exit 0
   pass, 1 problems, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `dialogue-writing`, `cutscene-script`, `game-text`: where the fixes are made.
 - `worldbuilding-and-story`: the ludonarrative map and environmental storytelling plan.
-- `game-soul`: clichés, banned phrases and whether the writing sounds like another game.
-- `playthrough-bot`: the bot runs and the `line`, `control` and `objective` events.
-- `dialogue-systems`: bark picking, cooldowns and interruptible conversations in the engine.
 - `game-orchestrator`: the reviewer role that runs this review in a one-shot run.
-
-## Sources
-
-- Clint Hocking, "Ludonarrative Dissonance in Bioshock" (2007),
-  https://clicknothing.typepad.com/click_nothing/2007/10/ludonarrative-d.html
-- Xbox Accessibility Guideline 109 (objective clarity),
-  https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/109
-- Xbox Accessibility Guideline 104 (subtitles),
-  https://devdocs.xbox.com/gaming/accessibility/xbox-accessibility-guidelines/104
-- Last verified: 2026-12-19.

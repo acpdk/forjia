@@ -40,14 +40,9 @@ build's gameplay (`verify`, `playtesting`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -148,14 +143,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Build size doubled** → debug symbols or a leftover old build inside the folder → clean
   `builds/<p>/` before each build.
 
-## Explain to the user
-
-"I made a build for each platform you're targeting and checked it automatically. The size is
-within your budget, and no work files, passwords or editor data slipped in. I also saved a
-fingerprint of every file, so we can prove that what goes to the store is exactly what was tested.
-The last step needs a person: open the game on a computer that doesn't have the engine
-installed and confirm it reaches the menu."
-
 ## Resources
 
 - [platform builds](references/platform-builds.md): read at steps 1, 2 and 6. Covers Godot
@@ -165,27 +152,10 @@ installed and confirm it reaches the menu."
 - `scripts/ship_check.py`: run at steps 3 and 6. Checks the launcher, forbidden files, budget,
   itch.io HTML5 limits and debug files, writes the manifest and runs the delivery gate. Takes
   `--platform`, `--budget-mb`, `--manifest`, `--project` and `--json`.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `loading-and-streaming`: shader caches and load times to test before shipping.
-- `release-checklist`: everything else a launch needs (accessibility, licences, store assets).
-- `performance-budgets`: setting `build_size_mb` and finding what makes a build heavy.
-- `textures-to-engine`, `audio-to-engine`: the usual fixes for build size.
-- `verify`, `playtesting`: testing the game itself.
 - Engine skills (`engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`): presets, build
   scripts and engine settings.
-- `itch-publish`, `steam-publish`, `epic-publish`, `gog-publish`, `google-play-publish`,
-  `apple-publish`: uploads, tracks, branches and store review.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Godot, Exporting projects (templates, `export_presets.cfg` vs `.godot/export_credentials.cfg`, command line export, extensions, relative paths): https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html
-- Godot command line tutorial (`--export-release`, `--export-debug`, `--export-pack`, `--headless`): https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html
-- Godot, Exporting for the web (thread support, cross-origin isolation headers, itch.io compatibility): https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html
-- itch.io HTML5 upload limits: https://itch.io/docs/creators/html5
-- Android App Bundle FAQ (500 MB base module, 4 GB per device): https://developer.android.com/guide/app-bundle/faq
-- Unity command line arguments (`-buildTarget`, `-executeMethod`, `-batchmode`): https://docs.unity3d.com/Manual/EditorCommandLineArguments.html
-- Unreal BuildCookRun via forjia's command builder (`src/forjia/engines/unreal.py`); Unreal packaging docs: https://dev.epicgames.com/documentation/en-us/unreal-engine/packaging-your-project
-- Last verified: 2026-12.

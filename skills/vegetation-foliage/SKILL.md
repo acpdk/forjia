@@ -39,12 +39,8 @@ depth (`shader-programming` and the engine shader skills); hand-placed level dre
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and let a reviewer agent judge the captures
-of step 8.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and let a reviewer agent judge the captures of step 8.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -117,13 +113,6 @@ of step 8.
 - Shadows cost more than the plants → every layer casts → shadows on trees only, lower
   shadow distance for foliage.
 
-## Explain to the user
-
-"The world now has grass, plants and forests spread by rules (no grass on cliffs, reeds by
-the water) and drawn in big batches. Near plants are detailed, far ones become simple
-flat versions, and a script checked how many plants and triangles are on screen against each
-device's budget."
-
 ## Resources
 
 - `assets/foliage.json`: example layer table with budgets for PC and phones.
@@ -131,23 +120,8 @@ device's budget."
   changing a layer or budget.
 - `references/foliage-recipes.md`: read when setting up scatter in Unreal, Unity, Godot or
   three.js, writing wind, or baking impostors.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `terrain-systems`: masks the scatter reads.
-- `lod-hlod`: LOD chains and impostors for other meshes.
-- `open-world-streaming`: foliage cells streamed with the world.
 - `gpu-profiling`, `performance-budgets`: measuring cost.
-- `art-style-profiles`: foliage look per style family.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Tiago Sousa, "Vegetation Procedural Animation and Shading in Crysis", *GPU Gems 3*, ch. 16,
-  2007.
-- Unreal Engine documentation, "Foliage Mode", "Procedural Content Generation Framework" and
-  "Hierarchical Instanced Static Mesh".
-- Unity manual, "Grass and other details" and "Trees" on terrains.
-- Godot documentation, "Using MultiMeshInstance3D".
-- Densities and distances are common practice.
-- Last verified: 2026-12-19. `foliage_budget.py` is tested on fixtures.

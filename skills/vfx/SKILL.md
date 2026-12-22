@@ -44,14 +44,9 @@ by the engine skills.
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -135,37 +130,17 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - Rapid white flashes on big hits → photosensitivity risk → cap flashes at three per second, offer
   a reduce-flashes option.
 
-## Explain to the user
-
-"I designed the effects so the important ones, like enemy warnings and hits, are always the
-clearest thing on screen, while background effects stay subtle and never use the colours that
-mean danger. I also checked that the number of particles fits what your target hardware can draw."
-
 ## Resources
 
 - `assets/vfx-sheet.csv`: VFX sheet template with example effects.
 - `scripts/check_vfx_sheet.py`: run after every sheet change; `--budget` from the platform profile.
 - `references/vfx-recipes.md`: read when designing a specific effect type (telegraph, projectile,
   explosion, pickup, status) or making flipbooks.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `animation`: frame data effects sync to.
-- `game-feel`: shake, hit-stop and juice around effects.
-- `game-visuals`: weather and renderer looks.
-- `lighting-and-mood`: exposure and emissive interplay.
 - `color-theory`: the value band and accent colours gameplay effects must keep.
 - `color-grading-and-post`: bloom and post effects that change how effects read.
-- `shader-programming`: custom effect shaders.
 - `water-shaders`, `raymarching-sdf`, `compute-shaders`: water, volumes and GPU particles.
-- `unreal-niagara`, `engine-godot`, `engine-unity`: building the effects.
-- `performance-budgets`: budgets and profiling.
 - `accessibility`: reduce-flashes and reduce-effects options.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- W3C, Web Content Accessibility Guidelines 2.2, success criterion 2.3.1 "Three Flashes or Below
-  Threshold", https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html
-- Other rules are common practice in game VFX, not published figures.
-- Last verified: 2026-12-17.

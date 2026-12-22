@@ -42,12 +42,9 @@ cloth and hair simulation systems; keyframe principles (`animation`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-option the style profile implies, else the recommended one, record it with `"auto": true`,
-and have a reviewer agent judge the captures of step 7.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the style
+profile implies, else the recommended one, record it with `"auto": true`, and have a reviewer agent
+judge the captures of step 7.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -119,12 +116,6 @@ and have a reviewer agent judge the captures of step 7.
 - Everything wobbles → too many springs with low damping → damping 0.5 or more on all but one
   or two hero elements.
 
-## Explain to the user
-
-"Some movement is now worked out by the game every frame instead of being drawn by hand: the
-tail sways and settles, the body leans into turns, and the creature's legs find the ground on
-their own. A script checks every spring so nothing goes wild when the frame rate dips."
-
 ## Resources
 
 - `assets/procedural-animation.json`: example spring table.
@@ -132,23 +123,4 @@ their own. A script checks every spring so nothing goes wild when the frame rate
   run after changing any spring.
 - `references/procedural-recipes.md`: read when writing second-order dynamics, spring bones or
   a procedural leg stepper.
-
-## Related skills
-
-- `inverse-kinematics`: solves the legs to the targets this skill plans.
-- `animation`: keyframed motion and its principles.
-- `game-feel`: squash, stretch and shake timing.
-- `ragdoll-physics`: fully physical bodies.
-- `art-style-profiles`: snappy or heavy motion per style family.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- t3ssel8r, "Giving Personality to Procedural Animations using Math" (second-order dynamics,
-  stable step), 2022: https://www.youtube.com/watch?v=KPoeNZZ6H4s
-- Godot class reference, `SpringBoneSimulator3D` (Godot 4.4 and later).
-- Unreal Engine documentation, "AnimDynamics" Animation Blueprint node.
-- Unity Animation Rigging manual, "Damped Transform".
-- Daniel Holden, "Spring-It-On: The Game Developer's Spring-Roll-Call", 2021:
-  https://theorangeduck.com/page/spring-roll-call
-- Last verified: 2026-12-19. `spring_check.py` is tested on fixtures.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.

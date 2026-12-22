@@ -40,14 +40,9 @@ characters (`character-design`), Ink/Yarn implementation (`dialogue-systems`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -140,12 +135,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - Model invents canon in later tasks → contradictions → every narrative skill reads the bible
   first and logs changes in the continuity log (aa/aaa).
 
-## Explain to the user
-
-"I wrote a story bible: the core idea of your game, the questions it asks, the rules of its
-world and who lives in it. I also checked that what the player does matches what the story says,
-because players believe what they do more than what they are told."
-
 ## Resources
 
 - `assets/story-bible.md`: the template; copy it to the project and fill it.
@@ -154,23 +143,10 @@ because players believe what they do more than what they are told."
   wants more than the defaults (alternative structures, arc types, exposition techniques).
 - `references/environmental-storytelling.md`: read at step 8; tools, the vignette table,
   placement, a before and after example.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `design-pillars`: the pillars the story must serve.
-- `narrative-structure`: branching pattern and the story graph.
-- `endings`: final act and endings.
-- `quest-design`: missions that carry themes.
-- `dialogue-writing`: character voice and lines.
-- `character-design`: turns cast entries into readable characters.
 - `level-design`: builds and dresses the environmental stories in the spaces.
 - `cutscene-script`, `game-text`: story scenes and system text written from the bible.
 - `narrative-review`: scores the `ludonarrative` and `environment` dimensions.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Clint Hocking, "Ludonarrative Dissonance in Bioshock" (2007), summarised at
-  https://en.wikipedia.org/wiki/Ludonarrative_dissonance
-- Three-act structure, cast sizes, rule counts and theme counts above are common practice, not
-  published figures.

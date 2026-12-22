@@ -41,14 +41,9 @@ fewer tutorials and plugins), game design (craft skills), Blender exports (`blen
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -133,12 +128,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **MCP** → O3DE has no official MCP server; do not install unknown bridges with editor-wide
   access; work through the CLI and Python, and keep any experimental bridge on loopback only.
 
-## Explain to the user
-
-"O3DE is a free, fully open-source 3D engine. It is powerful but younger and less documented than
-Unreal or Unity, so I check every step with its own tools: the asset processor, a build and a
-test run. If you want the smoothest path for a small team, Godot or Unreal are safer choices."
-
 ## Resources
 
 - [contract](references/contract.md): read before any operation by hand, writing Editor Python
@@ -147,20 +136,9 @@ test run. If you want the smoothest path for a small team, Godot or Unreal are s
   or preparing a CI machine.
 - [project structure](references/project-structure.md): read when creating a project, naming
   files or configuring Git and LFS.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `gamedev-start`: engine choice and the experimental warning.
 - `game-code-quality`: C++ and Lua structure rules (no O3DE-specific coding skills are vendored).
 - `verify`, `blender-to-engine`, `build-and-ship`, `performance-budgets`.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- O3DE 26.05.0 release notes: https://docs.o3de.org/docs/release-notes/2605-0-release-notes/
-- o3de CLI reference: https://docs.o3de.org/docs/user-guide/project-config/cli-reference/
-- Asset Processor Batch: https://docs.o3de.org/docs/user-guide/assets/asset-processor/asset-processor-batch/
-- Editor automation with the Python Editor Bindings gem: https://docs.o3de.org/docs/user-guide/editor/editor-automation/
-- Editor command-line options (`--runpython`, `--runpythonargs`, `--project-path`): O3DE source
-  `Code/Editor/CryEdit.cpp` (development branch), https://github.com/o3de/o3de
-- Last verified 2026-12-17.

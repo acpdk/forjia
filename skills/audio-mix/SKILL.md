@@ -39,14 +39,9 @@ barks and lines (`dialogue-writing`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -136,12 +131,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - Loudness range far above 20 LU → players ride the volume knob → compress quiet-to-loud jumps at
   bus level or raise quiet scenes.
 
-## Explain to the user
-
-"I organised all sounds into groups so dialogue is always clear and music steps back when someone
-speaks. Then I recorded half an hour of play and measured it against the loudness that
-PlayStation recommends, so your game sounds as loud as other games, not louder or quieter."
-
 ## Resources
 
 - `assets/mix-sheet.csv`: bus layout and starting ducking and variation values.
@@ -149,23 +138,8 @@ PlayStation recommends, so your game sounds as loud as other games, not louder o
   output.
 - `references/mix-practice.md`: read when building buses for a specific genre, setting snapshots
   per game state, or preparing a capture session.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `spatial-audio`: attenuation, occlusion, reverb zones and voice limits.
-- `voice-and-dialogue-audio`: recording and cleaning the dialogue the mix anchors on.
-- `audio-design`: engine buses, slider mapping, sidechains, randomisers (implementation).
-- `godot-audio` and the engine skills: engine APIs.
-- `audio-sfx`: creating the sound effects and their variations.
-- `adaptive-music`: music structure that the mix balances.
-- `audio-to-engine`: import, format and compression settings.
-- `dialogue-writing`: voiced lines and barks.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Audiokinetic, "Mastering a game with Wwise, part 1" (PlayStation loudness recommendation as of
-  February 2024), https://audiokinetic.com/en/mastering-a-game-with-wwise-part1
-- Sony Audio Standards Working Group, ASWG-R001 (home -24 LKFS ±2, portable -18 LKFS ±2, true
-  peak -1 dBTP), as cited by the upstream `audio-design` skill.
-- Last verified: 2026-12-17.

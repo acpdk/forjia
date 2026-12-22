@@ -38,12 +38,9 @@ tunnelling and solver settings in general (`physics-tuning`); the engine's raw p
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and have a bot driver run the test track in
-step 8 instead of a person.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and have a bot driver run the test track in step 8 instead of a
+person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -118,12 +115,6 @@ step 8 instead of a person.
 - Drifts impossible → rear grip never drops below front → lower rear lateral grip in the drift
   state or use a drift assist.
 
-## Explain to the user
-
-"The car now has real springs, tyres and weight. A script checked its numbers so it doesn't
-bounce forever or flip in every corner, and I tuned it on a test track to feel the way you
-chose."
-
 ## Resources
 
 - `assets/vehicle.json`: example vehicle file to copy to `docs/vehicles/`.
@@ -131,21 +122,10 @@ chose."
   checks; run after every tuning change.
 - `references/vehicle-recipes.md`: read when setting up a vehicle in an engine, writing a tyre
   curve or picking starting numbers for a vehicle type.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `racing`: tracks, AI drivers and race rules.
-- `physics-tuning`: tick, interpolation and solver settings.
 - `camera-systems`: chase camera; `game-feel`: speed effects, shake.
 - `deterministic-simulation`: when vehicles are replayed or networked by inputs.
 - `destruction`: crash damage that breaks parts off.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- William and Douglas Milliken, *Race Car Vehicle Dynamics*, SAE, 1995.
-- Hans Pacejka, *Tyre and Vehicle Dynamics*, Butterworth-Heinemann (Magic Formula).
-- NHTSA, Static Stability Factor in the rollover resistance ratings.
-- Unreal Engine documentation, "Chaos Vehicles"; Unity manual, "Wheel colliders"; Godot class
-  reference, `VehicleBody3D` and `VehicleWheel3D`.
-- Last verified: 2026-12-19. `vehicle_check.py` is tested on fixtures.

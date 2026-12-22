@@ -53,17 +53,17 @@ offers "you decide" on every card.
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option. The full wording and examples are in [the interview](assets/interview.md).
+Decision cards (`decision-cards`). The full wording and examples are in [the
+interview](assets/interview.md).
 
 *Always* means the answer is always needed, not that the card is always shown. The card plan
 ([reading the prompt](assets/reading-the-prompt.md)) shows a card whenever the opening message
 neither answers nor clearly implies it. Only how the work is done (engine version, formats, polish,
-token budget, finished checks) is decided without a card and read back on the start card. Permissions are never inferred
-as yes, and the start card is always shown.
+token budget, finished checks) is decided without a card and read back on the start card.
+Permissions are never inferred as yes, and the start card is always shown.
 
-In one-shot and phased mode all of them are asked in the kickoff round, before any building
-starts, and none is asked again later; a phased run only adds the key cards of its phase stops
+In one-shot and phased mode all of them are asked in the kickoff round, before any building starts,
+and none is asked again later; a phased run only adds the key cards of its phase stops
 (`game-orchestrator`). Every "*Always* in one shot" row below holds for phased mode too.
 
 | Question | Options (recommended first) | Ask when |
@@ -299,28 +299,8 @@ The empty project opens without errors; next we make the first playable piece."
   and when the person asks why.
 - [answers format](references/answers-format.md): example answers file for `forjia project init`. Read at step 6.
 - `scripts/recommend_engine.py`: ranks engines from `env detect` plus answers. `--help`, `--json`; exit 0 ok, 1 no engine fits, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `game-orchestrator`: builds the whole game after a one-shot kickoff.
-- `game-soul`: what the seed, feeling and odd rule become, and how the generic is rejected.
-- `gamedev-router`: everything after the project exists in guided mode.
-- `tool-setup`: plugins, settings, MCP servers, Git LFS.
-- `decision-cards`: the card format every question here uses.
 - `game-sheet-template`, `gamedev-method`: the sheet and working method.
-- `scope-and-milestones`: tiers and the milestone plan.
-- `asset-conventions`: units, axes, naming before the first asset.
-- `platform-profile`: what each device and screen changes in the design.
-- Upstream workflows: `prototype-fast`, `game-jam`, `game-loop`.
-
-## Sources
-
-- Epic, hardware and software specifications for Unreal Engine: https://dev.epicgames.com/documentation/unreal-engine/hardware-and-software-specifications-for-unreal-engine
-- Godot download and supported platforms: https://godotengine.org/download
-- three.js releases: https://github.com/mrdoob/three.js/releases
-- Unity system requirements: https://docs.unity3d.com/Manual/system-requirements.html
-- O3DE system requirements: https://docs.o3de.org/docs/welcome-guide/requirements/
-- CRYENGINE: https://www.cryengine.com/
-- Godot console support (through third-party publishers): https://docs.godotengine.org/en/stable/tutorials/platform/consoles.html
-- Steam Hardware and Software Survey, primary display resolution: https://store.steampowered.com/hwsurvey
-- Last verified: 2026-12 (Unreal hardware page for 5.9, Steam survey); other engine requirements change with each release, re-check before quoting numbers.

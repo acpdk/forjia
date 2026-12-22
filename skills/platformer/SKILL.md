@@ -11,7 +11,7 @@ description: >
 
 Owns how the jump feels and how levels are built around it. Numbers are engine-neutral, in
 tiles and seconds, so they survive a change of tile size or engine. The engine's movement skill
-supplies the body API (`godot-2d-movement`, `unity-physics`, `phaser-arcade-physics`).
+supplies the body API (`godot-2d-movement`, `unity-physics`).
 
 ## When to use
 
@@ -132,7 +132,7 @@ smoothest arc but is the hardest to reason about. Pick one; mixing two doubles t
   this frame" call inside `FixedUpdate` can miss or repeat presses. y points up, so flip the
   signs above. One-way platforms: `PlatformEffector2D`.
 - **Phaser 4 Arcade:** `body.blocked.down` or `body.onFloor()`, `Phaser.Input.Keyboard.JustDown`
-  in `update`; y points down. See `phaser-arcade-physics`.
+  in `update`; y points down.
 
 ## Gotchas
 
@@ -194,4 +194,4 @@ Last verified: 2026-11-30.
 ---
 
 Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
-(Apache-2.0). Changes: ForjIA companions added.
+(Apache-2.0). Changes: ForjIA companions added, renamed links.

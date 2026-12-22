@@ -1,0 +1,15 @@
+# Sources of game-orchestrator
+
+Where the rules and numbers in `SKILL.md` come from. Read only to check or update one.
+
+- Codex persistent mode (a goal with checkable success criteria, run until met):
+  https://the-decoder.com/openai-details-codexs-persistent-mode-for-keeping-gpt-6-3-astra-working-without-repeated-prompts/
+- Orchestrator pattern with file-ownership contracts and a fresh reviewer (astra-orchestrator):
+  https://www.agensi.io/skills/astra-orchestrator
+- Building games with Astra (debug state interface, named test scenes, browser-driven tests):
+  https://developers.openai.com/ja-JP/blog/how-to-build-games-with-astra
+- Claude Code plugin agents (`agents/` folder): https://code.claude.com/docs/en/plugins-reference
+- OpenCode agents (`mode: subagent`, the `subagent` tool, V1 frontmatter still read):
+  https://opencode.ai/docs/agents/, https://opencode.ai/docs/tools/,
+  https://opencode.ai/docs/migrate-v1/
+- Last verified: 2026-12-18.

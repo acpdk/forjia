@@ -40,13 +40,11 @@ investigation (`gpu-profiling`), fog that the engine's renderer already offers
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option. Show a capture per option when cheap.
+Decision cards (`decision-cards`). Show a capture per option when cheap.
 
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-option the art direction implies, else the recommended one, and record it with
-`"auto": true`. A look at captures that waits on the person goes to a fresh reviewer agent
-(autonomy contract in `game-orchestrator`).
+One-shot or phased run: ask none; take the option the art direction implies, else the recommended
+one, and record it with `"auto": true`. A look at captures that waits on the person goes to a fresh
+reviewer agent (autonomy contract in `game-orchestrator`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -124,37 +122,16 @@ option the art direction implies, else the recommended one, and record it with
 - Normals noisy on a noise-displaced surface → epsilon for normals too small → scale the
   normal epsilon with distance.
 
-## Explain to the user
-
-"This effect is drawn by stepping through a 3D shape or a cloud of density for every pixel,
-which makes soft volumes and smooth blobs that meshes cannot. Because it is costly, it has a
-hard limit on steps and resolution for each device, a check confirms those limits fit, and it
-blends with the rest of the scene where objects pass through it."
-
 ## Resources
 
 - `assets/raymarch.json`: settings for one effect with PC and phone budgets.
 - `scripts/raymarch_check.py`: run after any change to steps, distance, epsilon or devices.
 - `references/sdf-recipes.md`: read when writing the field and the march: primitives, smooth
   union, sphere tracing, normals, soft shadows, volume march and depth output.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `shader-programming`: spaces, precision and porting.
-- `compute-shaders`: baking SDF volumes and 3D noise.
 - `water-shaders`, `toon-shading`: water and stylised looks that sometimes use SDFs.
-- `lighting-and-mood`: built-in volumetric fog and the scene's light.
-- `gpu-profiling`: measuring the pass.
 - `godot-shaders`, `unity-shaders`, `unreal-materials`, `threejs-tsl`: engine syntax.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- John C. Hart, "Sphere Tracing: A Geometric Method for the Antialiased Ray Tracing of
-  Implicit Surfaces", The Visual Computer (1996).
-- Inigo Quilez, articles "distance functions", "smooth minimum", "normals for an SDF" and
-  "soft shadows in raymarched SDFs": https://iquilezles.org/articles/
-- Sébastien Hillaire, "Physically Based Sky, Atmosphere and Cloud Rendering in Frostbite"
-  (SIGGRAPH 2016 course): jittered volume marching and temporal filtering.
-- Step counts, render scales and the evaluation budgets are common practice.
-- Last verified: 2026-12-19. The GLSL in the reference compiles with glslangValidator 15.1.0.

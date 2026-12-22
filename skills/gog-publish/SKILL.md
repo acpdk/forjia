@@ -37,15 +37,10 @@ game (read GOG's SDK documentation).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`). The submission, the contract and every portal click stay the person's:
-prepare them as the plan's `store-page` task and never wait on GOG's answer.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person. The submission, the contract and every portal click stay the
+person's: prepare them as the plan's `store-page` task and never wait on GOG's answer.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -126,32 +121,12 @@ prepare them as the plan's `store-page` task and never wait on GOG's answer.
 - **Cloud saves refused** → saves mixed with settings or in the registry → a dedicated folder.
 - **Late build** → launch slips → deliver 3 to 5 days early and tell the product manager.
 
-## Explain to the user
-
-"GOG chooses which games it sells, so first we send them a strong pitch with a trailer and a
-playable build. If they say yes, you get a contact at GOG, and I'll prepare everything on their
-checklist: the art, the descriptions, and a version of the game that runs without any online
-check. I'll upload it to a test branch so you can install it before launch."
-
 ## Resources
 
 - [GOG builds](references/gog-builds.md): read at steps 5 and 6. Build Creator and Pipeline
   Builder steps, branches, testing, the log template.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `steam-publish`, `epic-publish`, `itch-publish`: the same build on other PC stores.
-- `build-and-ship`: Windows, macOS and Linux builds and manifests.
-- `store-listing`, `localization`: page text in GOG's six languages and art.
 - `release-checklist`: stores, price and ratings.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- GOG docs, release flow: https://docs.gog.com/release-flow/
-- GOG docs, essentials checklist: https://docs.gog.com/basic-game-assets/
-- GOG docs, build delivery: https://docs.gog.com/build-delivery/
-- GOG docs, Build Creator: https://docs.gog.com/bc-build-game/
-- GOG docs, Pipeline Builder commands: https://docs.gog.com/pb-commands-and-arguments/
-- GamingOnLinux, GOG submission form (2023): https://www.gamingonlinux.com/2023/06/gog-made-it-simpler-publish-on-their-store-plus-their-pride-month-celebration
-- Last verified: 2026-12-19.

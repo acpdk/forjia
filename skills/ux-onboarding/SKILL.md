@@ -38,14 +38,9 @@ running the test sessions themselves (`playtesting`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -124,13 +119,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   concrete kinds of player, plus "Other".
 - **Fixing confusion with more text** → more load → change the space, the feedback or the order.
 
-## Explain to the user
-
-"I planned how players learn your game: one new thing at a time, learned by doing it somewhere
-safe, then used again later so it sticks. On-screen hints are short and show the right button for
-whatever controller they use. Then we watch a few people who have never seen the game play the
-first minutes, without helping them, and fix what confuses them."
-
 ## Resources
 
 - [The gamer's brain](references/gamers-brain.md): read at steps 2–6 for perception, attention,
@@ -139,24 +127,8 @@ first minutes, without helping them, and fix what confuses them."
 - [Usability checklist](assets/usability-checklist.md): fill at step 8.
 - `scripts/check_onboarding.py`: run at step 7. `--help`, `--json`; exit 0 pass, 1 problems,
   2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `platform-profile`: the input scheme of each device.
-- `level-design`: the spaces where mechanics are taught safely and then tested.
-- `ui-hud-design`: prompt placement, glyphs, readability, navigation.
-- `accessibility`: interactive tutorials, recall of controls and objectives, text speed.
-- `playtesting`: running the first-session tests.
 - `game-feel`: feedback that tells the player an action worked.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Hodent, C. *The Gamer's Brain: How Neuroscience and UX Can Impact Video Game Design*. CRC Press, 2017.
-- Ryan, R. M., Deci, E. L. Self-determination theory (competence, autonomy, relatedness), 2000.
-- Cowan, N. "The magical number 4 in short-term memory", *Behavioral and Brain Sciences* 24, 2001.
-- Nielsen, J. "Why You Only Need to Test with 5 Users", 2000:
-  https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/
-- Unity Technologies, "Level design basics" (2026): https://unity.com/blog/level-design-basics
-- Game Accessibility Guidelines: https://gameaccessibilityguidelines.com/
-- Last verified: 2026-12-17.

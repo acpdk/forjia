@@ -40,14 +40,10 @@ only the words.
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option
-the brief, the style or the scope implies, else the recommended one, and record it with
-`"auto": true`. A watch-through of a scene that waits on the person goes to a fresh reviewer
-agent, which checks the captures and the lip-sync report (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief, the
+style or the scope implies, else the recommended one, and record it with `"auto": true`. A
+watch-through of a scene that waits on the person goes to a fresh reviewer agent, which checks the
+captures and the lip-sync report (autonomy contract in `game-orchestrator`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -125,12 +121,6 @@ agent, which checks the captures and the lip-sync report (autonomy contract in
 - Localised voices reuse the original lip sync → mismatched mouths → regenerate tracks per
   language (`localization`).
 
-## Explain to the user
-
-"I gave each character a set of expressions and mouth shapes, generated lip sync from the voice
-lines and checked that the mouth never flickers or freezes open. Under every line the eyes blink
-and look around, so faces feel alive even in quiet moments."
-
 ## Resources
 
 - `assets/expression-sheet.md`: per-character expressions with action units and notes.
@@ -138,25 +128,8 @@ and look around, so faces feel alive even in quiet moments."
 - `scripts/lipsync_check.py`: checks a Rhubarb JSON or CSV track.
 - `references/face-acting.md`: read when building expressions, mapping mouth shapes to blend
   shapes, or acting a line.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `animation`: body acting, gestures and timing around the face.
-- `blender-rigging-anim`: face rigs, shape keys and bones.
-- `voice-and-dialogue-audio`: the voice files and subtitle timing.
-- `dialogue-writing`: lines and subtext.
 - `cinematography`: close-up lenses and focus on the eyes.
-- `character-design`: the face and its proportions.
-- `localization`: lip sync per language.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Rhubarb Lip Sync (MIT licence): mouth shapes A-H and X, JSON output with `mouthCues`,
-  `--extendedShapes` and `--dialogFile` options, project README.
-- Ekman and Friesen, Facial Action Coding System (1978).
-- Bentivoglio et al., "Analysis of blink rate patterns in normal subjects", Movement Disorders,
-  1997.
-- Acting before the line, eyes leading the face and asymmetry: common practice in character
-  animation.
-- Last verified: 2026-12-18.

@@ -4,7 +4,7 @@ description: >
   Engine-neutral shader technique in GLSL with HLSL equivalents: how dissolve, outline, fresnel
   rim and post effects work, and porting GLSL to HLSL. Use when the math of an effect is the
   question, or for specks or mobile shimmer. To write a shader in one engine, its skill alone is
-  enough (`godot-shaders`, `threejs-materials-lighting`, `pixijs-rendering`). Not for particles
+  enough (`godot-shaders`, `threejs-materials-lighting`). Not for particles
   (`unreal-niagara`).
 ---
 
@@ -13,7 +13,7 @@ description: >
 Shaders run per vertex and per pixel on the GPU. The pipeline, coordinate spaces, UV tricks and
 the maths behind common effects port across engines; only the dialect and built-in names
 change. This skill owns that technique in GLSL with HLSL equivalents. Load the engine skill
-(`godot-shaders`, `threejs-materials-lighting`, `pixijs-rendering`) as well for the syntax,
+(`godot-shaders`, `threejs-materials-lighting`) as well for the syntax,
 built-ins and how the material is wired.
 
 ## When to use
@@ -24,8 +24,7 @@ built-ins and how the material is wired.
 - Porting a shader between GLSL and HLSL, or between engines.
 
 **Not this skill:** Godot shading language syntax and pipeline (`godot-shaders`), three.js
-`ShaderMaterial` vs TSL (`threejs-materials-lighting`), PixiJS filters (`pixijs-rendering`),
-particle systems (`unreal-niagara`), post-process stack settings (the engine's renderer docs),
+`ShaderMaterial` vs TSL (`threejs-materials-lighting`), particle systems (`unreal-niagara`), post-process stack settings (the engine's renderer docs),
 per-pixel cost in a profiler (`performance-optimization`).
 
 ## Core workflow
@@ -177,7 +176,7 @@ void main() {
 
 - `game-visuals` can help translate a desired look into an effect and compare it in motion.
 - `godot-shaders`: Godot shading language, built-ins, render modes and a compile check.
-- `threejs-materials-lighting`, `pixijs-rendering`: web material and filter wiring.
+- `threejs-materials-lighting`: web material and filter wiring.
 - `procedural-gen`: the noise that drives dissolve and procedural textures.
 - `performance-optimization`: measuring what an effect costs per frame.
 - ForjIA companions: `lighting-and-mood`, `vfx`, `toon-shading`, `water-shaders`,
@@ -207,4 +206,4 @@ Last verified: 2026-11-30.
 ---
 
 Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
-(Apache-2.0). Changes: ForjIA companions added.
+(Apache-2.0). Changes: ForjIA companions added, renamed links.
