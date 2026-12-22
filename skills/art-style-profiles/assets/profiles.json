@@ -9,7 +9,10 @@
         "pc": {"base_resolution": "320x180 or 640x360, integer scale to 1920x1080", "character_px": "16-32 tall at 16 px tiles", "palette_colours": "16-32 for the whole game"},
         "mobile": {"base_resolution": "a short side of 180-360 px, integer scale per screen with letterbox", "character_px": "16-32 tall; larger sprites when the phone is held upright", "palette_colours": "16-32 for the whole game"}
       },
-      "engine": {"prefer": ["godot", "unity"], "avoid": ["unreal", "cryengine", "o3de"], "why": "dedicated 2D renderers with pixel snapping and nearest filtering"},
+      "engine": {"prefer": ["godot", "unity"], "extra_work": {
+        "unreal": "Paper 2D sprites with the nearest filter and no mipmaps, an orthographic camera snapped to the pixel grid, a render target at the base resolution scaled by whole numbers, and TAA, motion blur, bloom and auto exposure off",
+        "cryengine": "set up by hand in its Material Editor and level environment, because forjia cannot automate that editor: unlit quads with nearest filtering, an orthographic view and every post effect off",
+        "o3de": "unlit quads with a nearest sampler, an orthographic camera snapped to the pixel grid, and post effects off"}, "why": "dedicated 2D renderers with pixel snapping and nearest filtering"},
       "checks": {"pixel_grid": true, "max_colours": 64},
       "shaders": ["shader-programming"],
       "world": ["procedural-animation"]
@@ -22,7 +25,9 @@
         "pc": {"source_resolution": "draw at 2x the 1920x1080 display size or as vectors", "atlas_px": 4096, "line_weight": "one weight per layer at the base resolution"},
         "mobile": {"source_resolution": "draw for the phone's largest target and downscale", "atlas_px": 2048, "line_weight": "thicker than PC by about a third for small screens"}
       },
-      "engine": {"prefer": ["godot", "unity", "threejs"], "avoid": ["cryengine", "o3de"], "why": "2D tools and vector or atlas import"},
+      "engine": {"prefer": ["godot", "unity", "threejs"], "extra_work": {
+        "cryengine": "set up by hand in its Material Editor and level environment, because forjia cannot automate that editor: unlit alpha-blended quads in depth layers and a neutral tonemapper",
+        "o3de": "unlit transparent quads in depth layers under an orthographic camera, with a neutral display mapper"}, "why": "2D tools and vector or atlas import"},
       "checks": {"min_value_spread": 60},
       "shaders": ["shader-programming"],
       "world": ["procedural-animation"]
@@ -35,7 +40,8 @@
         "pc": {"hero_triangles": "1,500-5,000", "prop_triangles": "50-800", "texture_px": "a 256 px palette atlas shared by most assets", "materials_per_asset": 1},
         "mobile": {"hero_triangles": "800-3,000", "prop_triangles": "30-500", "texture_px": "a 128-256 px palette atlas", "materials_per_asset": 1}
       },
-      "engine": {"prefer": ["godot", "threejs", "unity"], "avoid": ["cryengine"], "why": "light scenes; a high-end renderer adds cost without adding to the look"},
+      "engine": {"prefer": ["godot", "threejs", "unity"], "extra_work": {
+        "cryengine": "set up by hand in its Material Editor and level environment, because forjia cannot automate that editor: flat normals from the model, one palette texture, high roughness and a soft sky light"}, "why": "light scenes; any renderer holds the look"},
       "checks": {"min_value_spread": 70},
       "shaders": ["shader-programming", "water-shaders"],
       "world": ["terrain-systems", "vegetation-foliage", "lod-hlod"]
@@ -48,7 +54,8 @@
         "pc": {"hero_triangles": "10,000-30,000", "prop_triangles": "300-3,000", "texture_px": "1024-2048, mostly flat colour with soft gradients", "materials_per_asset": "1-3"},
         "mobile": {"hero_triangles": "4,000-12,000", "prop_triangles": "100-1,500", "texture_px": "512-1024", "materials_per_asset": "1-2"}
       },
-      "engine": {"prefer": ["godot", "unity", "unreal"], "avoid": ["cryengine"], "why": "any modern renderer holds the look; pick on scope and device"},
+      "engine": {"prefer": ["godot", "unity", "unreal"], "extra_work": {
+        "cryengine": "set up by hand in its Material Editor and level environment, because forjia cannot automate that editor: simple base colours, high roughness, a strong key light and a grade that keeps saturation"}, "why": "any modern renderer holds the look; pick on scope and device"},
       "checks": {"min_saturation": 0.35, "min_value_spread": 80},
       "shaders": ["toon-shading", "water-shaders"],
       "world": ["procedural-animation", "terrain-systems", "vegetation-foliage", "lod-hlod"]
@@ -61,7 +68,8 @@
         "pc": {"hero_triangles": "15,000-40,000", "prop_triangles": "300-3,000", "texture_px": "1024-2048 flat colour plus a shadow-tint map", "outline": "inverted hull on characters, screen-space edges on the world"},
         "mobile": {"hero_triangles": "6,000-15,000", "prop_triangles": "100-1,500", "texture_px": "512-1024", "outline": "inverted hull on characters only"}
       },
-      "engine": {"prefer": ["godot", "unity", "unreal"], "avoid": ["cryengine"], "why": "needs a custom lit shader; all three allow one"},
+      "engine": {"prefer": ["godot", "unity", "unreal"], "extra_work": {
+        "cryengine": "set up by hand in its Material Editor and level environment, because forjia cannot automate that editor: a custom shader that steps the light into bands, and inverted-hull outlines made in the model"}, "why": "needs a custom lit shader; all three allow one"},
       "checks": {"min_value_spread": 80},
       "shaders": ["toon-shading", "water-shaders"],
       "world": ["procedural-animation", "terrain-systems", "vegetation-foliage", "lod-hlod"]
@@ -74,7 +82,8 @@
         "pc": {"hero_triangles": "5,000-15,000", "prop_triangles": "200-2,000", "texture_px": "1024-2048 colour only, painted light", "materials_per_asset": 1},
         "mobile": {"hero_triangles": "3,000-8,000", "prop_triangles": "100-1,000", "texture_px": "512-1024", "materials_per_asset": 1}
       },
-      "engine": {"prefer": ["godot", "unity", "threejs"], "avoid": ["cryengine"], "why": "unlit or simple lit shaders; the painting carries the look"},
+      "engine": {"prefer": ["godot", "unity", "threejs"], "extra_work": {
+        "cryengine": "set up by hand in its Material Editor and level environment, because forjia cannot automate that editor: the painting in the diffuse map, no specular, soft light and a neutral grade"}, "why": "unlit or simple lit shaders; the painting carries the look"},
       "checks": {"min_value_spread": 70},
       "shaders": ["toon-shading", "water-shaders"],
       "world": ["terrain-systems", "vegetation-foliage", "procedural-animation", "lod-hlod"]
@@ -87,7 +96,8 @@
         "pc": {"voxel_size": "one voxel size for the whole game", "chunk": "16 or 32 voxels a side, greedy-meshed", "character_voxels": "16-32 tall", "palette_colours": "32-64"},
         "mobile": {"voxel_size": "one voxel size for the whole game", "chunk": "16 voxels a side, fewer chunks in view", "character_voxels": "12-24 tall", "palette_colours": "32-64"}
       },
-      "engine": {"prefer": ["godot", "unity", "threejs"], "avoid": ["cryengine"], "why": "chunk meshing in code; a light renderer is enough"},
+      "engine": {"prefer": ["godot", "unity", "threejs"], "extra_work": {
+        "cryengine": "set up by hand in its Material Editor and level environment, because forjia cannot automate that editor: chunk meshes built outside the engine with a palette texture and baked corner occlusion"}, "why": "chunk meshing in code; a light renderer is enough"},
       "checks": {"max_colours": 4096, "min_value_spread": 70},
       "shaders": ["compute-shaders", "raymarching-sdf"],
       "world": ["terrain-systems", "open-world-streaming", "lod-hlod"]
@@ -100,7 +110,9 @@
         "pc": {"internal_resolution": "320x240 or 640x480 shown with nearest scaling", "hero_triangles": "300-1,500", "texture_px": "64-256, nearest filter"},
         "mobile": {"internal_resolution": "a short side of 240 px, nearest scaling", "hero_triangles": "300-1,000", "texture_px": "64-128, nearest filter"}
       },
-      "engine": {"prefer": ["godot", "threejs", "unity"], "avoid": ["unreal", "cryengine"], "why": "a low internal resolution and custom vertex shaders are simple there"},
+      "engine": {"prefer": ["godot", "threejs", "unity"], "extra_work": {
+        "unreal": "a low-resolution render target scaled with the nearest filter, vertex snapping in world position offset, unlit or vertex-lit materials, and Lumen, TSR and auto exposure off",
+        "cryengine": "set up by hand in its Material Editor and level environment, because forjia cannot automate that editor: a low internal resolution, nearest filtering, vertex-lit materials and post effects off"}, "why": "a low internal resolution and custom vertex shaders are simple there"},
       "checks": {"min_value_spread": 60},
       "shaders": ["shader-programming"],
       "world": ["lod-hlod", "inverse-kinematics"]
@@ -113,7 +125,8 @@
         "pc": {"hero_triangles": "30,000-80,000", "prop_triangles": "1,000-8,000", "texture_px": "2048, base colour with painted accents, normal, ORM", "texel_density": "5.12-10.24 px/cm for close assets"},
         "mobile": {"hero_triangles": "8,000-20,000", "prop_triangles": "300-3,000", "texture_px": "1024", "texel_density": "2.56-5.12 px/cm"}
       },
-      "engine": {"prefer": ["unreal", "unity", "godot"], "avoid": ["cryengine"], "why": "PBR, real-time GI and a post stack for a graded look; any of the three holds it"},
+      "engine": {"prefer": ["unreal", "unity", "godot"], "extra_work": {
+        "cryengine": "set up by hand in its Material Editor and level environment, because forjia cannot automate that editor: PBR materials with painted accents, SVOGI for bounce light and a graded post stack"}, "why": "PBR, real-time GI and a post stack for a graded look; any of the three holds it"},
       "checks": {"min_saturation": 0.25, "min_value_spread": 85},
       "shaders": ["water-shaders", "gpu-profiling"],
       "world": ["terrain-systems", "vegetation-foliage", "lod-hlod", "procedural-animation", "inverse-kinematics"]
@@ -126,7 +139,8 @@
         "pc": {"hero_triangles": "30,000-70,000", "prop_triangles": "300-3,000", "texture_px": "1024-2048 flat colour, a shadow-colour map and a face shadow map", "outline": "inverted hull with width from vertex colour on characters, screen-space edges on the world"},
         "mobile": {"hero_triangles": "10,000-25,000", "prop_triangles": "100-1,500", "texture_px": "512-1024", "outline": "inverted hull on characters only"}
       },
-      "engine": {"prefer": ["unity", "godot", "unreal"], "avoid": ["cryengine"], "why": "needs custom lit shaders, per-character face shadow data and edited normals; all three allow them"},
+      "engine": {"prefer": ["unity", "godot", "unreal"], "extra_work": {
+        "cryengine": "set up by hand in its Material Editor and level environment, because forjia cannot automate that editor: a custom ramp shader, edited normals from the model and inverted-hull outlines"}, "why": "needs custom lit shaders, per-character face shadow data and edited normals; all three allow them"},
       "checks": {"min_saturation": 0.3, "min_value_spread": 80},
       "shaders": ["toon-shading", "water-shaders"],
       "world": ["procedural-animation", "terrain-systems", "vegetation-foliage", "lod-hlod"]
@@ -139,7 +153,9 @@
         "pc": {"sprite_px": "24-48 tall characters, one pixel density for every sprite and texture", "world_triangles": "50-2,000 per prop", "texture_px": "32-256 with nearest filtering", "lights": "8-32 dynamic lights in view with shadows from the key only"},
         "mobile": {"sprite_px": "24-48 tall", "world_triangles": "30-1,000 per prop", "texture_px": "32-128 nearest", "lights": "4-8 dynamic lights, baked fill"}
       },
-      "engine": {"prefer": ["unreal", "unity", "godot"], "avoid": ["cryengine", "o3de"], "why": "depth of field, bloom and many lights with billboard sprites that cast shadows"},
+      "engine": {"prefer": ["unreal", "unity", "godot"], "extra_work": {
+        "cryengine": "set up by hand in its Material Editor and level environment, because forjia cannot automate that editor: billboards with alpha test that cast shadows, depth of field and bloom",
+        "o3de": "alpha-tested billboards that cast shadows, with the Depth of Field and Bloom components"}, "why": "depth of field, bloom and many lights with billboard sprites that cast shadows"},
       "checks": {"min_value_spread": 75},
       "shaders": ["shader-programming", "water-shaders"],
       "world": ["procedural-animation", "lod-hlod"]
@@ -152,7 +168,10 @@
         "pc": {"source": "vector shapes or SVG exported per resolution", "palette_colours": "4-8 per screen, 12-24 for the game", "atlas_px": 2048},
         "mobile": {"source": "vector shapes or SVG exported for the largest phone", "palette_colours": "4-8 per screen", "atlas_px": 2048}
       },
-      "engine": {"prefer": ["godot", "unity", "threejs"], "avoid": ["unreal", "cryengine", "o3de"], "why": "2D tools, vector import and small builds; a high-end 3D renderer adds weight without adding to the look"},
+      "engine": {"prefer": ["godot", "unity", "threejs"], "extra_work": {
+        "unreal": "unlit materials on flat meshes or Paper 2D sprites, an orthographic camera, and tonemapping, bloom and auto exposure off",
+        "cryengine": "set up by hand in its Material Editor and level environment, because forjia cannot automate that editor: unlit flat meshes and every post effect off",
+        "o3de": "unlit flat meshes under an orthographic camera with a pass-through display mapper"}, "why": "2D tools, vector import and small builds; a high-end 3D renderer adds weight without adding to the look"},
       "checks": {"min_value_spread": 70},
       "shaders": ["shader-programming"],
       "world": ["procedural-animation"]
@@ -165,7 +184,8 @@
         "pc": {"palette_colours": "2-4 plus gradients", "layers": "3-6 parallax or fog layers", "hero_triangles": "2,000-10,000 in 3D, the outline matters, not the interior"},
         "mobile": {"palette_colours": "2-4 plus gradients", "layers": "3-4", "hero_triangles": "1,000-5,000"}
       },
-      "engine": {"prefer": ["godot", "unity", "threejs"], "avoid": ["cryengine"], "why": "simple shading; the look comes from layers, fog and light"},
+      "engine": {"prefer": ["godot", "unity", "threejs"], "extra_work": {
+        "cryengine": "set up by hand in its Material Editor and level environment, because forjia cannot automate that editor: black unlit shapes in depth layers against fog and one bright light"}, "why": "simple shading; the look comes from layers, fog and light"},
       "checks": {"min_value_spread": 150},
       "shaders": ["shader-programming"],
       "world": ["procedural-animation"]
@@ -178,7 +198,8 @@
         "pc": {"hero_triangles": "5,000-20,000", "prop_triangles": "200-3,000", "texture_px": "1024-2048 flat colour plus shared paper and stroke textures", "post_passes": "2-4 full-screen passes (edge darkening, pigment, paper)"},
         "mobile": {"hero_triangles": "3,000-8,000", "prop_triangles": "100-1,000", "texture_px": "512-1024", "post_passes": "1-2 merged passes"}
       },
-      "engine": {"prefer": ["godot", "unity", "unreal"], "avoid": ["cryengine"], "why": "custom lit shaders and full-screen passes are needed; all three allow them"},
+      "engine": {"prefer": ["godot", "unity", "unreal"], "extra_work": {
+        "cryengine": "set up by hand in its Material Editor and level environment, because forjia cannot automate that editor: brush-stroke textures and normals in the materials, and a custom full-screen smoothing pass"}, "why": "custom lit shaders and full-screen passes are needed; all three allow them"},
       "checks": {"min_value_spread": 60},
       "shaders": ["toon-shading", "shader-programming"],
       "world": ["terrain-systems", "vegetation-foliage"]
@@ -191,7 +212,8 @@
         "pc": {"hero_triangles": "3,000-15,000", "prop_triangles": "50-1,500, card pieces with real thickness", "texture_px": "1024-2048 with paper fibre and print detail", "materials_per_asset": "1-2"},
         "mobile": {"hero_triangles": "1,500-6,000", "prop_triangles": "30-800", "texture_px": "512-1024", "materials_per_asset": 1}
       },
-      "engine": {"prefer": ["unity", "godot", "unreal"], "avoid": ["cryengine"], "why": "soft shadows, subsurface on thin paper and depth of field; any of the three holds it"},
+      "engine": {"prefer": ["unity", "godot", "unreal"], "extra_work": {
+        "cryengine": "set up by hand in its Material Editor and level environment, because forjia cannot automate that editor: paper fibre textures, thin subsurface sheets, soft shadows and depth of field"}, "why": "soft shadows, subsurface on thin paper and depth of field; any of the three holds it"},
       "checks": {"min_value_spread": 70},
       "shaders": ["shader-programming", "toon-shading"],
       "world": ["procedural-animation"]
@@ -204,7 +226,8 @@
         "pc": {"palette": "greyscale plus one accent colour", "hero_triangles": "10,000-40,000 in 3D", "texture_px": "1024-2048, value only plus an accent mask", "lights": "1 hard key per shot plus practicals"},
         "mobile": {"palette": "greyscale plus one accent colour", "hero_triangles": "4,000-12,000", "texture_px": "512-1024", "lights": "1 key plus baked practicals"}
       },
-      "engine": {"prefer": ["godot", "unity", "unreal"], "avoid": ["cryengine"], "why": "a grading pass and hard shadows; any modern renderer holds it"},
+      "engine": {"prefer": ["godot", "unity", "unreal"], "extra_work": {
+        "cryengine": "set up by hand in its Material Editor and level environment, because forjia cannot automate that editor: hard shadows from few lights and a grade to near monochrome"}, "why": "a grading pass and hard shadows; any modern renderer holds it"},
       "checks": {"max_saturation": 0.12, "min_value_spread": 170},
       "shaders": ["toon-shading", "shader-programming"],
       "world": ["procedural-animation"]
@@ -217,7 +240,10 @@
         "pc": {"base_resolution": "the console's own: 256x240 (8-bit home), 160x144 (8-bit handheld), 256x224 or 320x224 (16-bit); integer scale", "tile_px": "8x8, metatiles of 16x16", "colours": "the console's limit per tile and on screen (25 on an 8-bit home console, 4 shades on the handheld, 61 to 256 on 16-bit)"},
         "mobile": {"base_resolution": "the console's own, integer scale with letterbox or borders", "tile_px": "8x8", "colours": "the console's limit"}
       },
-      "engine": {"prefer": ["godot", "unity"], "avoid": ["unreal", "cryengine", "o3de"], "why": "2D renderers with pixel snapping; the limits are rules the art and code keep, not a renderer feature"},
+      "engine": {"prefer": ["godot", "unity"], "extra_work": {
+        "unreal": "the pixel art setup (Paper 2D, nearest filter, whole-number scale, effects off) with the art kept inside the machine's palette and tile limits",
+        "cryengine": "set up by hand in its Material Editor and level environment, because forjia cannot automate that editor: the pixel art setup, with the art kept inside the machine's limits",
+        "o3de": "the pixel art setup, with the art kept inside the machine's palette and tile limits"}, "why": "2D renderers with pixel snapping; the limits are rules the art and code keep, not a renderer feature"},
       "checks": {"pixel_grid": true, "max_colours": 256},
       "shaders": ["shader-programming"],
       "world": ["procedural-animation"]
@@ -230,7 +256,8 @@
         "pc": {"hero_triangles": "50,000-150,000 (Nanite or LODs for the world)", "prop_triangles": "2,000-20,000 per LOD0, or Nanite", "texture_px": "2048-4096, base colour, normal, ORM", "texel_density": "10.24 px/cm for close assets"},
         "mobile": {"hero_triangles": "10,000-30,000", "prop_triangles": "500-5,000", "texture_px": "1024-2048", "texel_density": "5.12 px/cm"}
       },
-      "engine": {"prefer": ["unreal", "unity", "godot"], "avoid": ["threejs"], "why": "real-time GI, virtualised geometry and scanned libraries; Unreal at aa and aaa with a dedicated GPU"},
+      "engine": {"prefer": ["unreal", "unity", "godot"], "extra_work": {
+        "threejs": "WebGPURenderer with screen-space GI, stochastic screen-space reflections, volumetric fog and temporal anti-aliasing (threejs-tsl assets/realistic-pipeline.js), baked lightmaps for what the screen cannot see, and the scene split into spaces that load one at a time"}, "why": "real-time GI, virtualised geometry and scanned libraries; Unreal at aa and aaa with a dedicated GPU"},
       "checks": {"min_value_spread": 90},
       "shaders": ["water-shaders", "raymarching-sdf", "gpu-profiling"],
       "world": ["terrain-systems", "vegetation-foliage", "lod-hlod", "open-world-streaming", "motion-matching", "inverse-kinematics", "ragdoll-physics"]

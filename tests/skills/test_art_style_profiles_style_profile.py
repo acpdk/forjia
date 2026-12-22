@@ -77,11 +77,11 @@ def test_list_names_every_family():
     assert code == 0 and set(out["families"]) == set(PROFILES)
 
 
-def test_show_gives_device_budgets_and_warns_on_a_poor_engine():
+def test_show_gives_device_budgets_and_the_way_to_the_look_in_that_engine():
     code, out = run("show", "pixel-art", "--device", "mobile", "--engine", "unreal")
     assert code == 0
     assert out["budgets"] == PROFILES["pixel-art"]["budgets"]["mobile"]
-    assert "unreal" in out["warnings"][0]
+    assert PROFILES["pixel-art"]["engine"]["extra_work"]["unreal"] in out["notes"][0]
 
 
 def test_show_unknown_family_is_bad_input():
@@ -104,12 +104,45 @@ def test_brief_family_must_suit_dims(tmp_path, brief, code, text):
         assert text in out["problems"][0]
 
 
-def test_realistic_in_threejs_is_a_warning_not_a_problem(tmp_path):
+def test_no_engine_is_refused_or_discouraged_for_a_style():
+    engines = {"godot", "unity", "unreal", "o3de", "cryengine", "threejs"}
+    for name, profile in PROFILES.items():
+        engine = profile["engine"]
+        assert "avoid" not in engine, name
+        assert set(engine["extra_work"]) <= engines - set(engine["prefer"]), name
+        assert all(len(how) > 60 for how in engine["extra_work"].values()), name
+
+
+def test_every_engine_has_a_technique_for_each_part_of_the_realistic_look():
+    text = (ROOT / "skills/art-style-profiles/references/engine-fidelity.md").read_text(
+        encoding="utf-8")
+    table = text.split("## Realistic 3D")[1].split("## Other styles")[0]
+    rows = [[c.strip() for c in line.strip("|").split("|")]
+            for line in table.splitlines() if line.startswith("|")]
+    assert rows[0][1:] == ["Unreal", "Unity", "Godot", "three.js", "O3DE"]
+    assert len(rows) >= 10
+    for row in rows[2:]:
+        assert len(row) == 6 and all(row), row
+
+
+def test_the_threejs_pipeline_the_realistic_profile_names_exists():
+    how = PROFILES["realistic"]["engine"]["extra_work"]["threejs"]
+    asset = ROOT / "skills/threejs-tsl/assets/realistic-pipeline.js"
+    assert "assets/realistic-pipeline.js" in how and asset.is_file()
+    code = asset.read_text(encoding="utf-8")
+    # three.js r187 builds no reflection shader without this node.
+    assert "metalnessNode:" in code
+    # WebGPU's default limit is 32 bytes per sample: a fifth 8-byte target draws a black screen.
+    targets = code.split("setMRT(mrt({")[1].split("}));")[0]
+    assert len([line for line in targets.splitlines() if line.strip()]) == 4
+
+
+def test_realistic_in_threejs_is_the_same_goal_with_a_recipe(tmp_path):
     path = tmp_path / "brief.json"
     path.write_text(json.dumps({"dims": "3d", "style_family": "realistic",
                                 "engine": "threejs"}), encoding="utf-8")
     code, out = run("brief", path)
-    assert code == 0 and "threejs" in out["warnings"][0]
+    assert code == 0 and "keep the look and the engine" in out["notes"][0]
 
 
 def test_clean_pixel_art_passes(tmp_path):

@@ -16,14 +16,19 @@ all the run builds.
 
 ## Engine
 
-- aa or aaa, Windows, dedicated GPU, 32 GB RAM: Unreal Engine (`engine-unreal`). Lumen for global
-  illumination and reflections, Nanite for dense geometry, Virtual Shadow Maps, TSR upscaling
-  (Epic documentation).
-- Without that hardware: Unreal is deprioritised (`recommend_engine.py`). Offer grounded,
-  stylised realism in Godot (SDFGI or VoxelGI for dynamic GI, LightmapGI for static scenes) or
-  Unity (Adaptive Probe Volumes in URP or HDRP), and say what changes.
-- Web: three.js can render PBR, but download size and GPU limits keep it to small scenes;
-  realistic is a warning there.
+Realistic is a goal in every engine. Keep the engine the person has or named, and build the look
+with its best techniques: this skill's `engine-fidelity.md` reference has the table (bounced light,
+reflections, shadows, volume, anti-aliasing, dense geometry) for each one.
+
+- Unreal (`engine-unreal`): Lumen, Nanite, Virtual Shadow Maps, TSR (Epic documentation). The
+  first suggestion only when the person has no engine in mind, at aa or aaa, on Windows with a
+  dedicated GPU and 32 GB RAM.
+- Unity: HDRP for the highest quality; Adaptive Probe Volumes and SSR in URP.
+- Godot: Forward+ with SDFGI or VoxelGI, SSR, SSIL and volumetric fog; LightmapGI for static scenes.
+- three.js: `threejs-tsl`'s realistic pipeline (screen-space GI and reflections, volumetric fog,
+  temporal anti-aliasing), with one space loaded at a time to keep the download small.
+- A weak development computer changes how the look is built (baked light, low editor settings,
+  captures on the target machine), not the look.
 
 ## Assets
 
@@ -61,7 +66,8 @@ and test there, not only on the development machine (`performance-budgets`).
 - A neutral grey sphere and a chrome sphere in the test scene: highlights and reflections match
   the light (common practice in look development).
 - Base colour values inside the measured PBR range (`materials-procedural`).
-- Frame time on the minimum GPU within the budget.
+- Frame time on the minimum GPU within the budget. Over it: fewer samples, lower internal
+  resolution and smaller spaces first; the effect that carries the look goes last.
 
 ## Stylised realism
 

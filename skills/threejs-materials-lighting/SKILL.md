@@ -190,6 +190,8 @@ No HDR file? The reference shows `RoomEnvironment` through `PMREMGenerator`.
 
 ## Related skills
 
+- `threejs-tsl`: bounced light, reflections, volumetric fog and temporal anti-aliasing on top of
+  these materials (its realistic pipeline asset), for a realistic or AAA look.
 - `game-visuals` can help identify which highlight, reflection or shadow the player wants.
 - `threejs-scene-setup`: renderer, camera and loop.
 - For a black imported model, use `threejs-gltf-loading` to inspect the mesh materials in

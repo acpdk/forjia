@@ -58,6 +58,10 @@ Example: a 3D indie or aa game gets Godot, even on a strong Windows desktop; the
 `aaa` on a Windows desktop with 32 GB RAM and an 8 GB GPU gets Unreal. On a laptop with no
 dedicated GPU, Unreal is ranked lower and an aaa game gets another engine, with the reason.
 
+The engine never lowers the look you ask for. Realistic, toon, pixel art or any other style is the
+same goal in all of them; ForjIA uses the best technique each engine has
+([table](../skills/art-style-profiles/references/engine-fidelity.md)) and tells you what is missing.
+
 ## 3. A one-shot run, step by step
 
 One shot is the default: you answer one round of questions, then the game is built from start to

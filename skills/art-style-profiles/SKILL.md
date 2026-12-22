@@ -58,7 +58,7 @@ comes from the brief, any other choice takes the recommended option and is recor
 | Which style family is closest? | the family that matches their words, with one trait sentence / the next closest family / a mix: name the base family and the one trait taken from another | *Always*, at the kickoff look card (`gamedev-start`), when the person's words do not name a family |
 | Do you have captures of the look you want? | yes: put three to eight in `docs/style-references/` and the target follows them / no: aim at the family's default target, written from its typical traits | At the kickoff look card, after the family is picked; in a one-shot run, use the folder when it holds images |
 | Free pixel art or a real console's limits? | free pixel art (`pixel-art`) / faithful 8 or 16-bit (`retro-console`) with one machine profile | When the person says "retro", "8-bit", "16-bit" or "like the old consoles" in 2D |
-| Realistic is beyond this computer or size: what gives? | grounded, stylised realism in the recommended engine (same mood, simpler materials and light) / realistic in one small space only / another family | At step 2, when the family is `realistic` and the engine check warns or the scope is jam or indie |
+| Realistic at this size is more than the run can finish: how to spend the effort? | the full realistic look in one or a few small, dense spaces (recommended) / the whole size with baked light and simpler materials, still realistic / another style, only if you prefer it | At step 2, when the family is `realistic` and the scope is jam or indie, or the player's device is weak; never because of the engine |
 | A profile rule fights the bible: which wins? | the bible's rule for this game, written into the art direction with the reason / the profile's default | At step 3, when the style bible asks for something the profile advises against |
 
 ## Workflow
@@ -67,9 +67,11 @@ comes from the brief, any other choice takes the recommended option and is recor
    `python scripts/style_profile.py list`; write it as `style_family` next to their words in
    `art_style`. A mix keeps one base family; traits from a second are named in the art direction.
 2. **Check the fit.** `python scripts/style_profile.py brief .forjia/brief.json`. Fix problems
-   (a family that does not suit `dims`); report warnings (an engine to avoid) at the engine card.
-   `gamedev-start` passes `--style FAMILY` to `recommend_engine.py`, so realistic 3D at aa or aaa
-   leans to Unreal when the hardware allows it.
+   (a family that does not suit `dims`). A note says how to reach the look in an engine where it
+   takes extra work: copy it into the art direction and build that. The look is the same goal in
+   every engine ([the look in every engine](references/engine-fidelity.md)).
+   `gamedev-start` passes `--style FAMILY` to `recommend_engine.py`, which
+   uses it only to suggest a first engine when the person has none; it never lowers the look.
 3. **Write the art direction from the profile.** Read the family's section in the reference
    below and `show` its budgets for every device in the brief. Copy into `docs/art-direction.md`
    one rule per stage (modelling, textures, shaders, lighting, animation, UI, post-processing)
@@ -114,7 +116,7 @@ comes from the brief, any other choice takes the recommended option and is recor
 | Value spread (5th to 95th percentile luma) | 60 to 90 by family | this skill's starting points, common practice |
 | Toon light bands | 2 or 3 | common practice |
 | Realistic texel density, close assets | 10.24 px/cm on PC, 5.12 on phones | common practice |
-| Engine for realistic 3D, aa or aaa, dedicated GPU and 32 GB RAM | Unreal Engine | Epic's hardware recommendation; `recommend_engine.py --style realistic` |
+| Engine for realistic 3D, aa or aaa, when the person has none in mind, dedicated GPU and 32 GB RAM | Unreal Engine; in any other engine the same target with that engine's best techniques | Epic's hardware recommendation; `recommend_engine.py --style realistic` |
 | Visual target when the person says "AAA", "triple A" or "like a big-studio game" | `visual_target: aaa` with `style_family: realistic`: the eight pillars of `references/aaa-target.md` | the person's six reference captures; this skill |
 | Visual target otherwise | the family's own target, six pillars in `references/style-targets.md` | typical traits of each style; this skill |
 | Person's reference captures | `docs/style-references/`, three to eight images; their measured band replaces the default caps with a 15 % margin | this skill |
@@ -134,6 +136,8 @@ comes from the brief, any other choice takes the recommended option and is recor
 - **Fit:** `python scripts/style_profile.py brief .forjia/brief.json` exits 0.
 - **Style test:** `python scripts/style_profile.py check CAPTURE.png --family FAMILY` exits 0 on
   the style test render and on one capture per level. Pass: `problems` is empty.
+- **Engine techniques:** the art direction names the technique for each thing the look needs in the
+  game's engine, and no line lowers the look or proposes another engine because of it.
 - **Art direction:** `docs/art-direction.md` holds a rule for each stage and the budgets for each
   device in the brief; a reviewer agent compares it with the profile and lists every change with
   its reason.
@@ -160,6 +164,9 @@ comes from the brief, any other choice takes the recommended option and is recor
 - AAA asked, a clean empty scene delivered → the model aims at "tidy" instead of the target →
   follow the eight pillars: dress three depth layers, wear on every material, fog and shafts,
   layered plants, a lit sky, particles; score it and report the gap instead of calling it done.
+- The look softened because "this engine is not made for it" → the person gets another game than the
+  one asked for → keep the target and take the engine's best technique, its add-ons, a custom shader
+  or baked light (`references/engine-fidelity.md`); say what is missing.
 - The target quietly lowered to what was reached → the next tasks aim lower → the target
   text never changes; only the measured percent does.
 - A style "done" because it is tidy → pixel art with mixels, toon with noisy faces, noir with
@@ -191,6 +198,9 @@ in its own words and never copies another game's characters or art."
 - `references/voxel-and-retro.md`: read for voxel and retro 3D.
 - `references/realistic.md`: read for realistic and stylised realism, including what a run can
   reach and the engine.
+- `references/engine-fidelity.md`: read at step 2 and before every light, material or post task:
+  the technique for each part of the look in Unreal, Unity, Godot, three.js and O3DE, and what to
+  do when the engine or the device has none.
 - `references/style-targets.md`: read at step 3 and before every scored review: each family's
   target, six pillars with what a 2 and a 4 look like, the caps, and how the person's own
   references replace the defaults.
