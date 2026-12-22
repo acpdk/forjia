@@ -1,0 +1,10 @@
+{"name": "icon_gem", "about": "Cut gem with flat facets: how to draw hard-edged shapes.", "size": [24, 24], "pivot": [12, 23],
+ "palette": {"gem": "#36b8b0", "white": "#f2fffb"},
+ "parts": [
+  {"note": "left", "shape": "poly", "colour": "gem", "group": "gem", "flat": true, "shade": 0, "points": [[-9, 14], [-4, 14], [0, 2]]},
+  {"note": "middle", "shape": "poly", "colour": "gem", "group": "gem", "flat": true, "shade": -1, "points": [[-4, 14], [4, 14], [0, 2]]},
+  {"note": "right", "shape": "poly", "colour": "gem", "group": "gem", "flat": true, "shade": -2, "points": [[4, 14], [9, 14], [0, 2]]},
+  {"note": "top left", "shape": "poly", "colour": "gem", "group": "gem", "flat": true, "shade": 1, "points": [[-9, 14], [-5.5, 19], [-4, 14]]},
+  {"note": "top", "shape": "poly", "colour": "gem", "group": "gem", "flat": true, "shade": 1, "points": [[-5.5, 19], [5.5, 19], [4, 14], [-4, 14]]},
+  {"note": "top right", "shape": "poly", "colour": "gem", "group": "gem", "flat": true, "shade": -1, "points": [[5.5, 19], [9, 14], [4, 14]]},
+  {"note": "shine", "shape": "pixels", "z": 2, "at": [-4, 18], "rows": [["white:4", "white:4", "white:4"], ["white:4", null, null]]}]}

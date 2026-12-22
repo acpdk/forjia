@@ -1,0 +1,94 @@
+# Sprite kit spec
+
+Contents: a small example, the file, parts, shading, bones and rigs, clips, output and engines,
+before a sprite is done.
+
+`sprite_kit.py` draws parts on bones at the sprite's real pixel size. X points right, Y up, and
+0, 0 is the pivot: between the feet, on the ground. A character in side view faces right; the
+game flips it.
+
+## A small example
+
+```json
+{"name": "lantern", "size": [16, 24], "pivot": [8, 22],
+ "palette": {"iron": "#59606b", "flame": "#ffc14a"},
+ "bones": {"root": [0, 0], "light": {"at": [0, 7], "parent": "root"}},
+ "parts": [
+  {"note": "glass", "shape": "ellipse", "bone": "light", "colour": "flame", "at": [0, 7], "r": [4, 5], "z": 1},
+  {"note": "foot", "shape": "poly", "bone": "root", "colour": "iron", "points": [[-4, 0], [4, 0], [3, 3], [-3, 3]], "z": 2},
+  {"note": "cap", "shape": "poly", "bone": "root", "colour": "iron", "points": [[-4, 12], [4, 12], [0, 16]], "z": 2}],
+ "clips": {"glow": {"frames": 4, "fps": 6, "loop": true, "scale": {"light": [[0, 1, 1], [0.5, 1.12, 1.05], [1, 1, 1]]}}}}
+```
+
+## The file
+
+| Key | Meaning |
+|---|---|
+| `size`, `pivot` | Canvas in pixels; the pivot pixel counted from the top left. An odd width around the pivot is symmetric. |
+| `palette` | Names to `#rrggbb`. Each name becomes a ramp of five shades, with cool shadows and warm lights. |
+| `light` | Where light comes from, default `[-1, 1]` (upper left). The same for the whole game. |
+| `outline` | `colour` (dark shade of the colour it borders, default), `dark` (one colour) or `none`. |
+| `rig`, `bones` | See below. |
+| `parts`, `clips` | See below. |
+
+## Parts
+
+| Shape | Keys | Good for |
+|---|---|---|
+| `ellipse` | `at`, `r` `[rx, ry]`, `rot` | Heads, bodies, balls |
+| `limb` | `path` of `[x, y, radius]` | Arms, legs, tails, torsos, handles |
+| `poly` | `points` around the outline, `bevel` (pixels of rounded edge) | Hair, capes, blades, wings, boxes |
+| `pixels` | `at` (its top left), `rows` of `"name:shade"` or `null` | Eyes, mouths, shines: exact pixels that move but never turn or stretch |
+
+Common keys: `bone`, `colour`, `z` (higher is in front), `group` (parts of one group have no line
+between them: give an arm's two halves one group), `shade` (-2 to 2; -1 on the far arm and leg),
+`flat` (no shading: belts, bands, facets), `dither`, `only` (clips the part appears in), `note`.
+
+A part under about 1.2 pixels of radius breaks up when it turns. Two pixels is the thinnest limb
+that stays clean.
+
+## Bones and rigs
+
+A bone is `[x, y]` or `{"at": [x, y], "parent": "name"}`; the first is the root. A joint sits
+where the part turns: the shoulder, not the middle of the arm.
+
+| Rig | Bones it needs | Clips |
+|---|---|---|
+| `biped` (side view) | hips, chest, head, and with `_N` (near) and `_F` (far): upperarm, forearm, thigh, shin | idle, walk, run, jump, attack, hit, death |
+| `front` (top-down, facing or back) | body, head, arm_L, arm_R, leg_L, leg_R | idle, walk, run, attack, hit, death |
+| `quadruped` (side view) | body, head, and front and hind `_upper_`, `_lower_` with N and F; optional tail | idle, walk, run, attack, hit, death |
+| `flyer` | body, wing_L, wing_R | idle, fly, attack, hit, death |
+| `blob` | one bone on the ground | idle, walk (hops), attack, hit, death |
+| `float` | one bone in the middle | idle, attack, hit, death |
+| `spin` | one bone in the middle | spin |
+
+A top-down hero needs three specs with one palette: `hero-front`, `hero-back` and a side view,
+flipped for the fourth direction.
+
+## Clips
+
+`{"frames": 6, "fps": 12, "loop": false, "ground": "feet", "rot": {...}, "move": {...}, "scale":
+{...}, "lift": [...]}`. Keys: `[time 0-1, degrees]` in `rot`, `[time, x, y]` in pixels in `move`,
+`[time, x, y]` factors in `scale`, `[time, pixels]` in `lift`. Degrees above 0 turn
+counter-clockwise: a hanging leg swings forwards. `ground` keeps the feet on the pivot line. A clip
+with a ready clip's name replaces it; `null` removes it.
+
+## Output and engines
+
+- `<name>_<clip>_<n>.png` per frame, `<name>.png` with one clip per row, and `<name>.json`:
+  `frames` (rectangles), `clips` (`frames`, `fps`, `loop`) and `meta.pivot`.
+- Godot: one `SpriteFrames` animation per clip with its `fps` and `loop`; offset from the pivot.
+  Unity: slice by the frame size, custom pivot. three.js and Phaser: read the JSON.
+- `--grid file.json` writes the frames as a `pixel_sprite.py` spec. Retouch pixels there (a face,
+  a highlight), export with `pixel_sprite.py`, and from then on that file is the source.
+- `pixel_tiles.py` writes `mask` per tile in its JSON; `tilemaps` uses it to set up the terrain.
+  In Godot, a blob set is a terrain set in "Match Corners and Sides" mode.
+
+## Before a sprite is done
+
+1. At its real size in the scene, not enlarged, it reads against the background.
+2. The silhouette alone tells what it is and which way it looks.
+3. Head, hands and weapon are a little too big; at 16 to 32 pixels real proportions vanish.
+4. Neighbouring parts differ in colour or by one shade; at most 32 colours, fewer on small sprites.
+5. Every clip loops without a jump and the feet stay on one line.
+6. It is not a recipe with other colours: change shapes, proportions and gear.
