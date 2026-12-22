@@ -5,8 +5,8 @@ description: >
   functions, pure testable logic outside the engine, tuning values in data, no god
   GameManager, no per-frame allocations, plus per-engine rules for Godot (scene composition,
   signals up and calls down, Resources, few autoloads), Unity (ScriptableObjects, assembly
-  definitions, no singleton sprawl) and Unreal (C++ systems, Blueprint content, no Tick abuse,
-  data assets). Use when writing, reviewing or refactoring game code. Not for the PR and audit
+  definitions, no singleton sprawl), Unreal (C++ systems, Blueprint content, no Tick abuse,
+  data assets) and three.js (small modules, rules without three, dispose). Use when writing, reviewing or refactoring game code. Not for the PR and audit
   process (use gamedev-method) or engine API how-to (use the engine skill).
 ---
 
@@ -69,19 +69,25 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 5. **Write the tests** with the change (see `gamedev-method`), including limits: empty, one,
    maximum, maximum + 1.
 6. **Run the size check:** `python scripts/check_code_size.py SRC_DIRS --baseline .forjia/code-size-baseline.json`.
-   First run on an existing project: ask the old-code card; on the recommended option add
-   `--write-baseline` once, so old large files may only shrink. If the change itself fails the
-   check, split the file now (cheapest while the code is fresh); only when the split needs work
-   outside the task, record a `TODO(D-NNN)` debt row with the phase that fixes it and say so.
-7. **Walk the [audit checklist](assets/audit-checklist.md)** before handing to the audit.
-8. **Verify** with `verify` (run, logs, tests).
+   It fails on a file over 500 lines or a function over 120: split it now, by responsibility
+   (cheapest while the code is fresh), never by moving lines to a `utils` file. In a one-shot or
+   phased run the plan runs this check itself and keeps the task out of review until it passes.
+   First run on a project whose code is older than ForjIA: ask the old-code card; on the
+   recommended option add `--write-baseline` once, so old large files may only shrink. Never
+   write or raise a baseline to let new code pass.
+7. **Fix a bug from its cause.** Reproduce it with a failing test, ask "why" until the answer is
+   something you can change, make that class of error impossible or caught by a check, then
+   search the code for the same pattern (`gamedev-method`, fix the class). A guard that hides the
+   symptom is not a fix.
+8. **Walk the [audit checklist](assets/audit-checklist.md)** before handing to the audit.
+9. **Verify** with `verify` (run, logs, tests).
 
 ## Rules everywhere
 
 | Rule | Limit or default | Why |
 |---|---|---|
-| One responsibility per file | guide < 300 lines; split above 500; hard cap 1,500 with a ratchet | common practice |
-| Functions do one thing | guide < 40 lines, ≤ 3 parameters, early returns over nesting | common practice |
+| One responsibility per file | guide < 300 lines; the check fails above 500; old files may only shrink (baseline) | common practice |
+| Functions do one thing | guide < 40 lines, the check fails above 120; ≤ 3 parameters, early returns over nesting | common practice |
 | Names say what it is | no abbreviations; one word per concept across the project | readability |
 | Structure by feature | `player/`, `inventory/`, `enemies/`, not `scripts/`, `managers/`, `utils/` | features move and die as a unit |
 | Dependencies one way | gameplay core knows nothing of UI, rendering, audio, network | swap or test each layer alone |
@@ -111,8 +117,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 
 | Scope | What changes |
 |---|---|
-| jam | Keep it readable; constants named; no size check. Throwaway code is fine if it stays in the jam. |
-| indie | All rules; size check in fast CI; pure logic tested headless. |
+| jam | The size check, named constants and one responsibility per file; tests only for rules a bot run does not cover. |
+| indie | All rules; size check in the plan and in fast CI when the project has one; pure logic tested headless. |
 | aa | As indie, plus code ownership per zone, warnings as errors, a profiler pass per milestone on hot paths. |
 | aaa | As aa, plus architecture review before each new system, static analysis in CI, performance budgets per system enforced by automated captures. |
 
@@ -152,10 +158,11 @@ clear names mean any person or AI can pick the project up later without breaking
 
 ## Resources
 
-- [engine rules](references/engine-rules.md): Godot, Unity, Unreal and O3DE specifics. Read at step 4.
-- [audit checklist](assets/audit-checklist.md): copy into the PR at step 7.
+- [engine rules](references/engine-rules.md): Godot, Unity, Unreal, three.js and O3DE specifics. Read at step 4.
+- [audit checklist](assets/audit-checklist.md): copy into the PR at step 8.
 - `scripts/check_code_size.py`: file and function size, ratchet baseline, per-frame smells in
-  GDScript, C# and C++. `--help`, `--json`, `--strict`; exit 0 pass, 1 problems, 2 bad input.
+  GDScript, JavaScript, TypeScript, C# and C++ (`js_functions.py` is its JavaScript and
+  TypeScript reader). `--help`, `--json`, `--strict`; exit 0 pass, 1 problems, 2 bad input.
 
 ## Related skills
 
@@ -176,4 +183,5 @@ clear names mean any person or AI can pick the project up later without breaking
 - Epic C++ coding standard: https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine
 - Epic, balancing Blueprint and C++: https://dev.epicgames.com/documentation/en-us/unreal-engine/balancing-blueprint-and-cplusplus-in-unreal-engine
 - gdtoolkit (GDScript linter and formatter): https://github.com/Scony/godot-gdscript-toolkit
+- three.js manual, how to dispose of objects: https://threejs.org/manual/#en/how-to-dispose-of-objects
 - Last verified: 2026-12.

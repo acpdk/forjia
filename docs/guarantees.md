@@ -422,3 +422,15 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_art_2d_styles.py::test_smooth_terrain_joins_without_seams
 - Test: tests/skills/test_skill_art_2d_styles.py::test_every_style_family_has_a_2d_style
 - Not tested: whether the result looks real or beautiful, and the import into Godot, Unity and Unreal (D48)
+
+## G40. Game code written in a run stays in small files: every task that writes code gets the code rules, and none reaches review with a file over 500 lines or a function over 120, three.js games included
+
+- Test: tests/skills/test_code_gate.py::test_every_code_task_gets_the_rules_in_every_plan
+- Test: tests/skills/test_code_gate.py::test_a_huge_file_keeps_the_task_out_of_review
+- Test: tests/skills/test_code_gate.py::test_integration_checks_the_whole_game
+- Test: tests/skills/test_code_gate.py::test_code_sent_back_needs_its_root_cause
+- Test: tests/skills/test_code_gate.py::test_an_added_programmer_task_gets_the_rules
+- Test: tests/skills/test_skill_game_code_quality.py::test_javascript_and_typescript_are_measured
+- Test: tests/skills/test_skill_game_code_quality.py::test_shaders_strings_and_regexes_are_not_code
+- Test: tests/skills/test_skill_game_code_quality.py::test_file_cap_and_baseline_ratchet
+- Not tested: whether the split a model makes is a good one, and whether the root cause it writes is the real one; the reviewer agent judges both (D49)

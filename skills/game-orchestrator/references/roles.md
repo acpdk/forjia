@@ -74,7 +74,9 @@ task as JSON (`id`, `title`, `skills`, `owns`, `accept`, `notes`) and the paths 
 `.forjia/brief.json` and `game.yaml`.
 
 1. Read `game.yaml`, `.forjia/brief.json`, `.forjia/decisions.json` and the task. If the task
-   has notes from an earlier review, they are the fix list: do those first. Before any creative
+   has notes from an earlier review, they are the fix list: do those first, each from its root
+   cause (ask "why" until the answer is something you can change), never by hiding the symptom.
+   Before any creative
    choice (a name, a line, a shape, a colour, a sound, a level idea), read `docs/style-bible.md`
    and the brief's `soul`, write down your first idea, and use a later one that the seed
    explains (`game-soul`): a guardian rejects the generic even when every check passes. The
@@ -156,6 +158,14 @@ bypass music or a sound to fix a bug or a performance problem: fix the cause. In
 shape is a placeholder only: the visible mesh of the player, every character and every key
 object is the model from `docs/model-map.json` (a simple collider stays), and
 `check_model_map.py scenes` exits 0 before integration is done.
+
+Write code the next worker can change (`game-code-quality`): small files grouped by feature,
+short functions, rules in modules the engine does not own, tuning in data, no manager that owns
+everything. Run `check_code_size.py` on your files while you write: the plan refuses the task at
+more than 500 lines in a file or 120 in a function. For every bug: a failing test first, the root
+cause, a defence that stops the whole class (impossible by design, else an automatic check), then
+a search for the same pattern in the code you own; matches elsewhere go in `requests`. List each
+one in your report as `"fixed": [{"bug": "...", "cause": "...", "defence": "...", "test": "..."}]`.
 
 ## artist
 
@@ -244,7 +254,10 @@ the flow between screens, re-run `qa_cases.py check` with `--only` the kinds it 
 match the game, or a button on screen that is missing from `docs/menu-flow.json` is a `fix`. For
 `final-review` and `release-build`, run `python <skills>/release-checklist/scripts/delivery_gate.py
 --root .` (with `--build` for each build): any problem (no coverage or a red case, no music
-heard by the bot, no CREDITS) is a `fix`, whatever the worker's own checks say. In a 3D game, a player, character, creature or key object
+heard by the bot, no CREDITS) is a `fix`, whatever the worker's own checks say. For a task that writes code, judge its structure with the audit checklist of `game-code-quality`:
+one object that owns everything, rules that only run inside the engine, a file split by moving
+lines to a `utils` file, or an entry added to `.forjia/code-size-baseline.json` for code this run
+wrote is a `fix`; so is a bug fix with no root cause or no test, or one that hides the symptom. In a 3D game, a player, character, creature or key object
 shown as an engine primitive (capsule, cube, sphere, cylinder) or built from them is a `fix`,
 whatever the report says; re-run `check_model_map.py files` and `scenes` and look at the
 captures. For a task that writes dialogue, story scenes, quests or game text, you are the

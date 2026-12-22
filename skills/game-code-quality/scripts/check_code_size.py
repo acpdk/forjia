@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Check game code for size limits and per-frame hot-path smells.
 
-Scans GDScript, C#, C++ and Python files. Reports:
-  problems: files over --max-file lines (default 1500) unless listed in the baseline and not
-            grown; functions over --max-function lines (default 120);
+Scans GDScript, JavaScript, TypeScript, C#, C++ and Python files. Reports:
+  problems: files over --max-file lines (default 500) and functions over --max-function lines
+            (default 120), unless the baseline lists the file and it has not grown;
   warnings: files over 300 lines, functions over 40 lines, and lookups or allocations inside
-            per-frame functions (_process, _physics_process, Update, FixedUpdate, LateUpdate, Tick).
+            per-frame functions (_process, _physics_process, Update, FixedUpdate, LateUpdate, Tick;
+            in JavaScript update, animate, render, tick, loop and requestAnimationFrame callbacks).
+Folders of other people's or generated code (node_modules, addons, dist, build, any folder that
+starts with a dot...) and .min.js and .d.ts files are skipped.
 The baseline (--baseline FILE, JSON {path: lines}) is a ratchet: listed files may only shrink.
---write-baseline records every file currently over --max-file.
+--write-baseline records every file that fails now.
 
 Exit codes: 0 no problems (warnings fail only with --strict), 1 problems, 2 bad input.
 """
@@ -16,18 +19,24 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
+
+from js_functions import FRAME_CALLBACKS, functions_js
 
 # Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 EXTENSIONS = {".gd": "indent", ".py": "indent", ".cs": "brace", ".cpp": "brace", ".h": "brace",
-              ".hpp": "brace", ".cc": "brace"}
+              ".hpp": "brace", ".cc": "brace",
+              **dict.fromkeys((".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts"), "js")}
+GENERATED = (".min.js", ".min.mjs", ".d.ts", ".d.mts", ".d.cts")
 SKIP_DIRS = {"addons", "Library", "Intermediate", "Binaries", "DerivedDataCache", "ThirdParty",
-             ".godot", ".git", "node_modules", "Plugins", "Packages", "Temp", "obj", "bin"}
+             "node_modules", "Plugins", "Packages", "Temp", "obj", "bin", "dist", "build", "vendor",
+             "coverage"}  # and every folder that starts with a dot
 SOFT_FILE, SOFT_FUNCTION = 300, 40
 INDENT_DEF_RE = re.compile(r"^(\s*)(?:static\s+)?(?:func|def)\s+(\w+)")
 BRACE_DEF_RE = re.compile(
@@ -36,6 +45,8 @@ BRACE_DEF_RE = re.compile(
 CONTROL = {"if", "for", "foreach", "while", "switch", "catch", "return", "else", "using", "lock",
            "new", "sizeof", "delete"}
 HOT_FUNCTIONS = {"_process", "_physics_process", "Update", "FixedUpdate", "LateUpdate", "Tick"}
+JS_HOT_FUNCTIONS = {"update", "animate", "render", "tick", "loop", "onBeforeRender",
+                    *(f"{name} callback" for name in FRAME_CALLBACKS)}
 GD_SMELLS = [
     (re.compile(r"\bget_node\(|\$[\w\"/]|\bfind_child\(|\bget_nodes_in_group\("),
      "node lookup every frame; cache it in _ready"),
@@ -52,8 +63,16 @@ CPP_SMELLS = [
     (re.compile(r"\bGetAllActorsOfClass\b|\bFindComponentByClass\b|\bNewObject\s*<"),
      "actor search or object creation every tick; cache or use events"),
 ]
+JS_SMELLS = [
+    (re.compile(r"(?<!throw )\bnew\s+[A-Z][\w.]*|\.clone\(\)"),
+     "object created every frame; create it once and reuse it (set, copy)"),
+    (re.compile(r"\.getObjectByName\(|\.traverse\(|\bquerySelector|\bgetElementById\("),
+     "scene or page search every frame; cache the reference"),
+    (re.compile(r"\.load(Async)?\("), "resource load every frame; load once"),
+]
 HOT_SMELLS = {".gd": GD_SMELLS, ".cs": CS_SMELLS, ".cpp": CPP_SMELLS, ".cc": CPP_SMELLS,
-              ".h": CPP_SMELLS, ".hpp": CPP_SMELLS}
+              ".h": CPP_SMELLS, ".hpp": CPP_SMELLS,
+              **{suffix: JS_SMELLS for suffix, kind in EXTENSIONS.items() if kind == "js"}}
 
 
 def functions_indent(lines: list[str]) -> list[tuple[str, int, int]]:
@@ -102,44 +121,60 @@ def hot_path_warnings(suffix: str, name: str, body: list[str], first_line: int) 
     return warnings
 
 
+def find_functions(kind: str, text: str) -> tuple[list[tuple[str, int, int, int]], list[str]]:
+    """(name, first line, last line, length) of each function, and the lines to search for
+    smells."""
+    if kind == "js":
+        return functions_js(text)
+    lines = text.splitlines()
+    finder = functions_indent if kind == "indent" else functions_brace
+    return [(name, start, end, end - start + 1) for name, start, end in finder(lines)], lines
+
+
 def check_file(path: Path, max_function: int) -> dict:
-    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-    finder = functions_indent if EXTENSIONS[path.suffix] == "indent" else functions_brace
-    result = {"lines": len(lines), "problems": [], "warnings": []}
-    for name, start, end in finder(lines):
-        length = end - start + 1
+    text = path.read_text(encoding="utf-8", errors="replace")
+    kind, total = EXTENSIONS[path.suffix], len(text.splitlines())
+    functions, code = find_functions(kind, text)
+    hot = JS_HOT_FUNCTIONS if kind == "js" else HOT_FUNCTIONS
+    result = {"lines": total, "problems": [], "warnings": []}
+    for name, start, end, length in functions:
         where = f"{name} (line {start + 1}, {length} lines)"
         if length > max_function:
             result["problems"].append(f"function {where} exceeds {max_function}")
         elif length > SOFT_FUNCTION:
             result["warnings"].append(f"function {where} is over {SOFT_FUNCTION}; split it")
-        if name in HOT_FUNCTIONS:
-            result["warnings"] += hot_path_warnings(path.suffix, name, lines[start + 1:end + 1],
+        if name in hot:
+            result["warnings"] += hot_path_warnings(path.suffix, name, code[start + 1:end + 1],
                                                     start + 2)
-    if len(lines) > SOFT_FILE:
-        result["warnings"].append(f"{len(lines)} lines (over {SOFT_FILE}); split by responsibility")
+    if total > SOFT_FILE:
+        result["warnings"].append(f"{total} lines (over {SOFT_FILE}); split by responsibility")
     return result
 
 
+def is_source(name: str) -> bool:
+    return Path(name).suffix in EXTENSIONS and not name.endswith(GENERATED)
+
+
 def source_files(roots: list[Path]) -> list[Path]:
-    files = []
+    files = set()
     for root in roots:
-        candidates = [root] if root.is_file() else root.rglob("*")
-        for path in candidates:
-            rel = path.relative_to(root).parts if root.is_dir() else ()
-            if path.is_file() and path.suffix in EXTENSIONS and not SKIP_DIRS & set(rel[:-1]):
-                files.append(path)
+        if root.is_file():
+            files |= {root} if is_source(root.name) else set()
+            continue
+        for folder, subfolders, names in os.walk(root):
+            subfolders[:] = [d for d in subfolders if d not in SKIP_DIRS and d[0] != "."]
+            files |= {Path(folder) / name for name in names if is_source(name)}
     return sorted(files)
 
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("paths", nargs="+", help="source files or folders")
-    parser.add_argument("--max-file", type=int, default=1500)
+    parser.add_argument("--max-file", type=int, default=500)
     parser.add_argument("--max-function", type=int, default=120)
-    parser.add_argument("--baseline", help="JSON ratchet of files allowed over --max-file")
+    parser.add_argument("--baseline", help="JSON ratchet of old files allowed to fail")
     parser.add_argument("--write-baseline", action="store_true",
-                        help="write files currently over --max-file to --baseline and exit")
+                        help="write the files that fail now to --baseline and exit")
     parser.add_argument("--strict", action="store_true", help="treat warnings as problems")
     parser.add_argument("--json", action="store_true", help="print JSON")
     return parser.parse_args(argv)
@@ -154,12 +189,17 @@ def load_baseline(args) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def apply_ratchet(report: dict, baseline: dict, max_file: int) -> None:
+def apply_limits(report: dict, baseline: dict, max_file: int) -> None:
     for path, result in report.items():
-        allowed = baseline.get(path)
-        if result["lines"] > max_file and (allowed is None or result["lines"] > allowed):
-            limit = f"baseline {allowed}" if allowed is not None else f"limit {max_file}"
-            result["problems"].append(f"{result['lines']} lines exceed the {limit}")
+        lines, allowed = result["lines"], baseline.get(path)
+        if allowed is None:
+            if lines > max_file:
+                result["problems"].append(f"{lines} lines exceed the limit {max_file}")
+        elif lines > allowed:
+            result["problems"].append(f"{lines} lines exceed the baseline {allowed}")
+        else:  # an old file that has not grown: its long functions are known
+            result["warnings"] = result["problems"] + result["warnings"]
+            result["problems"] = []
 
 
 def print_report(report: dict, failing: dict, as_json: bool) -> None:
@@ -182,19 +222,20 @@ def main(argv: list[str] | None = None) -> int:
         if any(not r.exists() for r in roots):
             raise ValueError("a path does not exist")
         baseline = load_baseline(args)
-        report = {str(f): check_file(f, args.max_function) for f in source_files(roots)}
+        report = {f.as_posix(): check_file(f, args.max_function) for f in source_files(roots)}
     except (OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
+    apply_limits(report, baseline, args.max_file)
     if args.write_baseline:
-        over = {p: r["lines"] for p, r in report.items() if r["lines"] > args.max_file}
+        over = {p: r["lines"] for p, r in report.items() if r["problems"]}
         Path(args.baseline).write_text(json.dumps(over, indent=2, sort_keys=True) + "\n")
         print(f"Wrote {len(over)} file(s) to {args.baseline}.")
         return 0
-    apply_ratchet(report, baseline, args.max_file)
     failing = {p: r for p, r in report.items() if r["problems"] or (args.strict and r["warnings"])}
     print_report(report, failing, args.json)
     return 1 if failing else 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

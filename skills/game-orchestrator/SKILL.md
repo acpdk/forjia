@@ -127,7 +127,10 @@ recommended option and records with `"auto": true` (`decision-cards`).
    out `.forjia/`, shows nothing outside the owned paths of the tasks running. Run the cheap `accept`
    commands yourself. Append the report's `decisions` to `.forjia/decisions.json` with today's
    `date`, `"auto": true` and a `reason` (only you write that file), and turn `requests` into
-   new tasks (`orchestrate.py add`). Then `set ID review`.
+   new tasks (`orchestrate.py add`). Then `set ID review`: for a task that writes code it runs the
+   size check of `game-code-quality` on the owned files (`integration`: on the whole game) and
+   leaves the task `doing` when it fails; send the list to the same worker. Code a review sent
+   back needs `--note` with the root cause of each fix, from the report's `fixed`.
 6. **Review.** Start a fresh `game-reviewer` subagent (never the worker that built it) with the task, the
    report and the changed paths. For a designer, artist, audio or ui task, and for
    `soul-review`, also start a fresh `game-guardian` (the guardian role in
@@ -240,6 +243,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | One style | `python <skills>/game-soul/scripts/check_soul.py cohesion .forjia/soul/cohesion.json --bible docs/style-bible.md --levels docs/levels/progression.json` | exit 0 |
 | Style target (AAA with `visual_target: aaa`) | `forjia review visual-verdict` on the art direction's style test and on each level, run with `--target` the brief's `visual_target`, else its `style_family` (and `--references docs/style-references` when it holds images) | exit 0: every pillar scored with evidence and gap; `docs/final-review.md` gives the percent per level and the widest gaps |
 | Played to its end | `python <skills>/game-completion/scripts/check_completion.py play --root .` | exit 0: the bot reached the ending from the title; a tech demo or prototype showed each promised item |
+| Code stays maintainable | `python <skills>/game-code-quality/scripts/check_code_size.py . --baseline .forjia/code-size-baseline.json` (also run by `set ID review` on each code task) | exit 0: no file over 500 lines, no function over 120 |
 | Delivery gate | `python <skills>/release-checklist/scripts/delivery_gate.py --root .` (also run by `set final-review done` and `report`) | exit 0: every feature-qa case this delivery asks for green, music heard by the bot, the ending reached, CREDITS |
 | Report | `python scripts/orchestrate.py report ... --out docs/one-shot-report.md` | exit 0 |
 

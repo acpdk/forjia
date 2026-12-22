@@ -1,6 +1,6 @@
 # Engine rules
 
-Contents: Godot, Unity, Unreal, O3DE, CryEngine, testing pure logic per engine.
+Contents: Godot, Unity, Unreal, three.js, O3DE, CryEngine, testing pure logic per engine.
 
 ## Godot
 
@@ -58,6 +58,23 @@ Contents: Godot, Unity, Unreal, O3DE, CryEngine, testing pure logic per engine.
 - Avoid hard references that load huge asset chains; use soft references for optional content.
 - Automation tests for C++ logic; Functional Tests for in-level behaviour.
 
+## three.js
+
+- **`main.js` only starts the game.** One module per behaviour in `src/scripts/` (see
+  `engine-threejs`), grouped by feature (`src/scripts/player/`, `src/scripts/enemies/`). A single
+  file with the scene, the input, the enemies and the HUD is this engine's `GameManager`.
+- **Rules without three.** Damage, waves, inventory, state machines and saves are modules that do
+  not import `three` or touch the page, so Vitest runs them in Node with no browser.
+- **Tuning in JSON** or in one `*.config.js` per feature, never as numbers inside `update`.
+- **Shaders in their own files** (`src/shaders/water.js`, exporting the GLSL or TSL), not as long
+  strings inside game code.
+- **No `new` inside `update` or the render loop.** Keep scratch `Vector3`, `Quaternion` and
+  `Matrix4` objects at the top of the module and write into them with `set` and `copy`.
+- **Free what you create.** three.js does not free GPU memory for you: `dispose()` geometries,
+  materials, textures and render targets when their object leaves the game.
+- **Talk through events or `game.state`**, not by importing another feature's internals.
+- In TypeScript, `strict` on and no `any` at module borders.
+
 ## O3DE
 
 - Behaviour in components communicating through EBus or the event system; logic testable in
@@ -75,4 +92,5 @@ Contents: Godot, Unity, Unreal, O3DE, CryEngine, testing pure logic per engine.
 | Godot | `RefCounted` scripts or static functions | GUT / gdUnit4 headless (`forjia engine test`) |
 | Unity | Plain C# classes in a runtime assembly | Unity Test Framework EditMode |
 | Unreal | Plain C++ classes or `UObject`s without world | Automation tests (`forjia engine test`) |
+| three.js | Modules that do not import `three` | Vitest in Node (`forjia engine test`) |
 | O3DE | Plain C++ | The project's CTest suites |
