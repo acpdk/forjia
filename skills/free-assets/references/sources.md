@@ -9,7 +9,8 @@ free API key is noted. Licences change: re-read the asset's page or API record w
 | ambientCG | PBR materials, HDRIs, decals, models | CC0 | API, `fetch_free_assets.py ambientcg` |
 | Freesound | Sound effects and ambiences | Mixed; filter to CC0 | API with a free key (`FREESOUND_API_KEY`) |
 | Kenney | 2D sprites, UI packs, 3D kits, audio | CC0 | Direct ZIP download from each pack page on kenney.nl |
-| Quaternius | Low-poly 3D models and characters | CC0 | Direct ZIP download from quaternius.com |
+| Quaternius | Low-poly 3D models and characters | CC0 | Direct ZIP download from quaternius.com; 80 of its animated creatures come through `creature_model.py` (`model-sourcing`) |
+| MakeHuman | Realistic human body, clothes, hair, skins | CC0 | Through `human_model.py` (`model-sourcing`) |
 | Open Source 3D Assets | GLB models in a JSON registry (Polygonal Mind collections) | CC0 per collection; read `license` in `projects.json` | `fetch_free_assets.py search registry` and `get registry`; raw GitHub URLs |
 | Mesh2Motion | Animation library for human and animal skeletons, auto-rig tool | CC0 animations, MIT code | Animations from its GitHub repository; the rig tool runs in a browser or a desktop build, so a person uses it |
 | game-icons.net | 4,000+ SVG and PNG game icons | CC BY 3.0: credit "Lorc, Delapouite and contributors" | ZIP download from the site; credit in `THIRD_PARTY_NOTICES.md` |

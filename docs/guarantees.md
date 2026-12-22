@@ -481,6 +481,20 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_tech.py::test_levels_wait_for_the_world_they_stand_on
 - Not tested: whether the added skills make a better game, and whether the kickoff agent lists everything the game needs (D53)
 
+## G45. People and creatures come from real anatomy: free packs are checked against a fixed hash before use, a person is always dressed, and the files are valid, rigged and animated
+
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_a_changed_pack_is_refused
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_a_pack_never_writes_outside_its_folder
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_no_network_is_a_clear_error
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_compressed_buffers_decode
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_a_creature_is_resized_recoloured_and_animated
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_a_realistic_creature_has_fur
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_bad_creature_input_is_refused
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_every_person_recipe_is_a_valid_dressed_character
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_bad_person_specs_are_refused
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_a_clip_keeps_its_direction_on_another_skeleton
+- Not tested: whether a face looks real, the real packs in CI, and the import into Godot, Unity and Unreal (D54)
+
 ## G47. The plan, the skills, the flow and the command line fit together: every design file the flow asks for has a task that writes it before any code, every engine and store skill reaches the plans that need it, every file has an owner, and every quoted command exists
 
 - Test: tests/skills/test_plan_fits_together.py::test_every_design_file_is_made_before_the_first_code

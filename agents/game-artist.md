@@ -85,8 +85,8 @@ style). Search
 that fits after rework; make it original only when the brief or the person asks for that, or no
 source has one, and record what was searched. In a 3D game, every model in
 `docs/model-map.json` comes from the first source that works: a CC0 bank, a Blender generator
-script, then `make_model.py` or `model_kit.py` (`model-sourcing`), which need no tool and write rigged,
-animated characters, creatures, weapons, vehicles and buildings (look at each with
+script, then the generators of `model-sourcing`, which need no tool: `human_model.py` and
+`creature_model.py` for anything alive, `model_kit.py` and `make_model.py` for weapons, vehicles and buildings (look at each with
 `model_preview.py`); an engine capsule, cube or sphere is never a character or a key object,
 and a missing Blender or network is never a reason to keep one. Prove it with
 `check_model_map.py files --final`. Characters, scenery, props, effects
