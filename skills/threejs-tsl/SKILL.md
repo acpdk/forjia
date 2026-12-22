@@ -75,6 +75,7 @@ contract in `game-orchestrator`).
    For a realistic look start from `assets/realistic-pipeline.js` (screen-space GI and occlusion,
    stochastic reflections, volumetric fog, temporal anti-aliasing, bloom, grade) and read
    [realistic rendering](references/realistic-rendering.md) for tuning and for path-traced stills.
+   Every person in it goes through `assets/realistic-characters.js` (skin, hair, blinking, breath).
 7. **Scan**: `python scripts/tsl_check.py src/`.
 8. **Capture both backends**: run the game in a browser with WebGPU and once with
    `new THREE.WebGPURenderer({ forceWebGL: true })`; capture the same view from each
@@ -134,6 +135,8 @@ contract in `game-orchestrator`).
   runs on three.js 0.187.0.
 - `assets/realistic-pipeline.js`: `createRealisticPipeline()`, the whole frame of a realistic
   game with three quality presets; copy it into the game. Runs on three.js 0.187.0.
+- `assets/realistic-characters.js`: `dressCharacter()` and `Life` for the people of
+  `model-sourcing`'s `human_model.py`; copy it into the game. Runs on three.js 0.187.0.
 - `scripts/tsl_check.py`: run on the source folder after shader changes and before a release.
 - `references/realistic-rendering.md`: read for a realistic or AAA look in three.js: what the scene
   must bring, wiring, tuning, path tracing, large levels, captures without a GPU, known traps.

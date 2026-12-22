@@ -582,6 +582,13 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_audio_recordings.py::test_the_web_player_never_repeats_a_take_and_survives_a_missing_file
 - Not tested: whether the sounds are good to hear (D65)
 
+## G54. A person built for a near camera has its own painted skin, cloth and hair, shaded corners and a face that blinks, and no build falls back to the plain finish without being asked
+
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_a_close_person_is_painted_shaded_and_blinks
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_bad_close_specs_are_refused
+- Test: tests/skills/test_skill_model_sourcing_people.py::test_without_its_libraries_the_close_finish_stops_and_says_how_to_run
+- Not tested: how it looks and how fast it draws on a real graphics card; the first two tests need the model packs and are skipped in CI (D66)
+
 ## G55. A task of a run counts as reviewed or done only when the plan itself proved it: a true report, its commands passing and every judge's accept in this round
 
 - Test: tests/skills/test_task_gate.py::test_a_task_reaches_review_only_with_a_true_report

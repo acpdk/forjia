@@ -5,6 +5,7 @@ The tests that need the real packs (131 MB) are skipped when the cache has none.
 
 import base64
 import hashlib
+import importlib.util
 import io
 import json
 import math
@@ -32,6 +33,11 @@ LIMITS = {**mesh_limits({}), "triangles": 90000, "materials_per_mesh": 16}
 HERE = all((model_packs.pack_folder(n) / p["check"]).is_file()
            for n, p in model_packs.PACKS.items())
 needs_packs = pytest.mark.skipif(not HERE, reason="the free model packs are not in the cache")
+
+
+needs_close = pytest.mark.skipif(
+    not (HERE and importlib.util.find_spec("numpy") and importlib.util.find_spec("PIL")),
+    reason="the close finish needs the model packs, Pillow and numpy")
 
 
 def run(script, *args, cache=None):
@@ -217,7 +223,7 @@ def test_a_clip_keeps_its_direction_on_another_skeleton(tmp_path):
 def test_every_person_recipe_is_a_valid_dressed_character(tmp_path, name):
     out = tmp_path / f"{name}.glb"
     code, data = run("human_model.py", "build", SKILL / f"assets/people/{name}.json", "--out", out,
-                     "--texture", 128)
+                     "--texture", 128, "--finish", "plain")
     assert code == 0, data
     report, doc = gltf.analyse(out), document(out)
     assert gltf_problems(report, LIMITS) == []
@@ -233,7 +239,7 @@ def test_a_person_with_no_clothes_gets_them(tmp_path, age):
     spec, out = tmp_path / "a.json", tmp_path / "a.glb"
     spec.write_text(json.dumps({"male": 0, "age": age}), encoding="utf-8")
     code, data = run("human_model.py", "build", spec, "--out", out, "--clips", "idle",
-                     "--texture", 128)
+                     "--texture", 128, "--finish", "plain")
     assert code == 0, data
     names = " ".join(m["name"] for m in document(out)["materials"])
     assert "trousers" in names and "shirt" in names
@@ -250,5 +256,44 @@ def test_a_person_with_no_clothes_gets_them(tmp_path, age):
 def test_bad_person_specs_are_refused(tmp_path, spec, words):
     path = tmp_path / "a.json"
     path.write_text(json.dumps(spec), encoding="utf-8")
+    code, data = run("human_model.py", "build", path, "--out", tmp_path / "a.glb",
+                     "--finish", "plain")
+    assert code == 2 and words in data["summary"] and not (tmp_path / "a.glb").exists()
+
+
+@needs_close
+def test_a_close_person_is_painted_shaded_and_blinks(tmp_path):
+    out = tmp_path / "a.glb"
+    code, data = run("human_model.py", "build", SKILL / "assets/people/patient.json", "--out", out,
+                     "--clips", "idle", "--detail", 512)
+    assert code == 0, data
+    assert gltf_problems(gltf.analyse(out), LIMITS) == []
+    doc = document(out)
+    looks = {m["name"].split("_", 2)[2]: m for m in doc["materials"]}
+    for name in ("face", "skin", "hair", "wdg_mycenaean_tunic"):
+        assert "normalTexture" in looks[name] and "occlusionTexture" in looks[name], name
+    body, face = doc["meshes"]
+    assert face["extras"]["targetNames"] == ["blink", "talk", "scream"]
+    assert all(len(p["targets"]) == 3 for p in face["primitives"])
+    lids = doc["accessors"][face["primitives"][-1]["targets"][0]["POSITION"]]
+    assert 0.002 < max(abs(v) for v in lids["min"] + lids["max"]) < 0.03  # metres a lid moves
+    assert all("COLOR_0" in p["attributes"] for p in body["primitives"])
+
+
+@needs_close
+@pytest.mark.parametrize("spec, words", [
+    ({"skin_marks": {"scars": 1}}, "sockets"), ({"cloth": {"torn": 9}}, "torn"),
+    ({"hair_style": {"curl": 1}}, "length"), ({"faces": {"wink": 1}}, "wink"),
+    ({"outfit": "male_casualsuit05", "outfit_colour": {"sleeve": "#fff"}}, "top")])
+def test_bad_close_specs_are_refused(tmp_path, spec, words):
+    path = tmp_path / "a.json"
+    path.write_text(json.dumps(spec), encoding="utf-8")
     code, data = run("human_model.py", "build", path, "--out", tmp_path / "a.glb")
     assert code == 2 and words in data["summary"] and not (tmp_path / "a.glb").exists()
+
+
+def test_without_its_libraries_the_close_finish_stops_and_says_how_to_run(monkeypatch):
+    import model_close
+    monkeypatch.setattr(model_close, "np", None)
+    with pytest.raises(make_model.InputError, match="--with pillow --with numpy"):
+        model_close.ready()
