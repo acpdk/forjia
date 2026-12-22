@@ -248,9 +248,10 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play.py::test_web_bot_finishes_a_browser_level
 - Not tested: the Unity and Unreal bridges against a real editor or player build (D31)
 
-## G24. A visual review fails until every capture has a verdict on pose, proportions, lighting and style, and every failure says where
+## G24. A visual review fails until every capture has a verdict on pose, proportions, lighting, style, world and effects, and every failure says where
 
 - Test: tests/test_play.py::test_visual_review_measures_against_concept_and_keeps_verdicts
+- Test: tests/test_play.py::test_an_empty_place_or_a_game_without_effects_cannot_pass_in_silence
 - Not tested: whether the reviewer's eye is right; the measures are proxies and the verdict is an agent's (D32)
 
 ## G25. An unattended run resumes from its plan after any interruption, and computer use only replaces steps that have no command line
@@ -452,6 +453,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_set_dressing_dress_place.py::test_three_equal_crates_in_a_corner_are_refused
 - Test: tests/skills/test_set_dressing_dress_place.py::test_each_layout_mistake_is_found
 - Test: tests/skills/test_set_dressing_dress_place.py::test_a_place_without_a_story_is_refused
+- Test: tests/skills/test_set_dressing_dress_place.py::test_a_wide_or_fast_path_sees_further
 - Test: tests/skills/test_cinematography_lens_calc.py::test_the_plan_covers_the_moments_of_the_game
 - Test: tests/skills/test_cinematography_lens_calc.py::test_blur_while_playing_is_refused
 - Test: tests/skills/test_game_orchestrator.py::test_every_plan_dresses_its_places_and_films_the_whole_game
@@ -508,6 +510,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_art_2d_scenes.py::test_a_bad_vector_item_is_refused
 - Test: tests/skills/test_skill_art_2d_scenes.py::test_a_missing_browser_is_reported_and_keeps_the_svg
 - Test: tests/skills/test_skill_art_2d_scenes.py::test_a_hand_picked_ramp_and_ink_are_used_as_written
+- Test: tests/skills/test_skill_art_2d_scenes.py::test_a_long_stone_wall_does_not_repeat
 - Not tested: whether a scene looks good, the PNG files a browser makes from the SVG, and the import of the layers in an engine (D55)
 
 ## G47. Low poly, toon, voxel, papercraft, watercolour, hand-painted and anime games have a worked scene and a kit without downloads to prove their style before the asset set is made
@@ -560,3 +563,10 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_engine_groups.py::test_a_hidden_skill_can_still_be_found_and_read
 - Test: tests/test_engine_groups.py::test_the_plugin_lists_the_same_skills_as_install
 - Not tested: an agent choosing the engine in a real session (D62), and the three.js stack on a real WebGPU adapter or a phone (D60)
+
+## G52. A game shows effects while it is played: its sheet needs one for the player and one for the place, and an effect no bot run started fails the check
+
+- Test: tests/skills/test_vfx_check_vfx_sheet.py::test_a_player_without_effects_and_a_still_place_are_refused
+- Test: tests/skills/test_vfx_check_vfx_sheet.py::test_every_effect_must_start_in_a_bot_run
+- Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_every_effect_recipe_has_a_shape_and_the_guide_names_it
+- Not tested: whether an effect looks good or is seen on the screen, and the three.js kit in a real browser (D64)

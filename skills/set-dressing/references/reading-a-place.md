@@ -29,6 +29,10 @@ Ask, for each group:
 | Spaceship, bunker | the maintenance job with its open panel; personal things tied down; supplies by date | handholds with wear, tape, notes |
 | Forest path | a fallen trunk with its gap in the trees; the worn line people really walk; a stop with a view | broken branches at the right height |
 
+| Race track | the stand with its crowd and the thing they eat; the marshal's post with flags and tyres at the bend where karts go off; the pit with a wheel off; the farm the road cuts through (fence, hay, someone watching) | skid marks before the bends, a repaired barrier, arrows, cables of the lights |
+| Island, coast | the landing (pier, boat, nets, barrels); the house with its garden, washing and wood pile; the lookout with a bench; last year's shipwreck | the worn line between them, a sign, a lamp for the night boat |
+| Village, farm | the well or square; one trade per house shown outside its door; the field being worked now; animals and their fence | handcart on the way between two houses, scarecrow, a mended gap |
+
 ## Traces: one event a player can read
 
 - Order the clues along the player's way: result first, then cause, or the reverse. Two or three

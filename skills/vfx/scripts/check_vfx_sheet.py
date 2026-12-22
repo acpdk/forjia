@@ -14,6 +14,10 @@ Rules:
   popping out;
 - colour keys used by enemy or player gameplay effects are reserved: ambient and environment
   effects may not use them, so decoration never looks like danger;
+- the player's own actions show something (one effect or more with owner player) and the place
+  moves by itself (one ambient or environment effect or more);
+- with --played, every effect of the sheet was seen in a bot run: the game logs
+  {"event": "vfx", "id": "<effect>"} each time one starts;
 - the worst-case particle count (sum of max_particles x max_instances) stays within
   --budget when one is given.
 
@@ -67,6 +71,40 @@ def load(path: Path) -> list[dict]:
         return rows
 
 
+def played(paths: list[str]) -> set[str]:
+    """Ids of the `vfx` events in the events.jsonl files of bot runs."""
+    files = []
+    for raw in paths:
+        path = Path(raw)
+        found = sorted(path.rglob("events.jsonl")) if path.is_dir() else [path]
+        if not found or not found[0].is_file():
+            raise InputError(f"No events.jsonl in {raw}")
+        files += found
+    seen = set()
+    for file in files:
+        for number, line in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
+            try:
+                event = json.loads(line) if line.strip() else {}
+            except json.JSONDecodeError as exc:
+                raise InputError(f"{file} line {number}: {exc}") from exc
+            if isinstance(event, dict) and event.get("event") == "vfx":
+                seen.add(str(event.get("id")))
+    return seen
+
+
+def missing(rows: list[dict], seen: set[str] | None) -> list[str]:
+    """What a game without effects lacks: an answer to the player, a moving place, a real play."""
+    problems = []
+    if not any(r["owner"] == "player" for r in rows):
+        problems.append("no effect has owner player: moving, acting and landing show nothing")
+    if not any(r["role"] in DECORATIVE for r in rows):
+        problems.append("no ambient or environment effect: the place stands still")
+    if seen is not None:
+        problems += [f"{r['effect']}: never played in the bot runs (no vfx event with this id)"
+                     for r in rows if r["effect"] not in seen]
+    return problems
+
+
 def analyse(rows: list[dict], budget: int | None) -> tuple[list[str], list[str], dict]:
     problems, warnings = [], []
     reserved = {r["colour_key"] for r in rows
@@ -117,10 +155,14 @@ def main(argv: list[str] | None = None) -> int:
                                      epilog="Exit codes: 0 pass, 1 problems found, 2 bad input.")
     parser.add_argument("table", help="VFX sheet CSV")
     parser.add_argument("--budget", type=int, help="max particles alive at once, worst case")
+    parser.add_argument("--played", nargs="+", metavar="RUN",
+                        help="bot run folders or events.jsonl files that must show every effect")
     parser.add_argument("--json", action="store_true", help="print one JSON object")
     args = parser.parse_args(argv)
     try:
-        problems, warnings, stats = analyse(load(Path(args.table)), args.budget)
+        rows = load(Path(args.table))
+        problems, warnings, stats = analyse(rows, args.budget)
+        problems += missing(rows, played(args.played) if args.played else None)
     except InputError as exc:
         return emit(args.json, False, str(exc), {}, [], 2)
     ok = not problems

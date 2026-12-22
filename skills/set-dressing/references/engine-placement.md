@@ -46,6 +46,11 @@ export function dress(scene, placed, models, groundAt) {
 }
 ```
 
+On ground made by a height function `groundAt` is that function; a large thing takes the lowest
+height under its corners, with a plinth or posts that reach down. With no `.glb` for a prop, a
+function of the style kit (`art-style-profiles`, `world-kit.js`) that adds its shapes to one merged
+mesh is as good as a model: `models[p.model](kit, matrix, p.variant)`.
+
 Use `InstancedMesh` when a model and variant appears more than about ten times (common practice).
 
 ## Wear

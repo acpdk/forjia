@@ -1,6 +1,6 @@
 # Rubric
 
-Contents: pose, proportions, lighting, style, writing a verdict.
+Contents: pose, proportions, lighting, style, world, effects, writing a verdict.
 
 Judge each item against the concept panel of the sheet, the character sheet in
 `docs/characters/` and `docs/style-bible.md`, never against the previous build.
@@ -41,6 +41,29 @@ Fail when you see any of these:
 - Shapes, edges, line weight and materials of the bible's style family.
 - Nothing that looks like a stock asset or another game (judged in depth by `game-soul`).
 
+## World
+
+Is the place in use? Fail when:
+
+- Everything in the frame is ground, road, rocks, plants and markers. Good trees do not fill a place.
+- A third of the ground or more is one bare stretch and nothing says why (common practice).
+- The same tile, stone, tree or crate repeats in a pattern you can point at.
+- One landmark stands alone and nothing at its foot shows who uses it.
+
+A `pass` names, in `note`, three or more things that someone made, left or uses. `n/a` for a menu, a
+character sheet or a style that is empty on purpose (minimal, silhouette), with the reason.
+
+## Effects
+
+Does the game answer the player? Judge a capture taken while the main action happens (moving fast,
+hitting, collecting), not a standing pose. Fail when:
+
+- The player moves, lands, hits or collects and nothing appears where it touches.
+- An effect looks borrowed: soft round sprites in a drawn, low-poly or pixel world.
+- Nothing in the place moves by itself (compare two captures one second apart).
+
+A `pass` names the effect and what caused it. `n/a` for a menu, or before the effects task has run.
+
 ## Writing a verdict
 
 ```json
@@ -48,7 +71,9 @@ Fail when you see any of these:
   "pose": {"result": "fail", "where": "keeper, left arm", "note": "elbow bends backward in the lantern-raise frame"},
   "proportions": {"result": "pass", "note": ""},
   "lighting": {"result": "pass", "note": "darker than concept on purpose: storm variant in the bible"},
-  "style": {"result": "pass", "note": ""}
+  "style": {"result": "pass", "note": ""},
+  "world": {"result": "pass", "note": "net rack, two boats, a stove with a pot, washing line"},
+  "effects": {"result": "fail", "where": "keeper's feet", "note": "runs through mud with no splash"}
 }
 ```
 

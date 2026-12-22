@@ -39,3 +39,31 @@ def test_bad_number_exits_2(tmp_path):
     path = tmp_path / "vfx.csv"
     path.write_text(HEADER + "a,hit,player,x,0,0,1,1,c\n", encoding="utf-8")
     assert run(path)[0] == 2
+
+
+def test_a_player_without_effects_and_a_still_place_are_refused(tmp_path):
+    path = tmp_path / "vfx.csv"
+    path.write_text(HEADER + "slam,hit,enemy,0,100,400,10,1,enemy-red\n", encoding="utf-8")
+    code, out = run(path)
+    text = "\n".join(out["data"]["problems"])
+    assert code == 1 and "no effect has owner player" in text and "stands still" in text
+
+
+def test_every_effect_must_start_in_a_bot_run(tmp_path):
+    path, runs = tmp_path / "vfx.csv", tmp_path / "runs" / "level-01"
+    path.write_text(HEADER + "step_dust,environment,player,0,0,300,5,4,dust\n"
+                    + "chimney_smoke,ambient,world,0,0,0,8,3,smoke\n", encoding="utf-8")
+    runs.mkdir(parents=True)
+    log = runs / "events.jsonl"
+    log.write_text('{"event": "vfx", "run": "run-1", "t": 1.2, "id": "step_dust"}\n'
+                   '{"event": "run_end", "result": "win"}\n',
+                   encoding="utf-8")
+    code, out = run(path, "--played", str(tmp_path / "runs"))
+    assert code == 1
+    assert out["data"]["problems"] == ["chimney_smoke: never played in the bot runs (no vfx event "
+                                       "with this id)"]
+    log.write_text(log.read_text(encoding="utf-8") +
+                   '{"event": "vfx", "run": "run-1", "t": 1.2, "id": "chimney_smoke"}\n',
+                   encoding="utf-8")
+    assert run(path, "--played", str(log))[0] == 0
+    assert run(path, "--played", str(tmp_path / "none"))[0] == 2

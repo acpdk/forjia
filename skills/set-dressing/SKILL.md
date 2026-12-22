@@ -53,6 +53,8 @@ true`.
 1. **Write the place's story** in three facts: `who` uses it and for what, what `happened` lately,
    what is true `now`. Facts, not moods: "she covered half the delivery and ran inside", not "a
    mysterious alley". Every object below must come from one of them.
+   Trees, grass, flowers, rocks, road and markers are the land, not the dressing: a place that
+   has only those is still empty.
 2. **List groups, not objects.** A group is what one person left in one spot for one reason (`why`).
    Read `references/reading-a-place.md` for groups by type of place. Three to six groups per
    screen-sized space (common practice), one with `"trace": true` that shows what happened.
@@ -62,6 +64,11 @@ true`.
    appears twice real `variants`: open, broken, covered, half full, another colour.
 4. **Write the wear** with its cause: where hands push, feet pass, water runs, things rub, sun
    fades. Wear without a cause looks like noise. Three or more per place.
+   On open land (an island, a race track, a village, a valley) walk the main path as the game's
+   camera sees it and place a group wherever a view shows no made thing in its near or middle
+   ground. `"reach"` on a path is how far from its edge a group still fills the view: 6 m on foot
+   in a street (the default), about 12 in open country, about 25 from a fast vehicle (common
+   practice). Big made things (houses, stands, bridges, boats) are the anchors of these groups.
 5. **Protect play**: list `paths` with their walking width, doors as short paths, `fixed` things
    already in the level, and `rest` areas that stay empty on purpose (around the goal, the fight,
    the landmark).
@@ -75,7 +82,8 @@ true`.
 8. **Adjust by eye from the game's camera**, then export the positions in the same format and run
    `python scripts/dress_place.py check SPEC.json EXPORTED.json`. Fix the spec, not the check.
 9. **Capture** one wide view and one near view of the trace. A reviewer who has not read the spec
-   says who uses the place and what happened. Wrong or "nothing" → fewer, clearer things in the
+   says who uses the place and what happened. On open land capture every 5 s of play along the
+   path instead, and look at the emptiest one. Wrong or "nothing" → fewer, clearer things in the
    trace group, and light on it (`lighting-and-mood`).
 
 In a 2D game do steps 1 to 5 and 9 on the background and foreground layers: the same story, groups,
@@ -116,6 +124,8 @@ In the first, playable delivery dress what the main path shows. Side areas wait 
 
 ## Gotchas
 
+- "The scenery is done" and it is forest, hills and a landmark → plants were counted as dressing →
+  name three made things in each view; if you cannot, add a group there.
 - Three equal crates in a corner → a crate is the first idea of every model → ask who left them;
   one open crate, a cover, packing straw and a tool say more than three crates.
 - Copies turned by random degrees still look like copies → turning is not a variant → change state:

@@ -19,6 +19,7 @@ from forjia.env.tools import locate
 from forjia.play import route as routes
 from forjia.play.brain import Bot
 from forjia.play.session import BridgeError, Session
+from forjia.review.visual import RUBRIC
 
 FIXTURE = Path(__file__).parent / "fixtures" / "godot_bot"
 ROUTE = {
@@ -507,7 +508,9 @@ def test_visual_review_measures_against_concept_and_keeps_verdicts(tmp_path, for
         "pose": {"result": "n/a", "note": "no character in the shot"},
         "proportions": {"result": "n/a", "note": "no character in the shot"},
         "lighting": {"result": "fail", "where": "whole frame", "note": "sky blown out"},
-        "style": {"result": "pass"}}
+        "style": {"result": "pass"},
+        "world": {"result": "pass", "note": "well, cart and washing line in the square"},
+        "effects": {"result": "pass", "note": "dust where the hero lands"}}
     review.write_text(json.dumps(document), encoding="utf-8")
     code, envelope = forjia("review", "visual-verdict", review)
     assert code == 1 and "lighting fails at whole frame" in envelope["data"]["problems"][0]
@@ -523,6 +526,30 @@ def test_visual_review_measures_against_concept_and_keeps_verdicts(tmp_path, for
     assert (out / "sheet-level-01-start.jpg").is_file()
 
 
+def test_an_empty_place_or_a_game_without_effects_cannot_pass_in_silence(tmp_path, forjia):
+    review = tmp_path / "review.json"
+
+    def verdict(world, effects):
+        verdicts = {item: {"result": "pass"} for item in RUBRIC}
+        verdicts |= {"world": world, "effects": effects}
+        review.write_text(json.dumps({"captures": [{"capture": "lap.png", "verdicts": verdicts}]}),
+                          encoding="utf-8")
+        return forjia("review", "visual-verdict", review)
+
+    seen = {"result": "pass", "note": "stand, hay bales and a tractor"}
+    smoke = {"result": "pass", "note": "tyre smoke while sliding"}
+    assert verdict(seen, smoke)[0] == 0
+    code, envelope = verdict({"result": "pass"}, {"result": "pass", "note": " "})
+    problems = "\n".join(envelope["data"]["problems"])
+    assert code == 1 and "world passed without evidence" in problems
+    assert "effects passed without evidence" in problems
+    empty = {"result": "fail", "where": "both verges", "note": "trees only"}
+    code, envelope = verdict(empty, smoke)
+    assert code == 1 and "world fails at both verges" in envelope["data"]["problems"][0]
+    code, envelope = verdict(seen, {"result": "n/a", "note": "effects task not run yet"})
+    assert code == 0 and "no capture shows an effect" in envelope["warnings"][0]
+
+
 def test_visual_target_scores_need_gaps_and_respect_measured_caps(tmp_path, forjia):
     pytest.importorskip("PIL.Image")
     shots = tmp_path / "shots"
@@ -536,7 +563,7 @@ def test_visual_target_scores_need_gaps_and_respect_measured_caps(tmp_path, forj
     assert set(entry["target"]["scores"]) == set(document["target"]["dimensions"])
     assert entry["target"]["measured"]["edge_share"] < 0.18
     entry["verdicts"] = {item: {"result": "n/a", "note": "test frame"}
-                         for item in ("pose", "proportions", "lighting", "style")}
+                         for item in RUBRIC}
     review.write_text(json.dumps(document), encoding="utf-8")
     code, envelope = forjia("review", "visual-verdict", review)
     assert code == 1 and any("no detail score" in p for p in envelope["data"]["problems"])
@@ -581,7 +608,7 @@ def test_every_style_family_is_a_target_with_its_own_caps(tmp_path, forjia):
     assert entry["target"]["measured"]["colours"] == 2
     assert entry["target"]["measured"]["grid_scale"] == 4
     entry["verdicts"] = {item: {"result": "n/a", "note": "test frame"}
-                         for item in ("pose", "proportions", "lighting", "style")}
+                         for item in RUBRIC}
     scores = {dim: {"score": 3, "evidence": "a two-colour checker", "gap": "everything"}
               for dim in document["target"]["dimensions"]}
     entry["target"]["scores"] = scores
@@ -593,7 +620,7 @@ def test_every_style_family_is_a_target_with_its_own_caps(tmp_path, forjia):
     document = json.loads(review.read_text(encoding="utf-8"))
     entry = document["captures"][0]
     entry["verdicts"] = {item: {"result": "n/a", "note": "test frame"}
-                         for item in ("pose", "proportions", "lighting", "style")}
+                         for item in RUBRIC}
     entry["target"]["scores"] = {dim: {"score": 3, "evidence": "red and blue halves",
                                        "gap": "no grain"}
                                  for dim in document["target"]["dimensions"]}
@@ -620,7 +647,7 @@ def test_the_persons_references_replace_the_default_caps(tmp_path, forjia):
     entry = document["captures"][0]
     assert entry["target"]["measured"]["value_spread"] < 0.59
     entry["verdicts"] = {item: {"result": "n/a", "note": "test frame"}
-                         for item in ("pose", "proportions", "lighting", "style")}
+                         for item in RUBRIC}
     entry["target"]["scores"] = {dim: {"score": 3, "evidence": "two grey halves",
                                        "gap": "no light"}
                                  for dim in document["target"]["dimensions"]}

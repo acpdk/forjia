@@ -82,7 +82,7 @@ def test_each_layout_mistake_is_found(tmp_path, placed):
     grid = [{"id": f"p{i}", "model": f"m{i}", "tier": "small", "size": [0.1, 0.1, 0.1], "yaw": 0,
              "pos": [-2.1 + 1.05 * (i % 5), 0, -8.5 + 1.2 * (i // 5)]} for i in range(40)]
     assert "spread evenly" in problems(tmp_path, SPEC, grid)
-    at_the_entrance = [dict(placed[0], pos=[-1.8, 0, 1.0])]
+    at_the_entrance = [dict(placed[0], pos=[-1.8, 0, 2.5])]
     assert "path lane is bare around" in problems(tmp_path, SPEC, at_the_entrance)
 
 
@@ -114,3 +114,15 @@ def test_the_plan_is_drawn_from_above(tmp_path, placed):
                   save(tmp_path / "p.json", {"placed": placed}), "--out", out_file)
     assert code == 0
     assert out_file.read_text(encoding="utf-8").count("<title>") == len(placed)
+
+
+def test_a_wide_or_fast_path_sees_further(tmp_path, placed):
+    spec = copy.deepcopy(SPEC)
+    spec["paths"] = [{"id": "track", "points": [[0, 40], [60, 40]], "width": 10}]
+    far = [dict(p, pos=[p["pos"][0], p["pos"][1], p["pos"][2] + 24]) for p in placed]
+    assert "path track is bare around" in problems(tmp_path, spec, far)
+    spec["paths"][0]["reach"] = 80
+    assert "is bare" not in problems(tmp_path, spec, far)
+    spec["paths"][0]["reach"] = 0
+    assert run("check", save(tmp_path / "s.json", spec),
+               save(tmp_path / "p.json", {"placed": far}))[0] == 2

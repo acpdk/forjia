@@ -357,7 +357,12 @@ export function atmosphere(
                 .replace('#include <common>', '#include <common>\nvarying vec3 vAir;')
                 .replace(
                     '#include <project_vertex>',
-                    '#include <project_vertex>\nvAir=(modelMatrix*vec4(transformed,1.)).xyz;',
+                    `#include <project_vertex>
+          vec4 aAt=vec4(transformed,1.);
+          #ifdef USE_INSTANCING
+            aAt=instanceMatrix*aAt;
+          #endif
+          vAir=(modelMatrix*aAt).xyz;`,
                 );
             s.fragmentShader = s.fragmentShader
                 .replace('#include <common>', `#include <common>\nvarying vec3 vAir; ${air}`)

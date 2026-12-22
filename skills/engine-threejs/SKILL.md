@@ -145,6 +145,7 @@ bot run stands in for the person.
 | Capture non-blank | `forjia engine capture --scene NAME` | PNG exists, `data.blank` is false, the image shows the change |
 | Logs clean | `forjia engine logs --since 30m` | `errors` empty; warnings explained |
 | Tests pass | `forjia engine test` | `failed` = 0 and `passed` > 0 |
+| Neither empty nor still | Captures during play, then `forjia review visual` and `visual-verdict` (`visual-review`) | exit 0: made things in every view (`set-dressing`), an effect for what the player does (`vfx`, `fx-kit.js`) |
 
 ## Gotchas
 

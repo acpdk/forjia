@@ -84,6 +84,7 @@ hand-drawn `shape` in place of a generated kind, or a free pack (`free-assets`) 
 |---|---|
 | A flat single-colour sky | Bands of one ramp, dither only where two bands meet |
 | Clouds or trees like one lump | Lit rim that follows the outline, a few inner rims, a flat base |
+| A stone wall that repeats like wallpaper | Stones of four sizes with soil between them (`ground` of `rocks` does it); a different `seed` per block; no two blocks side by side of the same height and material |
 | Noise on every brick | Most blocks share one shade; about one in ten differs |
 | Character of three equal parts | One huge part, one long part, small limbs; see the sprite kit spec |
 | Colours made by darkening one hue | Hand-picked ramps: shadows go to blue or purple, lights to yellow |

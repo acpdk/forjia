@@ -16,7 +16,7 @@ COPY_DISTANCE = 4.0    # two equal copies this close are seen together
 COPY_YAW = 20.0        # and read as copies when their turn differs by less than this
 MAX_SHARE = 0.35       # of the large and medium things that may be one model
 EVEN_SPREAD = 1.2      # Clark-Evans ratio: 1 is random, 2.15 a perfect hexagonal grid
-BARE_REACH = 6.0       # a walk this far from anything placed reads as empty
+BARE_REACH = 6.0       # a walk whose edge is this far from anything placed reads as empty
 MIN_WEAR = 3
 TOUCH = 0.03           # overlap in metres that still counts as touching
 
@@ -159,8 +159,9 @@ def layout_problems(spec: dict, items: list[dict]) -> tuple[list[str], dict]:
                          "leave things in groups with empty floor between them")
     for path in spec.get("paths", []):
         found += [f"{p['id']} blocks the path {path['id']}" for p in items if blocks(p, path)]
+        reach = path["width"] / 2 + path.get("reach", BARE_REACH)
         bare = [(x, z) for x, z in walk_points(path, 1.0)
-                if all(footprint_distance(p, x, z) > BARE_REACH for p in items)
+                if all(footprint_distance(p, x, z) > reach for p in items)
                 and not any(math.dist((x, z), r["at"]) <= r["radius"]
                             for r in spec.get("rest", []))]
         if bare:
