@@ -515,7 +515,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_the_skill_leads_to_the_kit
 - Not tested: the picture, its speed on a real graphics card, and any engine but three.js (D56)
 
-## G47. The plan, the skills, the flow and the command line fit together: every design file the flow asks for has a task that writes it before any code, every engine and store skill reaches the plans that need it, every file has an owner, and every quoted command exists
+## G49. The plan, the skills, the flow and the command line fit together: every design file the flow asks for has a task that writes it before any code, every engine and store skill reaches the plans that need it, every file has an owner, and every quoted command exists
 
 - Test: tests/skills/test_plan_fits_together.py::test_every_design_file_is_made_before_the_first_code
 - Test: tests/skills/test_plan_fits_together.py::test_the_list_above_is_the_flow_design_stage
@@ -530,4 +530,4 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_plan_fits_together.py::test_every_script_a_skill_names_exists
 - Test: tests/test_flow.py::test_a_folder_with_code_is_never_locked_by_a_prompt
 - Test: tests/test_flow.py::test_a_game_request_marks_the_folder
-- Not tested: whether the skills a task loads give a better game in a real run, and flags of skill scripts, which the tests do not read (D56)
+- Not tested: whether the skills a task loads give a better game in a real run, and flags of skill scripts, which the tests do not read (D58)
