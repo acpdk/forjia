@@ -12,6 +12,11 @@ Contents: engine setups, ray-cast suspension, tyre curve, assists, starting numb
 | three.js | No vehicle in three.js; use a physics library | Rapier (`DynamicRayCastVehicleController`) or cannon-es (`RaycastVehicle`) |
 | Bevy | Physics crate (Avian or Rapier) plus own ray-cast wheels | Ray casts per wheel in a fixed-update system |
 
+With Rapier, measure speed as the body's velocity along its nose
+(`forward.dot(body.linvel())`). In a kart test on 2026-12-22,
+`currentVehicleSpeed()` changed sign with the direction the kart faced, so a speed limit built on
+it stopped working.
+
 ## Ray-cast suspension (per wheel, per physics step)
 
 ```text

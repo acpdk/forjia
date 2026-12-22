@@ -50,6 +50,8 @@ function serve(root) {
     let file = path.resolve(base, '.' + decodeURIComponent(url.pathname));
     if (!file.startsWith(base)) { res.writeHead(403).end(); return; }
     if (existsSync(file) && statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    // A full Chrome asks for this icon by itself; its absence is not an error of the game.
+    if (url.pathname === '/favicon.ico' && !existsSync(file)) { res.writeHead(204).end(); return; }
     if (!existsSync(file)) { res.writeHead(404).end(); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
     createReadStream(file).pipe(res);
@@ -100,7 +102,11 @@ if (!/^https?:\/\//.test(url)) {
   fail('only local URLs (127.0.0.1 or localhost) are played');
 }
 
-const browser = await playwright.chromium.launch();
+// The same browser and software renderer as `forjia engine run`.
+const browser = await playwright.chromium.launch({
+  executablePath: process.env.FORJIA_CHROMIUM || undefined,
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+});
 const context = await browser.newContext({
   viewport: { width: 1280, height: 720 },
   ...(opts.video ? { recordVideo: { dir: opts.video, size: { width: 1280, height: 720 } } } : {}),

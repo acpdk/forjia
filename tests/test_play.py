@@ -174,6 +174,8 @@ def test_valid_route_has_no_problems():
     ({"goal": None}, "goal is required"),
     ({"steps": [{"press": "jump"}]}, "not one of the route's controls"),
     ({"controls": {"move": ["a", "b"]}, "steps": [{"talk": "npc:x"}]}, "talk needs"),
+    ({"steps": [{"hold": [["move_right", "jump"], 1]}]}, "controls of the route"),
+    ({"steps": [{"hold": [[], 1]}]}, "controls of the route"),
     ({"policy": "single"}, "single-action route needs"),
     ({"steps": [{"go": "npc:x", "press": "interact"}]}, "exactly one operation"),
 ])
@@ -206,6 +208,12 @@ def test_scripted_route_wins_and_logs_the_bot_run_format(tmp_path):
 def test_rotated_controls_are_learned_by_calibration(tmp_path):
     result = play(tmp_path, ROUTE, rotate=90)
     assert result["outcome"] == "win", result
+
+
+def test_hold_presses_several_controls_at_once(tmp_path):
+    route = {**ROUTE, "goal": {"player.position": [60.0, 60.0]},
+             "steps": [{"hold": [["move_right", "move_down"], 0.5]}]}
+    assert play(tmp_path, route)["outcome"] == "win"
 
 
 def test_a_wall_makes_the_bot_stuck_with_the_failed_step(tmp_path):
@@ -442,6 +450,30 @@ def test_web_bot_finishes_a_browser_level(tmp_path, forjia):
     code, envelope = forjia("play", "run", route, "--engine", "web", "--project", project,
                             "--out", tmp_path / "run")
     assert code == 0, envelope
+
+
+@pytest.mark.skipif(_global_playwright() is None, reason="node and Playwright not installed")
+def test_the_web_bot_uses_the_browser_of_forjia_chromium(tmp_path, forjia, monkeypatch):
+    # `engine run` obeyed the variable and `play run` did not, so a machine with its own Chrome
+    # could run a game and not play it.
+    used = tmp_path / "used"
+    browser = tmp_path / "chrome.sh"
+    browser.write_text(f"#!/bin/sh\ntouch '{used}'\nexit 1\n", encoding="utf-8")
+    browser.chmod(0o755)
+    monkeypatch.setenv("FORJIA_CHROMIUM", str(browser))
+    project = tmp_path / "web"
+    (project / "dist").mkdir(parents=True)
+    (project / "dist" / "index.html").write_text(WEB_GAME, encoding="utf-8")
+    (project / "node_modules").mkdir()
+    (project / "node_modules" / "playwright").symlink_to(_global_playwright())
+    route = project / "route.json"
+    route.write_text(json.dumps({
+        "level": "level-01", "start": "index.html", "goal": {"level.complete": True},
+        "controls": {"move": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]},
+        "steps": [{"go": "exit:door"}]}), encoding="utf-8")
+    code, _ = forjia("play", "run", route, "--engine", "web", "--project", project,
+                     "--out", tmp_path / "run")
+    assert code != 0 and used.exists()
 
 
 def _image(path: Path, colour, size=(320, 180), band=None):

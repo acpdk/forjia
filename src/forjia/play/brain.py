@@ -27,6 +27,7 @@ import math
 import random
 from pathlib import Path
 
+from forjia.play.route import held_controls
 from forjia.play.session import BridgeError
 
 CALIBRATE_S = 0.3
@@ -419,7 +420,7 @@ class Bot:
                 self.press(arg)
             elif op == "hold":
                 for _ in range(self.ticks(float(arg[1]))):
-                    self.tick(hold={arg[0]: 1.0})
+                    self.tick(hold=dict.fromkeys(held_controls(arg[0]), 1.0))
                 self.tick()
             elif op == "wait":
                 self.wait(arg, limit, f"step {index + 1}")

@@ -10,7 +10,8 @@ simcade or sim).
 
 Per axle, the corner mass is the axle load divided by two; natural frequency
 f = sqrt(k / m) / 2 pi and damping ratio z = c / (2 sqrt(k m)). The check fails when:
-- f is outside the feel's range (arcade and simcade 1.0-3.0 Hz, sim 1.0-5.0 Hz);
+- f is outside the feel's range (simcade 1.0-3.0 Hz; arcade, which covers karts, and
+  sim 1.0-5.0 Hz);
 - z is under 0.1 (bounces) or over 1.0 (overdamped, harsh);
 - omega x dt is over 0.5 at the physics tick (the spring is too stiff for the step);
 - the static stability factor track / (2 h) is at or under the tyre friction (rolls over before
@@ -34,7 +35,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 NUMBERS = ("mass_kg", "wheelbase_m", "track_m", "cg_height_m", "cg_behind_front_m",
            "tire_mu", "physics_hz", "max_speed_kmh")
-FREQ_RANGE = {"arcade": (1.0, 3.0), "simcade": (1.0, 3.0), "sim": (1.0, 5.0)}
+FREQ_RANGE = {"arcade": (1.0, 5.0), "simcade": (1.0, 3.0), "sim": (1.0, 5.0)}
 OMEGA_DT_MAX = 0.5  # common practice for semi-implicit spring integration
 STEP_MAX_M = 1.0
 

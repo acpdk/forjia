@@ -74,6 +74,12 @@ def control_names(controls: dict) -> set[str]:
     return names
 
 
+def held_controls(value) -> list[str]:
+    """The controls a `hold` step presses together: one name or a list of names."""
+    names = value if isinstance(value, list) else [value]
+    return names if all(isinstance(n, str) for n in names) else []
+
+
 def _controls_problems(controls, walks: bool) -> list[str]:
     if not isinstance(controls, dict) or not controls:
         return ["controls: give at least the move controls, e.g. "
@@ -123,9 +129,10 @@ def _step_problems(index: int, step, controls: dict) -> list[str]:
         if arg not in names:
             return [f"{where}: '{arg}' is not one of the route's controls"]
     elif op == "hold":
-        if not (isinstance(arg, list) and len(arg) == 2 and arg[0] in names
-                and _number(arg[1], 0.01, 600)):
-            return [f"{where}: hold takes [control, seconds] with a control of the route"]
+        if not (isinstance(arg, list) and len(arg) == 2 and _number(arg[1], 0.01, 600)
+                and held_controls(arg[0]) and set(held_controls(arg[0])) <= names):
+            return [f"{where}: hold takes [control, seconds] or [[control, control], seconds] "
+                    "with controls of the route"]
     elif op in ("wait", "expect"):
         if not _flat(arg):
             return [f"{where}: {op} takes a flat object of state keys and values"]

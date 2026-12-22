@@ -32,7 +32,7 @@ that step, `note` is free text.
 | `go` | `{"go": "npc:keeper"}`, `{"go": [12, 0, 4]}` | Walks to a target id from `forjia_targets()` or a position, steering with the move controls. |
 | `talk` | `{"talk": "npc:keeper"}` | Walks there, presses `interact`, and keeps pressing while `dialogue.open` is true. |
 | `press` | `{"press": "jump"}` | Taps a control for one tick. |
-| `hold` | `{"hold": ["move_right", 1.5]}` | Holds a control for that many seconds (runs, charged jumps). |
+| `hold` | `{"hold": ["move_right", 1.5]}` | Holds a control for that many seconds (runs, charged jumps). A list holds several at once: `{"hold": [["move_right", "jump"], 0.4]}` is a running jump. |
 | `wait` | `{"wait": {"door.open": true}, "timeout_s": 10}` | Waits for state (a cutscene, an elevator); stuck if it never comes. |
 | `expect` | `{"expect": {"quest.keeper": "done"}}` | The state must already hold; otherwise the run fails at that step. |
 | `capture` | `{"capture": "after-keeper"}` | Saves `captures/after-keeper.png` (needs `--render`). |
