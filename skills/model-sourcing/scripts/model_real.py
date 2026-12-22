@@ -8,6 +8,7 @@ vertex colours, so a model keeps few materials. Not a command.
 from __future__ import annotations
 
 import itertools
+import json
 import math
 import random
 import zlib
@@ -244,7 +245,8 @@ class Materials:
                              f"{', '.join(model_surface.SURFACES)}")
         for key, top in (("rough", 1), ("metal", 1), ("alpha", 1), ("bump", 4), ("tile", 100)):
             if key in entry and (not isinstance(entry[key], (int, float))
-                                 or not 0 <= entry[key] <= top or (key == "tile" and not entry[key])):
+                                 or not 0 <= entry[key] <= top
+                                 or (key == "tile" and not entry[key])):
                 raise InputError(f"material {name}: {key} is a number from 0 to {top}")
 
     def key(self, stem: str, glow: bool) -> str:
@@ -265,6 +267,14 @@ def build_gltf(name: str, mesh, rig, cells: dict, animations: dict, materials: M
     groups: dict[str, list] = {}
     for tri in mesh.tris:
         groups.setdefault(cells[tri[3]][0], []).append(tri)
+    # one material per surface, whatever the colours: every material is one more draw call.
+    # What gives light keeps its own, because vertex colours do not tint it.
+    merged: dict[tuple, list] = {}
+    for key, tris in groups.items():
+        surface, stem, glow = key.split("|")
+        own = stem if glow or surface == "gem" else ""
+        merged.setdefault((surface, json.dumps(materials.entries[key], sort_keys=True), own),
+                          []).append((key, tris))
     out = base.Builder()
     doc = {"asset": {"version": "2.0", "generator": "forjia model-sourcing model_kit.py"},
            "scene": 0, "scenes": [{"name": name, "nodes": [0]}],
@@ -273,16 +283,20 @@ def build_gltf(name: str, mesh, rig, cells: dict, animations: dict, materials: M
                          "wrapS": 10497, "wrapT": 10497}], "images": []}
     pictures: dict[tuple, int] = {}
     primitives = []
-    for key, tris in groups.items():
-        surface, stem, glow = key.split("|")
-        entry = materials.entries[key]
-        # the brightest shade in use is the material's colour; the others are darker vertices
-        shades = {t[3]: linear(cells[t[3]][1]) for t in tris}
-        factor = tuple(max(1e-3, *(s[a] for s in shades.values())) for a in range(3))
+    for members in merged.values():
+        tris = [t for _, some in members for t in some]
+        surface, stem, glow = max(members, key=lambda m: len(m[1]))[0].split("|")
+        entry = materials.entries[members[0][0]]
         metal = entry.get("metal", model_surface.SURFACES.get(surface, (1, 0, 0))[1])
-        shown = factor
-        if metal and max(factor) < 0.45:  # bare metal is never dark: roughness makes it dull
-            shown = tuple(min(1.0, c * 0.45 / max(factor)) for c in factor)
+        shades = {}
+        for _, some in members:
+            own = {t[3]: linear(cells[t[3]][1]) for t in some}
+            top = max(max(s) for s in own.values())
+            if metal and 0 < top < 0.45:  # bare metal is never dark: roughness makes it dull
+                own = {k: tuple(min(1.0, c * 0.45 / top) for c in s) for k, s in own.items()}
+            shades |= own
+        # the brightest shade in use is the material's colour; the others are darker vertices
+        factor = tuple(max(1e-3, *(s[a] for s in shades.values())) for a in range(3))
         tile = float(entry.get("tile", model_surface.SURFACES.get(surface, (1.0,))[0]))
         index_of, order = {}, []
         store = [[], [], [], [], [], []]  # position, normal, uv, colour, joints, weights
@@ -299,7 +313,7 @@ def build_gltf(name: str, mesh, rig, cells: dict, animations: dict, materials: M
                 shade = light[ao_key(p, n)]
                 vertex = (add(p, (0, lift, 0)), n,
                           (round(u + shift[0], 5), round(shift[1] - v * scale / tile, 5)),
-                          tuple(max(0, min(255, round(t * shade * 255))) for t in tint) + (255,),
+                          (*(max(0, min(65535, round(t * shade * 65535))) for t in tint), 65535),
                           (j0, j1 if w1 > 0 else 0, 0, 0),
                           (w0 / total, w1 / total if w1 > 0 else 0.0, 0.0, 0.0))
                 if vertex not in index_of:
@@ -310,7 +324,7 @@ def build_gltf(name: str, mesh, rig, cells: dict, animations: dict, materials: M
         attributes = {
             "POSITION": out.accessor(store[0], "VEC3", FLOAT, base.ARRAY_BUFFER, bounds=True),
             "NORMAL": out.accessor(store[1], "VEC3", FLOAT, base.ARRAY_BUFFER),
-            "COLOR_0": out.accessor(store[3], "VEC4", base.UBYTE, base.ARRAY_BUFFER,
+            "COLOR_0": out.accessor(store[3], "VEC4", base.USHORT, base.ARRAY_BUFFER,
                                     normalized=True)}
         if surface not in ("plain", "glass"):
             attributes["TEXCOORD_0"] = out.accessor(store[2], "VEC2", FLOAT, base.ARRAY_BUFFER)
@@ -321,7 +335,7 @@ def build_gltf(name: str, mesh, rig, cells: dict, animations: dict, materials: M
         primitives.append({"attributes": attributes, "material": len(doc["materials"]),
                            "indices": out.accessor(order, "SCALAR", kind,
                                                    base.ELEMENT_ARRAY_BUFFER)})
-        doc["materials"].append(material(f"M_{name}_{stem.strip('#')}", surface, entry, shown,
+        doc["materials"].append(material(f"M_{name}_{stem.strip('#')}", surface, entry, factor,
                                          glow, metal, materials, doc, out, pictures))
     if not doc["textures"]:
         for unused in ("textures", "images", "samplers"):

@@ -47,7 +47,8 @@ GUESS = (
     ("eye|white|pupil|iris|light|lamp|flame|fire|glow", "plain"))
 ROLES = {"main": "cloth", "accent": "cloth", "skin": "skin", "dark": "leather", "hair": "hair",
          "light": "cloth"}
-FILES = {"colour": r"(base_?colou?r|albedo|diff(use)?|colou?r|col)", "normal": r"(nor(mal)?(_?gl)?)",
+FILES = {"colour": r"(base_?colou?r|albedo|diff(use)?|colou?r|col)",
+         "normal": r"(nor(mal)?(_?gl)?)",
          "orm": r"(orm|arm)"}
 NEAREST, LINEAR = 9728, 9729
 
@@ -99,7 +100,8 @@ def clouds(size: int, start: int, octaves: int, rng, stretch: int = 1) -> list[f
 
 def cracks(size: int, cells: int, rng, jitter=0.85) -> tuple[list[float], list[float]]:
     """Cells of a jittered grid: distance to the nearest border (0 on it) and a value per cell."""
-    points = [[((x + 0.5 + jitter * (rng.random() - 0.5)), (y + 0.5 + jitter * (rng.random() - 0.5)),
+    points = [[((x + 0.5 + jitter * (rng.random() - 0.5)),
+                (y + 0.5 + jitter * (rng.random() - 0.5)),
                 rng.random()) for x in range(cells)] for y in range(cells)]
     edge, tone, scale = [], [], cells / size
     for y in range(size):
@@ -219,8 +221,8 @@ def fields(surface: str, size: int, seed: int) -> tuple[list, list, list, list |
             fine = [0.5 * f + 0.5 * v for f, v in zip(fine, clouds(size, 5, 6, rng))]
         else:
             lay, tone = courses(size, 5, 6, 0.010, rng, lean=0.6)
-        height = [(0.8 if surface != "blocks" else 0.5) * h + (0.2 if surface != "blocks" else 0.5) * f
-                  for h, f in zip(lay, fine)]
+        share = 0.5 if surface == "blocks" else 0.8
+        height = [share * h + (1 - share) * f for h, f in zip(lay, fine)]
         if surface == "brick":
             tint = [(0.55 + 0.28 * t + 0.17 * f,) * 3 if h > 0.5 else (0.78, 0.86, 0.90)
                     for h, t, f in zip(lay, tone, fine)]

@@ -22,15 +22,18 @@ written), 2 bad input. Python 3.10+, standard library only.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import itertools
 import json
 import math
+import os
 import re
 import sys
 from pathlib import Path
 
 import pixel_sprite
 import sprite_clips
+import sprite_styles
 from sprite_sheet import HEX, LEVELS, InputError, nearest, ramp, read_allowed, save, sheet_files
 
 RECIPES = Path(__file__).resolve().parents[1] / "assets" / "recipes"
@@ -38,9 +41,10 @@ SHAPES = {"ellipse": {"at", "r"}, "limb": {"path"}, "poly": {"points", "bevel"},
           "pixels": {"at", "rows"}}
 COMMON = {"shape", "note", "bone", "colour", "z", "group", "shade", "flat", "rot", "only", "dither"}
 SPEC_KEYS = {"name", "about", "size", "pivot", "light", "outline", "palette", "rig", "bones",
-             "parts", "clips", "fps"}
+             "parts", "clips", "fps", "style", "accent"}
 OUTLINE = 0           # the shade an outline takes from the colour it borders
 MAX_SIDE = 256
+MAX_AREA = 60_000_000  # pixels of all frames of a smooth sprite
 MAX_COLOURS = 32      # common practice for a cohesive sprite
 KEY_CHARS = ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
              "!$%&()*+,-/:;<=>?@[]^_{|}~")
@@ -244,13 +248,17 @@ def shade_level(normal, light, part: dict, x: int, y: int) -> int:
     return max(1, min(LEVELS - 1, int(value) + int(part.get("shade", 0))))
 
 
+def light_of(spec: dict) -> tuple[float, float, float]:
+    lx, ly = numbers(spec.get("light", [-1, 1]), "light", 2)
+    size = math.sqrt(lx * lx + ly * ly + 1.2)
+    return lx / size, ly / size, math.sqrt(1.2) / size
+
+
 def draw(spec: dict, pose: Pose, clip: str | None) -> list[list]:
     """One frame as rows of (colour name, shade) or None."""
     width, height = spec["size"]
     px, py = spec["pivot"]
-    lx, ly = numbers(spec.get("light", [-1, 1]), "light", 2)
-    size = math.sqrt(lx * lx + ly * ly + 1.2)
-    light = (lx / size, ly / size, math.sqrt(1.2) / size)
+    light = light_of(spec)
     cells: list[list] = [[None] * width for _ in range(height)]
     order = sorted(range(len(spec["parts"])), key=lambda i: (spec["parts"][i].get("z", 0), i))
     for i in order:
@@ -321,30 +329,31 @@ def finish(cells: list[list], spec: dict) -> list[list]:
 
 # ---------------------------------------------------------------- building
 
-def frames_of(spec: dict) -> tuple[dict, dict]:
-    """(frame name -> rows of cells, clip name -> frames, speed and loop)."""
+def poses_of(spec: dict, scale: int = 1, smooth: int = 1) -> tuple[list, dict]:
+    """([(frame name, pose, clip name, number)], clip name -> frames, speed and loop)."""
     bones = read_bones(spec)
     rest = {"rot": {}, "move": {}, "scale": {}}
     clips = sprite_clips.clips_for(spec.get("rig", "none"), bones, spec)
     if not clips:
-        return {spec["name"]: draw(spec, Pose(bones, rest), None)}, {}
-    frames, sheet = {}, {}
+        return [(spec["name"], Pose(bones, rest), None, 0)], {}
+    frames, sheet = [], {}
     for name, clip in clips.items():
-        rows = []
-        for i in range(clip["frames"]):
-            t = i / clip["frames"] if clip["loop"] else i / max(1, clip["frames"] - 1)
+        rows, count = [], clip["frames"] * smooth
+        for i in range(count):
+            t = i / count if clip["loop"] else i / max(1, count - 1)
             frame = sprite_clips.pose_at(clip, t)
             if clip.get("ground"):
-                settle(spec, bones, frame, clip, t)
+                settle(spec, bones, frame, clip, t, scale)
             key = f"{spec['name']}_{name}_{i}"
-            frames[key] = draw(spec, Pose(bones, frame), name)
+            frames.append((key, Pose(bones, frame), name, i))
             rows.append(key)
-        sheet[name] = {"frames": rows, "fps": clip["fps"], "loop": clip["loop"]}
+        sheet[name] = {"frames": rows, "fps": clip["fps"] * smooth, "loop": clip["loop"]}
     return frames, sheet
 
 
-def settle(spec: dict, bones: dict, frame: dict, clip: dict, t: float) -> None:
-    """Move the root so the lowest point of the body stands on the ground, in whole pixels."""
+def settle(spec: dict, bones: dict, frame: dict, clip: dict, t: float,
+           scale: int) -> None:
+    """Move the root so the lowest point of the body stands on the ground, on whole pixels."""
     root = next(iter(bones))
     pose = Pose(bones, frame)
     solid = [p for p in spec["parts"] if p["shape"] != "pixels" and p.get("bone")
@@ -354,7 +363,7 @@ def settle(spec: dict, bones: dict, frame: dict, clip: dict, t: float) -> None:
               default=0)
     x, y = frame["move"].get(root, (0, 0))
     lift = sprite_clips.sample(clip["lift"], t)[0] if "lift" in clip else 0
-    frame["move"][root] = (x, round(y - low + lift))
+    frame["move"][root] = (x, round((y - low + lift) * scale) / scale)
 
 
 def lowest(part: dict, pose: Pose) -> float:
@@ -385,12 +394,28 @@ def build(args) -> dict:
     if not re.fullmatch(r"[A-Za-z0-9_-]+", spec["name"]):
         raise InputError("the name uses only letters, digits, _ and -")
     allowed = read_allowed(args.palette)
-    frames, clips = frames_of(spec)
+    style = style_of(args.style or spec.get("style", "pixel"))
+    accent = spec.get("accent", [])
+    if not isinstance(accent, list) or set(accent) - set(spec["palette"]):
+        raise InputError("accent is a list of palette names")
+    if style in sprite_styles.SMOOTH:
+        return build_smooth(spec, args, allowed, style)
+    if args.scale is not None or args.smooth != 1:
+        raise InputError("--scale and --smooth are for the smooth styles: "
+                         f"{', '.join(sprite_styles.SMOOTH)}")
+    poses, clips = poses_of(spec)
+    frames = {key: draw(spec, pose, clip) for key, pose, clip, _ in poses}
     colours = {}
     for name, value in spec["palette"].items():
         for level, shade in enumerate(ramp(value.lower())):
             colours[name, level] = nearest(shade, allowed) if allowed else shade
-    used = sorted({colours[c] for rows in frames.values() for row in rows for c in row if c})
+    if style == "8-bit":  # an outline, the colour and a light: three per palette
+        colours = {(n, level): colours[n, (0, 3, 3, 3, 4)[level]] for n, level in colours}
+    frames = {n: [[colours[c] if c else None for c in row] for row in rows]
+              for n, rows in frames.items()}
+    if style != "pixel":
+        frames = sprite_styles.console(frames, style)
+    used = sorted({c for rows in frames.values() for row in rows for c in row if c})
     keys = {value: KEY_CHARS[i] for i, value in enumerate(used)} if len(used) <= len(KEY_CHARS) \
         else {}
     problems = []
@@ -399,16 +424,16 @@ def build(args) -> dict:
                         "between parts, or pass the bible with --palette")
     warnings = [f"{n} touches the edge of the canvas; make 'size' bigger or move the pivot"
                 for n in cut_off(frames, spec["size"])]
-    data = {"name": spec["name"], "size": spec["size"], "pivot": spec["pivot"],
+    data = {"name": spec["name"], "style": style, "size": spec["size"], "pivot": spec["pivot"],
             "colours": used, "clips": clips, "files": [], "problems": problems,
             "warnings": warnings, "dry_run": args.dry_run}
     if problems:
         return data
     grid = {"palette": {".": None, **{k: v for v, k in keys.items()}},
             "max_colours": args.max_colours,
-            "frames": {n: ["".join(keys[colours[c]] if c else "." for c in row) for row in rows]
+            "frames": {n: ["".join(keys[c] if c else "." for c in row) for row in rows]
                        for n, rows in frames.items()}}
-    pixels = {n: [[pixel_sprite.rgba(colours[c] if c else None) for c in row] for row in rows]
+    pixels = {n: [[pixel_sprite.rgba(c) for c in row] for row in rows]
               for n, rows in frames.items()}
     writes = sheet_files(spec["name"], pixels, clips, spec["pivot"], Path(args.out), args.preview,
                          args.zoom)
@@ -418,6 +443,49 @@ def build(args) -> dict:
         writes.append((Path(args.grid), json.dumps(grid, indent=1).encode()))
     data["files"] = save(writes, args.dry_run)
     return data
+
+
+def style_of(name: str) -> str:
+    style = sprite_styles.FAMILIES.get(name, name)
+    if style not in sprite_styles.STYLES:
+        raise InputError(f"style must be one of {', '.join(sprite_styles.STYLES)}")
+    return style
+
+
+def smooth_frame(job: tuple) -> list[list[tuple]]:
+    spec, pose, clip, number, style, scale = job
+    return sprite_styles.draw_frame(spec, pose, clip, style, scale, number, light_of(spec))
+
+
+def build_smooth(spec: dict, args, allowed: list[str], style: str) -> dict:
+    """The sprite at a multiple of its size, with clean edges and part-transparent pixels."""
+    scale = args.scale or 4
+    if not 2 <= scale <= 16 or not 1 <= args.smooth <= 4:
+        raise InputError("--scale must be 2 to 16 and --smooth 1 to 4")
+    if args.grid:
+        raise InputError("--grid is for pixel styles")
+    if allowed:
+        spec["palette"] = {n: nearest(v.lower(), allowed) for n, v in spec["palette"].items()}
+    poses, clips = poses_of(spec, scale, args.smooth)
+    size, pivot = ([v * scale for v in spec[k]] for k in ("size", "pivot"))
+    if size[0] * size[1] * len(poses) > MAX_AREA:
+        raise InputError(f"{len(poses)} frames of {size[0]}x{size[1]} are too many pixels; lower "
+                         "--scale or --smooth")
+    jobs = [(spec, pose, clip, number, style, scale) for _, pose, clip, number in poses]
+    if len(jobs) > 4 and (os.cpu_count() or 1) > 1:
+        with concurrent.futures.ProcessPoolExecutor(min(8, os.cpu_count() or 1)) as pool:
+            drawn = list(pool.map(smooth_frame, jobs))
+    else:
+        drawn = [smooth_frame(job) for job in jobs]
+    pixels = {key: rows for (key, *_), rows in zip(poses, drawn)}
+    warnings = [f"{n} touches the edge of the canvas; make 'size' bigger or move the pivot"
+                for n in cut_off({n: [[p[3] > 40 for p in row] for row in rows]
+                                  for n, rows in pixels.items()}, size)]
+    writes = sheet_files(spec["name"], pixels, clips, pivot, Path(args.out), args.preview, 1, scale)
+    return {"name": spec["name"], "style": style, "size": size, "pivot": pivot,
+            "colours": sorted(spec["palette"].values()), "clips": clips,
+            "files": save(writes, args.dry_run), "problems": [], "warnings": warnings,
+            "dry_run": args.dry_run}
 
 
 # ---------------------------------------------------------------- command line
@@ -450,6 +518,12 @@ def parser() -> argparse.ArgumentParser:
     make.add_argument("--name")
     make.add_argument("--palette", help="docs/style-bible.md or '#rrggbb,...': every shade snaps "
                                         "to these colours")
+    make.add_argument("--style", help=f"{', '.join(sprite_styles.STYLES)}, or a style family of "
+                                      "art-style-profiles (default: the spec's, else pixel)")
+    make.add_argument("--scale", type=int, help="smooth styles: output pixels per sprite pixel "
+                                                "(default 4)")
+    make.add_argument("--smooth", type=int, default=1,
+                      help="smooth styles: 2 draws twice the frames at twice the speed")
     make.add_argument("--max-colours", type=int, default=MAX_COLOURS)
     make.add_argument("--grid", help="also write the frames as a pixel_sprite.py spec")
     make.add_argument("--preview", help="also write the sheet enlarged, to look at")
@@ -468,7 +542,8 @@ def main(argv: list[str] | None = None) -> int:
     warnings: list[str] = []
     try:
         if args.command == "list":
-            data = {"recipes": recipes(), "shapes": list(SHAPES), "rigs": list(sprite_clips.RIGS)}
+            data = {"recipes": recipes(), "shapes": list(SHAPES), "rigs": list(sprite_clips.RIGS),
+                    "styles": list(sprite_styles.STYLES)}
             summary = f"{len(data['recipes'])} recipes."
         elif args.command == "recipe":
             data = copy_recipe(args)

@@ -25,13 +25,16 @@ Python 3.10+, standard library only.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import json
 import math
+import os
 import random
 import re
 import sys
 from pathlib import Path
 
+import sprite_styles
 from pixel_sprite import png_bytes, rgba
 from sprite_sheet import HEX, InputError, enlarge, nearest, ramp, read_allowed, save
 
@@ -80,12 +83,12 @@ class Texture:
         return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) \
             + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b
 
-    def shade(self, x: int, y: int, frame: int) -> int:
+    def shade(self, x: float, y: float, frame: int) -> int:
         size, kind = self.size, self.kind
         rough = self.noise(x, y, 4) * 0.65 + self.noise(x, y, 8) * 0.35
         if kind in ("grass", "snow"):
             low, high = (0.27, 0.86) if kind == "grass" else (0.12, 0.7)
-            return 2 if rough < low else 4 if rough > high and (x + y) % 2 else 3
+            return 2 if rough < low else 4 if rough > high and int(x + y) % 2 else 3
         if kind == "dirt":
             return 2 if rough < 0.3 else 4 if rough > 0.84 else 3
         if kind == "sand":
@@ -100,21 +103,21 @@ class Texture:
             return 4 if gap < 2.6 and lit > 1.5 else 2 if near[0][1] < 0.35 or lit < -2.5 else 3
         if kind == "brick":
             high = max(4, size // 4)
-            row = y // high
+            row = int(y // high)
             wide = size // 2
             along = (x + (row % 2) * wide // 2) % wide
-            if y % high == high - 1 or along == wide - 1:
+            if y % high >= high - 1 or along >= wide - 1:
                 return 1
-            tone = self.grids[4][row % 4][(x + (row % 2) * wide // 2) // wide % 4]
-            return 4 if y % high == 0 else 2 if tone < 0.4 else 3
+            tone = self.grids[4][row % 4][int((x + (row % 2) * wide // 2) // wide) % 4]
+            return 4 if y % high < 1 else 2 if tone < 0.4 else 3
         if kind == "wood":
             high = max(4, size // 4)
-            row = y // high
+            row = int(y // high)
             joint = int(self.grids[4][row % 4][0] * size)
-            if y % high == high - 1 or x == joint:
+            if y % high >= high - 1 or int(x) == joint:
                 return 1
             grain = self.noise(x * 0.5 if x < size else 0, y * 2.0 % size, 8)
-            return 4 if y % high == 0 else 2 if grain < 0.36 else 3
+            return 4 if y % high < 1 else 2 if grain < 0.36 else 3
         # water and lava: bright lines where two drifting waves meet, back in place after 4 frames
         turn = 2 * math.pi * frame / FRAMES
         u, v = 2 * math.pi * x / size, 2 * math.pi * y / size
@@ -126,12 +129,12 @@ class Texture:
 
 # ---------------------------------------------------------------- edges
 
-def wobble(texture: Texture, along: int, side: int) -> float:
+def wobble(texture: Texture, along: float, side: int) -> float:
     """How far an edge moves in at a pixel; the same on both sides of a tile border."""
     return texture.noise(along, side * 3.0, 8) * 1.8
 
 
-def depth(texture: Texture, mask: int, x: int, y: int) -> tuple[float, str | None]:
+def depth(texture: Texture, mask: int, x: float, y: float) -> tuple[float, str | None]:
     """(pixels from the terrain's edge, the side it is on) for a blob mask."""
     size = texture.size
     gaps = {N: y + 0.5, S: size - y - 0.5, W: x + 0.5, E: size - x - 0.5}
@@ -180,6 +183,40 @@ def paint(args, textures, mask: int, frame: int, detail) -> list[list]:
     return rows
 
 
+def paint_smooth(args, textures, mask: int, frame: int, detail) -> list[list[tuple]]:
+    """One tile as RGBA rows in a smooth style, drawn at twice the output size and halved."""
+    top, body = textures
+    fine, painter, rows = args.scale * 2, args.painter, []
+    # marks become round dots; near one, the dot's shade wins
+    marks = {(int(x), int(y)): shade for (x, y), shade in detail.items()}
+    for row in range(args.size * fine):
+        y, line = (row + 0.5) / fine - 0.5, []
+        for column in range(args.size * fine):
+            x = (column + 0.5) / fine - 0.5
+            d, side = depth(top, mask, x, y)
+            if d < 0:
+                line.append((0, 0, 0, 0))
+                continue
+            spot = (math.floor(x + 0.5), math.floor(y + 0.5))
+            near = marks.get(spot)
+            shade = near if near is not None and math.hypot(x - spot[0], y - spot[1]) < 0.62 \
+                else top.shade(x % args.size, y % args.size, frame)
+            name = "top"
+            if body:
+                name, shade = platform(top, body, mask, (x, y), d, side, shade)
+            line.append((*(round(min(255, c)) for c in sprite_styles.ground(
+                painter, name, shade, d, side, x, y, args.size, top.noise)), 255))
+        rows.append(line)
+    return sprite_styles.shrink(rows)
+
+
+def tile_job(job: tuple) -> list[list]:
+    args, textures, kind, mask, frame, detail = job
+    if kind == "corners":
+        return corner_tile(args, textures, mask, frame, detail)
+    return (paint_smooth if args.painter else paint)(args, textures, mask, frame, detail)
+
+
 def platform(top, body, mask, at, d, side, shade) -> tuple[str, int]:
     """Side view: a cap of the kind on edges open to the sky, the body below it."""
     x, y = at
@@ -226,8 +263,9 @@ BLOB = sorted({tidy(m) for m in range(256)})
 
 def corner_tile(args, textures, corners: int, frame: int, detail) -> list[list]:
     """A dual-grid tile: each quarter comes from the blob tile its corner belongs to."""
-    half, size = args.size // 2, args.size
-    rows: list[list] = [[None] * size for _ in range(size)]
+    size = args.size * (args.scale or 1)
+    half = size // 2
+    rows: list[list] = [[(0, 0, 0, 0) if args.painter else None] * size for _ in range(size)]
     have = {(-1, -1): corners & 1, (1, -1): corners & 2, (-1, 1): corners & 4, (1, 1): corners & 8}
     for (cx, cy), present in have.items():
         if not present:
@@ -240,7 +278,7 @@ def corner_tile(args, textures, corners: int, frame: int, detail) -> list[list]:
             mask &= ~(S if cy < 0 else N)
         if not have[(-cx, -cy)]:
             mask &= ~{(-1, -1): SE, (1, -1): SW, (-1, 1): NE, (1, 1): NW}[cx, cy]
-        tile = paint(args, textures, tidy(mask), frame, detail)
+        tile = tile_job((args, textures, "blob", tidy(mask), frame, detail))
         for y in range(half):
             for x in range(half):
                 # the quarter of the cell that faces the middle of this tile
@@ -262,6 +300,19 @@ def build(args) -> dict:
     if not all(HEX.fullmatch(c) for c in chosen.values()):
         raise InputError("colours must be #rrggbb")
     allowed = read_allowed(args.palette)
+    style = sprite_styles.FAMILIES.get(args.style, args.style)
+    if style not in sprite_styles.STYLES:
+        raise InputError(f"--style must be one of {', '.join(sprite_styles.STYLES)}")
+    args.painter = None
+    if style in sprite_styles.SMOOTH:
+        args.scale = args.scale or 4
+        if not 2 <= args.scale <= 8 or args.size * args.scale > 256:
+            raise InputError("--scale must be 2 to 8, with --size times --scale at most 256")
+        args.painter = sprite_styles.Painter(style, {
+            k: nearest(v.lower(), allowed) if allowed else v for k, v in chosen.items()}, (0, 1, 0))
+    elif args.scale:
+        raise InputError("--scale is for the smooth styles")
+    size = args.size * (args.scale or 1)
     colours = {}
     for part, value in chosen.items():
         for level, shade in enumerate(ramp(value.lower())):
@@ -280,35 +331,49 @@ def build(args) -> dict:
     frames = FRAMES if args.kind in MOVING else 1
     out, writes, sheets = Path(args.out), [], []
     lines = -(-len(tiles) // COLUMNS)
-    wide = min(COLUMNS, len(tiles)) * args.size
+    wide = min(COLUMNS, len(tiles)) * size
+    jobs = [(args, textures, kind, mask, frame,
+             plain if kind != "full" else details(args.kind, args.size, args.seed + i))
+            for frame in range(frames) for i, (kind, mask) in enumerate(tiles)]
+    if args.painter and (os.cpu_count() or 1) > 1:
+        with concurrent.futures.ProcessPoolExecutor(min(8, os.cpu_count() or 1)) as pool:
+            drawn = iter(list(pool.map(tile_job, jobs, chunksize=4)))
+    else:
+        drawn = map(tile_job, jobs)
+    if style in sprite_styles.CONSOLE:
+        shown = sprite_styles.console({i: [["#" + bytes(colours[c][:3]).hex() if c else None
+                                            for c in row] for row in rows]
+                                       for i, rows in enumerate(drawn)}, style)
+        drawn = ([[rgba(c) for c in row] for row in rows] for rows in shown.values())
+    elif not args.painter:
+        drawn = ([[colours[c] for c in row] for row in rows] for rows in drawn)
     for frame in range(frames):
-        sheet = [[(0, 0, 0, 0)] * wide for _ in range(lines * args.size)]
-        for i, (kind, mask) in enumerate(tiles):
-            detail = plain if kind != "full" else details(args.kind, args.size, args.seed + i)
-            draw = corner_tile if kind == "corners" else paint
-            for y, row in enumerate(draw(args, textures, mask, frame, detail)):
-                x0, y0 = i % COLUMNS * args.size, i // COLUMNS * args.size
-                sheet[y0 + y][x0:x0 + args.size] = [colours[c] for c in row]
+        sheet = [[(0, 0, 0, 0)] * wide for _ in range(lines * size)]
+        for i in range(len(tiles)):
+            x0, y0 = i % COLUMNS * size, i // COLUMNS * size
+            for y, row in enumerate(next(drawn)):
+                sheet[y0 + y][x0:x0 + size] = row
         sheets.append(sheet)
         file = f"{name}_{frame}.png" if frames > 1 else f"{name}.png"
         writes.append((out / file, png_bytes(sheet)))
-    info = {"tile": args.size, "set": args.set, "columns": COLUMNS, "view": args.view,
+    info = {"tile": size, "style": style, "set": args.set, "columns": COLUMNS, "view": args.view,
             "images": [w[0].name for w in writes], "fps": 5 if frames > 1 else 0,
-            "tiles": [{"index": i, "mask": m, "x": i % COLUMNS * args.size,
-                       "y": i // COLUMNS * args.size, "variant": k == "full"}
+            "tiles": [{"index": i, "mask": m, "x": i % COLUMNS * size,
+                       "y": i // COLUMNS * size, "variant": k == "full"}
                       for i, (k, m) in enumerate(tiles)]}
     writes.append((out / f"{name}.json", json.dumps(info, indent=1).encode()))
     if args.preview:
-        writes.append((Path(args.preview), png_bytes(enlarge(sample_map(args, tiles, sheets[0]),
-                                                             args.zoom))))
-    return {"name": name, "tiles": len(tiles), "frames": frames,
+        sample = sample_map(args, tiles, sheets[0], size)
+        writes.append((Path(args.preview), png_bytes(enlarge(sample,
+                                                             1 if args.painter else args.zoom))))
+    return {"name": name, "style": style, "tile": size, "tiles": len(tiles), "frames": frames,
             "files": save(writes, args.dry_run),
             "dry_run": args.dry_run}
 
 
-def sample_map(args, tiles, sheet) -> list[list[tuple]]:
+def sample_map(args, tiles, sheet, size: int) -> list[list[tuple]]:
     """A random map drawn with the set."""
-    wide, high, size = 16, 10, args.size
+    wide, high = 16, 10
     rng = random.Random(args.seed + 5)
     land = {(x, y): args.set == "fill" or rng.random() < 0.62
             for x in range(-1, wide + 1) for y in range(-1, high + 1)}
@@ -349,6 +414,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--view", choices=["top", "side"], default="top")
     p.add_argument("--body", choices=list(COLOURS), default="dirt", help="inside, in side view")
     p.add_argument("--size", type=int, default=16)
+    p.add_argument("--style", default="pixel", help=", ".join(sprite_styles.STYLES))
+    p.add_argument("--scale", type=int, help="smooth styles: output pixels per sprite pixel "
+                                             "(default 4)")
     p.add_argument("--variants", type=int, default=4, help="full tiles, to break repetition")
     p.add_argument("--colour")
     p.add_argument("--body-colour")
@@ -371,7 +439,7 @@ def main(argv: list[str] | None = None) -> int:
                           "next": None}))
         return 2
     print(json.dumps({"ok": True, "summary": f"{'Would write' if args.dry_run else 'Wrote'} "
-                      f"{data['tiles']} {args.size} px tiles.", "data": data, "warnings": [],
+                      f"{data['tiles']} {data['tile']} px tiles.", "data": data, "warnings": [],
                       "next": "look at the preview map, then sprite_check.py --tileset"}))
     return 0
 

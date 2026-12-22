@@ -25,6 +25,7 @@ import re
 import sys
 from pathlib import Path
 
+import sprite_styles
 from pixel_sprite import rgba
 from sprite_sheet import HEX, InputError, nearest, ramp, read_allowed, save, sheet_files
 
@@ -40,8 +41,9 @@ KINDS = {"explosion": (9, 14, False, "#f28a2e", False), "hit": (5, 18, False, "#
 class Canvas:
     """Heat 0-1 per pixel, in units where the canvas spans -1 to 1 and Y points up."""
 
-    def __init__(self, size: int) -> None:
-        self.size = size
+    def __init__(self, size: int, finer: int = 1) -> None:
+        self.pixel = 2 / size  # the smallest mark, also when the canvas is drawn finer
+        self.size = size = size * finer
         self.heat = [[0.0] * size for _ in range(size)]
 
     def each(self, box=None):
@@ -97,7 +99,7 @@ def ease(t: float) -> float:
 def draw(kind: str, c: Canvas, t: float, seed: int) -> None:
     """One frame; t runs 0-1 (a loop never reaches 1)."""
     rng = random.Random(f"{kind}-{seed}")
-    pixel = 2 / c.size
+    pixel = c.pixel
     if kind == "explosion":
         if t < 0.1:
             c.ball(0, 0, 0.42, 1.0, shade=0.0)
@@ -249,16 +251,36 @@ def build(args) -> dict:
         raise InputError("the name uses only letters, digits, _ and -")
     allowed = read_allowed(args.palette)
     tones = [rgba(nearest(s, allowed) if allowed else s) for s in shades(args.kind, colour.lower())]
+    style = sprite_styles.FAMILIES.get(args.style, args.style)
+    if style not in sprite_styles.STYLES:
+        raise InputError(f"--style must be one of {', '.join(sprite_styles.STYLES)}")
+    smooth, scale = style in sprite_styles.SMOOTH, 1
+    if smooth:
+        scale = args.scale or 4
+        if not 2 <= scale <= 8 or args.size * scale > 512:
+            raise InputError("--scale must be 2 to 8, with --size times --scale at most 512")
+    elif args.scale:
+        raise InputError("--scale is for the smooth styles")
     pixels = {}
     for i in range(count):
-        canvas = Canvas(args.size)
+        canvas = Canvas(args.size, scale * 2 if smooth else 1)
         draw(args.kind, canvas, i / count if loop else i / (count - 1) * 0.94, args.seed)
-        pixels[f"{name}_{i}"] = [[tones[min(4, int(h * 5))] if h > 0.04 else (0, 0, 0, 0)
-                                  for h in row] for row in canvas.heat]
+        if smooth:
+            pixels[f"{name}_{i}"] = sprite_styles.effect(canvas.heat, [t[:3] for t in tones], style,
+                                                         scale)
+        else:
+            pixels[f"{name}_{i}"] = [[tones[min(4, int(h * 5))] if h > 0.04 else (0, 0, 0, 0)
+                                      for h in row] for row in canvas.heat]
+    if style in sprite_styles.CONSOLE:
+        shown = sprite_styles.console({n: [["#" + bytes(p[:3]).hex() if p[3] else None for p in row]
+                                           for row in rows] for n, rows in pixels.items()}, style)
+        pixels = {n: [[rgba(c) for c in row] for row in rows] for n, rows in shown.items()}
     clips = {name: {"frames": list(pixels), "fps": fps, "loop": loop}}
-    pivot = (args.size // 2, args.size - 1 if low else args.size // 2)
-    writes = sheet_files(name, pixels, clips, pivot, Path(args.out), args.preview, args.zoom)
-    return {"name": name, "clips": clips, "files": save(writes, args.dry_run),
+    side = args.size * scale
+    pivot = (side // 2, side - 1 if low else side // 2)
+    writes = sheet_files(name, pixels, clips, pivot, Path(args.out), args.preview,
+                         1 if smooth else args.zoom, scale)
+    return {"name": name, "style": style, "clips": clips, "files": save(writes, args.dry_run),
             "dry_run": args.dry_run}
 
 
@@ -274,6 +296,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--colour")
     p.add_argument("--palette")
     p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--style", default="pixel", help=", ".join(sprite_styles.STYLES))
+    p.add_argument("--scale", type=int, help="smooth styles: output pixels per sprite pixel "
+                                             "(default 4)")
     p.add_argument("--preview", help="also write the sheet enlarged, to look at")
     p.add_argument("--zoom", type=int, default=4)
     p.add_argument("--dry-run", action="store_true")
