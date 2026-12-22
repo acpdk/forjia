@@ -184,7 +184,7 @@ fresh reviewer and the soul guardian from captures, not by the person.
 - `scripts/make_model.py`: rigged characters and shaped props as `.glb` with the standard library
   only; `--list` shows kinds and options. Run at step 2.3.
 - `scripts/model_kit.py`: any other object, creature, vehicle or building from a JSON list of
-  parts, with 31 recipes in `assets/recipes/`; `list`, `recipe`, `joints`, `build`; `--finish realistic`
+  parts, with 32 recipes in `assets/recipes/`; `list`, `recipe`, `joints`, `build`; `--finish realistic`
   for PBR materials (`model_real.py`, `model_surface.py`). Run at step 2.3.
 - `scripts/model_preview.py`: a `.glb` as a PNG sheet (views, clips, silhouette) with no engine or
   browser. Run after every build at step 2.3, and on downloaded CC0 models.

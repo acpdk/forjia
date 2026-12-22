@@ -55,6 +55,8 @@ record it with `"auto": true`, and let AI-only races stand in for the person's l
    than the car can turn, narrow sections, crossings and checkpoint gaps.
 3. **Build** from the centreline: a spline road mesh (engine spline tools, Blender curves),
    kerbs, run-off and barriers that slide cars along instead of stopping them.
+   Then dress it (`set-dressing`, path `reach` 25): no 5 s of a lap without a made thing beside the
+   road, and a different group at each corner, so the player learns the track by its places.
 4. **Checkpoints**: ordered trigger volumes across the full width; a lap counts only when all
    are passed in order; reset to the last checkpoint when off track or upside down.
 5. **Racing line**: compute from the centreline (minimum curvature) or hand-place; store
@@ -65,7 +67,8 @@ record it with `"auto": true`, and let AI-only races stand in for the person's l
 7. **Catch-up**: adjust AI pace by distance to the player within limits; items weighted by
    position in kart games; never change the player's car without telling them.
 8. **Speed sense**: field of view widens with speed, camera lag and shake on bumps, motion
-   blur and speed lines, close roadside objects, rising engine and wind audio.
+   blur and speed lines, close roadside objects, rising engine and wind audio. Tyre smoke and
+   marks when sliding, dust off the road, sparks on barriers, confetti at the finish (`vfx`).
 9. **Time trials**: ghost recordings (position and rotation per tick, or inputs with a
    deterministic car), split times per sector, leaderboards.
 
@@ -95,6 +98,8 @@ record it with `"auto": true`, and let AI-only races stand in for the person's l
   for every track.
 - **AI race** (always): 10 AI-only laps; a log shows every AI finishes, no AI stuck over 3 s,
   and lap times within 5 % of each other at equal skill.
+- **Looks raced on** (always): captures every 5 s of a lap pass `world` and `effects` in
+  `forjia review visual-verdict` (`visual-review`).
 - **Shortcut test** (indie and up): a scripted car cuts each corner over the run-off; no lap
   counts when a checkpoint is skipped.
 

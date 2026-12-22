@@ -157,3 +157,15 @@ def test_a_hand_picked_ramp_and_ink_are_used_as_written(tmp_path):
     code, report = run(KIT, "build", spec, "--out", tmp_path / "out")
     assert code == 0 and set(report["data"]["colours"]) <= set(shades)
     assert shades[0] in report["data"]["colours"]
+
+
+def test_a_long_stone_wall_does_not_repeat(tmp_path):
+    scene = json.loads(json.dumps(SMALL))
+    scene.update(size=[192, 64])
+    scene["layers"][1]["draw"] = [{"kind": "ground", "box": [0, 0, 192, 64], "of": "rocks"}]
+    assert run(PIXEL, "build", save(tmp_path, scene), "--out", tmp_path / "out")[0] == 0
+    image = pytest.importorskip("PIL.Image").open(tmp_path / "out/play.png").convert("L")
+    rows = [[image.getpixel((x, y)) for x in range(2, 190)] for y in range(4, 60)]
+    same = [sum(row[x] == row[x + shift] for row in rows for x in range(188 - shift))
+            / (56 * (188 - shift)) for shift in range(8, 97)]
+    assert max(same) < 0.6  # at no distance does the wall look like a copy of itself

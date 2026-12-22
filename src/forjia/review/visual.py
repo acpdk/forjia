@@ -4,11 +4,12 @@
 colour temperature and palette against the matching concept image), writes one side-by-side
 sheet per capture (capture left, concept right, small enough to read cheaply) and a
 `review.json` with an empty verdict per rubric item. A reviewer agent with vision looks at the
-sheets and fills the verdicts: poses, proportions, lighting and style are judged by eye, never
-by these numbers alone. `forjia review visual-verdict review.json` then checks that every
-capture has every verdict, that each failure says where, and that a measured lighting flag is
-not waved through without a reason. Verdicts of a capture whose file did not change are kept,
-so an unchanged shot is not judged (and paid for) twice.
+sheets and fills the verdicts: poses, proportions, lighting, style, how lived-in the place is and
+its effects are judged by eye, never by these numbers alone.
+`forjia review visual-verdict review.json` then checks that every capture has every verdict, that
+each failure says where, that a pass on the place or its effects names what it saw, and that a
+measured lighting flag is not waved through without a reason. Verdicts of a capture whose file did
+not change are kept, so an unchanged shot is not judged (and paid for) twice.
 """
 
 from __future__ import annotations
@@ -42,7 +43,14 @@ RUBRIC = {
                 "shadows.",
     "style": "Palette, shapes, line weight and materials read as the style bible, not as a "
              "stock or generic look.",
+    "world": "The place is in use: groups of things people made, left or use, not only ground, "
+             "road, rocks and repeated plants; no large stretch of bare ground without a reason.",
+    "effects": "What the player does and touches answers with a visible effect drawn in the "
+               "game's style, and something in the place moves by itself.",
 }
+# A pass on these must name what the capture shows: "looks fine" is how an empty place got through.
+NAMED = {"world": "name three or more things in it that are not ground, rocks or plants",
+         "effects": "name the effect on screen and the action or thing that made it"}
 RESULTS = ("pass", "fail", "n/a")
 SAMPLE_PX = 256
 PANEL = (640, 360)
@@ -189,7 +197,7 @@ def prepare(paths: list[str], concept: str | None, bible: str | None, out: str |
         previous = old.get(str(capture))
         verdicts = {item: None for item in RUBRIC}
         if previous and previous.get("sha256") == digest and previous.get("verdicts"):
-            verdicts = previous["verdicts"]
+            verdicts |= previous["verdicts"]
             kept += 1
         entry = {"capture": str(capture), "sha256": digest,
                  "concept": str(match) if match else None, "sheet": str(target_sheet),
@@ -235,6 +243,8 @@ def _verdict_problems(entry: dict) -> list[str]:
                 found.append(f"{name}: the {item} failure needs 'where' and 'note'")
             else:
                 found.append(f"{name}: {item} fails at {verdict['where']}: {note}")
+        elif verdict["result"] == "pass" and item in NAMED and not note:
+            found.append(f"{name}: {item} passed without evidence: {NAMED[item]}")
         elif verdict["result"] == "n/a" and not note:
             found.append(f"{name}: {item} n/a needs a note (e.g. no character in the shot)")
         elif item == "lighting" and verdict["result"] == "pass" and entry.get("flags") \
@@ -258,11 +268,16 @@ def verdict(path: str) -> Envelope:
     fails = sum(1 for e in entries for v in (e.get("verdicts") or {}).values()
                 if isinstance(v, dict) and v.get("result") == "fail")
     data = {"captures": len(entries), "failed_verdicts": fails}
+    warnings = [f"no capture shows {what}: capture {when} before the level is called done"
+                for item, what, when in (("world", "a place", "each level from the game's camera"),
+                                         ("effects", "an effect", "the main action as it happens"))
+                if all((e.get("verdicts") or {}).get(item, {}).get("result") == "n/a"
+                       for e in entries)] if not problems else []
     reached = visual_target.summary(entries)
-    passed = f"{len(entries)} captures pass pose, proportions, lighting and style."
+    passed = f"{len(entries)} captures pass every rubric item."
     if reached:
         data["target"] = reached
         passed += (f" {reached['percent']}% of the visual target; widest gaps: "
                    f"{', '.join(reached['widest_gaps'])}.")
     return checked(problems, passed, f"{len(problems)} visual problems ({fails} failed "
-                   "verdicts).", data)
+                   "verdicts).", data, warnings)

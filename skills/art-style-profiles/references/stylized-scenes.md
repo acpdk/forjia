@@ -36,7 +36,10 @@ In the order in which each gave the most:
    fill at about a third to a half of the key. Shadows keep a colour; they never go black.
 6. **Contact shade baked into vertex colours** (`occlude`): corners, eaves and feet of trees darken
    towards violet. It costs nothing while playing.
-7. **Dressing in groups**: flowers, tufts, stones and a fence near the path; empty grass elsewhere.
+7. **Someone lives here**: a house, a pier, a cart, a fence, smoke from a chimney, in groups along the
+   path (`set-dressing`). Trees, flowers and stones are land; a scene with only those is empty.
+8. **Something moves**: smoke, leaves, flags, boats, and an effect for each thing the player does
+   (`vfx`, `fx-kit.js`).
 
 ## Low poly
 
@@ -80,7 +83,8 @@ The table comes from the engines' documentation; only three.js was run.
 
 ## Limits
 
-- The proofs are still pictures: no wind, waves or characters move. Characters come from
+- The proofs are still pictures from one camera: no wind, waves or characters move, and a game needs
+  the same density along its whole path. Characters come from
   `model-sourcing`.
 - `occlude` runs once at load (the low-poly proof, 119,000 triangles, was ready in under three seconds); for a phone export the mesh
   with its colours already baked.

@@ -11,7 +11,7 @@ sheet. For `--target aaa` use the AAA rubric instead.
 
 The brief's `visual_target` when set (`aaa`), else its `style_family`. A mix of families is
 scored against the base family; the trait taken from the second family is judged under `style`
-in the four rubric items.
+in the rubric items.
 
 ## How to score
 

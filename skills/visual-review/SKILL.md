@@ -3,8 +3,8 @@ name: visual-review
 description: >
   Reviews game captures against the concept art and the style bible with a vision-capable
   reviewer: odd poses, proportions that do not match the character sheet, lighting that differs
-  from the concept (blown highlights, crushed shadows, wrong key light), off-style colours, and
-  how far each capture is from its style's quality target or the AAA target. Use for "does it
+  from the concept (blown highlights, crushed shadows, wrong key light), off-style colours, an
+  empty place, missing effects, and how far each capture is from its style's quality target or the AAA target. Use for "does it
   look like the concept?", "the characters look wrong", "does it look AAA?", "is the pixel art
   good enough?", lighting checks or an art sign-off. Not for whether the game feels generic
   (game-soul) or a single texture or mesh budget (the art skills' gates).
@@ -34,6 +34,7 @@ texture budgets (`forjia review mesh|texture`).
 
 ## Inputs
 
+- Captures in play, not in a pose: at least one while the main action happens, so effects show.
 - Captures at the resolution of the target device (`verify` step 3, `playthrough-bot` capture
   steps, `platform-profile` captures).
 - Concept art in `art-source/concept/` (named after the level or character it shows, so the
@@ -66,8 +67,9 @@ bot run stands in for the person.
    captures, add `--references docs/style-references`: their measured band replaces the
    default caps.
 3. **Look.** A fresh reviewer with vision opens each sheet, never the full-size capture unless
-   a detail needs it, and judges the four rubric items ([rubric](references/rubric.md)): pose,
-   proportions, lighting, style. With a target it also scores each pillar from 0 to 4 with the
+   a detail needs it, and judges the six rubric items ([rubric](references/rubric.md)): pose,
+   proportions, lighting, style, world (is the place in use or empty?) and effects (does the
+   game answer the player?). A pass on the last two names what it saw. With a target it also scores each pillar from 0 to 4 with the
    [style rubric](references/style-rubric.md) (the [AAA rubric](references/aaa-rubric.md) for
    `aaa`), against the written target and the person's references, never against the last
    build.

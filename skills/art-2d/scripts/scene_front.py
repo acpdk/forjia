@@ -41,23 +41,47 @@ def bricks(c: Canvas, box, rng, ramp, base, dark) -> None:
         y, row = y + tall, row + 1
 
 
-def rocks(c: Canvas, box, rng, ramp, base, dark) -> None:
-    """Packed boulders: each has a lit top left, a body and a shaded foot."""
+def packed(box, rng) -> list[tuple]:
+    """Stones of four sizes, big ones first: (x, y, radius, cos, sin, squash, tone, cracked)."""
     x0, y0, x1, y1 = box
-    seeds = [(x + rng.uniform(-4, 4), y + rng.uniform(-3, 3), rng.random())
-             for r, y in enumerate(range(y0 - 6, y1 + 12, 11))
-             for x in range(x0 - 8 + r % 2 * 7, x1 + 14, 14)]
+    area, stones = (x1 - x0 + 16) * (y1 - y0 + 16), []
+    for radius, share in ((13, 0.26), (9, 0.3), (6, 0.5), (3.5, 0.6)):
+        for _ in range(int(area * share / radius ** 2 * 3)):
+            x, y = rng.uniform(x0 - 8, x1 + 8), rng.uniform(y0 - 8, y1 + 8)
+            r = radius * rng.uniform(0.85, 1.15)
+            if all(math.hypot(x - s[0], y - s[1]) > (r + s[2]) * 0.86 for s in stones):
+                lean = rng.uniform(-0.5, 0.5)
+                stones.append((x, y, r, math.cos(lean), math.sin(lean), rng.uniform(1.1, 1.5),
+                               rng.choice((-1, 0, 0, 0, 0, 1)), r > 8 and rng.random() < 0.4))
+    return stones
+
+
+def rocks(c: Canvas, box, rng, ramp, base, dark) -> None:
+    """Boulders among small stones and pockets of soil: no two alike, so a long wall never tiles."""
+    x0, y0, x1, y1 = box
+    stones = packed(box, rng)
     for y in range(y0, y1):
+        row = [s for s in stones if abs(y - s[1]) < s[2] + 9]
         for x in range(x0, x1):
-            near = sorted((abs(x - a) ** 2 + (1.35 * (y - b)) ** 2, a, b, k)
-                          for a, b, k in seeds if abs(x - a) < 22 and abs(y - b) < 18)
-            (d0, a, b, k), (d1, *_) = near[0], near[1]
-            body = max(0, base - int((y - y0) / dark)) + (k > 0.85)
-            if math.sqrt(d1) - math.sqrt(d0) < 1.5:
+            near = []
+            for k, (a, b, r, cos, sin, flat, *_) in enumerate(row):
+                u, v = x - a, y - b
+                if abs(u) < r + 9:
+                    near.append((math.hypot(u * cos + v * sin, (v * cos - u * sin) * flat) - r, k))
+            near.sort()
+            gap, k = near[0] if near else (9, 0)
+            other = near[1][0] if len(near) > 1 else 9
+            if gap > 2.5:  # soil between the stones
+                c.set(x, y, ramp, 1 if (x * 7 + y * 13) % 11 == 0 and y - y0 < dark * 2 else 0)
+            elif gap > 1.4 or other - gap < 1.5:
                 c.set(x, y, "ink", 0)
             else:
-                lean = (a - x) * 0.5 + (b - y) * 1.1
-                c.set(x, y, ramp, body + (lean > 3.4) - (lean < -3.4))
+                a, b, r, _, _, _, tone, cracked = row[k]
+                deep = max(0, base - int(max(0, b - y0) / dark))
+                lean = ((a - x) * 0.5 + (b - y) * 1.1) / r
+                crack = cracked and abs(x - a - 2 * math.sin(y * 0.9)) < 0.6 and y > b - r * 0.3
+                c.set(x, y, ramp, max(0, deep + (tone if deep else max(0, tone))
+                                      + (lean > 0.42) - (lean < -0.42 or crack)))
 
 
 def earth(c: Canvas, box, rng, ramp, base, dark) -> None:

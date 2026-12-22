@@ -603,7 +603,7 @@ def test_essential_tasks_are_replaced_never_cut(tmp_path):
     assert run("set", plan, "music", "skipped", "--note", "replaced by music-one-loop")[0] == 0
     code, out = run("set", plan, "music-one-loop", "skipped", "--note", "no time")
     assert code == 2
-    assert run("set", plan, "vfx", "skipped", "--note", "not essential")[0] == 0
+    assert run("set", plan, "store-page", "skipped", "--note", "not essential")[0] == 0
     while batch := run("next", plan, "--max", "4")[1]["data"]["batch"]:
         for task in batch:
             finish(plan, task)
@@ -774,14 +774,14 @@ def test_extend_keeps_a_replaced_level_and_a_cut_task(tmp_path):
                "depends": ["level-progression"], "accept": ["bot finishes it"]}
     assert run("add", plan, "--task", json.dumps(smaller), "--replaces", "level-02")[0] == 0
     assert run("set", plan, "level-02", "skipped", "--note", "replaced by level-02-small")[0] == 0
-    assert run("set", plan, "vfx", "skipped", "--note", "not needed")[0] == 0
+    assert run("set", plan, "cinematics", "skipped", "--note", "not needed")[0] == 0
     drive(plan)
     code, out = run("extend", plan, "--brief", brief_path)
     assert code == 0, out
     assert {"level-04", "level-06"} <= set(out["data"]["added"])
-    assert "level-02" not in out["data"]["added"] and "vfx" not in out["data"]["reopened"]
+    assert "level-02" not in out["data"]["added"] and "cinematics" not in out["data"]["reopened"]
     tasks = {t["id"]: t for t in load(plan)["tasks"]}
-    assert tasks["level-02"]["status"] == "skipped" and tasks["vfx"]["status"] == "skipped"
+    assert tasks["level-02"]["status"] == "skipped" and tasks["cinematics"]["status"] == "skipped"
     assert tasks["level-02-small"]["status"] == "done"
     drive(plan)
 

@@ -68,6 +68,9 @@ def read_spec(path: str) -> dict:
     for path_ in spec.get("paths", []):
         if not points(path_.get("points"), 2) or not path_.get("width") or not path_.get("id"):
             raise InputError("each path needs 'id', 'points' (two or more) and 'width'")
+        reach = path_.get("reach", 1)
+        if isinstance(reach, bool) or not isinstance(reach, (int, float)) or reach <= 0:
+            raise InputError(f"path {path_['id']}: 'reach' must be metres above 0")
     for rest in spec.get("rest", []):
         if not numbers(rest.get("at"), 2) or "radius" not in rest:
             raise InputError("each rest area needs 'at' and 'radius'")

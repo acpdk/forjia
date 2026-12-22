@@ -11,11 +11,12 @@ import pytest
 SKILL = Path(__file__).resolve().parents[2] / "skills/art-style-profiles"
 KIT = SKILL / "assets/threejs"
 FILES = sorted(KIT.glob("*.js"))
+FX = SKILL.parent / "vfx/assets/threejs/fx-kit.js"
 IMPORT = re.compile(r"import\s+(?:\*\s+as\s+\w+|\{([^}]*)\})\s+from\s+'([^']+)'")
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
-@pytest.mark.parametrize("path", FILES, ids=lambda p: p.name)
+@pytest.mark.parametrize("path", [*FILES, FX], ids=lambda p: p.name)
 def test_the_kit_parses(path):
     result = subprocess.run(["node", "--input-type=module", "--check"], capture_output=True,
                             input=path.read_text(encoding="utf-8"), text=True, encoding="utf-8",
@@ -23,7 +24,7 @@ def test_the_kit_parses(path):
     assert result.returncode == 0, result.stderr
 
 
-@pytest.mark.parametrize("path", FILES, ids=lambda p: p.name)
+@pytest.mark.parametrize("path", [*FILES, FX], ids=lambda p: p.name)
 def test_every_import_exists(path):
     text = path.read_text(encoding="utf-8")
     found = IMPORT.findall(text)
@@ -44,3 +45,12 @@ def test_the_skill_leads_to_the_kit():
     assert all(guide in skill for guide in guides)
     text = "".join((SKILL / guide).read_text(encoding="utf-8") for guide in guides)
     assert len(FILES) == 14 and all(path.name in text for path in FILES)
+
+
+def test_every_effect_recipe_has_a_shape_and_the_guide_names_it():
+    text = FX.read_text(encoding="utf-8")
+    shapes = set(re.findall(r"^    (\w+): \(\w*\) =>", text, re.M))
+    recipes = dict(re.findall(r"^    (\w+): \{ shape: '(\w+)'", text, re.M))
+    assert len(recipes) >= 8 and set(recipes.values()) <= shapes
+    guide = (FX.parents[2] / "references/threejs-effects.md").read_text(encoding="utf-8")
+    assert all(f"`{name}`" in guide for name in recipes)

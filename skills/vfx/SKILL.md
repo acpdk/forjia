@@ -58,7 +58,10 @@ bot run stands in for the person.
 ## Workflow
 
 1. **List effects** (style from its card) in `assets/vfx-sheet.csv` with role (telegraph, hit,
-   projectile, pickup, ambient, ui, environment) and owner (player, enemy, ally, world).
+   projectile, pickup, ambient, ui, environment) and owner (player, enemy, ally, world). Go
+   through the game's own verbs, one row or more for each: moving fast, jumping, landing, the
+   main action, touching something, a reward, being hurt, winning. Then one or more things that
+   move by themselves in every place (smoke, leaves, birds, flags, water).
 2. **Readability first.** For each gameplay effect write what the player must learn from it in
    one line (danger zone, damage dealt, item available). If the effect does not answer it, change
    the shape before the detail.
@@ -77,8 +80,10 @@ bot run stands in for the person.
 7. **Flipbooks**: render or paint frames into a grid atlas, power-of-two size, frames in reading
    order; check them with `forjia asset check ATLAS.png`.
 8. **Check the sheet**: `python scripts/check_vfx_sheet.py vfx-sheet.csv --budget N`.
-9. **Build** in the engine through the engine skill (`unreal-niagara`, Godot particle nodes via
-   `engine-godot`, Unity VFX Graph or Shuriken via `engine-unity`), then capture in context with
+9. **Build** in the engine: in three.js copy `assets/threejs/fx-kit.js`
+   ([three.js effects](references/threejs-effects.md)); elsewhere through the engine skill
+   (`unreal-niagara`, Godot particle nodes via `engine-godot`, Unity VFX Graph or Shuriken via
+   `engine-unity`). Log `{"event": "vfx", "id": "<effect>"}` when one starts. Then capture in context with
    `forjia engine capture` and review readability with the user.
 10. **Flash safety**: no effect flashes more than three times in any one second; ask the
     reduce-flashes card.
@@ -99,7 +104,7 @@ bot run stands in for the person.
 
 | Scope | Deliver |
 |---|---|
-| jam | Hit, telegraph and pickup effects; readability over polish. Sheet optional. |
+| jam | The sheet with one effect per verb of the player, hits, pickups and one ambient; readability over polish. |
 | indie | VFX sheet checked by the script, captures in context, flash check. |
 | aa | VFX style guide (shapes, colour keys, timing ranges), per-platform budgets, LOD and culling per effect. |
 | aaa | Effect library with reusable modules, automated budget profiling per scene, photosensitivity testing with a dedicated tool, accessibility options (reduce effects). |
@@ -108,7 +113,10 @@ bot run stands in for the person.
 
 - **VFX sheet** (indie and up): `python scripts/check_vfx_sheet.py vfx-sheet.csv --budget N
   [--json]`. Pass: exit 0; enemy telegraphs have anticipation, hits have impact and dissipation,
-  no decorative effect uses a gameplay colour key, worst-case particles within the budget.
+  no decorative effect uses a gameplay colour key, worst-case particles within the budget, the
+  player has an effect and the place moves.
+- **Played** (always): the same command with `--played .forjia/bot-runs/`. Pass: exit 0, every
+  effect of the sheet started in a bot run. A sheet alone proves nothing on screen.
 - **In-context capture** (always for gameplay effects): `forjia engine capture` at the moment of
   impact, shown to the user next to the same frame without the effect. Pass: the user can say what
   happened and where the danger is.
@@ -121,6 +129,10 @@ bot run stands in for the person.
 - Ambient sparks in enemy red → false danger signals → the script reports reused colour keys.
 - Hit effects that pop out instantly → feel cheap → add dissipation.
 - Telegraph out of sync with animation → unfair hits → drive both from the same frame data.
+- The game works and nothing answers the player: no dust, no burst, no smoke → effects were left
+  for "later" → build the player's verbs first; three plain effects beat one spectacular one.
+- Soft round sprites in a drawn, low-poly or voxel world → the default particle of every engine →
+  solid shapes that swell and shrink, shaded and outlined by the game's own material.
 - Thousands of tiny particles → fill-rate and CPU cost with little visual gain → fewer, larger
   particles and flipbooks.
 - Large transparent quads stacked on screen → overdraw spikes → reduce size and layers, use
@@ -136,6 +148,8 @@ bot run stands in for the person.
 - `scripts/check_vfx_sheet.py`: run after every sheet change; `--budget` from the platform profile.
 - `references/vfx-recipes.md`: read when designing a specific effect type (telegraph, projectile,
   explosion, pickup, status) or making flipbooks.
+- `assets/threejs/fx-kit.js` and `references/threejs-effects.md`: the ready effects for three.js;
+  read at step 9.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
