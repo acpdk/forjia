@@ -25,7 +25,10 @@ the flow between screens, re-run `qa_cases.py check` with `--only` the kinds it 
 match the game, or a button on screen that is missing from `docs/menu-flow.json` is a `fix`. For
 `final-review` and `release-build`, run `python <skills>/release-checklist/scripts/delivery_gate.py
 --root .` (with `--build` for each build): any problem (no coverage or a red case, no music
-heard by the bot, no CREDITS) is a `fix`, whatever the worker's own checks say. In a 3D game, a player, character, creature or key object
+heard by the bot, no CREDITS) is a `fix`, whatever the worker's own checks say. For a task that writes code, judge its structure with the audit checklist of `game-code-quality`:
+one object that owns everything, rules that only run inside the engine, a file split by moving
+lines to a `utils` file, or an entry added to `.forjia/code-size-baseline.json` for code this run
+wrote is a `fix`; so is a bug fix with no root cause or no test, or one that hides the symptom. In a 3D game, a player, character, creature or key object
 shown as an engine primitive (capsule, cube, sphere, cylinder) or built from them is a `fix`,
 whatever the report says; re-run `check_model_map.py files` and `scenes` and look at the
 captures. For a task that writes dialogue, story scenes, quests or game text, you are the

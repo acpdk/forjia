@@ -13,7 +13,9 @@ Subcommands (each prints one JSON object with --json):
                                an essential task (music, sound, art, integration...) is skipped
                                only after a smaller version replaces it (add --replaces); a task
                                with "gate": "delivery" (final-review) reaches done only when
-                               release-checklist's delivery_gate.py passes on the project
+                               release-checklist's delivery_gate.py passes on the project; a
+                               task that writes code reaches review only when its files pass
+                               game-code-quality's size check (code_gate.py)
   add PLAN --task JSON         add a task the run discovered (a split, a fix, an extra pass)
   extend PLAN --brief B        grow a trial (one level or a few) into the full game: add the
                                missing levels and passes, reopen what must replay; nothing
@@ -46,6 +48,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+import code_gate
 from plan_schedule import FINISHED, batch, critical_path, cycle, normal, ready
 
 # Windows consoles default to a legacy code page; plans and notes may be in any language.
@@ -384,7 +387,7 @@ def sibling_script(skill: str, name: str):
     return module
 
 
-GATES = ("delivery",)
+GATES = ("delivery", "code")
 
 
 def project_root(plan_path: Path, root: str | None) -> Path:
@@ -511,7 +514,7 @@ def expand_skills(skills: list[str], brief: dict) -> list[str]:
     web = "web" in brief.get("targets", [])
     values = {
         "{engine}": [f"engine-{engine}"] if engine != "other" else [],
-        "{code}": CODE_SKILLS.get(engine, []),
+        "{code}": code_gate.with_code_skill(CODE_SKILLS.get(engine, [])),
         "{test}": TEST_SKILLS.get(engine, []) + (["web-game-playtest"] if web else []),
         "{art}": ART_SKILLS[dims],
         "{genre}": sibling_script("game-completion", "check_completion").genre_skills(
@@ -560,15 +563,17 @@ def accept_lines(items: list, brief: dict) -> list[str]:
 
 
 def make_task(row: dict, task_id: str, number: str, depends: list[str], brief: dict) -> dict:
+    skills = expand_skills(row["skills"], brief)
+    code = [code_gate.ACCEPT] if code_gate.CODE_SKILL in skills else []
     return {
         "id": task_id, "phase": row["phase"], "role": row["role"],
         "title": row["title"].replace("{n}", number),
-        "skills": expand_skills(row["skills"], brief),
+        "skills": skills,
         "owns": [rooted(p.replace("{n}", number), content_root(brief)) for p in row["owns"]],
         "depends": list(dict.fromkeys(depends)),
         "accept": [a.replace("{n}", number).replace("{content}", content_root(brief))
                    .replace("{delivery}", DELIVERIES[polish_of(brief)])
-                   for a in accept_lines(row["accept"], brief)],
+                   for a in accept_lines(row["accept"], brief)] + code,
         "human": bool(row.get("human", False)),
         "essential": bool(row.get("essential", False)),
         "status": "todo", "attempts": 0, "notes": [],
@@ -938,6 +943,8 @@ def add_task(plan: dict, raw: str, replaces: str | None = None,
     task.setdefault("essential", False)
     for key in ("skills", "owns", "depends", "accept"):
         task.setdefault(key, [])
+    if task.get("role") == "programmer" and isinstance(task["skills"], list):
+        task["skills"] = code_gate.with_code_skill(task["skills"])
     by_id = {t["id"]: t for t in plan["tasks"]}
     targets = list(feeds or [])
     if replaces:
@@ -1328,8 +1335,18 @@ def run(args) -> int:
                     {"batch": chosen, "running": data["running"],
                      "blocked_by_failed": data["blocked_by_failed"], "complete": data["complete"]})
     if args.command == "set":
-        gated = next((t for t in plan["tasks"] if t["id"] == args.id
-                      and t.get("gate") == "delivery"), None)
+        target = next((t for t in plan["tasks"] if t["id"] == args.id), {})
+        gated = target if target.get("gate") == "delivery" else None
+        if target.get("status") == "doing" and args.status == "review":
+            if code_gate.cause_missing(target, args.note):
+                raise InputError(f"task {args.id}: a review sent it back, so 'review' needs --note "
+                                 "with the root cause of each fix (gamedev-method, fix the class)")
+            found = code_gate.code_problems(target, project_root(plan_path, args.root))
+            if found:
+                return emit(args, False, f"{args.id} stays doing: its code fails the size check.",
+                            {"problems": found}, next_step="Send the list to the same worker: "
+                            "split each file or function by responsibility. A file another task "
+                            "owns becomes a fix task (add --feeds " + args.id + ").")
         if gated and args.status == "done":
             verdict = delivery_gate(project_root(plan_path, args.root))
             if not verdict["ok"]:
@@ -1411,7 +1428,7 @@ def parser() -> argparse.ArgumentParser:
             cmd.add_argument("id")
             cmd.add_argument("status", choices=STATUSES)
             cmd.add_argument("--note")
-            cmd.add_argument("--root", help="project folder for the delivery gate")
+            cmd.add_argument("--root", help="project folder for the gates")
         elif name == "add":
             cmd.add_argument("--task", required=True, help="the task as a JSON object")
             cmd.add_argument("--replaces", metavar="ID",
@@ -1438,7 +1455,7 @@ def parser() -> argparse.ArgumentParser:
             cmd.add_argument("--brief", required=True)
             cmd.add_argument("--decisions", default=".forjia/decisions.json")
             cmd.add_argument("--out", required=True)
-            cmd.add_argument("--root", help="project folder for the delivery gate")
+            cmd.add_argument("--root", help="project folder for the gates")
     for cmd in sub.choices.values():
         cmd.add_argument("--json", action="store_true", default=argparse.SUPPRESS,
                          help="print one JSON object")

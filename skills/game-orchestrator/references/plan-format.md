@@ -56,6 +56,10 @@ todo ──► doing ──► review ──► done
 ```
 
 - `done` from `review` needs a note naming the evidence that passed.
+- A task that loads `game-code-quality` goes from `doing` to `review` only when
+  `check_code_size.py` passes on its owned files, or on the whole project when it owns none or
+  has `"gate": "code"` (`integration`). After a review sent it back, `review` also needs a note
+  with the root cause of each fix. `add` gives that skill to every `programmer` task.
 - A phase stop goes `todo` → `doing` → `done`, with no review; `done` needs a note with the
   person's answers.
 - `skipped`, `failed` and `handoff` need a note; the final report quotes it.

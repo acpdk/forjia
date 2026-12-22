@@ -431,3 +431,15 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_art_style_profiles_style_profile.py::test_every_engine_has_a_technique_for_each_part_of_the_realistic_look
 - Test: tests/skills/test_art_style_profiles_style_profile.py::test_the_threejs_pipeline_the_realistic_profile_names_exists
 - Not tested: that each engine reaches the look; only the three.js frame was rendered, without a GPU (D49)
+
+## G41. Game code written in a run stays in small files: every task that writes code gets the code rules, and none reaches review with a file over 500 lines or a function over 120, three.js games included
+
+- Test: tests/skills/test_code_gate.py::test_every_code_task_gets_the_rules_in_every_plan
+- Test: tests/skills/test_code_gate.py::test_a_huge_file_keeps_the_task_out_of_review
+- Test: tests/skills/test_code_gate.py::test_integration_checks_the_whole_game
+- Test: tests/skills/test_code_gate.py::test_code_sent_back_needs_its_root_cause
+- Test: tests/skills/test_code_gate.py::test_an_added_programmer_task_gets_the_rules
+- Test: tests/skills/test_skill_game_code_quality.py::test_javascript_and_typescript_are_measured
+- Test: tests/skills/test_skill_game_code_quality.py::test_shaders_strings_and_regexes_are_not_code
+- Test: tests/skills/test_skill_game_code_quality.py::test_file_cap_and_baseline_ratchet
+- Not tested: whether the split a model makes is a good one, and whether the root cause it writes is the real one; the reviewer agent judges both (D50)
