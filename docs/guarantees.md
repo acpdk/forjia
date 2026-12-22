@@ -515,6 +515,15 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_the_skill_leads_to_the_kit
 - Not tested: the picture, its speed on a real graphics card, and any engine but three.js (D56)
 
+## G48. A shot solved by `game-math` hits a target that moves at constant speed, with or without gravity, at any tick rate, and a shot that cannot reach says so
+
+- Test: tests/skills/test_game_math_aim_solver.py::test_a_solved_shot_hits_at_every_tick_rate
+- Test: tests/skills/test_game_math_aim_solver.py::test_out_of_reach_gives_the_speed_that_works
+- Test: tests/skills/test_game_math_aim_solver.py::test_the_high_arc_takes_longer
+- Test: tests/skills/test_game_math_aim_solver.py::test_ignoring_the_step_makes_the_shot_miss
+- Test: tests/skills/test_game_math_aim_solver.py::test_godot_code_gives_the_same_shot
+- Not tested: shots with drag, targets that turn, and Unity and Unreal (D57)
+
 ## G49. The plan, the skills, the flow and the command line fit together: every design file the flow asks for has a task that writes it before any code, every engine and store skill reaches the plans that need it, every file has an owner, and every quoted command exists
 
 - Test: tests/skills/test_plan_fits_together.py::test_every_design_file_is_made_before_the_first_code

@@ -10,7 +10,7 @@ DATA = json.loads((ROOT / "skills/game-orchestrator/assets/technology.json")
 TECH = DATA["technologies"]
 GENRES = json.loads((ROOT / "skills/game-completion/assets/genre-pieces.json")
                     .read_text(encoding="utf-8"))["genres"]
-PHYSICS = {"physics-tuning", "godot-physics", "unity-physics", "vehicle-physics"}
+PHYSICS = {"game-math", "physics-tuning", "godot-physics", "unity-physics", "vehicle-physics"}
 
 
 def make(content=None, **change):
@@ -43,7 +43,8 @@ def tasks_of(tmp_path, brief):
      {"core-loop": {"physics-tuning"}, "multiplayer": {"netcode-authoritative"}}),
     ({"genre": "roguelike", "dims": "2d"}, {}, {"generation": {"procedural-gen"}}),
     ({"genre": "flight simulator", "engine": "unity"}, {}, {"core-loop": {"unity-physics"}}),
-    ({"genre": "space sim"}, {}, {"core-loop": {"physics-tuning"}}),
+    ({"genre": "space sim"}, {}, {"core-loop": {"physics-tuning", "game-math"}}),
+    ({"genre": "tower defense", "dims": "2d"}, {}, {"enemies-ai": {"game-math", "pathfinding"}}),
     ({"genre": "physics puzzle", "dims": "2d"}, {}, {"core-loop": {"physics-tuning"}}),
     ({"genre": "open world action rpg shooter", "engine": "unreal", "scope": "aaa",
       "technology": ["vehicles", "ragdolls", "destruction", "crowds"]}, {},
