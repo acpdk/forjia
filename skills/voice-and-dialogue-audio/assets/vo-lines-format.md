@@ -18,7 +18,7 @@ ids by hand twice.
 | `id` | yes | Unique key, lowercase letters, digits, dots, underscores (`keeper.intro.001`). The same key names the WAV, the subtitle and the string-table entry. |
 | `speaker` | yes | Character id, as in the cast list. |
 | `text` | yes | The line as spoken and subtitled, in the source language. |
-| `voice` | yes | `none` (text only), `actor` (a recorded person) or `tts` (synthetic or AI voice). |
+| `voice` | yes | `none` (text only), `actor` (a recorded person), `tts` (synthetic or AI voice) or `babble` (invented syllables from `voice_babble.py`; no licence or disclosure). |
 | `file` | no | `<id>.wav` when given; any other name is a problem. |
 | `voice_licence` | for `tts` | Model or service, voice name and the licence or terms that allow shipping it. |
 | `placeholder` | no | `yes` for temp audio (TTS scratch, friend reads) to replace before release; empty means no. |

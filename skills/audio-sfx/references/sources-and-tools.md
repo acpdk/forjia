@@ -7,6 +7,7 @@ Contents: sources · synthesised effects · ffmpeg recipes · sox recipes · noi
 | Source | Use | Licence notes |
 |---|---|---|
 | `sfx_synth.py` (sfxr-style presets) | Retro jumps, coins, lasers, explosions, power-ups, blips | Sounds you generate are yours |
+| `sfx_kit.py` (layered recipes) | Footsteps by surface, weapons, doors, magic, machines, weather and place loops, in four finishes | Yours |
 | CC0 libraries: Freesound filtered by CC0 (`free-assets`), Kenney audio packs | Realistic impacts, ambiences, Foley | Check each file's licence; CC-BY needs credits, CC-NC is not allowed for commercial games |
 | Recordings the person supplies at kickoff | Footsteps, cloth, objects | Theirs; record dry (small room, close mic) |
 | Synthesis (`sfx_synth.py`, sox `synth`) | UI, sci-fi, magic | Yours |
@@ -22,7 +23,7 @@ python skills/audio-sfx/scripts/sfx_synth.py coin --out audio/source/pickup --va
 
 Each preset draws wave, pitch slide, envelope and vibrato from its ranges with the seed, so the
 same command always gives the same files: put the command in the asset plan instead of the
-WAV's history. Pick the preset closest to the event, raise `--variations` and keep the ones
+WAV's history. For anything beyond these eight, use `sfx_kit.py`. Pick the preset closest to the event, raise `--variations` and keep the ones
 the reviewer accepts. For a sound no preset covers, sox can synthesise it directly:
 `sox -n out.wav synth 0.3 square 440-880 fade 0 0.3 0.25 gain -3`.
 

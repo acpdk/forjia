@@ -91,6 +91,7 @@ starts, and none is asked again later; a phased run only adds the key cards of i
 | Engine | first and second from `recommend_engine.py`, each with one reason and whether it is already installed | After the interview, when the person named no engine; joined with the tools card |
 | Tools to install | install all now / only the essentials now / show me each one | *Always*, before any install; in one shot the answer is `allowed.install_tools` for the whole run |
 | Online asset services? | free sources with no account only (Poly Haven, ambientCG, Kenney) / also services that need your free key, set now as environment variables (Freesound: `FREESOUND_API_KEY`) / also paid generators for images, voices or music, within a budget you give | *Always* in one shot; `allowed.asset_keys` and `allowed.paid_tools`; keys are never written to any file |
+| AI-made sound? | no: free recordings and ForjIA's own generators, nothing to declare / yes: free AI models on this computer for realistic music, places and voices; several GB to download, and the store page must say it | Only when `audio_route.py` (`audio-sourcing`) returns an `offer` for the look, scope and computer; never for pixel or retro games; store as `allowed.ai_audio` |
 | Steps with no command line (editor-only operations in Unity, Unreal, O3DE) | turn them into steps for you, listed in the report (recommended) / let me do them on your screen with computer use, only in the engine editor and Blender | *Always* in one shot when the host offers computer use and `forjia setup plan` or the engine's support matrix shows manual operations; yes sets `allowed.computer_use` and adds `computer-use` to `engine.access` |
 | One-time account steps | done now, before the run: Epic Games account and Unreal installed, or a Unity licence activated, as `forjia setup plan` lists them / choose an engine that needs no account | *Always* in one shot when the engine is Unreal or Unity |
 | What goes in the game? | content sets built from the pitch, naming only what is open: levels, story, a short intro and ending or full cinematics, voices, enemies, combat, economy, music, sound effects, languages | *Always* in one shot, unless their words settle every part; store in `content`, and where each came from in `settled` |
@@ -195,8 +196,8 @@ starts, and none is asked again later; a phased run only adds the key cards of i
 | 2D art and pixel art | Own generators (`art-2d`: `sprite_kit.py`, `pixel_tiles.py`, `pixel_fx.py`, `pixel_sprite.py`), Inkscape for SVG, ImageMagick for batches | Free, run with no window, so agents work alone |
 | Free assets | Poly Haven, ambientCG, the Open Source 3D Assets registry, Freesound CC0, Kenney through `free-assets`, before anything is made from scratch | CC0, fetched by script, logged with licence |
 | Level maps for 2D tile games | Tiled, or the engine's own tilemap | Free, engine importers exist |
-| Audio edit | ffmpeg and sox; loudness through `forjia audio`; effects synthesised by `audio-sfx` | Free, run with no window |
-| Music | Song files rendered with FluidSynth and a General MIDI SoundFont (`music-production`) | Free, run with no window |
+| Audio edit | ffmpeg and sox; loudness through `forjia audio`; effects and ambience synthesised by `audio-sfx` | Free, run with no window |
+| Music | Song files rendered with FluidSynth and a SoundFont, or built-in studio and chip instruments (`music-production`) | Free, run with no window |
 | Version control | Git + Git LFS, always | Every scope needs history and a way back |
 | Exchange formats | glTF for 3D (FBX for Unreal skeletal work if the pipeline needs it), OGG for audio, PNG for textures | See `asset-conventions` |
 | Units | meters (Unreal projects record `centimeters`) | Engine native units |

@@ -68,7 +68,7 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
     "banned": ["sea monster"],
     "seed_source": "person"
   },
-  "allowed": {"install_tools": true, "paid_tools": false, "network": true, "asset_keys": false,
+  "allowed": {"install_tools": true, "paid_tools": false, "network": true, "asset_keys": false, "ai_audio": false,
               "computer_use": false},
   "constraints": ["Only free and open tools", "No gore"],
   "notes": "Anything the person said that does not fit a field, in their words, in English."
@@ -94,7 +94,7 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
 | `settled` | Required. Where each choice that is the person's came from: `from` is `said` (their words), `implied` (their words have one reading), `asked` (a card) or `delegated` ("you decide"), and `words` quotes them. The example is shortened; the keys are `deliverable`, `scope`, `dims`, `genre`, `style_family`, `platform`, `lowest_hardware` and every `content` field (a tech demo or a prototype: `deliverable`, `dims`, `platform`, `lowest_hardware`). A missing key is a doubt nobody asked about: ask it. `music` or `sfx` `false` must be `said` or `asked`. |
 | `soul` | Required. The person's own truth and what grows from it (`game-soul`): `seed` (something lived, an obsession or a real place, in their words, translated faithfully to English), `core_emotion` (what the player feels, past the obvious), `odd_rule` (the one constraint the game grows from, or `none` when the person chose none), optional `personal_details` and `banned` (their own clichés, as the words that would appear in the game), and `seed_source` (`person`, or `agent` when they declined and the agent wrote one). The guardian judges every creative task against it. |
 | `acceptance` | Measurable criteria with the command or artifact that proves each. The final review fills `evidence`. At least one. |
-| `allowed` | What the person approved at kickoff. `install_tools: false` means only tools already installed. `asset_keys: true` means asset services whose keys the person set as environment variables (for example `FREESOUND_API_KEY`) may be used; the keys themselves are never written down. `computer_use: true` lets a host that can control the screen do editor steps that have no command line (autonomy contract, Tools); `false` or absent turns those steps into handoffs. |
+| `allowed` | What the person approved at kickoff. `install_tools: false` means only tools already installed. `asset_keys: true` means asset services whose keys the person set as environment variables (for example `FREESOUND_API_KEY`) may be used; the keys themselves are never written down. `ai_audio: true` lets the audio tasks use open AI models on the person's computer (`audio-sourcing`); the store page must then declare it, so only the person's yes sets it. `computer_use: true` lets a host that can control the screen do editor steps that have no command line (autonomy contract, Tools); `false` or absent turns those steps into handoffs. |
 | `constraints`, `notes` | The person's own limits and words, kept verbatim. |
 
 Rules:

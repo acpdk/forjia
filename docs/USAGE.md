@@ -271,6 +271,7 @@ your own words and `gamedev-router` loads the skills that own it. Some examples:
 | "It feels generic, give it some soul." | `game-soul` |
 | "Make a phone version too, and support 4K on PC." | `platform-profile`, `ui-hud-design`, `input-systems` |
 | "Make the music change when a fight starts." | `adaptive-music`, `music-production`, `audio-to-engine` |
+| "The sound is too basic for this game." | `audio-sourcing`, `audio-sfx`, `music-production` |
 | "Footsteps should sound muffled behind walls." | `spatial-audio` |
 | "Add a pause menu and graphics settings." | `menu-system`, `settings-and-options` |
 | "The game stutters when entering a new area." | `loading-and-streaming` |
