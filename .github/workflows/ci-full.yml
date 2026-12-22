@@ -71,10 +71,11 @@ jobs:
           python-version: "3.12"
       - name: Install from the lockfile
         run: uv sync --all-extras --frozen
+      # CVE-2026-137940: Pillow has no fixed release yet; ForjIA never uses ImageMath (debt D44).
       - name: pip-audit on the locked dependencies
         run: |
           uv export --format requirements-txt --all-extras --no-emit-project --quiet --output-file "$RUNNER_TEMP/requirements.txt"
-          uv run pip-audit --requirement "$RUNNER_TEMP/requirements.txt" --disable-pip --require-hashes --progress-spinner off
+          uv run pip-audit --requirement "$RUNNER_TEMP/requirements.txt" --disable-pip --require-hashes --progress-spinner off --ignore-vuln CVE-2026-137940
 
   ci-full:
     name: ci-full
