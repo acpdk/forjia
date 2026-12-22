@@ -71,8 +71,8 @@ Short is fine. "Make me a game" with no details works too: every card offers "yo
 
 **2. Answer the kickoff round.** The agent checks your computer (`forjia env detect`) and reads
 your first message for what it says, what it implies, the goal behind it and any personal seed.
-It decides what it can and asks only the cards that would change the game you picture: at most
-four, in one prompt. Each card has a few concrete options, the recommended one first, and always
+You decide what the game includes: it takes that from your words and asks wherever they leave a
+doubt, up to four cards per prompt. "You decide the rest" ends the questions. Each card has a few concrete options, the recommended one first, and always
 a last option to answer in your own words. A card looks like this:
 
 ```text
@@ -86,11 +86,13 @@ What should the player feel?
 The full list of choices, in order: build mode (one shot, by phases or step by step), how much to build first
 (the whole game, one test level or a few levels), the idea, your seed (one true thing of
 yours), the feeling, an odd rule, clichés to ban (optional), 2D or 3D, genre, look, references you
-love, size, device (PC or phone), screens and stores, playing together, money, engine, tools to install, online asset services,
+love, size, device (PC or phone), screens, the most modest machine and stores, playing together, money, engine, tools to install, online asset services,
 account steps (Unreal or Unity only), what goes in the game, how much polish, what "finished"
-means, store pages, and finally "Start building?". Most of them are never shown as cards: the
-start card lists every answer and marks each one as said in your message, inferred (with the
-words it came from) or decided for you, and one tap changes any of them.
+means, store pages, and finally "Start building?". What your message already settles is not asked,
+and the engine is proposed from the game, its platforms and what you have installed. The start
+card lists every answer and marks each one as said in your message, inferred (with the words it
+came from) or chosen for you (only technical matters, or what you left to it), and one tap changes
+any of them.
 
 **3. Say "build the whole game now" on the last card.** From here nothing is asked. The agent:
 

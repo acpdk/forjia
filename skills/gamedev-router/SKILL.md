@@ -80,8 +80,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
    way `gamedev-start` reads an opening prompt (its reading-the-prompt asset): find what it says,
    what it implies given `game.yaml`, the brief, the pillars and `.forjia/decisions.json`, and
    the result the person wants. Restate it in one sentence as a concrete task and start. Ask a
-   card only when two readings would lead to clearly different work, and then one card, not a
-   questionnaire.
+   card whenever a real doubt is left about what they want, all doubts in one prompt, and never
+   one the request, the brief or the log already settles.
 3. **Add the engine binding.** For engine work load `engine-<engine>` for the contract
    (`forjia engine <op>`), then the coding skill for the API (`godot-*`, `unity-*`, `unreal-*`,
    `threejs-*`).

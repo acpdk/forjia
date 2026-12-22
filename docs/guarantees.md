@@ -389,3 +389,13 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_art_2d_generators.py::test_a_blob_set_covers_every_neighbour_case
 - Test: tests/skills/test_skill_art_2d_generators.py::test_every_effect_moves_and_stays_inside_its_canvas
 - Not tested: whether the art looks good, and the import into Godot, Unity and Unreal (D45)
+
+## G37. The person decides what the game includes: every such choice in the brief quotes the words that settle it, any size may have any part, and a part they rule out, music included, is left out
+
+- Test: tests/skills/test_person_decides.py::test_a_choice_nobody_settled_is_refused
+- Test: tests/skills/test_person_decides.py::test_a_jam_story_gets_a_short_intro_and_ending
+- Test: tests/skills/test_person_decides.py::test_scope_never_adds_or_removes_a_part
+- Test: tests/skills/test_person_decides.py::test_music_is_left_out_only_with_the_persons_words
+- Test: tests/skills/test_person_decides.py::test_a_silent_game_passes_the_gate_only_when_asked
+- Test: tests/skills/test_person_decides.py::test_an_installed_engine_wins_a_close_call
+- Not tested: whether the quoted words really settle the choice, and a real kickoff with a model (D46)

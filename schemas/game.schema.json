@@ -24,6 +24,9 @@
           "description": "What the person asked for (game-completion). Missing means full-game.",
           "enum": ["full-game", "demo", "tech-demo", "prototype"]
         },
+        "music": {"type": "boolean", "description": "false only when the person asked for a game with no music; needs left_out_asked."},
+        "sfx": {"type": "boolean", "description": "false only when the person asked for a game with no sound effects; needs left_out_asked."},
+        "left_out_asked": {"type": "string", "description": "The person's words that ask to leave out music or sound effects."},
         "scope": {"type": "string", "enum": ["jam", "indie", "aa", "aaa"]},
         "targets": {
           "type": "array",
@@ -48,6 +51,7 @@
                 "properties": {
                   "device": {"type": "string", "enum": ["pc", "mobile"]},
                   "orientation": {"type": "string", "enum": ["landscape", "portrait"]},
+                  "lowest_hardware": {"type": "string", "description": "The weakest machine the game must run well on, in plain words."},
                   "resolutions": {
                     "type": "array",
                     "items": {"type": "string", "pattern": "^[1-9][0-9]{2,4}x[1-9][0-9]{2,4}$"}
