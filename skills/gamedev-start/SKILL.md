@@ -2,8 +2,8 @@
 name: gamedev-start
 description: >
   Starts a new game from nothing for a person who knows no game tools: detects the computer,
-  reads the opening prompt however short, asks only the few cards that change the game and
-  decides the rest, in one kickoff round (mode, reach, a personal seed, feeling, odd rule,
+  reads the opening prompt however short, infers what the words settle and asks every
+  doubt left, in one kickoff round (mode, reach, a personal seed, feeling, odd rule,
   2D or 3D, genre, style, size, device, content, what "done" means), recommends an engine, writes game.yaml and the brief, creates the project and hands
   the run to game-orchestrator (one shot, or phased with key cards after each phase), or works
   step by step. Use for
@@ -25,9 +25,10 @@ builds the whole game or first a finished trial of one level or a few.
 Most people write a short, vague first prompt and do not know which choices matter. So before
 any card, read the opening message word by word and build a card plan
 ([reading the prompt](assets/reading-the-prompt.md)): what it says, what it implies, the goal
-behind it, any personal seed, and asks that work against that goal. Ask only the few cards
-that would change the game the person pictures (at most four, in one prompt), decide the rest
-with judgment, and show every answer on the start card, where one tap changes any of them.
+behind it, any personal seed, and asks that work against that goal. The person is free to decide
+what the game includes: take it from their words, ask wherever a doubt is left in any field, and
+never fill a gap for them. Ask in prompts of up to four cards, each with "you decide the rest" as
+a way out, and show every answer on the start card, where one tap changes any of them.
 
 ## When to use
 
@@ -56,9 +57,9 @@ Ask each as a decision card (`decision-cards`): the options below, recommended f
 free "Other" option. The full wording and examples are in [the interview](assets/interview.md).
 
 *Always* means the answer is always needed, not that the card is always shown. The card plan
-([reading the prompt](assets/reading-the-prompt.md)) shows a card only when the opening message
-neither answers nor implies it and a different answer would change the game; every other
-answer is inferred or decided and read back on the start card. Permissions are never inferred
+([reading the prompt](assets/reading-the-prompt.md)) shows a card whenever the opening message
+neither answers nor clearly implies it. Only how the work is done (engine version, formats, polish,
+token budget, finished checks) is decided without a card and read back on the start card. Permissions are never inferred
 as yes, and the start card is always shown.
 
 In one-shot and phased mode all of them are asked in the kickoff round, before any building
@@ -82,16 +83,17 @@ starts, and none is asked again later; a phased run only adds the key cards of i
 | You asked for a AAA look: aim at it? | aim at the full AAA target (realistic 3D: dense dressing, worn materials, volumetric light and fog, layered plants, a lit sky, depth, wet surfaces and particles, film framing) and report honestly how far each level gets / realistic without the AAA target: lighter scenes, faster / Other | *Always* when the person's words say AAA, triple A or "like a big-studio game", or they pick realistic at aaa size; the first option sets the brief's `visual_target: aaa` with `dims: 3d` and `style_family: realistic` |
 | Which device is it for? | PC: a computer with a 1920x1080 screen, keyboard, mouse and gamepad (recommended unless the pitch is a phone game) / mobile: phones and tablets, played by touch / both, each designed for its own device (two control schemes, UI sizes and level lengths: more work) | *Always*, after the size; store as `platform.profiles` (`platform-profile`) |
 | Which screens must it support? | PC: 1920x1080 / 1080p plus 1440p, 4K and ultrawide; mobile: tall phones and tablets / phones only | *Always*, right after the device; the first resolution is the base the UI is laid out at |
+| What is the most modest machine it must run well on? | PC: a normal laptop with no graphics card / this computer, as `env detect` describes it / a gaming PC; mobile: a mid-range phone a few years old / recent phones only | *Always*, with the screens, unless their words say it; store as the profile's `lowest_hardware`. Never assume this computer |
 | How is the phone held? | portrait, one hand (puzzle, casual) / landscape, two thumbs (action, racing) | *Always* when a mobile profile is chosen |
 | Where will people get it? | PC: their own OS + Windows / also a web browser / also Steam Deck; mobile: Android and iPhone / Android only; consoles later | *Always*, after the screens; store as `targets` |
 | Playing together | single-player / local co-op / online | *Always* |
 | Paid tools | only free and open / free to start, pay if it earns | When the engine choice depends on it |
-| Engine | first and second from `recommend_engine.py`, each with one reason | *Always*, after the interview |
+| Engine | first and second from `recommend_engine.py`, each with one reason and whether it is already installed | After the interview, when the person named no engine; joined with the tools card |
 | Tools to install | install all now / only the essentials now / show me each one | *Always*, before any install; in one shot the answer is `allowed.install_tools` for the whole run |
 | Online asset services? | free sources with no account only (Poly Haven, ambientCG, Kenney) / also services that need your free key, set now as environment variables (Freesound: `FREESOUND_API_KEY`) / also paid generators for images, voices or music, within a budget you give | *Always* in one shot; `allowed.asset_keys` and `allowed.paid_tools`; keys are never written to any file |
 | Steps with no command line (editor-only operations in Unity, Unreal, O3DE) | turn them into steps for you, listed in the report (recommended) / let me do them on your screen with computer use, only in the engine editor and Blender | *Always* in one shot when the host offers computer use and `forjia setup plan` or the engine's support matrix shows manual operations; yes sets `allowed.computer_use` and adds `computer-use` to `engine.access` |
 | One-time account steps | done now, before the run: Epic Games account and Unreal installed, or a Unity licence activated, as `forjia setup plan` lists them / choose an engine that needs no account | *Always* in one shot when the engine is Unreal or Unity |
-| What goes in the game? | a content set built from the pitch: number of levels, story or none, enemies, combat, economy, languages | *Always* in one shot, in the kickoff round |
+| What goes in the game? | content sets built from the pitch, naming only what is open: levels, story, a short intro and ending or full cinematics, voices, enemies, combat, economy, music, sound effects, languages | *Always* in one shot, unless their words settle every part; store in `content`, and where each came from in `settled` |
 | How much polish? | the effort for the scope (jam arcade, indie overdrive, aa insane, aaa ultra) / one level less, done sooner / one level more, takes longer | *Always* in one shot; store as the brief's `effort` |
 | How many tokens should I spend? | balanced: a stronger model for design, code and the soul check, a faster one for the rest / maximum: the best models and more review rounds, about twice the cost / minimum: faster models and fewer rounds, about half the cost, more small flaws (estimates from Claude list prices) | *Always* in one shot and by phases, after the polish card; store as the brief's `budget` (`max`, `balanced`, `min`) |
 | What does "finished" mean? | three measurable criteria proposed from the pitch (runs start to end, session length, frame rate) / add your own | *Always* in one shot; store as the brief's `acceptance` |
@@ -106,8 +108,8 @@ starts, and none is asked again later; a phased run only adds the key cards of i
    [reading the prompt](assets/reading-the-prompt.md) and write the card plan: said, implied
    (with quoted evidence), decided, asked. Keep any personal seed verbatim. Where a literal ask
    works against the person's goal, make the version that serves the goal the recommended
-   option and keep theirs as the second. With a one-word prompt the plan still decides most
-   cards; ask the rest in one key-questions prompt of at most four cards.
+   option and keep theirs as the second. Ask every doubt left, up to four cards per prompt,
+   and use each answer to settle later ones before the next prompt.
 3. **Interview.** Follow [the interview](assets/interview.md) for the cards the plan asks: one decision card per topic, plain
    words, an example game for each option, the recommended option first and always a free
    "Other" option. Ask the mode card first, then (one shot or phased) the reach card. Right after the idea, ask the
@@ -129,11 +131,14 @@ starts, and none is asked again later; a phased run only adds the key cards of i
    (fill in their answers; add `--prefer ENGINE` when they named one). `--style` takes the look
    card's family: realistic 3D at aa or aaa leans to Unreal when the computer can run it
    (stylised realism a little), and an engine the family's profile advises against loses points. It applies the criteria in
-   [the engine matrix](assets/engine-matrix.md) and returns a ranked list with reasons and
-   blockers. Ask the engine card: the first choice (recommended) and one or two alternatives, one
-   sentence each, plus "Other". Their named engine wins unless it is blocked on their OS; then
+   [the engine matrix](assets/engine-matrix.md), reads the engines `env detect` found installed, and
+   returns a ranked list with reasons and blockers. When the person named no engine, ask the
+   engine card: the first choice (recommended) and one or two alternatives, one
+   sentence each, saying "already installed" or "I would install it", plus "Other". Use the installed
+   version when the engine's skill supports it. Their named engine wins unless it is blocked on their OS; then
    say why and offer the best alternative.
-5. **Propose the tool chain.** Pick only the tools the game needs (see Defaults). Write a draft
+5. **Propose the tool chain.** Pick only the tools the game needs (see Defaults), and first the ones
+   `env detect` found that do the job. Write a draft
    `game.yaml` with them, then run `forjia setup plan` to list missing tools with the exact
    install command for their OS and package manager (from `env/tools.yaml`). Show the list
    and ask the tools card (install all / only the essentials / show me each, plus "Other").
@@ -159,7 +164,8 @@ starts, and none is asked again later; a phased run only adds the key cards of i
    errors), then `forjia doctor`. Report with the plain-language summary below.
 11. **Handoff (one shot or phased).** Write `.forjia/brief.json` from the answers
     (format in the `game-orchestrator` skill, `brief-format` reference), with today's date,
-    `mode`, `reach`, `deliverable` with the words that ask for it, the `soul` object (seed verbatim, core emotion, odd rule, the person's
+    `mode`, `reach`, `deliverable` with the words that ask for it, every `content` field, `settled` with
+    the source and words of each choice, the `soul` object (seed verbatim, core emotion, odd rule, the person's
     details and banned clichés, `seed_source`) and the `platform` profiles from the device and
     screen cards, then
     `python <skills>/game-orchestrator/scripts/orchestrate.py check-brief .forjia/brief.json`
@@ -226,10 +232,14 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
   `ram_gb` from `env detect`; the script applies the rule.
 - **Installing tools as soon as they are found missing** → the person did not agree → show the plan,
   wait for yes.
-- **Asking every card of the round because the prompt was short** → twenty cards bore and
-  confuse a person who could not explain the idea in the first place → read the prompt,
-  infer and decide what you can, ask at most four key cards, and let the start card carry the
-  rest ([reading the prompt](assets/reading-the-prompt.md)).
+- **Filling a gap instead of asking** (no story because it is a jam, voices because it is big, this
+  computer as the target) → the person gets a game they did not choose → ask every doubt;
+  `check-brief` refuses a choice with no source in their words.
+- **Twenty separate cards because the prompt was short** → the person tires → infer what the
+  words settle, join the content doubts in one card, let each answer settle later ones, and offer
+  "you decide the rest" ([reading the prompt](assets/reading-the-prompt.md)).
+- **Adding back what they ruled out** ("every game needs music") → their game, their choice → build
+  without it.
 - **Obeying a literal ask that defeats the person's goal** (an MMO alone, AAA on a weak
   laptop, a copy of a named game) → the run fails or makes a game they did not want → make the
   version that serves the goal the recommended option, keep theirs second, one sentence why.
@@ -281,7 +291,7 @@ The empty project opens without errors; next we make the first playable piece."
 
 - [interview](assets/interview.md): the question script with plain explanations. Read before step 3.
 - [reading the prompt](assets/reading-the-prompt.md): how to turn a short or vague opening
-  message into a card plan, the question budget and asks that work against the goal. Read at step 2.
+  message into a card plan, how to ask, and asks that work against the goal. Read at step 2.
 - [engine matrix](assets/engine-matrix.md): OS, hardware, target and cost criteria. Read at step 4
   and when the person asks why.
 - [answers format](references/answers-format.md): example answers file for `forjia project init`. Read at step 6.

@@ -1,14 +1,14 @@
 # Reading the opening prompt
 
-Contents: why, the six readings, the card plan, the question budget, when the person's ask
+Contents: why, the six readings, the card plan, how to ask, when the person's ask
 works against their goal, worked examples, the record.
 
 Most people do not write a good first prompt. They write three words ("make me a zombie
 game"), they leave out what matters most to them, and they ask for things that work against
 their own goal ("an open-world MMO by myself this month"). The kickoff still has to end in a
 game they love. So read the opening message, however short, before showing any card, and turn
-it into a card plan: what is answered, what you can infer, what you decide, and the few things
-you must ask. Ask few questions, and make each one count.
+it into a card plan: what is answered, what you can infer from their words, and what is still in
+doubt. Ask every doubt, whatever field it is in, and nothing the message already settles.
 
 ## The six readings
 
@@ -46,47 +46,64 @@ one-line prompt still gives an answer for most rows.
 
 ## The card plan
 
-Go through every card of the [one-shot round](interview.md#one-shot-round) and put it in one
-of four groups:
+The person decides what the game is and what it includes. Your job is to read it in their words,
+and to ask wherever the words leave a doubt. Go through every card of the
+[one-shot round](interview.md#one-shot-round) and put it in one of four groups:
 
 | Group | When | What happens |
 |---|---|---|
 | Answered | The message says it clearly | Not asked. Recorded with `"kickoff": true, "from_prompt": true`. Read back on the start card |
-| Inferred | Implied with high confidence, quoted evidence | Not asked. Recorded with `"kickoff": true, "inferred": true` and a `reason` that quotes the words. Shown on the start card as "I assumed ... because you said ..." |
-| Decided | Not in the message, and a different answer would not change the game the person pictures (engine, polish, token budget, screens, languages, store pages, finished checks, content counts) | Not asked. Take the option the goal favours, else the recommended one. Recorded with `"kickoff": true, "inferred": true` and a `reason`. Shown on the start card as "I chose ..." |
-| Asked | Not answered or inferable, and a different answer would change the game the person pictures; or a permission | A card in the key-questions prompt |
+| Inferred | Implied with high confidence: one reading only, and you can quote the words | Not asked. Recorded with `"kickoff": true, "inferred": true` and a `reason` that quotes the words. Shown on the start card as "I assumed ... because you said ..." |
+| Asked | Any doubt: nothing in the message settles it, or two readings fit; and every permission | A card |
+| Decided | Only how the work is done, which the person did not mention and cannot see in the game: engine version, file formats, folders, polish level, token budget, measurable checks | Not asked. Take the option the goal favours, else the recommended one. Recorded with `"kickoff": true, "inferred": true` and a `reason`. Shown on the start card as "I chose ..." |
+
+**Never decide these alone**: the kind of delivery, size, 2D or 3D, genre, look, device, the
+weakest machine it must run on, and everything the game includes (levels, story, cinematics,
+voices, combat, enemies, economy, multiplayer, music, sound effects, languages, store pages). Each
+is answered, inferred with a quote, asked, or left to you by the person in so many words. The
+brief's `settled` object records which, and `orchestrate.py check-brief` refuses a brief with a
+gap. A recommended option is a suggestion on a card, not an answer.
+
+**What they rule out stays out.** "No music", "no story", "no HUD", "without cutscenes" is an
+answer like any other: record it, build without it, and never add it back because the genre or a
+default has it. Say the trade-off once, in one sentence, when it matters, then do what they said.
+What has no field of its own goes to `constraints` in their words.
 
 Permissions are never inferred or decided as yes: installing tools, paid tools, keys for
 online asset services and computer use. Ask the install-tools card always. Ask the others only
 when the plan would use them; otherwise the safe default (free only, no keys, no computer use)
 goes on the start card as "I will not ...".
 
-## The question budget
+## How to ask without tiring the person
 
-- **One key-questions prompt**, before the start card, with at most four cards, grouped in one
-  prompt when the tool shows several at once. Rank the cards in the "Asked" group by how much
-  each changes the game and keep the top ones:
+Ask every doubt, and make answering quick:
+
+- **Read first.** A doubt the message already settles is not a doubt. Asking what they said is as
+  bad as deciding what they did not say.
+- **Join related doubts in one card.** Everything the game may include goes in one content card
+  built from the pitch ("What should the game have?"), as complete sets to pick from, or as a list
+  to tick when the tool allows several answers. Name only what is open.
+- **Prompts of up to four cards**, the ones that change the game most first:
   1. The seed, when the message holds none (ask once more with the narrowest prompt before
      writing one yourself, `game-soul`).
   2. What game it is: when the message gives no genre or idea, one card with three concrete
      pitches built from whatever the message holds (each a genre, a hook and an example
      game), not an open "describe your game". People without a clear idea choose well from
-     good options and badly from a blank page.
-     When the words leave open whether it is a full game, a demo, a tech demo or a prototype,
-     ask that card here too: it changes what gets built more than any other answer.
-  3. Device (PC or mobile), when nothing implies it.
-  4. Playing together, when nothing implies it and the pitch could go either way.
-  5. 2D or 3D, size and reach, when the pitch does not settle them.
-  The install-tools card counts toward the four. Everything that did not fit is decided and
-  shown on the start card.
-- **The start card** comes next: every answer in one short paragraph, the seed first, each
-  inferred or decided answer marked as such, then "Start now (recommended)" / "Change
-  something" / Other. The person can change anything there, so a wrong guess costs one tap,
-  not a lost game.
-- **"Change something"** asks only the cards the person names, then the start card again.
-  This is the only second round. Never re-run the whole interview.
-- A detailed prompt can reach the start card with no key questions at all, or only the
-  install-tools card. That is the goal, not a shortcut.
+     good options and badly from a blank page. When the words leave open whether it is a full
+     game, a demo, a tech demo or a prototype, ask that here too.
+  3. Device and the weakest machine, playing together, 2D or 3D, size, look.
+  4. The content card, then the engine and tools card.
+  Use each answer to settle later doubts before showing the next prompt: a pitch picked from a
+  card usually settles genre, dimensions and half of the content.
+- **A way out on every prompt.** The last prompt option is "You decide the rest". It settles every
+  open choice as `delegated`, with their words, and goes straight to the start card. "You
+  decide" on one card settles that card only. It never covers a permission, and never leaves
+  music or sound out.
+- **The start card** comes last: every answer in one short paragraph, the seed first, each
+  inferred or decided answer marked as such, and what the game will and will not include, then
+  "Start now (recommended)" / "Change something" / Other. "Change something" asks only the
+  cards the person names, then the start card again. Never re-run the whole interview.
+- A detailed prompt can reach the start card with only the install-tools card.
 - Step-by-step (`guided`) mode keeps this reading: the guided cards still skip what the
   message answered or implies with high confidence.
 
@@ -111,25 +128,35 @@ then you build it as well as it can be built and report the gap honestly.
 
 ## Worked examples
 
-**"hazme un juego"** (make me a game). Said: nothing. Implied: nothing. Ask: the seed, three
-concrete pitches (each a genre, a hook, an example game), PC or mobile, install tools. Decide
-the rest (one shot, the whole game, 2D, indie, Godot, balanced budget) and show it on the start
-card.
+**"hazme un juego"** (make me a game). Said: a game, so a full game. Implied: nothing else. First
+prompt: the seed, three concrete pitches (each a genre, a hook, an example game, and its 2D or 3D),
+PC or mobile with the weakest machine, "you decide the rest". Second prompt, built from the pitch
+they picked: size, look, the content card, engine and tools. If they pick "you decide the rest",
+the rest is `delegated`.
 
 **"a cozy game about my grandmother's bakery, for my phone"**. Said: device mobile, seed
-"my grandmother's bakery". Implied (high): cozy tone, no harsh fail state, portrait one hand,
-short sessions, 2D. Ask: what game it is (three pitches: a bakery management sim, a recipe
-puzzle, a slice-of-life story), install tools. Decide the rest.
+"my grandmother's bakery". Implied (high): cozy tone, no harsh fail state, no combat, portrait one
+hand, short sessions, their phone as the weakest machine. Ask: what game it is (three pitches: a
+bakery management sim, a recipe puzzle, a slice-of-life story), then what the pitch leaves open
+(story with a short intro and ending, or none; languages), engine and tools.
 
 **"Quiero un shooter 3D tipo Doom para jugar con mis amigos online, AAA"** on a laptop with
 integrated graphics. Said: 3D, shooter, online multiplayer, AAA. Implied (high): fast arena
-FPS feel, PC. Conflict: AAA on this computer; online raises the size. Ask: the seed, the AAA
-look card with "a stylised look that runs well here" recommended, online or local co-op with
-the cost of online in one sentence, install tools.
+FPS feel, PC, combat and enemies. Conflict: AAA on this computer; online raises the size. Ask: the
+seed, the AAA look card with "a stylised look that runs well here" recommended, online or local
+co-op with the cost of online in one sentence, the weakest machine among those friends; then
+whether it has a story, engine and tools.
+
+**"a jam game about a lost dog, with a story, no music"**. Said: jam size, a story, no music.
+Record "no music" as said and build it silent. Ask what is open: how the story is told (a short
+intro and ending is recommended at any size, longer cinematics, or none), device, the look, engine
+and tools.
 
 ## The record
 
 Write the card plan to `.forjia/decisions.json` as you go (`decision-cards`): `from_prompt`
-for said, `inferred` with a quoting `reason` for implied and decided, plain `kickoff` for asked.
+for said, `inferred` with a quoting `reason` for implied and decided, plain `kickoff` for asked
+and for what they left to you. Copy the source of each choice that is the person's to the brief's
+`settled` (`said`, `implied`, `asked` or `delegated`, with their words).
 Every entry carries `"kickoff": true`. The start card's read-back is built from this log, so
 nothing the person sees there is missing from it.

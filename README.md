@@ -145,9 +145,9 @@ A first message that already gives the seed, the look, the size and the rest sav
 gives a sharper game: the guide and a template to copy are in **[docs/PROMPTS.md](docs/PROMPTS.md)**.
 
 The `gamedev-start` skill checks your computer and reads your first message, however short, for
-what it says, what it implies and the goal behind it. It decides what it can and asks only the
-few choices that would change the game, at most four, as decision cards (often the seed, the
-feeling or an odd rule). Each card has a few concrete options, one recommended, and always a
+what it says, what it implies and the goal behind it. You decide what the game includes: whatever
+your words leave in doubt is asked as decision cards, up to four at a time, and "you decide the
+rest" ends the questions. Each card has a few concrete options, one recommended, and always a
 last option to say exactly what you want in your own words; "you decide" works on every card.
 Then a start card reads every answer back (said, inferred or decided), and one tap changes any
 of them before building starts.

@@ -15,6 +15,10 @@ Subcommands (each prints one JSON object with --json):
                             domain has artifacts, and nothing breaks a rule (one game, not a
                             collage of styles)
 
+When the person asked for a game with no music or no sound effects (check_audio_map.py
+`left_out`, read from the current folder's brief or game.yaml), the checks that need them are
+dropped.
+
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """
 
@@ -22,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import colorsys
+import importlib.util
 import json
 import re
 import sys
@@ -38,6 +43,7 @@ OBVIOUS_MIN = 5
 BIBLE_SECTIONS = ("seed", "core emotion", "odd rule", "tone", "palette", "writing voice",
                   "sound", "music", "cohesion", "references outside games", "neighbours",
                   "seed trace")
+SECTION_OF = {"music": "music", "sfx": "sound"}  # bible section of a part a game may leave out
 MUSIC_LINES = ("instruments", "key", "tempo", "motif")
 MAX_INSTRUMENTS = 8  # a short list keeps every cue sounding like one game; common practice
 COHESION_DOMAINS = ("art", "characters", "scenery", "ui", "vfx", "music", "sfx", "voice",
@@ -60,6 +66,20 @@ MAX_BYTES = 2_000_000
 
 class InputError(Exception):
     pass
+
+
+def left_out() -> frozenset[str]:
+    """"music" and "sfx" when the person asked for a game without them."""
+    script = Path(__file__).resolve().parents[2] / "audio-to-engine/scripts/check_audio_map.py"
+    if not script.is_file():
+        return frozenset()
+    spec = importlib.util.spec_from_file_location("soul_audio_map", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    try:
+        return module.left_out(Path("."))
+    except module.InputError as error:
+        raise InputError(str(error)) from None
 
 
 def text(value) -> str | None:
@@ -121,7 +141,7 @@ def obvious_problems(data) -> list[str]:
         if link is None or len(words(link)) < 6:
             found.append(f"{name}: 'seed_link' must say in a full sentence how the choice "
                          "comes from the seed")
-    missing = [d for d in KEY_DECISIONS if d not in seen]
+    missing = [d for d in KEY_DECISIONS if d not in seen and d not in left_out()]
     if missing:
         found.append(f"missing key decisions: {', '.join(missing)}")
     return found
@@ -167,14 +187,18 @@ def is_grey(hex_value: str) -> bool:
 def bible_problems(markdown: str) -> tuple[list[str], dict]:
     found = []
     parts = sections(COMMENT_RE.sub("", markdown))
+    without = {SECTION_OF[part] for part in left_out()}
     for name in BIBLE_SECTIONS:
+        if name in without:
+            continue
         body = "\n".join(parts.get(name, [])).strip()
         if not body:
             found.append(f"section '## {name.capitalize()}' is missing or empty")
     if PLACEHOLDER_RE.search(COMMENT_RE.sub("", markdown)):
         found.append("a template placeholder <...> is left")
     for name, least in (("tone", 3), ("writing voice", 3), ("sound", 3), ("neighbours", 3)):
-        if parts.get(name) is not None and len(list_items(parts[name])) < least:
+        if name not in without and parts.get(name) is not None \
+                and len(list_items(parts[name])) < least:
             found.append(f"'{name}' needs at least {least} list items")
     if parts.get("writing voice") is not None and \
             not any(line.lstrip().startswith(">") for line in parts["writing voice"]):
@@ -202,7 +226,7 @@ def bible_problems(markdown: str) -> tuple[list[str], dict]:
         if len(refs) < 4 or len(media) < 3:
             found.append("'references outside games' needs at least 4 rows from at least 3 "
                          f"media ({', '.join(MEDIA[:8])}, ...)")
-    found += music_problems(parts.get("music"))
+    found += [] if "music" in without else music_problems(parts.get("music"))
     found += cohesion_rules(parts.get("cohesion"))[1]
     trace = table_rows(parts.get("seed trace", []))
     if parts.get("seed trace") is not None:
@@ -264,7 +288,7 @@ def cohesion_rules(lines: list[str] | None) -> tuple[dict[str, str], list[str]]:
             continue
         counts[domain] = counts.get(domain, 0) + 1
         rules[f"{domain}-{counts[domain]}"] = row[1].strip()
-    missing = [d for d in COHESION_REQUIRED if d not in counts]
+    missing = [d for d in COHESION_REQUIRED if d not in counts and d not in left_out()]
     if missing:
         found.append("cohesion: needs at least one rule for " + ", ".join(missing)
                      + " (every part of the game follows the same direction)")

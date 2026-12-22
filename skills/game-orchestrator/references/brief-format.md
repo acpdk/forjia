@@ -1,5 +1,7 @@
 # Brief format
 
+Contents: the example, the fields, the rules.
+
 `.forjia/brief.json` is written once, at the end of the kickoff round in `gamedev-start`, and is
 the contract for the whole run: every task, review and the final report are judged against it.
 Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
@@ -22,7 +24,8 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
   "engine": "godot",
   "targets": ["windows", "linux"],
   "platform": {"profiles": [
-    {"device": "pc", "orientation": "landscape", "resolutions": ["1920x1080", "2560x1440"]}]},
+    {"device": "pc", "orientation": "landscape", "resolutions": ["1920x1080", "2560x1440"],
+     "lowest_hardware": "A laptop with integrated graphics and 8 GB of RAM"}]},
   "effort": "overdrive",
   "budget": "balanced",
   "mode": "oneshot",
@@ -30,12 +33,22 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
   "content": {
     "levels": 5,
     "narrative": true,
+    "cinematics": "full",
+    "voice": false,
     "combat": false,
     "enemies": true,
     "economy": false,
     "multiplayer": "none",
     "languages": ["en", "es"],
+    "music": true,
+    "sfx": true,
     "publish": true
+  },
+  "settled": {
+    "deliverable": {"from": "said", "words": "a game people can finish in an evening"},
+    "narrative": {"from": "implied", "words": "storms that carry memories"},
+    "cinematics": {"from": "asked", "words": "Scenes at the key moments"},
+    "voice": {"from": "delegated", "words": "You decide the rest"}
   },
   "acceptance": [
     {"id": "A1", "criterion": "The game runs from the title screen to the ending.",
@@ -64,7 +77,7 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
 |---|---|
 | `game`, `pitch`, `scope`, `dims`, `engine`, `targets` | Same values as `game.yaml`. |
 | `deliverable`, `deliverable_asked` | Required. What the person asked for: `full-game`, `demo`, `tech-demo` or `prototype` (`game-completion`), and their words that say so, quoted; the quote is required for anything but a full game. It decides the tasks of the plan and what the delivery gate asks. A `tech-demo` needs no `core_loop`, and a `tech-demo` or `prototype` needs no `soul` or `style_family`. |
-| `platform` | Required. One profile per device the game is designed for: `device` (`pc` or `mobile`), `orientation` (`landscape`, or `portrait` for a phone game held upright) and `resolutions` (`WIDTHxHEIGHT`, the first is the base the UI is laid out at). Default when the person did not choose: one PC profile, landscape, `1920x1080`. A phone target (`android`, `ios`) needs a mobile profile, a mobile profile needs `android`, `ios` or `web` (a phone browser game), and each profile is designed for its device, not ported (`platform-profile`). The `platform-plan` task turns it into `docs/platform.json`. |
+| `platform` | Required. One profile per device the game is designed for: `device` (`pc` or `mobile`), `orientation` (`landscape`, or `portrait` for a phone game held upright), `resolutions` (`WIDTHxHEIGHT`, the first is the base the UI is laid out at) and `lowest_hardware` (the most modest machine the game must run well on; required, `performance-budgets` budgets for it). Default when the person did not choose: one PC profile, landscape, `1920x1080`. A phone target (`android`, `ios`) needs a mobile profile, a mobile profile needs `android`, `ios` or `web` (a phone browser game), and each profile is designed for its device, not ported (`platform-profile`). The `platform-plan` task turns it into `docs/platform.json`. |
 | `art_style`, `style_family` | The look in the person's words, and the one style family (`art-style-profiles`: `pixel-art`, `illustrated-2d`, `low-poly`, `cartoon`, `toon`, `hand-painted`, `voxel`, `retro-3d`, `realistic`, `stylized-realism`, `anime-3d`, `hd-2d`, `vector-flat`, `silhouette`, `painterly-3d`, `papercraft`, `noir`, `retro-console`) whose profile every art task follows, and whose target (six pillars, `style-targets.md` reference) the art direction, each level and the final review are scored against. Required: the family must suit `dims`. The person's reference captures go in `docs/style-references/` and set the target's band. Same values as `game.yaml`. |
 | `visual_target` | Optional. `aaa` when the person asked for a AAA, "triple A" or big-studio look: every art, lighting and post task aims at the AAA target (`art-style-profiles`, `aaa-target.md` reference), and the art direction, each level and the final review are scored against it with `forjia review visual --target aaa` (`visual-review`). Needs `dims` `3d` and `style_family` `realistic`. A goal, not a promise: the report gives the measured gap. Absent: the style family's own target. |
 | `player_experience` | One sentence: what the player should feel. Reviewers test every task against it. |
@@ -73,7 +86,8 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
 | `reach` | `full` (default): every level. `one-level` or `few-levels` (the first 3): a trial finished with art, music and polish, while every level is still designed; `orchestrate.py extend` grows it into the full game later. A trial prepares no store page, and needs a game with more levels than it builds. |
 | `effort` | `quick`, `arcade`, `overdrive`, `insane` or `ultra`: the number of improvement passes (game-loop effort table). It changes how long the run takes, never whether it finishes. |
 | `budget` | `max`, `balanced` (default) or `min`: how many tokens the run may spend. It picks the model tier and effort of each role and the review rounds (Models table in [roles](roles.md)); in every budget design, code and the guardian never sit on a weaker tier than another role. It changes cost and how carefully each task is checked, never whether the run finishes. |
-| `content` | What the plan template expands: number of levels (default by scope: jam 1, indie 5, aa 12, aaa 30; common practice), story, combat, enemies, economy, multiplayer, languages, and whether store pages are prepared. |
+| `content` | What the plan template expands: number of levels (default by scope: jam 1, indie 5, aa 12, aaa 30; common practice), story (`narrative`), `cinematics` (`none`; `short`: an intro and an ending; `full`: also the key moments), `voice`, combat, enemies, economy, multiplayer, `music`, `sfx`, languages, and whether store pages are prepared. Any size may have any part: the scope never adds or removes one. Every field is required except in a tech demo or a prototype. |
+| `settled` | Required. Where each choice that is the person's came from: `from` is `said` (their words), `implied` (their words have one reading), `asked` (a card) or `delegated` ("you decide"), and `words` quotes them. The example is shortened; the keys are `deliverable`, `scope`, `dims`, `genre`, `style_family`, `platform`, `lowest_hardware` and every `content` field (a tech demo or a prototype: `deliverable`, `dims`, `platform`, `lowest_hardware`). A missing key is a doubt nobody asked about: ask it. `music` or `sfx` `false` must be `said` or `asked`. |
 | `soul` | Required. The person's own truth and what grows from it (`game-soul`): `seed` (something lived, an obsession or a real place, in their words, translated faithfully to English), `core_emotion` (what the player feels, past the obvious), `odd_rule` (the one constraint the game grows from, or `none` when the person chose none), optional `personal_details` and `banned` (their own clichés, as the words that would appear in the game), and `seed_source` (`person`, or `agent` when they declined and the agent wrote one). The guardian judges every creative task against it. |
 | `acceptance` | Measurable criteria with the command or artifact that proves each. The final review fills `evidence`. At least one. |
 | `allowed` | What the person approved at kickoff. `install_tools: false` means only tools already installed. `asset_keys: true` means asset services whose keys the person set as environment variables (for example `FREESOUND_API_KEY`) may be used; the keys themselves are never written down. `computer_use: true` lets a host that can control the screen do editor steps that have no command line (autonomy contract, Tools); `false` or absent turns those steps into handoffs. |
@@ -88,5 +102,6 @@ Rules:
 - Every kickoff answer lands in the brief or in `game.yaml`; nothing is left in the conversation.
 - Acceptance criteria are things a script, a capture or a bot log can show. "Feels good" becomes
   "bot measures from the fun gate stay at or above round 1" plus the reviewer's verdict.
-- The brief is not edited during the run. A change the person asks for later is appended to
-  `notes` with the date, and the orchestrator adds the tasks it needs.
+- The brief is not edited during the run, except when the person changes what they want: append
+  their words to `notes` with the date, update the `content` field and its `settled` entry, and
+  add or skip the tasks it changes.

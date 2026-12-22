@@ -36,6 +36,12 @@ A state may list the menu screens it plays under ("screens": ["main_menu"]): rel
 delivery gate needs a state with music for every title, main menu, pause (or a reasoned
 silence), game over and results screen of docs/menu-flow.json.
 
+A person may ask for a game with no music or no sound effects. `plan` reads that from the
+project (--root): .forjia/brief.json with `content.music` or `content.sfx` false and a `settled`
+entry that quotes the person, or, with no brief, game.yaml with `music: false` or `sfx: false`
+and their words in `left_out_asked`. Then every state is silent with a reason, or `events` is
+empty. Without the person's words, music and sound are required.
+
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """
 
@@ -57,6 +63,8 @@ MIN_MUSIC_S = 8.0  # a music file shorter than this is a jingle, not a cue; comm
 SILENT_PEAK = 0.01  # a WAV whose peak stays under this share of full scale is silence
 START_WITHIN_S = 3.0  # music must start this soon after a state begins; common practice
 GAP_S = 3.0  # music stopped this long inside a non-silent state is a gap; common practice
+SOUND_PARTS = ("music", "sfx")
+PERSON_SAID = ("said", "asked")  # leaving sound out is never inferred or delegated
 AUDIO_MAGIC = {b"RIFF": "wav", b"OggS": "ogg", b"fLaC": "flac", b"ID3": "mp3"}
 INSTRUMENTS_RE = re.compile(r"^\s*(?:[-*]\s+)?\**instruments\**\s*:\s*(.+)$", re.IGNORECASE)
 
@@ -72,6 +80,30 @@ def read_json(path: Path, what: str):
         raise InputError(f"{what} not found: {path}") from exc
     except (OSError, UnicodeDecodeError, ValueError) as exc:
         raise InputError(f"{what} is not valid JSON: {path}: {exc}") from exc
+
+
+def left_out(root: Path) -> frozenset[str]:
+    """"music" and "sfx" when the person asked, in quoted words, for a game without them."""
+    brief = root / ".forjia/brief.json"
+    if brief.is_file():
+        data = read_json(brief, "brief")
+        data = data if isinstance(data, dict) else {}
+        content, settled = (data.get(k) if isinstance(data.get(k), dict) else {}
+                            for k in ("content", "settled"))
+        found = set()
+        for part in SOUND_PARTS:
+            source = settled.get(part) if isinstance(settled.get(part), dict) else {}
+            words = source.get("words")
+            if content.get(part) is False and source.get("from") in PERSON_SAID \
+                    and isinstance(words, str) and words.strip():
+                found.add(part)
+        return frozenset(found)
+    game = root / "game.yaml"
+    lines = game.read_text(encoding="utf-8", errors="replace") if game.is_file() else ""
+    if not re.search(r"^\s+left_out_asked\s*:\s*['\"]?\w", lines, re.MULTILINE):
+        return frozenset()
+    return frozenset(p for p in SOUND_PARTS
+                     if re.search(rf"^\s+{p}\s*:\s*false\s*(?:#.*)?$", lines, re.MULTILINE))
 
 
 def stem(path: str) -> str:
@@ -113,7 +145,8 @@ def level_ids(path: Path) -> list[str]:
     return [str(level.get("id")) for level in levels if isinstance(level, dict) and level.get("id")]
 
 
-def plan_problems(data: dict, instruments: set[str] | None, levels: list[str]) -> list[str]:
+def plan_problems(data: dict, instruments: set[str] | None, levels: list[str],
+                  without: frozenset[str] = frozenset()) -> list[str]:
     problems: list[str] = []
     states = data["states"]
     names = [s["state"] for s in states]
@@ -127,7 +160,9 @@ def plan_problems(data: dict, instruments: set[str] | None, levels: list[str]) -
         if bool(music) == bool(silence):
             problems.append(f"{label}: give either 'music' (a file) or 'silence' (the reason), "
                             "not both and not neither")
-        if silence and kind in NEVER_SILENT:
+        if music and "music" in without:
+            problems.append(f"{label}: the person asked for no music; give 'silence' instead")
+        if silence and kind in NEVER_SILENT and "music" not in without:
             problems.append(f"{label}: a {kind} state always has music")
         if music and instruments is not None:
             used = entry.get("instruments")
@@ -144,12 +179,15 @@ def plan_problems(data: dict, instruments: set[str] | None, levels: list[str]) -
             problems.append(f"no {kind} state: the game has a title, play and an ending, and "
                             "each needs its music or a reasoned silence")
     silent = sum(bool(s.get("silence")) for s in states)
-    if silent > max(1, int(len(states) * MAX_SILENT_SHARE)):
+    if "music" not in without and silent > max(1, int(len(states) * MAX_SILENT_SHARE)):
         problems.append(f"{silent} of {len(states)} states are silent; at most one, or "
                         f"{int(MAX_SILENT_SHARE * 100)}% of the states, may be")
     for level in levels:
         if level not in names:
             problems.append(f"level {level} has no state in the audio map")
+    if "sfx" in without:
+        return problems + ["the person asked for no sound effects: leave 'events' empty"
+                           for _ in data["events"][:1]]
     if not data["events"]:
         problems.append("no events: every player action, hit and UI event needs a sound")
     for entry in data["events"]:
@@ -315,7 +353,7 @@ def run(args) -> int:
     if args.command == "plan":
         instruments = bible_instruments(Path(args.bible)) if args.bible else None
         levels = level_ids(Path(args.levels)) if args.levels else []
-        problems = plan_problems(data, instruments, levels)
+        problems = plan_problems(data, instruments, levels, left_out(Path(args.root)))
         what = f"{len(data['states'])} state(s), {len(data['events'])} event(s)"
     elif args.command == "files":
         problems = file_problems(data, Path(args.root), args.only)
@@ -335,6 +373,8 @@ def parser() -> argparse.ArgumentParser:
     plan.add_argument("map")
     plan.add_argument("--bible", help="docs/style-bible.md: instruments must be on its list")
     plan.add_argument("--levels", help="docs/levels/progression.json: every level has a state")
+    plan.add_argument("--root", default=".", help="project folder: its brief or game.yaml says "
+                      "whether the person asked for no music or no sound effects")
     files = sub.add_parser("files", help="check every mapped file exists and is audio")
     files.add_argument("map")
     files.add_argument("--root", default=".", help="folder the map's paths are relative to")

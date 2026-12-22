@@ -6,8 +6,10 @@ CryEngine deprioritised without a dedicated GPU or under 16 GB RAM), targets, sc
 cost preference, the art style family and an engine the person named. Realistic 3D at aa
 or aaa scope leans to Unreal (stylised realism a little); an engine the style family's
 profile advises against loses points. A browser-only game (targets: web and nothing else)
-gets three.js first; three.js is blocked for any other target. Host data comes from a saved
-`forjia env detect` envelope (--env) or from --os/--ram-gb/--gpu flags.
+gets three.js first; three.js is blocked for any other target. An engine already installed on
+this computer gains points, so it wins over a close alternative but not over a much better fit.
+Host data and installed engines come from a saved `forjia env detect` envelope (--env) or from
+--os/--ram-gb/--gpu/--installed flags.
 
 Exit codes: 0 at least one engine fits, 1 no engine fits, 2 bad input.
 """
@@ -44,6 +46,7 @@ TARGETS = {
     "threejs": {"web": True, "android": False, "ios": False, "console": False, "vr": None},
 }
 DESKTOP_TARGETS = {"o3de": {"windows", "linux"}, "cryengine": {"windows"}, "threejs": set()}
+INSTALLED_BONUS = 3  # common practice: nothing to download, account and licence already set up
 BROWSER_ONLY_BONUS = 8  # outranks every fit score: the person's rule for web-only games
 SCOPES = ("jam", "indie", "aa", "aaa")
 # Style families from art-style-profiles/assets/profiles.json; kept here so this script runs alone.
@@ -66,11 +69,14 @@ STYLIZED_BONUS = {"unreal": 2, "unity": 1}  # common practice: GI and a post sta
 
 def host_from_env(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
-    host = (data.get("data") or data).get("host") or {}
+    data = data.get("data") or data
+    host = data.get("host") or {}
     if "os" not in host:
         raise ValueError(f"{path} has no data.host.os; save `forjia env detect` output")
     gpus = host.get("gpus") or []
-    return {"os": host["os"], "ram_gb": host.get("ram_gb"), "dedicated_gpu": bool(gpus)}
+    return {"os": host["os"], "ram_gb": host.get("ram_gb"), "dedicated_gpu": bool(gpus),
+            "installed": {t["name"]: t.get("version") for t in data.get("tools") or []
+                          if t.get("found") and t.get("name") in ENGINES}}
 
 
 def target_key(target: str) -> str:
@@ -108,10 +114,16 @@ def score_engine(engine: str, host: dict, answers: dict) -> dict:
         blockers.append("three.js is used only for games whose sole target is the web browser")
     score += fit_score(engine, answers, reasons, weak_host)
     score += style_score(engine, answers, reasons, weak_host)
+    installed = host.get("installed") or {}
+    if engine in installed:
+        score += INSTALLED_BONUS
+        version = f" ({installed[engine]})" if installed[engine] else ""
+        reasons.append(f"already installed on this computer{version}")
     if engine == answers.get("prefer"):
         score += 10
         reasons.append("named by the person")
-    return {"engine": engine, "score": score, "reasons": reasons, "blockers": blockers}
+    return {"engine": engine, "score": score, "installed": engine in installed,
+            "reasons": reasons, "blockers": blockers}
 
 
 def browser_only(answers: dict) -> bool:
@@ -187,6 +199,8 @@ def parse_args(argv):
     parser.add_argument("--os", choices=["windows", "macos", "linux"])
     parser.add_argument("--ram-gb", type=float)
     parser.add_argument("--gpu", choices=["yes", "no"], help="dedicated GPU present")
+    parser.add_argument("--installed", default="", help="with --os: comma separated engines "
+                        "installed on this computer")
     parser.add_argument("--dims", required=True, choices=["2d", "2.5d", "3d"])
     parser.add_argument("--scope", required=True, choices=SCOPES)
     parser.add_argument("--targets", default="", help="comma separated game.yaml targets")
@@ -204,7 +218,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.env:
             host = host_from_env(Path(args.env))
         elif args.os:
-            host = {"os": args.os, "ram_gb": args.ram_gb, "dedicated_gpu": args.gpu == "yes"}
+            host = {"os": args.os, "ram_gb": args.ram_gb, "dedicated_gpu": args.gpu == "yes",
+                    "installed": dict.fromkeys(e.strip() for e in args.installed.split(",")
+                                               if e.strip() in ENGINES)}
         else:
             raise ValueError("give --env FILE or --os")
     except (OSError, ValueError, json.JSONDecodeError) as error:
@@ -222,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         for item in ranking:
             state = "BLOCKED" if item["blockers"] else f"score {item['score']}"
-            print(f"{item['engine']}: {state}")
+            print(f"{item['engine']}: {state}" + (", installed" if item["installed"] else ""))
             for line in item["blockers"] + item["reasons"]:
                 print(f"    - {line}")
         print(f"Recommended: {report['recommended'] or 'none fits; relax targets or OS'}")

@@ -84,6 +84,19 @@ WHOLE = ("full-game", "demo")  # template tasks with no `when.deliverable` are f
 PASS_RE = re.compile(r"^polish-(\d+)$")
 LEVEL_RE = re.compile(r"^level-\d+$")
 EXTEND_REOPEN = ("environment-art",)  # built for the trial's levels, redone for the new ones
+# How much of the story is told in scenes: none, a short intro and ending, or every key moment.
+CINEMATICS = ("none", "short", "full")
+SOUND_PARTS = ("music", "sfx")
+CONTENT = ("levels", "narrative", "cinematics", "voice", "combat", "enemies", "economy",
+           "multiplayer", *SOUND_PARTS, "languages", "publish")
+# What the person decides. `settled` says where each answer came from, so a doubt is asked at
+# kickoff and never filled in by the agent.
+SETTLED = ("deliverable", "scope", "dims", "genre", "style_family", "platform",
+           "lowest_hardware", *CONTENT)
+SETTLED_SMALL = ("deliverable", "dims", "platform", "lowest_hardware")  # a tech demo or a prototype
+SOURCES = ("said", "implied", "asked", "delegated")
+SOUND_TASKS = {"music": {"music"}, "sfx": {"sfx"}, "audio-system": set(SOUND_PARTS),
+               "audio-mix": set(SOUND_PARTS)}  # a task goes when all its parts are left out
 SOUL_KEYS = ("seed", "core_emotion", "odd_rule")
 DIMS = ("2d", "2.5d", "3d")
 EFFORTS = ("quick", "arcade", "overdrive", "insane", "ultra")
@@ -224,10 +237,45 @@ def deliverable_problems(brief: dict) -> list[str]:
     return found
 
 
+def settled_problems(brief: dict) -> list[str]:
+    """Each choice that is the person's has a source in their words: they said it, their words
+    imply it, they answered a card, or they told the agent to decide."""
+    small = brief.get("deliverable") in SMALL
+    settled = brief.get("settled")
+    if not isinstance(settled, dict):
+        return ["'settled' must say where each choice came from (said, implied, asked or "
+                "delegated, with the person's words); ask the person about every open one"]
+    content = brief.get("content") if isinstance(brief.get("content"), dict) else {}
+    found = []
+    for key in SETTLED_SMALL if small else SETTLED:
+        entry = settled.get(key)
+        if not isinstance(entry, dict):
+            found.append(f"'settled.{key}' is missing: nothing the person said settles it, so "
+                         "ask them; never choose it for them")
+            continue
+        if entry.get("from") not in SOURCES:
+            found.append(f"'settled.{key}.from' must be one of {', '.join(SOURCES)}; got "
+                         f"{entry.get('from')!r}")
+        if text(entry.get("words")) is None:
+            found.append(f"'settled.{key}.words' must quote the person's words that settle it")
+        if key in CONTENT and key not in content:
+            found.append(f"'content.{key}' must hold the settled answer")
+        if key in SOUND_PARTS and content.get(key) is False \
+                and entry.get("from") not in ("said", "asked"):
+            found.append(f"'content.{key}' false needs the person to say so or answer a card: "
+                         "leaving it out is never implied or delegated")
+    platform = brief.get("platform") if isinstance(brief.get("platform"), dict) else {}
+    profiles = platform.get("profiles") if isinstance(platform.get("profiles"), list) else []
+    found += [f"'platform.profiles[{i}].lowest_hardware' must name the weakest machine the game "
+              "has to run well on" for i, p in enumerate(profiles)
+              if isinstance(p, dict) and text(p.get("lowest_hardware")) is None]
+    return found
+
+
 def brief_problems(brief) -> list[str]:
     if not isinstance(brief, dict):
         return ["the brief must be a JSON object"]
-    found = deliverable_problems(brief)
+    found = deliverable_problems(brief) + settled_problems(brief)
     small = brief.get("deliverable") in SMALL
     for key in ("game", "pitch", "player_experience", "core_loop"):
         if key == "core_loop" and brief.get("deliverable") == "tech-demo":
@@ -262,9 +310,12 @@ def brief_problems(brief) -> list[str]:
         if levels is not None and (isinstance(levels, bool) or not isinstance(levels, int)
                                    or not 1 <= levels <= 500):
             found.append("'content.levels' must be a whole number from 1 to 500")
-        for flag in ("narrative", "combat", "economy", "enemies", "publish"):
+        for flag in ("narrative", "voice", "combat", "economy", "enemies", "music", "sfx",
+                     "publish"):
             if flag in content and not isinstance(content[flag], bool):
                 found.append(f"'content.{flag}' must be true or false")
+        if content.get("cinematics", "none") not in CINEMATICS:
+            found.append(f"'content.cinematics' must be one of {', '.join(CINEMATICS)}")
         if content.get("multiplayer", "none") not in ("none", "local", "online"):
             found.append("'content.multiplayer' must be none, local or online")
         languages = content.get("languages", ["en"])
@@ -400,6 +451,12 @@ def applies(when: dict, brief: dict) -> bool:
                 return False
         elif key == "multiplayer":
             if content.get("multiplayer", "none") not in value:
+                return False
+        elif key == "cinematics":
+            if content.get("cinematics", "none") not in value:
+                return False
+        elif key == "sound":  # any of these parts is in the game
+            if not any(content.get(part, True) for part in value):
                 return False
         elif key == "device":
             if not devices(brief) & set(value):
@@ -841,7 +898,15 @@ def batch(plan: dict, limit: int) -> list[dict]:
     return chosen
 
 
-def set_status(plan: dict, tid: str, status: str, note: str | None) -> dict:
+def left_out(root: Path, tid: str) -> bool:
+    """The task makes only music or sound the person asked, in their words, not to have."""
+    parts = SOUND_TASKS.get(tid)
+    return parts is not None and \
+        parts <= sibling_script("audio-to-engine", "check_audio_map").left_out(root)
+
+
+def set_status(plan: dict, tid: str, status: str, note: str | None,
+               unwanted: bool = False) -> dict:
     task = next((t for t in plan["tasks"] if t["id"] == tid), None)
     if task is None:
         raise InputError(f"no task {tid!r} in the plan")
@@ -861,7 +926,7 @@ def set_status(plan: dict, tid: str, status: str, note: str | None) -> dict:
         raise InputError(f"task {tid}: '{status}' needs --note saying why")
     if status == "handoff" and not task.get("human"):
         raise InputError(f"task {tid}: only a task marked human can be handed off")
-    if status == "skipped" and task.get("essential") and \
+    if status == "skipped" and task.get("essential") and not unwanted and \
             not any(t.get("replaces") == tid for t in plan["tasks"]):
         raise InputError(f"task {tid} is essential (the game is not finished without it): "
                          f"never cut it; add a smaller version with `add --replaces {tid}` "
@@ -1049,7 +1114,9 @@ def gate_markdown(verdict: dict) -> str:
     if verdict["ok"]:
         lines = ["", "## Delivery gate", "",
                  ("Passed: every feature-qa case is proven by a bot run (docs/qa/coverage.md), "
-                  "the bot heard the music play, it played from the title to the ending, and "
+                  + ("" if verdict["checks"].get("music", {}).get("left_out") else
+                     "the bot heard the music play, ")
+                  + "it played from the title to the ending, and "
                   "CREDITS lists every author.") if "feature_qa" in verdict["checks"] else
                  ("Passed: everything it promised to show worked in a bot run, and CREDITS "
                   "lists every author.")]
@@ -1059,6 +1126,24 @@ def gate_markdown(verdict: dict) -> str:
         lines += [f"- {p}" for p in verdict["problems"]]
     lines += [f"- Warning: {w}" for w in verdict.get("warnings", [])]
     return "\n" + "\n".join(lines) + "\n"
+
+
+def settled_lines(brief: dict) -> list[str]:
+    """What the game includes and the person's words behind each choice."""
+    settled = brief.get("settled") if isinstance(brief.get("settled"), dict) else {}
+    content = brief.get("content") if isinstance(brief.get("content"), dict) else {}
+    why = {"said": "you said", "implied": "from your words", "asked": "you answered",
+           "delegated": "you left it to me"}
+    lines = []
+    for key in CONTENT:
+        entry = settled.get(key)
+        if isinstance(entry, dict) and key in content:
+            value = content[key]
+            shown = {True: "yes", False: "no"}[value] if isinstance(value, bool) else \
+                ", ".join(map(str, value)) if isinstance(value, list) else str(value)
+            lines.append(f"- {key}: {shown} ({why.get(entry.get('from'), 'unknown')}: "
+                         f"\"{entry.get('words')}\")")
+    return ["", "## What the game includes", "", *lines] if lines else []
 
 
 def report_markdown(plan: dict, brief: dict, decisions: list, tokens: list | None = None) -> str:
@@ -1108,6 +1193,7 @@ def report_markdown(plan: dict, brief: dict, decisions: list, tokens: list | Non
                   "widest gaps and what would close each are in the style target section of "
                   "docs/final-review.md. Put screenshots of the look you want in "
                   "docs/style-references/ and the next round scores against them."]
+    lines += settled_lines(brief)
     lines += ["", "## Acceptance criteria", ""]
     for item in brief.get("acceptance", []):
         lines.append(f"- **{item.get('id')}** {item.get('criterion')} Evidence: "
@@ -1256,7 +1342,9 @@ def run(args) -> int:
                             {"problems": verdict["problems"], "gate": verdict},
                             verdict["warnings"], next_step="Turn each problem into a fix task "
                             "(add --feeds " + args.id + "), then set it done again.")
-        task = set_status(plan, args.id, args.status, args.note)
+        unwanted = args.status == "skipped" and \
+            left_out(project_root(plan_path, args.root), args.id)
+        task = set_status(plan, args.id, args.status, args.note, unwanted)
         save_plan(plan_path, plan)
         return emit(args, True, f"{task['id']} is now {task['status']}.",
                     {"task": task}, next_step="replan" if task["status"] == "failed" else None)
