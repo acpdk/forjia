@@ -16,6 +16,7 @@ CONTRACT = json.loads((ROOT / "skills/game-completion/assets/completion.json")
 GATE = ROOT / "skills/release-checklist/scripts/delivery_gate.py"
 CARD = json.loads((ROOT / "skills/fun-review/assets/core-loop.json").read_text(encoding="utf-8"))
 
+LESSONS = ROOT / "skills/design-lessons/scripts/lessons.py"
 MECHANICS = {"mechanics": [{"id": "drop", "verb": "drop", "rule": "Accept drops the block; "
                             "the stack grows by one.", "feedback": "thud", "core": False}],
              "interactions": []}
@@ -50,6 +51,19 @@ def gate(root: Path, *args) -> tuple[int, dict]:
     return result.returncode, json.loads(result.stdout)
 
 
+def design_review(root: Path) -> None:
+    """Every known error of the game answered, each in its own words."""
+    path = root / "docs/design-review.json"
+    design = {"genres": ["roguelike"], "not_in_game": {"monetisation": "sold once"}}
+    write(path, design)
+    result = subprocess.run([sys.executable, str(LESSONS), "review", str(path), "--json"],
+                            capture_output=True, text=True, encoding="utf-8")
+    card = CARD["anti_patterns"]
+    owed = [i for i in json.loads(result.stdout)["data"]["owed"] if i not in card]
+    write(path, {**design, "answers": {lid: f"rule {n} of the tower keeps this error out"
+                                       for n, lid in enumerate(owed)}})
+
+
 def case_route(case: dict) -> dict:
     """A route that checks a state before and after one press, as feature-qa asks."""
     before = {"probe": 0}
@@ -75,10 +89,12 @@ def bot_run(folder: Path, route: dict, events: list[dict], engine: str = "web",
 
 def music_events(run: str = "game") -> list[dict]:
     """The game's own audio events for a whole game: every state with its cue."""
-    return [{"run": run, "t": 0.0, "event": "state", "state": "title"},
+    return [{"run": run, "t": 0.0, "event": "run_start"},
+            {"run": run, "t": 0.0, "event": "state", "state": "title"},
             {"run": run, "t": 0.2, "event": "audio", "kind": "music", "file": "mus_title.ogg"},
             {"run": run, "t": 5.0, "event": "state", "state": "play"},
             {"run": run, "t": 5.3, "event": "audio", "kind": "music", "file": "mus_play.ogg"},
+            {"run": run, "t": 5.5, "event": "action", "what": "drop"},
             {"run": run, "t": 6.0, "event": "audio", "kind": "sfx", "file": "sfx_drop.wav"},
             {"run": run, "t": 12.0, "event": "state", "state": "game_over"},
             {"run": run, "t": 12.2, "event": "audio", "kind": "music", "file": "mus_lost.ogg"},
@@ -123,6 +139,7 @@ def make_project(root: Path, longest_s: float = 14.0, engine: str = "web",
     write(root / "docs/completion.json", CONTRACT)
     write(root / "game.yaml", "game:\n  name: Lantern Keeper\n  scope: indie\n"
           "  genre: roguelike\n")
+    design_review(root)
     code, out = qa(root, "plan", "--mechanics", "docs/mechanics.json",
                    "--menus", "docs/menu-flow.json")
     assert code == 0, out

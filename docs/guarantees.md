@@ -630,3 +630,17 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play_batch.py::test_a_minute_of_a_browser_game_is_played_in_seconds
 - Test: tests/test_play_batch.py::test_a_game_that_waits_for_a_css_transition_is_played_again_in_real_time
 - Not tested: how much shorter a whole run of a small model becomes (D68)
+
+## G59. A game answers every known error its genre can have, the ones a bot can measure are measured, and it is not delivered with its plan undone or with an idea that repeats
+
+- Test: tests/skills/test_design_lessons_lessons.py::test_every_known_error_of_the_game_needs_an_answer
+- Test: tests/skills/test_design_lessons_lessons.py::test_answers_that_say_nothing_are_refused
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_known_error_with_no_answer_or_shown_in_play_blocks
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_nothing_is_delivered_with_the_plan_undone
+- Test: tests/skills/test_task_gate.py::test_a_verdict_copied_from_another_task_is_refused
+- Test: tests/skills/test_game_orchestrator.py::test_a_small_request_gets_a_small_plan_that_finishes
+- Test: tests/skills/test_game_soul_check_soul.py::test_a_reference_every_model_gives_needs_a_reason
+- Test: tests/skills/test_game_soul_check_soul.py::test_an_idea_of_another_game_of_the_person_is_refused
+- Test: tests/skills/test_game_soul_check_soul.py::test_a_choice_of_another_game_is_refused_unless_it_is_on_purpose
+- Test: tests/skills/test_game_soul_check_soul.py::test_a_track_is_measured_never_described_as_heard
+- Not tested: whether an answer is true, and whether a model stops repeating itself (D69)

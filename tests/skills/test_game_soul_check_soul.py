@@ -304,3 +304,60 @@ def test_cohesion_review_finds_outliers_gaps_and_unjudged_levels(tmp_path):
     assert "level level-02: needs an artifact" in found
     assert "missing.png does not exist" in found
     assert run("cohesion", tmp_path / "c.json", "--bible", tmp_path / "none.md")[0] == 2
+
+
+def project(folder, bible):
+    (folder / ".forjia/soul").mkdir(parents=True)
+    (folder / "docs").mkdir()
+    (folder / "game.yaml").write_text("game:\n  name: x\n", encoding="utf-8")
+    path = folder / "docs/style-bible.md"
+    path.write_text(bible, encoding="utf-8")
+    return path
+
+
+def test_a_reference_every_model_gives_needs_a_reason(tmp_path):
+    bible = BIBLE.replace("Andrew Wyeth, Christina's World", "El Principito, Saint-Exupéry")
+    path = project(tmp_path / "game", bible)
+    code, out = run("bible", path)
+    assert code == 1 and "models give it for any game" in out["data"]["problems"][0]
+    path.write_text(bible.replace("## Allowed on purpose\n", "## Allowed on purpose\n\n"
+                                  "the-little-prince: the person's father read it aloud"),
+                    encoding="utf-8")
+    assert run("bible", path)[0] == 0
+
+
+def test_an_idea_of_another_game_of_the_person_is_refused(tmp_path):
+    one, two = (project(tmp_path / name, BIBLE) for name in ("one", "two"))
+    code, out = run("bible", two)
+    assert code == 1 and len(out["data"]["problems"]) == 4
+    assert "already in the game 'one'" in out["data"]["problems"][0]
+    (tmp_path / "one/game.yaml").unlink()  # a folder that is no game is not compared
+    assert run("bible", two)[0] == 0
+    assert run("bible", one)[0] == 0
+
+
+def test_a_choice_of_another_game_is_refused_unless_it_is_on_purpose(tmp_path):
+    data = json.loads((SKILL / "assets/obvious.json").read_text(encoding="utf-8"))
+    for name in ("one", "two"):
+        project(tmp_path / name, BIBLE)
+        write(tmp_path / name / ".forjia/soul/obvious.json", data)
+    path = tmp_path / "two/.forjia/soul/obvious.json"
+    code, out = run("obvious", path)
+    assert code == 1 and "is the one of the game 'one'" in out["data"]["problems"][0]
+    for row in data["decisions"]:
+        row["repeated_on_purpose"] = "the second part of the same story"
+    assert run("obvious", write(path, data))[0] == 0
+
+
+def test_a_track_is_measured_never_described_as_heard(tmp_path):
+    (tmp_path / "title.ogg").write_bytes(b"ogg")
+    (tmp_path / "shot.png").write_bytes(b"png")
+    shot = {"artifact": "shot.png", "kind": "image", "blind_description": "a pencil harbour",
+            "verdict": "pass"}
+    track = {"artifact": "title.ogg", "kind": "audio", "blind_description": "a warm harmonium",
+             "verdict": "pass"}
+    data = {"neighbours": ["A", "B", "C"], "items": [shot, track]}
+    code, out = run("screenshots", write(tmp_path / "s.json", data), "--root", tmp_path)
+    assert code == 1 and "an agent cannot hear" in out["data"]["problems"][0]
+    track["measured"] = "-18 LUFS, D dorian, 72 BPM, harmonium and drum in the score"
+    assert run("screenshots", write(tmp_path / "s.json", data), "--root", tmp_path)[0] == 0

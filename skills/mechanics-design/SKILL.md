@@ -88,10 +88,10 @@ bot run stands in for the person.
    spreadsheet turn), then a greybox with `prototype-fast`: one room, boxes, the verb only.
    Update `test` to `paper`, `greybox` or `playtested`. Hand the build to `find-the-fun` for
    the keep, change or kill gate; on kill, remove the mechanic from the sheet.
-8. **Run the checkers**: `python scripts/check_mechanics.py docs/mechanics.json`, then tag the
-   mechanics' risky features and run the `design-lessons` review (`python
-   <skills>/design-lessons/scripts/lessons.py review docs/design-review.json`) for known
-   anti-patterns such as grind, cheap deaths or pay-to-win. Fix every problem; read every
+8. **Run the checkers**: `python scripts/check_mechanics.py docs/mechanics.json`, then the
+   `design-lessons` review (`python <skills>/design-lessons/scripts/lessons.py review
+   docs/design-review.json`): each known error of this kind of game gets the answer this design
+   gives it. Fix every problem; read every
    warning.
 9. **Record decisions.** Append each card answer to `.forjia/decisions.json` (`decision-cards`)
    and note sheet changes with a date in `notes`. Pass difficulty options to `accessibility`,
@@ -136,7 +136,7 @@ bot run stands in for the person.
 | Choices are real | playtest log from `playtesting` with pick counts per option | no option almost never or almost always picked without a reason recorded |
 | Difficulty is fair | playtest log of deaths, retries and quits per section | no unexplained spike; every failure cause was visible |
 | Every rule works in the game | `python <skills>/feature-qa/scripts/qa_cases.py check docs/qa/test-plan.json --only mechanic,limit,interaction` on the bot runs of each case (`feature-qa`) | exit 0 once the mechanics are built: each rule's numbers seen in the state before and after the verb |
-| No known anti-pattern | `python <skills>/design-lessons/scripts/lessons.py review docs/design-review.json --json` | exit 0; every hit fixed or accepted with a reason |
+| No known anti-pattern | `python <skills>/design-lessons/scripts/lessons.py review docs/design-review.json --json` | exit 0; every known error answered |
 | Decisions recorded | `python <skills>/decision-cards/scripts/check_decisions.py .forjia/decisions.json` | exit 0; the *Always* cards are present |
 
 ## Gotchas

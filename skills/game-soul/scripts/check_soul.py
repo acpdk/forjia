@@ -3,17 +3,23 @@
 
 Subcommands (each prints one JSON object with --json):
   obvious FILE              .forjia/soul/obvious.json: every key decision discarded the five most
-                            obvious options and explains its choice from the seed
+                            obvious options, explains its choice from the seed and does not
+                            repeat the choice of another game of the person
   bible FILE                docs/style-bible.md: every section filled, references from outside
-                            video games, a palette that is not all grey, a seed trace
+                            video games, a palette that is not all grey, a seed trace, and no
+                            reference that models repeat (assets/repeated-ideas.json) or that
+                            another game of the person already used
   text PATH... [--bible F]  player-facing text with no vetoed cliché (assets/cliches.json) and
                             none of the bible's own banned phrases
-  screenshots FILE          .forjia/soul/screenshot-test.json: every capture, text and track was
-                            described blind and none is mistaken for a known game of the genre
+  screenshots FILE          .forjia/soul/screenshot-test.json: every capture and text was described
+                            blind, every track measured, and none is mistaken for a known game
   cohesion FILE --bible F   .forjia/soul/cohesion.json: every artifact of the finished game was
                             judged against each cohesion rule of its domain in the bible, every
                             domain has artifacts, and nothing breaks a rule (one game, not a
                             collage of styles)
+
+The person's other games are the ForjIA projects (a game.yaml or .forjia/brief.json) in the folder
+that holds this one.
 
 When the person asked for a game with no music or no sound effects (check_audio_map.py
 `left_out`, read from the current folder's brief or game.yaml), the checks that need them are
@@ -30,6 +36,7 @@ import importlib.util
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 # Windows consoles default to a legacy code page; game text may be in any language.
@@ -38,6 +45,10 @@ for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
 
 CLICHES = Path(__file__).resolve().parents[1] / "assets" / "cliches.json"
+REPEATED = CLICHES.with_name("repeated-ideas.json")
+BIBLE = "docs/style-bible.md"
+OBVIOUS = ".forjia/soul/obvious.json"
+PROJECT = ("game.yaml", ".forjia/brief.json")
 KEY_DECISIONS = ("premise", "protagonist", "mechanic", "palette", "music", "title")
 OBVIOUS_MIN = 5
 BIBLE_SECTIONS = ("seed", "core emotion", "odd rule", "tone", "palette", "writing voice",
@@ -106,6 +117,74 @@ def same_idea(choice: str, obvious: str) -> bool:
     if not a or not b:
         return False
     return a == b or len(a & b) / len(a | b) >= 0.6
+
+
+# ---------------------------------------------------------------- other games
+
+
+def other_games(file: Path, relative: str) -> list[tuple[str, Path]]:
+    """(folder name, the same file) of every other ForjIA project beside this one; none when
+    `file` is not at its place in a project."""
+    file = file.resolve()
+    root = file.parents[len(Path(relative).parts) - 1]
+    if file != root / relative or not is_game(root):
+        return []
+    return [(game.name, game / relative) for game in sorted(root.parent.iterdir())
+            if game != root and (game / relative).is_file() and is_game(game)]
+
+
+def is_game(folder: Path) -> bool:
+    return any((folder / name).is_file() for name in PROJECT)
+
+
+def reference_id(name: str) -> str:
+    """A reference as an id for "Allowed on purpose": `the-little-prince`."""
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    return "-".join(re.findall(r"[a-z0-9]+", plain)[:4])
+
+
+def references_of(markdown: str) -> list[str]:
+    return [row[0] for row in table_rows(sections(COMMENT_RE.sub("", markdown)).get(
+        "references outside games", []))]
+
+
+def repeated_references(file: Path, markdown: str, allowed: dict) -> list[str]:
+    ideas = read_json(REPEATED, "list of repeated ideas")["ideas"]
+    others = [(name, ref) for name, path in other_games(file, BIBLE) if readable(path)
+              for ref in references_of(path.read_text(encoding="utf-8"))]
+    found = []
+    for ref in references_of(markdown):
+        idea = next((i["id"] for i in ideas if re.search(i["pattern"], ref, re.IGNORECASE)), None)
+        if idea:
+            if idea not in allowed:
+                found.append(f"reference '{ref}': models give it for any game; take one from the "
+                             f"seed's own place, trade or people, or allow `{idea}` on purpose "
+                             "with its reason")
+            continue
+        game = next((name for name, theirs in others if same_idea(ref, theirs)), None)
+        if game and reference_id(ref) not in allowed:
+            found.append(f"reference '{ref}' is already in the game '{game}'; choose another, or "
+                         f"allow `{reference_id(ref)}` on purpose with its reason")
+    return found
+
+
+def repeated_choices(file: Path, data) -> list[str]:
+    """Key decisions that another game of the person already made, as in a series on purpose."""
+    def choices(source) -> dict[str, dict]:
+        rows = source.get("decisions") if isinstance(source, dict) else None
+        return {str(r.get("decision")).strip().lower(): r for r in rows or []
+                if isinstance(r, dict) and text(r.get("choice"))}
+    found, mine = [], choices(data)
+    for game, path in other_games(file, OBVIOUS):
+        try:
+            theirs = choices(read_json(path, "obvious-options"))
+        except InputError:
+            continue  # a broken file of another game is not this game's problem
+        found += [f"{name}: the choice '{row['choice']}' is the one of the game '{game}'; choose "
+                  "another, or say why in 'repeated_on_purpose'" for name, row in mine.items()
+                  if name in theirs and same_idea(row["choice"], theirs[name]["choice"])
+                  and text(row.get("repeated_on_purpose")) is None]
+    return found
 
 
 # ---------------------------------------------------------------- obvious
@@ -372,7 +451,11 @@ def screenshot_problems(data, root: Path) -> list[str]:
             found.append(f"{name}: 'kind' must be image, text or audio")
         if text(item.get("artifact")) and not artifact_exists(root, item["artifact"]):
             found.append(f"{name}: the artifact does not exist")
-        if text(item.get("blind_description")) is None:
+        if item.get("kind") == "audio":
+            if text(item.get("measured")) is None:
+                found.append(f"{name}: an agent cannot hear: give what a tool 'measured' (forjia "
+                             "audio report, the score's key, tempo and instruments)")
+        elif text(item.get("blind_description")) is None:
             found.append(f"{name}: needs the 'blind_description' written before comparing")
         confused = text(item.get("confused_with"))
         verdict = item.get("verdict")
@@ -475,12 +558,15 @@ def read_bible(path: Path) -> str:
 
 def run(args) -> int:
     if args.command == "obvious":
-        found = obvious_problems(read_json(Path(args.file), "obvious-options"))
+        data = read_json(Path(args.file), "obvious-options")
+        found = obvious_problems(data) + repeated_choices(Path(args.file), data)
         return emit(args, not found, "Every key decision pushed past the obvious." if not found
                     else f"{len(found)} problem(s) with the obvious options.",
                     {"problems": found})
     if args.command == "bible":
-        found, info = bible_problems(read_bible(Path(args.file)))
+        markdown = read_bible(Path(args.file))
+        found, info = bible_problems(markdown)
+        found += repeated_references(Path(args.file), markdown, info["allowed"])
         return emit(args, not found, "Style bible passes." if not found
                     else f"{len(found)} problem(s) in the style bible.",
                     {"problems": found, **info})

@@ -51,6 +51,9 @@ def order(task: dict, guide: str, why: str, plan_path: str) -> str:
     if task["notes"]:
         lines += ["## Notes, oldest first", "",
                   *[f"- {line}" for note in task["notes"] for line in note.splitlines()], ""]
+    if task["role"] in task_gate.GUARDED_ROLES and "mechanics" not in task["id"]:
+        lines += ["`docs/design-review.json`, when it exists, says how this game avoids each known "
+                  "error; keep the answers that touch this task.", ""]
     lines += checks(task)
     if guide == "closed":
         lines += ["## Steps", "", *[f"{n}. {step}" for n, step

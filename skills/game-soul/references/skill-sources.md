@@ -8,4 +8,7 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
 - Oulipo, constrained writing as a source of form: https://en.wikipedia.org/wiki/Oulipo
 - Brian Eno and Peter Schmidt, *Oblique Strategies*, constraints to leave the first idea:
   https://en.wikipedia.org/wiki/Oblique_Strategies
-- Last verified: 2026-12-18.
+- Emily Wenger, Yoed Kenett, "We're Different, We're the Same: Creative Homogeneity Across LLMs"
+  (2025): answers of different models resemble each other more than those of people:
+  https://arxiv.org/abs/2501.19361
+- Last verified: 2026-12-22.
