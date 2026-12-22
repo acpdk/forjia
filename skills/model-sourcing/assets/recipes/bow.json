@@ -1,5 +1,6 @@
 {"name": "Bow", "about": "Recurve bow; grip at the origin, string towards -X.", "height": 1.2,
  "palette": {"string": "#e8e2d0"},
+ "materials": {"hair": "wood", "accent": "leather"},
  "parts": [
   {"note": "limbs", "shape": "tube", "colour": "hair", "sides": 6,
    "path": [[-0.2, -0.6, 0, 0.008], [-0.17, -0.52, 0, 0.012], [-0.05, -0.32, 0, 0.018], [0, -0.1, 0, 0.022], [0, 0.1, 0, 0.022], [-0.05, 0.32, 0, 0.018], [-0.17, 0.52, 0, 0.012], [-0.2, 0.6, 0, 0.008]]},

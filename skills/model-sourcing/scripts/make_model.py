@@ -136,7 +136,7 @@ class Mesh:
 
     def blob(self, centre, radii, colour, weight, rng, rough=0.0, rows=5) -> None:
         """A faceted ellipsoid with per-vertex roughness (heads, crowns, rocks)."""
-        rings = []
+        rings, rows = [], rows * RING_SIDES // 8
         for r in range(1, rows):
             lat = math.pi * r / rows - math.pi / 2
             rings.append([(math.cos(lat) * math.cos(2 * math.pi * k / RING_SIDES),
@@ -556,11 +556,17 @@ def build_gltf(name: str, mesh: Mesh, rig: Rig | None, colours: dict, animations
         doc["materials"][0].update({"emissiveTexture": {"index": 1},
                                     "emissiveFactor": [GLOW] * 3})
     primitive = {"attributes": attributes, "indices": indices, "material": 0}
+    if rig:
+        attributes["JOINTS_0"] = out.accessor(joints, "VEC4", UBYTE, ARRAY_BUFFER)
+        attributes["WEIGHTS_0"] = out.accessor(weights, "VEC4", FLOAT, ARRAY_BUFFER)
+    return finish_gltf(name, doc, out, [primitive], rig, animations, lift)
+
+
+def finish_gltf(name: str, doc: dict, out: Builder, primitives: list, rig: Rig | None,
+                animations: dict | None, lift: float) -> bytes:
+    """Adds the mesh, the skeleton and its clips to a document and packs the file."""
     mesh_node = {"name": f"{name}_mesh", "mesh": 0}
     if rig:
-        joints_acc = out.accessor(joints, "VEC4", UBYTE, ARRAY_BUFFER)
-        weights_acc = out.accessor(weights, "VEC4", FLOAT, ARRAY_BUFFER)
-        attributes.update({"JOINTS_0": joints_acc, "WEIGHTS_0": weights_acc})
         first = len(doc["nodes"])
         world = [add(p, (0, lift, 0)) for p in rig.world]
         for index, joint_name in enumerate(rig.names):
@@ -579,7 +585,7 @@ def build_gltf(name: str, mesh: Mesh, rig: Rig | None, colours: dict, animations
         mesh_node["skin"] = 0
         if animations:
             doc["animations"] = animation_list(out, animations, first, rig, world)
-    doc["meshes"] = [{"name": name, "primitives": [primitive]}]
+    doc["meshes"] = [{"name": name, "primitives": primitives}]
     doc["nodes"][0]["children"].append(len(doc["nodes"]))
     doc["nodes"].append(mesh_node)
     doc["accessors"], doc["bufferViews"] = out.accessors, out.views

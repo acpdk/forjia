@@ -1,5 +1,6 @@
 {"name": "Spider", "about": "Eight-legged creature; any number of leg1, leg2... pairs walks by itself.", "height": 0.7, "rig": "spider",
  "palette": {"main": "#5a3f78", "accent": "#d8443c", "dark": "#2b2433", "light": "#ffd75e"},
+ "materials": {"main": "fur", "accent": "plastic", "dark": "plastic"},
  "joints": {"body": [0, 0.42, 0.1], "abdomen": {"at": [0, 0.46, -0.12], "parent": "body"},
   "leg1_upper_L": {"at": [0.14, 0.42, 0.24], "parent": "body"}, "leg1_lower_L": {"at": [0.42, 0.68, 0.5], "parent": "leg1_upper_L"},
   "leg2_upper_L": {"at": [0.16, 0.42, 0.14], "parent": "body"}, "leg2_lower_L": {"at": [0.55, 0.7, 0.22], "parent": "leg2_upper_L"},

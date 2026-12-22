@@ -1,5 +1,6 @@
 {"name": "Spear", "about": "Spear with a leaf point and a ribbon; grip at the origin, point up.", "height": 1.9,
  "palette": {"steel": "#b9c4cf"},
+ "materials": {"hair": "wood"},
  "parts": [
   {"note": "shaft", "shape": "tube", "colour": "hair", "sides": 6, "path": [[0, -0.7, 0, 0.018], [0, 0.85, 0, 0.018]]},
   {"note": "point", "shape": "extrude", "colour": "steel", "depth": 0.03, "bevel": 0.015, "at": [0, 0.84, 0],

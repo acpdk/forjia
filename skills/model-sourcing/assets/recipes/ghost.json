@@ -1,5 +1,6 @@
 {"name": "Ghost", "about": "Hovering spirit with a ragged hem; clips idle, fly, attack, hit and death (it vanishes).", "height": 1.3, "rig": "float",
  "palette": {"light": "#dfe9f2", "accent": "#6fd0ff", "dark": "#2a3350"},
+ "materials": {"light": "cloth", "dark": "plain"},
  "joints": {"root": [0, 0.8, 0]},
  "parts": [
   {"note": "shroud", "shape": "blend", "smooth": 0.16, "detail": 26, "colour": "light", "items": [

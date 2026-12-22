@@ -1,5 +1,6 @@
 {"name": "Car", "about": "Chunky toy car facing +Z; the four wheels spin in the clip drive.", "height": 1.4, "rig": "vehicle",
  "palette": {"main": "#d8493f", "light": "#fff0b8", "glass": "#9fd0e0", "tyre": "#24252b", "metal": "#c3c9d0"},
+ "materials": {"accent": "paint"},
  "joints": {"body": [0, 0.35, 0],
   "wheel_front_L": {"at": [0.78, 0.33, 1.05], "parent": "body"}, "wheel_front_R": {"at": [-0.78, 0.33, 1.05], "parent": "body"},
   "wheel_back_L": {"at": [0.78, 0.33, -1.05], "parent": "body"}, "wheel_back_R": {"at": [-0.78, 0.33, -1.05], "parent": "body"}},

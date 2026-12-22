@@ -1,5 +1,6 @@
 {"name": "Cart", "about": "Two-wheeled wooden cart with hay; wheels spin in the clip drive.", "height": 1.5, "rig": "vehicle",
  "palette": {"hair": "#7d5233", "hay": "#d9b45a"},
+ "materials": {"hair": "wood", "accent": "metal"},
  "joints": {"body": [0, 0.5, 0], "wheel_L": {"at": [0.72, 0.5, 0], "parent": "body"}, "wheel_R": {"at": [-0.72, 0.5, 0], "parent": "body"}},
  "parts": [
   {"note": "bed", "shape": "box", "colour": "hair", "size": [1.1, 0.1, 1.8], "at": [0, 0.68, 0]},

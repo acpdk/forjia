@@ -26,6 +26,7 @@ class ShapeError(base.InputError):
 class Shape:
     def __init__(self, verts, faces, weights=None, normals=None) -> None:
         self.verts, self.faces, self.weights, self.normals = verts, faces, weights, normals
+        self.local = None  # where each vertex is in the part's own space, for its texture
 
     def moved(self, change) -> Shape:
         """The shape with every vertex passed through change (normals are dropped)."""
@@ -279,6 +280,34 @@ def blob(radii, detail=2, rough=0.0, seed=1) -> Shape:
     return clean([tuple(c * r * s for c, r in zip(v, radii)) for v, s in zip(verts, sizes)], faces)
 
 
+def leaves(radii, count=200, leaf=(0.12, 0.06), hollow=0.55, seed=1) -> Shape:
+    """Loose folded leaves in an ellipsoid (a tree crown, a bush, a tuft); both sides are drawn."""
+    count = int(count)
+    if not 1 <= count <= 5000 or min(leaf) <= 0 or min(radii) <= 0:
+        raise ShapeError("leaves needs 1 to 5000 leaves and positive sizes")
+    rng, verts, faces, normals = random.Random(seed), [], [], []
+    for _ in range(count):
+        out = norm(tuple(rng.gauss(0, 1) for _ in range(3)))
+        at = tuple(c * r * (hollow + (1 - hollow) * rng.random() ** 0.6)
+                   for c, r in zip(out, radii))
+        along = norm(add(mul(out, 0.7), tuple(rng.uniform(-1, 1) for _ in range(3))))
+        side = norm(cross(along, norm(tuple(rng.gauss(0, 1) for _ in range(3)))))
+        fold, size = cross(side, along), rng.uniform(0.7, 1.2)
+        long, wide = mul(along, leaf[0] * size), mul(side, leaf[1] * size / 2)
+        middle, lift = add(at, mul(long, 0.45)), mul(fold, leaf[1] * size * 0.2)
+        for back in (0.0, -0.002):  # two thin sheets, so no renderer hides a side
+            base_ = len(verts)
+            shift = mul(fold, back)
+            verts += [add(p, shift) for p in (at, add(add(middle, wide), lift), add(at, long),
+                                              add(sub(middle, wide), lift))]
+            normals += [out] * 4
+            pair_ = [(0, 1, 2), (0, 2, 3)]
+            faces += [tuple(base_ + i for i in (f if not back else f[::-1])) for f in pair_]
+    shape = Shape(verts, faces)
+    shape.normals = normals
+    return shape
+
+
 # ---------------------------------------------------------------- smooth blended bodies
 
 def _field(item):
@@ -412,6 +441,7 @@ def split(shape: Shape, owners, axis: int, level: float):
     """Cut the triangles that cross a plane, so a painted edge is straight, not stepped."""
     verts, weights = list(shape.verts), list(shape.weights) if shape.weights else None
     normals = list(shape.normals) if shape.normals else None
+    local = list(shape.local) if shape.local else None
     faces, colours, made = [], [], {}
 
     def crossing(a, b):
@@ -429,6 +459,8 @@ def split(shape: Shape, owners, axis: int, level: float):
                 weights.append(list(shares.items()))
             if normals:
                 normals.append(norm(lerp(normals[a], normals[b], t)))
+            if local:
+                local.append(lerp(local[a], local[b], t))
         return made[key]
     for f, face in enumerate(shape.faces):
         sides = [verts[i][axis] - level for i in face]
@@ -446,7 +478,9 @@ def split(shape: Shape, owners, axis: int, level: float):
                 new += [(part[0], part[k], part[k + 1]) for k in range(1, len(part) - 1)]
         faces += new
         colours += [owners[f] if owners else None] * len(new)
-    return Shape(verts, faces, weights, normals), colours if owners else None
+    out = Shape(verts, faces, weights, normals)
+    out.local = local
+    return out, colours if owners else None
 
 
 def smooth_normals(shape: Shape) -> list[tuple]:
