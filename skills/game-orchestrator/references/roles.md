@@ -211,7 +211,8 @@ every effect comes from the same sound world and processing, so effects sit insi
 Measure every file with `forjia audio report`, normalise with `forjia audio normalize`, and
 prove the map with `check_audio_map.py` (`audio-to-engine`). `audio_route.py` (`audio-sourcing`)
 gives the order of sources for this game's look, size and computer, from a chip synthesiser for
-small pixel art to recordings and layered ambience for realism; follow it, in one finish. Every
+small pixel art to recordings and layered ambience for realism, at every size (ForjIA has a library
+of them: `sfx_kit.py --finish realistic`); follow it, in one finish. Every
 order ends in a tool that needs nothing: `sfx_synth.py` and `sfx_kit.py` for effects and ambience,
 `midi_song.py --synth builtin` for music, `voice_babble.py` for voices. Use AI models only when
 the brief has `allowed.ai_audio: true`. A CC0 track (`free-assets`) only when it fits the bible's

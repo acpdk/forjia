@@ -572,6 +572,16 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_every_effect_recipe_has_a_shape_and_the_guide_names_it
 - Not tested: whether an effect looks good or is seen on the screen, and the three.js kit in a real browser (D64)
 
+## G53. A realistic game of any size starts its sounds from real recordings that are free to use, and one whose code makes tones or noise instead is refused
+
+- Test: tests/skills/test_skill_audio_sourcing.py::test_a_realistic_game_starts_from_recordings_at_every_scope
+- Test: tests/skills/test_skill_audio_sourcing.py::test_a_realistic_game_may_not_make_its_sounds_in_code
+- Test: tests/skills/test_skill_audio_recordings.py::test_every_recording_is_there_free_and_signed
+- Test: tests/skills/test_skill_audio_recordings.py::test_the_realistic_finish_plays_recordings_and_the_others_do_not
+- Test: tests/skills/test_skill_audio_recordings.py::test_without_ffmpeg_the_kit_says_that_nothing_is_real
+- Test: tests/skills/test_skill_audio_recordings.py::test_the_web_player_never_repeats_a_take_and_survives_a_missing_file
+- Not tested: whether the sounds are good to hear (D65)
+
 ## G55. A task of a run counts as reviewed or done only when the plan itself proved it: a true report, its commands passing and every judge's accept in this round
 
 - Test: tests/skills/test_task_gate.py::test_a_task_reaches_review_only_with_a_true_report
