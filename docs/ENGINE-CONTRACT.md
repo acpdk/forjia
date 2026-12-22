@@ -58,7 +58,7 @@ Every operation prints the `forjia` JSON envelope described in [`TOOLKIT.md`](TO
 | capture | CLI | MCP, Manual | MCP, Manual | Manual | Manual | CLI |
 | logs | CLI | MCP, CLI | MCP, CLI | CLI | CLI | CLI |
 | test | CLI | CLI | CLI | CLI | Manual | CLI |
-| build | CLI | CLI | CLI | CLI | Manual | CLI (web only) |
+| build | CLI | CLI | CLI | CLI | Manual | CLI (web, desktop); Manual to compile for phones |
 
 "Manual" means `forjia engine OP` returns numbered steps and the check to run afterwards
 (`ok: false`, exit 1), so the agent does the step in the editor or with an engine script. With

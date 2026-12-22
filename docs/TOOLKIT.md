@@ -25,7 +25,7 @@ by `forjia mcp`.
 |---|---|
 | `forjia env detect` | OS, architecture, CPU, RAM, GPU, installed tools and versions, package managers, agents and configured MCP servers |
 | `forjia doctor` | Checks that forjia, skills, MCP registration and the tools in `game.yaml` all respond |
-| `forjia install [--agents auto\|LIST] [--scope user\|project] [--copy] [--no-hooks] [--dry-run]` | Links (or copies) every skill into each detected agent's skill folder, registers the MCP server and adds the flow hooks (Claude Code, Codex, Gemini CLI, Cursor) |
+| `forjia install [--agents auto\|LIST] [--scope user\|project] [--engines LIST] [--copy] [--no-hooks] [--dry-run]` | Links (or copies) the skills, those of engines other than three.js only with `--engines`, into each detected agent's skill folder, registers the MCP server and adds the flow hooks (Claude Code, Codex, Gemini CLI, Cursor) |
 | `forjia uninstall [--agents ...] [--scope ...]` | Removes what `install` added, nothing else; a copied skill the user edited since (content hash in the manifest) is kept and listed in `data.kept_edited` |
 | `forjia project init [--answers FILE]` | Writes `game.yaml` from answers (JSON/YAML) after validating them |
 | `forjia project validate [PATH]` | Validates `game.yaml` against `schemas/game.schema.json` |
@@ -54,7 +54,7 @@ by `forjia mcp`.
 | `forjia flow status [--all]` / `forjia flow next` | The game's stages (kickoff, plan, design, fun gate, played, depth, ending, delivery, finished; a tech demo or a prototype has fewer), each checked from its files with the skills' own check scripts; the first that fails is the current one, and `next` says what to do in plain words |
 | `forjia flow hook --agent A --event E` | The agent hooks: reads the event JSON on stdin and answers in the agent's format; refuses game code before the design and hand-written evidence, holds a one-shot run until every stage passes, adds the current stage to the context; outside a game it allows everything, and it fails open |
 | `forjia flow on` / `forjia flow off` | Enforce the flow in a folder before `game.yaml` exists / stop enforcing it (the person only; the hooks refuse it to the agent) |
-| `forjia skills list\|validate\|catalog` | Lists skills, validates them against the authoring standard, regenerates `catalog.yaml` |
+| `forjia skills list [--engines LIST]\|path NAME\|validate\|catalog` | Lists skills (other engines' only when asked or in `game.yaml`), says where one is on disk, validates them against the authoring standard, regenerates `catalog.yaml` |
 | `forjia mcp` | Starts the MCP server on stdio |
 
 ## Spending fewer tokens

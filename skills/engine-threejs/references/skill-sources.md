@@ -8,4 +8,8 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
 - Vitest CLI and JSON reporter: https://vitest.dev/guide/cli.html
 - Playwright for Node: https://playwright.dev/docs/intro
 - glTF 2.0 specification: https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html
-- Last verified 2026-12-18.
+- Electron `protocol.handle` and `registerSchemesAsPrivileged`: https://www.electronjs.org/docs/latest/api/protocol
+- electron-builder configuration: https://www.electron.build/
+- Capacitor: https://capacitorjs.com/docs
+- Last verified 2026-12-18; the renderer, Electron and Capacitor parts on 2026-12-22 (npm packages three
+  0.187.0, electron 45.8.2, electron-builder 26.18.0, @capacitor/cli 9.2.0).

@@ -10,8 +10,10 @@ import struct
 
 import pytest
 
+from forjia.engines.threejs import packaging
 from forjia.engines.threejs.backend import canonical_binding, write_template
 from forjia.envelope import EXIT_BAD_INPUT, EXIT_TOOL_MISSING, BadInput
+from forjia.proc import ProcResult
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
 
@@ -160,9 +162,9 @@ def test_script_add_attaches_and_keeps_last_good_file(game, forjia):
     assert not (game / "src" / "scripts" / "broken.js").exists()
 
 
-def test_build_is_web_only_and_needs_packages(game, forjia):
-    code, _ = engine(forjia, game, "build", "--platform", "windows")
-    assert code == EXIT_BAD_INPUT
+def test_build_refuses_consoles_and_needs_packages(game, forjia):
+    code, envelope = engine(forjia, game, "build", "--platform", "switch")
+    assert code == EXIT_BAD_INPUT and "Consoles" in envelope["summary"]
     code, envelope = engine(forjia, game, "build")
     assert code == EXIT_TOOL_MISSING
     assert "npm install" in json.dumps(envelope)
@@ -171,3 +173,70 @@ def test_build_is_web_only_and_needs_packages(game, forjia):
 def test_threejs_dry_run_does_not_launch(game, forjia):
     code, envelope = engine(forjia, game, "run", "--dry-run")
     assert code == 0 and envelope["data"]["dry_run"] is True
+
+
+def test_the_template_starts_on_webgpu_and_can_use_webgl(game):
+    assert "renderer: 'webgpu'" in (game / "src" / "main.js").read_text()
+    runtime = (game / "src" / "forjia" / "runtime.js").read_text()
+    assert "import('three/webgpu')" in runtime and "await renderer.init()" in runtime
+    assert "new THREE.WebGLRenderer" in runtime
+
+
+@pytest.mark.parametrize(("platform", "tool"), [("windows", "Electron"), ("linux", "Electron"),
+                                                ("macos", "Electron"), ("android", "Capacitor"),
+                                                ("ios", "Capacitor")])
+def test_a_platform_dry_run_names_its_wrapper_and_writes_nothing(game, forjia, platform, tool):
+    before = sorted(game.rglob("*"))
+    code, envelope = engine(forjia, game, "build", "--platform", platform, "--dry-run")
+    assert code == 0 and tool in envelope["summary"]
+    assert sorted(game.rglob("*")) == before
+
+
+class FakeNpm:
+    """Stands in for npm: records each call and makes what the real command would write."""
+
+    def __init__(self, project, fail=None):
+        self.project, self.fail, self.calls = project, fail, []
+
+    def __call__(self, args, timeout=0, cwd=None):
+        command = " ".join(args[1:])
+        self.calls.append(command)
+        if self.fail and self.fail in command:
+            return ProcResult(args, 1, "\x1b[31m[fatal]\x1b[39m needs NodeJS >=24\n", "")
+        if "electron-builder --" in command:
+            app = self.project / "release" / "linux-unpacked"
+            app.mkdir(parents=True)
+            (app / "game").write_text("app")
+        if "cap add" in command:
+            (self.project / args[-1]).mkdir()
+        return ProcResult(args, 0, "", "")
+
+
+def pack(monkeypatch, project, platform, fail=None):
+    npm = FakeNpm(project, fail)
+    monkeypatch.setattr(packaging, "run", npm)
+    return packaging.package(project, platform, "npm", lambda label, text: label), npm
+
+
+def test_a_desktop_build_wraps_dist_and_keeps_the_persons_files(game, monkeypatch):
+    (game / "desktop").mkdir()
+    (game / "desktop" / "main.cjs").write_text("// mine")
+    envelope, npm = pack(monkeypatch, game, "linux")
+    assert envelope.ok and envelope.data["artifact"].endswith("linux-unpacked")
+    assert "electron@~" in npm.calls[0] and "electron-builder --linux" in npm.calls[1]
+    config = json.loads((game / "electron-builder.json").read_text())
+    assert config["appId"] == "com.example.lanternkeeper"
+    assert (game / "desktop" / "main.cjs").read_text() == "// mine"
+
+
+def test_a_phone_build_leaves_a_native_project_and_the_steps_to_compile(game, monkeypatch):
+    envelope, npm = pack(monkeypatch, game, "android")
+    assert not envelope.ok and "gradlew" in " ".join(envelope.data["steps"])
+    assert [c.split("-- ")[-1] for c in npm.calls[1:]] == ["cap add android", "cap sync android"]
+    assert json.loads((game / "capacitor.config.json").read_text())["webDir"] == "dist"
+
+
+def test_a_failed_wrapper_says_why(game, monkeypatch):
+    envelope, _ = pack(monkeypatch, game, "android", fail="cap add")
+    assert not envelope.ok and "needs NodeJS >=24" in envelope.summary
+    assert "\x1b" not in envelope.summary

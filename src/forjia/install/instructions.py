@@ -23,7 +23,7 @@ END = "<!-- forjia:end -->"
 KIND = "instructions"
 
 
-def block(skills_dir: Path) -> str:
+def block(skills_dir: Path, source: Path) -> str:
     """The text between the markers, markers included."""
     root = skills_dir.as_posix()
     return "\n".join([
@@ -46,6 +46,11 @@ def block(skills_dir: Path) -> str:
         "loaded skill's workflow step by step, with its decision points and checks, instead of",
         "a plan of your own. Load every skill another skill or a task names the same way.",
         "",
+        "three.js is the default engine. The skills of Godot, Unity, Unreal, O3DE and CRYENGINE",
+        "(`engine-godot`, `godot-*`, `unity-*`...) are not in your list on purpose: load one only",
+        "when the person asks for that engine or the project already uses it, with `skill_read` or",
+        f"from `{source.as_posix()}/<name>/SKILL.md`.",
+        "",
         "In a game folder, run `forjia flow next` (or the `flow_next` tool of the `forjia` MCP",
         "server) before you start and after every step: it checks the game's files and names",
         "the one step to do now. The steps are enforced: game code waits for the design, the",
@@ -56,7 +61,7 @@ def block(skills_dir: Path) -> str:
 
 
 def install(agent: Agent, scope: str, project: Path, skills_dir: Path | None,
-            dry_run: bool) -> tuple[dict | None, list[str]]:
+            source: Path, dry_run: bool) -> tuple[dict | None, list[str]]:
     """Write or refresh the block; return (manifest entry or None, warnings)."""
     spec = agent.instructions
     raw = spec.get(scope)
@@ -73,7 +78,7 @@ def install(agent: Agent, scope: str, project: Path, skills_dir: Path | None,
     except (OSError, UnicodeDecodeError) as exc:
         return None, [*warnings, f"{agent.id}: cannot read {path} ({exc}); add the ForjIA "
                                  "block by hand (see docs/INSTALL.md)."]
-    new = with_block(old, block(skills_dir))
+    new = with_block(old, block(skills_dir, source))
     if new != old and not dry_run:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(new, encoding="utf-8")

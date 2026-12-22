@@ -68,8 +68,9 @@ and 10. Phased mode asks the same round; its only later cards are the phase stop
    and look (2–4), references (5). Build the genre, look and content options from the soul.
 2. Size (6), then the AAA look card when they asked for AAA (4, AAA look), the references card
    (4, style target), device, screens and stores (7), playing together (8), money (9).
-3. Engine and tools card (gamedev-start steps 4–5): when the person named no engine, propose the
-   first one or two that fit the game and its platforms, saying which are already installed here. The tools answer becomes
+3. Engine and tools card (gamedev-start steps 4–5): the engine is three.js, said on the
+   start card and not asked, unless the person named another. Ask only when a console target blocks
+   three.js: propose the first one or two that fit, saying which are already installed here. The tools answer becomes
    `allowed.install_tools`; money becomes `allowed.paid_tools`. Then the online asset services
    card (`allowed.asset_keys`, keys only as environment variables) and, when the engine is Unreal
    or Unity, the one-time account steps card (gamedev-start Decision points).
@@ -281,7 +282,7 @@ before `design-pillars`.
 
 ## Closing summary
 
-Read back the answers as a short paragraph, the recommended engine with one reason, and the
+Read back the answers as a short paragraph, the engine with one reason, and the
 tools to install. Mark each inferred answer "I assumed ..., because you said ..." and each
 decided one "I chose ...", and say what the game includes and what it leaves out, so the person sees what they did not say and can change it. Close with a card: "Start with this plan (recommended)" / "Change an answer" /
 "Other: tell me what to adjust". Nothing is installed before that yes.

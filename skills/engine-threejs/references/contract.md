@@ -30,9 +30,9 @@ Manual steps are only for installing Node and Chromium.
 | capture | `capture [--scene N] [--resolution 1280x720] [--out F]` | as run, waits 30 frames, screenshots the viewport | PNG exists, `blank` false |
 | logs | `logs [--since 30m]` | latest `.forjia/logs/threejs-*.log` in the project | — |
 | test | `test [--suite tests/x.test.js]` | `vitest run --reporter=json` | `failed` = 0, `passed` > 0 |
-| build | `build [--out dist]` | `vite build` | `dist/index.html` exists; `data.bytes` |
+| build | `build [--out dist] [--platform web/windows/linux/macos/android/ios]` | `vite build`; then Electron for desktop or Capacitor for phones ([packaging](packaging.md)) | `dist/index.html` exists; `data.artifact`, `data.bytes` |
 
-`--platform` other than `web` is refused: three.js has no native export.
+`--platform` refuses consoles: three.js cannot ship there.
 
 ## Scene JSON
 
@@ -107,7 +107,7 @@ Keys use physical positions (`code`), so WASD works on AZERTY keyboards.
 
 ## Run and capture
 
-- The runtime sets `window.__forjia = {ready, frames, scene, state, error}`. The driver waits
+- The runtime sets `window.__forjia = {ready, frames, scene, state, error, backend}`. The driver waits
   up to 30 s for `ready`, then for run waits `--seconds` of wall time and checks that `frames`
   grew; for capture it waits 30 frames.
 - Problems: console errors, uncaught exceptions, failed requests, HTTP 4xx/5xx, a scene that

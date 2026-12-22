@@ -32,9 +32,11 @@ def register_tools(server) -> None:
         return call(doctor)
 
     @server.tool()
-    def skills_list(layer: str | None = None) -> dict:
-        """List the game-development skills (name, layer, description)."""
-        return call(list_skills, None, layer)
+    def skills_list(layer: str | None = None, engines: str | None = None) -> dict:
+        """List the game-development skills (name, layer, description). Skills of engines other
+        than three.js and the one in game.yaml are only counted; engines='godot' (or unity,
+        unreal, o3de, cryengine, all) lists them."""
+        return call(list_skills, None, layer, engines)
 
     @server.tool()
     def skill_read(name: str, file: str = "SKILL.md") -> dict:

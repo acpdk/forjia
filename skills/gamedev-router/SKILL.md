@@ -80,6 +80,10 @@ bot run stands in for the person.
 3. **Add the engine binding.** For engine work load `engine-<engine>` for the contract
    (`forjia engine <op>`), then the coding skill for the API (`godot-*`, `unity-*`, `unreal-*`,
    `threejs-*`).
+   three.js is the default engine. **Load a skill of Godot, Unity, Unreal, O3DE or CRYENGINE only
+   when `game.yaml` names that engine, the project already uses it, or the person asks for it**:
+   those skills are left out of the skill list on purpose. Read one with `skill_read`, or from the
+   folder `forjia skills path NAME` prints.
    O3DE and CRYENGINE have no coding skills; use `engine-o3de` / `engine-cryengine` with
    `game-code-quality`. Other engines: [upstream routing](references/upstream-routing.md).
 4. **Fun gate before production.** While `game.yaml` has `milestone: concept` or `prototype`,
@@ -205,6 +209,7 @@ Cross-engine systems (saves, input, physics, AI code, shaders, procedural genera
   engine), and the engine skill decides how to build it.
 - "What next" with no other context: the next-task card, with the first unchecked item of the
   current milestone in `docs/milestones.md` recommended; if there is none, the milestone-done card.
+- No engine named and no engine project: three.js.
 - Unknown or custom engine: keep it, follow [custom engines](references/custom-engines.md).
 
 ## Depth by scope
@@ -218,7 +223,7 @@ Cross-engine systems (saves, input, physics, AI code, shaders, procedural genera
 
 ## Review gate
 
-- The chosen skill names are real folders: `forjia skills list` lists them. A name that is
+- The chosen skill names are real folders: `forjia skills list --engines all` lists them. A name that is
   not there is a routing error; pick again.
 - `forjia project validate` passes, and the engine, scope and milestone you told the person match
   `game.yaml`.

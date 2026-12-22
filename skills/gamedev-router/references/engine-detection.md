@@ -15,7 +15,7 @@ project on its engine with its existing tools and APIs, and follow that referenc
 | 5 | Bevy | `Cargo.toml` with a `bevy` dependency | `*.rs` with `App::new()` / `use bevy::prelude` | `custom-engines.md`, no engine skill |
 | 6 | Phaser | `package.json` dep `phaser` | `import Phaser`, `new Phaser.Game` | `custom-engines.md`, no engine skill |
 | 7 | PixiJS | `package.json` dep `pixi.js` | `import * as PIXI`, `new PIXI.Application` | `custom-engines.md`, no engine skill |
-| 8 | three.js | `package.json` dep `three` | `import * as THREE`, `*.gltf` / `*.glb` | `threejs-scene-setup`, `threejs-gltf-loading`, `threejs-materials-lighting` |
+| 8 | three.js | `package.json` dep `three` | `import * as THREE`, `*.gltf` / `*.glb` | `engine-threejs`, then `threejs-*` |
 | 9 | Defold | `game.project` | `*.collection`, `*.go`, `*.script`, `*.gui_script`, `*.atlas`, `*.input_binding`, `/builtins/` paths | `custom-engines.md`, no engine skill |
 | 10 | LÖVE | `conf.lua`, or `main.lua` calling `love.*` | `*.love` | `custom-engines.md`, no engine skill |
 | 11 | pygame | `*.py` with `import pygame` | `pygame.init()`, `pygame.display.set_mode` | `custom-engines.md`, no engine skill |

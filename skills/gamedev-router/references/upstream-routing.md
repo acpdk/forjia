@@ -74,6 +74,7 @@ part of the work comes up.
 | `web-game-playtest` | Playwright smoke test of a browser game, exercise canvas input and replay, verify screenshots and errors. Works without a known engine. |
 | `threejs-scene-setup` | plain three.js, import maps, "Failed to resolve module specifier three", black canvas, `setAnimationLoop`, `OrbitControls`, `WebGPURenderer`, DOM overlay; dep `three` |
 | `threejs-gltf-loading` | `GLTFLoader`, DRACO/Meshopt/KTX2 decoder 404, model invisible or tiny, `AnimationMixer`, cloned skeletons, `gltf-transform optimize`; `*.gltf`/`*.glb` |
+| `threejs-physics` | Rapier, collision, character controller, trigger zones, "falls through the floor", `three-mesh-bvh`, `recast-navigation`, enemy paths in three.js |
 | `threejs-materials-lighting` | `MeshStandardMaterial`, lights, shadows or shadow acne, HDR environment, tone mapping, EffectComposer darkens the image, context loss |
 
 Other engines (Phaser, PixiJS, Bevy, pygame, LÖVE, Defold, Ebitengine, Roblox) have no skill: keep
