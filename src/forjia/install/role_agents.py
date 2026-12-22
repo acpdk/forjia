@@ -57,6 +57,10 @@ DESCRIPTIONS = {
                 "clichés, obvious choices and look-alikes against the seed and the style bible, "
                 "changes nothing, answers accept or fix.",
 }
+# Claude Code and OpenCode both tell the model to start an agent unasked when its description says
+# to use it proactively; without it the main session keeps the work.
+PROACTIVE = " Use proactively for every {role} task of .forjia/plan.json."
+PROACTIVE_JUDGE = " Use proactively when a task it judges in .forjia/plan.json reaches review."
 # Judges only: they read and run checks but never edit, and do not get the worker brief.
 JUDGES = ("reviewer", "guardian")
 CLAUDE_JUDGE_TOOLS = "Read, Grep, Glob, Bash"
@@ -89,6 +93,12 @@ def host_effort(host: str, effort: str) -> str | None:
     while effort not in allowed and order.index(effort) > 0:
         effort = order[order.index(effort) - 1]
     return effort if effort in allowed else allowed[0]
+
+
+def describe(role: str) -> str:
+    """The description the host shows its model when it chooses a subagent."""
+    return DESCRIPTIONS[role] + (PROACTIVE_JUDGE if role in JUDGES
+                                 else PROACTIVE.format(role=role))
 
 
 def sections(text: str) -> dict[str, str]:
@@ -165,7 +175,7 @@ def render(role: str, found: dict[str, str], models: dict[str, tuple[str, str]],
     host = HOST_OF_FORMAT[fmt]
     model = {**host_models(host), **(ids or {})}.get(tier)
     level = host_effort(host, effort)
-    description = json.dumps(DESCRIPTIONS[role], ensure_ascii=False)
+    description = json.dumps(describe(role), ensure_ascii=False)
     body = _body(role, found)
     if fmt == "claude-code":
         front = [f"name: game-{role}", f"description: {description}",
@@ -185,7 +195,7 @@ def render(role: str, found: dict[str, str], models: dict[str, tuple[str, str]],
         return _markdown(front, note, body)
     # TOML basic strings: JSON escapes (ASCII only) are valid TOML escapes.
     lines = [TOML_NOTE, f"name = {json.dumps(f'game-{role}')}",
-             f"description = {json.dumps(DESCRIPTIONS[role])}"]
+             f"description = {json.dumps(describe(role))}"]
     lines += [f"model = {json.dumps(model)}"] if model else []
     lines += [f"model_reasoning_effort = {json.dumps(level)}"] if level else []
     lines.append(f"developer_instructions = {json.dumps(body)}")

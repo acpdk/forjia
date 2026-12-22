@@ -6,7 +6,9 @@ listing into 1% of the context window and drops the descriptions of the least-us
 and later list only skill names and locations by default
 (https://learn.chatgpt.com/docs/build-skills). With about 200 ForjIA skills, the model then
 cannot match "make me a game" to `gamedev-start`. The instructions file is read on every
-session, so the block names the entry skills and how to load any skill by path.
+session, so the block names the entry skills and how to load any skill by path. OpenCode shows
+every description, but it has no flow hooks: the block is the only text that still tells the
+model, late in a long run, to give the plan's tasks to subagents.
 
 The block sits between START and END. Install writes or refreshes only that block; uninstall
 removes only that block, and the file too when forjia created it and nothing else is left.
@@ -40,6 +42,10 @@ def block(skills_dir: Path, source: Path) -> str:
         "  story, art, audio, engine work, tests or release: load `gamedev-router`; it names the",
         "  skills to load next.",
         "- `game.yaml` has `collaboration.mode: oneshot` or `phased`: load `game-orchestrator`.",
+        "  You then run the plan and do not build: start one subagent `game-<role>` for each task",
+        "  that `orchestrate.py next` returns, all of them in one message, and fresh",
+        "  `game-reviewer` and `game-guardian` subagents to judge. The person already asked for",
+        "  these subagents by choosing this mode. A subagent with a work order does that order.",
         "",
         "Load a skill with your skill tool. If the skill is not listed there, read",
         f"`{root}/<name>/SKILL.md`, or call `skill_read` on the `forjia` MCP server. Follow the",
@@ -71,6 +77,14 @@ def install(agent: Agent, scope: str, project: Path, skills_dir: Path | None,
     warnings = [f"{agent.id}: {override} exists and is read instead of {path.name}; copy the "
                 f"ForjIA block from {path} into it."
                 for override in _overrides(spec, path) if override.is_file()]
+    fallback = _fallback(spec, scope, project)
+    if fallback and not path.exists() and fallback.is_file():
+        if _has_block(fallback):
+            return None, warnings  # the agent already reads the block there
+        return None, [*warnings, f"{agent.id}: it reads {fallback} because {path} does not exist, "
+                      "and creating that file would hide your rules. No ForjIA block was added: "
+                      f"install for claude-code too, or create {path} with your rules and "
+                      "install again."]
     entry = {"kind": KIND, "agent": agent.id, "scope": scope, "file": str(path),
              "created_file": not path.exists()}
     try:
@@ -136,3 +150,15 @@ def _span(text: str) -> tuple[int, int] | None:
 
 def _overrides(spec: dict, path: Path) -> list[Path]:
     return [path.with_name(name) for name in spec.get("overrides", [])]
+
+
+def _fallback(spec: dict, scope: str, project: Path) -> Path | None:
+    raw = spec.get("fallback", {}).get(scope)
+    return expand(raw, project) if raw else None
+
+
+def _has_block(path: Path) -> bool:
+    try:
+        return _span(path.read_text(encoding="utf-8")) is not None
+    except (OSError, UnicodeDecodeError):
+        return False

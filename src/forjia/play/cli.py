@@ -24,9 +24,14 @@ def _validate(a):
 
 
 def _run(a):
+    if len(a.routes) > 1 or a.pending or a.seeds > 1:
+        from forjia.play.batch import play_many
+
+        return play_many(a.routes, a.engine, a.project, a.out, a.render, a.record, a.build,
+                         a.dry_run, a.jobs, a.pending, a.seeds)
     from forjia.play.run import play
 
-    return play(a.route, a.engine, a.project, a.out, a.render, a.record, a.build, a.dry_run)
+    return play(a.routes[0], a.engine, a.project, a.out, a.render, a.record, a.build, a.dry_run)
 
 
 def _check(a):
@@ -46,19 +51,27 @@ def register(sub) -> None:
     parser = leaf(play, "validate", "Check play routes: only controls and state reads.",
                   _validate)
     parser.add_argument("routes", nargs="+", help="route JSON files")
-    parser = leaf(play, "run", "Start the game with its bot bridge and play one route.", _run,
-                  dry_run=True)
-    parser.add_argument("route", help="route JSON file")
+    parser = leaf(play, "run", "Start the game with its bot bridge and play one or more routes.",
+                  _run, dry_run=True)
+    parser.add_argument("routes", nargs="+", help="route JSON files; several are played side by "
+                        "side and every failure is reported at once")
     parser.add_argument("--engine", choices=["godot", "threejs", "web", "unity", "unreal"],
                         help="default: game.yaml engine.name")
     parser.add_argument("--project", help="engine project folder (default: from game.yaml)")
-    parser.add_argument("--out", help="new folder for events, captures and result.json")
+    parser.add_argument("--out", help="new folder for events, captures and result.json; "
+                        "with several routes, the folder that gets one folder per route")
     parser.add_argument("--build", help="player build to run (Unity, Unreal), built web folder, "
                         "or another Godot binary")
     parser.add_argument("--render", action="store_true",
                         help="render (captures, video); default runs without rendering")
     parser.add_argument("--record", action="store_true",
                         help="also record a video (Godot Movie Maker with --render, web)")
+    parser.add_argument("--pending", action="store_true",
+                        help="skip the routes whose newest run in --out passed")
+    parser.add_argument("--jobs", type=int, help="runs at the same time (default: half the "
+                        "processors, at most 4)")
+    parser.add_argument("--seeds", type=int, default=1,
+                        help="play each random route this many times, each with its own seed")
     parser = leaf(play, "check", "Is every level finishable from its start, without cheats?",
                   _check)
     parser.add_argument("results", nargs="+", help="result.json files or bot-run folders")

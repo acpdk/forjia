@@ -1,0 +1,338 @@
+"""The task gate: what a task must prove before review and before done, checked by the plan.
+
+Imported by orchestrate.py; it has no command line. A plan made by `init` has "checks":
+"enforced" and passes through here; a plan from before that field keeps the old rules.
+
+- review: the worker's report (.forjia/reports/<id>.json) is complete, every changed file exists
+  and is the task's own, every check the plan cannot run has an artifact on disk, and every
+  `accept` command the plan can run passes.
+- done: each judge the task needs has recorded `accept` for this round, and every `accept`
+  command passes, the ones a judge's scores feed included.
+
+Only check scripts of the installed skills and a few read-only `forjia` commands are run, never
+through a shell. Python 3.10+, standard library only.
+"""
+
+from __future__ import annotations
+
+import datetime
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from code_gate import CODE_SKILL
+from plan_schedule import InputError, normal
+
+SKILLS = Path(__file__).resolve().parents[2]
+REPORTS = ".forjia/reports"
+DECISIONS = ".forjia/decisions.json"
+LEDGERS = ("docs/assets.csv", "docs/licences", "art-source/free", "THIRD_PARTY_NOTICES.md",
+           "docs/debt.md")
+STATE = ".forjia"  # run state: evidence, logs and scores of any task
+GUARDED_ROLES = ("designer", "artist", "audio", "ui")
+GUARDED_TASKS = ("soul-review",)
+JUDGES = ("reviewer", "guardian")
+TIMEOUT_S = 300  # a check reads files; one that takes longer is stuck (common practice)
+MAX_LINES = 8  # lines of a failed check shown to the worker
+COMMAND = re.compile(r"(?:python (?P<script><skills>/[\w-]+/scripts/\w+\.py)|"
+                     r"(?P<forjia>forjia (?:project validate|play check|review visual-verdict)))"
+                     r"(?P<args>(?: [^\s:;]+)*?) exits 0(?P<after>.*)", re.DOTALL)
+# The words after "exits 0" that leave the command complete. "exits 0 on each file" does not.
+COMPLETE = re.compile(r"$|[:;.]|,? and\b| with (?!--)")
+PROSE = re.compile(r"[<>*`'\"]|^(?:on|the|each|every|a)$")
+# Checks over scores that the reviewer writes: they can pass only after the review.
+JUDGED = ("verdict", "visual-verdict", "screenshots", "cohesion", "check_fun_gate.py")
+
+
+def enforced(plan: dict) -> bool:
+    return plan.get("checks") == "enforced"
+
+
+# ---------------------------------------------------------------- accept commands
+
+
+def commands(line: str) -> list[list[str]]:
+    """The commands of an `accept` line that can run exactly as written."""
+    found, rest = [], line
+    while match := COMMAND.search(rest):
+        rest = match["after"]
+        words = [*(match["script"] or match["forjia"]).split(), *match["args"].split()]
+        if words[-1] == "visual-verdict":  # named without its review file
+            continue
+        if COMPLETE.match(rest) and not any(PROSE.search(w) for w in words[1:]):
+            found.append(words)
+    return found
+
+
+def is_judged(command: list[str]) -> bool:
+    return any(Path(word).name in JUDGED for word in command)
+
+
+def manual(task: dict) -> list[int]:
+    """Numbers (from 1) of the `accept` lines the worker proves with an artifact, because the
+    plan cannot run all they ask. The code size check has its own gate."""
+    return [n for n, line in enumerate(task["accept"], 1)
+            if not proves_all(line) and "check_code_size.py" not in line]
+
+
+def proves_all(line: str) -> bool:
+    """The plan runs every command of the line, and the line asks nothing after the last one."""
+    ran = commands(line)
+    return bool(ran) and len(ran) == line.count("exits 0") and \
+        not re.match(r",? and\b", line.rsplit("exits 0", 1)[1])
+
+
+def shown(command: list[str]) -> str:
+    return " ".join((["python"] if command[0].endswith(".py") else []) + command)
+
+
+def run_command(command: list[str], root: Path) -> tuple[str | None, str | None]:
+    """(problem, warning) of one check: both None when it passes."""
+    if command[0] == "forjia":
+        exe = shutil.which("forjia")
+        if exe is None:
+            return None, f"not run, `forjia` is not on the PATH: {shown(command)}"
+        argv = [exe, *command[1:]]
+    else:
+        script = SKILLS / command[0].removeprefix("<skills>/")
+        if not script.is_file():
+            return f"{shown(command)}: the script is not installed next to this skill", None
+        argv = [sys.executable, str(script), *command[1:]]
+    try:
+        done = subprocess.run(argv, cwd=root, capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=TIMEOUT_S, check=False)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return f"{shown(command)}: did not finish: {exc}", None
+    if done.returncode == 0:
+        return None, None
+    lines = [ln.strip() for ln in (done.stdout + "\n" + done.stderr).splitlines() if ln.strip()]
+    if done.returncode == 3:  # forjia: a tool this computer lacks, not a fault of the work
+        return None, f"not run, a tool is missing: {shown(command)}: {' '.join(lines[:1])}"
+    return (f"{shown(command)} exits {done.returncode}: " + " | ".join(lines[:MAX_LINES]),
+            None)
+
+
+def accept_problems(task: dict, root: Path, judged: bool) -> tuple[list[str], list[str]]:
+    """Problems and warnings of the commands in `accept`; the judged ones only when asked."""
+    problems, warnings = [], []
+    for line in task["accept"]:
+        for command in commands(line):
+            if is_judged(command) and not judged:
+                continue
+            problem, warning = run_command(command, root)
+            problems += [problem] if problem else []
+            warnings += [warning] if warning else []
+    return problems, warnings
+
+
+# ---------------------------------------------------------------- the worker's report
+
+
+def report_path(root: Path, tid: str) -> Path:
+    return root / REPORTS / f"{tid}.json"
+
+
+def drop_report(root: Path, tid: str) -> None:
+    """A new round starts without the last round's report, so it can never pass again."""
+    report_path(root, tid).unlink(missing_ok=True)
+
+
+def _under(path: str, folders) -> bool:
+    child = normal(path)
+    return any(child == normal(f) or child.startswith(normal(f) + "/") for f in folders)
+
+
+def _inside(root: Path, raw) -> Path | None:
+    """raw as a path in the project, or None when it is empty or leaves it."""
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    path = (root / raw).resolve()
+    return path if path.is_relative_to(root.resolve()) else None
+
+
+def read_report(root: Path, tid: str) -> tuple[dict, list[str]]:
+    path = report_path(root, tid)
+    name = f"{REPORTS}/{tid}.json"
+    if not path.is_file():
+        return {}, [f"{name} is missing: the worker writes its report there"]
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError, RecursionError) as exc:
+        return {}, [f"{name} is not valid JSON: {exc}"]
+    return (data, []) if isinstance(data, dict) else ({}, [f"{name} must be a JSON object"])
+
+
+def _objects(report: dict, key: str) -> tuple[list[dict], list[str]]:
+    value = report.get(key, [])
+    if not isinstance(value, list) or not all(isinstance(v, dict) for v in value):
+        return [], [f"report: '{key}' must be a list of objects"]
+    return value, []
+
+
+def changed_problems(task: dict, report: dict, root: Path) -> list[str]:
+    changed, deleted = report.get("changed"), report.get("deleted", [])
+    if not isinstance(changed, list) or not isinstance(deleted, list):
+        return ["report: 'changed' (and 'deleted', when files were removed) must be a list of "
+                "paths"]
+    found = []
+    for raw in [*changed, *deleted]:
+        path = _inside(root, raw)
+        if path is None:
+            found.append(f"report: {raw!r} is not a path inside the project")
+            continue
+        if raw in changed and not path.exists():
+            found.append(f"report: {raw} is listed as changed but does not exist")
+        relative = path.relative_to(root.resolve()).as_posix()
+        if task["owns"] and not _under(relative, [*task["owns"], *LEDGERS, STATE]):
+            found.append(f"report: {raw} is not under the task's owned paths; undo it and ask "
+                         "for it in 'requests'")
+    return found
+
+
+def evidence_problems(task: dict, report: dict, root: Path) -> list[str]:
+    rows, found = _objects(report, "evidence")
+    proved = set()
+    for row in rows:
+        number = row.get("accept")
+        if row.get("passed") is not True:
+            found.append(f"report: evidence for accept {number} did not pass")
+        else:
+            path = _inside(root, row.get("artifact"))
+            if path is None or not path.exists():
+                found.append(f"report: evidence for accept {number}: artifact "
+                             f"{row.get('artifact')!r} is not a file or folder of the project")
+            else:
+                proved.add(number)
+    failed = {row.get("accept") for row in rows} - proved
+    return found + [f"report: no evidence for accept {n}: {task['accept'][n - 1]}"
+                    for n in manual(task) if n not in proved and n not in failed]
+
+
+def report_problems(task: dict, report: dict, root: Path) -> list[str]:
+    found = []
+    if report.get("task") != task["id"]:
+        found.append(f"report: 'task' must be {task['id']!r}; got {report.get('task')!r}")
+    if report.get("result") != "ready_for_review":
+        return [*found, "report: 'result' is not ready_for_review; for a blocked task replan it "
+                "(add --replaces), do not review it"]
+    for key in ("decisions", "fixed"):
+        found += _objects(report, key)[1]
+    if CODE_SKILL in task["skills"] and task["attempts"] and not causes(report):
+        found.append("report: a review sent this code back, so 'fixed' needs each bug with its "
+                     "'cause'")
+    return found + changed_problems(task, report, root) + evidence_problems(task, report, root)
+
+
+def causes(report: dict) -> str:
+    rows = _objects(report, "fixed")[0]
+    return "; ".join(f"cause: {row['cause']}" for row in rows if row.get("cause"))
+
+
+def review_problems(task: dict, root: Path) -> tuple[dict, list[str], list[str]]:
+    """(report, problems, warnings): why the task cannot go to review."""
+    report, found = read_report(root, task["id"])
+    if found:
+        return report, found, []
+    found = report_problems(task, report, root)
+    failed, warnings = accept_problems(task, root, judged=False)
+    return report, found + failed, warnings + strangers(task, report, root)
+
+
+def strangers(task: dict, report: dict, root: Path) -> list[str]:
+    """Files Git sees as changed inside no owned path of this task, when the report hides them.
+    Only a warning: another worker, or the person, may have changed them."""
+    if not task["owns"] or not (root / ".git").exists():
+        return []
+    done = subprocess.run(["git", "status", "--porcelain", "-z", "--no-renames"], cwd=root,
+                          capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          check=False)
+    paths = [row[3:] for row in done.stdout.split("\0") if len(row) > 3]
+    left = [p for p in paths if not _under(p, [*task["owns"], *LEDGERS, STATE])]
+    return [f"changed outside this task's paths, so another task or person must own them: "
+            f"{', '.join(left[:MAX_LINES])}"] if left else []
+
+
+def record_decisions(root: Path, report: dict) -> int:
+    """Append the report's decisions to the log with the date and "auto": true. A decision the
+    log already holds (same skill and question) is kept as it is."""
+    rows = _objects(report, "decisions")[0]
+    path = root / DECISIONS
+    try:
+        log = json.loads(path.read_text(encoding="utf-8-sig")) if path.is_file() else []
+    except (OSError, ValueError) as exc:
+        raise InputError(f"cannot read {DECISIONS}: {exc}") from exc
+    if not isinstance(log, list):
+        raise InputError(f"{DECISIONS} must be a JSON list")
+    known = {(d.get("skill"), d.get("question")) for d in log if isinstance(d, dict)}
+    new = [{"date": datetime.date.today().isoformat(), **row, "auto": True} for row in rows
+           if (row.get("skill"), row.get("question")) not in known]
+    if new:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temp = path.with_suffix(".tmp")
+        temp.write_text(json.dumps([*log, *new], indent=2, ensure_ascii=False) + "\n",
+                        encoding="utf-8")
+        temp.replace(path)
+    return len(new)
+
+
+# ---------------------------------------------------------------- the judges
+
+
+def judges_of(plan: dict, task: dict) -> tuple[str, ...]:
+    guarded = task["role"] in GUARDED_ROLES or task["id"] in GUARDED_TASKS
+    return JUDGES if guarded and plan.get("soul", True) else JUDGES[:1]
+
+
+def record_verdict(plan: dict, task: dict, judge: str, raw: str) -> dict:
+    """Store a judge's JSON answer in the task; it counts for this review round only."""
+    if task["status"] != "review":
+        raise InputError(f"task {task['id']} is {task['status']}: a verdict needs a task in "
+                         "review")
+    if judge not in judges_of(plan, task):
+        raise InputError(f"task {task['id']} has no {judge}")
+    text = raw.strip()
+    fence = re.fullmatch(r"```\w*\n(.*)\n```", text, re.DOTALL)  # models often wrap their JSON
+    try:
+        data = json.loads(fence[1] if fence else text)
+    except (ValueError, RecursionError) as exc:
+        raise InputError(f"the verdict is not valid JSON: {exc}") from exc
+    if not isinstance(data, dict) or data.get("task") != task["id"]:
+        raise InputError(f"the verdict must be a JSON object with 'task' {task['id']!r}")
+    fixes, evidence = data.get("fixes", []), data.get("evidence")
+    if data.get("verdict") not in ("accept", "fix"):
+        raise InputError("'verdict' must be accept or fix")
+    if not isinstance(evidence, list) or not evidence:
+        raise InputError("'evidence' must list what the judge opened or ran")
+    if not isinstance(fixes, list) or bool(fixes) != (data["verdict"] == "fix"):
+        raise InputError("'fixes' must list each fix with `fix`, and be empty with `accept`")
+    task.setdefault("verdicts", {})[judge] = {
+        "verdict": data["verdict"], "evidence": [str(e) for e in evidence],
+        "fixes": [str(f) for f in fixes]}
+    return task["verdicts"]
+
+
+def missing_judges(plan: dict, task: dict) -> list[str]:
+    return [j for j in judges_of(plan, task) if j not in task.get("verdicts", {})]
+
+
+def fixes(task: dict) -> str:
+    return "\n".join(f"{judge}: {fix}" for judge, row in task.get("verdicts", {}).items()
+                     for fix in row["fixes"])
+
+
+def done_problems(plan: dict, task: dict, root: Path) -> tuple[list[str], list[str]]:
+    found = [f"the {judge} has not judged this round: start a fresh one, then record its answer "
+             f"with `verdict {task['id']} --by {judge}`" for judge in missing_judges(plan, task)]
+    found += [f"the {judge} asked for fixes: set it todo" for judge, row
+              in task.get("verdicts", {}).items() if row["verdict"] == "fix"]
+    if found:
+        return found, []
+    return accept_problems(task, root, judged=True)
+
+
+def evidence_note(task: dict) -> str:
+    return "accepted: " + "; ".join(f"{judge}: {row['evidence'][0]}" for judge, row
+                                    in task.get("verdicts", {}).items())

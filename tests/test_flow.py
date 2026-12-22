@@ -69,6 +69,15 @@ def test_code_stays_locked_until_design_passes(tmp_path, monkeypatch):
     assert result["code_unlocked"] is False and result["current"]["id"] == "design"
 
 
+@pytest.mark.parametrize("mode, stage, told", [
+    ("oneshot", "design", True), ("phased", "fun", True), ("oneshot", "plan", False),
+    ("oneshot", "kickoff", False), ("guided", "design", False)])
+def test_a_run_is_told_to_give_each_stage_to_subagents(tmp_path, monkeypatch, mode, stage, told):
+    fake_stages(monkeypatch, {stage: ["a file is missing"]})
+    text = stages.brief_text(stages.evaluate(stages.load_context(game(tmp_path / "g", mode))))
+    assert ("game-<role>" in text) is told
+
+
 def test_flow_off_stops_tracking(tmp_path):
     folder = game(tmp_path / "g")
     (folder / ".forjia").mkdir()
@@ -102,6 +111,18 @@ def test_the_hold_ends_after_three_stops_with_no_progress(tmp_path, monkeypatch)
     assert "last hold" in answers[2]["reason"]
     assert answers[3] is None
     assert hooks.read_state(folder)["stalled"]["stage"] == "depth"
+
+
+def test_an_agent_stuck_on_the_same_problems_gets_only_the_first(tmp_path, monkeypatch):
+    failing = {"depth": ["step a", "step b"]}
+    fake_stages(monkeypatch, failing)
+    payload = {"cwd": str(game(tmp_path / "g"))}
+    first, second = (hook("claude-code", "Stop", payload)["reason"] for _ in range(2))
+    assert "step a" in first and "step b" in first
+    assert "step a" in second and "step b" not in second
+    failing["depth"] = ["step b", "step c"]  # step a is fixed: the whole list again
+    third = hook("claude-code", "Stop", payload)["reason"]
+    assert "step b" in third and "step c" in third
 
 
 def test_progress_resets_the_hold(tmp_path, monkeypatch):

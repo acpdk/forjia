@@ -7,7 +7,9 @@ Contents: fields, shared ledgers, status machine, parallel slots, critical path,
 `orchestrate.py add`, `orchestrate.py extend` and `orchestrate.py polish`, so every change is checked and logged. The plan
 records the brief's `mode`, its `reach` and `levels_total`, the levels of the whole game, and
 its `delivery` (`playable` or `polished`: what the delivery gate asks for) and
-its token `budget`, which sets `max_attempts` (max 4, balanced 3, min 2).
+its token `budget`, which sets `max_attempts` (max 4, balanced 3, min 2), and `guidance`.
+`"checks": "enforced"` turns on the task gate below; a plan made before that field runs without
+it.
 
 ```json
 {
@@ -63,11 +65,19 @@ todo ──► doing ──► review ──► done
   └─► handoff (human tasks only, from todo, doing or review; note says what the person does)
 ```
 
-- `done` from `review` needs a note naming the evidence that passed.
+- **Task gate.** `review` needs `.forjia/reports/<id>.json` to be true (its files exist and lie
+  under `owns`, every `accept` line the plan cannot run has an artifact) and every `accept`
+  command to pass. The plan runs a command only when the line gives it whole: `python
+  <skills>/<skill>/scripts/<script>.py <arguments> exits 0`, or `forjia project validate`, `play
+  check` or `review visual-verdict`. Write the checks of an added task that way. `done` needs
+  `accept` from every judge in this round (`verdict`) and the same commands to pass, with the
+  ones that read a judge's scores. A check whose tool is missing on this computer is a warning.
+  `verify ID` prints what is left.
+- `done` takes its note from the verdicts, and `todo` from their fixes, when you give none.
 - A task that loads `game-code-quality` goes from `doing` to `review` only when
   `check_code_size.py` passes on its owned files, or on the whole project when it owns none or
-  has `"gate": "code"` (`integration`). After a review sent it back, `review` also needs a note
-  with the root cause of each fix. `add` gives that skill to every `programmer` task.
+  has `"gate": "code"` (`integration`). After a review sent it back, the report's
+  `fixed` must give the root cause of each fix. `add` gives that skill to every `programmer` task.
 - A phase stop goes `todo` → `doing` → `done`, with no review; `done` needs a note with the
   person's answers.
 - `skipped`, `failed` and `handoff` need a note; the final report quotes it.

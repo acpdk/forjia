@@ -63,6 +63,12 @@ because one frame holds one step and the next three. The `smooth` step plays wit
 of a 60 Hz screen and of a 144 Hz screen capped at 60, and fails when the player's drawn speed
 changes by more than 25% between frames (common practice). Only the browser bridge has it.
 
+A browser page without `step(frames)` is paused and moved by its clock: timers,
+`requestAnimationFrame`, `Date` and `performance.now` advance with the ticks, so a minute of play
+takes seconds. CSS transitions, `Element.animate` and media files keep real time; a run that fails
+on a page that waits for one is repeated in real time before it is reported (`replayed` in
+`result.json`). Prefer game time for anything that changes the game's state.
+
 ## Recording
 
 - `events.jsonl`: every action, state change, game event, stuck and the run end, in the

@@ -49,6 +49,7 @@ class Session:
         self.reader = None
         self.hello: dict = {}
         self.tick_number = 0
+        self.real_waits = False  # a web page played fast waits for something in real time
 
     def address(self) -> str:
         """host:port:token, the one argument every bridge takes."""
@@ -112,6 +113,7 @@ class Session:
         if reply.get("tick") != self.tick_number:
             raise BridgeError(f"The bridge answered tick {reply.get('tick')} to tick "
                               f"{self.tick_number}.")
+        self.real_waits = self.real_waits or reply.get("real_waits") is True
         return reply
 
     def close(self, quit_game: bool = True) -> None:

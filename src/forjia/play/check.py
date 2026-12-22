@@ -15,9 +15,9 @@ import json
 from pathlib import Path
 
 from forjia.envelope import BadInput, Envelope, checked
+from forjia.play.route import GAME_LEVEL
 
 PROVING = ("scripted", "explore")
-GAME_LEVEL = "game"
 CASE_PREFIX = "qa."  # feature-qa test cases: proven by qa_cases.py check, not levels
 
 

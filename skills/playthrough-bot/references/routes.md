@@ -20,6 +20,7 @@ A route is JSON in `docs/levels/routes/<level id>.json`. `forjia play validate` 
 | `reach` | no | Distance at which a target counts as reached (1.5), in world units. |
 | `allow_deaths` | no | Deaths tolerated before the run is lost (0). |
 | `seed`, `frames_per_tick`, `fps` | no | Random seed (1), frames per tick (6), physics rate (60). |
+| `sound` | no | `true` plays a browser game in real time and measures the sound the player hears; `false` plays it as fast as the machine can and measures none. Default: `true` for the `game` route only. When a music state (pause, game over) is not in the `game` route, one short route with `"sound": true` holds each for at least 3 s. |
 | `action` | `single` only | The one control a `single` run presses. |
 
 ## Steps

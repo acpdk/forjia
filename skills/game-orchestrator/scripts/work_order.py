@@ -1,0 +1,111 @@
+"""The work order: one task written for the worker that will do it, as closed or as open as its
+model needs (run_models.guide_of).
+
+Imported by orchestrate.py; it has no command line. The goal, the owned paths, the checks and
+the report are the same in every guide; only how the worker gets there changes. Python 3.10+,
+standard library only.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import task_gate
+
+HOW = {
+    "open": [
+        "How you work is yours: order, method and tools. Use each skill as a reference: read its "
+        "Defaults, Review gate and Gotchas first, and its Workflow only where you need it. The "
+        "limits, the checks and the skills' review gates below still all apply."],
+    "standard": [
+        "Load the skills in order and follow their workflows."],
+    "closed": [
+        "Do the steps below in order, one at a time. Finish and save one before you start the "
+        "next. Do not skip, join or add steps. Where a skill gives a number, use that number."],
+}
+
+
+def dispatch(tasks: list[dict]) -> str | None:
+    """Who does these tasks, said each time the plan hands them out: a long run forgets the
+    skill text, and a model with no reminder builds every task in its own session."""
+    workers = [t for t in tasks if t.get("role") != "orchestrator"]
+    if not workers:
+        return None
+    names = ", ".join(f"{t['id']} -> game-{t['role']}" for t in workers)
+    return ("start one subagent per task, all in one message, each with its `orchestrate.py "
+            f"order` text as the prompt: {names}. Do not do a task in this session unless the "
+            "host has no subagent tool.")
+
+
+def order(task: dict, guide: str, why: str, plan_path: str) -> str:
+    lines = [f"# Work order: {task['id']}", "",
+             f"For the subagent `game-{task['role']}`. If you run the plan, start that subagent "
+             "with this text as its prompt; do not do the work yourself.", "",
+             f"Task: {task['title']}", f"Guide: {guide} ({why})",
+             "Owned paths: " + (", ".join(f"`{p}`" for p in task["owns"]) or
+                                "none: you run alone and may change any file"),
+             "Skills: " + (", ".join(f"`{s}`" for s in task["skills"]) or "none"), ""]
+    lines += [*HOW[guide], ""]
+    if task["notes"]:
+        lines += ["## Notes, oldest first", "",
+                  *[f"- {line}" for note in task["notes"] for line in note.splitlines()], ""]
+    lines += checks(task)
+    if guide == "closed":
+        lines += ["## Steps", "", *[f"{n}. {step}" for n, step
+                                    in enumerate(steps(task, plan_path), 1)], ""]
+    return real_paths("\n".join([*lines, *report(task, plan_path)]) + "\n", task_gate.SKILLS)
+
+
+def real_paths(text: str, skills: Path) -> str:
+    """Every `<skills>/...` as a path that can be pasted, quoted when it holds a space."""
+    def full(match: re.Match) -> str:
+        path = f"{skills.as_posix()}/{match[1]}"
+        return f'"{path}"' if " " in path else path
+    return re.sub(r"<skills>/([\w./-]*[\w-])", full, text)
+
+
+def checks(task: dict) -> list[str]:
+    """Every `accept` line with who proves it, so nobody has to guess."""
+    mine = task_gate.manual(task)
+    return ["## Accept", "", f"Artifacts go under `.forjia/evidence/{task['id']}/`, bot logs under "
+            f"`.forjia/bot-runs/{task['id']}/`.", "",
+            *[f"{n}. {line}" + (" [you prove it: save an artifact]" if n in mine else
+                                " [the plan runs it]")
+              for n, line in enumerate(task["accept"], 1)], ""]
+
+
+def steps(task: dict, plan_path: str) -> list[str]:
+    result = ["Read `game.yaml`, `.forjia/brief.json` and `.forjia/decisions.json`, then "
+              "`docs/style-bible.md` and `docs/platform.json` when they exist."]
+    if task["attempts"]:
+        result.append("Do every fix the notes list, one by one, before anything else. For each, "
+                      "write down its cause first.")
+    result += [f"Load the skill `{skill}`. Do its Workflow step by step for this task, then its "
+               "Review gate." for skill in task["skills"]]
+    result += [f"Prove accept {n}: do what it says and save the log, capture or report as a file "
+               f"under `.forjia/evidence/{task['id']}/`." for n in task_gate.manual(task)]
+    result += ["Write the report below.",
+               f"Run `{verify(task, plan_path)}`. Fix each problem it prints and run it again "
+               "until it exits 0. When the same problem stays after two different fixes, set "
+               "`result` to `blocked` and write the problem in `problems`."]
+    return result
+
+
+def verify(task: dict, plan_path: str) -> str:
+    return f"python <skills>/game-orchestrator/scripts/orchestrate.py verify {plan_path} " \
+           f"{task['id']}"
+
+
+def report(task: dict, plan_path: str) -> list[str]:
+    shape = {"task": task["id"], "result": "ready_for_review", "changed": [],
+             "evidence": [{"accept": n, "artifact": "", "passed": True}
+                          for n in task_gate.manual(task)],
+             "decisions": [], "requests": [], "problems": []}
+    if task["attempts"]:
+        shape["fixed"] = [{"bug": "", "cause": "", "defence": "", "test": ""}]
+    return ["## Report", "",
+            f"Write `{task_gate.REPORTS}/{task['id']}.json` in this shape, then run "
+            f"`{verify(task, plan_path)}` until it exits 0:", "",
+            "```json", json.dumps(shape, indent=1), "```"]

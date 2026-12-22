@@ -73,12 +73,19 @@ bot run stands in for the person.
    rendering (fast, no GPU), learns which way each move control goes, plays in lockstep and
    writes `.forjia/bot-runs/<id>-scripted-<time>/`. Add `--render` for captures (`capture`
    steps and a `_failure.png` on every failure) and `--record` for a video (Godot Movie Maker,
-   browser video). Unity and Unreal take `--build` with a development player build.
+   browser video). Unity and Unreal take `--build` with a development player build. **Give it
+   all the routes in one command** (`forjia play run docs/levels/routes/*.json --out <folder>`):
+   they play side by side and every failure comes back at once, grouped by cause. Fix all of
+   them, build once, and repeat the command with `--pending`, which replays only what has not
+   passed. A browser game plays many times faster than real time, except the `game` route and
+   any route with `"sound": true`, which measure the sound.
 5. **Read the result, not the log.** Exit 0: finished. Exit 1: `data.outcome` (`stuck`,
    `lose`, `timeout`, `error`), `data.failed_step`, `data.reason`, `data.position` and the
    `_failure` capture say where and why; `data.log_errors` lists engine errors in one line each.
    Look at the failure capture through `forjia shot reduce`. Fix the level (or the route when
-   the reviewer agrees it was wrong), then replay into a new folder.
+   the reviewer agrees it was wrong), then replay into a new folder. Never write a player of
+   your own (a Playwright script, a simulation in Node): it costs more than the game's code and
+   the delivery gate does not count it.
 6. **Prove the game.** Run an `explore` route per level too: it visits every target, talks to
    every `npc:*` and reports what it could not reach. Then
    `forjia play check .forjia/bot-runs --levels docs/levels/progression.json` (add `--first N`

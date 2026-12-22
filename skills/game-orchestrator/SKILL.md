@@ -104,9 +104,11 @@ recommended option and records with `"auto": true` (`decision-cards`).
    - Claude Code: the agent `game-<role>` (`forjia:game-<role>` from the plugin) through the
      Agent tool.
    - OpenCode: the subagent `game-<role>` that `forjia install` writes to
-     `~/.config/opencode/agents/`, through the `task` tool (V1) or the `subagent` tool (V2,
-     which returns at once; a `<subagent>` message arrives when each worker ends, so go back to
-     step 3 meanwhile).
+     `~/.config/opencode/agents/`. V1: the `task` tool, one call per task, all in the same
+     message, with `subagent_type: "game-<role>"`; the calls return together when the last
+     worker ends, so put every task and every waiting review in that message, and give fixes to
+     the same worker with its `task_id`. V2: the `subagent` tool, which returns at once; a
+     `<subagent>` message arrives when each worker ends, so go back to step 3 meanwhile.
    - Codex: the custom agent `game-<role>` in `~/.codex/agents/`, spawned by name.
    - Gemini CLI: the subagent tool `game-<role>` from `~/.gemini/agents/`.
    - Any other host, or `game-<role>` missing: the host's general subagent, with the "Every
@@ -114,32 +116,32 @@ recommended option and records with `"auto": true` (`decision-cards`).
    - Only a host with no subagent tool at all runs the task in the main session, with `--max 1`;
      record that as an automatic decision.
    Before each dispatch run `forjia map` (incremental, seconds) so `.forjia/map.json` is
-   current. Give the worker the task JSON, the paths of `game.yaml`, `.forjia/brief.json`,
-   `.forjia/map.json` and the autonomy contract, nothing else. Workers return JSON reports.
+   current. Give the worker the text of `orchestrate.py order PLAN ID --host <host>` and the path
+   of the autonomy contract, nothing else. The order fits its steps to the model: open for a
+   strong tier, closed for a cheap one, one level more closed after a review's `fix`. Pass
+   `--tier` instead when you chose the worker's tier yourself (a phase over its tokens,
+   OpenCode with an id per tier); leave both out when you do not know the model.
    Each role's model and effort come from the brief's token `budget` (`max`, `balanced`,
    `min`) and the Models table of [roles](references/roles.md): `orchestrate.py models PLAN
    --host <host>` prints them, with the last round's escalation. Claude Code takes them on the
    Agent call; in Codex, Gemini CLI and OpenCode the agent file wins, so run `forjia install
    --agents <host> --budget <budget> --no-mcp` once before the first dispatch (details and the
    last round in [roles](references/roles.md), Models).
-5. **Verify.** For each report: every path in `changed` lies under the task's `owns` (a task
-   with no `owns` runs alone and may change any path) or in a shared ledger
-   ([plan format](references/plan-format.md), Shared ledgers), and `git status --porcelain`, leaving
-   out `.forjia/`, shows nothing outside the owned paths of the tasks running. Run the cheap `accept`
-   commands yourself. Append the report's `decisions` to `.forjia/decisions.json` with today's
-   `date`, `"auto": true` and a `reason` (only you write that file), and turn `requests` into
-   new tasks (`orchestrate.py add`). Then `set ID review`: for a task that writes code it runs the
-   size check of `game-code-quality` on the owned files (`integration`: on the whole game) and
-   leaves the task `doing` when it fails; send the list to the same worker. Code a review sent
-   back needs `--note` with the root cause of each fix, from the report's `fixed`.
+5. **Verify.** `set ID review`. The plan checks the worker's report, the owned paths, the
+   evidence, the code size and every `accept` command it can run; it records the decisions and
+   prints the `requests`, which you turn into new tasks (`orchestrate.py add`). When it
+   refuses, the task stays `doing`: send the printed problems to the same worker. Read its
+   warnings: a file changed outside the task's paths belongs to another running task or to the
+   person, or goes back.
 6. **Review.** Start a fresh `game-reviewer` subagent (never the worker that built it) with the task, the
    report and the changed paths. For a designer, artist, audio or ui task, and for
-   `soul-review`, also start a fresh `game-guardian` (the guardian role in
-   [roles](references/roles.md)) with the same inputs, in the same message as the reviewer so
-   both judge at once; both must answer `accept`. Go back to step 3 while they judge. Add each
-   cliché id in the guardian's `allowed` to the bible's "Allowed on purpose" section with its
-   reason. All accept: `set ID done --note "<evidence>"`. Any `fix`:
-   `set ID todo --note "<both fix lists>"`; the next worker gets the list. A guardian `fix` on
+   `soul-review`, also start a fresh `game-guardian` with the same inputs, in the same message
+   so both judge at once. Go back to step 3 while they judge. Record each answer as it came:
+   `orchestrate.py verdict PLAN ID --by reviewer` (or `guardian`) with its JSON on stdin. Never
+   write a verdict yourself. Add each cliché id in the guardian's `allowed` to the bible's
+   "Allowed on purpose" section with its reason. The command names the next step: `set ID done`,
+   which is refused until every judge accepted this round and every `accept` command passes, or
+   `set ID todo`, which hands their fixes to the next worker. A guardian `fix` on
    `soul-review` names files other tasks own: for each, `orchestrate.py add` a fix task with that
    task's role and owned paths and `--feeds soul-review`, then `set soul-review todo`. A task that reaches
    `failed`: add its split or simplified version with
@@ -258,11 +260,9 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | Workers sit idle while one slow task finishes | Waiting for the whole batch | Call `next` each time anything returns; reviews do not hold a slot |
 | Every worker runs on the most expensive model, or all on one model | No model per role, or `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` / `CLAUDE_CODE_EFFORT_LEVEL` set | The role agents carry the Models table; unset those two variables; in OpenCode `forjia install --strong-model provider/model --fast-model provider/model` sets it; elsewhere pass it |
 | Everything runs in the main session, one task after another | The host has no `game-<role>` agents, or the orchestrator did the work itself | `forjia install` writes them for Claude Code, OpenCode, Codex and Gemini CLI; step 4 always starts a subagent when the host has one |
+| The game is built first and the plan is filled in at the end, all in a few seconds | The orchestrator followed `forjia flow next` stage by stage in its own session | The stage says what must be true, the plan says who does it: call `next` and dispatch before any design or code |
 | The orchestrator's context fills up | It read assets and code itself | Read only plan, reports and check output; workers read files |
 | A long run spends far more than its budget | Workers read whole logs, full-size captures and walk the repository on every task | The map, the digests, `shot reduce` and `cache run` (roles, Every worker); `forjia tokens report` at each checkpoint shows the phase that overspends |
-| A task passes on "looks good" | The worker reviewed itself | A fresh reviewer for every task, with evidence |
-| The game is "done" in minutes with no music, no CREDITS and QA passed by its own goals | A light model wrote its own check and skipped feature-qa | The delivery gate: `set final-review done` and `report` refuse it; pass files a worker wrote are ignored |
-| The same task loops forever | No attempt limit | `set ... todo` counts attempts; at the plan's `max_attempts` it fails and is replanned |
 | QA never ends: the same cases replay in every task and small flaws keep adding fixes | Polishing before delivering | First delivery and polish: play each case once, replay only what changed, leave the rest for the polish round |
 | A crash loses an hour of work | No checkpoint | Status, progress file and a commit after every finished task; a tag per finished phase |
 | The run stopped overnight and nobody said "continue" | The session ended (crash, usage limit, full context) with no one watching | Start long runs under `forjia supervise --host <host>`: it resumes from the plan in a fresh session until the plan is complete |
@@ -300,7 +300,7 @@ people play before you spend money on it."
 - [engine table](assets/engine-skills.json): the skills each `{placeholder}` of the plan template
   stands for per engine, look and store, and where each engine keeps content, code and settings.
 - `scripts/orchestrate.py`: `check-brief`, `init`, `check`, `next`, `set`, `add`, `extend`,
-  `polish`, `status`, `report`. `--help` on each; `--json`; exit 0 ok, 1 problems or unfinished, 2 bad input.
+  `polish`, `models`, `order`, `verify`, `verdict`, `status`, `report`. `--help` on each; `--json`; exit 0 ok, 1 problems or unfinished, 2 bad input.
 - `<skills>/audio-to-engine/scripts/check_audio_map.py`: the audio map, its files and bot
   proof that music and sounds are heard.
 - `forjia supervise`, `forjia tokens`, `forjia map`: unattended resumption, the token meter and

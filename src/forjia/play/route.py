@@ -30,7 +30,8 @@ POLICIES = ("scripted", "explore", "random", "single")
 STEP_OPS = ("go", "talk", "press", "hold", "sequence", "smooth",
             "wait", "expect", "capture", "explore")
 TOP_KEYS = {"level", "start", "policy", "controls", "goal", "goal_at", "timeout_s", "stuck_s",
-            "reach", "steps", "seed", "action", "frames_per_tick", "fps", "notes", "allow_deaths"}
+            "reach", "steps", "seed", "action", "frames_per_tick", "fps", "notes", "allow_deaths",
+            "sound"}
 # "any": the run wins the first tick the goal holds (levels). "end": the goal is checked only
 # after every step passed, so a test case cannot win before its checks ran (feature-qa).
 GOAL_AT = ("any", "end")
@@ -42,6 +43,7 @@ TARGET_RE = re.compile(r"^[A-Za-z0-9_.:-]+\*?$")
 NAME_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 DEFAULTS = {"policy": "scripted", "timeout_s": 300.0, "stuck_s": 8.0, "reach": 1.5, "seed": 1,
             "frames_per_tick": 6, "fps": 60, "allow_deaths": 0, "goal_at": "any"}
+GAME_LEVEL = "game"  # the title-to-ending route
 MAX_TIMEOUT_S = 6 * 3600
 
 
@@ -187,6 +189,8 @@ def problems(route) -> list[str]:
     for key, (low, high) in limits.items():
         if key in route and not _number(route[key], low, high):
             found.append(f"{key} must be a number from {low} to {high}")
+    if not isinstance(route.get("sound", False), bool):
+        found.append("sound must be true (play in real time and measure the sound) or false")
     steps = route.get("steps", [])
     if not isinstance(steps, list):
         found.append("steps must be a list")
@@ -212,4 +216,10 @@ def load(path: str | Path) -> dict:
     found = problems(route)
     if found:
         raise BadInput(f"{file.name} is not a valid route: {found[0]}", {"problems": found})
-    return {**DEFAULTS, **route}
+    return with_defaults(route)
+
+
+def with_defaults(route: dict) -> dict:
+    """The route with every field set. A browser plays `sound` routes in real time, to measure
+    what the player hears; by default that is only the title-to-ending route."""
+    return {**DEFAULTS, "sound": route.get("level") == GAME_LEVEL, **route}

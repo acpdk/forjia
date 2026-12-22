@@ -16,6 +16,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_install.py::test_project_uninstall_keeps_user_scope_mcp
 - Test: tests/test_install.py::test_instructions_block_is_added_refreshed_and_removed
 - Test: tests/test_install.py::test_no_instructions_flag_and_codex_override_warning
+- Test: tests/test_install.py::test_opencode_gets_the_block_and_never_hides_the_persons_claude_rules
 - Test: tests/test_config_files.py::test_backup_never_overwrites_a_different_backup
 - Test: tests/test_install.py::test_edited_copy_survives_uninstall_and_reinstall
 - Test: tests/test_install.py::test_copy_without_hash_is_compared_with_its_source
@@ -588,6 +589,47 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_model_sourcing_people.py::test_bad_close_specs_are_refused
 - Test: tests/skills/test_skill_model_sourcing_people.py::test_without_its_libraries_the_close_finish_stops_and_says_how_to_run
 - Not tested: how it looks and how fast it draws on a real graphics card; the first two tests need the model packs and are skipped in CI (D66)
+
+## G55. A task of a run counts as reviewed or done only when the plan itself proved it: a true report, its commands passing and every judge's accept in this round
+
+- Test: tests/skills/test_task_gate.py::test_a_task_reaches_review_only_with_a_true_report
+- Test: tests/skills/test_task_gate.py::test_a_false_or_incomplete_report_is_refused
+- Test: tests/skills/test_task_gate.py::test_the_plan_runs_the_accept_commands_itself
+- Test: tests/skills/test_task_gate.py::test_an_old_report_never_passes_a_new_round
+- Test: tests/skills/test_task_gate.py::test_a_command_with_missing_parts_is_left_to_the_worker
+- Test: tests/skills/test_task_gate.py::test_every_command_the_plan_runs_exists
+- Test: tests/skills/test_task_gate.py::test_done_needs_every_judge_of_this_round
+- Test: tests/skills/test_task_gate.py::test_a_check_that_broke_after_review_blocks_done
+- Test: tests/skills/test_task_gate.py::test_a_verdict_without_proof_or_with_a_contradiction_is_refused
+- Test: tests/skills/test_task_gate.py::test_code_sent_back_takes_its_cause_from_the_report
+- Test: tests/skills/test_task_gate.py::test_a_plan_from_before_the_gate_keeps_its_rules
+- Not tested: whether a separate agent gave each verdict, and the `accept` lines no command proves (D67)
+
+## G56. Every model gets the same task, checks and report; only how closed its steps are follows its tier, and a model nobody knows works as before
+
+- Test: tests/skills/test_task_gate.py::test_the_guide_follows_the_tier_and_an_unknown_model_gets_the_standard_one
+- Test: tests/skills/test_task_gate.py::test_every_guide_gives_the_same_task_checks_and_report
+- Test: tests/skills/test_task_gate.py::test_a_brief_with_an_unknown_guidance_is_refused
+- Test: tests/test_flow.py::test_an_agent_stuck_on_the_same_problems_gets_only_the_first
+- Not tested: which guide gives each model the best game for its tokens (D67)
+
+## G57. In a one-shot or phased run, the plan, the work order and the flow each name the subagent that does the work, in every host; a phase stop stays with the orchestrator
+
+- Test: tests/skills/test_task_gate.py::test_every_step_of_a_task_names_the_subagent_that_does_it
+- Test: tests/skills/test_task_gate.py::test_a_phase_stop_is_never_given_to_a_subagent
+- Test: tests/test_flow.py::test_a_run_is_told_to_give_each_stage_to_subagents
+- Not tested: how often a model obeys, in any host (D67)
+
+## G58. A test round is one command: every failure of the round comes back at once, only what has not passed is replayed, and a browser game is not waited for in real time
+
+- Test: tests/test_play_batch.py::test_every_failure_comes_back_at_once_grouped_by_its_cause
+- Test: tests/test_play_batch.py::test_pending_replays_only_what_has_not_passed_and_keeps_the_history
+- Test: tests/test_play_batch.py::test_a_name_with_a_number_is_not_the_history_of_another_route
+- Test: tests/test_play_batch.py::test_seeds_play_a_random_route_many_times_and_losing_is_a_result
+- Test: tests/test_play_batch.py::test_only_the_title_to_ending_route_measures_sound_by_default
+- Test: tests/test_play_batch.py::test_a_minute_of_a_browser_game_is_played_in_seconds
+- Test: tests/test_play_batch.py::test_a_game_that_waits_for_a_css_transition_is_played_again_in_real_time
+- Not tested: how much shorter a whole run of a small model becomes (D68)
 
 ## G59. The browser bot plays recorded input without letting go between parts, fails a game whose player trembles while moving on a real screen, and counts the sound of a slow page in real time
 
