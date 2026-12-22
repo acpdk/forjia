@@ -21,7 +21,7 @@ the installed `three` version first; addons, defaults and deprecations move ever
 - `package.json` depends on `three`, or code does `import * as THREE from 'three'`.
 - Not for models and animation (`threejs-gltf-loading`), surface look, lights and shadows
   (`threejs-materials-lighting`), or React Three Fiber (`@react-three/fiber`) components,
-  whose `<Canvas>` owns the renderer and loop. For 2D, use `pixijs-rendering` or Phaser.
+  whose `<Canvas>` owns the renderer and loop. For 2D, use the project's own 2D library (PixiJS, Phaser).
 
 ## Workflow
 
@@ -273,3 +273,8 @@ Last verified: 2026-12-14 against three r187 (npm `three@0.187.0`, published 202
   [r187 Timer.js](https://github.com/mrdoob/three.js/blob/r187/src/core/Timer.js),
   [r187 responsive rendering manual](https://github.com/mrdoob/three.js/blob/r187/manual/pages/responsive.html),
   [WebGLRenderer.js context handling](https://github.com/mrdoob/three.js/blob/r187/src/renderers/WebGLRenderer.js).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: renamed links.

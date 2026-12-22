@@ -42,14 +42,9 @@ upstream); frame budgets and the benchmark route (`performance-budgets`); bus la
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -161,14 +156,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Settings locked by hardware** → players cannot fix a wrong guess → set defaults per device,
   never hide options.
 
-## Explain to the user
-
-"I built the settings menu. On first launch the game tests the player's computer and picks a
-quality preset (Low to Ultra) that keeps it smooth; players can change it or tune each option,
-and the label then shows Custom. Screen changes undo themselves after 15 seconds unless the
-player confirms, so nobody gets stuck on a black screen. Volumes, controls and comfort options
-like turning off camera shake are all there, and the settings survive game updates."
-
 ## Resources
 
 - [Graphics presets](references/graphics-presets.md): read at steps 3–4 for the preset table,
@@ -179,62 +166,8 @@ like turning off camera shake are all there, and the settings survive game updat
 - [Example spec](assets/settings-spec.example.json): copy at step 8.
 - `scripts/check_settings.py`: run at step 8 and before each release. `--json`; exit 0 pass,
   1 problems, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `engine-optimization`: what each preset level costs and where to cut.
-- `performance-budgets`: frame rate targets, worst 1 % metric and the benchmark route the
-  presets and auto-detect are measured with.
-- `menu-system`: screens, flow and navigation that hold these settings.
-- `ui-hud-design`: readability, focus and scaling of the settings screens.
-- `ui-art-direction`: visual style of sliders, toggles and tabs.
-- `accessibility`: subtitles, assists, colour and motion options in depth.
-- `audio-mix`: the buses the volume sliders drive.
-- `localization`: the language list and translated setting labels.
-- `input-systems` (upstream): rebinding logic, conflicts and glyphs.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Xbox Accessibility Guideline 117, visual distractions and motion settings:
-  https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117
-- Game Accessibility Guidelines, basic and intermediate:
-  https://gameaccessibilityguidelines.com/basic/ and
-  https://gameaccessibilityguidelines.com/intermediate/
-- Steamworks, Steam Deck compatibility: https://partner.steamgames.com/doc/steamdeck/compat
-- Steamworks, hardware recommendations:
-  https://partner.steamgames.com/doc/steamhardware/recommendations
-- Steamworks, ISteamUtils: https://partner.steamgames.com/doc/api/ISteamUtils
-- NVIDIA DLSS Programming Guide (March 2026):
-  https://github.com/NVIDIA/DLSS/blob/main/doc/DLSS_Programming_Guide_Release.pdf
-- AMD FSR Upscaling 4 manual: https://gpuopen.com/manuals/fsr_sdk/techniques/super-resolution-ml/
-- Intel XeSS-SR Developer Guide:
-  https://www.intel.com/content/www/us/en/developer/articles/technical/xess-sr-developer-guide.html
-- Unreal scalability reference:
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/scalability-reference-for-unreal-engine
-- Unreal GameUserSettings (Python API):
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/GameUserSettings
-- Unreal TSR and anti-aliasing:
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/temporal-super-resolution-in-unreal-engine
-  and https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/EAntiAliasingMethod
-- Unreal Lyra scalability and settings:
-  https://dev.epicgames.com/documentation/unreal-engine/scalability-and-device-profiles-in-lyra-sample-game-for-unreal-engine
-- Unity resolution scale and upscalers:
-  https://docs.unity.com/en-us/engine/6000.7/manual/cameras/resolution-scale/introduction
-- Unity STP:
-  https://docs.unity.com/en-us/engine/6000.7/manual/cameras/urp/change-resolution-scale-urp/stp-upscaler
-- Unity scripting API (FullScreenMode, QualitySettings, Application.targetFrameRate,
-  PlayerPrefs): https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/
-- Unity URP UpscalingFilterSelection:
-  https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.0/api/UnityEngine.Rendering.Universal.UpscalingFilterSelection.html
-- Godot class reference (Viewport, DisplayServer, Engine, ConfigFile, Environment,
-  RenderingServer, AudioServer, InputMap), from the engine's doc/classes sources for 4.6–4.8:
-  https://docs.godotengine.org/en/stable/classes/class_viewport.html and
-  https://github.com/godotengine/godot/tree/master/doc/classes
-- O3DE Quality System: https://docs.o3de.org/docs/user-guide/optimization/quality/ and engine
-  source (`r_width`, `r_fullscreen`, `r_renderScale`, `vsync_interval`, `sys_MaxFPS`):
-  https://github.com/o3de/o3de
-- CRYENGINE 3 console reference, `sys_` and `r_` CVars:
-  https://www.cryengine.com/docs/static/engines/cryengine-3/categories/9895942/pages/9215965 and
-  https://www.cryengine.com/docs/static/engines/cryengine-3/categories/9895942/pages/9215962
-- Last verified: 2026-12-17.

@@ -116,12 +116,6 @@ option, record it with `"auto": true`, and let the bot runs of step 6 show wheth
   length (`sample_baked`, `getPointAt`).
 - Diagonal movement is 41 % faster → two inputs of length 1 added → limit the length to 1.
 
-## Explain to the user
-
-"I worked out the aiming with real maths instead of trial and error: enemies shoot where you are
-going to be, thrown things land where they should, and it behaves the same on a slow computer and
-a fast one. A script fired every weapon at a moving target to prove it hits."
-
 ## Resources
 
 - `scripts/aim_solver.py`: solves each shot and flies it; run it at step 3 and after changing a
@@ -131,22 +125,9 @@ a fast one. A script fired every weapon at a moving target to prove it hits."
 - `references/vectors-and-rotations.md`: read at step 2, or when something faces or turns wrong.
 - `references/projectiles-and-aiming.md`: read when anything is shot, thrown or homes in.
 - `references/curves-and-smoothing.md`: read when a value is smoothed or a path is followed.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `physics-tuning`: the fixed step, and fast shots that pass through walls.
-- `fps-shooter`: hitscan or projectile, spread and recoil.
 - `game-ai`, `combat-design`: when an enemy shoots, and how fair it is.
-- `procedural-animation`: springs, when the motion should overshoot.
 - `vehicle-physics`: forces on wheels.
-- `decision-cards`: how the question here is asked.
-
-## Sources
-
-- lisyarus, "Exponential smoothing" (the formula and useful rates):
-  https://lisyarus.github.io/blog/posts/exponential-smoothing.html
-- The shot equation is Newton's motion under constant acceleration; the step term comes from
-  summing semi-implicit Euler steps, and the script checks it by flying each shot.
-- Last verified: 2026-12-22. `aim.gd`, the angle functions, `looking_at` and `sample_baked` were
-  run on Godot 4.7.2 headless; `damp`, `lookAt` and `getPointAt` on three.js r188. The Unity and
-  Unreal names come from their API and were not run.

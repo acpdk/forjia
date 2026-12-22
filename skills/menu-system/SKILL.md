@@ -43,14 +43,9 @@ transitions (`ui-art-direction`); save file format and cloud sync (`save-systems
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -147,13 +142,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Several menu layers before play** → players leave → the checker's press limit.
 - **"How should the menus work?" as an open question** → a non-expert stalls → ask the cards.
 
-## Explain to the user
-
-"I built every menu as one stack: Back always takes you one step up and never quits by
-accident, every screen starts with a button selected so a controller works, and anything you
-can't undo asks first. Continue is the first button, so you're playing two presses after the
-logos. A checker proves every screen can be reached and left."
-
 ## Resources
 
 - [Screens and flows](references/screens-and-flows.md): read at steps 1–4 for each screen's
@@ -166,63 +154,10 @@ logos. A checker proves every screen can be reached and left."
   copy and fill at step 3.
 - `scripts/check_menu_flow.py`: run at step 5 and after every menu change. `--help`, `--json`,
   `--max-presses N`; exit 0 pass, 1 problems, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `feature-qa`: a bot case per screen, item and flow of `docs/menu-flow.json`, played in the
-  running game.
-- `platform-profile`: touch and screen sizes per device.
 - `loading-and-streaming`: making loads shorter and hiding shader warm-up.
-- `ui-hud-design`: HUD, text size, contrast, scaling and safe areas used by every menu.
-- `settings-and-options`: what goes inside the settings screen and how options save.
-- `ui-art-direction`: the menus' visual style, fonts, colours, themes and screen transitions.
 - `accessibility`: menu narration, reduced motion, text scaling and the full checklist.
 - `game-feel`: gameplay feedback; menu motion and transitions belong to `ui-art-direction`.
-- `save-systems` (upstream): save data, slots, auto save and cloud sync behind the slot UI.
-- `input-systems` (upstream): input actions, rebinding and device detection behind glyphs.
-- `localization`: every menu string, text expansion and pseudo-localised captures.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Xbox Accessibility Guidelines 112 (UI navigation), 113 (UI focus handling), 114 (UI context):
-  https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/112
-  (and /113, /114)
-- Xbox Requirements XR-001 Title Stability:
-  https://learn.microsoft.com/en-us/gaming/gdk/_content/gc/policies/xr/xr001
-- Xbox GDK, Dealing with controller loss:
-  https://devdocs.xbox.com/build/core-features/common/user/users-dealing-with-controller-loss.md
-- Game Accessibility Guidelines, basic: https://gameaccessibilityguidelines.com/basic/ and
-  https://gameaccessibilityguidelines.com/allow-the-game-to-be-started-without-the-need-to-navigate-through-multiple-levels-of-menus/
-- Steam Deck compatibility review: https://partner.steamgames.com/doc/steamdeck/compat
-- Apple QA1561, quitting an iOS app:
-  https://developer.apple.com/library/archive/qa/qa1561/_index.html
-- Apple HIG, Designing for games and Menus:
-  https://developer.apple.com/design/human-interface-guidelines/designing-for-games and
-  https://developer.apple.com/design/human-interface-guidelines/menus
-- Android TV app quality: https://developer.android.com/docs/quality-guidelines/tv-app-quality
-- Godot, Keyboard/Controller Navigation and Focus; Pausing games; Control class:
-  https://docs.godotengine.org/en/stable/tutorials/ui/gui_navigation.html,
-  https://docs.godotengine.org/en/stable/tutorials/scripting/pausing_games.html,
-  https://docs.godotengine.org/en/stable/classes/class_control.html
-- Unity 6, Comparison of UI systems; UI Toolkit focus and navigation events; uGUI EventSystem
-  and Navigation; Input System UI input:
-  https://docs.unity.com/en-us/engine/current/manual/uitoolkits/ui-system-compare,
-  https://docs.unity.com/en-us/engine/6000.7/manual/uitoolkits/uielements/uie-events/uie-focus-order,
-  https://docs.unity.com/en-us/engine/6000.7/manual/uitoolkits/uielements/uie-events/reference/uie-navigation-events,
-  https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/script-EventSystem.html,
-  https://docs.unity3d.com/Packages/com.unity.ugui@2.0/api/UnityEngine.UI.Navigation.html,
-  https://docs.unity3d.com/Packages/com.unity.inputsystem@1.20/manual/ui-input.html
-- Unreal Engine, Common UI overview, quickstart, input technical guide, UCommonActivatableWidget:
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/overview-of-advanced-multiplatform-user-interfaces-with-common-ui-for-unreal-engine,
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/common-ui-quickstart-guide-for-unreal-engine,
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/commonui-input-technical-guide-for-unreal-engine,
-  https://dev.epicgames.com/documentation/unreal-engine/API/Plugins/CommonUI/UCommonActivatableWidget
-- O3DE, UI canvas properties and First Focus Element:
-  https://docs.o3de.org/docs/user-guide/interactivity/user-interface/canvases/canvas-properties/,
-  https://docs.o3de.org/docs/user-guide/interactivity/user-interface/components/interactive/properties/navigation/components-firstfocus/
-- CRYENGINE 5.7 UI tutorial series (Scaleform 4, Adobe Animate, Schematyc):
-  https://cryengine.com/news/view/cryengine-5-7-ui-tutorial-series,
-  https://www.cryengine.com/tutorials/view/game-level-design/ui-in-5-7-lts-with-adobe-animate
-- Last verified: 2026-12-17 (Unity 6.7 docs, Godot stable docs, Unreal Engine 5 docs, O3DE current
-  docs, CRYENGINE 5.7 LTS).

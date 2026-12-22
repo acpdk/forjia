@@ -36,14 +36,9 @@ arcs (`worldbuilding-and-story`), cutscene shots (`cinematics-and-camera`), musi
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -131,12 +126,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - A flag set only on a path that also blocks the ending → unreachable ending → the script reports
   it; move where the flag is set.
 
-## Explain to the user
-
-"I planned your ending now so everything we build leads to it. The last big moment stays in the
-player's hands, and there is a short calm moment afterwards so it can sink in. I also checked
-that every ending can be reached and depends on choices the player really made."
-
 ## Resources
 
 - `assets/story-graph.json`: example graph with flags and two endings.
@@ -144,19 +133,8 @@ that every ending can be reached and depends on choices the player really made."
 - `scripts/check_endings.py`: the flag-aware reachability check; run after every graph change.
 - `references/ending-patterns.md`: read when choosing the kind of ending (closed, open,
   bittersweet, cliffhanger, post-game) or designing epilogue slides.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `narrative-structure`: the branching pattern and graph format.
 - `game-completion`: whether this delivery owes an ending, and the bot proof it is reached.
-- `worldbuilding-and-story`: theme question the ending answers.
-- `cinematics-and-camera`: shots for the non-playable parts.
-- `adaptive-music`: the musical arc of the finale.
-- `release-checklist`: credits and shipping.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Kimberley Wallace, "The Art of Endings: Tales of Ending a Game", Game Informer, 9 April 2014,
-  https://gameinformer.com/b/features/archive/2014/04/09/the-art-of-endings-tales-of-ending-a-game.aspx
-- Last verified: 2026-12-17.

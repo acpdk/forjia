@@ -36,14 +36,9 @@ sound an action should make (`audio-design` upstream, `game-feel`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -140,12 +135,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **An audio editor is opened and the run stalls** → it needs a window and a person → every
   edit in the reference is a sox or ffmpeg command.
 
-## Explain to the user
-
-"I made each sound, cleaned it so it plays instantly, and set them all to the same level so
-none jumps out. Sounds you hear often, like footsteps, come in several slightly different
-versions so they don't feel repetitive. Everything is named so the game and you can find it."
-
 ## Resources
 
 - [sources and tools](references/sources-and-tools.md): read at steps 1 and 4 (synthesis, CC0
@@ -156,25 +145,10 @@ versions so they don't feel repetitive. Everything is named so the game and you 
   `build`), with `sfx_dsp.py` beside it; `--finish`, `--size`, `--distance`, `--space`, `--seed`.
 - [kit spec](references/sfx-kit-spec.md): read before writing or changing a kit spec.
 - `scripts/sfx_synth.py`: seeded sfxr-style presets to WAV; `--list`, `--variations`, `--seed`.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `audio-sourcing`: which source and finish fit this game, and AI models when the person agrees.
 - `spatial-audio`: how placed sounds behave in 3D space.
 - `voice-and-dialogue-audio`: recorded and synthetic voice lines.
-- `audio-mix`: buses, ducking, in-game loudness targets.
-- `audio-to-engine`: import settings, streaming, mono for 3D, random containers.
-- `music-production`, `adaptive-music`: music and its loops.
 - `asset-conventions`: project-wide naming.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- ffmpeg filters (`silenceremove`, `areverse`, `volumedetect`, `asetrate`, `aresample`, `afade`, `loudnorm`): https://ffmpeg.org/ffmpeg-filters.html
-- SoX manual (`silence`, `pitch`, `fade`, `norm`, `remix`): https://sox.sourceforge.net/sox.html
-- sfxr presets and parameters (wave, frequency slide, envelope, vibrato), the model for `sfx_synth.py`: https://github.com/chr15m/jsfxr
-- SoX effects (`noiseprof`, `noisered`, `synth`, `-m`): https://sox.sourceforge.net/sox.html
-- Unreal audio import (16-bit recommended): https://dev.epicgames.com/documentation/unreal-engine/importing-audio-files
-- Audio EQ Cookbook (the kit's filters): https://www.w3.org/TR/audio-eq-cookbook/
-- EBU R 128 (400 ms gating blocks for integrated loudness): https://tech.ebu.ch/publications/r128
-- Last verified: 2026-12. `sfx_batch.py` tested with ffmpeg on Linux.

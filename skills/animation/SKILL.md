@@ -46,14 +46,9 @@ combat timing design (`combat-design`), pixel-art animation (`art-2d`), cutscene
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -143,37 +138,17 @@ by playtesting the feel the user chose.
 - Timing designed at 30 fps, game runs at 60 → frame counts halve in meaning → record fps in the
   table and convert.
 
-## Explain to the user
-
-"I planned every move with exact timings: your character's moves start fast so the controls feel
-sharp, while enemies wind up longer so you can see attacks coming and react. A check confirms each
-enemy attack can be answered and that you get control back before each animation fully ends."
-
 ## Resources
 
 - `assets/frame-data.csv`: frame-data template with example rows.
 - `scripts/check_frame_data.py`: run after every timing change.
 - `references/principles.md`: read when animating or reviewing; the 12 principles with their game
   applications and common fixes.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `combat-design`: combat timing, damage and encounters; its table feeds this one.
-- `blender-rigging-anim`: rigs, clips and export from Blender.
-- `game-feel`: hit-stop, shake and impact feedback around these timings.
-- `character-design`: personality and proportions the motion expresses.
 - `character-modeling`: deformation the rig depends on.
 - `facial-animation`: expressions, lip sync, blinks and gaze on top of body acting.
-- `vfx`: telegraph and impact effects synced to frame data.
-- Engine animation skills (`godot-animation`, `unity-animation`, and others): state machines and
-  animation events.
 - `inverse-kinematics`, `procedural-animation`, `motion-matching`, `ragdoll-physics`: runtime
   layers on top of authored clips (foot placement, springs, pose search, physical reactions).
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Jonathan Cooper, "Game Anim: Video Game Animation Explained" (CRC Press); excerpt "The 12
-  principles of animation in video games", Game Developer, 13 May 2019,
-  https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games
-- Last verified: 2026-12-17.

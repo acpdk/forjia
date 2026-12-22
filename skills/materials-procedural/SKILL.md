@@ -40,14 +40,9 @@ consistent.
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -138,13 +133,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Variants drift apart** → copied and edited graph structure → keep one graph, variants as
   parameter sets only.
 
-## Explain to the user
-
-"I made the surfaces from free, openly licensed libraries where they fit, and built the rest
-from adjustable recipes, so we can make clean, dirty or mossy versions from the same source
-in minutes. They follow the same physical rules, so they react to light the way real stone and
-metal do."
-
 ## Resources
 
 - [sources and licences](references/sources-and-licences.md): read at step 2 (Poly Haven,
@@ -153,25 +141,8 @@ metal do."
   structure, Remote parameters, export profiles and file names, CLI details).
 - [PBR values](references/pbr-values.md): read at step 6 and when a material "looks wrong".
 - `scripts/mm_export.py`: batch export and map check; `--engine`, `--out`, `--size`, `--dry-run`.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `texture-painting`: per-model painting on top of these materials.
-- `blender-uv-bake`: UVs and the baked normal/AO that combine with materials.
-- `textures-to-engine`: channel packing, colour space, compression per engine.
-- `lighting-and-mood`: how the materials are lit.
 - `asset-conventions`: file names and folders.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Material Maker command line: https://rodzill4.github.io/material-maker/doc/command_line.html
-  and `start.gd`/`parse_args.gd` in https://github.com/RodZill4/material-maker (flags `-t`,
-  `-o`, `--size`, `--output-file`; default target "Godot/Godot 4 Standard", size 2048).
-- Material Maker 1.5 (CLI reinstated, DDS and FBX loading), 26 Jan 2026: https://digitalproduction.com/2026/01/26/material-maker-1-5-adds-dds-fbx-cli-10-new-nodes/
-- Unreal physically based materials: https://dev.epicgames.com/documentation/en-us/unreal-engine/physically-based-materials-in-unreal-engine
-- Adobe PBR Guide: https://www.adobe.com/learn/substance-3d-designer/web/the-pbr-guide-part-2
-- glTF 2.0 material colour spaces: https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html
-- Poly Haven licence (CC0): https://polyhaven.com/license; ambientCG licence (CC0): https://ambientcg.com/license
-- Last verified: 2026-12. Export profile names read from `addons/material_maker/nodes/material.mmg`
-  on the master branch.

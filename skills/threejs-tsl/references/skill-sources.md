@@ -1,0 +1,13 @@
+# Sources of threejs-tsl
+
+Where the rules and numbers in `SKILL.md` come from. Read only to check or update one.
+
+- three.js documentation, TSL (node functions, `compute`, `instancedArray`, `instanceIndex`,
+  control flow): https://threejs.org/docs/TSL.html
+- three.js wiki, "Three.js Shading Language" (imports, `Fn`, `uniform`, NodeMaterial slots,
+  `varying`): https://github.com/mrdoob/three.js/wiki/Three.js-Shading-Language
+- three.js r187 source: `renderAsync()` deprecated in r181, `PostProcessing` renamed
+  `RenderPipeline` in r183 (`src/renderers/common/Renderer.js`, `PostProcessing.js`).
+- Last verified: 2026-12-19 with three.js 0.187.0: `assets/toon-water.js` and the compute
+  example in the reference render in headless Chromium on the WebGL 2 backend (no GPU adapter
+  for WebGPU was available there).

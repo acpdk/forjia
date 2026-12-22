@@ -45,12 +45,10 @@ src = ["src", "tests"]
 extend-exclude = [
     "skills/steam-publish",
     "skills/godot-nodes-scenes",
-    "skills/ebitengine-game",
     "skills/game-docs",
     "skills/unity-csharp-scripting",
     "skills/unity-build-size",
     "skills/game-loop",
-    "skills/defold-core",
     "skills/tower-defense",
     "tests/upstream",
 ]

@@ -37,6 +37,8 @@ CONTENTS_WINDOW = 30
 ALLOWED_FRONTMATTER = frozenset({"name", "description"})
 REQUIRED_HEADINGS = ("When to use", "Decision points", "Workflow", "Review gate", "Gotchas")
 DECISION_HEADING = "Decision points"
+SOURCES_HEADING = "Sources"
+SOURCES_FILE = "references/skill-sources.md"
 TABLE_ROW_RE = re.compile(r"^\|.*\|$")
 ONE_SHOT_RE = re.compile(r"one[- ]shot", re.IGNORECASE)
 TABLE_SEPARATOR_RE = re.compile(r"^\|(?:\s*:?-+:?\s*\|)+$")
@@ -111,6 +113,9 @@ def _style_warnings(text: str, description: str, folder: Path, own: bool) -> lis
             warnings.append(f"missing section '## {heading}'")
     if own:
         warnings += _decision_point_warnings(body)
+        if _section(body, SOURCES_HEADING) is not None:
+            warnings.append(f"move '## {SOURCES_HEADING}' to {SOURCES_FILE}: every task that "
+                            "loads the skill pays for it")
     for ref in sorted((folder / "references").rglob("*.md")) if (folder / "references").is_dir() \
             else []:
         lines = ref.read_text(encoding="utf-8").splitlines()

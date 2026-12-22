@@ -39,12 +39,9 @@ surface textures (`texture-painting`), plants over large ground (`vegetation-fol
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option
-the brief, the style bible or the style family implies, else the recommended one, and record it
-with `"auto": true`.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief, the
+style bible or the style family implies, else the recommended one, and record it with `"auto":
+true`.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -134,12 +131,6 @@ In the first, playable delivery dress what the main path shows. Side areas wait 
 - The player snags on small things → every prop got a collider → none on small things.
 - Dressing a level that still changes → work thrown away → wait until the greybox passes its route.
 
-## Explain to the user
-
-"I gave each place an owner and something that just happened there, and every object comes from
-that. Nothing is copied side by side, things sit in groups the way people leave them, and the way
-through stays clear. A script checks it."
-
 ## Resources
 
 - `assets/dressing.json`: a full spec to copy.
@@ -147,24 +138,10 @@ through stays clear. A script checks it."
 - `references/reading-a-place.md`: read at steps 1 to 4 for groups, traces and wear by place.
 - `references/engine-placement.md`: read at steps 7 and 8 for loading, instancing, decals and
   axes in each engine.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `level-design`: the playable space this dresses.
-- `worldbuilding-and-story`: the stories the places tell.
-- `model-sourcing`, `free-assets`: where each object comes from.
 - `texture-painting`, `materials-procedural`: wear inside a material.
 - `lighting-and-mood`, `composition-and-framing`, `cinematography`: how the place is lit and seen.
 - `vegetation-foliage`, `terrain-systems`: open ground.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Don Carson, "Environmental Storytelling: Creating Immersive 3D Worlds Using Lessons Learned from
-  the Theme Park Industry" (2000): staged cause-and-effect scenes, every prop with a purpose.
-  https://www.gamedeveloper.com/design/environmental-storytelling-creating-immersive-3d-worlds-using-lessons-learned-from-the-theme-park-industry
-- Harvey Smith and Matthias Worch, "What Happened Here? Environmental Storytelling", GDC 2010: a
-  chain of events the player can read. https://www.gdcvault.com/play/1012647
-- P. J. Clark and F. C. Evans, "Distance to Nearest Neighbor as a Measure of Spatial Relationships
-  in Populations", Ecology 35 (1954).
-- Last verified: 2026-12-22.

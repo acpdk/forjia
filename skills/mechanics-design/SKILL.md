@@ -48,14 +48,9 @@ prototype is fun and the keep/change/kill gate (`find-the-fun`); lessons from pa
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always
-a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -163,13 +158,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Player types used as a quota** → a system per type → use them to spot gaps only.
 - **Writing mechanics as prose** → nothing to check → write the sheet and run the checker.
 
-## Explain to the user
-
-"I designed the rules of your game: what the player does, what happens when they do it, and
-how each action makes them choose between real options. Every rule serves one of your pillars,
-the main ones were tested on paper or in a rough prototype before we build levels around them,
-and difficulty, upgrades and rewards are fair, with no tricks to push people to pay."
-
 ## Resources
 
 - [Verbs and systems](references/verbs-and-systems.md): read at steps 2–4 for strong verbs, the
@@ -187,57 +175,8 @@ and difficulty, upgrades and rewards are fair, with no tricks to push people to 
   copy and fill at step 3.
 - `scripts/check_mechanics.py`: run at step 8 and after every sheet change. `--help`, `--json`;
   exit 0 pass, 1 problems, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `feature-qa`: a bot case per mechanic, limit and interaction of this sheet, played in the
-  running game.
-- `platform-profile`: what each device (PC, mobile) changes in the rules.
 - `fun-review`: the core-loop card checked before code, and the fun scores after play.
-- `design-pillars`: pillars, aesthetics and the core loop this sheet traces back to.
-- `find-the-fun`: judges each prototype and owns the keep, change or kill gate.
-- `design-lessons`: what past games got right and wrong, to borrow or avoid.
-- `game-feel`: input timing, buffering and feedback intensity for each mechanic.
-- `combat-design`: attack phases, telegraph timings, damage and encounter difficulty.
-- `economy-and-balancing`: currencies, prices, curves and the pacing simulation.
-- `level-design`: teaches mechanics one at a time in space and paces the difficulty curve.
-- `ux-onboarding`: the first hours, teaching by doing and motivation in onboarding.
-- `playtesting`: sessions and issue logs that confirm choices and difficulty.
-- `accessibility`: owns assist and difficulty requirements and the full checklist.
-- `prototype-fast` (upstream): builds the greybox for one mechanic.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Hunicke, LeBlanc, Zubek, "MDA: A Formal Approach to Game Design and Game Research", AAAI
-  Workshop on Challenges in Game AI, 2004: https://users.cs.northwestern.edu/~hunicke/MDA.pdf
-- Koster, R., *A Theory of Fun for Game Design*, 2004; 2nd ed., O'Reilly, 2013:
-  https://www.oreilly.com/library/view/theory-of-fun/9781449363208/
-- Schell, J., *The Art of Game Design: A Book of Lenses*, 3rd ed., CRC Press, 2019:
-  https://www.routledge.com/The-Art-of-Game-Design-A-Book-of-Lenses-Third-Edition/Schell/p/book/9781138632059
-- Salen, K., Zimmerman, E., *Rules of Play: Game Design Fundamentals*, MIT Press, 2003
-  (meaningful play: https://en.wikipedia.org/wiki/Meaningful_play).
-- Csikszentmihalyi, M., *Flow: The Psychology of Optimal Experience*, Harper & Row, 1990.
-- Chen, J., "Flow in Games (and Everything Else)", *Communications of the ACM* 50(4), 2007,
-  31–34: https://khoury.northeastern.edu/~lieber/courses/csu670/f08/materials/p31-chen-flow-in-games.pdf
-- Ryan, R. M., Rigby, C. S., Przybylski, A., "The Motivational Pull of Video Games: A
-  Self-Determination Theory Approach", *Motivation and Emotion* 30, 2006, 344–360:
-  https://doi.org/10.1007/s11031-006-9051-8
-- Meier, S., "Interesting Decisions", GDC 2012 (https://gdcvault.com/play/1015756/Interesting);
-  report: https://www.gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions
-- Burgun, K., "Randomness and Game Design", Game Developer, 2014:
-  https://www.gamedeveloper.com/design/randomness-and-game-design; and
-  https://keithburgun.net/three-types-of-bad-randomness-and-one-good-one/
-- Kahneman, D., Tversky, A., "Prospect Theory: An Analysis of Decision under Risk",
-  *Econometrica* 47(2), 1979, 263–291.
-- Ferster, C. B., Skinner, B. F., *Schedules of Reinforcement*, Appleton-Century-Crofts, 1957:
-  https://doi.org/10.1037/10627-000
-- Bartle, R., "Hearts, Clubs, Diamonds, Spades: Players Who Suit MUDs", 1996:
-  https://mud.co.uk/richard/hcds.htm
-- *Celeste* Assist Mode, Game Accessibility Guidelines: https://gameaccessibilityguidelines.com/celeste-assist-mode
-- PEGI paid random items notice: https://pegi.info/bg/node/67; ESRB "In-Game Purchases
-  (Includes Random Items)", 13 April 2020: https://www.esrb.org/blog/in-game-purchases/
-- Last verified: 2026-12-17. Not verified: who first coined "input/output randomness" (Burgun
-  popularised it; Engelstein's GameTek also covers it); the Meier GDC Vault page itself (the
-  talk is verified through the Game Developer report); the Chen article on the ACM site (read
-  through a course copy); current national loot box laws.

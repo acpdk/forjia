@@ -39,15 +39,11 @@ approved and released, and a filled `docs/stores/app-store.md` log of IDs, answe
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`). Enrolment, payment, agreements, every App Store Connect click and the
-Mac itself stay the person's: prepare them as the plan's `store-page` task and never wait on them.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person. Enrolment, payment, agreements, every App Store Connect click and
+the Mac itself stay the person's: prepare them as the plan's `store-page` task and never wait on
+them.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -148,38 +144,13 @@ Mac itself stay the person's: prepare them as the plan's `store-page` task and n
 - **Mac build rejected** → no App Sandbox → enable it and test saves in the sandbox container.
 - **Removed from the EU store** → trader status missing → the person completes it in Business.
 
-## Explain to the user
-
-"I prepared the Xcode project, the store page and every answer App Store Connect asks for, and
-checked the screenshots against Apple's exact sizes. Apple needs you for the account, the yearly
-fee, the agreements, and the Mac that builds and uploads the game. Testers try it through
-TestFlight first; then Apple reviews it, usually within a few days, and you choose when it goes
-live."
-
 ## Resources
 
 - [App Store Connect steps](references/app-store-connect-steps.md): read at steps 3, 4 and 8.
   Record and forms in order, export compliance, privacy manifest, App Review notes template,
   answering a rejection, fastlane CI.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `build-and-ship`: Xcode project export, Mac notarisation for sales outside the store.
-- `store-listing`: text, icon and screenshots at Apple's sizes.
-- `release-checklist`: stores, price, privacy and rating answers.
 - `google-play-publish`: the same game on Android.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Upcoming requirements (SDK, minimum iOS, age ratings, privacy manifest, DSA): https://developer.apple.com/news/upcoming-requirements/
-- Updated age ratings: https://developer.apple.com/news/?id=ks775ehf
-- Choosing a membership: https://developer.apple.com/support/compare-memberships
-- TestFlight overview: https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview
-- App information reference: https://developer.apple.com/help/app-store-connect/reference/app-information/app-information
-- App Review Guidelines: https://developer.apple.com/app-store/review/guidelines/
-- Complying with encryption export regulations: https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations
-- Privacy manifest files: https://developer.apple.com/documentation/bundleresources/privacy-manifest-files
-- Release a version update in phases: https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases
-- fastlane pilot: https://docs.fastlane.tools/actions/pilot/
-- Last verified: 2026-12-19. Apple changes the minimum Xcode every spring; recheck before quoting.

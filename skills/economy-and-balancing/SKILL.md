@@ -37,14 +37,9 @@ design.
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -127,13 +122,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Random rewards without a floor** → long droughts feel broken → pity timers or guaranteed drops
   after N attempts.
 
-## Explain to the user
-
-"I mapped where money comes from and where it goes, decided when you should be able to buy each
-important item, and ran a simulation of a slow, average and fast player. Prices now arrive on time
-and money doesn't pile up uselessly late in the game. All numbers live in one table, so we can tune
-them without touching code."
-
 ## Resources
 
 - [Economy patterns](references/economy-patterns.md): read at step 1 for sources, sinks,
@@ -144,23 +132,13 @@ them without touching code."
   steps 4–5.
 - `scripts/simulate_economy.py`: run at step 6. `--help`, `--json`; exit 0 pass, 1 problems,
   2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `mechanics-design`: progression and reward ethics, dominance checks.
 - `design-pillars`: the meta loop the economy feeds.
-- `scope-and-milestones`: the planned hours that prices anchor to.
-- `combat-design`: damage and HP growth that upgrades buy.
 - `quest-design`: quest rewards as sources.
-- `multiplayer-design`: trading, duplication and server authority for shared economies.
 - Upstream `rpg`, `survival-crafting`, `tower-defense`, `card-game`: genre economies.
 - `strategy-rts`: unit counters and resource rates; `data-driven-design` to keep balance
   numbers in checked tables.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Adams, E., Dormans, J. *Game Mechanics: Advanced Game Design*. New Riders, 2012 (internal economy,
-  Machinations: sources, drains, converters, traders, feedback).
-- Schell, J. *The Art of Game Design: A Book of Lenses*, 3rd ed., CRC Press, 2019 (balance types).
-- Last verified: 2026-12-17.

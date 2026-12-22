@@ -22,7 +22,7 @@ controller body, raycasts and networking.
 
 **When not to use:** camera follow, orbit and look smoothing (`camera-systems`); juice
 (`game-feel`); the raycast API (`godot-physics`, `unity-physics`, `unreal-cpp-gameplay`);
-replication and prediction (engine multiplayer skill, `roblox-networking` on Roblox).
+replication and prediction (engine multiplayer skill).
 
 ## Workflow
 
@@ -147,4 +147,4 @@ Last verified: 2026-11-11.
 ---
 
 Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
-(Apache-2.0). Changes: ForjIA companions added.
+(Apache-2.0). Changes: ForjIA companions added, renamed links.

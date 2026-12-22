@@ -40,14 +40,9 @@ milestone criteria (`scope-and-milestones`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -128,13 +123,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   plain words, plus "Other".
 - **The list drifts from the project** → run the `--files` check at every milestone.
 
-## Explain to the user
-
-"I keep a list of every model, texture, sound and song the game needs, with where each one came
-from and what its licence allows. Free downloads often require crediting the author or forbid
-selling the game; the list checks that automatically, so nothing in your game can cause a legal
-problem later."
-
 ## Resources
 
 - [states and targets](references/states-and-targets.md): state definitions, who moves them, milestone targets. Read at step 3.
@@ -142,20 +130,9 @@ problem later."
 - [asset list template](assets/assets.csv), [notices template](assets/third-party-notices.md).
 - `scripts/check_asset_list.py`: validates the list. `--help`, `--json`, `--milestone`, `--files`,
   `--notices`, `--commercial`; exit 0 valid, 1 problems, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `asset-conventions`: names, units, folders.
-- `scope-and-milestones`: when each asset is due.
 - `release-checklist`: credits and licences in the shipped build.
 - Craft and tool skills that make each asset type; bridge skills that bring them into the engine.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Creative Commons licences: https://creativecommons.org/licenses/
-- Creative Commons, recommended practices for attribution: https://wiki.creativecommons.org/wiki/Recommended_practices_for_attribution
-- SPDX licence identifiers: https://spdx.org/licenses/
-- SIL Open Font License: https://openfontlicense.org
-- US Copyright Office, Copyright and Artificial Intelligence: https://www.copyright.gov/ai/
-- Last verified: 2026-12. Not legal advice; the person consults a lawyer for anything unclear.

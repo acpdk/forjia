@@ -42,13 +42,11 @@ screen-wide grade and post effects (`color-grading-and-post`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option. Show a still per option when cheap.
+Decision cards (`decision-cards`). Show a still per option when cheap.
 
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option
-the brief, the style bible or the shot list implies, else the recommended one, and record it with
-`"auto": true`. Any look at stills that waits on the person goes to a fresh reviewer agent
-instead (autonomy contract in `game-orchestrator`).
+One-shot or phased run: ask none; take the option the brief, the style bible or the shot list
+implies, else the recommended one, and record it with `"auto": true`. Any look at stills that waits
+on the person goes to a fresh reviewer agent instead (autonomy contract in `game-orchestrator`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -155,12 +153,6 @@ instead (autonomy contract in `game-orchestrator`).
 - Zooming the lens during a dolly by accident → unsettling warp → keep focal length fixed while
   moving unless the dolly zoom is the point.
 
-## Explain to the user
-
-"I chose a camera lens for every shot the way a film crew would: longer lenses to bring us close
-to characters, wider ones to make places feel big or fast. Focus, blur and camera movement each
-have a reason, and a calculator checked that the faces stay sharp."
-
 ## Resources
 
 - `assets/lens-plan.csv`: one row per shot; checked by the calculator.
@@ -173,26 +165,8 @@ have a reason, and a calculator checked that the faces stay sharp."
   or converting FOV between engines.
 - `assets/threejs-cine-camera.js`: lenses, focus, moves, depth of field and motion blur for
   three.js.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `cinematics-and-camera`: shot list, sizes, coverage, skips and the hand-off.
-- `composition-and-framing`: what goes where in the frame.
-- `storyboard-and-previs`: the boards and animatic this plan follows.
 - `set-dressing`: what the lens finds in the place.
-- `lighting-and-mood`: exposure and light per shot.
-- `color-grading-and-post`: depth of field and motion blur quality, grade per scene.
-- `camera-systems`: gameplay camera rigs.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Thin-lens field of view, hyperfocal distance and depth of field formulas: standard optics.
-- Godot `CameraAttributesPhysical` (36 × 24 mm sensor, CoC = diagonal / 1500, focal length
-  overrides `Camera3D.fov`) and `Camera3D.fov` (vertical, default 75°): Godot engine
-  documentation and source.
-- Unreal Engine "Cinematic Cameras" documentation (CineCameraActor filmback, focal length,
-  aperture, focus); Unity physical camera documentation.
-- three.js 0.187.0 source (`PerspectiveCamera`, `DepthOfFieldNode`, `VelocityNode`).
-- Lens language, shutter angle and camera move grammar: common practice in cinematography.
-- Last verified: 2026-12-22.

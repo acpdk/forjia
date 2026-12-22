@@ -37,14 +37,9 @@ checks the delivered files. Playback code is handed to `audio-design` and the en
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -129,32 +124,14 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   concrete options and reference soundtracks, plus "Other".
 - Mobile game with many simultaneous stems → memory and CPU → fewer layers; stream long files.
 
-## Explain to the user
-
-"I planned the music so it changes with what happens in the game: it switches pieces on the beat
-when you enter a fight and adds instruments as the fight gets harder. I checked every loop so it
-repeats without a click and keeps the rhythm."
-
 ## Resources
 
 - `assets/music-cue-sheet.csv`: cue sheet template with exploration, combat and a stinger.
 - `scripts/check_loop.py`: run on every delivered loop and stem.
 - `references/music-structure.md`: read when designing transitions, writing a composer brief,
   choosing middleware or segment counts per scope.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `audio-design`: playback, stem sync, beat quantisation and intensity code.
-- `music-production`: composing and producing the segments and stems.
-- `audio-mix`: music level, ducking and overall loudness.
-- `audio-to-engine`: formats and import settings for music.
 - `endings` and `cinematics-and-camera`: music for finales and scenes.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Winifred Phillips, "Horizontal resequencing and dynamic transitions for game music composers:
-  from Spyder to Sackboy (GDC 2021)", Game Developer,
-  https://www.gamedeveloper.com/audio/horizontal-resequencing-and-dynamic-transitions-for-game-music-composers-from-spyder-to-sackboy-gdc-2021-
-- Loop thresholds, hysteresis and layering defaults are common practice.
-- Last verified: 2026-12-17.

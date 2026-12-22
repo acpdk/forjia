@@ -42,14 +42,9 @@ Enhanced Input assets (`unreal-enhanced-input`), AI (`unreal-behavior-trees`), N
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -143,13 +138,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   editor for a full build, or use Live Coding for body-only changes.
 - **Packaged game black screen or missing map** → map not in the cook list → `unreal-packaging`.
 
-## Explain to the user
-
-"Unreal saves its content as binary files that only the engine can safely change, so I work
-through Unreal's own assistant connection inside the editor and through scripts Unreal runs
-itself. Before editing a shared level I lock it so nobody else's work is overwritten, and every
-change is checked with a run, a screenshot and the log."
-
 ## Resources
 
 - [contract](references/contract.md): read before any operation by hand, writing Python editor
@@ -158,24 +146,9 @@ change is checked with a run, a screenshot and the log."
   clients or setting project settings.
 - [project structure](references/project-structure.md): read when creating a project, naming
   assets, configuring Git LFS and locking, or splitting levels.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `unreal-blueprints`: Blueprint classes, graphs, casting, interfaces, dispatchers.
-- `unreal-cpp-gameplay`: C++ reflection, Gameplay Framework, Build.cs, command-line compiles.
-- `unreal-enhanced-input`: Input Actions and Mapping Contexts.
-- `unreal-behavior-trees`: NPC AI with Behavior Trees, EQS, StateTree.
-- `unreal-niagara`: VFX systems.
 - `unreal-materials`: master materials, instances and material budgets.
-- `unreal-packaging`: cooking, pak/IoStore, BuildCookRun failures.
 - `verify`, `blender-to-engine`, `build-and-ship`, `game-code-quality`.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Unreal MCP in Unreal Editor (5.9, experimental): https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-mcp-in-unreal-editor
-- Scripting the Unreal Editor using Python: https://dev.epicgames.com/documentation/en-us/unreal-engine/scripting-the-unreal-editor-using-python
-- Run automation tests: https://dev.epicgames.com/documentation/en-us/unreal-engine/run-automation-tests-in-unreal-engine
-- Recommended asset naming conventions: https://dev.epicgames.com/documentation/en-us/unreal-engine/recommended-asset-naming-conventions-in-unreal-engine-projects
-- Version baseline: awesome-gamedev-agent-skills `docs/VERSION-SUPPORT.md` (Apache-2.0).
-- Last verified 2026-12-17.

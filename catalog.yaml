@@ -63,11 +63,6 @@ skills:
     layer: bridges
     source: forjia
     review: forjia
-  bevy-ecs:
-    layer: engines
-    source: "upstream@70affc7"
-    upstream_path: skills/other-engines/bevy-ecs
-    review: adopted
   blender-modeling:
     layer: tools
     source: forjia
@@ -159,11 +154,6 @@ skills:
     layer: core
     source: forjia
     review: forjia
-  defold-core:
-    layer: engines
-    source: "upstream@70affc7"
-    upstream_path: skills/other-engines/defold-core
-    review: adopted
   design-lessons:
     layer: craft
     source: forjia
@@ -189,11 +179,6 @@ skills:
     layer: craft
     source: forjia
     review: forjia
-  ebitengine-game:
-    layer: engines
-    source: "upstream@70affc7"
-    upstream_path: skills/ebitengine/ebitengine-game
-    review: adopted
   economy-and-balancing:
     layer: craft
     source: forjia
@@ -469,11 +454,6 @@ skills:
     layer: craft
     source: forjia
     review: forjia
-  love2d-core:
-    layer: engines
-    source: "upstream@70affc7"
-    upstream_path: skills/other-engines/love2d-core
-    review: adopted
   materials-procedural:
     layer: tools
     source: forjia
@@ -539,25 +519,10 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/disciplines/performance-optimization
     review: adopted
-  phaser-arcade-physics:
-    layer: engines
-    source: "upstream@70affc7"
-    upstream_path: skills/web-engines/phaser-arcade-physics
-    review: adopted
-  phaser-core:
-    layer: engines
-    source: "upstream@70affc7"
-    upstream_path: skills/web-engines/phaser-core
-    review: adopted
   physics-tuning:
     layer: craft
     source: "upstream@70affc7"
     upstream_path: skills/disciplines/physics-tuning
-    review: adopted
-  pixijs-rendering:
-    layer: engines
-    source: "upstream@70affc7"
-    upstream_path: skills/web-engines/pixijs-rendering
     review: adopted
   platform-profile:
     layer: craft
@@ -595,11 +560,6 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/genres/puzzle
     review: adopted
-  pygame-core:
-    layer: engines
-    source: "upstream@70affc7"
-    upstream_path: skills/other-engines/pygame-core
-    review: adopted
   quest-design:
     layer: craft
     source: forjia
@@ -620,46 +580,6 @@ skills:
     layer: production
     source: forjia
     review: forjia
-  roblox-characters:
-    layer: engines
-    source: "upstream@70affc7"
-    upstream_path: skills/other-engines/roblox-characters
-    review: adopted
-  roblox-datastores:
-    layer: engines
-    source: "upstream@70affc7"
-    upstream_path: skills/other-engines/roblox-datastores
-    review: adopted
-  roblox-luau:
-    layer: engines
-    source: "upstream@70affc7"
-    upstream_path: skills/other-engines/roblox-luau
-    review: adopted
-  roblox-networking:
-    layer: engines
-    source: "upstream@70affc7"
-    upstream_path: skills/other-engines/roblox-networking
-    review: adopted
-  roblox-physics:
-    layer: engines
-    source: "upstream@70affc7"
-    upstream_path: skills/other-engines/roblox-physics
-    review: adopted
-  roblox-simulator-economy:
-    layer: engines
-    source: "upstream@70affc7"
-    upstream_path: skills/other-engines/roblox-simulator-economy
-    review: adopted
-  roblox-studio-workflow:
-    layer: engines
-    source: "upstream@70affc7"
-    upstream_path: skills/other-engines/roblox-studio-workflow
-    review: adopted
-  roblox-ui:
-    layer: engines
-    source: "upstream@70affc7"
-    upstream_path: skills/other-engines/roblox-ui
-    review: adopted
   roguelike:
     layer: genres
     source: "upstream@70affc7"

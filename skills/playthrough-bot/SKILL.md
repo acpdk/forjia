@@ -38,13 +38,9 @@ a scripted browser UI check of a button or score (`web-game-playtest`); how the 
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person is done by a fresh reviewer agent or a bot run instead
-(autonomy contract in `game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -134,13 +130,6 @@ Any step that waits on the person is done by a fresh reviewer agent or a bot run
 - **The bot uses a debug key to skip** → a route may only name the input map's controls; and a
   game that reports `debug.cheats` never passes.
 
-## Explain to the user
-
-"A bot played every level with the same controls you have, talked to the characters and reached
-the end of each one, with no shortcuts. When it got stuck it stopped and saved a picture of the
-spot, and nothing is called finishable until it gets through. It proves the game can be
-finished, not that it is fun: that is still for people to say."
-
 ## Resources
 
 - [routes](references/routes.md): route fields and every step, with examples. Read at step 3.
@@ -148,30 +137,12 @@ finished, not that it is fun: that is still for people to say."
 - [route template](assets/route-template.json): copy for each level.
 - `forjia play validate|run|check|bridge`: `--help` on each; JSON envelope; exit 0 pass, 1
   failed, 2 bad input, 3 missing tool.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `feature-qa`: test cases per mechanic, menu screen, button and flow, on the same bot and
   routes (`goal_at: "end"`, no `controls.move` for menus).
-- `find-the-fun`: bot rounds for fun measures; its harness logs in the same format.
 - `level-design`: the level spec, rooms and the `--bot-log` pacing check that reads these runs.
-- `web-game-playtest`: short browser checks of UI and inputs.
-- `visual-review`: judging the captures the bot takes.
 - `verify`: the loop every task ends with.
 - `game-orchestrator`: where routes and the check sit in a one-shot run.
-
-## Sources
-
-- Godot command line (`-s`, `--headless`, `--fixed-fps`, `--write-movie`):
-  https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html
-- Godot `Input.parse_input_event` and `InputEventAction`:
-  https://docs.godotengine.org/en/stable/classes/class_input.html
-- Unity Input System, queueing state events for testing:
-  https://docs.unity3d.com/Packages/com.unity.inputsystem@1.11/manual/Testing.html
-- Unreal Enhanced Input, injecting input:
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/enhanced-input-in-unreal-engine
-- Playwright keyboard and video: https://playwright.dev/docs/input, https://playwright.dev/docs/videos
-- Building games with a debug state interface and browser-driven tests:
-  https://developers.openai.com/ja-JP/blog/how-to-build-games-with-astra
-- Last verified: 2026-12-19 (Godot 4.8 and Chromium through Playwright run in the tests; the
-  Unity and Unreal bridges follow the documentation and have not run against an editor).

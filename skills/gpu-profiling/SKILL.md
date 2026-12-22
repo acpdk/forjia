@@ -43,12 +43,9 @@ stutter (`loading-and-streaming`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and send the before-and-after captures to a
-fresh reviewer agent (autonomy contract in `game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and send the before-and-after captures to a fresh reviewer agent
+(autonomy contract in `game-orchestrator`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -124,12 +121,6 @@ fresh reviewer agent (autonomy contract in `game-orchestrator`).
 - Godot's local RenderingDevice compute is missing from RenderDoc → local devices are not
   captured → profile compute on the main device.
 
-## Explain to the user
-
-"I measured how long the graphics card spends on each part of a frame, on each of your
-devices, instead of guessing. A script compares those times against the budget for each
-device, I changed the one thing that cost the most, and measured again to prove it helped."
-
 ## Resources
 
 - `assets/gpu-budget.json`: frame and pass budgets per device; edit the pass names to match
@@ -138,28 +129,12 @@ device, I changed the one thing that cost the most, and measured again to prove 
 - `scripts/gpu_frame_check.py`: run on every capture set.
 - `references/tools.md`: read when choosing a tool for a device or engine and finding pass
   timings in it.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `performance-optimization`: CPU versus GPU triage and CPU-side fixes.
-- `performance-budgets`: the frame and memory budgets.
-- `engine-optimization`: engine settings, LOD and culling.
 - `toon-shading`, `water-shaders`, `raymarching-sdf`, `compute-shaders`: effects whose cost
   this measures.
 - `unity-shaders`, `unreal-materials`, `threejs-tsl`, `godot-shaders`: where shader fixes are
   made.
 - `platform-profile`: the devices and their base resolutions.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- RenderDoc documentation (supported APIs and platforms, event timings):
-  https://renderdoc.org/docs/
-- Microsoft PIX on Windows documentation: https://devblogs.microsoft.com/pix/documentation/
-- Android GPU Inspector documentation: https://developer.android.com/agi
-- Apple, "Metal debugger" and "Analyzing your Metal workload" (Xcode GPU frame capture).
-- Godot documentation, The Profiler and the Visual Profiler; Unity manual, Frame Debugger and
-  the GPU Usage Profiler module; Unreal Engine documentation, `stat gpu`, `ProfileGPU` and
-  Unreal Insights.
-- Headroom, soak length and capture counts are common practice.
-- Last verified: 2026-12-19. `gpu_frame_check.py` is tested on fixtures.

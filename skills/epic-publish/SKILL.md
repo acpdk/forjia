@@ -39,15 +39,10 @@ through the Developer Portal. The outcome is the game released and a filled
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`). The account, fee, agreement, payout details and every portal click stay
-the person's: prepare them as the plan's `store-page` task and never wait on them.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person. The account, fee, agreement, payout details and every portal
+click stay the person's: prepare them as the plan's `store-page` task and never wait on them.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -131,30 +126,12 @@ the person's: prepare them as the plan's `store-page` task and never wait on the
 - **Review rejects for missing achievements** → the game has them on Steam → add Epic achievements.
 - **Secret committed** → anyone can upload builds → rotate the credentials in the portal.
 
-## Explain to the user
-
-"I prepared the Epic store page, the age-rating answers, and the exact command that uploads the
-game. Epic needs you for the account, the fee per game and the agreement. I'll upload the build,
-you or a tester install it with a test key to check it starts, and then Epic reviews it before
-you choose the release date."
-
 ## Resources
 
 - [BuildPatchTool upload](references/buildpatchtool-upload.md): read at steps 4 to 6. The
   upload pattern with every argument, a CI wrapper, test keys and the log template.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `steam-publish`, `gog-publish`, `itch-publish`: the same build on other PC stores.
-- `build-and-ship`: the Windows and Mac builds, signing and manifests.
-- `store-listing`: page text and art; `release-checklist`: stores, price, ratings.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Epic Games Store, self-publishing tools (ratings, achievements, crossplay, 88 %): https://store.epicgames.com/news/epic-games-store-launches-self-publishing-tools-for-game-developers-and-publishers
-- Epic Games Store, revenue share update (first USD 1 million, Epic First Run): https://store.epicgames.com/news/epic-games-store-updates-revenue-share-keep-100-of-the-first-1m-per-product-per-year
-- Game Developer, Epic Games Store self-publishing (USD 100 fee): https://gamedeveloper.com/business/epic-games-store-now-lets-developers-publish-their-own-games
-- Epic Developer Portal and BuildPatchTool documentation: https://dev.epicgames.com/docs/epic-games-store
-- Epic forums, BuildPatchTool arguments and errors: https://forums.unrealengine.com/t/buildpatchtool-cant-get-uploadbinary-or-listbinaries-working/1884089
-- Last verified: 2026-12-19. Epic's portal documentation needs a sign-in; prefer the template the portal shows.

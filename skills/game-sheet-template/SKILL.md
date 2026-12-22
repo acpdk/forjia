@@ -39,14 +39,9 @@ milestone planning and cutting (`scope-and-milestones`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -127,13 +122,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Exit criteria "polished"** → nobody can check it → numbers, counts, or a playtest result.
 - **Copying the example's numbers** → wrong targets → derive from this game's targets and scope.
 
-## Explain to the user
-
-"I wrote a one-page rulebook for your game: the three qualities we will never sacrifice, in
-order, the things that must never happen to a player (like losing a save), and how we will know
-each stage is finished. Every AI that works on the game reads it first, so decisions stay
-consistent with what you want."
-
 ## Resources
 
 - [game sheet template](assets/game-sheet.md): copy at step 1.
@@ -141,18 +129,4 @@ consistent with what you want."
 - [guarantee catalogue](references/guarantees.md): guarantees by game type with the test that proves each. Read at step 4.
 - [project skill template](assets/method-skill.md): optional step 11.
 - `scripts/check_sheet.py`: completeness and links. `--help`, `--json`; exit 0 complete, 1 problems, 2 bad input.
-
-## Related skills
-
-- `gamedev-method`: the general method the sheet specialises.
-- `design-pillars`: finding experiential pillars.
-- `scope-and-milestones`: phases and exit criteria.
-- `gamedev-start`: the answers this sheet starts from.
-- Upstream `game-docs`: the GDD and feature notes.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Derived from the method in `gamedev-method` (pillars, guarantees linked to tests, zones,
-  reference environment, phases with exit criteria, fixed metrics).
-- Last verified: 2026-12.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.

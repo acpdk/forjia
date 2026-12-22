@@ -3,7 +3,7 @@ name: save-systems
 description: >
   Engine-neutral save and load with Godot and Python code: what to serialize, slots and autosave,
   atomic writes and versioned migration. Use for save/load or a continue button, or saves that
-  corrupt after a crash or break after a patch. Not for Roblox DataStores (`roblox-datastores`),
+  corrupt after a crash or break after a patch. Not for
   data assets (`godot-resources`, `unity-scriptableobjects`) or genre save screens (`rpg`,
   `visual-novel`).
 ---
@@ -21,7 +21,7 @@ versioning, slots and location. Genre skills decide what goes in it.
 - Save slots, quicksave, autosave, crash-safe writes, backups.
 - Old saves failing after a code or content change.
 
-**Not this skill:** Roblox cloud persistence (`roblox-datastores`), the data model itself
+**Not this skill:** the data model itself
 (`godot-resources`, `unity-scriptableobjects`), rebinding data shape (`input-systems`), save
 screens and rollback in a visual novel (`visual-novel`).
 
@@ -218,7 +218,6 @@ Point `res://save.gd` at the game's own save script. The truncated file makes Go
 
 ## Related skills
 
-- `roblox-datastores`: cloud persistence, request limits, session locking.
 - `godot-resources`, `unity-scriptableobjects`: the data model you serialize.
 - `procedural-gen`: saving the seed and generator version instead of the world.
 - `rpg`, `survival-crafting`, `visual-novel`: what each genre puts in the save.
@@ -240,4 +239,4 @@ Last verified: 2026-11-11.
 ---
 
 Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
-(Apache-2.0). Changes: ForjIA companions added.
+(Apache-2.0). Changes: ForjIA companions added, renamed links.

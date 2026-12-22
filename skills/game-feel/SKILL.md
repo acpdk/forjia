@@ -41,14 +41,9 @@ mixing the sounds (`audio-mix`); particle authoring (`vfx`); physics stability (
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -138,13 +133,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Time scale does not slow audio** in Godot or Unity → a long freeze plays the impact over a still
   frame → keep stops short.
 
-## Explain to the user
-
-"I made the controls forgiving in a way players don't notice: a jump pressed a moment early or just
-after leaving a ledge still works. Every hit now has a short pause, a sound and a flash scaled to
-how big it is, so big moments feel big. Screen shake and flashing can be turned down in settings for
-players who find them uncomfortable."
-
 ## Resources
 
 - [Timing windows](references/timing-windows.md): read at step 2 for buffering, coyote time,
@@ -153,31 +141,14 @@ players who find them uncomfortable."
   easing, the feedback menu and per-engine bindings.
 - [Feel spec template](assets/feel-spec.json): copy at step 7.
 - `scripts/check_feel.py`: run at step 7. `--help`, `--json`; exit 0 pass, 1 problems, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `input-systems`, `platformer` (upstream): action maps, rebinding and jump arcs this sits on.
-- `camera-systems` (upstream): owns the camera; this skill writes only the shake offset.
-- `combat-design`: enemy telegraphs and damage; hit feedback is tiered here.
 - `animation`: anticipation and follow-through poses; `vfx`: particle bursts; `audio-mix`: impact sounds.
 - `accessibility`: the comfort options are on its basic checklist.
 - `ui-art-direction`: menu motion, transitions and UI sounds; `settings-and-options`: the
   settings screen that holds the shake slider.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Swink, S. *Game Feel: A Game Designer's Guide to Virtual Sensation*. Morgan Kaufmann, 2008.
-- Pichlmair, M., Johansen, M. "Designing Game Feel: A Survey", IEEE Transactions on Games, 2021
-  (arXiv:2011.09201): Swink's definition and his three time thresholds for real-time control.
-- kindatechnical, "Input buffering, coyote time and game feel":
-  https://kindatechnical.com/game-development/input-buffering-coyote-time-and-game-feel.html
-- Eiserloh, S. "Math for Game Programmers: Juicing Your Cameras With Math", GDC 2016 (trauma shake).
-- WCAG 2.2 SC 2.3.1: https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html
-- Xbox Accessibility Guideline 118: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/118
-- Upstream `game-feel` skill, awesome-gamedev-agent-skills (Apache-2.0): tiers and feedback bundles,
-  rewritten here.
-- Last verified: 2026-12-17.
 
 ---
 

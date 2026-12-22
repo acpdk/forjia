@@ -39,14 +39,9 @@ audio scripting (engine skills).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -153,13 +148,6 @@ about 200 KB each even when idle.
 - **No sound at all in the browser** → the `AudioContext` stays suspended until a user gesture →
   resume it on the first input; the bot's first action is a real input event.
 
-## Explain to the user
-
-"I imported every sound with settings that suit how it is used: short effects load ready to play
-instantly, music streams from disk so it doesn't fill memory, and sounds placed in the world are
-mono so they move around you correctly. A checker went through every file first and I fixed
-the ones that would have imported badly."
-
 ## Resources
 
 - [engine settings](references/engine-settings.md): read at steps 3–6; per-engine import fields,
@@ -168,24 +156,11 @@ the ones that would have imported badly."
 - `scripts/audio_import_plan.py`: probe, classify, recommend and flag; `--engine`, `--spatial-prefixes`.
 - `scripts/check_audio_map.py`: `plan`, `files`, `play`; the audio map and the bot proof (step 8).
 - [audio map example](assets/audio-map.json): the format of step 8.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `loading-and-streaming`: load times and hitches that audio load types affect.
 - `spatial-audio`: 3D emitter settings after import.
 - `voice-and-dialogue-audio`: voice files, subtitle cues and lip sync data.
-- `audio-sfx`: processing, naming, variations.
-- `music-production`: loops, stems, `loop_check.py`.
-- `adaptive-music`: how cues switch and layer.
-- `audio-mix`: buses, ducking, loudness targets.
 - Engine skills: audio nodes/components and scripting.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Godot audio import (formats, sizes, Quite OK Audio default, loop modes, Loop Offset, BPM): https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_audio_samples.html
-- Unity Audio Clip import settings (load types, compression formats, Force To Mono, 200 KB streaming overhead): https://docs.unity3d.com/Manual/class-AudioClip.html
-- Unreal audio import (formats .wav .ogg .flac .aif .opus .mp3; 16/24-bit; 16-bit recommended): https://dev.epicgames.com/documentation/en-us/unreal-engine/importing-audio-files
-- Unreal Sound Wave loading behaviour (Retain On Load, Prime On Load, Load On Demand, Force Inline): https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/ESoundWaveLoadingBehavior
-- Unreal audio stream caching: https://dev.epicgames.com/documentation/unreal-engine/an-overview-of-audio-stream-caching-in-unreal-engine
-- Last verified: 2026-12.

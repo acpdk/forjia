@@ -4,7 +4,7 @@ description: >
   Engine-neutral physics tuning with Godot checks: fixed timestep and interpolation, CCD against
   tunnelling, damping, solver iterations and collision layer matrices. Use when bodies jitter,
   fast objects pass through walls or physics feels floaty or wrong. Not for engine physics APIs
-  (`godot-physics`, `unity-physics`, `roblox-physics`, `phaser-arcade-physics`) or jump feel
+  (`godot-physics`, `unity-physics`) or jump feel
   (`platformer`).
 ---
 
@@ -13,7 +13,7 @@ description: >
 Most "bad physics" is a mismatch between the fixed-rate simulation and the variable-rate render
 loop, or untuned CCD, mass, damping and layer settings. This skill owns those engine-neutral
 decisions and the checks that prove them. The engine's bodies, callbacks and settings come from
-`godot-physics`, `unity-physics` or `roblox-physics`; load both when tuning inside an engine.
+`godot-physics` or `unity-physics`; load both when tuning inside an engine.
 
 ## When to use
 
@@ -22,7 +22,7 @@ decisions and the checks that prove them. The engine's bodies, callbacks and set
 - Deciding what runs in the fixed step and what in the render frame, and how to interpolate.
 - Tuning gravity, mass, damping, restitution, solver iterations, sleeping and the layer matrix.
 
-**Not this skill:** engine API (`godot-physics`, `unity-physics`, `roblox-physics`), character
+**Not this skill:** engine API (`godot-physics`, `unity-physics`), character
 controller code (`godot-2d-movement`), jump arcs and forgiveness windows (`platformer`), camera
 smoothing (`camera-systems`), CPU cost of the simulation (`performance-optimization`).
 
@@ -215,7 +215,7 @@ is reading the frame `dt`.
 
 ## Related skills
 
-- `godot-physics`, `unity-physics`, `roblox-physics`: engine bodies, colliders and callbacks.
+- `godot-physics`, `unity-physics`: engine bodies, colliders and callbacks.
 - `platformer`: jump arcs, coyote time and jump buffering on top of this tuning.
 - `camera-systems`: following an interpolated body without jitter.
 - `performance-optimization`: when the physics step itself is too slow.
@@ -232,3 +232,8 @@ Last verified: 2026-11-11.
 - Unity 6.3: interpolation takes control of the transform and needs `Physics.SyncTransforms`
   after a direct write
   (https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/rigidbody/interpolation).
+
+---
+
+Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
+(Apache-2.0). Changes: renamed links.

@@ -75,6 +75,16 @@ def test_decision_points_need_a_table_that_names_decision_cards(tmp_path, forjia
     assert "no-one-shot: '## Decision points' must say what happens in a one-shot run" in problems
 
 
+def test_sources_inside_a_forjia_skill_are_refused(tmp_path, forjia):
+    root = tmp_path / "skills"
+    write_skill(root, "cited", body=GOOD_BODY.replace("See [the guide](references/guide.md).",
+                                                      "## Sources\n- https://example.org"))
+    code, envelope = forjia("skills", "validate", "--dir", root, "--strict")
+    assert code == 1
+    assert "move '## Sources' to references/skill-sources.md" in "\n".join(
+        envelope["data"]["problems"])
+
+
 def test_catalog_preserves_fields_and_adds_new(tmp_path, forjia):
     root = tmp_path / "skills"
     write_skill(root, "alpha")

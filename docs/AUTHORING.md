@@ -58,10 +58,11 @@ Use these sections in this order. Omit a section only when it cannot apply.
    changes what the player sees, hears or feels, or the project's size, time or money; never
    engine versions, file formats, folder layout or code structure. "Ask when" names a real
    Workflow step. The section names `decision-cards` and holds the table; the validator checks
-   both. Under the paragraph that names `decision-cards`, say what happens in a one-shot run
-   (`collaboration.mode: oneshot` or `phased`): nothing is asked after the kickoff, the recommended option
-   is taken and recorded with `"auto": true`, and steps that wait on the person go to a reviewer
-   agent or a bot run. The validator checks that the section mentions one-shot runs.
+   both. Open the section with these words, which `decision-cards` and the autonomy contract of
+   `game-orchestrator` explain in full: "Decision cards (`decision-cards`). One-shot or phased
+   run: ask none; take the option the brief or pillars imply, else the recommended one, and record
+   it with `"auto": true`. A reviewer agent or a bot run stands in for the person." Add only what
+   is different in this skill. The validator checks that the section mentions one-shot runs.
 5. `## Workflow`: numbered steps. Each step is an action, not an essay. Give the `forjia` command or
    the script path wherever one exists.
 6. `## Defaults`: concrete numbers and choices a professional would start from (timings, budgets,
@@ -72,11 +73,14 @@ Use these sections in this order. Omit a section only when it cannot apply.
    artifact (a render, a report, a compiled graph, a log), never by the model's own opinion.
    Give the command that produces the artifact and what a pass looks like.
 9. `## Gotchas`: symptom → cause → fix. This is where the mistakes a model makes by default go.
-10. `## Explain to the user`: two or three sentences of plain language the agent can adapt to tell
-   a non-expert what was done and why it matters, said in the person's language.
-11. `## Resources`: each reference and script, with when to read or run it.
-12. `## Related skills`: each neighbour and what it owns.
-13. `## Sources`: the published references the defaults and rules come from.
+10. `## Resources`: each reference and script, with when to read or run it.
+11. `## Related skills`: only a neighbour the body has not named yet, and what it owns. Omit the
+   section when "Not this skill" and the workflow already name them all.
+
+The published references behind the defaults and rules go in `references/skill-sources.md`, not in
+`SKILL.md`: a worker pays for every word of `SKILL.md` on every task, and needs a source only to
+check or update a number. How to tell the person what was done is one rule for every skill
+(`gamedev-method`, Language), so a skill has no section for it unless it must say something special.
 
 ## Writing rules
 
@@ -86,8 +90,13 @@ Use these sections in this order. Omit a section only when it cannot apply.
   decisions it gets wrong.
 - Never invent APIs, numbers or sources. If a value is a convention rather than a published
   figure, say "common practice".
-- Version-sensitive facts go in a dated `Last verified` line inside `## Sources`.
+- Version-sensitive facts go in a dated `Last verified` line in
+  `references/skill-sources.md`.
 - Keep project data out: no personal names, machines, paths or private project details.
+- Say each rule once. A rule that every task needs lives in the role briefs or in one skill; the
+  others name that skill.
+- When only some tasks need a part (making a plan, not building to it), put it in a reference and
+  open the skill with a table that says who reads it (`game-soul`, `platform-profile`).
 - Reference files over 100 lines start with a contents line. References do not link to each other.
 
 ## Validation

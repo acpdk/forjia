@@ -40,13 +40,11 @@ dispatch; the spectrum maths is in Tessendorf's notes).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option. Show a calm and a rough capture per option when cheap.
+Decision cards (`decision-cards`). Show a calm and a rough capture per option when cheap.
 
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-option the art direction or the style bible implies, else the recommended one, and record it
-with `"auto": true`. Any look at captures that waits on the person goes to a fresh reviewer
-agent (autonomy contract in `game-orchestrator`).
+One-shot or phased run: ask none; take the option the art direction or the style bible implies,
+else the recommended one, and record it with `"auto": true`. Any look at captures that waits on the
+person goes to a fresh reviewer agent (autonomy contract in `game-orchestrator`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -129,40 +127,16 @@ agent (autonomy contract in `game-orchestrator`).
 - Water draws over particles or under fog → render queue and blending → transparent queue,
   depth write off, fog applied in the water shader.
 
-## Explain to the user
-
-"I built the water from a few overlapping waves that move at real speeds for their size, plus
-fine ripples, so it never repeats in an obvious way. It gets darker with depth, softly fades
-and foams at the shore, and a check makes sure the waves can never fold into impossible
-shapes."
-
 ## Resources
 
 - `assets/waves.json`: a calm harbour wave set to start from.
 - `scripts/gerstner_check.py`: run after any change to the waves; prints speeds and periods.
 - `references/water-recipes.md`: read when writing the shader: Gerstner vertex code with
   normals, the surface fragment with depth, fresnel and foam, a Godot version and toon water.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `shader-programming`: fresnel, spaces and porting.
 - `toon-shading`: bands and outlines when the family is toon or cartoon.
 - `godot-shaders`, `unity-shaders`, `unreal-materials`, `threejs-tsl`: engine syntax.
-- `compute-shaders`: FFT oceans and wave simulation buffers.
-- `vfx`: splashes, spray and wakes.
-- `physics-tuning`: buoyancy on the same waves.
-- `gpu-profiling`: the cost of the water pass.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Mark Finch, "Effective Water Simulation from Physical Models", GPU Gems 1, chapter 1 (NVIDIA,
-  2004): Gerstner waves, the Q steepness limit, normals from derivatives.
-- Jerry Tessendorf, "Simulating Ocean Water" (SIGGRAPH course notes, 2001): dispersion
-  relation, FFT oceans.
-- Stokes limiting wave steepness H/L ≈ 0.142 (Michell, 1893).
-- Christophe Schlick, "An Inexpensive BRDF Model for Physically-based Rendering" (1994):
-  fresnel approximation.
-- Mesh density, fade lengths and tiling are common practice.
-- Last verified: 2026-12-19. The GLSL in the reference compiles with glslangValidator 15.1.0;
-  the Godot shader compiles headless in Godot 4.5.1.

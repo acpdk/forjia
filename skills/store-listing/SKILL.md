@@ -38,14 +38,9 @@ skill sizes them), trailer editing (`cinematics-and-camera` for capture, a video
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -130,35 +125,9 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Mock-ups that are not in the game** → stores ask that images show the actual game → only
   real captures, with UI as it ships.
 
-## Explain to the user
-
-"I wrote the store text once and cut it to each store's limits, captured the screenshots from
-the finished build, and made the icon and banners at the exact sizes each store asks for. A
-script checked every limit, so the store won't bounce the page for a wrong size. Please look at
-the preview sheet and tell me if the name and the first screenshot sell the game."
-
 ## Resources
 
 - [listing template](assets/listing.json): copy at step 1; one block per store.
 - `scripts/check_listing.py`: run at step 6; `--store play|apple|steam` (repeatable), `--json`;
   exit 0 pass, 1 problems, 2 bad input. `--help` lists every check.
-
-## Related skills
-
-- `release-checklist`: which stores, price, date; calls this skill before any store page.
-- `steam-publish`, `itch-publish`, `google-play-publish`, `apple-publish`, `epic-publish`,
-  `gog-publish`: fill the page from this listing and upload the build.
-- `create-game-assets`, `art-2d`: painting or generating icons and capsules.
-- `localization`: translated page text.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Google Play, preview assets: https://support.google.com/googleplay/android-developer/answer/9866151
-- Google Play, store listing best practices: https://support.google.com/googleplay/android-developer/answer/13393723
-- App Store Connect, screenshot specifications: https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications
-- App Store Connect, app information: https://developer.apple.com/help/app-store-connect/reference/app-information/app-information
-- App Store Connect, platform version information: https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information
-- Steamworks, graphical assets: https://partner.steamgames.com/doc/store/assets/standard
-- Steamworks, library assets: https://partner.steamgames.com/doc/store/assets/libraryassets
-- Last verified: 2026-12-19. Stores change sizes; recheck the pages above before a launch.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.

@@ -42,13 +42,11 @@ editor scripting and packaging (`engine-unreal`, `unreal-packaging`), effect mat
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option. Material structure, switches and samplers are technical: decide
+Decision cards (`decision-cards`). Material structure, switches and samplers are technical: decide
 them with the Defaults.
 
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and send any look review to a fresh
-reviewer agent (autonomy contract in `game-orchestrator`).
+One-shot or phased run: ask none; take the recommended option, record it with `"auto": true`, and
+send any look review to a fresh reviewer agent (autonomy contract in `game-orchestrator`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -128,13 +126,6 @@ reviewer agent (autonomy contract in `game-orchestrator`).
   separate translucency settings → Single Layer Water, explicit translucency sort priority.
 - First-use hitch in builds → no PSO cache → bundle a recorded PSO cache.
 
-## Explain to the user
-
-"I built the game's materials around a few master materials that every object uses with its
-own settings, so the look stays consistent and changes are quick. A script checks each
-material stays within what each device can draw smoothly, and a cost view of every level
-shows nothing is unexpectedly expensive."
-
 ## Resources
 
 - `assets/material-budgets.json`: instruction budgets per device and blend mode.
@@ -142,27 +133,4 @@ shows nothing is unexpectedly expensive."
 - `scripts/material_budget.py`: run after adding or changing materials.
 - `references/material-library.md`: read when planning masters, writing a Custom node,
   exporting stats, or making post-process, decal and mobile variants.
-
-## Related skills
-
-- `engine-unreal`: editor scripting, captures and cooking.
-- `unreal-niagara`: particle materials and systems.
-- `toon-shading`, `water-shaders`, `raymarching-sdf`: effect recipes implemented here.
-- `shader-programming`: HLSL for Custom nodes.
-- `gpu-profiling`: `ProfileGPU`, Unreal Insights and pass budgets.
-- `loading-and-streaming`: PSO caches and first-use hitches.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Epic Games, Unreal Engine documentation: Instanced Materials, Material Functions, Material
-  Parameter Collections, Layered Materials, Custom Expressions, Single Layer Water, PSO
-  caching: https://dev.epicgames.com/documentation/unreal-engine
-- Sampler limit: the Shader Model 5 limit of 16 samplers per shader stage, reported by the
-  material compiler as "Shader is using too many samplers"; lifted by shared sampler
-  sources (Unreal Engine forum threads on the error).
-- Epic Games, Python API `MaterialEditingLibrary.get_statistics` and `MaterialStatistics`:
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/MaterialStatistics
-- Instruction budgets and switch counts are common practice.
-- Last verified: 2026-12-19. `material_budget.py` is tested on fixtures; the numbers come
-  from the editor's Stats panel.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.

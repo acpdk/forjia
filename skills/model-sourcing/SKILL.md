@@ -42,12 +42,9 @@ import presets and collision (`blender-to-engine`), 2D sprites (`art-2d`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always
-a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option
-the brief or the pillars imply, else the recommended one, and record it with `"auto": true`. The
-look is judged by a fresh reviewer and the soul guardian from captures, not by the person.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. The look is judged by a
+fresh reviewer and the soul guardian from captures, not by the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -174,13 +171,6 @@ look is judged by a fresh reviewer and the soul guardian from captures, not by t
 | A realistic model looks like plastic | Wrong or missing surface; no sky or shadows in the scene | Name the surface in `materials`; light it with a sky, a sun and shadows |
 | Walls fail `scenes` | Architecture made of boxes on purpose | List the file in `allowed_primitives` with the bible's rule |
 
-## Explain to the user
-
-"Every character and important object in your game is a real 3D model, not the engine's default
-boxes and capsules. I took each one from a free CC0 library when one fitted, made it with a
-Blender script, or built it with ForjIA's own generator when no tool was available, and a check
-refuses the build while any placeholder shape is still on screen."
-
 ## Resources
 
 - `scripts/check_model_map.py`: `plan`, `files` and `scenes`; `--help` for the map format.
@@ -203,36 +193,8 @@ refuses the build while any placeholder shape is still on screen."
 - [model kit spec](references/model-kit-spec.md): shapes, colours, joints, clips, and the checks
   before a model is done. Read before writing or changing a spec.
 - [model map format](assets/model-map-format.md): every field with an example. Read at step 1.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `free-assets`: searching and downloading CC0 models, and the ledger.
-- `blender-modeling`, `character-modeling`, `blender-rigging-anim`: models from Blender scripts.
-- `blender-to-engine`: export, import and collision.
-- `character-design`: the silhouette and proportions the model follows.
-- `game-soul`: the palette and shapes every model keeps.
 - `game-orchestrator`: the `model-map` task and the checks in the art and review tasks.
-
-## Sources
-
-- Khronos glTF 2.0 specification (skins, inverse bind matrices, animations, Y up, metres, +Z
-  front): https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html
-- Godot `PrimitiveMesh` classes (BoxMesh, CapsuleMesh, SphereMesh, CylinderMesh, PrismMesh,
-  TorusMesh): https://docs.godotengine.org/en/stable/classes/class_primitivemesh.html
-- three.js geometries (BoxGeometry, CapsuleGeometry, SphereGeometry, ...):
-  https://threejs.org/docs/#api/en/geometries/BoxGeometry
-- Unity `GameObject.CreatePrimitive`:
-  https://docs.unity3d.com/ScriptReference/GameObject.CreatePrimitive.html
-- Smooth minimum used by `blend`: https://iquilezles.org/articles/smin
-- Working order (parts, seeded build, preview of the exported file, repeat) shared with
-  https://github.com/Yuki001/game-dev-skills and https://github.com/img2threejs/img2threejs
-  (Apache-2.0); no code copied.
-- glTF metallic-roughness materials: Khronos glTF 2.0 specification, section 3.9.
-- MakeHuman base mesh, shapes, clothes and skins (CC0; its licence covers the exported models too):
-  http://www.makehumancommunity.org/wiki/FAQ:Can_I_create_a_commercial_closed_source_game_with_models_generated_by_MakeHuman%3F
-- Quaternius animated models (CC0): https://quaternius.com. Loop subdivision: C. Loop, "Smooth
-  Subdivision Surfaces Based on Triangles", University of Utah, 1987. Fur as shells: J. Lengyel and
-  others, "Real-Time Fur over Arbitrary Surfaces", 2001.
-- Last verified: 2026-12-22 (every person recipe and creature has no errors in the Khronos glTF
-  validator 2.0 and plays in three.js; none was opened in Godot, Unity or Unreal. Every recipe, in both finishes, passes the Khronos glTF validator 2.0
-  without errors and plays in three.js; make_model.py output was imported into Blender 5.3 on 2026-12-19).

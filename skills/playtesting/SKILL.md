@@ -37,14 +37,9 @@ tracking process and audits (`gamedev-method`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -130,14 +125,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **AI pass called a playtest** → a machine cannot tell confusion or fun → AI checks function;
   humans check experience.
 
-## Explain to the user
-
-"Before anyone played, I ran the game automatically to make sure nothing crashes and every scene
-shows correctly. Then a few people who had never seen the game played while we watched without
-helping, because that's the only way to see where real players get stuck. Here are the five most
-important problems, each with a recording timestamp, ranked by how badly and how often they
-happened."
-
 ## Resources
 
 - [Running sessions](references/running-sessions.md): read at steps 3–6 for recruiting, the
@@ -147,22 +134,10 @@ happened."
 - [Session plan](assets/session-plan.md), [observer sheet](assets/observer-sheet.md),
   [issue log](assets/issue-log.csv): copy per round to `docs/playtests/ROUND/`.
 - `scripts/check_report.py`: run at step 7. `--help`, `--json`; exit 0 pass, 1 problems, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `find-the-fun`: early prototype fun tests and the keep, change or kill gate.
-- `verify`: the run/capture/logs loop the AI smoke pass reuses.
 - `design-pillars`, `level-design`, `combat-design`, `ux-onboarding`, `ai-behavior-design`: the
   questions each session answers.
 - `accessibility`: include players with impairments; collect accessibility feedback.
-- `performance-budgets`: frame-time captures during the same build.
-- `gamedev-method`: bug tracking and fixing process.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Nielsen, J. "Why You Only Need to Test with 5 Users", 2000:
-  https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/
-- Hodent, C. *The Gamer's Brain*, CRC Press, 2017 (user research in games).
-- Drachen, A., Mirza-Babaei, P., Nacke, L. (eds.) *Games User Research*, Oxford University Press, 2018.
-- Last verified: 2026-12-17.

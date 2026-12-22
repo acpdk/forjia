@@ -41,12 +41,8 @@ build settings in depth (`lod-hlod`); the world's layout and points of interest
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and run the max-speed route of step 9 as a
-bot.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and run the max-speed route of step 9 as a bot.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -119,13 +115,6 @@ bot.
 - Distant world looks empty → nothing beyond the loading range → HLOD and always-loaded
   landmarks.
 
-## Explain to the user
-
-"The world is split into squares that load in the background as you approach and unload
-behind you, so you never see a loading screen. A script checked that even at top speed the
-next squares are ready in time and that the loaded ones fit in memory; far away you see
-simplified versions so the horizon is never empty."
-
 ## Resources
 
 - `assets/streaming.json`: example plan.
@@ -134,23 +123,8 @@ simplified versions so the horizon is never empty."
   load times change.
 - `references/streaming-recipes.md`: read when setting up World Partition, Unity additive
   scenes with Addressables, Godot threaded loading, origin rebasing or world-state persistence.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `loading-and-streaming`: load times, stutter, texture streaming.
 - `terrain-systems`, `vegetation-foliage`: what fills the cells.
-- `lod-hlod`: HLOD and LOD for the distance.
-- `save-systems`: the world-state file.
-- `level-design`: landmarks and routes.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Unreal Engine documentation, "World Partition" (cell size 12,800 cm and loading range
-  25,600 cm defaults, streaming sources, data layers, One File Per Actor):
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/world-partition-in-unreal-engine
-- Unreal Engine documentation, "Large World Coordinates".
-- Unity manual, "Addressables" and `SceneManager.LoadSceneAsync` with `LoadSceneMode.Additive`.
-- Godot documentation, "Background loading" and "Large world coordinates".
-- IEEE 754 single precision: 24-bit significand (spacing 2^-10 m between 8,192 and 16,384 m).
-- Last verified: 2026-12-19. `stream_plan.py` is tested on fixtures.

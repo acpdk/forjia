@@ -42,14 +42,9 @@ the full accessibility checklist (`accessibility`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -139,13 +134,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   with concrete styles and example games, plus "Other".
 - **Everything on screen all the time** → critical items lost in noise → contextual HUD.
 
-## Explain to the user
-
-"I organised the screen by importance: what you must never miss is big, clear and always in the
-same place; the rest appears only when it matters. Text is sized for playing on a TV, has strong
-contrast, and never relies on colour alone. Every menu works with a controller, and I checked the
-layout at several screen sizes."
-
 ## Resources
 
 - [HUD hierarchy](references/hud-hierarchy.md): read at steps 1–4 for priority, diegetic types,
@@ -154,30 +142,7 @@ layout at several screen sizes."
   engine, safe areas, focus navigation, the screen stack and event-driven HUD.
 - [HUD spec](assets/hud-spec.csv) and [screen flow](assets/screen-flow.md): fill at steps 6 and 9.
 - `scripts/check_hud.py`: run at step 9. `--help`, `--json`; exit 0 pass, 1 problems, 2 bad input.
-
-## Related skills
-
-- `platform-profile`: devices, resolutions and the UI size checks per device.
-- `menu-system`: menu screens, flow, back and focus rules, save slots.
-- `settings-and-options`: settings tabs, graphics presets, rebinding, persistence.
-- `ui-art-direction`: UI style guide, fonts, colours, states, motion.
-- `ux-onboarding`: what the UI teaches and when.
-- `accessibility`: text scaling, subtitles, colour-blind options, menu narration.
-- `localization`: string tables and text expansion inside the layout.
-- `game-feel`: UI pops and transitions.
-- `godot-ui-control` (upstream) and the engine skills: widget and focus APIs.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Xbox Accessibility Guidelines 101, 102, 103, 104, 112, 113:
-  https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/101 (and /102, /103, /104, /112, /113)
-- Game Accessibility Guidelines, basic: https://gameaccessibilityguidelines.com/basic/
-- WCAG 2.2 relative luminance and contrast ratio: https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio
-- Godot, Multiple resolutions: https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html
-- Upstream `game-ui-ux` skill, awesome-gamedev-agent-skills (Apache-2.0): scaling, safe area, focus,
-  screen stack and event-driven HUD, rewritten here.
-- Last verified: 2026-12-17.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ---
 

@@ -43,14 +43,10 @@ belongs to the skill named in its `skill` field (`level-design`, `combat-design`
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option. Show one example game per option from the catalogue.
+Decision cards (`decision-cards`). Show one example game per option from the catalogue.
 
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+One-shot or phased run: ask none; take the option the brief or pillars imply, else the recommended
+one, and record it with `"auto": true`. A reviewer agent or a bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -134,14 +130,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **A famous game mocked as the bad example** → tone → name the problem; the game is
   evidence.
 
-## Explain to the user
-
-"I checked your design against a list of lessons from well-known games: ideas that worked,
-like teaching through the first level, and mistakes that hurt games, like loot boxes or saves
-that lose progress. Each lesson comes with the game it comes from and a source. Where your
-design matched a known mistake, I suggested a fix; anything you chose to keep is written down
-with your reason."
-
 ## Resources
 
 - [Reading and applying lessons](references/reading-and-applying-lessons.md): read at
@@ -156,38 +144,9 @@ with your reason."
 - [The catalogue](assets/lessons.json): the data; edit only with a checked source.
 - `scripts/lessons.py`: `find`, `check`, `review`; `--json`; exit 0 ok, 1 problems, 2 bad
   input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `mechanics-design`: invents and specifies mechanics; this skill backs its options.
-- `find-the-fun`: prototypes and tests whether a mechanic is fun.
 - `fun-review`: cites these lessons in the core-loop card and the fun scores.
-- `design-pillars`: the pillars every lesson is checked against.
-- `level-design`: guidance, gating, pacing and environmental storytelling in detail.
-- `combat-design`: telegraphs, attack phases and difficulty numbers.
-- `economy-and-balancing`: currencies, sinks, loot and monetisation numbers.
-- `ux-onboarding`: the first hours and teaching plan.
 - `narrative-structure`: story shape; cutscene and branching choices.
-- `accessibility`: the full guideline checklist behind the accessibility lessons.
-- `playtesting`: proves a lesson works in this game.
-- `decision-cards`: how every question here is asked and recorded.
-
-## Sources
-
-The catalogue cites each source per lesson; the main ones are:
-
-- Developer accounts: Miyamoto on World 1-1 (Game Developer, 2015); Hayashida on
-  kishōtenketsu (Nintendo Life, 2012); Valve on Portal test chambers (Game Informer, 2010)
-  and on the Half-Life 2 design process (GDC slides); Team Meat's *Super Meat Boy*
-  postmortem (Game Developer, 2011); id Software, GDC 2018; Miyazaki (Game Informer, 2011).
-- Research: Chen, "Flow in Games", CACM 2007; Zagal, Björk, Lewis, "Dark Patterns in the
-  Design of Games", FDG 2013.
-- Regulators and platforms: Belgian Gaming Commission ruling (PC Gamer, 2018-04-25); UK
-  DCMS loot box response (2022-07-17); FTC Epic Games settlements (2022-12-19); App Store
-  guideline 3.1.1 (PC Gamer, 2017-12-21).
-- Accessibility: Game Accessibility Guidelines (basic and intermediate tiers); Naughty Dog
-  on *The Last of Us Part II* (PlayStation Blog, 2020).
-- Full list with URLs: [sources and further reading](references/sources-and-further-reading.md).
-- Last verified: 2026-12-17. Not verified, and marked `verified: false`: the World of Warcraft
-  rest-system article, the book-based lessons (Rogers, Adams and Dormans, Hodent) and
-  `unfair-hitboxes` (common practice; only its *Celeste* fix is sourced).

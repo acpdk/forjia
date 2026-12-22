@@ -39,15 +39,11 @@ Steam Deck compatibility (`steam-publish`); console performance work (`performan
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`). Applications, NDAs, devkit purchases and submissions stay the person's:
-prepare them as the plan's `store-page` task and never wait on a platform holder's answer.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person. Applications, NDAs, devkit purchases and submissions stay the
+person's: prepare them as the plan's `store-page` task and never wait on a platform holder's
+answer.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -122,31 +118,13 @@ prepare them as the plan's `store-page` task and never wait on a platform holder
 - **No time for resubmission** → launch date slips → plan a buffer for at least one round.
 - **Patch skipped certification** → it cannot ship → every patch goes through it.
 
-## Explain to the user
-
-"Consoles need permission first: you apply to Sony, Microsoft or Nintendo, sign their
-confidentiality agreement, and get development kits. I'll prepare the applications and keep the
-game easy to port. When their rules arrive, I'll turn each one into a check we run on every
-build, so the game passes their certification without surprises."
-
 ## Resources
 
 - [certification tracking](references/certification-tracking.md): read at steps 4, 6 and 8.
   How to record requirements, evidence per build, waivers and resubmissions.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `release-checklist`: the full launch list and its certification note.
-- `steam-publish`: Steam Deck compatibility review.
 - `game-sheet-template`: where requirement checks live as guarantees.
-- `performance-budgets`, `engine-optimization`: console frame and memory targets.
 - `input-systems`, `menu-system`, `save-systems`: the parts a port touches most.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Microsoft, publish your game (ID@Xbox): https://developer.microsoft.com/games/publish
-- PlayStation Partners: https://partners.playstation.net
-- Nintendo Developer Portal: https://developer.nintendo.com
-- International Age Rating Coalition: https://www.globalratings.com
-- Last verified: 2026-12-19. Programme terms change and are under NDA; ask the platform holder.

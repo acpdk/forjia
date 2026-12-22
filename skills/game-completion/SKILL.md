@@ -40,12 +40,8 @@ owes a small ending, not a missing one.
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always
-a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: the kickoff
-already settled the deliverable; take the recommended option for the rest and record it with
-`"auto": true`.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; the kickoff already settled
+the deliverable; take the recommended option for the rest and record it with `"auto": true`.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -122,12 +118,6 @@ The delivery gate (`release-checklist`) and `forjia flow` rerun the second check
 | The ending is reached and the game hangs on it | No state after the ending | Return to the title, the results or the world after the ending |
 | A tech demo grows menus and a story | Habit from full games | Build only `shows`; the plan has no other tasks |
 
-## Explain to the user
-
-"Before building I wrote down what you asked for and how it ends: how you win, how you lose and
-what you see at the end. The game is not finished until a test player goes from the title screen
-to that ending. If you wanted a demo or a technical test, I check only what that needs."
-
 ## Resources
 
 - `scripts/check_completion.py`: the contract and play checks, and the genre lists; `--help`.
@@ -135,15 +125,9 @@ to that ending. If you wanted a demo or a technical test, I check only what that
 - `assets/genre-pieces.json`: the pieces of 33 genres; read through `pieces`.
 - `references/deliverables.md`: read at step 1, to tell the four kinds apart.
 - `references/contract-format.md`: read at step 3, when filling the contract.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `gamedev-start`: asks or infers the deliverable. `endings`: what the ending says and shows.
-- `fun-review`: the core-loop card and its progression. `playthrough-bot`: routes and hooks.
 - `release-checklist`: the delivery gate. `prototype-fast`: how to build a prototype quickly.
-
-## Sources
-
-- The genre lists, times and counts are common practice, not published figures; correct them in
-  `assets/genre-pieces.json` when a project proves one wrong.
-- Planning the ending before the content: interviews in "The Art of Endings", cited in `endings`.

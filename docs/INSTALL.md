@@ -216,5 +216,6 @@ Then open your agent in an empty folder and say "I want to make a game about ...
 
 ## Updating
 
-Run the installer again. It reinstalls the toolkit and links any new skills; existing links and
+Run the installer again. It reinstalls the toolkit, links any new skills and removes the
+links of skills ForjIA no longer has (a copy you edited stays); existing links and
 the MCP entry are left as they are when they are already correct.

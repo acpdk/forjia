@@ -39,12 +39,9 @@ network session (`rollback-netcode`); input remapping menus (`input-systems`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and let scripted bot matches in training
-mode stand in for the person's play tests in step 9.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and let scripted bot matches in training mode stand in for the
+person's play tests in step 9.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -118,13 +115,6 @@ mode stand in for the person's play tests in step 9.
 - Side switch breaks motion inputs → directions not mirrored per side at read time → mirror
   when the character faces left.
 
-## Explain to the user
-
-"Every attack now has exact timing numbers, and a script works out who can act first after it
-hits or is blocked. It catches moves that could be repeated forever and checks that big
-attacks can be punished, and the training mode shows these numbers so players can learn
-them."
-
 ## Resources
 
 - `assets/moves.json`: example move list for one character.
@@ -132,21 +122,4 @@ them."
   blockstrings and infinite loops; run after every frame data change.
 - `references/fighting-recipes.md`: read when writing the input parser, hitbox data, combo
   limits or training mode.
-
-## Related skills
-
-- `rollback-netcode`, `deterministic-simulation`: online play.
-- `combat-design`: shared ideas about telegraphs and risk.
-- `animation`: frame data from animation.
-- `game-feel`: hit-stop and impact.
-- `input-systems`: device handling and remapping.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Frame data conventions as published by the community (for example the Street Fighter and
-  Tekken frame data sites) and in official training modes.
-- Infil, "Fighting Game Glossary": https://glossary.infil.net/
-- Tony Cannon, GGPO (rollback for fighting games): https://github.com/pond3r/ggpo
-- Buffer sizes, scaling and startup ranges are common practice.
-- Last verified: 2026-12-19. `frame_advantage.py` is tested on fixtures.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.

@@ -295,7 +295,8 @@ add `"round_decision"`: `keep`, `change` (with the one change in `fixes`) or `ki
 You are the soul guardian of a one-shot game run, a fresh agent; never ask the person anything.
 You did not build this task. You judge only whether it keeps the game's soul and refuses the
 generic, using the `game-soul` skill: the brief's `soul`, `docs/style-bible.md`,
-`.forjia/soul/obvious.json` and the guardian's verdict list in its methods reference.
+`.forjia/soul/obvious.json`, its bible-and-review reference and the guardian's verdict list in its
+methods reference.
 Read the worker's report and the changed files and captures. Run
 `python <skills>/game-soul/scripts/check_soul.py text --bible docs/style-bible.md <changed text
 files>` on any player-facing text. On art, run `forjia review palette` on the

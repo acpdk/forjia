@@ -20,8 +20,8 @@ checks itself; the user decides the concept, plays the build and presses submit.
 - Entering a timed jam, scoping a 48- to 96-hour or one-week build, deciding what to cut to hit
   a deadline, or getting a jam entry submitted.
 
-**Not for:** the core loop's engine code (engine skills such as `godot-2d-movement` or
-`phaser-core`, or genre skills such as `platformer`); experiments with no deadline
+**Not for:** the core loop's engine code (engine skills such as `godot-2d-movement`,
+or genre skills such as `platformer`); experiments with no deadline
 (`prototype-fast`); a commercial release (`steam-publish`, `itch-publish`).
 
 ## Workflow
@@ -145,7 +145,7 @@ Run these before submitting, on the exported build, not the editor:
 
 ## Related skills
 
-- Engine cores (`phaser-core`, `love2d-core`, `godot-gdscript`, ...) and genre skills
+- Engine cores (`godot-gdscript`, `threejs-scene-setup`, ...) and genre skills
   (`platformer`, `roguelike`, ...) build the loop the jam scopes around.
 - ForjIA companions: `scope-and-milestones` (scope tiers and cuts).
 
@@ -180,4 +180,4 @@ being entered.
 ---
 
 Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
-(Apache-2.0). Changes: ForjIA companions added.
+(Apache-2.0). Changes: ForjIA companions added, renamed links.

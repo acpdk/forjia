@@ -35,14 +35,9 @@ inside each craft skill), the full ship list (`release-checklist`), planning wha
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -167,23 +162,12 @@ and that nothing is called finished until the check passes.
 - `forjia digest log|tests`, `forjia shot reduce`, `forjia cache run`: the token-saving tools
   used at steps 4–8 (`docs/TOOLKIT.md` in the ForjIA repository lists every option).
 - `scripts/summarize_envelopes.py`: run at step 9. `--help`, `--json`, exits 0 pass / 1 fail / 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `gamedev-method`: what must be tested, audits, performance method.
-- `tool-setup`: missing tools (exit 3).
-- `release-checklist`: the full sign-off before shipping.
 - `playthrough-bot`: a bot plays a level through its controls and proves it can be finished.
 - `visual-review`: captures judged against the concept art and the style bible.
 - Engine skills (`engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`,
   `engine-cryengine`, `engine-threejs`): how each contract operation is implemented and its
   manual fallback.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- ForjIA engine contract and envelope: `docs/ENGINE-CONTRACT.md`, `docs/TOOLKIT.md` in this repository.
-- Godot command line (`--headless`, `--quit-after`): https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html
-- Unity command-line arguments (`-batchmode`, `-runTests`, `-logFile`): https://docs.unity3d.com/Manual/EditorCommandLineArguments.html
-- Unreal automation test framework: https://dev.epicgames.com/documentation/en-us/unreal-engine/automation-test-framework-in-unreal-engine
-- Last verified: 2026-12.

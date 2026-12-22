@@ -48,14 +48,9 @@ APIs (engine skills).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -153,36 +148,19 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   the near → step 8: volumetric and height fog, aerial perspective, warm practicals against
   cool ambient; the AAA score on atmosphere says how far it still is.
 
-## Explain to the user
-
-"I lit each scene so it feels the way you described and so your eye goes where the player needs
-to go: the goal gets the strongest light and a colour nothing else uses. A check on screenshots
-confirmed nothing important is lost in pure black or pure white."
-
 ## Resources
 
 - `assets/lighting-brief.md`: one per scene or level.
 - `scripts/value_report.py`: run on every key capture; `--out` writes the grayscale image.
 - `references/lighting-recipes.md`: read when choosing a lighting model per platform, building
   mood presets (dawn, noon, dusk, night, interior, horror) or calibrating exposure.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `level-design`: layout, landmarks and the path light must support.
-- `game-visuals`: renderer features, GI, reflections, weather looks.
 - `character-design`: rim light and value gradient on characters.
 - `cinematics-and-camera`: lighting per shot.
-- `vfx`: emissive effects that interact with exposure.
-- `shader-programming`: custom lighting models.
 - `toon-shading`: banded light and outlines for toon and cartoon families.
 - `color-theory`: the palette and colour script the light temperatures carry.
 - `color-grading-and-post`: the grade and post stack applied after lighting.
 - `cinematography`: exposure, lenses and depth of field per shot.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Three-point lighting, key-to-fill ratios and colour temperatures are common practice in film and
-  photography, not game-specific published figures.
-- Value thresholds are this skill's starting points (common practice).
-- Last verified: 2026-12-17.

@@ -39,12 +39,8 @@ layout and guidance (`level-design`); camera rig code (`camera-systems`); networ
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and let AI-only races stand in for the
-person's laps in step 9.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and let AI-only races stand in for the person's laps in step 9.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -116,12 +112,6 @@ person's laps in step 9.
 - Feels slow at 200 km/h → nothing near the camera, narrow field of view → roadside objects,
   wider field of view at speed, audio.
 
-## Explain to the user
-
-"Each track is checked by a script so every corner is drivable, no part is too narrow and
-players can't skip part of a lap. The computer drivers follow a racing line with small human
-mistakes, and the race stays close without secretly slowing down your car."
-
 ## Resources
 
 - `assets/track.json`: example closed track centreline with width and checkpoints.
@@ -129,21 +119,10 @@ mistakes, and the race stays close without secretly slowing down your car."
   estimate; run after any change to a track.
 - `references/racing-recipes.md`: read when computing racing lines, writing AI drivers,
   catch-up, ghosts or kart items.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `vehicle-physics`: the cars.
-- `level-design`: sightlines and landmarks along the track.
 - `camera-systems`, `game-feel`: chase camera and speed effects.
 - `deterministic-simulation`: input-based ghosts and replays.
 - `pathfinding`: off-track AI navigation.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- FIA International Sporting Code, Appendix O (circuit width requirements).
-- Brian Beckman, "The Physics of Racing" series (cornering, grip).
-- Gari Biasillo, "Representing a Race Track for the AI" and "Racing AI Logic", *AI Game
-  Programming Wisdom*, 2002.
-- Lap lengths, checkpoint spacing and catch-up ranges are common practice.
-- Last verified: 2026-12-19. `track_check.py` is tested on fixtures.

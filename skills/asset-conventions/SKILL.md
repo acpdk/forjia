@@ -35,14 +35,9 @@ scope (`scope-and-milestones`), Git LFS installation (`tool-setup`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -137,34 +132,9 @@ importers convert meters to centimeters.
 - **Non-power-of-two UI art blurs or wastes memory** → mipmaps or compression on odd sizes → use powers of two
   or atlases; disable mipmaps for UI.
 
-## Explain to the user
-
-"I set the project's measuring rules: one unit is one meter, and every file follows a naming
-pattern like T_Lantern_BaseColor, so any tool or person can tell what a file is. Original art
-files are kept separate from the copies the game uses, and large files are stored with Git LFS
-so the project history stays fast."
-
 ## Resources
 
 - [naming](references/naming.md): prefixes, suffixes, name grammar per engine. Read at step 4 or when the check fails.
 - [folder layout](references/folder-layout.md): folders per engine, source vs exported. Read at step 2.
 - `scripts/check_names.py`: naming check. `--help`, `--json`; exit 0 pass, 1 problems, 2 bad input.
-
-## Related skills
-
-- `tool-setup`: Blender units, Git LFS, `.gitattributes`.
-- `blender-to-engine`, `textures-to-engine`, `audio-to-engine`: exports and imports.
-- `asset-production-plan`: which assets exist, their state and licences.
-- `verify`: capture and asset checks.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Khronos glTF 2.0 specification (units, axes, PBR channels, colour spaces): https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html
-- Epic, recommended asset naming conventions: https://dev.epicgames.com/documentation/unreal-engine/recommended-asset-naming-conventions-in-unreal-engine-projects
-- Godot GDScript style guide (snake_case file names): https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html
-- Godot 3D import and coordinate system: https://docs.godotengine.org/en/stable/tutorials/3d/introduction_to_3d.html
-- Unity glTFast: https://docs.unity3d.com/Packages/com.unity.cloud.gltfast@latest
-- Unity HDRP mask map: https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@latest
-- Microsoft, texture block compression: https://learn.microsoft.com/en-us/windows/win32/direct3d11/texture-block-compression-in-direct3d-11
-- Last verified: 2026-12 (Epic naming page for Unreal 5.9).
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.

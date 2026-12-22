@@ -37,11 +37,9 @@ speech made while the game runs (`local-ai-runtime`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask nothing after the kickoff: take
-the brief's answer; with no answer do not use AI models, and record it with `"auto": true`.
+Decision cards (`decision-cards`). In a one-shot run (`collaboration.mode: oneshot` or `phased`)
+ask nothing after the kickoff: take the brief's answer; with no answer do not use AI models, and
+record it with `"auto": true`.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -112,12 +110,6 @@ The map is common practice (`assets/sound-worlds.json`). A model is used only wh
   accepts them and sets `HF_TOKEN`.
 - **AI use found at the store form** → nobody kept a list → the `.ai.json` files and `disclosure`.
 
-## Explain to the user
-
-"I chose the tools for your game's look and size. My own generators make the sounds that fit it,
-free recordings cover what must sound real, and AI models run on your computer only if you say yes.
-If any sound was made with AI, I give you the exact text for the store page."
-
 ## Resources
 
 - `scripts/audio_route.py`: the sound world and the source order; run at steps 1 and 2.
@@ -125,29 +117,10 @@ If any sound was made with AI, I give you the exact text for the store page."
   and 6. `ai_voice_worker.py` runs inside the voice models' environment.
 - [Open audio models](references/ai-models.md): read before step 2's card and before the first
   generation: licences, account steps, prompts, what to declare.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `audio-sfx`: the effects kit, the chip synthesiser and batch processing.
-- `music-production`: composed music, its chip and studio instruments, loops.
-- `voice-and-dialogue-audio`: line lists, babble voices, speech, consent.
-- `free-assets`: CC0 recordings and the ledger.
 - `art-style-profiles`: the style family this skill reads.
 - `audio-mix`: levels once everything is in the game.
 - `release-checklist`: the store's AI form.
-- `decision-cards`: how the one question here is asked.
-
-## Sources
-
-- Stable Audio 3 (models, hardware, command line, prompts):
-  https://github.com/Stability-AI/stable-audio-3 and its docs/guides/prompting.md
-- Stable Audio 3 Small SFX model card (training data, licence, gated access):
-  https://huggingface.co/stabilityai/stable-audio-3-small-sfx
-- Stability AI licence (USD 1M limit, registration, outputs): https://stability.ai/license
-- ACE-Step 1.5 (MIT, memory table, configuration file, disclaimer):
-  https://github.com/ACE-Step/ACE-Step-1.5, https://huggingface.co/ACE-Music/Ace-Step1.5
-- ACE-Step's unnamed training sources, independent review: https://themusic.tech/company/ace-step
-- Qwen3-TTS (Apache-2.0, voice design, languages): https://github.com/QwenLM/Qwen3-TTS
-- Kokoro-82M: https://huggingface.co/hexgrad/Kokoro-82M
-- Steamworks Content Survey (AI-made content): https://partner.steamgames.com/doc/gettingstarted/contentsurvey
-- Last verified: 2026-12-22, from these pages. The models were not run with their weights (debt D52).

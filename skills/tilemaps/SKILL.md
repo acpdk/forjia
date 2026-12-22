@@ -37,14 +37,9 @@ reads the map (engine skills, `godot-tilemap`, `unity-tilemap-2d` upstream).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -133,37 +128,14 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Tile ids belong to no tileset** → a tileset was removed or reordered → re-add it or use
   Map > Replace Tileset; `tmx_check.py` lists the ids.
 
-## Explain to the user
-
-"I built the level from tiles in Tiled, a free map editor, with the walls marked as solid and
-the enemies and pickups placed as objects the game can read. A checker confirmed the map has
-no broken tiles, and the export command turns it into a scene the engine loads directly. Here
-is a screenshot from the game."
-
 ## Resources
 
 - [editors](references/editors.md): read at steps 1–4 (Tiled terrain sets, collision, object
   types, JS extensions and the Godot 4 exporter's properties; LDtk as alternative).
 - `scripts/tmx_check.py`: step 5; `--require-layers`, `--max-tiles`, `--json`.
 - `scripts/tiled_export.py`: step 6; `--format`, `--tileset`, `--embed-tilesets`, `--dry-run`.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `level-design`: layout, pacing, guidance, gating.
-- `art-2d`: tilesets and their checks.
 - Engine skills: TileMap/Tilemap nodes, loading rooms, physics layers.
-- `verify`: captures and runs.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Tiled export and command line (`--export-map [format] <source> <target>`, `--export-tileset`,
-  `--embed-tilesets`, `--export-formats`; X server required on Linux, Xvfb suggested):
-  https://doc.mapeditor.org/en/stable/manual/export/ and `src/tiledapp/main.cpp` in https://github.com/mapeditor/tiled
-- Tiled Godot 4 export (short name `tscn`, `tilesetResPath`, `noExport`, `resPath`, limitations):
-  https://doc.mapeditor.org/en/stable/manual/export-tscn/
-- Tiled terrain sets: https://doc.mapeditor.org/en/stable/manual/terrain/
-- Tiled scripting: https://doc.mapeditor.org/en/stable/reference/scripting/
-- TMX format (tile flip flags): https://doc.mapeditor.org/en/stable/reference/tmx-map-format/
-- LDtk: https://ldtk.io/docs/
-- Last verified: 2026-12.

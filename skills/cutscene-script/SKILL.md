@@ -39,13 +39,9 @@ cameras and sequencers (`cinematics-and-camera`); ordinary conversations and bar
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a table read) is done by a fresh reviewer
-agent or a bot run instead (autonomy contract in `game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -121,33 +117,14 @@ agent or a bot run instead (autonomy contract in `game-orchestrator`).
 - Key information said while the player regains control → missed → say it before or show it on
   screen.
 
-## Explain to the user
-
-"I wrote the story scenes as a script, choosing for each one the most playable way to tell it:
-characters talk while you walk whenever possible, and cutscenes are short and can be skipped. A
-check makes sure every line matches the dialogue table used for voices and subtitles, and that
-no scene keeps the player waiting too long."
-
 ## Resources
 
 - `assets/scene.fountain`: starter script with every note in use.
 - `references/forms-and-pacing.md`: read at step 2 and step 3; forms, pacing, a before and after
   example.
 - `scripts/check_script.py`: run after every edit of a script.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `dialogue-writing`: voice, subtext and the line table format the script's lines use.
-- `storyboard-and-previs`: shots and animatic from the script.
 - `cinematics-and-camera`, `cinematography`: the in-engine sequence and the camera.
-- `voice-and-dialogue-audio`: recording the lines by id.
-- `narrative-review`: scores the writing and checks control loss in bot runs.
-- `endings`: the ending scenes.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Fountain screenplay format, https://fountain.io/syntax
-- Xbox Accessibility Guideline 109 (objective clarity),
-  https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/109
-- Last verified: 2026-12-19.

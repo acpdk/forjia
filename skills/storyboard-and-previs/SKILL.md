@@ -39,13 +39,10 @@ staging are found while they are cheap: in drawings, not in finished animation.
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option
-the brief or the shot list implies, else the recommended one, and record it with `"auto": true`.
-A viewing of the animatic that waits on the person goes to a fresh reviewer agent, which watches
-the panels in order and reports what it understood (autonomy contract in `game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+the shot list implies, else the recommended one, and record it with `"auto": true`. A viewing of
+the animatic that waits on the person goes to a fresh reviewer agent, which watches the panels in
+order and reports what it understood (autonomy contract in `game-orchestrator`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -124,12 +121,6 @@ the panels in order and reports what it understood (autonomy contract in `game-o
 - Board shows something the engine cannot do cheaply → expensive surprises → check heavy moments
   in previs early.
 
-## Explain to the user
-
-"Before building the scene, I drew it as a sequence of panels and timed them with the voices and
-music into a rough video. That lets us fix what is unclear or slow while it is still cheap. A
-check makes sure every line has time to be spoken and every cut has a reason."
-
 ## Resources
 
 - `assets/animatic.csv`: panel list template linked to the shot list.
@@ -137,21 +128,8 @@ check makes sure every line has time to be spoken and every cut has a reason."
   writes the ffmpeg input for the animatic video.
 - `references/editing-grammar.md`: read when choosing transitions, setting rhythm or fixing a
   scene that drags or confuses.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `cinematics-and-camera`: shot list, shot grammar and in-engine scene rules.
-- `cinematography`: lenses and camera moves for each panel.
-- `composition-and-framing`: framing each panel.
-- `dialogue-writing` and `voice-and-dialogue-audio`: the lines and temp voices.
 - `music-production` and `adaptive-music`: the cue the edit is timed to.
-- `art-2d` and `blender-modeling`: drawing boards or grey renders.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- FFmpeg documentation, concat demuxer (`ffconcat version 1.0`, `file`, `duration`).
-- Storyboards, animatics and previs as pre-production stages; cut motivation, match cuts and J
-  and L cuts: common practice in film and animation editing (see also Walter Murch, "In the
-  Blink of an Eye").
-- Last verified: 2026-12-18.

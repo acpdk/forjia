@@ -40,12 +40,8 @@ HLOD for distant clusters, and pop and triangle-density checks in captures.
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and let a reviewer agent judge the pop
-captures of step 7.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and let a reviewer agent judge the pop captures of step 7.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -110,13 +106,6 @@ captures of step 7.
 - Nanite enabled where unsupported → fallback meshes used unknowingly → check target platform
   support and fallback triangle counts.
 
-## Explain to the user
-
-"Objects now have simpler versions that swap in as they get smaller on screen, and far
-groups of buildings are merged into one simple model. That lets you see further without the
-frame rate dropping. A script checked that each simpler version really is simpler and swaps at
-the right size."
-
 ## Resources
 
 - `assets/lods.json`: example LOD table.
@@ -124,23 +113,8 @@ the right size."
   after adding meshes or changing switch sizes.
 - `references/lod-recipes.md`: read when setting LODs in Unreal, Unity, Godot or three.js,
   building HLOD, or baking impostors.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `terrain-systems`, `vegetation-foliage`: their own LOD systems.
-- `open-world-streaming`: HLOD per streaming grid.
 - `gpu-profiling`, `performance-budgets`, `engine-optimization`: measuring the gain.
-- `blender-modeling`: hand-made LODs.
-- `art-style-profiles`: triangle budgets per style family.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Unreal Engine documentation, "Static Mesh Automatic LOD Generation", "Hierarchical Level of
-  Detail" (World Partition HLOD) and "Nanite Virtualized Geometry".
-- Unity manual, "LOD Group".
-- Godot documentation, "Mesh level of detail (LOD)" and "Visibility ranges (HLOD)".
-- meshoptimizer: https://github.com/zeux/meshoptimizer
-- Kayvon Fatahalian et al., "Reducing Shading on GPUs using Quad-Fragment Merging", SIGGRAPH
-  2010 (quad shading cost of small triangles).
-- Last verified: 2026-12-19. `lod_check.py` is tested on fixtures.

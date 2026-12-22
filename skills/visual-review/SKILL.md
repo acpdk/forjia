@@ -42,13 +42,9 @@ texture budgets (`forjia review mesh|texture`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person is done by a fresh reviewer agent or a bot run instead
-(autonomy contract in `game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -163,19 +159,12 @@ and the scores will follow your references."
   step 3 when the review runs with `--target aaa`.
 - `forjia review visual` and `forjia review visual-verdict`: exit 0 pass, 1 problems, 2 bad
   input, 3 Pillow missing (`forjia[images]`).
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `game-soul`: the style bible and whether the game looks like another game.
 - `character-design`, `character-modeling`, `animation`: the sheets and fixes for pose and
   proportion failures.
 - `lighting-and-mood`, `color-grading-and-post`: fixes for lighting failures.
 - `art-style-profiles`: the style family the bible follows, its target (`style-targets.md`
   reference) and the AAA target (`aaa-target.md` reference) the scores are judged against.
-- `playthrough-bot`, `verify`: where the captures come from.
-
-## Sources
-
-- Luminance weights (Rec. 709): https://www.itu.int/rec/R-REC-BT.709
-- Claude image tokens (28x28-pixel patches): https://platform.claude.com/docs/en/build-with-claude/vision
-- Last verified: 2026-12-19.

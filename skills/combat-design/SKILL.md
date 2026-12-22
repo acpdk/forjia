@@ -39,14 +39,9 @@ XP and damage formulas of RPGs (`rpg` upstream).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -134,13 +129,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Recovery shorter than the enemy's punish window** → no risk → recovery must leave a window the
   enemy can punish, or the risk/reward collapses.
 
-## Explain to the user
-
-"I wrote combat as three tables: what each attack does and how long it takes, how tough each enemy
-is, and which enemies appear together. Enemies always wind up long enough for a player to react,
-with a sound and a pose for the big hits, so every death feels like the player's mistake and not the
-game's. A check confirms this every time we change a number."
-
 ## Resources
 
 - [Telegraphs and timing](references/telegraphs-and-timing.md): read at steps 1–4 for attack
@@ -151,25 +139,11 @@ game's. A check confirms this every time we change a number."
   [encounter table](assets/encounter-table.csv); copy to `data/combat/`.
 - `scripts/check_combat.py`: run at step 6 after every change. `--help`, `--json`; exit 0 pass,
   1 problems, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `mechanics-design`: verbs, choices and dominant strategies across the whole game.
-- `game-feel`: hit-stop, shake, flash and buffers for the player's verbs.
-- `ai-behavior-design`: what each role does between attacks; who holds attack tokens.
-- `level-design`: arena space (combat rooms ≥ 3–4 × capsule width) and pacing.
 - `animation`: poses that make windups readable.
-- `economy-and-balancing`: upgrades that change damage and HP over time.
-- `accessibility`: difficulty and assist options.
-- Upstream `game-ai`, `fps-shooter`, `rpg`: implementation and genre specifics.
 - `fighting-game`: frame data, frame advantage and combos; `ragdoll-physics` for hit
   reactions.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Swink, S. *Game Feel*, 2008 (responsiveness and anticipation).
-- Upstream `fps-shooter` and `rpg` skills, awesome-gamedev-agent-skills (Apache-2.0): time-to-kill
-  and damage-table framing, rewritten here.
-- Reaction and latency floors are common practice; measure latency per `game-feel`.
-- Last verified: 2026-12-17.

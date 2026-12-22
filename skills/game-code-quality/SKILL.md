@@ -39,14 +39,9 @@ API (`engine-godot`, `engine-unity`, `engine-unreal`, `engine-o3de`, `engine-cry
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -150,12 +145,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   Blueprints for content and tuning.
 - **Refactor and feature in one PR** → unreviewable → separate PRs (see `gamedev-method`).
 
-## Explain to the user
-
-"I kept the game's rules separate from the engine so they can be tested automatically, and put
-numbers like speed and damage in data files you can tweak without touching code. Small files and
-clear names mean any person or AI can pick the project up later without breaking things."
-
 ## Resources
 
 - [engine rules](references/engine-rules.md): Godot, Unity, Unreal, three.js and O3DE specifics. Read at step 4.
@@ -163,25 +152,9 @@ clear names mean any person or AI can pick the project up later without breaking
 - `scripts/check_code_size.py`: file and function size, ratchet baseline, per-frame smells in
   GDScript, JavaScript, TypeScript, C# and C++ (`js_functions.py` is its JavaScript and
   TypeScript reader). `--help`, `--json`, `--strict`; exit 0 pass, 1 problems, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `gamedev-method`: PR cycle, audits, CI, fix the class.
-- `performance-budgets`: budgets per platform and profiling.
 - `multiplayer-design`: authority and netcode architecture.
 - Engine skills: API details for each engine.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Godot best practices (scene organization, autoloads versus regular nodes, data preferences): https://docs.godotengine.org/en/stable/tutorials/best_practices/index.html
-- Godot GDScript style guide and static typing: https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html
-- Unity ScriptableObject: https://docs.unity3d.com/Manual/class-ScriptableObject.html
-- Unity assembly definitions: https://docs.unity3d.com/Manual/ScriptCompilationAssemblyDefinitionFiles.html
-- Unity garbage collection best practices: https://docs.unity3d.com/Manual/performance-garbage-collection-best-practices.html
-- Unity blog, "10000 Update() calls": https://unity.com/blog/engine-platform/10000-update-calls
-- Epic C++ coding standard: https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine
-- Epic, balancing Blueprint and C++: https://dev.epicgames.com/documentation/en-us/unreal-engine/balancing-blueprint-and-cplusplus-in-unreal-engine
-- gdtoolkit (GDScript linter and formatter): https://github.com/Scony/godot-gdscript-toolkit
-- three.js manual, how to dispose of objects: https://threejs.org/manual/#en/how-to-dispose-of-objects
-- Last verified: 2026-12.

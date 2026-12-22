@@ -36,14 +36,9 @@ story (`narrative-structure`), the plot and cast (`worldbuilding-and-story`), te
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -153,12 +148,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - Jokes pasted on every line → tone collapses → humour from character and situation, never on a
   serious beat (`references/dialogue-craft.md`, Humour).
 
-## Explain to the user
-
-"I wrote the dialogue so each character sounds like themselves, and every line has a permanent id
-so it can be voiced and translated later. I checked that every line fits on screen as a subtitle
-and reads at a comfortable speed."
-
 ## Resources
 
 - `assets/line-table.csv`: line table template with example lines and barks.
@@ -167,29 +156,14 @@ and reads at a comfortable speed."
 - `references/dialogue-craft.md`: read for subtext techniques, bark sets and context, conversations
   during play, callbacks, humour, choice wording and localisation notes.
 - `references/before-after.md`: read at step 3; default lines a model writes and their rewrites.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `voice-and-dialogue-audio`: recording or generating the written lines, lip sync and subtitle timing.
-- `dialogue-systems`: Ink, Yarn or JSON runtime, conditions, localisation ids in the engine.
-- `worldbuilding-and-story`: cast, themes and tone.
-- `narrative-structure`: where conversations branch.
 - `cutscene-script`: story scenes in screenplay form; its lines live in this table.
 - `game-text`: tutorial, item, quest and menu text in the same voice.
-- `narrative-review`: the quality score and the check for repeated lines in play.
 - `quest-design`: quest-giver lines and journal voice.
 - `localization`: string tables, translation workflow and language QA.
 - `accessibility`: subtitle presentation options and other player settings.
 - `audio-mix`: dialogue as the anchor of the mix.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Xbox Accessibility Guideline 104 (subtitles and captions),
-  https://devdocs.xbox.com/gaming/accessibility/xbox-accessibility-guidelines/104
-- Game Accessibility Guidelines, "If any subtitles / captions are used, present them in a clear,
-  easy to read way",
-  https://gameaccessibilityguidelines.com/if-any-subtitles-captions-are-used-present-them-in-a-clear-easy-to-read-way/
-- BBC Subtitle Guidelines (reading rate 160–180 words per minute),
-  https://www.bbc.co.uk/accessibility/forproducts/guides/subtitles/
-- Last verified: 2026-12-17.

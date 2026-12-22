@@ -40,12 +40,9 @@ Blender (`blender-rigging-anim`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and have a reviewer agent judge the stairs
-and slope captures of step 8.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and have a reviewer agent judge the stairs and slope captures of
+step 8.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -115,12 +112,6 @@ and slope captures of step 8.
 - Godot IK not applied → the modifier is not a child of the `Skeleton3D` or is inactive →
   check the modifier's parent and `active`.
 
-## Explain to the user
-
-"The character's feet now land on stairs and slopes instead of floating, and the hands hold
-things where they should. The game adjusts the legs and arms every frame on top of the normal
-animation; a script checked that the legs can reach your biggest steps."
-
 ## Resources
 
 - `assets/ik.json`: example leg file to copy to `docs/ik/<character>.json`.
@@ -128,24 +119,8 @@ animation; a script checked that the legs can reach your biggest steps."
   character or the level's step and slope limits change.
 - `references/ik-engines.md`: read when setting up IK nodes in Godot, Unity, Unreal or
   three.js, or writing a two-bone solver.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `animation`, `godot-animation`, `unity-animation`: base animation the IK adjusts.
-- `procedural-animation`: springs and procedural walks that feed IK targets.
-- `motion-matching`: picks animations; IK fixes contact after.
-- `ragdoll-physics`: physics-driven poses.
-- `level-design`: step heights and slopes the IK must handle.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Godot, "Inverse kinematics returns to Godot 4.6" (IKModifier3D, TwoBoneIK3D, FABRIK3D,
-  CCDIK3D, JacobianIK3D, SplineIK3D): https://godotengine.org/article/inverse-kinematics-returns-to-godot-4-6/
-- Unity Animation Rigging package manual (Two Bone IK, Multi-Aim, Rig Builder).
-- Unreal Engine documentation, "Control Rig", "IK Rig" and the Two Bone IK and Leg IK
-  Animation Blueprint nodes.
-- Andreas Aristidou and Joan Lasenby, "FABRIK: A fast, iterative solver for the Inverse
-  Kinematics problem", Graphical Models 73(5), 2011.
-- Last verified: 2026-12-19 against Godot 4.6 release notes. `ik_check.py` is tested on
-  fixtures.

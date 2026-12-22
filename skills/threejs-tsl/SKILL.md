@@ -29,7 +29,7 @@ tree, and browser captures from both backends. Targets three.js r187 (npm 0.187.
 
 **Not this skill:** renderer, camera and loop setup (`threejs-scene-setup`), built-in
 materials and lights (`threejs-materials-lighting`), loading models (`threejs-gltf-loading`),
-GLSL effect maths (`shader-programming`), PixiJS filters (`pixijs-rendering`).
+GLSL effect maths (`shader-programming`).
 
 ## Inputs
 
@@ -41,12 +41,9 @@ GLSL effect maths (`shader-programming`), PixiJS filters (`pixijs-rendering`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and send any look review to a fresh
-reviewer agent (autonomy contract in `game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and send any look review to a fresh reviewer agent (autonomy
+contract in `game-orchestrator`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -131,13 +128,6 @@ reviewer agent (autonomy contract in `game-orchestrator`).
 - A uniform changed every frame rebuilds the material → assigning a new node instead of
   `.value` → keep the node, change `.value`.
 
-## Explain to the user
-
-"I wrote the game's special effects in three.js's new shader system, which runs on the modern
-WebGPU graphics in browsers that have it and falls back automatically elsewhere. A scan checks
-nothing in the code still uses the old shader style that would vanish, and I captured the game
-in both modes to make sure it looks the same."
-
 ## Resources
 
 - `assets/toon-water.js`: a three-band toon material and a water colour as node materials;
@@ -149,26 +139,10 @@ in both modes to make sure it looks the same."
   must bring, wiring, tuning, path tracing, large levels, captures without a GPU, known traps.
 - `references/tsl-guide.md`: read when porting GLSL to TSL, writing compute or post nodes, or
   looking up node names.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `engine-threejs`, `threejs-scene-setup`: renderer setup, loop and captures.
-- `threejs-materials-lighting`: built-in materials and lights.
-- `shader-programming`: the maths behind effects and the GLSL side.
 - `toon-shading`, `water-shaders`, `raymarching-sdf`, `compute-shaders`: recipes this skill
   implements in TSL.
-- `web-game-playtest`: browser runs and captures.
-- `gpu-profiling`: browser GPU timing.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- three.js documentation, TSL (node functions, `compute`, `instancedArray`, `instanceIndex`,
-  control flow): https://threejs.org/docs/TSL.html
-- three.js wiki, "Three.js Shading Language" (imports, `Fn`, `uniform`, NodeMaterial slots,
-  `varying`): https://github.com/mrdoob/three.js/wiki/Three.js-Shading-Language
-- three.js r187 source: `renderAsync()` deprecated in r181, `PostProcessing` renamed
-  `RenderPipeline` in r183 (`src/renderers/common/Renderer.js`, `PostProcessing.js`).
-- Last verified: 2026-12-19 with three.js 0.187.0: `assets/toon-water.js` and the compute
-  example in the reference render in headless Chromium on the WebGL 2 backend (no GPU adapter
-  for WebGPU was available there).

@@ -42,14 +42,10 @@ runtime (`dialogue-systems`); frame budgets in general (`performance-budgets`); 
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot`) ask none of these. Take "No model" unless the
-brief asks for local AI by name, and record the choice with `"auto": true`. When the brief asks
-for it, take the recommended option of every other row. Any step that waits on the person (a
-listen or play test, a second reviewer) is done by a fresh reviewer agent or a bot run instead
-(autonomy contract in `game-orchestrator`).
+Decision cards (`decision-cards`). In a one-shot run (`collaboration.mode: oneshot`) ask none of
+these. Take "No model" unless the brief asks for local AI by name, and record the choice with
+`"auto": true`. When the brief asks for it, take the recommended option of every other row. A
+reviewer agent or a bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -149,14 +145,6 @@ listen or play test, a second reviewer) is done by a fresh reviewer agent or a b
   use restrictions → read the licence file and record it in the sheet.
 - **Player text kept in logs** → personal data stored without consent → log prompt ids only.
 
-## Explain to the user
-
-"Most players' computers have 16 GB of memory and an 8 GB graphics card that the game already
-uses, so a local AI has to be small, run on two processor threads and never decide anything that
-matters. I made it an optional extra that writes flavour text only, with a written line ready
-whenever it is slow, off or says something wrong, and I measured it on a weak machine so the game
-keeps its frame rate."
-
 ## Resources
 
 - [Hardware budget](references/hardware-budget.md): read at steps 2, 4 and 6 for the Steam
@@ -166,29 +154,4 @@ keeps its frame rate."
 - [Feature sheet template](assets/local-ai-sheet.md): copy at step 3 to `docs/local-ai.md`.
 - `scripts/check_ai_bench.py`: run at step 7 on `llama-bench -o json` output. `--help`, `--json`,
   `--min-tps`, `--max-threads`, `--max-model-mb`; exit 0 pass, 1 problems, 2 bad input.
-
-## Related skills
-
-- `voice-and-dialogue-audio`: voices made during development, including Kokoro and Chatterbox.
-- `dialogue-writing`: the written lines and variants every request falls back to.
-- `dialogue-systems`: the conversation runtime that calls the model or the fallback.
-- `performance-budgets`: frame-time captures with the AI on and off.
-- `settings-and-options`: the on/off setting and the note for machines below the minimum.
-- `release-checklist`, `steam-publish`: the live-generated AI disclosure.
-- `game-ai`, `ai-behavior-design`: decisions, which never go to the language model.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Steam Hardware Survey, November 2026, as reported by TechPowerUp, The FPS Review, Wccftech and
-  BudgetLoadout (links and figures in the hardware reference).
-- It's FOSS, CPU-only tests of small models on an Intel i5 laptop:
-  https://itsfoss.com/testing-local-llms-without-gpu
-- NobodyWho model selection and structured output:
-  https://nobodywho-ooo.github.io/nobodywho/model-selection/,
-  https://nobodywho-ooo.github.io/nobodywho/godot/chat/structured-output/
-- llama-bench options and JSON fields: https://www.mintlify.com/ggml-org/llama.cpp/api/tools/llama-bench
-- Steamworks Content Survey (live-generated AI and guardrails):
-  https://partner.steamgames.com/doc/gettingstarted/contentsurvey
-- Last verified: 2026-12-18 (Steam survey November 2026, NobodyWho v13.0.0, LLMUnity README,
-  llama-bench docs, Steamworks Content Survey).
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.

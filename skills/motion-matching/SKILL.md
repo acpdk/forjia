@@ -42,12 +42,9 @@ retargeting and rigging (`blender-rigging-anim`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and have a bot drive the test path of
-step 9 while a reviewer agent judges the capture.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and have a bot drive the test path of step 9 while a reviewer agent
+judges the capture.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -121,13 +118,6 @@ step 9 while a reviewer agent judges the capture.
 - Unreal clips not found → clips without root motion are excluded from locomotion databases →
   enable Root Motion on the clips.
 
-## Explain to the user
-
-"Instead of wiring every animation transition by hand, the character now picks, a few times
-per second, the frame from its movement library that best matches where you're steering it.
-Starts, stops and turns look natural because they come from real motion. A script checked
-that the library covers every move and that the search is fast enough."
-
 ## Resources
 
 - `assets/motion-matching.json`: example database description with clips and tags.
@@ -135,26 +125,10 @@ that the library covers every move and that the search is fast enough."
   search cost; run after adding clips or features.
 - `references/mm-recipes.md`: read when building the matcher outside Unreal, writing
   inertialization, or setting up Unreal's Pose Search assets.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `inverse-kinematics`: foot locking and contact after the pose.
-- `animation`: animation principles for the clips.
 - `procedural-animation`: trajectory springs and secondary motion.
 - `unity-animation`, `godot-animation`, `engine-unreal`: engine animation systems.
 - `camera-systems`: camera that follows the new movement.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Simon Clavet, "Motion Matching and The Road to Next-Gen Animation", GDC 2016.
-- Daniel Holden, Oussama Kanoun, Maksym Perepichka, Tiberiu Popa, "Learned Motion Matching",
-  ACM SIGGRAPH 2020.
-- David Bollo, "Inertialization: High-Performance Animation Transitions in Gears of War",
-  GDC 2018.
-- Unreal Engine documentation, "Motion Matching in Unreal Engine" (Pose Search plugin, Pose
-  Search Schema and Database, Character Trajectory component, root motion requirement,
-  Brute Force and PCAKDTree search):
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/motion-matching-in-unreal-engine
-- Last verified: 2026-12-19 against the Unreal Engine 5.9 documentation.
-  `mm_database_check.py` is tested on fixtures.

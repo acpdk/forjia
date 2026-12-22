@@ -44,15 +44,11 @@ music systems (`adaptive-music`); dialogue recording, barks and lip sync
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always
-a free "Other" option. When it is cheap, attach a 10–20 s listening clip per option (an
+Decision cards (`decision-cards`). When it is cheap, attach a 10–20 s listening clip per option (an
 in-engine recording of the same corridor with each setting) so the person hears the difference.
 
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+One-shot or phased run: ask none; take the option the brief or pillars imply, else the recommended
+one, and record it with `"auto": true`. A reviewer agent or a bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -167,13 +163,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Licence surprise late in production** → middleware terms not checked → record tier and date
   in the spec notes.
 
-## Explain to the user
-
-"I set up how sound moves through your world: you hear things from the right direction, they
-fade with distance, go muffled behind walls and echo in caves. Important sounds, like enemy
-footsteps, also show on screen, so nobody misses them. A checker proves the setup is complete,
-and I counted how many sounds play at once in the busiest fight so nothing important cuts out."
-
 ## Resources
 
 - [Attenuation and occlusion](references/attenuation-and-occlusion.md): read at steps 3–4 and
@@ -190,56 +179,9 @@ and I counted how many sounds play at once in the busiest fight so nothing impor
   copy and fill at step 7.
 - `scripts/check_spatial_audio.py`: run at step 8 and after every change. `--help`, `--json`;
   exit 0 pass, 1 problems, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `audio-sfx`: makes and cleans the sound files, mono 3D sources and ambience loops.
-- `audio-to-engine`: imports, mono conversion, loop points and streaming.
-- `audio-mix`: bus levels, ducking, loudness targets and the mix review.
-- `adaptive-music`: music that follows gameplay; music stays 2D here.
 - `audio-design` (upstream): engine-neutral buses, sliders and FMOD/Wwise mixing patterns.
 - `godot-audio` (upstream): Godot player nodes, buses and `AudioServer` code.
-- `voice-and-dialogue-audio`: recording, processing and playing voice lines and barks.
-- `accessibility`: owns the mono toggle, visual sound indicator and subtitle requirements and
-  the full checklist; this skill supplies the critical-sound list and the audio hooks.
-- `level-design`: rooms, doors and patrol routes that reverb zones and occlusion follow.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Godot class reference: AudioStreamPlayer3D, AudioStreamPlayer2D, AudioListener3D, Camera3D,
-  Area3D, ProjectSettings (audio):
-  https://docs.godotengine.org/en/stable/classes/class_audiostreamplayer3d.html (and
-  class_audiostreamplayer2d, class_audiolistener3d, class_camera3d, class_area3d,
-  class_projectsettings); source XML at
-  https://github.com/godotengine/godot/tree/master/doc/classes
-- Unity 6.7 manual, Audio Source reference, Audio Manager settings, Audio Reverb Zone:
-  https://docs.unity.com/en-us/engine/6000.7/manual/audio/reference/class-audio-source/source-reference,
-  https://docs.unity.com/en-us/engine/6000.7/manual/unity-editor/editor-settings-reference/comp-manager-group/class-audio-manager,
-  https://docs.unity.com/en-us/engine/6000.7/manual/audio/reference/class-audio-reverb-zone
-- Unreal Engine 5, Sound Attenuation, Sound Concurrency reference, Audio Volumes:
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/sound-attenuation-in-unreal-engine,
-  https://dev.epicgames.com/documentation/unreal-engine/sound-concurrency-reference-guide,
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/audio-volumes-in-unreal-engine
-- O3DE audio docs (Audio System overview, Wwise Audio Engine gem, MiniAudio gem, Audio Trigger
-  component), source at https://github.com/o3de/o3de.org and
-  https://docs.o3de.org/docs/user-guide/interactivity/audio/overview/
-- CRYENGINE audio features and ATL docs: https://www.cryengine.com/features/view/audio,
-  https://cryengine.com/docs/static/engines/cryengine-3/categories/1114113/pages/15749361
-- Steam Audio (Apache-2.0, integrations): https://github.com/ValveSoftware/steam-audio,
-  https://valvesoftware.github.io/steam-audio
-- Resonance Audio repositories (archived): https://github.com/resonance-audio
-- FMOD licensing (not readable on the check date): https://www.fmod.com/licensing; community
-  Godot integration: https://github.com/utopia-rise/fmod-gdextension
-- Wwise Indie licence: https://www.audiokinetic.com/en/blog/free-wwise-indie-license and
-  https://www.audiokinetic.com/en/pricing/
-- Xbox Accessibility Guideline 105, Audio accessibility:
-  https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/105
-- Game Accessibility Guidelines: no essential information by sound alone (basic), stereo/mono
-  toggle (intermediate):
-  https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-sounds-alone/,
-  https://gameaccessibilityguidelines.com/provide-a-stereo-mono-toggle/
-- Last verified: 2026-12-17 (Godot master/4.8 class XML, Unity 6.7 manual, Unreal Engine 5
-  docs, O3DE docs source, Steam Audio 4.8.1 README). Not verified: FMOD licence terms, Wwise
-  pricing page and property names, Unreal occlusion defaults, Unity voice-limit defaults,
-  CRYENGINE's shipped ATL implementations.

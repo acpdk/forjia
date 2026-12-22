@@ -21,7 +21,7 @@ one production tool inside a controlled pipeline, never as proof that an asset i
 - Auditing what was generated or licensed before release.
 
 **Not this skill:** importing into the engine (`godot-tilemap`, `unity-tilemap-2d`,
-`pixijs-rendering`, `threejs-gltf-loading`), animating the sprites (`godot-animation`,
+`threejs-gltf-loading`), animating the sprites (`godot-animation`,
 `unity-animation`), atlas and texture-memory budgets at runtime (`performance-optimization`).
 
 ## Core workflow
@@ -203,7 +203,7 @@ technical checks plus an in-engine or native-scale visual inspection.
 - `ui-hud-design` for layout, navigation, readability, and accessible interaction.
 - `game-feel`, `shader-programming`, and `audio-design` for presentation after the source art fits.
 - Engine import/rendering skills such as `godot-tilemap`, `unity-tilemap-2d`,
-  `pixijs-rendering`, and `threejs-gltf-loading`.
+  and `threejs-gltf-loading`.
 - ForjIA companions: `asset-production-plan` (asset list, licences, credits), `asset-conventions` (names and folders), `art-2d`, `blender-modeling`, `materials-procedural`.
 
 ## Version notes

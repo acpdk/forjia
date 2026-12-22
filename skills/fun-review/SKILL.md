@@ -49,13 +49,9 @@ work itself (`game-feel`); the lesson catalogue (`design-lessons`); writing qual
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always
-a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option
-the brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a play session, a sign-off) is done by a fresh reviewer agent
-or a bot run instead (autonomy contract in `game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -156,14 +152,6 @@ or a bot run instead (autonomy contract in `game-orchestrator`).
 - **A horror opening fails `first_success`** → the rule is generic → ask the exception card;
   never raise the limit for the whole game.
 
-## Explain to the user
-
-"Before writing code, I wrote down what the player repeats, why it should be fun, which known
-games do it well, and how it avoids mistakes players have complained about for years. Then the
-bot played it and a separate reviewer, who did not build it, scored ten things that make games
-fun, like the first minute, choices, rhythm and fairness. The scores show what to change next,
-one thing at a time, before we build levels on top."
-
 ## Resources
 
 - [rubric](references/rubric.md): scale, anchors and lessons per dimension. Read at step 6.
@@ -173,30 +161,9 @@ one thing at a time, before we build levels on top."
   steps 2 and 6.
 - `scripts/fun_review.py`: `loop` (step 3), `play` (step 5), `verdict` (step 7); `--json`; exit
   0 pass, 1 problems, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `design-lessons`: the catalogue of patterns and anti-patterns the card and scores cite.
-- `design-pillars`: pillars, aesthetics and the first core loop sentence.
-- `mechanics-design`: the rules sheet; choices and difficulty fixes go there.
-- `find-the-fun`: the keep, change or kill gate; this review feeds each round.
-- `game-feel`: fixes for a low `feel` score.
 - `level-design`: fixes for `pacing` and spikes found per room.
-- `playthrough-bot`: the bot runs and the events the rules read.
 - `game-orchestrator`: the reviewer role that runs this review in a one-shot run.
-
-## Sources
-
-- Hunicke, R., LeBlanc, M., Zubek, R. "MDA: A Formal Approach to Game Design and Game
-  Research", AAAI Workshop on Challenges in Game AI, 2004 (the eight aesthetics):
-  https://users.cs.northwestern.edu/~hunicke/MDA.pdf
-- Kietzmann, L. "Half-Minute Halo: An Interview with Jaime Griesemer", Engadget, 2011-07-14:
-  https://www.engadget.com/2011-07-14-half-minute-halo-an-interview-with-jaime-griesemer.html
-- Alexander, L. "GDC 2012: Sid Meier on how to see games as sets of interesting decisions",
-  Game Developer, 2012-03-07:
-  https://www.gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions
-- Booth, M. "The AI Systems of Left 4 Dead", Valve, AIIDE 2009:
-  https://cdn.fastly.steamstatic.com/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf
-- Swink, S. *Game Feel*, Morgan Kaufmann, 2008 (not opened; the `feel` anchors are common
-  practice).
-- Last verified: 2026-12-20.

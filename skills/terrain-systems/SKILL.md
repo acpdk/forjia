@@ -38,12 +38,8 @@ generation algorithms in code (`procedural-gen`); level layout and guidance (`le
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and let a reviewer agent judge the eye-level
-captures of step 8.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and let a reviewer agent judge the eye-level captures of step 8.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -112,13 +108,6 @@ captures of step 8.
 - The player sees the world edge → terrain ends at the play area → extend low-detail terrain or
   mountains beyond, block with level design.
 
-## Explain to the user
-
-"The ground of your world is now a terrain made from a height map, generated with natural
-erosion and then shaped by hand where the play happens. A script checked its resolution so
-hills don't look like stairs and it fits in memory, and I looked at it from the player's eyes
-on slopes and cliffs."
-
 ## Resources
 
 - `assets/terrain.json`: example terrain plan.
@@ -126,23 +115,8 @@ on slopes and cliffs."
   and layer checks; run after changing size, resolution or layers.
 - `references/terrain-pipelines.md`: read when exporting from a generator, importing into
   Unreal, Unity or Godot, or writing layer blending rules.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `open-world-streaming`: cells, ranges and precision for big terrains.
-- `vegetation-foliage`: grass, trees and rocks on the terrain.
-- `lod-hlod`: LOD for meshes placed on it.
-- `procedural-gen`: noise and erosion in code.
 - `materials-procedural`, `textures-to-engine`: terrain textures.
-- `art-style-profiles`: how terrain looks in each style family.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Unreal Engine documentation, "Landscape Technical Guide" (recommended sizes, components,
-  height range at Z scale 100):
-  https://dev.epicgames.com/documentation/en-us/unreal-engine/landscape-technical-guide-in-unreal-engine
-- Unity manual, "Terrain settings" (heightmap resolution 33 to 4097).
-- Terrain3D for Godot documentation: https://terrain3d.readthedocs.io/
-- Gaea and World Machine documentation (erosion, export formats).
-- Last verified: 2026-12-19. `terrain_plan.py` is tested on fixtures.

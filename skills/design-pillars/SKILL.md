@@ -39,14 +39,9 @@ characters and lore (`narrative-structure`, `worldbuilding-and-story`); numbers 
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -129,12 +124,6 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - **Changing pillars silently mid-production** → earlier work stops fitting → pillar changes are a
   user decision, recorded with date and reason.
 
-## Explain to the user
-
-"I wrote down what your game is for: the feeling it should give (for example challenge and
-discovery), three rules that every feature must follow, and the loop the player repeats. Every
-feature now points to one of those rules, so when we're short on time we know what to cut first."
-
 ## Resources
 
 - [MDA and aesthetics](references/mda-and-aesthetics.md): read at step 1 and step 5 to choose
@@ -144,6 +133,7 @@ feature now points to one of those rules, so when we're short on time we know wh
 - [GDD design section template](assets/gdd-design-section.md): copy at step 7.
 - `scripts/check_pillars.py`: run at step 7 and at every milestone. `--help`, `--json`; exit 0 pass,
   1 problems, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
@@ -151,16 +141,4 @@ feature now points to one of those rules, so when we're short on time we know wh
 - `fun-review`: turns the core loop into a card with reasons, references and anti-patterns before code.
 - `find-the-fun`: proving the core loop is fun before production.
 - `design-lessons`: proven patterns and anti-patterns to propose and avoid.
-- `gamedev-start`: writes `game.yaml` and runs this skill for new projects.
-- `scope-and-milestones`: turns the must list into milestones per scope tier.
-- `narrative-structure`, `worldbuilding-and-story`: story and world that serve the Narrative and
-  Fantasy aesthetics.
 - `level-design`, `combat-design`, `economy-and-balancing`: build the mechanics; read the pillars first.
-- `playtesting`: confirms whether the dynamics produce the target aesthetics.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Hunicke, LeBlanc, Zubek, "MDA: A Formal Approach to Game Design and Game Research", AAAI
-  Workshop on Challenges in Game AI, 2004: https://users.cs.northwestern.edu/~hunicke/MDA.pdf
-- Last verified: 2026-12-17.

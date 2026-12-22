@@ -38,14 +38,9 @@ attack numbers and encounter composition (`combat-design`); dialogue content of 
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -129,33 +124,16 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   concrete feels and example games, plus "Other".
 - **Designing the tree first** → visible behaviour is accidental → write the player-side spec first.
 
-## Explain to the user
-
-"I designed how each enemy behaves from your point of view: it first gets suspicious and says so,
-then fights, then searches for a while if you hide. You can always see or hear what state it is in,
-and big attacks are announced, so players feel outsmarted by fair opponents instead of cheated.
-Only two enemies attack at once, while the others move around to keep pressure."
-
 ## Resources
 
 - [Readability and fairness](references/readability-and-fairness.md): read at steps 2–6 for the
   awareness ladder, perception, barks, group roles, attack tokens and companions.
 - [Archetype brief](assets/archetype-brief.md) and [AI spec](assets/ai-spec.json): fill at steps 1 and 7.
 - `scripts/check_ai_spec.py`: run at step 7. `--help`, `--json`; exit 0 pass, 1 problems, 2 bad input.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `game-ai`, `ai-behavior-trees-utility-ai` (upstream): implementation patterns.
-- `combat-design`: attack timings, roles and encounter composition.
 - `level-design`: cover, sightlines and patrol routes in the space.
-- `dialogue-writing`: barks; `audio-mix`: making barks audible over combat.
 - `animation`: state poses and telegraph animations.
 - `stealth`: detection and alert states; `pathfinding` and `crowd-simulation` for movement.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Upstream `game-ai` and `ai-behavior-trees-utility-ai` skills, awesome-gamedev-agent-skills
-  (Apache-2.0): implementation hand-off.
-- Values in Defaults are common practice in action and stealth games; confirm by playtest.
-- Last verified: 2026-12-17.

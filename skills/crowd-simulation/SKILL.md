@@ -37,12 +37,9 @@ architecture itself (`ecs-architecture`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and run the stress test of step 8 as a bot
-scene instead of a person's playtest.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and run the stress test of step 8 as a bot scene instead of a
+person's playtest.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -109,12 +106,6 @@ scene instead of a person's playtest.
 - Physics bodies for every agent → expensive and unstable → kinematic agents; physics only for
   a few near the player.
 
-## Explain to the user
-
-"Large groups now move as a crowd: each one keeps a little space, flows around the others
-and shares one map of directions toward the goal. Far-away people are updated less often and
-drawn cheaply, and a script plus a stress test proved the biggest crowd fits the frame."
-
 ## Resources
 
 - `assets/crowd.json`: example crowd plan.
@@ -122,23 +113,9 @@ drawn cheaply, and a script plus a stress test proved the biggest crowd fits the
   changing counts, areas or tiers.
 - `references/crowd-recipes.md`: read when writing boids, RVO or a spatial hash, or using
   Godot avoidance, Unreal Mass and Detour Crowd, or Unity Entities.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `pathfinding`: routes and flow fields the crowd follows.
-- `game-ai`: per-agent decisions.
-- `ecs-architecture`: data layouts for thousands of agents.
 - `strategy-rts`: armies and formations.
 - `lod-hlod`, `performance-budgets`: rendering and CPU budgets.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Craig Reynolds, "Flocks, Herds, and Schools: A Distributed Behavioral Model", SIGGRAPH 1987.
-- Jur van den Berg, Stephen Guy, Ming Lin, Dinesh Manocha, "Reciprocal n-Body Collision
-  Avoidance" (ORCA), 2011; RVO2 library: https://gamma.cs.unc.edu/RVO2/
-- John J. Fruin, *Pedestrian Planning and Design*, 1971 (walkway levels of service, speeds).
-- G. Keith Still, *Introduction to Crowd Science*, CRC Press, 2014 (critical densities).
-- Unreal Engine documentation, "MassEntity" and "Mass Avoidance"; Godot documentation, "Using
-  NavigationAgents" (RVO avoidance).
-- Last verified: 2026-12-19. `crowd_budget.py` is tested on fixtures.

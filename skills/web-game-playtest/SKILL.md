@@ -4,8 +4,7 @@ description: >
   Playtests a browser game through real inputs and verifies the result with screenshots,
   game state and browser errors. Use for a playable web build, a canvas smoke test, an
   automated game replay or checking a mobile tap, score or restart in Playwright. Not for
-  building a whole game (game-loop), ordinary website QA or fixing Phaser physics
-  (phaser-arcade-physics).
+  building a whole game (game-loop), ordinary website QA.
 ---
 
 # Browser game playtesting
@@ -115,4 +114,4 @@ one of those packages and its Chromium browser or installed Chrome or Edge.
 ---
 
 Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
-(Apache-2.0). Changes: ForjIA companions added.
+(Apache-2.0). Changes: ForjIA companions added, renamed links.

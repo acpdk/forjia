@@ -38,12 +38,9 @@ content generation itself (`procedural-gen`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and run the two-machine check of step 8 as
-two CI jobs on different runners instead of asking a person.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and run the two-machine check of step 8 as two CI jobs on different
+runners instead of asking a person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -121,13 +118,6 @@ two CI jobs on different runners instead of asking a person.
 - Checksums differ but states look equal → padding bytes or uninitialised memory hashed →
   hash fields, not raw struct memory.
 
-## Explain to the user
-
-"Your game now plays out exactly the same every time it gets the same inputs, on every
-machine we support. That is what lets replays, lockstep multiplayer and rollback work. A test
-replays a recorded match twice and a script compares a fingerprint of the game state at every
-step; the first mismatch points straight at the cause."
-
 ## Resources
 
 - `scripts/desync_check.py`: compares two checksum logs and scans code for hazards; run after
@@ -136,25 +126,9 @@ step; the first mismatch points straight at the cause."
   tick 4 in the `ai` system.
 - `references/determinism-checklist.md`: read when writing fixed-point maths, choosing an RNG
   or checking an engine's physics guarantee.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `rollback-netcode`, `netcode-authoritative`: the network layers on top.
-- `strategy-rts`: lockstep for many units.
-- `procedural-gen`: seeded generation that must match for everyone.
 - `physics-tuning`, `vehicle-physics`: physics that may live inside the core.
 - `ecs-architecture`: ordered systems and flat state.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Glenn Fiedler, "Floating Point Determinism" and "Deterministic Lockstep":
-  https://gafferongames.com/
-- Paul Bettner and Mark Terrano, "1500 Archers on a 28.8: Network Programming in Age of
-  Empires and Beyond", GDC 2001.
-- Unity Physics package manual (deterministic on the same build):
-  https://docs.unity3d.com/Packages/com.unity.physics@latest
-- Jolt Physics, "Deterministic Simulation" section of the documentation:
-  https://jrouwe.github.io/JoltPhysics/
-- Melissa O'Neill, PCG random number generators: https://www.pcg-random.org/
-- Last verified: 2026-12-19. `desync_check.py` is tested on fixtures.

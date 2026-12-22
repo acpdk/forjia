@@ -423,3 +423,37 @@ def test_owned_skill_replaced_by_a_file_is_not_reported_refreshed(agents_home, f
     assert code == 0
     assert envelope["data"]["agents"]["codex"]["skills"].get("skipped") == 1
     assert alpha.read_text() == "mine"
+
+
+@pytest.mark.parametrize("flags", [(), ("--copy",)], ids=["link", "copy"])
+def test_a_skill_removed_from_the_source_leaves_the_agents(agents_home, forjia, flags):
+    home, source = agents_home
+    args = ("install", "--agents", "codex", "--source", source, "--no-mcp", *flags)
+    forjia(*args)
+    root = home / ".agents" / "skills"
+    shutil.rmtree(source / "beta")
+    forjia(*args, "--dry-run")
+    assert os.path.lexists(root / "beta")
+    code, envelope = forjia(*args)
+    assert code == 0
+    assert envelope["data"]["agents"]["codex"]["skills"]["retired"] == 1
+    assert not os.path.lexists(root / "beta") and (root / "alpha").exists()
+    assert [Path(e["path"]).name for e in manifest.read() if e["kind"] == "skill"] == ["alpha"]
+
+
+def test_an_edited_copy_or_foreign_link_of_a_removed_skill_stays(agents_home, forjia, tmp_path):
+    home, source = agents_home
+    args = ("install", "--agents", "codex", "--source", source, "--no-mcp", "--copy")
+    forjia(*args)
+    root = home / ".agents" / "skills"
+    (root / "beta" / "SKILL.md").write_text("mine")
+    shutil.rmtree(source / "beta")
+    _, envelope = forjia(*args)
+    assert (root / "beta" / "SKILL.md").read_text() == "mine"
+    assert any("no longer part of ForjIA" in w for w in envelope["warnings"])
+    other = tmp_path / "other"
+    other.mkdir()
+    shutil.rmtree(root / "beta")
+    (root / "beta").symlink_to(other)
+    forjia(*args)
+    assert (root / "beta").resolve() == other.resolve()

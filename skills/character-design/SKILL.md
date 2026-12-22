@@ -41,14 +41,9 @@ personality and arc (`worldbuilding-and-story`), voice (`dialogue-writing`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -132,35 +127,14 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
   ask a card with concrete styles and example games, plus "Other".
 - Detail at the feet steals focus → the eye goes down → push contrast to the chest and head.
 
-## Explain to the user
-
-"I designed each character from its outline first, because in a fast game you only see shapes.
-Colour tells you whose side someone is on, shape tells you what they do, and the brightest
-contrast is where they hold their weapon. A test compared all outlines and confirmed none look
-alike."
-
 ## Resources
 
 - `assets/character-sheet.md`: one per character; links the read hierarchy, shapes and colour.
 - `references/readability.md`: read for shape-language tables, value and colour recipes and the
   TF2 details (lighting terms, art references).
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `character-modeling`: turns the design into a game-ready mesh.
-- `art-2d`: sprites and 2D characters.
-- `create-game-assets`: generating or sourcing reference and concept art.
-- `animation`: poses and motion that sell the role.
-- `lighting-and-mood`: rim light and scene value structure.
 - `color-theory`: the character's colours within the game's palette and value bands.
 - `facial-animation`: the expression sheet built on this design.
-- `worldbuilding-and-story`: personality and history the design expresses.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Valve, "Stylization with a Purpose: The Illustrative World of Team Fortress 2", GDC 2008,
-  https://cdn.steamstatic.com/apps/valve/2008/GDC2008_StylizationWithAPurpose_TF2.pdf (builds on
-  Mitchell, Francke and Eng, "Illustrative Rendering in Team Fortress 2", 2007).
-- Shape-language meanings and thumbnail counts are common practice in character design.
-- Last verified: 2026-12-17.

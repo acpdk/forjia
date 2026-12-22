@@ -44,13 +44,9 @@ the GPU is the bottleneck (`gpu-profiling`), CPU-side multithreading
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-option the brief and the device list imply, else the recommended one, and record it with
-`"auto": true`. A review that waits on the person goes to a fresh reviewer agent (autonomy
-contract in `game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief and
+the device list imply, else the recommended one, and record it with `"auto": true`. A review that
+waits on the person goes to a fresh reviewer agent (autonomy contract in `game-orchestrator`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -132,42 +128,16 @@ contract in `game-orchestrator`).
 - Shared memory races → missing `barrier()` / `GroupMemoryBarrierWithGroupSync()` between
   writes and reads.
 
-## Explain to the user
-
-"I moved the heavy, repeated work to the graphics card, which handles thousands of small jobs
-at once. It runs every frame without waiting on the rest of the game, a test checks it gives
-the same answers as a simple version, and a capture shows how much of the frame it costs."
-
 ## Resources
 
 - `scripts/dispatch_calc.py`: run for every target API whenever item counts or group sizes
   change.
 - `references/compute-recipes.md`: read when writing the kernel or wiring it: GLSL kernel,
   Godot RenderingDevice, Unity ComputeShader and three.js TSL compute, and the barrier rules.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `water-shaders`: FFT oceans and wave buffers.
 - `raymarching-sdf`: distance fields baked by compute.
 - `unity-shaders`, `unreal-materials`, `threejs-tsl`, `godot-shaders`: engine shader syntax.
-- `unreal-niagara`, `vfx`: authored GPU particles.
-- `gpu-profiling`: what the pass costs.
-- `performance-budgets`: the budget it must fit.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- MDN, GPUSupportedLimits (WebGPU default limits):
-  https://developer.mozilla.org/en-US/docs/Web/API/GPUSupportedLimits
-- Khronos, Vulkan specification, Required Limits table (maxComputeWorkGroupInvocations 128,
-  maxComputeWorkGroupSize 128 × 128 × 64, maxComputeWorkGroupCount 65,535,
-  maxComputeSharedMemorySize 16,384).
-- Microsoft, `numthreads` (cs_5_0: z ≤ 64, 1,024 threads) and Direct3D 11 resource limits:
-  https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/sm5-attributes-numthreads
-- Godot documentation, Using compute shaders (Forward+ and Mobile only, local
-  RenderingDevice, submit and sync, TDR):
-  https://docs.godotengine.org/en/stable/tutorials/shaders/compute_shaders.html
-- three.js TSL documentation (`compute()`, `instancedArray`, `instanceIndex`):
-  https://threejs.org/docs/TSL.html
-- Last verified: 2026-12-19. The GLSL kernel compiles with glslangValidator 15.1.0; the TSL
-  compute example runs on three.js 0.187.0 (WebGL 2 backend in headless Chromium).

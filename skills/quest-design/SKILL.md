@@ -35,14 +35,9 @@ player a reason (story), a task (play) and a change (reward or world state).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -123,30 +118,14 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 - Journal written as a designer note ("Trigger flag ferry_03") → unreadable → write it as the
   protagonist.
 
-## Explain to the user
-
-"Every quest now has a clear reason, a goal you can read in one line, a reward, and a link to the
-themes of your story. I checked the list so no quest depends on something that does not exist or
-can never unlock."
-
 ## Resources
 
 - `assets/quest-sheet.json`: example sheet with one main and one side quest.
 - `scripts/check_quests.py`: run after every edit of the sheet.
 - `references/quest-structures.md`: read when choosing quest types, designing chains or radiant
   (repeatable) quests.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `worldbuilding-and-story`: themes and factions quests draw on.
-- `narrative-structure`: main story branching.
-- `level-design`: the spaces quests send the player to.
-- `rpg`: rewards, XP and loot values.
-- `dialogue-writing`: quest-giver lines and barks.
-- `save-systems`: persisting quest state.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Objective and journal lengths, marker policy and reward rules are common practice in quest
-  design; no single published figure is used.

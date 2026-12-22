@@ -31,11 +31,6 @@ OUTSIDE_THE_PLAN = {
     "entry points and guided work": {
         "gamedev-start", "gamedev-router", "game-orchestrator", "prototype-fast", "game-docs",
         "game-jam", "create-game-assets", "decision-cards"},
-    "engines forjia guides but does not run": {
-        "bevy-ecs", "defold-core", "ebitengine-game", "love2d-core", "phaser-arcade-physics",
-        "phaser-core", "pixijs-rendering", "pygame-core", "roblox-characters",
-        "roblox-datastores", "roblox-luau", "roblox-networking", "roblox-physics",
-        "roblox-simulator-economy", "roblox-studio-workflow", "roblox-ui"},
     "techniques a person or a loaded skill asks for by name": {
         "ai-behavior-trees-utility-ai", "compute-shaders", "data-driven-design",
         "ecs-architecture", "godot-csharp", "local-ai-runtime", "modding-support",

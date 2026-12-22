@@ -60,6 +60,9 @@ Two audiences, two languages. *Always*, at every scope and in every mode:
 - Exceptions: text the player sees in the game follows the game's languages (`localization`); a
   document the person wrote themselves keeps its language when you edit it in place.
 - A report file is in English; tell the person its result in their language in the chat.
+- When a piece of work ends, tell the person in two or three plain sentences: what changed in
+  their game, what they will see, hear or feel, how it was checked, and any step that is theirs.
+  No tool names or jargon, and say what the check does not prove.
 
 ## Roles
 
@@ -74,14 +77,9 @@ Two audiences, two languages. *Always*, at every scope and in every mode:
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`).
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -208,12 +206,6 @@ Working in one session (a one-shot run follows the Models table of `game-orchest
 - **Retrying a flaky test until green** → hides a real race → investigate the same day.
 - **Asking the person technical questions** → they cannot judge → decide, explain in one sentence.
 
-## Explain to the user
-
-"I work in small steps. Each change comes with tests, is checked by a separate AI that has not
-seen my reasoning, and is only merged when the game runs and the checks pass. Anything I could
-not finish is written in a list with the reason and when it will be done, so nothing is hidden."
-
 ## Resources
 
 - [audit prompt](references/audit-prompt.md): give to a fresh agent for every PR (step 7).
@@ -225,22 +217,8 @@ not finish is written in a list with the reason and when it will be done, so not
 - [debt template](assets/debt-template.md), [PR template](assets/pr-template.md): copy into the repository.
 - `scripts/perf_summary.py`: fastest/mean/slowest, worst 1 % and budget verdict from frame or run times.
 - `scripts/check_debt.py`: validates `docs/debt.md` rows (what, reason, severity, phase).
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `game-code-quality`: code rules and audit checklist per engine.
-- `game-sheet-template`: the sheet this method reads.
-- `scope-and-milestones`: phases and exit criteria.
-- `verify`: the evidence loop at the end of each change.
 - `tool-setup`: Git LFS and CI tools.
-- Upstream `game-docs`: design documents kept true to the code.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Godot GUT command line: https://gut.readthedocs.io/en/latest/Command-Line.html
-- Unity Test Framework, running tests from the command line: https://docs.unity3d.com/Packages/com.unity.test-framework@latest
-- Unreal automation test framework: https://dev.epicgames.com/documentation/en-us/unreal-engine/automation-test-framework-in-unreal-engine
-- Git LFS file locking: https://github.com/git-lfs/git-lfs/wiki/File-Locking
-- Conventional Commits: https://www.conventionalcommits.org
-- Last verified: 2026-12.

@@ -7,7 +7,7 @@ description: >
   command buffers, events and relations, jobs and parallelism, with Unity Entities, flecs,
   EnTT and Godot server patterns. A script checks component sizes and finds systems that write
   the same data in the same phase without an order. Use for ECS, DOTS, "thousands of
-  entities", data-oriented design, cache misses. Not for Bevy (use bevy-ecs) or code style in
+  entities", data-oriented design, cache misses. Not for code style in
   general (use game-code-quality).
 ---
 
@@ -25,7 +25,7 @@ change rules, and a benchmark that proves the gain.
 - Unity DOTS (Entities), flecs, EnTT or a custom engine; "should we use ECS", "the update loop
   is slow with many objects", "systems fight over the same data".
 
-**Not this skill:** Bevy (`bevy-ecs`); general code structure, file size and naming
+**Not this skill:** general code structure, file size and naming
 (`game-code-quality`); data tables for design values (`data-driven-design`); determinism of the
 simulation (`deterministic-simulation`).
 
@@ -39,12 +39,8 @@ simulation (`deterministic-simulation`).
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and
-always a free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the
-recommended option, record it with `"auto": true`, and let a reviewer agent check the benchmark
-of step 9.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
+record it with `"auto": true`, and let a reviewer agent check the benchmark of step 9.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -113,13 +109,6 @@ of step 9.
 - Unity hybrid confusion → GameObjects and entities both own the same transform → one owner;
   baking converts authoring GameObjects to entities.
 
-## Explain to the user
-
-"The parts of the game with thousands of things moving now store their data in tight lists
-that the processor reads in one sweep, and the rules that update them run in a fixed order,
-some in parallel. A script checked that no two rules change the same data at the same time,
-and a benchmark showed the speed-up."
-
 ## Resources
 
 - `assets/ecs.json`: example component and system table.
@@ -127,23 +116,8 @@ and a benchmark showed the speed-up."
   unused writes; run after changing components or systems.
 - `references/ecs-frameworks.md`: read when setting up Unity Entities, flecs, EnTT or Godot
   servers, or choosing storage.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `bevy-ecs`: ECS in Bevy.
 - `crowd-simulation`, `strategy-rts`: heavy users of ECS.
-- `deterministic-simulation`: ordered systems for lockstep.
-- `data-driven-design`: where component values come from.
-- `game-code-quality`, `performance-optimization`: code health and profiling.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Unity Entities manual (archetypes, chunks, systems, `EntityCommandBuffer`, baking):
-  https://docs.unity3d.com/Packages/com.unity.entities@latest
-- Unity, "ECS Development Status – December 2025" (Entities becoming core packages in Unity
-  6.4): https://discussions.unity.com/t/ecs-development-status-december-2025/1699284
-- Sander Mertens, flecs documentation and "Building an ECS" series: https://www.flecs.dev/
-- Michele Caini, EnTT wiki (sparse sets): https://github.com/skypjack/entt
-- Richard Fabian, *Data-Oriented Design*, 2018: https://www.dataorienteddesign.com/dodbook/
-- Last verified: 2026-12-19. `ecs_layout_check.py` is tested on fixtures.

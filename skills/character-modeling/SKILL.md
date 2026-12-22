@@ -46,16 +46,12 @@ environments (`blender-modeling`), rigging (`blender-rigging-anim`), motion (`an
 
 ## Decision points
 
-Ask each as a decision card (`decision-cards`): the options below, recommended first, and always a
-free "Other" option.
-
-In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask none of these: take the option the
-brief or the pillars imply, else the recommended one, and record it with `"auto": true`.
-Any step that waits on the person (a confirmation, a listen or play test, a second
-reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contract in
-`game-orchestrator`). With no person to give references, take the generated-base option: start
-from `human_model.py` or `creature_model.py` (`model-sourcing`) shaped by the character sheet, or the character sheet's
-own turnaround; never stop at the primitive blockout of step 2.
+Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
+pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
+bot run stands in for the person. With no person to give references, take the generated-base
+option: start from `human_model.py` or `creature_model.py` (`model-sourcing`) shaped by the
+character sheet, or the character sheet's own turnaround; never stop at the primitive blockout of
+step 2.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -142,35 +138,13 @@ own turnaround; never stop at the primitive blockout of step 2.
   levels and example renders, plus "Other".
 - Scale not applied → rig and physics break in the engine → the gate reports it; apply scale.
 
-## Explain to the user
-
-"I built the character from the reference images so it matches the design. Where the body bends I
-used extra rings of polygons so it does not crumple when animated, and I checked that it stays
-within the polygon and texture budget your game can afford."
-
 ## Resources
 
 - `assets/model-brief.md`: fill before modeling; records reference, budgets and the loop plan.
 - `references/topology.md`: read when planning joints, faces, hands or clothing topology, or when
   making LODs.
+- `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `character-design`: the design and silhouette to match.
-- `blender-modeling`: Blender operations, modifiers and scripts.
-- `create-game-assets`: concept and reference images when the user has none.
-- `blender-uv-bake`: unwrapping, texel density tools and normal/AO bakes.
-- `texture-painting`: painting the character's textures.
-- `blender-rigging-anim`: the rig used for the deformation test.
-- `animation`: motion that tests deformation.
-- `blender-to-engine`: export presets and naming.
-- `asset-conventions`: names, units and folders.
 - `scope-and-milestones` and `asset-production-plan`: where budgets in `game.yaml` come from.
-- `decision-cards`: how every question here is asked.
-
-## Sources
-
-- Reference-first principle: Codixel, https://github.com/mankidev/codixel
-- Mesh checks and thresholds: `forjia review mesh` (this repository's toolkit).
-- Joint loop counts and texel density values are common practice, not published standards.
-- Last verified: 2026-12-17.
