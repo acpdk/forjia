@@ -191,6 +191,8 @@ reviewer) is done by a fresh reviewer agent or a bot run instead (autonomy contr
 | Big worlds | terrain, heightmaps, grass and trees, open world, World Partition, cells, LOD, HLOD, impostors | `terrain-systems`, `vegetation-foliage`, `open-world-streaming`, `lod-hlod` |
 | Architecture | ECS outside Bevy, data-driven content, tables and schemas, mods and mod loading | `ecs-architecture`, `data-driven-design`, `modding-support` |
 | Test | playtest of a later build, bug hunt | `playtesting`, `verify` |
+| Bot play | "play it yourself", can every level be finished, a bot route, "it gets stuck here" | `playthrough-bot` |
+| Judge the look | "does it look good?", compare with a reference, "looks amateur", captures side by side | `visual-review` |
 | Translate | languages, translation, fonts | `localization` |
 | Ship | build, export, sign, upload, launch checklist, "is it done", "QA passed" | `build-and-ship`, `release-checklist` (its `delivery_gate.py` decides: feature-qa coverage, music heard, CREDITS) |
 | Store page | store page, description, screenshots for the store, capsules, icon | `store-listing` |

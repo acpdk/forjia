@@ -49,7 +49,7 @@ the brief's answer; with no answer do not use AI models, and record it with `"au
 
 ## Workflow
 
-1. **Route.** `forjia env detect --json > .forjia/env.json`, then
+1. **Route.** `forjia env detect > .forjia/env.json`, then
    `python scripts/audio_route.py --brief .forjia/brief.json --env .forjia/env.json`. Without a
    brief use `--style-family` and `--scope`. When the bible sets another sound world (pixel art with
    a recorded orchestra), add `--world`.

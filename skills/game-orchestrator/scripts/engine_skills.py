@@ -1,0 +1,84 @@
+"""What the engine, the look and the stores of a brief change in a plan: the skills each
+{placeholder} of the plan template stands for, and the real paths behind the owned ones.
+
+Imported by orchestrate.py; it has no command line. Python 3.10+, standard library only.
+"""
+
+from __future__ import annotations
+
+import functools
+import json
+from pathlib import Path
+
+import code_gate
+
+TABLE = Path(__file__).resolve().parents[1] / "assets" / "engine-skills.json"
+# Owned paths that live at the repository root in every engine; any other owned path is game
+# content and goes under the engine's content folder (asset-conventions folder layout).
+PROJECT_LEVEL = ("docs/", "art-source/", "tests/", "tools/", ".github/", "build/", "store/",
+                 ".forjia/", ".gitignore", ".gitattributes", "CREDITS.md",
+                 "THIRD_PARTY_NOTICES.md")
+SETTINGS = "{settings}"  # in `owns`: the engine's project files (input map, scenes, export)
+CODERS = ("programmer", "ui")  # roles whose code may live outside the content folder
+
+
+@functools.lru_cache
+def table() -> dict:
+    """The table, read once: callers never change it."""
+    return json.loads(TABLE.read_text(encoding="utf-8"))
+
+
+def pick(by_engine: dict, brief: dict) -> list[str]:
+    """The entry of the brief's engine: a list, or a list per dims."""
+    found = by_engine.get(brief["engine"], [])
+    return found.get(brief["dims"], []) if isinstance(found, dict) else found
+
+
+def store_skills(stores: dict, brief: dict) -> list[str]:
+    """The publish skill of every store that sells the brief's targets."""
+    return [skill for target in brief.get("targets", []) for skill in stores.get(target, [])]
+
+
+def expand(skills: list[str], brief: dict, extra: dict[str, list[str]]) -> list[str]:
+    """Skill names with every placeholder replaced for this brief, each name once."""
+    data = table()
+    engine = brief["engine"]
+    values = {name: pick(by_engine, brief) for name, by_engine in data["engines"].items()}
+    values |= {
+        "{engine}": [f"engine-{engine}"] if engine != "other" else [],
+        "{code}": code_gate.with_code_skill(values["{code}"]),
+        "{test}": values["{test}"] + (["web-game-playtest"] if "web" in brief.get("targets", [])
+                                      else []),
+        "{art}": data["art"][brief["dims"]],
+        "{rigging}": data["rigging"][brief["dims"]],
+        "{look}": values["{look}"] + data["looks"].get(brief.get("style_family") or "", []),
+        "{stores}": store_skills(data["stores"], brief),
+        **extra,
+    }
+    return list(dict.fromkeys(name for skill in skills for name in values.get(skill, [skill])))
+
+
+def content_root(brief: dict) -> str:
+    """Folder that holds game content inside the engine project (asset-conventions)."""
+    return named(table()["content"].get(brief["engine"], ""), brief)
+
+
+def named(path: str, brief: dict) -> str:
+    return path.replace("<Name>", "".join(w.capitalize() for w in brief["game"].split("-")))
+
+
+def owned_paths(row: dict, number: str, brief: dict) -> list[str]:
+    """A template task's owned paths as this engine lays them out."""
+    data, engine = table(), brief["engine"]
+    roots = [content_root(brief)]
+    if row["role"] in CODERS and engine in data["code"]:
+        roots.append(named(data["code"][engine], brief))
+    result = []
+    for path in (p.replace("{n}", number) for p in row["owns"]):
+        if path == SETTINGS:
+            result += [named(p, brief) for p in data["settings"].get(engine, [])]
+        elif path.startswith(PROJECT_LEVEL):
+            result.append(path)
+        else:
+            result += [root + path for root in roots]
+    return result

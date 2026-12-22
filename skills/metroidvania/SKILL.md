@@ -30,7 +30,7 @@ time and dashes (`platformer`); combat and bosses (`combat-design`); saving (`sa
 
 ## Inputs
 
-1. `docs/game-sheet.md`, `docs/pillars.md`, `.forjia/decisions.json`: length, abilities,
+1. `docs/game-sheet.md`, `docs/design.md`, `.forjia/decisions.json`: length, abilities,
    tone of exploration.
 2. Player movement metrics (jump height, dash length) from `platformer` or the controller: they
    define what each gate is.

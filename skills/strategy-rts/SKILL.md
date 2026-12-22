@@ -31,7 +31,7 @@ curves in depth (`economy-and-balancing`); AI architecture (`game-ai`,
 
 ## Inputs
 
-1. `docs/game-sheet.md`, `docs/pillars.md` and `.forjia/decisions.json`: real time or turns,
+1. `docs/game-sheet.md`, `docs/design.md` and `.forjia/decisions.json`: real time or turns,
    match length, single player campaign or competitive.
 2. `game.yaml`: engine, platforms (controller or touch changes controls a lot).
 3. Choose formulas, AI architecture and networking yourself and say what you chose; ask only

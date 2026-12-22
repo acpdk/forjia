@@ -11,8 +11,8 @@ Four decisions, the same for every agent; only the JSON shape differs per agent:
   it to the person instead of looping.
 - tool (`PreToolUse`, `BeforeTool`, `preToolUse`, `beforeShellExecution`): guard.py's rules.
 - prompt (`UserPromptSubmit`, `BeforeAgent`): the current stage is added to the context; in a
-  folder with no game yet, a request to make a game marks the folder (.forjia/flow.json) so
-  the rules apply from the first file.
+  folder with no code yet, a request to make a game marks the folder (.forjia/flow.json) so
+  the rules apply from the first file; in a folder that already has code it only adds a hint.
 - session (`SessionStart`): the current stage is added to the context.
 
 Outside a ForjIA game folder every decision is "allow" and nothing is printed. Any internal error
@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import time
 from datetime import UTC, datetime
@@ -45,13 +46,28 @@ EVENTS = {
 STATE = ".forjia/flow-hook.json"
 MAX_SAME_BLOCKS = 3  # blocks on unchanged problems before the turn may end (common practice)
 LOG_NAME = "flow-hook.log"
-MAKE = (r"make|build|create|code|program|develop|write|design|haz|hazme|hacer|crea|cr[eé]ame|"
-        r"crear|construye|construir|programa|programar|desarrolla|desarrollar|fais|faire|cr[ée]e|"
-        r"cr[ée]er|mach|machen|erstelle|erstellen|baue|bauen|fai|fare|realizza|fa[çc]a|faz|"
-        r"fazer|cria|criar|construa|сделай|создай|做|制作|作って|만들어")
-GAME = (r"games?|video ?games?|juegos?|videojuegos?|jogos?|jeux?|jeu vid[ée]o|spiel|spiele|"
-        r"giochi|gioco|videogioco|игр\w*|游戏|遊戲|ゲーム|게임")
-GAME_REQUEST = re.compile(rf"(?is)\b({MAKE})\b.{{0,80}}?({GAME})")
+MAKE = (r"make|build|create|code|program|develop|write|design|generate|"
+        r"haz|hazme|haga|hagas|hacer|hacerme|crea|cr[eé]ame|crear|construye|construir|programa|"
+        r"programar|desarrolla|desarrollar|genera|g[eé]nerame|generar|dise[ñn]a|dise[ñn]ar|"
+        r"fais|faire|cr[ée]e|cr[ée]er|mach|machen|erstelle|erstellen|baue|bauen|"
+        r"fai|fare|realizza|fa[çc]a|faz|fazer|cria|criar|construa|сделай|создай")
+WANT = (r"i want|i need|i'?d like|quiero|quisiera|necesito|me gustar[ií]a|je veux|j'aimerais|"
+        r"ich will|ich m[öo]chte|voglio|vorrei|quero|gostaria de|хочу")
+GAME = (r"(?:video ?)?games?|(?:video)?juegos?|(?:video)?jogos?|jeux?|(?:video)?spiele?|"
+        r"(?:video)?gio(?:chi|co)|игр\w*")
+GENRE = (r"platformers?|rpgs?|jrpgs?|shooters?|roguelikes?|roguelites?|metroidvanias?|"
+         r"tower defen[sc]e|visual novels?|novela visual|(?:juego de )?plataformas")
+A = r"an?|one|my|un|una|mi|une|mon|ein|eine|mein|uno|um|uma|meu"
+# "make ... game", "I want a ... game" and "make me a platformer"; Chinese, Japanese and Korean
+# have no spaces between words, and the last two put the verb at the end.
+GAME_REQUEST = re.compile(
+    rf"(?is)\b(?:{MAKE})\b.{{0,80}}?\b(?:{GAME})\b"
+    rf"|\b(?:{WANT})\s+(?:(?:{A})\s+)(?:[\w-]+\s+){{0,5}}?(?:{GAME})\b"
+    rf"|\b(?:{MAKE})\s+(?:me\s+)?(?:(?:{A})\s+)(?:[\w-]+\s+){{0,3}}?(?:{GENRE})\b"
+    r"|(?:做|制作|製作|开发|開發|写|寫).{0,20}?(?:游戏|遊戲)"
+    r"|ゲーム.{0,12}?(?:作|つく|制作|開発)|게임.{0,12}?(?:만들|제작|개발)")
+SCAN_LIMIT = 2000  # entries read when looking for code; a folder this big is not a new game
+SKIP_DIRS = {"node_modules", "docs"}
 QUESTION = re.compile(r"[?？¿]")
 
 
@@ -292,6 +308,13 @@ def on_prompt(payload: dict, cwd: Path) -> Reply:
     prompt = payload.get("prompt")
     if not (isinstance(prompt, str) and GAME_REQUEST.search(prompt[:4000])):
         return Reply()
+    if has_code(cwd):
+        # someone's project: the request may be about a game menu or a test, so nothing here is
+        # locked until gamedev-start writes a game.yaml
+        return Reply("context", (
+            "ForjIA: if this asks for a new game, or to continue one with no game.yaml, load the "
+            "skill gamedev-start first (gamedev-router for one change in an existing game). "
+            "Otherwise ignore this note."))
     if not mark(cwd, "the person asked for a game"):
         return Reply()
     return Reply("context", (
@@ -299,6 +322,19 @@ def on_prompt(payload: dict, cwd: Path) -> Reply:
         "folder. Load the skill gamedev-start before anything else and follow its workflow "
         "(kickoff questions, game.yaml, the brief), then `forjia flow next` after each step. "
         "Game code is refused until the kickoff and the design are done."))
+
+
+def has_code(folder: Path) -> bool:
+    """Whether the folder already holds a project's code, so it is not a new game's folder."""
+    seen = 0
+    for _, dirs, files in os.walk(folder):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith(".")]
+        if any(Path(name).suffix.lower() in guard.CODE_EXT for name in files):
+            return True
+        seen += len(dirs) + len(files)
+        if seen > SCAN_LIMIT:
+            return True
+    return False
 
 
 def on_session(cwd: Path) -> Reply:

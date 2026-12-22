@@ -123,7 +123,8 @@ recommended option and records with `"auto": true` (`decision-cards`).
    --agents <host> --budget <budget> --no-mcp` once before the first dispatch (details and the
    last round in [roles](references/roles.md), Models).
 5. **Verify.** For each report: every path in `changed` lies under the task's `owns` (a task
-   with no `owns` runs alone and may change any path), and `git status --porcelain`, leaving
+   with no `owns` runs alone and may change any path) or in a shared ledger
+   ([plan format](references/plan-format.md), Shared ledgers), and `git status --porcelain`, leaving
    out `.forjia/`, shows nothing outside the owned paths of the tasks running. Run the cheap `accept`
    commands yourself. Append the report's `decisions` to `.forjia/decisions.json` with today's
    `date`, `"auto": true` and a `reason` (only you write that file), and turn `requests` into
@@ -156,7 +157,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
    `done`, `skipped` or `handoff`: `forjia tokens report`, and on a phase `over` apply the
    Tokens rule of the [autonomy contract](references/autonomy-contract.md); then
    `orchestrate.py status .forjia/plan.json --progress .forjia/progress.md`, then commit only
-   that task's owned paths and `.forjia/` with message `checkpoint: <task id>`, since other
+   that task's owned paths, the shared ledgers and `.forjia/` with message `checkpoint: <task id>`, since other
    workers are still writing theirs (a task with no `owns` ran alone: commit everything). When
    `milestone_reached` is past the milestone in `game.yaml`, run
    `python <skills>/scope-and-milestones/scripts/set_milestone.py --to NEXT` one step at a time
@@ -296,6 +297,8 @@ people play before you spend money on it."
   every future plan.
 - [technology table](assets/technology.json): the physics, movement, world and netcode a game can
   need, the genres and words that bring each one, and the skills and tasks it adds.
+- [engine table](assets/engine-skills.json): the skills each `{placeholder}` of the plan template
+  stands for per engine, look and store, and where each engine keeps content, code and settings.
 - `scripts/orchestrate.py`: `check-brief`, `init`, `check`, `next`, `set`, `add`, `extend`,
   `polish`, `status`, `report`. `--help` on each; `--json`; exit 0 ok, 1 problems or unfinished, 2 bad input.
 - `<skills>/audio-to-engine/scripts/check_audio_map.py`: the audio map, its files and bot

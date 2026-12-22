@@ -218,7 +218,13 @@ def test_nothing_is_guarded_outside_a_game(tmp_path):
 
 @pytest.mark.parametrize("prompt", ["Make me a small game about a lighthouse keeper",
                                     "Hazme un juego de apilar bloques para el móvil",
-                                    "crée un jeu de plateforme"])
+                                    "crée un jeu de plateforme",
+                                    "Quiero un juego de plataformas",
+                                    "necesito que hagas un videojuego",
+                                    "Genera un juego de coches",
+                                    "I'd like a game about bees",
+                                    "Make a platformer about a cat", "build me an RPG",
+                                    "做一个游戏", "ゲームを作って", "게임 만들어줘"])
 def test_a_game_request_marks_the_folder(tmp_path, prompt):
     folder = tmp_path / "work" / "new"
     folder.mkdir(parents=True)
@@ -236,6 +242,30 @@ def test_other_prompts_leave_the_folder_alone(tmp_path):
     answer = hook("codex", "UserPromptSubmit", {"cwd": str(folder),
                                                 "prompt": "Fix the failing unit test"})
     assert answer is None and not (folder / ".forjia").exists()
+
+
+@pytest.mark.parametrize("prompt", ["Write a test for the game menu",
+                                    "Haz que el juego cargue antes"])
+def test_a_folder_with_code_is_never_locked_by_a_prompt(tmp_path, prompt):
+    folder = tmp_path / "work" / "repo"
+    (folder / "lib").mkdir(parents=True)
+    (folder / "lib/menu.py").write_text("x = 1\n", encoding="utf-8")
+    answer = hook("claude-code", "UserPromptSubmit", {"cwd": str(folder), "prompt": prompt})
+    assert "gamedev-start" in answer["hookSpecificOutput"]["additionalContext"]
+    assert not (folder / ".forjia").exists()
+    code = {"cwd": str(folder), "tool_name": "Write",
+            "tool_input": {"file_path": str(folder / "lib/menu.py"), "content": "x"}}
+    assert hook("claude-code", "PreToolUse", code) is None
+
+
+@pytest.mark.parametrize("path", ["tests/harness/run.gd", "tools/bot/bridge.gd",
+                                  "art-source/tools/make_keeper.py"])
+def test_setup_and_design_tasks_may_write_their_tools(tmp_path, monkeypatch, path):
+    fake_stages(monkeypatch, {"design": ["docs/core-loop.json is missing"]})
+    folder = game(tmp_path / "g")
+    write = {"cwd": str(folder), "tool_name": "Write",
+             "tool_input": {"file_path": path, "content": "x"}}
+    assert hook("claude-code", "PreToolUse", write) is None
 
 
 def test_a_game_made_in_a_subfolder_is_followed(tmp_path, monkeypatch):
