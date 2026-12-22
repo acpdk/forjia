@@ -431,14 +431,18 @@ def phase_stop(ctx: Context) -> bool:
     return bool(tasks) and isinstance(tasks[0], dict) and tasks[0].get("role") == "orchestrator"
 
 
-def brief_text(result: dict, limit: int = MAX_PROBLEMS) -> str:
-    """The current stage as a short instruction any model can follow."""
+def brief_text(result: dict, limit: int = MAX_PROBLEMS, one_step: bool = False) -> str:
+    """The current stage as a short instruction any model can follow. one_step: the closed form
+    for an agent that is stuck, whatever its model: only the first problem, to fix alone."""
     current = result.get("current")
     if current is None:
         return "ForjIA flow: every stage passed. The game may be delivered."
     lines = [f"ForjIA flow, stage {current['id']} ({current['title']}) is not done.",
              f"Do now: {current['do']}"]
-    if current["problems"]:
+    if one_step and current["problems"]:
+        lines += ["Nothing changed since the last check, so take one small step. Fix only this, "
+                  "then run `forjia flow next`:", f"- {current['problems'][0]}"]
+    elif current["problems"]:
         lines.append("Still failing:")
         lines += [f"- {p}" for p in current["problems"][:limit]]
     lines.append("Run `forjia flow next` after each step to see what is left. The stages "

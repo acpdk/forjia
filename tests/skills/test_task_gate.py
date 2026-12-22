@@ -1,0 +1,281 @@
+"""Tests for the work order and the task gate of game-orchestrator, through orchestrate.py."""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+from test_code_gate import put, task
+from test_game_orchestrator import BRIEFS, SCRIPT, brief_of, load, run
+from test_plan_fits_together import orchestrate
+
+SCOPE = "jam-3d-web"
+gate, models = orchestrate.task_gate, orchestrate.guide_of
+
+
+@pytest.fixture
+def game(tmp_path):
+    """A project whose plan was made by `init`, so its checks are enforced."""
+    state = tmp_path / ".forjia"
+    state.mkdir()
+    (state / "brief.json").write_text(json.dumps(brief_of(SCOPE)), encoding="utf-8")
+    code, out = run("init", "--brief", state / "brief.json", "--out", state / "plan.json")
+    assert code == 0, out
+    return tmp_path
+
+
+def plan_of(root):
+    return root / ".forjia/plan.json"
+
+
+def add(root, **fields):
+    """A small task with one check the plan runs and one the worker proves."""
+    row = {"id": "extra", "phase": "design", "role": "audio", "title": "Extra", "owns": ["extra/"],
+           "accept": ["python <skills>/gamedev-method/scripts/check_debt.py extra/debt.md exits 0",
+                      "a capture of the extra part"], **fields}
+    code, out = run("add", plan_of(root), "--task", json.dumps(row))
+    assert code == 0, out
+    put(plan_of(root), row["id"], "doing")
+
+
+def write(root, path, text="x"):
+    file = root / path
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(text if isinstance(text, str) else json.dumps(text), encoding="utf-8")
+
+
+DEBT = ("| ID | What | Reason | Severity | Phase |\n|---|---|---|---|---|\n"
+        "| D1 | No fade on the loop | It needs a new take | low | beta |\n")
+
+
+def good_report(root, tid="extra", **changes):
+    write(root, "extra/debt.md", DEBT)
+    write(root, f".forjia/evidence/{tid}/shot.png")
+    report = {"task": tid, "result": "ready_for_review", "changed": ["extra/debt.md"],
+              "evidence": [{"accept": 2, "artifact": f".forjia/evidence/{tid}/shot.png",
+                            "passed": True}],
+              "decisions": [{"skill": "audio-mix", "question": "How loud?", "choice": "Quiet",
+                             "reason": "a calm game"}],
+              "requests": [{"path": "src/main.js", "change": "load extra"}], "problems": []}
+    write(root, f".forjia/reports/{tid}.json", {**report, **changes})
+
+
+def verdict(root, judge, answer, tid="extra"):
+    done = subprocess.run([sys.executable, str(SCRIPT), "--json", "verdict", str(plan_of(root)),
+                           tid, "--by", judge], input=json.dumps(answer), capture_output=True,
+                          text=True, encoding="utf-8")
+    return done.returncode, json.loads(done.stdout)
+
+
+def accept(tid="extra"):
+    return {"task": tid, "verdict": "accept", "evidence": ["opened the capture"], "fixes": []}
+
+
+# ---------------------------------------------------------------- review
+
+
+def test_a_task_reaches_review_only_with_a_true_report(game):
+    add(game)
+    code, out = run("set", plan_of(game), "extra", "review")
+    assert code == 1 and "extra.json is missing" in out["data"]["problems"][0]
+    good_report(game)
+    code, out = run("verify", plan_of(game), "extra")
+    assert code == 0, out
+    code, out = run("set", plan_of(game), "extra", "review")
+    assert code == 0, out
+    assert out["data"]["requests"] == [{"path": "src/main.js", "change": "load extra"}]
+    log = json.loads((game / ".forjia/decisions.json").read_text(encoding="utf-8"))
+    assert log[0]["auto"] is True and log[0]["date"] and log[0]["choice"] == "Quiet"
+
+
+@pytest.mark.parametrize("changes, said", [
+    ({"task": "other"}, "'task' must be"),
+    ({"result": "blocked"}, "not ready_for_review"),
+    ({"changed": ["extra/ghost.js"]}, "does not exist"),
+    ({"changed": ["game.yaml"]}, "not under the task's owned paths"),
+    ({"changed": ["../outside.txt"]}, "not a path inside the project"),
+    ({"changed": "extra/"}, "must be a list"),
+    ({"evidence": []}, "no evidence for accept 2: a capture"),
+    ({"evidence": [{"accept": 2, "artifact": "ghost.png", "passed": True}]}, "is not a file"),
+    ({"evidence": [{"accept": 2, "artifact": "extra/debt.md", "passed": False}]}, "did not pass"),
+    ({"decisions": ["quiet"]}, "list of objects"),
+])
+def test_a_false_or_incomplete_report_is_refused(game, changes, said):
+    add(game)
+    write(game, "game.yaml")
+    good_report(game, **changes)
+    code, out = run("set", plan_of(game), "extra", "review")
+    assert code == 1 and any(said in p for p in out["data"]["problems"]), out
+    assert task(plan_of(game), "extra")["status"] == "doing"
+
+
+def test_the_plan_runs_the_accept_commands_itself(game):
+    add(game)
+    good_report(game)
+    write(game, "extra/debt.md", "no table here")
+    code, out = run("set", plan_of(game), "extra", "review")
+    assert code == 1 and any("check_debt.py extra/debt.md exits" in p
+                             for p in out["data"]["problems"]), out
+
+
+def test_an_old_report_never_passes_a_new_round(game):
+    add(game)
+    good_report(game)
+    assert run("set", plan_of(game), "extra", "review")[0] == 0
+    assert run("set", plan_of(game), "extra", "todo", "--note", "too loud")[0] == 0
+    assert run("set", plan_of(game), "extra", "doing")[0] == 0
+    code, out = run("set", plan_of(game), "extra", "review")
+    assert code == 1 and "is missing" in out["data"]["problems"][0]
+
+
+def test_a_command_with_missing_parts_is_left_to_the_worker():
+    ready = "python <skills>/a/scripts/b.py plan docs/x.json --roles p,q exits 0: every row"
+    assert gate.commands(ready) == [["<skills>/a/scripts/b.py", "plan", "docs/x.json", "--roles",
+                                     "p,q"]]
+    for line in ("python <skills>/a/scripts/b.py exits 0 on each file of docs/x/",
+                 "python <skills>/a/scripts/b.py docs/<platform>.json exits 0",
+                 "python <skills>/a/scripts/b.py play on the last run's logs exits 0",
+                 "python <skills>/a/scripts/b.py x exits 0 with --lines y",
+                 "python <skills>/a/scripts/b.py x exits 0, when anything is shot",
+                 "python ../b.py exits 0", "forjia play run r.json exits 0", "rm -rf / exits 0"):
+        assert gate.commands(line) == [], line
+    assert gate.manual({"accept": [ready, ready + "", "a capture",
+                                   ready.split(":")[0] + ", and no score is lower"]}) == [3, 4]
+
+
+@pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
+def test_every_command_the_plan_runs_exists(brief):
+    plan = orchestrate.build_plan(json.loads(brief.read_text(encoding="utf-8")),
+                                  orchestrate.read_json(orchestrate.TEMPLATE, "template"))
+    found = [c for t in plan["tasks"] for line in t["accept"] for c in gate.commands(line)]
+    assert len(found) > 30
+    for command in found:
+        if command[0] != "forjia":
+            script = gate.SKILLS / command[0].removeprefix("<skills>/")
+            assert script.is_file(), command
+            assert not any(c in " ".join(command[1:]) for c in "<>{}"), command
+
+
+# ---------------------------------------------------------------- done
+
+
+def in_review(root, **fields):
+    add(root, **fields)
+    good_report(root)
+    assert run("set", plan_of(root), "extra", "review")[0] == 0
+
+
+def test_done_needs_every_judge_of_this_round(game):
+    in_review(game)
+    code, out = run("set", plan_of(game), "extra", "done", "--note", "looks good")
+    assert code == 1 and [p.split(" has")[0] for p in out["data"]["problems"]] == [
+        "the reviewer", "the guardian"]
+    assert verdict(game, "reviewer", accept())[1]["data"]["missing"] == ["guardian"]
+    fix = {**accept(), "verdict": "fix", "fixes": ["use the motif of the bible"]}
+    code, out = verdict(game, "guardian", fix)
+    assert code == 0 and out["next"] == "set extra todo"
+    assert run("set", plan_of(game), "extra", "done")[0] == 1
+    assert run("set", plan_of(game), "extra", "todo")[0] == 0
+    assert "guardian: use the motif of the bible" in task(plan_of(game), "extra")["notes"][-1]
+    assert run("set", plan_of(game), "extra", "doing")[0] == 0
+    good_report(game)
+    assert run("set", plan_of(game), "extra", "review")[0] == 0
+    assert run("set", plan_of(game), "extra", "done")[0] == 1  # last round's accept is gone
+    for judge in ("reviewer", "guardian"):
+        assert verdict(game, judge, accept())[0] == 0
+    code, out = run("set", plan_of(game), "extra", "done")
+    assert code == 0, out
+    assert "opened the capture" in out["data"]["task"]["notes"][-1]
+
+
+def test_a_check_that_broke_after_review_blocks_done(game):
+    in_review(game, role="qa")
+    assert verdict(game, "guardian", accept())[0] == 2  # a qa task has no guardian
+    assert verdict(game, "reviewer", accept())[0] == 0
+    write(game, "extra/debt.md", "broken")
+    assert run("set", plan_of(game), "extra", "done")[0] == 1
+
+
+@pytest.mark.parametrize("change", [{"verdict": "ok"}, {"evidence": []}, {"task": "other"},
+                                    {"verdict": "fix"}, {"fixes": ["but change this"]}])
+def test_a_verdict_without_proof_or_with_a_contradiction_is_refused(game, change):
+    in_review(game)
+    assert verdict(game, "reviewer", {**accept(), **change})[0] == 2
+
+
+def test_code_sent_back_takes_its_cause_from_the_report(game):
+    in_review(game, role="programmer")
+    assert run("set", plan_of(game), "extra", "todo", "--note", "it crashes")[0] == 0
+    assert run("set", plan_of(game), "extra", "doing")[0] == 0
+    good_report(game)
+    code, out = run("set", plan_of(game), "extra", "review")
+    assert code == 1 and any("'fixed' needs" in p for p in out["data"]["problems"])
+    good_report(game, fixed=[{"bug": "crash", "cause": "null target"}])
+    code, out = run("set", plan_of(game), "extra", "review")
+    assert code == 0 and "cause: null target" in out["data"]["task"]["notes"], out
+
+
+def test_a_plan_from_before_the_gate_keeps_its_rules(game):
+    data = load(plan_of(game))
+    for key in ("checks", "guidance", "soul"):
+        del data[key]
+    plan_of(game).write_text(json.dumps(data), encoding="utf-8")
+    add(game)
+    assert run("set", plan_of(game), "extra", "review")[0] == 0
+    assert run("set", plan_of(game), "extra", "done", "--note", "evidence: log")[0] == 0
+
+
+# ---------------------------------------------------------------- the guide
+
+
+def test_the_guide_follows_the_tier_and_an_unknown_model_gets_the_standard_one():
+    job = {"role": "programmer", "attempts": 0}
+    plan = {"budget": "balanced", "max_attempts": 3}
+    assert models(plan, job)[0] == "standard"
+    assert [models(plan, job, tier=t)[0] for t in ("strongest", "strong", "fast", "cheap")] == [
+        "open", "open", "standard", "closed"]
+    for host in ("claude-code", "codex", "gemini-cli"):
+        assert models(plan, job, host)[0] == "open"
+        assert models({**plan, "budget": "min"}, {**job, "role": "qa"}, host)[0] == "closed"
+    sent_back = {**job, "attempts": 1}
+    assert [models(plan, sent_back, tier=t)[0] for t in ("strong", "fast", "cheap")] == [
+        "standard", "closed", "closed"]
+    assert models(plan, sent_back)[0] == "standard"  # still unknown: nothing changes
+    assert models({**plan, "guidance": "closed"}, job, tier="strongest")[0] == "closed"
+
+
+def test_every_guide_gives_the_same_task_checks_and_report(game):
+    texts = {}
+    for tier in ("strong", "fast", "cheap"):
+        code, out = run("order", plan_of(game), "core-loop", "--tier", tier)
+        assert code == 0, out
+        texts[out["data"]["guide"]] = out["data"]["order"]
+    assert set(texts) == {"open", "standard", "closed"}
+    job = task(plan_of(game), "core-loop")
+    for text in texts.values():
+        for needed in (*job["owns"], *job["skills"],
+                       *(a.replace("<skills>", gate.SKILLS.as_posix()) for a in job["accept"]),
+                       ".forjia/reports/core-loop",
+                       "orchestrate.py verify"):
+            assert needed in text
+        said = text.replace(gate.SKILLS.as_posix(), "").lower()
+        assert "claude" not in said and "gpt" not in said
+    steps = texts["closed"].split("## Steps")[1]
+    places = [steps.index(f"Load the skill `{s}`") for s in job["skills"]]
+    assert places == sorted(places)
+    assert "## Steps" not in texts["open"] and "## Steps" not in texts["standard"]
+
+
+def test_a_work_order_names_scripts_by_a_path_that_can_be_pasted():
+    line = "run python <skills>/a/scripts/b.py x.json exits 0."
+    full = orchestrate.work_order.real_paths
+    assert "python /opt/skills/a/scripts/b.py x.json" in full(line, Path("/opt/skills"))
+    assert '"/my games/a/scripts/b.py" x.json' in full(line, Path("/my games"))
+
+
+def test_a_brief_with_an_unknown_guidance_is_refused(tmp_path):
+    path = tmp_path / "brief.json"
+    path.write_text(json.dumps(brief_of(SCOPE) | {"guidance": "strict"}), encoding="utf-8")
+    code, out = run("check-brief", path)
+    assert code == 1 and any("'guidance' must be" in p for p in out["data"]["problems"])

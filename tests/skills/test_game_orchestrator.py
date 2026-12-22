@@ -35,6 +35,9 @@ def init(tmp_path, brief):
     plan = tmp_path / "plan.json"
     code, out = run("init", "--brief", path, "--out", plan)
     assert code == 0, out
+    data = load(plan)  # no game is built here, so the task gate has its own tests: test_task_gate
+    assert data.pop("checks") == "enforced"
+    plan.write_text(json.dumps(data), encoding="utf-8")
     return path, plan
 
 

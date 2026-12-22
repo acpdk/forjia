@@ -588,3 +588,26 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_model_sourcing_people.py::test_bad_close_specs_are_refused
 - Test: tests/skills/test_skill_model_sourcing_people.py::test_without_its_libraries_the_close_finish_stops_and_says_how_to_run
 - Not tested: how it looks and how fast it draws on a real graphics card; the first two tests need the model packs and are skipped in CI (D66)
+
+## G55. A task of a run counts as reviewed or done only when the plan itself proved it: a true report, its commands passing and every judge's accept in this round
+
+- Test: tests/skills/test_task_gate.py::test_a_task_reaches_review_only_with_a_true_report
+- Test: tests/skills/test_task_gate.py::test_a_false_or_incomplete_report_is_refused
+- Test: tests/skills/test_task_gate.py::test_the_plan_runs_the_accept_commands_itself
+- Test: tests/skills/test_task_gate.py::test_an_old_report_never_passes_a_new_round
+- Test: tests/skills/test_task_gate.py::test_a_command_with_missing_parts_is_left_to_the_worker
+- Test: tests/skills/test_task_gate.py::test_every_command_the_plan_runs_exists
+- Test: tests/skills/test_task_gate.py::test_done_needs_every_judge_of_this_round
+- Test: tests/skills/test_task_gate.py::test_a_check_that_broke_after_review_blocks_done
+- Test: tests/skills/test_task_gate.py::test_a_verdict_without_proof_or_with_a_contradiction_is_refused
+- Test: tests/skills/test_task_gate.py::test_code_sent_back_takes_its_cause_from_the_report
+- Test: tests/skills/test_task_gate.py::test_a_plan_from_before_the_gate_keeps_its_rules
+- Not tested: whether a separate agent gave each verdict, and the `accept` lines no command proves (D67)
+
+## G56. Every model gets the same task, checks and report; only how closed its steps are follows its tier, and a model nobody knows works as before
+
+- Test: tests/skills/test_task_gate.py::test_the_guide_follows_the_tier_and_an_unknown_model_gets_the_standard_one
+- Test: tests/skills/test_task_gate.py::test_every_guide_gives_the_same_task_checks_and_report
+- Test: tests/skills/test_task_gate.py::test_a_brief_with_an_unknown_guidance_is_refused
+- Test: tests/test_flow.py::test_an_agent_stuck_on_the_same_problems_gets_only_the_first
+- Not tested: which guide gives each model the best game for its tokens (D67)

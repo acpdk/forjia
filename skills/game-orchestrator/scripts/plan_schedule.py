@@ -10,6 +10,10 @@ import posixpath
 FINISHED = {"done", "skipped", "handoff"}  # a dependency on these is satisfied
 
 
+class InputError(Exception):
+    """Bad input: orchestrate.py prints it and exits 2."""
+
+
 def normal(path: str) -> str:
     return posixpath.normpath(path.replace("\\", "/")).casefold()
 
