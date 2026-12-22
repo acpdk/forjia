@@ -29,11 +29,20 @@
    bot proved it (check_completion.py play, rerun here): one run from the title through the
    opening, middle and climax to an ending and the screen after it, every ending, the lose
    screen and every piece of the genre met. A good loop with no end fails.
-5. Credits: a CREDITS file (CREDITS, CREDITS.md or CREDITS.txt) at the project root with text,
+5. The known errors of game history (design-lessons): docs/design-review.json answers every one
+   that can happen in this game (lessons.py review, rerun here), and the full bot runs meet the
+   play rules that can be measured: first action, first success, quiet stretches, repeated
+   successes, time to retry, difficulty spikes (fun_review.py play, rerun here). An error the
+   person keeps on purpose is accepted in the review and does not block.
+6. The plan is done: every task of .forjia/plan.json is finished and each judged by its judges,
+   except this gate's own task, what comes after it and what is the person's. A brief with no
+   plan fails. While a build task runs, only the tasks it waits for count.
+7. Credits: a CREDITS file (CREDITS, CREDITS.md or CREDITS.txt) at the project root with text,
    not only a heading; with --build, also a CREDITS file inside the build folder or zip.
 
-A tech demo or a prototype (the brief's `deliverable`) owes only 4 and 5: every item it promised
-to show worked in a bot run, and the credits.
+A tech demo or a prototype (the brief's `deliverable`) owes only 4, 6 and 7: every item it
+promised to show worked in a bot run, its plan done (which reviews what it shows and sounds
+like), and the credits.
 
 Usage:
   delivery_gate.py [--root DIR] [--runs DIR ...] [--build DIR] [--json]
@@ -65,6 +74,11 @@ AUDIO_MAP = "docs/audio-map.json"
 CORE_LOOP = "docs/core-loop.json"
 GAME_FILE = "game.yaml"
 RUN_PLAN = ".forjia/plan.json"
+BRIEF = ".forjia/brief.json"
+REVIEW = "docs/design-review.json"
+LEVEL_REVIEW = "docs/design-review-levels.json"
+FINISHED = ("done", "skipped", "handoff")  # as plan_schedule.py
+RUNNING = ("doing", "review")
 SCOPE = re.compile(r"^\s*scope\s*:\s*['\"]?(jam|indie|aa|aaa)['\"]?\s*(#.*)?$", re.MULTILINE)
 RUNS = ".forjia/bot-runs"
 CREDITS_NAMES = ("credits", "credits.md", "credits.txt")
@@ -370,6 +384,104 @@ def depth_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], 
     return problems + found, [], data
 
 
+# ------------------------------------------------------------------ known errors
+
+
+def error_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], dict]:
+    lessons = sibling("design-lessons", "lessons")
+    if not (root / REVIEW).is_file():
+        return [f"{REVIEW} is missing: it answers the known errors of this kind of game "
+                "(design-lessons, lessons.py review)"], [], {}
+    try:
+        catalogue = lessons.valid_lessons(lessons.DEFAULT_CATALOGUE)
+        card = lessons.read_json(root / CORE_LOOP, "card") if (root / CORE_LOOP).is_file() else {}
+        problems, warnings, data = lessons.review(
+            catalogue, lessons.read_json(root / REVIEW, "Design review"), card)
+        accepted = set(data["accepted"])
+        if (root / LEVEL_REVIEW).is_file():
+            levels = lessons.read_json(root / LEVEL_REVIEW, "Level review")
+            accepted |= set(lessons.review(catalogue, levels)[2]["accepted"])
+    except lessons.InputError as exc:
+        return [str(exc)], [], {}
+    problems = [f"{REVIEW}: {p}" for p in problems]
+    broken, noted = played_errors(runs, accepted)
+    return problems + broken, warnings + noted, {"answered": len(data["owed"])}
+
+
+def played_errors(runs: list[Path], accepted: set[str]) -> tuple[list[str], list[str]]:
+    """The play rules the whole-game runs break; an accepted error only warns."""
+    fun = sibling("fun-review", "fun_review")
+    logs = sorted({str(log) for r in results([r for r in runs if r.exists()])
+                   if r.get("level") == "game" for log in Path(r["_file"]).parent.glob("*.jsonl")})
+    if not logs:
+        return ["no bot run of the whole game (a route whose level is \"game\"): the errors a "
+                "bot can measure are not measured"], []
+    try:
+        _, _, data, _ = fun.play(argparse.Namespace(logs=logs, out=None))
+    except fun.InputError as exc:
+        return [f"bot logs: {exc}"], []
+    kept = {rule["id"] for rule in fun.RULES if accepted & set(rule["lessons"])}
+    broken, noted = [], []
+    for problem in data["problems"]:
+        (noted if problem.split(":")[0] in kept else broken).append(f"in play: {problem}")
+    return broken, noted
+
+
+# ------------------------------------------------------------------ the plan
+
+
+def ancestors(tasks: dict[str, dict], ids: list[str]) -> set[str]:
+    found, left = set(), list(ids)
+    while left:
+        for tid in tasks.get(left.pop(), {}).get("depends") or []:
+            if tid not in found:
+                found.add(tid)
+                left.append(tid)
+    return found
+
+
+def owed_tasks(tasks: dict[str, dict]) -> list[dict]:
+    """The tasks that must be finished now. A running build waits only for what comes before it;
+    otherwise all but the gate's own task, what follows it and what the person does."""
+    building = [i for i, t in tasks.items() if t.get("status") in RUNNING
+                and any(str(p).startswith("build/") for p in t.get("owns") or [])]
+    if building:
+        before = ancestors(tasks, building)
+        return [t for i, t in tasks.items() if i in before]
+    gates = {i for i, t in tasks.items() if t.get("gate") == "delivery"}
+    return [t for i, t in tasks.items() if not t.get("human") and i not in gates
+            and not gates & ancestors(tasks, [i])]
+
+
+def plan_problems(root: Path, _runs: list[Path]) -> tuple[list[str], list[str], dict]:
+    path = root / RUN_PLAN
+    if not path.is_file():
+        return ([f"{RUN_PLAN} is missing and {BRIEF} asks for a run: the game was built without "
+                 "its plan (game-orchestrator)"] if (root / BRIEF).is_file() else []), [], {}
+    try:
+        plan = json.loads(path.read_text(encoding="utf-8-sig"))
+        tasks = {t["id"]: t for t in plan["tasks"]}
+        owed = owed_tasks(tasks)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        return [f"{RUN_PLAN}: cannot read: {exc!r}"], [], {}
+    undone = [t["id"] for t in owed if t.get("status") not in FINISHED]
+    problems = [f"{len(undone)} of {len(owed)} tasks are not done: {', '.join(undone[:12])}"
+                f"{'...' if len(undone) > 12 else ''}"] if undone else []
+    if plan.get("checks") != "enforced":
+        return problems, ["the plan is older than the task checks: nothing proves its tasks"], {}
+    unjudged = [t["id"] for t in owed if t.get("status") == "done"
+                and t.get("role") != "orchestrator" and not judged(t)]
+    if unjudged:
+        problems.append(f"marked done with no verdict that accepts them: {', '.join(unjudged)}")
+    return problems, [], {"tasks": len(owed)}
+
+
+def judged(task: dict) -> bool:
+    verdicts = task.get("verdicts")
+    return isinstance(verdicts, dict) and bool(verdicts) and all(
+        isinstance(v, dict) and v.get("verdict") == "accept" for v in verdicts.values())
+
+
 # ------------------------------------------------------------------ completion
 
 
@@ -437,9 +549,10 @@ def gate(root: Path, runs: list[Path] | None = None, build: Path | None = None) 
     if not root.is_dir():
         raise InputError(f"project folder not found: {root}")
     runs = runs or [root / RUNS]
-    whole = (("feature_qa", qa_problems), ("music", music_problems), ("depth", depth_problems))
+    whole = (("feature_qa", qa_problems), ("music", music_problems), ("depth", depth_problems),
+             ("known_errors", error_problems))
     found = [(name, check(root, runs)) for name, check in whole] if owes_whole_game(root) else []
-    found += [("completion", completion_problems(root, runs)),
+    found += [("completion", completion_problems(root, runs)), ("plan", plan_problems(root, runs)),
               ("credits", credit_problems(root, build))]
     checks = {}
     for name, (problems, warnings, data) in found:

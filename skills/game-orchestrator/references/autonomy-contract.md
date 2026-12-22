@@ -176,6 +176,10 @@ mode, scope or effort, and also outside a one-shot run:
   play`). Never lower a full game to a demo to finish sooner;
 - depth in play: every progression step, variation and choice of `docs/core-loop.json` met by
   the bot, and the loop repeated (`fun-review`, `fun_review.py depth`);
+- the known errors: `docs/design-review.json` answers each one this game can have, and the full
+  bot runs keep the play rules (`fun_review.py play`), except an error accepted with its reason;
+- the plan done: every other task finished and accepted by its judges, in a tech demo too, whose
+  `look-and-sound` task reviews what is seen and heard. A game with a brief and no plan fails;
 - `CREDITS.md` at the root and inside every build.
 
 Never write your own check script, route goals or pass file (`tools/check.js`,

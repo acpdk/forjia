@@ -15,7 +15,7 @@ The catalogue cites each source per lesson; the main ones are:
   guideline 3.1.1 (PC Gamer, 2017-12-21).
 - Accessibility: Game Accessibility Guidelines (basic and intermediate tiers); Naughty Dog
   on *The Last of Us Part II* (PlayStation Blog, 2020).
-- Full list with URLs: [sources and further reading](sources-and-further-reading.md).
-- Last verified: 2026-12-17. Not verified, and marked `verified: false`: the World of Warcraft
-  rest-system article, the book-based lessons (Rogers, Adams and Dormans, Hodent) and
+- Art, sound, animation, camera and controls: Valve on Team Fortress 2 (GDC 2008); Blizzard on
+  Overwatch's sound (PC Gamer, 2016); Prosser, Cooper, Keren, Buehler and Kang (Game Developer).
+- Last verified: 2026-12-22. Not verified, and marked `verified: false`: the book-based lessons (Rogers, Adams and Dormans, Hodent) and
   `unfair-hitboxes` (common practice; only its *Celeste* fix is sourced).

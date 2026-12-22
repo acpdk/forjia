@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "last_verified": "2026-12-20",
+  "last_verified": "2026-12-22",
   "lessons": [
     {
       "id": "teach-through-the-first-level",
@@ -439,39 +439,6 @@
         "any"
       ],
       "skill": "playtesting"
-    },
-    {
-      "id": "study-developer-commentary",
-      "kind": "pattern",
-      "area": "level-design",
-      "title": "Learn from developer commentary tracks",
-      "summary": "Valve's in-game commentary explains, in the level itself, why each space, cue and encounter was built that way.",
-      "when_to_use": "When choosing reference games and studying how a published level guides players.",
-      "how_to_apply": "Play a commentary track of a game in your genre and note each guidance trick with its location. Turn the notes into level checklist items.",
-      "examples": [
-        {
-          "title": "Half-Life 2: Lost Coast",
-          "year": 2005,
-          "verified": false
-        },
-        {
-          "title": "Portal",
-          "year": 2007,
-          "verified": false
-        }
-      ],
-      "source": {
-        "citation": "Valve developer commentary tracks (Half-Life 2: Lost Coast, Portal and later Valve games), transcribed at Combine OverWiki",
-        "url": "https://combineoverwiki.net/wiki/Developer_commentary/Half-Life_2"
-      },
-      "verified": false,
-      "genres": [
-        "fps-shooter",
-        "puzzle",
-        "action",
-        "any"
-      ],
-      "skill": "level-design"
     },
     {
       "id": "escort-with-weak-ai",
@@ -1043,33 +1010,6 @@
       "skill": "economy-and-balancing"
     },
     {
-      "id": "rest-bonus-not-penalty",
-      "kind": "pattern",
-      "area": "session-time",
-      "title": "Reward breaks instead of punishing long play",
-      "summary": "World of Warcraft's rested experience frames time away as a bonus to earn, reportedly after a fatigue penalty for long sessions felt bad (unverified).",
-      "when_to_use": "Games that want healthy session lengths without nagging players.",
-      "how_to_apply": "Give a bonus that builds while the player is away; never take something away for playing long or returning late.",
-      "examples": [
-        {
-          "title": "World of Warcraft",
-          "year": 2004
-        }
-      ],
-      "source": {
-        "citation": "Madigan, J. \"Framing and World of Warcraft's Rest System\", The Psychology of Video Games, 2010",
-        "url": "https://www.psychologyofgames.com/2010/03/framing-and-world-of-warcrafts-rest-system/"
-      },
-      "verified": false,
-      "genres": [
-        "rpg",
-        "mmo",
-        "live-service",
-        "mobile"
-      ],
-      "skill": "economy-and-balancing"
-    },
-    {
       "id": "environmental-storytelling",
       "kind": "pattern",
       "area": "narrative",
@@ -1222,7 +1162,7 @@
     {
       "id": "deceptive-purchase-buttons",
       "kind": "anti-pattern",
-      "area": "ui-ux",
+      "area": "monetisation",
       "title": "Purchase buttons that catch accidental presses",
       "summary": "The FTC alleged Fortnite's button layout let a single press buy items, including while waking the game or previewing an item.",
       "why_it_fails": "Accidental purchases destroy trust and, in the FTC case, led to $245 million in refunds.",
@@ -2156,6 +2096,291 @@
         "long-windup-core-verb"
       ],
       "skill": "game-feel"
+    },
+    {
+      "id": "readable-at-first-sight",
+      "kind": "pattern",
+      "area": "art",
+      "title": "Shape first, then contrast where the player must look",
+      "summary": "Valve built each Team Fortress 2 class on a silhouette identifiable at first read, with the highest contrast at chest height, where the weapon is held, so a player answers friend or foe, which class and which weapon in that order.",
+      "when_to_use": "Any game where the player reacts to what they see.",
+      "how_to_apply": "Order what must be read (threat, goal, path, reward). Give each its own outline, tested as a flat black shape at play size, and spend the strongest contrast on it, not on the background.",
+      "examples": [
+        {
+          "title": "Team Fortress 2",
+          "year": 2007
+        }
+      ],
+      "source": {
+        "citation": "Valve, \"Stylization with a Purpose: The Illustrative World of Team Fortress 2\", GDC 2008 slides",
+        "url": "https://cdn.fastly.steamstatic.com/apps/valve/2008/GDC2008_StylizationWithAPurpose_TF2.pdf"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "game-visuals"
+    },
+    {
+      "id": "everything-equally-detailed",
+      "kind": "anti-pattern",
+      "area": "art",
+      "title": "Every surface asks for the same attention",
+      "summary": "The same slides design style for readability first: distinctive silhouettes and contrast placed on purpose. A screen with even detail, contrast and glow gives the eye no order to follow.",
+      "why_it_fails": "The player finds the enemy, the exit or the pickup late and calls the game unfair or messy, however good each asset is.",
+      "how_to_avoid": "Squint at a play-size capture or blur it: the player, the threat and the goal must still stand out. Take detail, saturation and glow off everything else.",
+      "examples": [
+        {
+          "title": "Team Fortress 2",
+          "year": 2007,
+          "verified": false
+        }
+      ],
+      "source": {
+        "citation": "Valve, \"Stylization with a Purpose: The Illustrative World of Team Fortress 2\", GDC 2008 slides",
+        "url": "https://cdn.fastly.steamstatic.com/apps/valve/2008/GDC2008_StylizationWithAPurpose_TF2.pdf"
+      },
+      "verified": false,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "same-outline-enemies",
+        "busy-background",
+        "glow-on-everything",
+        "player-lost-in-scene"
+      ],
+      "skill": "composition-and-framing"
+    },
+    {
+      "id": "mix-by-threat",
+      "kind": "pattern",
+      "area": "audio",
+      "title": "The most important sound is the clearest one",
+      "summary": "Overwatch ranks enemies by who looks and shoots at the player and how near they are, raises the sounds and steps of the biggest threats and lowers the rest; each hero has its own footsteps.",
+      "when_to_use": "Any game with several sounds at once.",
+      "how_to_apply": "Rank the sounds by what the player must do about them, duck the rest under the top one, and give each threat a sound of its own that starts before it hurts.",
+      "examples": [
+        {
+          "title": "Overwatch",
+          "year": 2016
+        }
+      ],
+      "source": {
+        "citation": "Messner, S. \"How Overwatch uses sound to pinpoint threats you can't see\", PC Gamer, 2016-03-21 (Scott Lawlor and Tomas Neumann, Blizzard)",
+        "url": "https://www.pcgamer.com/uk/how-overwatch-uses-sound-to-pinpoint-threats-you-cant-see"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "audio-mix"
+    },
+    {
+      "id": "same-sound-every-time",
+      "kind": "anti-pattern",
+      "area": "audio",
+      "title": "One identical sample on every action",
+      "summary": "A sound effect that plays often turns repetitive very quickly, most of all shots and footsteps; a small random pitch change each time already softens it.",
+      "why_it_fails": "The most repeated action of the game becomes its most tiring sound, and players mute it.",
+      "how_to_avoid": "Give the sounds heard most several takes, never play the same take twice in a row and vary pitch and level a little (audio-sfx).",
+      "examples": [
+        {
+          "title": "Overwatch",
+          "year": 2016,
+          "verified": false
+        }
+      ],
+      "source": {
+        "citation": "Prosser, G. \"The Power of Pitch Shifting\", Game Developer blog, 2017-01-02",
+        "url": "https://gamedeveloper.com/audio/the-power-of-pitch-shifting"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "single-take-footsteps",
+        "same-shot-sound",
+        "no-pitch-variation"
+      ],
+      "skill": "audio-sfx"
+    },
+    {
+      "id": "control-back-before-the-pose-ends",
+      "kind": "pattern",
+      "area": "animation",
+      "title": "Give control back before the animation ends",
+      "summary": "Cooper asks that the animator control the moment the player can perform a follow-up action, so a move can keep its follow-through and the character stays responsive.",
+      "when_to_use": "Attacks, jumps, landings, dodges and pickups.",
+      "how_to_apply": "Mark in each animation the frame of effect and the first frame another action may cancel it; keep the start of player moves short and put the weight after the hit.",
+      "examples": [
+        {
+          "title": "Cuphead",
+          "year": 2017,
+          "verified": false
+        }
+      ],
+      "source": {
+        "citation": "Cooper, J. \"The 12 principles of animation in video games\", Game Developer, 2019-05-13 (excerpt of Game Anim: Video Game Animation Explained)",
+        "url": "https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "animation"
+    },
+    {
+      "id": "animation-holds-the-player",
+      "kind": "anti-pattern",
+      "area": "animation",
+      "title": "The animation plays and the player waits",
+      "summary": "Too long an anticipation makes a move feel unresponsive and takes agency from the player; too long a follow-through before control returns does the same.",
+      "why_it_fails": "The player pressed in time and the character did not obey, so every failure is the game's fault.",
+      "how_to_avoid": "Measure frames from press to visible effect and from effect to control on the core verb; cut the start, allow cancels, and keep long wind-ups for enemies, where they are the warning.",
+      "examples": [
+        {
+          "title": "Shadow of the Colossus",
+          "year": 2005,
+          "verified": false
+        }
+      ],
+      "source": {
+        "citation": "Cooper, J. \"The 12 principles of animation in video games\", Game Developer, 2019-05-13 (excerpt of Game Anim: Video Game Animation Explained)",
+        "url": "https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "long-windup-on-player-move",
+        "no-cancel-window",
+        "control-locked-during-animation"
+      ],
+      "skill": "animation"
+    },
+    {
+      "id": "show-where-the-player-is-going",
+      "kind": "pattern",
+      "area": "camera",
+      "title": "Show what comes next and hold still otherwise",
+      "summary": "Keren's survey of side-scrollers shows cameras that move only when the player leaves a window or lands on a platform, as in Super Mario World and Rayman, and the discomfort of too little view ahead.",
+      "when_to_use": "Any game whose camera moves with the player.",
+      "how_to_apply": "Leave more screen ahead of the movement than behind, move only outside a small window, follow height on landing, and ease every change.",
+      "examples": [
+        {
+          "title": "Super Mario World",
+          "year": 1990
+        },
+        {
+          "title": "Rayman",
+          "year": 1995
+        }
+      ],
+      "source": {
+        "citation": "Keren, I. \"Scroll Back: The Theory and Practice of Cameras in Side-Scrollers\", Game Developer, 2015-05-11",
+        "url": "https://www.gamedeveloper.com/design/scroll-back-the-theory-and-practice-of-cameras-in-side-scrollers"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "camera-systems"
+    },
+    {
+      "id": "camera-hides-or-shakes-the-game",
+      "kind": "anti-pattern",
+      "area": "camera",
+      "title": "The camera hides the action, bounces or shakes",
+      "summary": "Common third-person faults are a character hidden by plants, a camera that bounces off walls or clings to a large enemy, and shake while running that makes players sick.",
+      "why_it_fails": "The player fights the camera instead of the game, dies to what was off screen, or stops because of nausea.",
+      "how_to_avoid": "Fade or outline what comes between camera and player, steer round obstacles instead of jumping, keep shake short with a setting to turn it off, and have the bot capture the tightest corner and the biggest enemy.",
+      "examples": [
+        {
+          "title": "Final Fantasy XV",
+          "year": 2016
+        },
+        {
+          "title": "Assassin's Creed Syndicate",
+          "year": 2015
+        },
+        {
+          "title": "Gears of War 4",
+          "year": 2016
+        }
+      ],
+      "source": {
+        "citation": "Buehler, A. \"Third person camera view in games: a record of the most common problems in modern games\", Game Developer blog, 2019-11-11",
+        "url": "https://gamedeveloper.com/design/third-person-camera-view-in-games---a-record-of-the-most-common-problems-in-modern-games-solutions-taken-from-new-and-retro-games"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "player-occluded",
+        "camera-clips-walls",
+        "constant-camera-shake",
+        "threat-off-screen"
+      ],
+      "skill": "camera-systems"
+    },
+    {
+      "id": "design-for-the-hand-that-holds-it",
+      "kind": "pattern",
+      "area": "controls",
+      "title": "Design the controls for each device",
+      "summary": "Mikey Shorts drops the vertical axis of its touch pad and makes play forgiving instead of precise, because a screen gives no physical feedback.",
+      "when_to_use": "Any game that runs on more than one device, touch above all.",
+      "how_to_apply": "For each device start from the hand: fewer inputs, big targets, more forgiveness on touch; change the rules where the device cannot give the precision they need.",
+      "examples": [
+        {
+          "title": "Mikey Shorts",
+          "year": 2012
+        }
+      ],
+      "source": {
+        "citation": "Kang, Y. \"Mikey Shorts: A Case Study of Optimizing Controls for Mobile Platformers\", Game Developer blog, 2013-11-18",
+        "url": "https://gamedeveloper.com/design/mikey-shorts-a-case-study-of-optimizing-controls-for-mobile-platformers"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "skill": "input-systems"
+    },
+    {
+      "id": "more-buttons-than-verbs",
+      "kind": "anti-pattern",
+      "area": "controls",
+      "title": "Controls more complex than the play needs",
+      "summary": "A basic-tier guideline asks for controls as simple as possible, or a simpler alternative; every extra button, chord or mode is learned before the fun starts.",
+      "why_it_fails": "Players press the wrong button under pressure, and some cannot play at all.",
+      "how_to_avoid": "List the verbs, give each one input, join those the context can tell apart, and remove what the bot and the testers never use. No chord or held button for a core action without an alternative.",
+      "examples": [
+        {
+          "title": "Metal Slug 3",
+          "year": 2000,
+          "verified": false
+        }
+      ],
+      "source": {
+        "citation": "Game Accessibility Guidelines, basic tier (motor)",
+        "url": "https://gameaccessibilityguidelines.com/basic/"
+      },
+      "verified": true,
+      "genres": [
+        "any"
+      ],
+      "triggers": [
+        "button-chords",
+        "two-buttons-same-verb",
+        "mode-switch-to-act",
+        "console-pad-on-touch"
+      ],
+      "skill": "input-systems"
     }
   ]
 }

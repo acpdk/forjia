@@ -1,8 +1,8 @@
 # Reading and applying lessons
 
 Contents: entry fields; trust levels; choosing lessons for a decision card; showing an
-example game; reviewing a design; writing the design description; recording what was
-applied; adapting instead of copying; when lessons conflict; common mistakes.
+example game; reviewing a design; recording what was applied; adapting instead of copying;
+combining patterns; when lessons conflict; common mistakes; adding a lesson.
 
 ## Entry fields
 
@@ -12,7 +12,7 @@ Every entry in `assets/lessons.json` has:
 |---|---|
 | `id` | kebab-case name; use it in cards, reviews and records |
 | `kind` | `pattern` (worked) or `anti-pattern` (failed) |
-| `area` | one of 16 areas, from `core-loop` to `production` |
+| `area` | one of 21 areas (`lessons.py find --help` lists them) |
 | `title` | the lesson in a few words |
 | `summary` | what the source says, paraphrased, one or two sentences |
 | `when_to_use` / `why_it_fails` | when a pattern fits; why an anti-pattern hurts |
@@ -21,7 +21,7 @@ Every entry in `assets/lessons.json` has:
 | `source` | `citation`, usually `url`, sometimes `also` for supporting sources |
 | `verified` | true when the source was opened and supports the summary |
 | `genres` | genres it fits; `any` fits every genre |
-| `triggers` | anti-patterns only: tags `review` matches against a design |
+| `triggers` | anti-patterns only: the signs that the error is in a game |
 | `skill` | the ForjIA skill that owns the detailed work |
 
 The catalogue's `last_verified` date says when the sources were last checked.
@@ -67,35 +67,40 @@ assist mode)". Rules:
 
 ## Reviewing a design
 
-1. Read the design document, level plan or feature list.
-2. Translate each feature into trigger tags from the anti-patterns reference. A design
-   with paid random crates gets `loot-box`; one with a 30-second unskippable intro before a
-   boss gets `unskippable-cutscene` and `cutscene-before-boss-retry`.
-3. Write the tags into `docs/design-review.json` (format below).
-4. Run `python scripts/lessons.py review docs/design-review.json`.
-5. For each problem: propose the `how_to_avoid` move as the first option, ask the strictness
-   card if not already answered, and record the result.
-6. Rerun until it exits 0, with every remaining anti-pattern either fixed or accepted with a
-   reason.
+Every known error that can happen in the game gets an answer, so none is passed over in silence.
 
-## Writing the design description
+1. Write `docs/design-review.json` with only `genres`: the nearest names of the catalogue
+   (`lessons.py find --help`), several when it mixes them, `["any"]` when none fits (then every
+   error counts). Run `python scripts/lessons.py review docs/design-review.json`: it prints each
+   error this game owes, its signs and one way out.
+2. Answer each in one sentence that says what this game does about it, with the place, number or
+   rule: "the lamp room asks for the first jump over a puddle; no text". "Avoided" is not an
+   answer. When the design has the error today, change the design, then answer.
+3. An error the person keeps on purpose is `{"accepted": "reason"}`: a survival game may want few
+   lives, a horror game rare saves.
+4. An area the game lacks goes in `not_in_game` with its reason, instead of one answer per error.
+5. Rerun until it exits 0. The answers already in the `anti_patterns` of `docs/core-loop.json`
+   count; do not repeat them.
 
 ```json
 {
-  "name": "Lantern Keeper, level 3",
-  "genre": "platformer",
-  "features": ["far-checkpoint", "escort-mission", "autosave-each-room"],
-  "accepted": [
-    {"id": "escort-with-weak-ai", "reason": "the escorted lantern cannot die and waits"}
-  ]
+  "name": "Lantern Keeper",
+  "genres": ["platformer"],
+  "answers": {
+    "text-wall-tutorial": "each lamp type appears alone in one room before two are mixed",
+    "saves-that-lose-progress": {"accepted": "one save per night is the tension; quitting saves"}
+  },
+  "not_in_game": {"monetisation": "sold once, nothing to buy inside"}
 }
 ```
 
-- `features` is required. Tags are lowercase kebab-case; capital letters are lowered.
-- Positive tags (like `autosave-each-room`) are allowed; they match nothing and appear as a
-  warning so you can see a typo.
-- `accepted` holds anti-patterns the person keeps on purpose, each with a reason.
-- A plain list of tags also works for quick checks.
+The answers are promises: the workers read them, the reviewer returns work that breaks one, and
+the delivery gate runs this review again beside the errors a bot can measure (`fun_review.py
+play`). `--areas level-design,pacing` reviews only those areas, for a level plan;
+`--areas production` is the milestone review of the team's own errors. Never accept
+`paid-loot-boxes`, `purchases-by-minors-without-consent`, `deceptive-purchase-buttons` or
+`locking-accounts-over-disputes` without showing the person the regulator source first: they
+carry legal risk, not only design risk.
 
 ## Recording what was applied
 
@@ -104,7 +109,6 @@ assist mode)". Rules:
   ("lessons: respectful-assist-mode, invisible-forgiveness").
 - Keep a short table in `docs/design-lessons.md`: lesson id, where it was applied (level,
   system, screen), and the evidence (playtest note, review run).
-- Keep accepted anti-patterns in the design description so the next review remembers them.
 
 ## Adapting instead of copying
 
@@ -118,6 +122,20 @@ A lesson is a reason plus a move. Keep the reason; change the move to fit the ga
   might mean undo, a hint or a longer turn timer.
 
 When the reason does not apply to the project, the lesson does not apply. Say so and drop it.
+
+## Combining patterns
+
+At most four for one decision; more is a checklist, which belongs in the review.
+
+- **A first hour:** `teach-through-the-first-level`, `four-step-mechanic-arc`,
+  `start-facing-the-path`, `autosave-and-manual-save`.
+- **A hard action game:** `telegraph-attacks`, `readable-attack-phases`, `invisible-forgiveness`,
+  `instant-retry`, with `respectful-assist-mode` as the option the player sees.
+- **A run-based game:** `input-randomness`, bad-luck protection, `player-chosen-challenge`.
+- **Guidance in a level:** a landmark for the long goal, light and lines for the next step,
+  breadcrumbs for jumps; use the lightest that works in tests.
+- **A game that reads at once:** `readable-at-first-sight`, `mix-by-threat`,
+  `show-where-the-player-is-going`.
 
 ## When lessons conflict
 
@@ -136,7 +154,20 @@ When the reason does not apply to the project, the lesson does not apply. Say so
 |---|---|---|
 | The card lists five lessons | Using the catalogue as a menu | Two to four, each a real option |
 | "Miyamoto said..." with a detail he did not say | Example taken beyond the source | Quote only the summary's claim |
-| Every review is clean | Tags were not written for risky features | Tag monetisation, saves and tutorials first |
-| The same anti-pattern is flagged each run | Accepted without being recorded | Add it to `accepted` with the reason |
+| Every answer sounds right and the game has the error | The answer names no place, number or rule | Say where it shows; the reviewer looks there |
 | An unverified lesson presented as fact | Trust level dropped | Add "(unverified)" or "common practice" |
 | A lesson fights the pillars | Applied without the reason | Check the reason against the pillars first |
+
+## Adding a lesson
+
+`verified: true` means the cited page was opened on the `last_verified` date and supports the
+summary; a book or page not opened is `verified: false` and counts as common practice. Several
+sources are press reports of talks: the summary only says what the report says.
+
+1. Start from a primary source: the developer's talk, article or interview, a guideline, a
+   regulator or a paper. A blog that repeats it is not enough.
+2. Paraphrase what it says and nothing more. An example game it does not name gets
+   `"verified": false`.
+3. An anti-pattern needs signs in `triggers` that a reader can find in a design or a capture. If
+   you cannot write how a game would show it, it is too vague for the catalogue.
+4. Drop or merge a lesson that repeats another. Run `python scripts/lessons.py check`.

@@ -6,7 +6,7 @@ description: >
   anti-patterns that failed (unskippable tutorials, cheap deaths, grind, pay-to-win, loot
   boxes, FOMO, saves that lose progress, crunch). Finds lessons by area and genre, backs
   decision-card options with example games, and reviews a design for anti-patterns with a
-  script. Use for "what do great games do here", "learn from the classics" or "is this a bad
+  script. Covers mechanics, levels, art, sound, animation, camera and controls. Use for "what do great games do here", "learn from the classics" or "is this a bad
   idea". Not for inventing mechanics (use mechanics-design) or prototyping (use find-the-fun).
 ---
 
@@ -14,8 +14,9 @@ description: >
 
 Bring the best of game history into every design choice and keep its known mistakes out.
 Deliver lesson-backed options for the decision cards other skills ask (each with an example
-game and a source), a design review that flags anti-patterns by script, and a record of which
-lessons the project applied. The catalogue is `assets/lessons.json`: 73 lessons in 16 areas,
+game and a source), a design review in which every known error of this kind of game has its
+answer, and a record of which
+lessons the project applied. The catalogue is `assets/lessons.json`: 81 lessons in 21 areas,
 each with a citation and a `verified` flag.
 
 ## When to use
@@ -38,8 +39,7 @@ belongs to the skill named in its `skill` field (`level-design`, `combat-design`
 - `.forjia/decisions.json`: read first; never re-ask a recorded card.
 - The pillars from `design-pillars`; a lesson that fights a pillar loses.
 - The design to review: GDD section, level plan, feature list or store plan.
-- Decide yourself and say what you chose: which areas to search, which trigger tags describe
-  each feature, how many lessons to show (2–4).
+- Decide yourself and say what you chose: which areas to search, the nearest genres, how many lessons to show (2–4).
 
 ## Decision points
 
@@ -72,18 +72,18 @@ one, and record it with `"auto": true`. A reviewer agent or a bot run stands in 
    lesson whose reason does not apply; say why in one line.
 5. **Monetisation gate.** Before any store, currency, loot or battle-pass design, ask the
    money card. Show the regulator sources from the `monetisation` area for the last option.
-6. **Review the design.** Translate features into trigger tags from
-   [anti-patterns by area](references/anti-patterns-by-area.md); write
-   `docs/design-review.json`; run `python scripts/lessons.py review docs/design-review.json`.
-7. **Act on each flag.** Follow the strictness answer: block with the `how_to_avoid` move as
-   the first option, warn, or note. Kept anti-patterns go in `accepted` with a reason. Rerun
+6. **Review the design.** Write `docs/design-review.json` with the game's `genres` and run
+   `python scripts/lessons.py review docs/design-review.json`: it prints every known error that
+   can happen in this game. Format and rules in
+   [reading and applying lessons](references/reading-and-applying-lessons.md), Reviewing a design.
+7. **Answer each one**: what this game does about it, or `{"accepted": "reason"}` when the person
+   keeps it (strictness answer). Where the design has the error, change the design first. Rerun
    until it exits 0.
 8. **Record.** Put lesson ids in each decision's record (`decision-cards`) and keep a table
    in `docs/design-lessons.md`: lesson id, where applied, evidence.
 9. **Hand off.** Send each applied lesson to the skill in its `skill` field for the
    detailed work, and to `playtesting` to confirm it works in this game.
-10. **Grow the catalogue** only from primary sources, with
-    [sources and further reading](references/sources-and-further-reading.md); run
+10. **Grow the catalogue** only from primary sources (same reference, Adding a lesson); run
     `python scripts/lessons.py check` after every edit.
 
 ## Defaults
@@ -101,7 +101,7 @@ one, and record it with `"auto": true`. A reviewer agent or a bot run stands in 
 
 | Scope | What changes |
 |---|---|
-| jam | One reference game; review only onboarding, difficulty and save tags; favour lessons that cost nothing to build. |
+| jam | One reference game; one-line answers; favour lessons that cost nothing to build. |
 | indie | Three reference games; full review before greybox and before any store work; record lessons applied. |
 | aa | Review every level plan and system spec; production lessons at each milestone; `--verified-only` for monetisation and accessibility. |
 | aaa | As aa, plus review per feature team and a catalogue extension with the studio's own postmortems, each sourced and checked. |
@@ -111,7 +111,7 @@ one, and record it with `"auto": true`. A reviewer agent or a bot run stands in 
 | Check | Command | Pass |
 |---|---|---|
 | Catalogue is valid | `python scripts/lessons.py check --json` | exit 0; ids unique; every entry sourced |
-| Design has no unhandled anti-pattern | `python scripts/lessons.py review docs/design-review.json --json` | exit 0; every hit fixed or accepted with a reason |
+| Every known error is answered | `python scripts/lessons.py review docs/design-review.json --json` | exit 0; each answer names what the game does, or why the person keeps the error |
 | Money stance recorded | `.forjia/decisions.json` | the money card answered before store design |
 | Lessons recorded | `docs/design-lessons.md` | every applied lesson has an id, place and evidence |
 
@@ -120,9 +120,7 @@ one, and record it with `"auto": true`. A reviewer agent or a bot run stands in 
 - **Card shows five lessons** → catalogue used as a menu → keep 2–4 real options.
 - **"Miyamoto said the Goomba..."** → detail beyond the source → state only the summary's
   claim; the source covers the tutorial intent, not enemy details.
-- **Every review is clean** → risky features were never tagged → tag money, saves, tutorials,
-  cutscenes and failure first.
-- **The same flag every run** → kept but not recorded → add it to `accepted` with a reason.
+- **Answers that say "avoided"** → nothing to check later → name the place, number or rule.
 - **A lesson fights the pillars** → move copied without its reason → check the reason first.
 - **Unverified lesson stated as fact** → trust level dropped → say "(unverified)".
 - **A loot box design slips through** → store work started before the money card → step 5
@@ -133,15 +131,10 @@ one, and record it with `"auto": true`. A reviewer agent or a bot run stands in 
 ## Resources
 
 - [Reading and applying lessons](references/reading-and-applying-lessons.md): read at
-  steps 2–4 and 6–8 for fields, trust levels, card building, the design description format
-  and conflicts.
-- [Patterns by area](references/patterns-by-area.md): read at steps 1–3 for the patterns
-  per area and useful combinations.
-- [Anti-patterns by area](references/anti-patterns-by-area.md): read at steps 6–7 for why
-  each fails, the trigger tags and accepted exceptions.
-- [Sources and further reading](references/sources-and-further-reading.md): read when the
-  person asks "is that true?", and at step 10 to add a lesson.
-- [The catalogue](assets/lessons.json): the data; edit only with a checked source.
+  steps 2–4, 6–8 and 10 for fields, trust levels, card building, the design review, combinations,
+  conflicts and adding a lesson.
+- [The catalogue](assets/lessons.json): the data, each entry with its source; search it with
+  `find`, never read it whole; edit only with a checked source.
 - `scripts/lessons.py`: `find`, `check`, `review`; `--json`; exit 0 ok, 1 problems, 2 bad
   input.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.

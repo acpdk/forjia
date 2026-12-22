@@ -30,7 +30,7 @@ bible does not need it. The decision cards are in `SKILL.md`.
    cohesion rules (one checkable rule per domain at least for art, scenery, ui, music and sfx,
    so every part looks and sounds like the same game; art rules build on the brief's
    `style_family` profile from `art-style-profiles`), at least four references from three
-   media outside video games, the neighbours (best-known games of the genre and look, never
+   media outside video games (never one from `assets/repeated-ideas.json`, nor one another game of the person used), the neighbours (best-known games of the genre and look, never
    copied), a seed trace for every system, the person's banned phrases. Run
    `python scripts/check_soul.py bible docs/style-bible.md`.
 4. **Hand it to every creative task.** Workers read the bible before any creative choice and
@@ -97,6 +97,7 @@ bible does not need it. The decision cards are in `SKILL.md`.
 |---|---|---|
 | Every AI game is named Elara, Kael or Eldoria | Model default names | `ai-default-names` cliché; names from the seed's place or family |
 | The art looks like the genre's most famous game | References were all games | References from outside games; the famous games go to Neighbours |
+| Two games of the same person share references, premise or hero | Every model reaches for the same works for a pitch; outputs of different models resemble each other more than those of people (Wenger and Kenett 2025) | The check compares with the ForjIA projects in the same folder; take the reference from the seed, or say on purpose why it returns. What the person asked for wins: a work or an earlier game they named in the words the brief quotes passes |
 | The obvious list is padded with silly options | Box-ticking | Five options a real designer would pitch first; the guardian checks |
 | The seed shows only in the intro text | Seed treated as lore | Seed trace: every system explains itself from it |
 | Quirks everywhere and the game stops making sense | Oddness for its own sake | One odd rule; specificity serves the core emotion |

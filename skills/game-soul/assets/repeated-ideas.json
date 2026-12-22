@@ -1,0 +1,50 @@
+{
+ "_comment": "Works that models reach for whatever the game is. `seen`: found in style bibles that different models wrote for ForjIA runs; the rest is common practice. check_soul.py bible refuses them among the references unless the bible allows the id on purpose. pattern: a regular expression, case ignored.",
+ "ideas": [
+  {
+   "id": "the-little-prince",
+   "pattern": "little prince|principito|petit prince",
+   "seen": true
+  },
+  {
+   "id": "earthrise",
+   "pattern": "earthrise|salida de la tierra|william anders",
+   "seen": true
+  },
+  {
+   "id": "the-starry-night",
+   "pattern": "starry night|noche estrellada",
+   "seen": true
+  },
+  {
+   "id": "my-neighbour-totoro",
+   "pattern": "totoro",
+   "seen": true
+  },
+  {
+   "id": "clair-de-lune",
+   "pattern": "clair de lune",
+   "seen": true
+  },
+  {
+   "id": "the-great-wave",
+   "pattern": "great wave|gran ola",
+   "seen": false
+  },
+  {
+   "id": "nighthawks",
+   "pattern": "nighthawks",
+   "seen": false
+  },
+  {
+   "id": "blade-runner",
+   "pattern": "blade runner",
+   "seen": false
+  },
+  {
+   "id": "spirited-away",
+   "pattern": "spirited away|viaje de chihiro",
+   "seen": false
+  }
+ ]
+}

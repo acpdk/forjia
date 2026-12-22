@@ -47,8 +47,9 @@ def load(plan):
 
 def finish(plan, task):
     """Drive one task through the whole state machine, as the orchestrator does."""
-    if task.get("gate") == "delivery" and not (plan.parent / "CREDITS.md").exists():
-        make_project(plan.parent)  # the game the workers built passes the delivery gate
+    root = plan.parent.parent if plan.parent.name == ".forjia" else plan.parent
+    if task.get("gate") == "delivery" and not (root / "CREDITS.md").exists():
+        make_project(root)  # the game the workers built passes the delivery gate
     if task["human"]:
         assert run("set", plan, task["id"], "handoff", "--note", "upload is the person's")[0] == 0
         return
@@ -976,7 +977,7 @@ def test_the_gate_reads_the_project_that_holds_the_plan(tmp_path):
     brief, plan = init(root / ".forjia", {**brief_of("jam-2d-web"), "genre": "roguelike"})
     code, out = run("report", plan, "--brief", brief, "--out", tmp_path / "report.md")
     assert code == 1 and out["data"]["unfinished"]  # the plan is new, the game is not
-    assert out["data"]["delivery_gate"]["ok"], out
+    assert ["not done" in p for p in out["data"]["delivery_gate"]["problems"]] == [True], out
 
 
 def small_brief(kind):
@@ -1015,20 +1016,21 @@ def test_every_plan_writes_the_contract_before_code_and_proves_the_ending(tmp_pa
     ("tech-demo", "showcase", {"core-loop", "fun-gate", "music", "level-01", "menus", "story"}),
     ("prototype", "fun-gate", {"showcase", "music", "level-01", "menus", "story"})])
 def test_a_small_request_gets_a_small_plan_that_finishes(tmp_path, kind, has, lacks, mode):
-    brief, plan = init(tmp_path, {**small_brief(kind), "mode": mode})
+    brief, plan = init(tmp_path / ".forjia", {**small_brief(kind), "mode": mode})
     ids = {t["id"] for t in load(plan)["tasks"]}
     assert has in ids and not ids & lacks and len(ids) < 15
     assert {"completion-contract", "small-build", "final-review"} <= ids
-    final = next(t for t in load(plan)["tasks"] if t["id"] == "small-build")
-    assert has in final["depends"]
+    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    # a tech demo is built only after someone else reviewed what it shows and sounds like
+    review = ["look-and-sound"] if kind == "tech-demo" else []
+    assert (review or [has])[0] in tasks["small-build"]["depends"]
+    assert all(has in tasks[r]["depends"] and tasks[r]["role"] == "qa" for r in review)
     make_project(tmp_path)
     contract = {"deliverable": kind, "question": "Is hopping fun?",
                 "shows": [{"id": "hop", "what": "the hop", "pass": "seen in the capture"}]}
     (tmp_path / "docs/completion.json").write_text(json.dumps(contract), encoding="utf-8")
     log = tmp_path / ".forjia/bot-runs/final-review/game/events.jsonl"
     log.write_text(json.dumps({"t": 1, "event": "shown", "id": "hop"}), encoding="utf-8")
-    (tmp_path / ".forjia/brief.json").write_text(brief.read_text(encoding="utf-8"),
-                                                 encoding="utf-8")
     drive(plan)
     code, out = run("report", plan, "--brief", brief, "--out", tmp_path / "report.md",
                     "--root", tmp_path)

@@ -280,7 +280,8 @@ most, and a dimension under the floor is a `fix`. For the `mechanics`, `core-loo
 with `--out .forjia/fun/review.json`, watch the captures, write your role in `reviewer` and score
 every dimension against its rubric with evidence and lesson ids, then run `verdict`; a loop that
 only runs without errors scores 2 at most, and a failed play rule or a dimension under the
-floor is a `fix`. In a first delivery (`delivery: playable` in the plan) judge complete and
+floor is a `fix`. In every task, work that breaks an answer of `docs/design-review.json` is a
+`fix`, and for `mechanics` so is an answer the design does not carry out. In a first delivery (`delivery: playable` in the plan) judge complete and
 playable: a flaw outside the `accept` list that does not stop play is a note for the polish
 round, never a `fix`. Change nothing else. Answer as JSON, and nothing else:
 
@@ -308,7 +309,8 @@ files>` on any player-facing text. On art, run `forjia review palette` on the
 captures: below 70 % on the bible palette is a `fix`. Ask of every creative choice: is it the first thing anyone
 would do, is it on an obvious list or the clichés reference, does it contradict the bible, can
 it be explained from the seed in one sentence, does every named thing have a specific detail,
-could a capture be mistaken for one of the bible's neighbours? Then judge cohesion: does it
+could a capture be mistaken for one of the bible's neighbours, would any model give the same
+reference or idea for this pitch? Then judge cohesion: does it
 follow every rule of its domain in the bible's Cohesion section, use only the palette and, for
 music, only the bible's instruments, key, tempo and motif, and does it sit beside the finished
 work of the other domains (open the captures and cues named in the notes of done tasks) as the

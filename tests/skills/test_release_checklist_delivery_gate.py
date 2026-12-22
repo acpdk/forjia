@@ -47,8 +47,8 @@ def test_a_self_approved_game_is_blocked(tmp_path):
             audio=beeps)
     code, out = gate(root)
     assert code == 1
-    assert not out["ok"] and "feature_qa, music, depth, completion, credits failed" in \
-        out["summary"]
+    assert not out["ok"] and ("feature_qa, music, depth, known_errors, completion, credits "
+                              "failed") in out["summary"]
     assert any("docs/qa/test-plan.json is missing" in p for p in problems(out, "feature_qa"))
     assert any("not evidence" in w for w in out["warnings"])
     assert any("audio-map.json is missing" in p for p in problems(out, "music"))
@@ -262,7 +262,7 @@ def forget(root, prefix: str) -> None:
 def test_the_first_delivery_may_leave_rapid_input_for_the_polish_round(tmp_path):
     root = make_project(tmp_path)
     forget(root, "flow.rapid-input")
-    for plan in (None, {"delivery": "playable"}):
+    for plan in (None, {"delivery": "playable", "tasks": []}):
         if plan:
             write(root / ".forjia/plan.json", plan)
         code, out = gate(root)
@@ -284,3 +284,55 @@ def test_the_first_delivery_still_needs_every_mechanic_screen_and_button(tmp_pat
         code, out = gate(root)
         assert code == 1, prefix
         assert any(prefix in p for p in problems(out, "feature_qa")), prefix
+
+
+def test_a_known_error_with_no_answer_or_shown_in_play_blocks(tmp_path):
+    root = make_project(tmp_path)
+    path = root / "docs/design-review.json"
+    design = json.loads(path.read_text(encoding="utf-8"))
+    answer = design["answers"].pop("camera-hides-or-shakes-the-game")
+    write(path, design)
+    assert any("camera-hides-or-shakes-the-game: no answer" in p
+               for p in problems(gate(root)[1], "known_errors"))
+    design["answers"]["camera-hides-or-shakes-the-game"] = answer
+    write(path, design)
+    events = root / ".forjia/bot-runs/final-review/game/events.jsonl"
+    quiet = [{"run": "game", "t": 9 + n, "event": "success", "what": "drop"} for n in range(12)]
+    write(events, "".join(json.dumps(e) + "\n" for e in [*music_events(), *quiet]))
+    code, out = gate(root)
+    assert code == 1 and any("in play: same_success_streak" in p
+                             for p in problems(out, "known_errors")), out
+    # the person keeps the error on purpose: it is said, and it does not block
+    design["answers"]["same-loop-same-context"] = {"accepted": "a stacking toy on purpose"}
+    write(path, design)
+    assert problems(gate(root)[1], "known_errors") == []
+    path.unlink()
+    assert "is missing" in problems(gate(root)[1], "known_errors")[0]
+
+
+def test_nothing_is_delivered_with_the_plan_undone(tmp_path):
+    root = make_project(tmp_path)
+    accept = {"reviewer": {"verdict": "accept", "evidence": ["opened it"], "fixes": []}}
+    levels = {"id": "level", "status": "done", "depends": [], "verdicts": accept}
+    build = {"id": "build", "status": "done", "depends": ["level"], "owns": ["build/"],
+             "verdicts": accept}
+    soul = {"id": "soul", "status": "todo", "depends": ["level"]}
+    final = {"id": "final", "status": "review", "gate": "delivery", "depends": ["build", "soul"]}
+    after = {"id": "after", "status": "todo", "depends": ["final"]}
+    upload = {"id": "upload", "status": "todo", "human": True, "depends": ["build"]}
+
+    def found(*tasks, **plan):
+        write(root / ".forjia/plan.json", {"delivery": "playable", "checks": "enforced",
+                                           "tasks": [levels, *tasks, final, after, upload], **plan})
+        return problems(gate(root)[1], "plan")
+
+    assert found(build, soul) == ["1 of 3 tasks are not done: soul"]
+    assert found(build, {**soul, "status": "done", "verdicts": accept}) == []
+    # a build that runs waits only for what comes before it
+    assert found({**build, "status": "doing"}, soul) == []
+    # statuses written by hand, as a model did with 48 tasks in seven seconds
+    assert "no verdict that accepts them: soul" in found(build, {**soul, "status": "done"})[0]
+    (root / ".forjia/plan.json").unlink()
+    assert problems(gate(root)[1], "plan") == []  # a guided game has no plan
+    write(root / ".forjia/brief.json", {"deliverable": "full-game", "mode": "oneshot"})
+    assert "built without its plan" in problems(gate(root)[1], "plan")[0]

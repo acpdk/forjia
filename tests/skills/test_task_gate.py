@@ -303,3 +303,14 @@ def test_every_step_of_a_task_names_the_subagent_that_does_it(game):
 def test_a_phase_stop_is_never_given_to_a_subagent():
     assert orchestrate.work_order.dispatch([{"id": "ask-design", "role": "orchestrator"}]) is None
     assert orchestrate.work_order.dispatch([]) is None
+
+
+def test_a_verdict_copied_from_another_task_is_refused(game):
+    for tid in ("extra", "other"):
+        add(game, id=tid, owns=[f"{tid}/"])
+        put(plan_of(game), tid, "review")
+    assert verdict(game, "reviewer", accept())[0] == 0
+    code, out = verdict(game, "reviewer", accept("other"), "other")
+    assert code == 2 and "the same as in extra" in out["summary"]
+    own = {**accept("other"), "evidence": ["opened other/shot.png"]}
+    assert verdict(game, "reviewer", own, "other")[0] == 0

@@ -121,51 +121,96 @@ def test_find_unknown_area_is_bad_input():
 
 # --- review ------------------------------------------------------------------------------
 
-def test_review_flags_anti_patterns(tmp_path):
-    design = {"features": ["loot-box", "unskippable-tutorial", "output-randomness-punishing"]}
-    code, result = run_json("review", write(tmp_path, "design.json", design))
-    assert code == 1
-    ids = {hit["id"] for hit in result["data"]["anti_patterns"]}
-    assert {"paid-loot-boxes", "unskippable-tutorial", "punishing-output-randomness"} <= ids
+def owed(tmp_path, **design):
+    path = write(tmp_path, "design.json", {"genres": ["puzzle"], **design})
+    return run_json("review", path)[1]["data"]["owed"]
 
 
-def test_review_clean_design_passes(tmp_path):
-    code, result = run_json("review", write(tmp_path, "design.json",
-                                            {"features": ["cosmetics-only"]}))
-    assert code == 0
-    assert result["data"]["anti_patterns"] == []
-    assert any("cosmetics-only" in w for w in result["warnings"])
+def answered(ids, **changes):
+    return {**{lid: f"room {n} shows how this game keeps clear of it" for n, lid
+               in enumerate(ids)}, **changes}
 
 
-def test_review_accepts_plain_list(tmp_path):
-    code, result = run_json("review", write(tmp_path, "design.json", ["Pay-To-Win"]))
-    assert code == 1
-    assert result["data"]["anti_patterns"][0]["id"] == "pay-to-win"
+def review(tmp_path, *args, **design):
+    return run_json("review", write(tmp_path, "design.json", {"genres": ["puzzle"], **design}),
+                    *args)
 
 
-def test_review_accepted_with_reason_is_a_warning(tmp_path):
-    design = {"features": ["escort-mission"],
-              "accepted": [{"id": "escort-with-weak-ai", "reason": "escort is invincible"}]}
-    code, result = run_json("review", write(tmp_path, "design.json", design))
+def test_every_known_error_of_the_game_needs_an_answer(tmp_path):
+    ids = owed(tmp_path)
+    by_id = {e["id"]: e for e in DATA["lessons"]}
+    assert {by_id[i]["area"] for i in ids} >= {"art", "audio", "animation", "camera", "controls"}
+    assert all(by_id[i]["kind"] == "anti-pattern" for i in ids)
+    assert "crunch-as-a-plan" not in ids  # an error of the team, not of the game
+    code, result = review(tmp_path)
+    assert code == 1 and len(result["data"]["problems"]) == len(ids)
+    assert "signs:" in problems_of(result) and "way out" in problems_of(result)
+    code, result = review(tmp_path, answers=answered(ids))
     assert code == 0, result
-    assert any("escort-with-weak-ai" in w for w in result["warnings"])
 
 
-def test_review_accepted_without_reason_is_a_problem(tmp_path):
-    design = {"features": ["escort-mission"], "accepted": [{"id": "escort-with-weak-ai"}]}
-    code, result = run_json("review", write(tmp_path, "design.json", design))
+def test_a_genre_brings_its_own_errors_and_any_brings_them_all(tmp_path):
+    assert "untelegraphed-damage" not in owed(tmp_path)
+    assert "untelegraphed-damage" in owed(tmp_path, genres=["puzzle", "action"])
+    game_errors = [e["id"] for e in DATA["lessons"]
+                   if e["kind"] == "anti-pattern" and e["area"] != "production"]
+    assert owed(tmp_path, genres=["any"]) == game_errors
+
+
+def test_answers_that_say_nothing_are_refused(tmp_path):
+    ids = owed(tmp_path)
+    one, two = ids[:2]
+    move = next(e["how_to_avoid"] for e in DATA["lessons"] if e["id"] == one)
+    for changes, said in (({one: "avoided"}, "what this game does"),
+                          ({one: move}, "what this game does"),
+                          ({one: "the same words for two errors", two:
+                            "The same words  for two errors"}, "the same answer as"),
+                          ({one: {"accepted": " "}}, "without a reason"),
+                          ({"ghost": "an answer to no known error at all"}, "not an id")):
+        code, result = review(tmp_path, answers=answered(ids, **changes))
+        assert code == 1 and said in problems_of(result), changes
+
+
+def test_an_error_kept_on_purpose_is_a_warning(tmp_path):
+    ids = owed(tmp_path)
+    kept = {"saves-that-lose-progress": {"accepted": "one save per night is the tension"}}
+    code, result = review(tmp_path, answers=answered(ids, **kept))
+    assert code == 0 and any("one save per night" in w for w in result["warnings"])
+    assert list(result["data"]["accepted"]) == ["saves-that-lose-progress"]
+
+
+def test_only_areas_a_game_can_lack_are_left_out(tmp_path):
+    ids = owed(tmp_path, not_in_game={"monetisation": "sold once"})
+    assert "paid-loot-boxes" not in ids and "paid-loot-boxes" in owed(tmp_path)
+    for absent in ({"camera": "none"}, {"monetisation": ""}):
+        code, result = review(tmp_path, not_in_game=absent, answers=answered(owed(tmp_path)))
+        assert code == 1 and "can be left out" in problems_of(result)
+
+
+def test_the_core_loop_card_answers_count(tmp_path):
+    ids = owed(tmp_path)
+    write(tmp_path, "core-loop.json", {"anti_patterns": {ids[0]: "answered in the loop card"}})
+    code, result = review(tmp_path, answers=answered(ids[1:]))
+    assert code == 0, result
+
+
+def test_areas_limit_the_review(tmp_path):
+    code, result = review(tmp_path, "--areas", "level-design,pacing")
     assert code == 1
-    assert "without a 'reason'" in problems_of(result)
+    assert result["data"]["owed"] == ["invisible-walls-without-cues", "flat-intensity"]
+    assert "crunch-as-a-plan" in review(tmp_path, "--areas", "production")[1]["data"]["owed"]
+    assert review(tmp_path, "--areas", "vibes")[0] == 2
 
 
 @pytest.mark.parametrize("design", [
     "not json {",
-    json.dumps({"features": "loot-box"}),
-    json.dumps({"features": [1, 2]}),
-    json.dumps({"features": [], "accepted": ["x"]}),
+    json.dumps({"features": ["loot-box"]}),
+    json.dumps({"genres": []}),
+    json.dumps({"genres": ["vibes"]}),
+    json.dumps({"genres": ["any"], "answers": ["x"]}),
     json.dumps(42),
     "[" * 100000 + "]" * 100000,
-    json.dumps({"features": ["a"], "n": 0}).replace("0", "9" * 5000),
+    json.dumps({"genres": ["any"], "n": 0}).replace("0", "9" * 5000),
 ])
 def test_review_bad_design_is_exit_2(tmp_path, design):
     code, result = run_json("review", write(tmp_path, "design.json", design))
@@ -242,7 +287,7 @@ def test_catalogue_with_bom(tmp_path):
 
 
 def test_design_with_bom(tmp_path):
-    path = write(tmp_path, "design.json", json.dumps(["loot-box"]), encoding="utf-8-sig")
+    path = write(tmp_path, "design.json", json.dumps({"genres": ["any"]}), encoding="utf-8-sig")
     code, _ = run_json("review", path)
     assert code == 1
 
