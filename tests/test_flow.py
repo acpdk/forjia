@@ -69,6 +69,15 @@ def test_code_stays_locked_until_design_passes(tmp_path, monkeypatch):
     assert result["code_unlocked"] is False and result["current"]["id"] == "design"
 
 
+@pytest.mark.parametrize("mode, stage, told", [
+    ("oneshot", "design", True), ("phased", "fun", True), ("oneshot", "plan", False),
+    ("oneshot", "kickoff", False), ("guided", "design", False)])
+def test_a_run_is_told_to_give_each_stage_to_subagents(tmp_path, monkeypatch, mode, stage, told):
+    fake_stages(monkeypatch, {stage: ["a file is missing"]})
+    text = stages.brief_text(stages.evaluate(stages.load_context(game(tmp_path / "g", mode))))
+    assert ("game-<role>" in text) is told
+
+
 def test_flow_off_stops_tracking(tmp_path):
     folder = game(tmp_path / "g")
     (folder / ".forjia").mkdir()

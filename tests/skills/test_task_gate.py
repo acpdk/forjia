@@ -279,3 +279,27 @@ def test_a_brief_with_an_unknown_guidance_is_refused(tmp_path):
     path.write_text(json.dumps(brief_of(SCOPE) | {"guidance": "strict"}), encoding="utf-8")
     code, out = run("check-brief", path)
     assert code == 1 and any("'guidance' must be" in p for p in out["data"]["problems"])
+
+
+# ---------------------------------------------------------------- dispatch
+
+
+def test_every_step_of_a_task_names_the_subagent_that_does_it(game):
+    code, out = run("next", plan_of(game), "--max", "4")
+    assert code == 0 and out["data"]["batch"]
+    for item in out["data"]["batch"]:
+        assert f"{item['id']} -> game-{item['role']}" in out["next"]
+    assert "all in one message" in out["next"]
+    first = out["data"]["batch"][0]
+    code, out = run("set", plan_of(game), first["id"], "doing")
+    assert code == 0 and f"game-{first['role']}" in out["next"]
+    code, out = run("order", plan_of(game), first["id"])
+    assert code == 0 and f"For the subagent `game-{first['role']}`" in out["data"]["order"]
+    plain = subprocess.run([sys.executable, str(SCRIPT), "next", str(plan_of(game))],
+                           capture_output=True, text=True, encoding="utf-8")
+    assert "next: start one subagent per task" in plain.stdout  # also without --json
+
+
+def test_a_phase_stop_is_never_given_to_a_subagent():
+    assert orchestrate.work_order.dispatch([{"id": "ask-design", "role": "orchestrator"}]) is None
+    assert orchestrate.work_order.dispatch([]) is None

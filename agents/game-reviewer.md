@@ -1,6 +1,6 @@
 ---
 name: game-reviewer
-description: "Fresh reviewer for one task of a ForjIA one-shot game run: judges it against its acceptance checks and the brief, changes nothing, answers accept or fix."
+description: "Fresh reviewer for one task of a ForjIA one-shot game run: judges it against its acceptance checks and the brief, changes nothing, answers accept or fix. Use proactively when a task it judges in .forjia/plan.json reaches review."
 model: sonnet
 effort: high
 tools: Read, Grep, Glob, Bash

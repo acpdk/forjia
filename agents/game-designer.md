@@ -1,6 +1,6 @@
 ---
 name: game-designer
-description: "Builds one design task of a ForjIA one-shot game run: pillars, rules, levels, story, onboarding or balance, inside the files the task owns."
+description: "Builds one design task of a ForjIA one-shot game run: pillars, rules, levels, story, onboarding or balance, inside the files the task owns. Use proactively for every designer task of .forjia/plan.json."
 model: opus
 effort: high
 ---

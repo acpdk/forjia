@@ -369,6 +369,10 @@ STAGES: tuple[Stage, ...] = (
           f"(`orchestrate.py report ... --out {REPORT}`).", RUN, check_finished),
 )
 
+BEFORE_TASKS = ("kickoff", "plan")  # the orchestrator does these itself
+DISPATCH = (f"How: through the tasks of {PLAN}, not in this session. `orchestrate.py next` gives "
+            "the tasks; start one `game-<role>` subagent for each, all in one message "
+            "(game-orchestrator, step 4). A task's worker ignores this line and does its order.")
 CODE_UNLOCKED_AFTER = "design"  # game code may be written once this stage passes
 
 
@@ -395,16 +399,17 @@ def evaluate(ctx: Context, every: bool = False) -> dict:
                      "more_problems": max(len(problems) - MAX_PROBLEMS, 0)})
     return {"root": str(ctx.root), "mode": ctx.mode, "scope": ctx.scope,
             "deliverable": ctx.deliverable,
-            "complete": current is None, "current": _current(current, rows),
+            "complete": current is None, "current": _current(current, rows, ctx.mode),
             "code_unlocked": code_unlocked(rows), "stages": rows}
 
 
-def _current(stage: Stage | None, rows: list[dict]) -> dict | None:
+def _current(stage: Stage | None, rows: list[dict], mode: str) -> dict | None:
     if stage is None:
         return None
     row = next(r for r in rows if r["id"] == stage.id)
     return {"id": stage.id, "title": stage.title, "skill": stage.skill, "do": stage.do,
-            "person": stage.person, "problems": row["problems"]}
+            "person": stage.person, "problems": row["problems"],
+            "dispatch": DISPATCH if mode in RUN and stage.id not in BEFORE_TASKS else None}
 
 
 def code_unlocked(rows: list[dict]) -> bool:
@@ -439,6 +444,8 @@ def brief_text(result: dict, limit: int = MAX_PROBLEMS, one_step: bool = False) 
         return "ForjIA flow: every stage passed. The game may be delivered."
     lines = [f"ForjIA flow, stage {current['id']} ({current['title']}) is not done.",
              f"Do now: {current['do']}"]
+    if current.get("dispatch"):
+        lines.append(current["dispatch"])
     if one_step and current["problems"]:
         lines += ["Nothing changed since the last check, so take one small step. Fix only this, "
                   "then run `forjia flow next`:", f"- {current['problems'][0]}"]

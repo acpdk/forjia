@@ -1,6 +1,6 @@
 ---
 name: game-qa
-description: "Runs one evidence task of a ForjIA one-shot game run: playtest harness, bot runs, fun gate or issue log, reporting numbers."
+description: "Runs one evidence task of a ForjIA one-shot game run: playtest harness, bot runs, fun gate or issue log, reporting numbers. Use proactively for every qa task of .forjia/plan.json."
 model: sonnet
 effort: medium
 ---
