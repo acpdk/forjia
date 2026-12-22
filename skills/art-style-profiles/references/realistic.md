@@ -35,8 +35,11 @@ reflections, shadows, volume, anti-aliasing, dense geometry) for each one.
 - Scanned materials and models from CC0 sources first (Poly Haven, ambientCG) through
   `free-assets`. Libraries sold or bundled for one engine (for example on Fab) carry their own
   licence: read it and record it before use.
-- No scan fits and no Blender: `model_kit.py --finish realistic` (`model-sourcing`) builds rigged
-  people, animals, trees and props with PBR materials, good at gameplay distance, not close up.
+- People, humanoid creatures and animals: `human_model.py` and `creature_model.py --finish
+  realistic` (`model-sourcing`) give real anatomy, clothes, hair, fur and hand-made clips from CC0
+  bases; good up to a dialogue camera, not a film close-up.
+- No scan fits and no Blender: `model_kit.py --finish realistic` (`model-sourcing`) builds trees
+  and props with PBR materials, good at gameplay distance, not close up.
 - Every asset in real-world scale (`asset-conventions`), one texel density for close assets.
 - Sculpt or scan high, bake to a game mesh (`blender-uv-bake`), unless Nanite takes the high
   mesh directly.
