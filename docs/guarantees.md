@@ -471,6 +471,16 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_voice_babble.py::test_each_line_gets_a_wav_the_checker_accepts
 - Not tested: whether it sounds good to a person, and the models with their real weights (D52)
 
+## G44. A game that needs physics, vehicles, pathfinding, a large world or netcode gets those skills in its plan, with their checks, and a game that needs none stays light
+
+- Test: tests/skills/test_game_tech.py::test_each_kind_of_game_gets_its_skills
+- Test: tests/skills/test_game_tech.py::test_a_card_game_loads_no_physics
+- Test: tests/skills/test_game_tech.py::test_every_technology_reaches_a_task_with_real_skills
+- Test: tests/skills/test_game_tech.py::test_words_are_used_only_without_a_list
+- Test: tests/skills/test_game_tech.py::test_a_technology_task_brings_its_check
+- Test: tests/skills/test_game_tech.py::test_levels_wait_for_the_world_they_stand_on
+- Not tested: whether the added skills make a better game, and whether the kickoff agent lists everything the game needs (D53)
+
 ## G45. People and creatures come from real anatomy: free packs are checked against a fixed hash before use, a person is always dressed, and the files are valid, rigged and animated
 
 - Test: tests/skills/test_skill_model_sourcing_people.py::test_a_changed_pack_is_refused

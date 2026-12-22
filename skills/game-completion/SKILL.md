@@ -132,7 +132,7 @@ to that ending. If you wanted a demo or a technical test, I check only what that
 
 - `scripts/check_completion.py`: the contract and play checks, and the genre lists; `--help`.
 - `assets/completion.json`: a filled contract for a small roguelike with a story.
-- `assets/genre-pieces.json`: the pieces of 30 genres; read through `pieces`.
+- `assets/genre-pieces.json`: the pieces of 33 genres; read through `pieces`.
 - `references/deliverables.md`: read at step 1, to tell the four kinds apart.
 - `references/contract-format.md`: read at step 3, when filling the contract.
 

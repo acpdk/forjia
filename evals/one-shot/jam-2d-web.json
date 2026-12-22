@@ -17,6 +17,7 @@
   "content": {"levels": 1, "narrative": false, "combat": false, "enemies": false,
               "economy": false, "multiplayer": "none", "languages": ["en"], "publish": true,
               "cinematics": "none", "voice": false, "music": true, "sfx": true},
+  "technology": ["moving-bodies"],
   "settled": {
     "deliverable": {"from": "implied", "words": "Tap to keep a tiny boat afloat between waves that grow with every beat of the music."},
     "scope": {"from": "asked", "words": "jam"},

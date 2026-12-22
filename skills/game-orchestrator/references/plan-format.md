@@ -37,6 +37,7 @@ its token `budget`, which sets `max_attempts` (max 4, balanced 3, min 2).
 | `role` | `designer`, `programmer`, `artist`, `audio`, `ui`, `qa` or `reviewer`; picks the worker brief in `references/roles.md`. `orchestrator` marks a phase stop of a phased run: no worker, the orchestrator asks the person its `ask` list. |
 | `ask` | Phase stops only: the key questions, one to three. A stop owns no paths, so it runs alone, and every task of a later phase waits for it. |
 | `skills` | Skills the worker loads, in order. Only these: a small context per worker keeps long runs sharp. |
+| `technology` (of the plan) | The entries of [technology.json](../assets/technology.json) the game needs, from its genre and the brief. They add skills to tasks and the tasks `generation`, `world`, `vehicles`, `destruction`, `crowds`, `water` and `character-motion`. |
 | `owns` | Paths relative to the repository root that only this task may change. `init` puts game content under the engine's content folder (Unity `Assets/_Game/`, Unreal `Content/<GameName>/`, `asset-conventions`, recorded as `content_root`); `docs/`, `art-source/`, `tests/`, `tools/`, `build/` and `.github/` stay at the root. An empty list means the task may touch anything and runs alone. Paths compare with forward slashes and without case. |
 | `depends` | Task ids that must be `done`, `skipped` or `handoff` first. |
 | `accept` | Checks that prove the task is done: a command and its pass condition, or an artifact. |

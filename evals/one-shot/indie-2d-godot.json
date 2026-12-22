@@ -18,6 +18,7 @@
   "content": {"levels": 6, "narrative": true, "combat": false, "enemies": false,
               "economy": false, "multiplayer": "none", "languages": ["en", "es"], "publish": true,
               "cinematics": "full", "voice": false, "music": true, "sfx": true},
+  "technology": [],
   "settled": {
     "deliverable": {"from": "implied", "words": "A small moss creature unlocks a ruined greenhouse one overgrown room at a time."},
     "scope": {"from": "asked", "words": "indie"},
