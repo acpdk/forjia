@@ -45,6 +45,18 @@ def test_bouncy_and_stiff_fail(tmp_path):
     assert "bounces" in problems and "too stiff" in problems
 
 
+def test_an_arcade_kart_may_ride_as_stiff_as_the_skill_says(tmp_path):
+    # 3 to 5 Hz is the kart row of vehicle-recipes.md; the same springs are too stiff for simcade.
+    stiff = {"springs_n_per_m": {"front": 135000, "rear": 160000},
+             "dampers_ns_per_m": {"front": 6000, "rear": 6500}}
+    code, report = run(car(tmp_path, feel="arcade", **stiff))
+    assert code == 0, report
+    assert 3 < report["data"]["axles"]["front"]["frequency_hz"] < 5
+    code, report = run(car(tmp_path, feel="simcade", **stiff))
+    assert code == 1
+    assert any("ride frequency" in p for p in report["data"]["problems"])
+
+
 def test_fast_car_tunnels(tmp_path):
     code, report = run(car(tmp_path, max_speed_kmh=300, physics_hz=30, feel="sim"))
     assert code == 1

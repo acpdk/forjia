@@ -91,6 +91,46 @@ export default function player(node, game) {
 updates every mixer. Pure logic (scoring, rules) goes in modules without `three` imports so
 Vitest can test it directly.
 
+The function may be `async` (to load textures or physics first): the scene waits for it.
+
+**Pixel-art sprites.** The `sprite` node smooths its image, which blurs pixel art. Import the
+sheet's PNG, copy the sheet's JSON into `src/data/` and draw one quad from a script:
+
+```js
+import { assetUrl } from '../forjia/runtime.js';
+import sheet from '../data/hero.json';
+
+export default async function hero(node, game) {
+  const { THREE } = game;
+  const map = await new THREE.TextureLoader().loadAsync(assetUrl('src/assets/textures/hero.png'));
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.magFilter = map.minFilter = THREE.NearestFilter;
+  map.generateMipmaps = false;
+  const { width, height } = map.image;
+  const { frames, fps } = sheet.clips.idle;
+  const { w, h } = sheet.frames[frames[0]].frame;
+  map.repeat.set(w / width, h / height);
+  node.add(new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ map, transparent: true })));
+  let time = 0;
+  return {
+    update(dt) {
+      time += dt;
+      const { x, y } = sheet.frames[frames[Math.floor(time * fps) % frames.length]].frame;
+      map.offset.set(x / width, 1 - (y + h) / height);
+    },
+  };
+}
+```
+
+One unit is one art pixel here. Make the camera's `size` the art's height (such as 216) so that
+the window shows whole multiples of a pixel, and clone the texture for each sprite that plays
+its own clip.
+
+**A custom draw.** The runtime calls `renderer.render(scene, camera)` once per frame. For a style
+kit or a post pass, keep that method in a variable, replace it, call the kept one inside, restore
+it in `dispose`, and create the pass again when the window changes size.
+
 ## Input bindings
 
 `input.map` accepts friendly names and stores canonical ids:

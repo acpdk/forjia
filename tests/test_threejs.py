@@ -7,6 +7,7 @@ skills/engine-threejs) and by the browser driver's own checks, not in the fast s
 import json
 import shutil
 import struct
+import subprocess
 
 import pytest
 
@@ -240,3 +241,19 @@ def test_a_failed_wrapper_says_why(game, monkeypatch):
     envelope, _ = pack(monkeypatch, game, "android", fail="cap add")
     assert not envelope.ok and "needs NodeJS >=24" in envelope.summary
     assert "\x1b" not in envelope.summary
+
+
+@needs_node
+def test_the_runtime_waits_for_an_async_script(game):
+    # An async script used to be stored as a promise: its update never ran and `run` said OK.
+    runtime = (game / "src" / "forjia" / "runtime.js").read_text(encoding="utf-8")
+    start = runtime.index("async function attachScript")
+    attach = runtime[start:runtime.index("\n}\n", start) + 3]
+    code = attach + """
+    const SCRIPTS = { '../scripts/hero.js': async () => ({
+      default: async () => ({ update: () => 'moved' }) }) };
+    const game = { scripts: [] };
+    attachScript('hero', {}, game).then(() => console.log(game.scripts[0].update?.()));
+    """
+    result = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=False)
+    assert result.stdout.strip() == "moved", result.stderr

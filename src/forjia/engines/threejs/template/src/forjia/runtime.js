@@ -98,7 +98,7 @@ async function attachScript(name, object, game) {
   const load = SCRIPTS[`../scripts/${name}.js`];
   if (!load) throw new Error(`Script not found: src/scripts/${name}.js`);
   const module = await load();
-  const instance = module.default(object, game) || {};
+  const instance = (await module.default(object, game)) || {}; // a script may be async
   game.scripts.push(instance);
 }
 
