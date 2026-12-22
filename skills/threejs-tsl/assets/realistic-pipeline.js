@@ -10,7 +10,8 @@
 //     lights: [sun, lamp], fog: { min: [-9, 0, -26], max: [9, 9, 3] },
 //     lens: (image, buffers) => lensEffects(image, cine, buffers), // optional film camera
 //   });
-//   renderer.setAnimationLoop(() => frame.render());
+//   renderer.setAnimationLoop(() => frame.render()); // cap it: references/realistic-rendering.md, Cost
+//   frame.dispose(); // before building another one, for example to change quality
 import * as THREE from 'three/webgpu';
 import { Fn, diffuseColor, float, fract, luminance, metalness, mix, mrt, normalView, output,
   packNormalToRGB, pass, renderOutput, roughness, sample, screenCoordinate, screenUV, smoothstep,
@@ -25,13 +26,28 @@ import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import { bayer16 } from 'three/addons/tsl/math/Bayer.js';
 
 // Starting points (common practice). A weaker device lowers samples and resolution first; it
-// drops an effect last, because the effects carry the look.
+// drops an effect last, because the effects carry the look. `effects` is the share of the screen's
+// width and height at which bounced light and reflections are worked out.
 export const QUALITY = {
-  low: { slices: 1, steps: 6, reflections: 0.4, fogSteps: 10, fogScale: 0.25 },
-  medium: { slices: 1, steps: 10, reflections: 0.7, fogSteps: 16, fogScale: 0.35 },
-  high: { slices: 2, steps: 10, reflections: 1, fogSteps: 28, fogScale: 0.5 },
+  low: { effects: 0.5, slices: 1, steps: 6, reflections: 0.4, fogSteps: 10, fogScale: 0.25 },
+  medium: { effects: 0.5, slices: 1, steps: 10, reflections: 0.7, fogSteps: 16, fogScale: 0.35 },
+  high: { effects: 1, slices: 2, steps: 10, reflections: 1, fogSteps: 28, fogScale: 0.5 },
 };
 const FOG_LAYER = 10;
+
+// RenderPipeline.dispose() frees only its last quad (three.js r187). Every pass and effect behind it
+// keeps its textures, so a game that rebuilds the frame to change quality would fill the card.
+function disposeNodes(root) {
+  const seen = new Set();
+  const left = [root];
+  while (left.length) {
+    const node = left.pop();
+    if (seen.has(node)) continue;
+    seen.add(node);
+    for (const child of node.getChildren()) left.push(child);
+  }
+  for (const node of seen) if (node.dispose !== THREE.Node.prototype.dispose) node.dispose();
+}
 
 function fogVolume({ min, max }, steps, depth, frame) {
   const material = new THREE.VolumeNodeMaterial();
@@ -52,7 +68,7 @@ function fogVolume({ min, max }, steps, depth, frame) {
 
 export function createRealisticPipeline(renderer, scene, camera, {
   lights = [], fog = null, fogAmount = 0.1, bounce = 5, occlusion = 1.3, reach = 6,
-  reflectionDistance = 22, bloomStrength = 0.22, vignette = 0.42, quality = 'high',
+  reflectionDistance = 22, bloomStrength = 0.22, vignette = 0.42, quality = 'low',
   lens = null,
 } = {}) {
   const q = QUALITY[quality];
@@ -83,6 +99,7 @@ export function createRealisticPipeline(renderer, scene, camera, {
   gi.thickness.value = 0.6;
   gi.giIntensity.value = bounce;
   gi.aoIntensity.value = occlusion;
+  gi.resolutionScale = q.effects;
   const indirect = denoise(gi.getGINode(), depth, normal, camera);
   const ao = denoise(gi.getAONode(), depth, normal, camera);
 
@@ -95,6 +112,7 @@ export function createRealisticPipeline(renderer, scene, camera, {
   mirror.maxDistance.value = reflectionDistance;
   mirror.thickness.value = 0.25;
   mirror.quality.value = q.reflections;
+  mirror.resolutionScale = q.effects;
   const reflections = denoise(mirror.getTextureNode(), depth, normal, camera);
   reflections.radius.value = 3;
 
@@ -143,6 +161,7 @@ export function createRealisticPipeline(renderer, scene, camera, {
         volume.geometry.dispose();
         volume.material.dispose();
       }
+      disposeNodes(display); // not pipeline.outputNode: a Fn hides the nodes it uses
       pipeline.dispose();
     },
   };

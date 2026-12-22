@@ -137,6 +137,14 @@ def test_the_threejs_pipeline_the_realistic_profile_names_exists():
     assert len([line for line in targets.splitlines() if line.strip()]) == 4
 
 
+def test_the_threejs_pipeline_starts_light_and_frees_its_memory():
+    code = (ROOT / "skills/threejs-tsl/assets/realistic-pipeline.js").read_text(encoding="utf-8")
+    assert "quality = 'low'" in code
+    # RenderPipeline.dispose() alone leaves the textures of every pass in the card (r187).
+    end = code.split("    dispose() {")[1]
+    assert "disposeNodes(display)" in end and "pipeline.dispose()" in end
+
+
 def test_realistic_in_threejs_is_the_same_goal_with_a_recipe(tmp_path):
     path = tmp_path / "brief.json"
     path.write_text(json.dumps({"dims": "3d", "style_family": "realistic",

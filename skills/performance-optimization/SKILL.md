@@ -29,7 +29,8 @@ anything. Keep what helps the player. The user can describe the symptom in their
    33.3 ms, 120 is 8.33 ms. Find a repeatable worst-case scene and save it (a test level, a
    recorded input, a fixed seed).
 2. **Record the real baseline.** A 4 ms frame and a 15 ms frame can both show 60 FPS.
-   For a second diagnostic run on desktop, compare with caps and VSync off if supported.
+   For a second diagnostic run on desktop, compare with caps and VSync off if supported, only on a
+   machine nobody is using (`gpu-profiling`, On a person's computer).
    Use Godot `--disable-vsync --max-fps 0`, Unity `QualitySettings.vSyncCount = 0` and
    `Application.targetFrameRate = -1` or Unreal `r.VSync 0` and `t.MaxFPS 0`. Restore
    the player's settings and verify the result at the intended cap.

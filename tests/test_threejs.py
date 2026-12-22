@@ -257,3 +257,24 @@ def test_the_runtime_waits_for_an_async_script(game):
     """
     result = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=False)
     assert result.stdout.strip() == "moved", result.stderr
+
+
+@needs_node
+def test_the_runtime_draws_at_most_60_frames_a_second_on_any_screen(game):
+    runtime = (game / "src/forjia/runtime.js").read_text(encoding="utf-8")
+    assert "if (!due(now)) return;" in runtime
+    cap = runtime.split("export function frameCap")[1].split("\nfunction ")[0]
+    code = "function frameCap" + cap + """
+const rate = (hz) => {
+  const due = frameCap(60);
+  let drawn = 0;
+  for (let i = 0; i < hz * 10; i += 1) if (due(1000 + i * 1000 / hz)) drawn += 1;
+  return drawn / 10;
+};
+console.log(JSON.stringify([30, 60, 75, 144, 240, 1000].map(rate)));
+"""
+    result = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=False)
+    assert result.returncode == 0, result.stderr
+    rates = json.loads(result.stdout)
+    assert rates[0] == 30 and rates[1] == 60
+    assert all(55 < rate <= 61 for rate in rates[2:]), rates
