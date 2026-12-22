@@ -5,14 +5,15 @@ Input: a line list as CSV or JSON (format: assets/vo-lines-format.md, example:
 assets/vo-lines.csv). Checks that:
 - line ids are unique and match the id pattern (default: lowercase letters, digits, dots and
   underscores, the same keys as the subtitle and string tables);
-- every line has a speaker, text and a voice kind (none, actor or tts);
+- every line has a speaker, text and a voice kind (none, actor, tts or babble);
 - a voiced line's file name, when given, is "<id>.wav";
 - a tts line names its voice licence, and a cloned voice names its written consent;
 - tts lines that are not placeholders are listed for store AI-content disclosure.
 
 With --audio-dir DIR (one language folder), also checks that every voiced line has DIR/<id>.wav,
 no WAV in DIR is an orphan, and each WAV is readable PCM, mono, at an allowed sample rate, not
-silent, not clipped, and long enough to read its subtitle at --cps characters per second.
+silent, not clipped, and long enough to read its subtitle at --cps characters per second
+(babble lines are exempt: the text box holds the words until the player moves on).
 --write-cues OUT.json writes one subtitle cue per readable WAV (id, start 0, end = duration).
 
 Usage: check_vo_lines.py LINES.csv|LINES.json [--audio-dir DIR] [--cps N] [--rates 48000,44100]
@@ -39,7 +40,8 @@ for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
 
 ID_PATTERN = r"^[a-z0-9_]+(?:\.[a-z0-9_]+)*$"  # same keys as dialogue-writing's line table
-VOICE_KINDS = {"none", "actor", "tts"}
+VOICE_KINDS = {"none", "actor", "tts", "babble"}
+VOICED = VOICE_KINDS - {"none"}  # babble: invented syllables from voice_babble.py
 REQUIRED = ("id", "speaker", "text", "voice")
 OPTIONAL = ("file", "voice_licence", "placeholder", "cloned_from", "consent_ref", "context",
             "emotion", "intensity", "pronunciation", "notes", "language")
@@ -210,7 +212,7 @@ def check_lines(lines: list[dict], id_re: re.Pattern) -> tuple[list[str], list[s
         warnings.append(f"{len(disclosure)} AI-voiced line(s) ship in the game: disclose them "
                         "where the store asks (Steam content survey)")
     data = {"lines": len(lines),
-            "voiced": sum(1 for x in lines if x["voice"].lower() in {"actor", "tts"}),
+            "voiced": sum(1 for x in lines if x["voice"].lower() in VOICED),
             "placeholders": placeholders, "ai_disclosure": disclosure}
     return problems, warnings, data
 
@@ -221,7 +223,7 @@ def check_audio(lines: list[dict], folder: Path, cps: float, rates: set[int]
     warnings: list[str] = []
     cues: list[dict] = []
     voiced = {x["id"]: x for x in lines
-              if x["id"] and x["voice"].lower() in {"actor", "tts"}}
+              if x["id"] and x["voice"].lower() in VOICED}
     wavs = {p.name: p for p in folder.iterdir() if p.is_file() and p.suffix.lower() == ".wav"}
     for name in sorted(set(wavs) - {f"{i}.wav" for i in voiced}):
         problems.append(f"{name}: orphan WAV, no voiced line has this id")
@@ -253,7 +255,7 @@ def check_audio(lines: list[dict], folder: Path, cps: float, rates: set[int]
         elif peak > HOT_DBFS:
             warnings.append(f"{path.name}: peak {peak} dBFS is above {HOT_DBFS:g} dBFS")
         need = len(line["text"]) / cps
-        if info["duration"] < need:
+        if line["voice"].lower() != "babble" and info["duration"] < need:
             problems.append(f"{path.name}: {info['duration']:.2f} s is too short to read "
                             f"{len(line['text'])} characters at {cps:g} cps (needs "
                             f"{need:.2f} s); shorten the text or hold the subtitle longer")

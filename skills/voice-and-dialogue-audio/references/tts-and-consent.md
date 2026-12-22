@@ -78,7 +78,7 @@ fix into the line list's `pronunciation` column so an actor gets the same guidan
 
 ## Kokoro and Chatterbox
 
-Two more local engines for voices made during development. Neither belongs inside the game:
+More local engines for voices made during development. Neither belongs inside the game:
 runtime speech is left out by `local-ai-runtime`.
 
 | Engine | Licence | Size and hardware | Spanish | Notes |
@@ -86,6 +86,7 @@ runtime speech is left out by `local-ai-runtime`.
 | Piper | engine GPL-3.0-or-later; each voice has its own chain | small, CPU | several voices | default; licence chain per voice (above) |
 | Kokoro-82M | code and weights Apache-2.0 | 82M parameters, small enough for a CPU (common practice) | `ef_dora`, `em_alex`, `em_santa`, no published grade | needs espeak-ng (GPL) installed as a tool; non-English voices may be thin |
 | Chatterbox Multilingual v3 | MIT | 0.5B; the examples use a CUDA GPU | `es`, with Spain and Mexico packs | every output carries an inaudible PerTh watermark; open source but no longer updated after August 2026 |
+| Qwen3-TTS 1.7B | Apache-2.0 | GPU | yes, one of ten languages | makes a voice from a description, then keeps it for every line; run by `ai_audio.py voice` (`audio-sourcing`) |
 | XTTS v2, F5-TTS | weights non-commercial | | | do not use for a game that will be sold |
 
 Kokoro (24 kHz output; resample to 48 kHz with ffmpeg):
