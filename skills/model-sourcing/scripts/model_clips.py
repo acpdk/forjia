@@ -2,11 +2,11 @@
 
 A clip is {"length": seconds, "loop": bool, "rot": {joint: track}, "move": {joint: track},
 "scale": {joint: track}, "lift": track of one value, "ground": true, false or "all"}.
-A track is a function of time 0-1 or a list of keys [t, x, y, z]: degrees for rot, shares of the model's height for move
-and lift, factors for scale. "ground" keeps the lowest vertex on the floor in every key, so feet
-neither float nor sink ("all" counts every vertex, true only the legs when the rig has them, so a
-long weapon does not lift the body). Clips stay in place: the game moves a jump; "lift" is
-added on top (a hop, the flight of a run).
+A track is a function of time 0-1 or a list of keys [t, x, y, z]: degrees for rot, shares of the
+model's height for move and lift, factors for scale. "ground" keeps the lowest vertex on the
+floor in every key, so feet neither float nor sink ("all" counts every vertex, true only the legs
+when the rig has them, so a long weapon does not lift the body). Clips stay in place: the game
+moves a jump; "lift" is added on top (a hop, the flight of a run).
 Not a command.
 """
 

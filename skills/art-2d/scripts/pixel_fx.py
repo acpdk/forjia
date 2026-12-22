@@ -171,17 +171,23 @@ def draw(kind: str, c: Canvas, t: float, seed: int) -> None:
         if t < 0.5:
             c.ball(0, -0.8, 0.3 * (1 - t), 0.75, shade=0.5)
     elif kind in ("sparkle", "heal"):
+        turn, order = rng.uniform(0, math.tau), rng.sample(range(7), 7)
         for i in range(7):
-            x, y = rng.uniform(-0.7, 0.7), rng.uniform(-0.65, 0.65)
+            # one in the middle, six around it, so they rarely touch
+            angle, away = turn + order[i] * math.tau / 6, 0.62 if order[i] < 6 else 0
+            x = away * math.cos(angle) + rng.uniform(-0.07, 0.07)
+            y = away * math.sin(angle) + rng.uniform(-0.07, 0.07)
             late = i / 7 * 0.55
-            s = (t - late) / 0.45
+            s = (t - late) / 0.49
             if not 0 <= s <= 1:
                 continue
-            size = math.sin(math.pi * min(0.97, s + 0.08))
+            size = math.sin(math.pi * (0.14 + 0.74 * s))
+            x, y = ((math.floor(v / pixel) + 0.5) * pixel for v in (x, y if kind == "sparkle"
+                    else y * 0.75 - 0.2 + 0.55 * s))
             if kind == "sparkle":
                 c.star(x, y, 0.3 * size, 1.0 - 0.3 * s)
             else:  # rising plus signs
-                y, arm = y * 0.7 - 0.25 + 0.7 * s, 0.17 * size
+                arm = 0.2 * size
                 for px, py, u, v in c.each((x - arm, y - arm, x + arm, y + arm)):
                     if min(abs(u - x), abs(v - y)) <= max(arm / 3, pixel * 0.55) \
                             and max(abs(u - x), abs(v - y)) <= arm:
