@@ -8,6 +8,7 @@ Contents: sources · synthesised effects · ffmpeg recipes · sox recipes · noi
 |---|---|---|
 | `sfx_synth.py` (sfxr-style presets) | Retro jumps, coins, lasers, explosions, power-ups, blips | Sounds you generate are yours |
 | `sfx_kit.py` (layered recipes) | Footsteps by surface, weapons, doors, magic, machines, weather and place loops, in four finishes | Yours |
+| ForjIA's library (`sfx_kit.py --finish realistic`, `list --takes`) | Steps, doors, breath, creatures, metal, glass, water, places, frights | CC0; no credit owed |
 | CC0 libraries: Freesound filtered by CC0 (`free-assets`), Kenney audio packs | Realistic impacts, ambiences, Foley | Check each file's licence; CC-BY needs credits, CC-NC is not allowed for commercial games |
 | Recordings the person supplies at kickoff | Footsteps, cloth, objects | Theirs; record dry (small room, close mic) |
 | Synthesis (`sfx_synth.py`, sox `synth`) | UI, sci-fi, magic | Yours |

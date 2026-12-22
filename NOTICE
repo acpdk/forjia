@@ -33,3 +33,8 @@ changes recorded in docs/UPSTREAM-REVIEW.md. Its NOTICE file reads:
 Engine, tool and platform names in ForjIA (including Godot, Unity, Unreal Engine, Open 3D
 Engine, CRYENGINE, Blender, Krita, Steam and itch.io) are trademarks of their respective owners,
 used for identification only. ForjIA is not affiliated with or endorsed by any of them.
+
+The recordings in skills/audio-sfx/assets/recordings are dedicated to the public domain under
+CC0 1.0. They were made by rubberduck, Kenney, Team Forbidden (Warfork), Ben Burnes, The Motion
+Monkey, Versilian Studios, garsipal, Karoryfer Samples, Fugue State Audio and Freesound
+recordists, and cut and mastered for ForjIA; index.json there names the source of each one.

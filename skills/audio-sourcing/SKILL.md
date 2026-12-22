@@ -56,7 +56,8 @@ record it with `"auto": true`.
 3. **Write it down** in `docs/audio-direction.md`: the world, its finish, the ambience layers and
    the source order per part. Every audio task reads it, so the whole game uses one finish.
 4. **Make each sound from the first source that works**, and note why the earlier ones did not:
-   - `cc0`: `free-assets`. `chip-synth` and `kit`: `audio-sfx`. `composed`: `music-production`.
+   - `library` (ForjIA's own recordings), `chip-synth` and `kit`: `audio-sfx`. `cc0`:
+     `free-assets`. `composed`: `music-production`.
      `babble`, `actor` and `tts:`: `voice-and-dialogue-audio`.
    - `ai:<model>`: [the models reference](references/ai-models.md), then `python
      scripts/ai_audio.py setup <model>` and `sfx`, `music` or `voice`. If it fails (exit 1 or 3),
@@ -73,7 +74,7 @@ record it with `"auto": true`.
 | chip | pixel art, 8 and 16-bit console | `sfx_synth.py`, then the kit's `chip` finish | none or one quiet loop | composed, `--sound chip` | babble |
 | retro | early 3D | kit `retro`, then CC0 | one loop per area | composed | babble, Piper |
 | designed | low poly, cartoon, toon, voxel, illustrated, HD-2D and similar | kit `designed`, then CC0 | one or two loops | composed, `--sound studio`; an AI bed from aa | babble at small scope, speech from aa |
-| realistic | realistic, stylised realism, noir | CC0 recordings, AI, kit `realistic` | a bed, a middle layer and random one-shots | AI from indie, else composed | actors from aa, AI speech, Piper |
+| realistic | realistic, stylised realism, noir | recordings: ForjIA's library, CC0, AI; the kit alone only without ffmpeg | a bed, a middle layer and random one-shots | AI from indie, else composed | actors from aa, AI speech, Piper |
 
 The map is common practice (`assets/sound-worlds.json`). A model is used only where
 `assets/ai-models.json` says this computer can run it.
@@ -82,8 +83,8 @@ The map is common practice (`assets/sound-worlds.json`). A model is used only wh
 
 | Scope | What changes |
 |---|---|
-| jam | The generators only, in one finish; no model, no download. |
-| indie | CC0 recordings for a realistic game; AI models offered only for that look. |
+| jam | ForjIA's own generators and recordings, in one finish; no model, no download. A realistic game uses recordings at this size too. |
+| indie | More CC0 recordings for a realistic game; AI models offered only for that look. |
 | aa | AI beds and speech also for designed looks; layered ambience per area; actors for main roles. |
 | aaa | Recordings, actors and composers first; AI and the kit for placeholders, variations and minor sounds. |
 
@@ -93,6 +94,7 @@ The map is common practice (`assets/sound-worlds.json`). A model is used only wh
 |---|---|---|
 | Route recorded | `docs/audio-direction.md` | names the world, the finish and a source per part, as `audio_route.py` printed |
 | Models allowed | `python scripts/ai_audio.py disclosure <audio folders>` | no AI file unless the person agreed; every one listed for the store |
+| Realistic games play recordings | `python scripts/check_sound_sources.py <project>` | exit 0: no oscillator or noise made by the code, audio files present |
 | One sound world | the guardian hears effects, a cue and a voice together | accepted as one game |
 | Files | `forjia asset check audio --strict` | exit 0 |
 
@@ -100,8 +102,8 @@ The map is common practice (`assets/sound-worlds.json`). A model is used only wh
 
 - **A tiny game with a cinematic soundtrack** → the biggest tool was used because it was there →
   follow the world; chip and retro never take AI models.
-- **A realistic game that beeps** → `sfx_synth.py` used for everything → recordings and the kit's
-  `realistic` finish, with ambience in every area.
+- **A realistic game that beeps** → `sfx_synth.py`, or oscillators and noise in the game's code →
+  recordings from the library, with ambience in every area; `check_sound_sources.py` finds it.
 - **AI music will not loop or line up with layers** → the model decides the real tempo → use it for
   beds and compose what must line up.
 - **The run waits for a download or an account** → the model was treated as required → take the next
@@ -113,6 +115,8 @@ The map is common practice (`assets/sound-worlds.json`). A model is used only wh
 ## Resources
 
 - `scripts/audio_route.py`: the sound world and the source order; run at steps 1 and 2.
+- `scripts/check_sound_sources.py`: a realistic game that makes its sounds in code fails; run
+  before the sound task ends.
 - `scripts/ai_audio.py`: `models`, `setup`, `sfx`, `music`, `voice`, `disclosure`; run at steps 4
   and 6. `ai_voice_worker.py` runs inside the voice models' environment.
 - [Open audio models](references/ai-models.md): read before step 2's card and before the first
