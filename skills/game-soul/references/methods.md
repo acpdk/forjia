@@ -5,10 +5,13 @@ the screenshot test, the guardian's verdict.
 
 ## The seed
 
-The seed is one true thing from the person: something they lived, an obsession, or a real place.
+The seed is one true thing from the person: the moment they imagine telling a friend about,
+something they lived, an obsession, or a real place.
 It is the source every system is explained from. Ask it in the kickoff round as an open question
-with three prompts the person can pick from:
+with prompts the person can pick from, before they see any idea or option:
 
+- "Which moment of this game would you tell a friend about?" (ask this one first: it is the easiest
+  and it already points at play)
 - "Something that happened to you, even a small one, that you still think about."
 - "Something you are obsessed with: a craft, a sound, a collection, a question."
 - "A real place you know well: a kitchen, a bus line, a shop, a field."
@@ -23,8 +26,8 @@ lines, because a borrowed seed gives a weaker game.
 
 One sentence naming what the player feels and why, more precise than a genre mood. List the five
 obvious emotions for the pitch first ("tension", "wonder", "fear", "nostalgia", "satisfaction") and
-offer three that sit beyond them, built from the seed: "the guilt of reading someone's diary",
-"the calm of a job done right with old tools", "missing someone who is in the next room".
+leave them behind. The feeling comes with the idea the person chooses ([finding the
+idea](ideas.md)), and names when it is felt.
 MDA calls this the target aesthetic; here it must be specific enough to reject a feature.
 
 ## The odd rule
@@ -39,8 +42,8 @@ writing of the Oulipo. Build three from the seed and the core emotion. A good od
 4. Is not a known game's signature mechanic.
 
 If the person picks "no odd rule", store `"odd_rule": "none"`; the guardian then skips the
-odd-rule questions and judges the rest. Examples of the shape: "time only moves while you look at it", "you cannot speak, only show
-objects", "every tool you use wears out and you must repair it by hand".
+odd-rule questions and judges the rest. The shape, in shipped games: "time moves only when you
+move" (*SUPERHOT*), "the rules are blocks you can push" (*Baba Is You*).
 
 ## Past the five obvious options
 
@@ -50,7 +53,10 @@ For each key decision (premise, protagonist, mechanic, palette, music, title):
 2. Discard all five. They go in `.forjia/soul/obvious.json` under `obvious`.
 3. Ask: what would only this person, with this seed, choose? Write three answers.
 4. Pick the one that best serves the core emotion and the odd rule. Write the `seed_link`.
-5. Check: `check_soul.py obvious` flags a choice that is a reworded obvious option.
+5. An agent that did not choose compares the choice with the obvious option closest in meaning
+   (`nearest`). The same idea in other words is not a new one, and counting shared words does not
+   see it.
+6. Check: `check_soul.py obvious`.
 
 Use the same habit for every smaller creative choice in a task (a character's name, a sound, a
 prop): name the first idea, then use the second or third.
@@ -83,7 +89,7 @@ first level, a busy moment, the ending), one text excerpt and one music clip:
 {"neighbours": ["<best-known game 1>", "<game 2>", "<game 3>"],
  "items": [
    {"artifact": "captures/level-01.png", "kind": "image",
-    "blind_description": "A violet pencil-drawn harbour at dusk, a green lamp in a window.",
+    "blind_description": "<what is seen, in one or two sentences>",
     "confused_with": null, "verdict": "pass"}
  ]}
 ```

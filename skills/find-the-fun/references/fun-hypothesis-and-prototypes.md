@@ -18,10 +18,10 @@ Use one sentence per core loop:
 
 > Players enjoy **X** because **Y**.
 
-- **X** is an action the player repeats: a verb plus its object ("rationing lamp oil room by
-  room", "chaining jumps between moving platforms", "trading cards with neighbours").
+- **X** is an action the player repeats: a verb plus its object ("cleaning a surface strip
+  by strip", "chaining jumps between moving platforms", "trading cards with neighbours").
 - **Y** is the cause of the pleasure: a tension, a choice, a discovery, a mastery curve, a
-  social payoff ("each detour into the dark can reveal a secret worth the oil").
+  social payoff ("each clean strip shows at once how much is left").
 
 Tests for a good sentence:
 
@@ -55,7 +55,7 @@ Table rows are common practice, read from the MDA aesthetics list; they are prom
 
 Before the test, write the visible moment that would show the hypothesis is true:
 
-- "When oil runs low, players pause at a doorway and say whether the detour is worth it."
+- "Before the last hand, players stop and count aloud whether the risky play pays."
 - "After a fall, players restart within 5 seconds without being asked."
 - "Players point at the screen and tell the observer about a combo they found."
 
@@ -95,7 +95,7 @@ prototype and playtest on paper before going digital.
 
 - Untextured boxes, default materials, the engine's default font.
 - One room or one short route that forces the core choice several times.
-- Debug text for the values under test (oil left, time to first secret).
+- Debug text for the values under test (what is left of each resource, time to first success).
 
 ## Engine prototypes
 
@@ -118,16 +118,15 @@ exists so this work starts only on a proven core.
 
 ## Examples
 
-Fictional games, for shape only.
+Shipped games, written as the sentence they could have tested (this skill's reading, not their
+developers' words). They show the shape; your sentence comes from your own idea.
 
-- *Lantern Keeper* (exploration): "Players enjoy rationing lamp oil room by room because each
-  risky detour into the dark can reveal a secret worth the oil." Pillars: light-is-life,
-  every-room-a-secret. Build: paper map, then greybox.
-- *Harbour Rush* (arcade): "Players enjoy steering tugboats through a crowded harbour because
-  near misses at full speed feel daring but readable." Pillar: daring-not-random. Build:
-  engine prototype (timing and handling are the question).
-- *Market Day* (social card game): "Players enjoy bargaining over shared stalls because every
-  trade helps a rival a little." Pillar: friendly-rivalry. Build: paper.
+- *Balatro*: "Players enjoy bending the score of a poker hand because each new joker makes them
+  see the same cards in another way." Build: paper, with a deck and written jokers.
+- *PowerWash Simulator*: "Players enjoy cleaning a surface strip by strip because each pass shows
+  its result at once." Build: engine prototype (the feel of the jet is the question).
+- *Papers, Please*: "Players enjoy checking documents against changing rules because every
+  mistake costs their family and every kindness breaks a rule." Build: paper.
 
 ## Common mistakes
 

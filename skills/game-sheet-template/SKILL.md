@@ -74,7 +74,7 @@ bot run stands in for the person.
 9. **Documents and reserved decisions**: ask the reserved-decisions card.
 10. **Check**: `python scripts/check_sheet.py docs/game-sheet.md --scope SCOPE --repo . --debt docs/debt.md`.
 11. **Optional project skill**: ask the project-skill card; on yes, copy `assets/method-skill.md` to the agent's project skills
-    folder as `GAMENAME-method/SKILL.md` (for example `.agents/skills/lantern-keeper-method/`),
+    folder as `GAMENAME-method/SKILL.md` under `.agents/skills/`,
     replacing `GAME` with the game's name, so agents load the sheet automatically.
 12. **Show the person** the pillars, guarantees and reserved decisions in plain words; record
     their confirmation in the PR.
@@ -120,12 +120,11 @@ bot run stands in for the person.
 - **Guarantee rows with no tests and no debt** → silent gap → `Planned: D-NNN` with a real row.
 - **Reference hardware "a good PC"** → no baseline → exact CPU, GPU, RAM, OS and target fps.
 - **Exit criteria "polished"** → nobody can check it → numbers, counts, or a playtest result.
-- **Copying the example's numbers** → wrong targets → derive from this game's targets and scope.
+- **Copying another game's numbers** → wrong targets → derive from this game's targets and scope.
 
 ## Resources
 
 - [game sheet template](assets/game-sheet.md): copy at step 1.
-- [worked example](references/example-sheet.md): a fictional indie game; read before step 3 to calibrate detail.
 - [guarantee catalogue](references/guarantees.md): guarantees by game type with the test that proves each. Read at step 4.
 - [project skill template](assets/method-skill.md): optional step 11.
 - `scripts/check_sheet.py`: completeness and links. `--help`, `--json`; exit 0 complete, 1 problems, 2 bad input.

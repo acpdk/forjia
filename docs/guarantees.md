@@ -665,3 +665,25 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_level_design_check_progression.py::test_basics_are_few_and_not_taught_twice
 - Test: tests/skills/test_level_design_check_progression.py::test_a_core_mechanic_may_be_a_basic
 - Test: tests/skills/test_skill_audio_to_engine_audio_map.py::test_a_pause_that_keeps_the_music_of_any_level
+
+## G62. The idea of a game starts from random points and from what worked in real games, is not one of the first anybody has, and is chosen by the person; no skill where ideas are born tells an invented game
+
+- Test: tests/skills/test_game_soul_ideas.py::test_a_search_that_follows_the_steps_passes
+- Test: tests/skills/test_game_soul_ideas.py::test_the_points_are_the_ones_the_program_drew
+- Test: tests/skills/test_game_soul_ideas.py::test_a_bad_search_is_refused
+- Test: tests/skills/test_game_soul_ideas.py::test_the_card_recommends_nothing
+- Test: tests/skills/test_game_soul_ideas.py::test_what_the_person_said_holds
+- Test: tests/skills/test_game_soul_ideas.py::test_the_first_ideas_come_before_the_draw
+- Test: tests/skills/test_game_soul_check_soul.py::test_an_obvious_idea_in_other_words_is_refused
+- Test: tests/skills/test_design_lessons_market.py::test_every_game_has_its_figure_and_its_source
+- Test: tests/skills/test_design_lessons_market.py::test_the_principles_name_no_game
+- Test: tests/skills/test_blank_templates.py::test_an_unfilled_template_never_passes
+- Test: tests/skills/test_blank_templates.py::test_a_template_of_an_idea_skill_tells_no_game
+- Test: tests/skills/test_blank_templates.py::test_the_invented_example_world_is_gone
+- Not tested: whether the ideas are better, and whether the judge compares well (D71)
+
+## G63. The player carries a question from step to step, and the bot proves each one opens and is answered
+
+- Test: tests/skills/test_fun_review_fun_review.py::test_every_step_carries_a_question
+- Test: tests/skills/test_fun_review_fun_review.py::test_a_question_must_open_and_close_in_play
+- Not tested: whether a player really wonders (D71)

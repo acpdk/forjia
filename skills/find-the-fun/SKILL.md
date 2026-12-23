@@ -61,7 +61,7 @@ with `"auto": true` ([bot fun gate](references/bot-fun-gate.md)).
 ## Workflow
 
 1. **Read the design.** Load pillars and target aesthetics from `docs/design.md`. Copy
-   [the example gate](assets/fun-gate.json) to `.forjia/fun-gate.json`; set `game`, `scope`,
+   [the blank gate](assets/fun-gate.json) to `.forjia/fun-gate.json`; set `game`, `scope`,
    `pillars`, `verdict: "open"`, `owner_confirmed: false`, empty `hypotheses` and `rounds`.
 2. **Write the fun hypothesis.** One sentence per core loop: "Players enjoy X because Y", tied
    to at least one pillar id and the target aesthetic. Name the moment you expect to see
@@ -171,9 +171,9 @@ with `"auto": true` ([bot fun gate](references/bot-fun-gate.md)).
   6 and 7 for behaviour measures, vanity measures, Likert items and licensed questionnaires.
 - [Deciding keep, change, kill](references/deciding-keep-change-kill.md): read at steps 8
   and 10 for decision rules, time-boxes, pivots and the verdict card.
-- [Example gate](assets/fun-gate.json) and [format guide](assets/fun-gate-format.md): copy at
+- [Blank gate](assets/fun-gate.json) and [format guide](assets/fun-gate-format.md): copy at
   step 1; read the format when a check fails.
-- [Bot fun gate](references/bot-fun-gate.md) and [bot example](assets/fun-gate-bot.json): read
+- [Bot fun gate](references/bot-fun-gate.md) and [blank bot gate](assets/fun-gate-bot.json): read
   at step 11 in a one-shot run for the harness, the log format and the bands.
 - `scripts/summarize_bot_runs.py`: turns `.forjia/bot-runs/` JSONL logs into a bot round's
   measures. Run at step 11. `--json`; exit 0 ok, 1 no complete run, 2 bad input.

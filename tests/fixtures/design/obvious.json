@@ -1,0 +1,108 @@
+{
+  "_comment": "Test data for check_soul.py; not an example for a game.",
+  "judge": "fresh agent, comparison only",
+  "decisions": [
+    {
+      "decision": "premise",
+      "obvious": [
+        "a keeper fights a storm monster",
+        "a lighthouse is haunted",
+        "the keeper must save the town",
+        "a shipwreck mystery",
+        "the keeper is the last survivor"
+      ],
+      "choice": "The keeper copies the names of missing boats into a logbook, and each name written keeps one boat's light on at sea.",
+      "seed_link": "The seed is a grandfather's logbook with the names of boats that never came back written in the margins.",
+      "nearest": {
+        "option": "a keeper fights a storm monster",
+        "same": false,
+        "difference": "the player writes names and saves boats, and nobody fights anything"
+      }
+    },
+    {
+      "decision": "protagonist",
+      "obvious": [
+        "a young orphan",
+        "a grizzled old sailor",
+        "a chosen hero",
+        "a ghost",
+        "an amnesiac stranger"
+      ],
+      "choice": "A retired school secretary with bad knees who keeps attendance lists out of habit.",
+      "seed_link": "The person's grandmother kept the attendance books at a village school and never threw one away.",
+      "nearest": {
+        "option": "a grizzled old sailor",
+        "same": false,
+        "difference": "she is on land, keeps lists and has never been to sea"
+      }
+    },
+    {
+      "decision": "mechanic",
+      "obvious": [
+        "collect oil to keep the lamp lit",
+        "fight sea monsters",
+        "solve block puzzles",
+        "upgrade the lighthouse",
+        "manage a day and night timer"
+      ],
+      "choice": "Handwriting: the player traces each name, and a shaky trace makes the light flicker for that boat.",
+      "seed_link": "The logbook margins are in shaky pencil, and the person remembers trying to read them by lamplight.",
+      "nearest": {
+        "option": "collect oil to keep the lamp lit",
+        "same": false,
+        "difference": "the hand draws each name, and nothing is collected or spent"
+      }
+    },
+    {
+      "decision": "palette",
+      "obvious": [
+        "blue and grey storm",
+        "black and white noir",
+        "sepia vintage",
+        "neon night",
+        "dark grey and orange fire"
+      ],
+      "choice": "Pencil graphite, school-ink violet and the green of an old desk lamp shade.",
+      "seed_link": "These are the colours of the logbook, the school ink and the lamp the person read it under.",
+      "nearest": {
+        "option": "sepia vintage",
+        "same": false,
+        "difference": "three school colours on white paper, with no storm in sight"
+      }
+    },
+    {
+      "decision": "music",
+      "obvious": [
+        "epic orchestra",
+        "sad solo piano",
+        "ambient synth pads",
+        "sea shanties",
+        "lo-fi beats"
+      ],
+      "choice": "A harmonium recorded in an empty room, with pencil scratching and the lamp's electric hum as rhythm.",
+      "seed_link": "The village school had a harmonium, and the person remembers the hum of the reading lamp more than any song.",
+      "nearest": {
+        "option": "sad solo piano",
+        "same": false,
+        "difference": "one worn reed instrument and room noises, never a piano"
+      }
+    },
+    {
+      "decision": "title",
+      "obvious": [
+        "Lighthouse",
+        "The Keeper",
+        "Beacon",
+        "Storm Light",
+        "Last Light"
+      ],
+      "choice": "Attendance",
+      "seed_link": "Writing down who is present and who is missing is what both grandparents did every day of their lives.",
+      "nearest": {
+        "option": "The Keeper",
+        "same": false,
+        "difference": "it names the habit of the hero and never the building"
+      }
+    }
+  ]
+}

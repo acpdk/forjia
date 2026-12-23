@@ -63,11 +63,12 @@ bot run stands in for the person.
 
 1. **Read the design.** Pillars, aesthetics and loop from `docs/design.md`; rules from
    `docs/mechanics.json`. No pillars yet: run `design-pillars` first.
-2. **Write the core-loop card before any code.** Copy [the example](assets/core-loop.json) to
+2. **Write the core-loop card before any code.** Copy [the blank card](assets/core-loop.json) to
    `docs/core-loop.json` and fill it as [the card guide](references/core-loop-card.md) says.
    Find references with `python <skills>/design-lessons/scripts/lessons.py find --area
    core-loop --genre GENRE` (also `pacing`, `game-feel`). Ask the reference-games card.
-3. **Check the card.** `python scripts/fun_review.py loop docs/core-loop.json --scope SCOPE`.
+3. **Check the card.** `python scripts/fun_review.py loop docs/core-loop.json --scope SCOPE --curiosity`
+   (`--curiosity`: a question open at every step; a card made before it existed passes without).
    Exit 0 lets the `core-loop` task start; fix every problem first.
 4. **Build and play the smallest loop.** The greybox comes from `prototype-fast` or the
    `core-loop` task; the bot plays it as `find-the-fun` says, into `.forjia/bot-runs/<round>/`.
@@ -88,7 +89,8 @@ bot run stands in for the person.
 9. **Keep checking.** After each `polish` pass and before the final review, run steps 5–7 on
    the new logs; a dimension that drops is a fix for the pass that caused it.
 10. **Prove the depth.** The game logs `{"event": "progress", "id": ...}` at each progression
-    step, `{"event": "context", "id": ...}` when each variation first appears, and `{"event":
+    step, `{"event": "context", "id": ...}` when each variation first appears, `{"event":
+    "question", "id": ..., "state": "open"}` (then `"closed"`) for each question, and `{"event":
     "choice", "group": <choice id>, "option": ...}` (`playthrough-bot` hooks). On the full-game
     bot runs: `python scripts/fun_review.py depth docs/core-loop.json .forjia/bot-runs`. The
     delivery gate (`release-checklist`) and `forjia flow` run it too.
@@ -125,7 +127,7 @@ bot run stands in for the person.
 
 | Check | Command | Pass |
 |---|---|---|
-| Card before code | `python scripts/fun_review.py loop docs/core-loop.json --scope SCOPE` | exit 0 |
+| Card before code | `python scripts/fun_review.py loop docs/core-loop.json --scope SCOPE --curiosity` | exit 0 |
 | Play rules | `python scripts/fun_review.py play .forjia/bot-runs/<round>/ --out .forjia/fun/review.json` | exit 0 |
 | Depth in play | `python scripts/fun_review.py depth docs/core-loop.json .forjia/bot-runs` | exit 0 |
 | Scores complete and honest | `python scripts/fun_review.py verdict .forjia/fun/review.json --floor 2` | exit 0, `reviewer` is not the builder |
@@ -157,7 +159,7 @@ bot run stands in for the person.
 - [rubric](references/rubric.md): scale, anchors and lessons per dimension. Read at step 6.
 - [core-loop card](references/core-loop-card.md): fields, how to fill them, weak and strong
   examples. Read at step 2.
-- [example card](assets/core-loop.json) and [example review](assets/review.json): copy at
+- [blank card](assets/core-loop.json) and [blank review](assets/review.json): copy at
   steps 2 and 6.
 - `scripts/fun_review.py`: `loop` (step 3), `play` (step 5), `verdict` (step 7); `--json`; exit
   0 pass, 1 problems, 2 bad input.

@@ -13,7 +13,7 @@ it.
 
 ```json
 {
-  "game": "lantern-keeper", "scope": "indie", "effort": "overdrive",
+  "game": "<game-name>", "scope": "indie", "effort": "overdrive",
   "budget": "balanced", "created": "2026-12-17T21:00:00Z", "max_attempts": 3,
   "phases": ["setup", "design", "prototype", "fun-gate", "production", "systems", "polish", "release"],
   "tasks": [

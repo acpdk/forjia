@@ -1,86 +1,40 @@
 {
-  "game": "Lantern Keeper",
-  "scope": "indie",
-  "pillars": ["P1-light-is-life", "P2-every-room-a-secret", "P3-calm-not-cruel"],
+  "_comment": "Blank: copy to .forjia/fun-gate.json. Every number comes from a round that was played, never from this file.",
+  "game": "<name from game.yaml>",
+  "scope": "<jam, indie, aa or aaa>",
+  "pillars": ["<pillar id>"],
   "hypotheses": [
     {
       "id": "H1",
       "loop": "core",
-      "sentence": "Players enjoy rationing lamp oil room by room because each risky detour into the dark can reveal a secret worth the oil.",
-      "pillars": ["P1-light-is-life", "P2-every-room-a-secret"],
-      "aesthetics": ["Discovery", "Challenge"]
+      "sentence": "<Players enjoy X because Y>",
+      "pillars": ["<pillar id>"],
+      "aesthetics": ["<MDA aesthetic>"]
     }
   ],
   "rounds": [
     {
       "round": 1,
-      "date": "2026-11-02",
-      "build": "paper",
+      "date": "<YYYY-MM-DD>",
+      "build": "<paper or greybox>",
       "hypotheses": ["H1"],
-      "testers": 5,
-      "first_time_testers": 5,
-      "tester_sources": ["friends_family"],
-      "observations": [
-        "3 of 5 never took a detour: oil felt too scarce to risk",
-        "Players talked about the map, not about the secrets"
-      ],
+      "testers": null,
+      "first_time_testers": null,
+      "tester_sources": ["<friends_family, community or audience>"],
+      "observations": ["<what was seen, with counts>"],
       "measures": {
-        "voluntary_replay_rate": 0.2,
-        "median_minutes_played": 9,
-        "minutes_to_first_fun": 6,
-        "explained_goal": 4
+        "voluntary_replay_rate": null,
+        "median_minutes_played": null,
+        "minutes_to_first_fun": null,
+        "explained_goal": null,
+        "asked_to_play_again": null
       },
-      "decision": "change",
-      "change": "Start each floor with twice the lamp oil",
-      "reason": "Players avoided the detours the hypothesis depends on"
-    },
-    {
-      "round": 2,
-      "date": "2026-11-09",
-      "build": "greybox",
-      "hypotheses": ["H1"],
-      "testers": 5,
-      "first_time_testers": 5,
-      "tester_sources": ["community"],
-      "observations": [
-        "All 5 took at least one detour; 2 groaned when oil ran out and restarted at once",
-        "Secrets were found but nobody could tell what they were for"
-      ],
-      "measures": {
-        "voluntary_replay_rate": 0.4,
-        "median_minutes_played": 14,
-        "minutes_to_first_fun": 3,
-        "explained_goal": 5
-      },
-      "decision": "change",
-      "change": "Make every secret refill a visible amount of lamp oil",
-      "reason": "Detours happen now, but the payoff does not feed the loop"
-    },
-    {
-      "round": 3,
-      "date": "2026-11-16",
-      "build": "greybox",
-      "hypotheses": ["H1"],
-      "testers": 6,
-      "first_time_testers": 6,
-      "tester_sources": ["community", "audience"],
-      "observations": [
-        "4 of 6 asked for one more floor without being prompted",
-        "Players argued aloud about whether a detour was worth the oil"
-      ],
-      "measures": {
-        "voluntary_replay_rate": 0.67,
-        "median_minutes_played": 22,
-        "minutes_to_first_fun": 2,
-        "explained_goal": 6,
-        "asked_to_play_again": 4
-      },
-      "decision": "keep",
-      "reason": "Unprompted replay and players debating the core trade-off, with placeholder art"
+      "decision": "<keep, change or kill>",
+      "change": "<the one change, only when the decision is change>",
+      "reason": "<the observation or measure behind it>"
     }
   ],
-  "verdict": "passed",
-  "verdict_reason": "The oil-versus-secrets trade-off holds new players for 20+ minutes in greybox; move to the vertical slice.",
-  "owner_confirmed": true,
-  "notes": "Fictional example. Copy to .forjia/fun-gate.json and replace every value."
+  "verdict": "<passed, killed or pending>",
+  "verdict_reason": "<why, from the last round>",
+  "owner_confirmed": false
 }

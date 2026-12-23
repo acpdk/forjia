@@ -60,7 +60,7 @@ bot run stands in for the person.
 ## Workflow
 
 0. **Plan the progression once per game**, before any level: copy
-   [the progression example](assets/level-progression.json) to `docs/levels/progression.json`,
+   [the blank progression](assets/level-progression.json) to `docs/levels/progression.json`,
    one entry per level with `purpose`, at most one `new` mechanic, the earlier ones it `uses`
    and a planned `intensity`. What the first level assumes (running and jumping in a platformer,
    pickups, checkpoints) goes in the top-level `basics` list, at most four. Every core mechanic gets a level; each is used again later.

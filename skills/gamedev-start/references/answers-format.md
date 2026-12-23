@@ -7,11 +7,11 @@ validates them against `schemas/game.schema.json`. Required: `game.name` (lowerc
 ```json
 {
   "game": {
-    "name": "lantern-keeper",
-    "pitch": "A lighthouse keeper defends the coast from storms that carry memories.",
+    "name": "<game-name>",
+    "pitch": "<the idea the person chose, in one sentence>",
     "dims": "3d",
     "genre": "action-adventure",
-    "art_style": "stylized low poly, warm lamp light against blue storms",
+    "art_style": "<the look, in the person's words>",
     "style_family": "low-poly",
     "deliverable": "full-game",
     "scope": "indie",

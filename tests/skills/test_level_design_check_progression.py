@@ -6,11 +6,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+DESIGN = Path(__file__).resolve().parents[1] / "fixtures/design"
 ROOT = Path(__file__).resolve().parents[2]
 SKILL = ROOT / "skills/level-design"
 SCRIPT = SKILL / "scripts/check_progression.py"
-EXAMPLE = json.loads((SKILL / "assets/level-progression.json").read_text(encoding="utf-8"))
-SHEET = ROOT / "skills/mechanics-design/assets/mechanics-sheet.json"
+EXAMPLE = json.loads((DESIGN / "level-progression.json").read_text(encoding="utf-8"))
+SHEET = DESIGN / "mechanics-sheet.json"
 
 
 def run(*args):

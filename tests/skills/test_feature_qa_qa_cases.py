@@ -6,9 +6,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+DESIGN = Path(__file__).resolve().parents[1] / "fixtures/design"
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "skills/feature-qa/scripts/qa_cases.py"
-MECHANICS = ROOT / "skills/mechanics-design/assets/mechanics-sheet.json"
+MECHANICS = DESIGN / "mechanics-sheet.json"
 MENUS = ROOT / "skills/menu-system/assets/menu-flow.json"
 EXAMPLE = json.loads((ROOT / "skills/feature-qa/assets/case-route.json").read_text("utf-8"))
 

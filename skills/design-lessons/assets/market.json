@@ -1,0 +1,434 @@
+{
+  "version": 1,
+  "last_verified": "2026-12-23",
+  "_comment": "What the market did with real ideas: what people already knew in each game, the one or two new things, where the new part was, how it went and who says so. Figures are those of the source, on its date. A game sells for many reasons, so each line is a pattern to test, not a proof. Read through scripts/market.py: 'principles' hides the names so that nobody starts from another game, and 'games' shows them for comparing an idea that already exists.",
+  "facts": [
+    {
+      "id": "new-in-play",
+      "text": "In 351 computer games sold in Germany, a new way to play helped sales in the first 18 months and after; a new presentation helped at first; a new kind of story lowered them at first.",
+      "use": "Put the new part in what the player does, or in how it looks. Keep the premise easy to tell.",
+      "source": {
+        "citation": "\"Innovate or game over? Examining effects of product innovativeness on video game success\", Electronic Markets, 2022; eight experts rated each game",
+        "url": "https://link.springer.com/article/10.1007/s12525-022-00521-7"
+      }
+    },
+    {
+      "id": "few-are-seen",
+      "text": "Of 20,282 games released on Steam in 2025, 608 reached 1,000 reviews: 3 in 100.",
+      "use": "Being fine is not enough: an idea needs a sentence that makes a stranger want to see it.",
+      "source": {
+        "citation": "Zukowski, How To Market A Game, 2026-01-27, with VG Insights data",
+        "url": "https://howtomarketagame.com/2026/01/27/what-the-hell-happened-in-2025/"
+      }
+    },
+    {
+      "id": "genre-odds",
+      "text": "In 2025, by Steam tag, 1,000 reviews were reached by 20.8 % of open-world survival games, 5.1 % of roguelike deckbuilders, 4.1 % of simulations, 3.4 % of management games, 3.2 % of horror games, 0.34 % of puzzle games and 0.18 % of 2D platformers.",
+      "use": "Only when the person wants to sell. It says where the public looks, not which idea is good: never change the genre the person asked for.",
+      "source": {
+        "citation": "Zukowski, How To Market A Game, 2026-01-27, with VG Insights data",
+        "url": "https://howtomarketagame.com/2026/01/27/what-the-hell-happened-in-2025/"
+      }
+    }
+  ],
+  "games": [
+    {
+      "game": "Balatro",
+      "year": 2024,
+      "outcome": "hit",
+      "known": [
+        "poker hands",
+        "a deck that grows",
+        "short runs with a shop"
+      ],
+      "new": [
+        "cards that rewrite how a hand scores"
+      ],
+      "new_in": [
+        "mechanic"
+      ],
+      "principle": "Take rules everybody already knows and let the player break one of them, a little more each time.",
+      "figures": "Over 500,000 copies in 10 days; 5 million by March 2025",
+      "source": {
+        "citation": "Windows Central, 2025-03-07",
+        "url": "https://www.windowscentral.com/gaming/the-numbers-on-that-page-made-no-sense-balatro-developer-recalls-his-amazement-at-selling-50-000-copies-of-his-game-which-went-on-to-sell-5-million"
+      }
+    },
+    {
+      "game": "Papers, Please",
+      "year": 2013,
+      "outcome": "hit",
+      "known": [
+        "spot the difference",
+        "a day with a timer",
+        "money for the family"
+      ],
+      "new": [
+        "checking documents is the whole game"
+      ],
+      "new_in": [
+        "mechanic"
+      ],
+      "principle": "Look at a real person doing a repetitive job and put the player on the side of the counter that stories never show.",
+      "figures": "1.8 million copies by August 2016; 5 million by its tenth year, 2023",
+      "source": {
+        "citation": "Wikipedia, Papers, Please; Engadget, 2023",
+        "url": "https://en.wikipedia.org/wiki/Papers,_Please"
+      }
+    },
+    {
+      "game": "Vampire Survivors",
+      "year": 2022,
+      "outcome": "hit",
+      "known": [
+        "waves of enemies",
+        "level up and choose",
+        "gothic monsters"
+      ],
+      "new": [
+        "the character attacks alone; the player only moves"
+      ],
+      "new_in": [
+        "mechanic"
+      ],
+      "principle": "Remove the button everybody thinks the genre needs, and make the choice that is left matter more.",
+      "figures": "Over 70,000 people playing at once on Steam in February 2022; BAFTA Best Game 2023",
+      "source": {
+        "citation": "Wikipedia, Vampire Survivors",
+        "url": "https://en.wikipedia.org/wiki/Vampire_Survivors"
+      }
+    },
+    {
+      "game": "PowerWash Simulator",
+      "year": 2022,
+      "outcome": "hit",
+      "known": [
+        "first-person aiming",
+        "a list of jobs",
+        "upgrades"
+      ],
+      "new": [
+        "the shot cleans instead of killing"
+      ],
+      "new_in": [
+        "mechanic"
+      ],
+      "principle": "Keep the action of a loved genre and swap what it does to the world for something that leaves the place better.",
+      "figures": "12 million players by April 2024",
+      "source": {
+        "citation": "FuturLab, 2024-04-22",
+        "url": "https://www.futurlab.co.uk/news/thank-you-for-12-million-powerwash-simulator-players"
+      }
+    },
+    {
+      "game": "Unpacking",
+      "year": 2021,
+      "outcome": "hit",
+      "known": [
+        "place objects in a room",
+        "calm, no timer"
+      ],
+      "new": [
+        "a life told only by what somebody owns"
+      ],
+      "new_in": [
+        "structure"
+      ],
+      "principle": "Start from a small thing that really happened to you and notice what it says about a person without saying it.",
+      "figures": "100,000 copies in 10 days; 1 million in its first year",
+      "source": {
+        "citation": "Nintendo Life, 2022-11-02",
+        "url": "https://www.nintendolife.com/news/2022/11/cosy-indie-darling-unpacking-has-sold-over-1-million-copies-since-launch"
+      }
+    },
+    {
+      "game": "SUPERHOT",
+      "year": 2016,
+      "outcome": "hit",
+      "known": [
+        "a shooter with one weapon at a time",
+        "short rooms"
+      ],
+      "new": [
+        "time moves only when you move"
+      ],
+      "new_in": [
+        "mechanic",
+        "look"
+      ],
+      "principle": "Change one law of the world that players never question, and draw only what that law needs.",
+      "figures": "The VR version passed 800,000 copies by April 2019, more than the original",
+      "source": {
+        "citation": "Wikipedia, Superhot",
+        "url": "https://en.wikipedia.org/wiki/Superhot"
+      }
+    },
+    {
+      "game": "Outer Wilds",
+      "year": 2019,
+      "outcome": "hit",
+      "known": [
+        "fly a ship",
+        "read notes",
+        "a day that repeats"
+      ],
+      "new": [
+        "nothing is unlocked: only what you know carries over"
+      ],
+      "new_in": [
+        "structure"
+      ],
+      "principle": "Give no reward except the answer, and make the player need it: every place leaves one question open.",
+      "figures": "The makers removed collectibles and upgrades so that curiosity was the only reason to explore",
+      "source": {
+        "citation": "Game Developer, interview with Beachum and Verneau",
+        "url": "https://www.gamedeveloper.com/design/live-die-repeat-how-i-outer-wilds-i-piques-curiosity-in-an-ambivalent-solar-system"
+      }
+    },
+    {
+      "game": "Slay the Spire",
+      "year": 2019,
+      "outcome": "hit",
+      "known": [
+        "build a deck",
+        "a map with branches",
+        "runs that end"
+      ],
+      "new": [
+        "the enemy shows what it will do next"
+      ],
+      "new_in": [
+        "mechanic"
+      ],
+      "principle": "Join two genres that lack exactly what the other has, and show the player the information others hide.",
+      "figures": "1 million copies by June 2018, in early access; 1.5 million by March 2019",
+      "source": {
+        "citation": "Wikipedia, Slay the Spire",
+        "url": "https://en.wikipedia.org/wiki/Slay_the_Spire"
+      }
+    },
+    {
+      "game": "Cuphead",
+      "year": 2017,
+      "outcome": "hit",
+      "known": [
+        "run and gun",
+        "one boss after another"
+      ],
+      "new": [
+        "every frame drawn like a cartoon of the 1930s"
+      ],
+      "new_in": [
+        "look"
+      ],
+      "principle": "Leave the play as it has always been and bring the look, whole and without shortcuts, from a craft outside games.",
+      "figures": "1 million copies in 2 weeks; 6 million by July 2020",
+      "source": {
+        "citation": "Wikipedia, Cuphead",
+        "url": "https://en.wikipedia.org/wiki/Cuphead"
+      }
+    },
+    {
+      "game": "Portal",
+      "year": 2007,
+      "outcome": "hit",
+      "known": [
+        "first-person rooms",
+        "buttons, cubes and doors"
+      ],
+      "new": [
+        "two joined holes in space"
+      ],
+      "new_in": [
+        "mechanic"
+      ],
+      "principle": "Give one impossible tool and spend the whole game on what it does to ordinary things.",
+      "figures": "4 million copies by 2011, Steam downloads not counted",
+      "source": {
+        "citation": "Wikipedia, Portal",
+        "url": "https://en.wikipedia.org/wiki/Portal_(video_game)"
+      }
+    },
+    {
+      "game": "Stardew Valley",
+      "year": 2016,
+      "outcome": "hit",
+      "known": [
+        "farm, fish, talk, marry",
+        "a small village"
+      ],
+      "new": [
+        "an old series' ideas with no end date and its flaws mended"
+      ],
+      "new_in": [
+        "structure"
+      ],
+      "principle": "Take a loved game that went stale, list what annoyed its own fans, and mend each thing.",
+      "figures": "425,000 copies in 2 weeks; over 50 million by February 2026",
+      "source": {
+        "citation": "Wikipedia, Stardew Valley",
+        "url": "https://en.wikipedia.org/wiki/Stardew_Valley"
+      }
+    },
+    {
+      "game": "DREDGE",
+      "year": 2023,
+      "outcome": "hit",
+      "known": [
+        "fishing",
+        "sell the catch, improve the boat"
+      ],
+      "new": [
+        "the calm loop turns threatening at night"
+      ],
+      "new_in": [
+        "structure"
+      ],
+      "principle": "Pair a calm routine with a feeling that does not belong to it, and let the clock decide which one you are in.",
+      "figures": "100,000 copies in 24 hours; 1 million by October 2023",
+      "source": {
+        "citation": "Wikipedia, Dredge",
+        "url": "https://en.wikipedia.org/wiki/Dredge_(video_game)"
+      }
+    },
+    {
+      "game": "Lethal Company",
+      "year": 2023,
+      "outcome": "hit",
+      "known": [
+        "collect and sell",
+        "monsters in corridors",
+        "four friends"
+      ],
+      "new": [
+        "voices fade with distance, so fear and jokes share one channel"
+      ],
+      "new_in": [
+        "social"
+      ],
+      "principle": "Let something people already do together, like talking, become a rule of the world.",
+      "figures": "About 100,000 people playing at once in November 2023; about 10 million copies by January 2024 (an outside estimate)",
+      "source": {
+        "citation": "Wikipedia, Lethal Company",
+        "url": "https://en.wikipedia.org/wiki/Lethal_Company"
+      }
+    },
+    {
+      "game": "Baba Is You",
+      "year": 2019,
+      "outcome": "hit",
+      "known": [
+        "push blocks on a grid"
+      ],
+      "new": [
+        "the rules are blocks too, and can be pushed"
+      ],
+      "new_in": [
+        "mechanic"
+      ],
+      "principle": "Turn something that was fixed outside the game, like its own rules, into a thing the player can touch.",
+      "figures": "Innovation Award and Best Design, Game Developers Choice Awards 2020; Metacritic 87",
+      "source": {
+        "citation": "Wikipedia, Baba Is You",
+        "url": "https://en.wikipedia.org/wiki/Baba_Is_You"
+      }
+    },
+    {
+      "game": "Concord",
+      "year": 2024,
+      "outcome": "miss",
+      "known": [
+        "a team shooter with heroes",
+        "space adventurers"
+      ],
+      "new": [],
+      "new_in": [],
+      "avoid": "Nothing a player could name as new, sold where free games already did the same. Say in one sentence why somebody would leave the game they play now.",
+      "figures": "697 people playing at once at its best on Steam; taken off sale after 11 days",
+      "source": {
+        "citation": "PC Gamer, 2024",
+        "url": "https://pcgamer.com/games/is-concord-the-biggest-live-service-failure-of-all-time-heres-how-it-stacks-up-next-to-other-major-flops"
+      }
+    },
+    {
+      "game": "LawBreakers",
+      "year": 2017,
+      "outcome": "miss",
+      "known": [
+        "a team shooter with heroes"
+      ],
+      "new": [
+        "fights with no gravity"
+      ],
+      "new_in": [
+        "mechanic"
+      ],
+      "avoid": "The new thing asked for a skill few had, in a crowded genre. The first minute of something new must be easy.",
+      "figures": "Closed one year and six days after release",
+      "source": {
+        "citation": "PC Gamer, 2024",
+        "url": "https://pcgamer.com/games/is-concord-the-biggest-live-service-failure-of-all-time-heres-how-it-stacks-up-next-to-other-major-flops"
+      }
+    },
+    {
+      "game": "Artifact",
+      "year": 2018,
+      "outcome": "miss",
+      "known": [
+        "cards against a rival"
+      ],
+      "new": [
+        "three boards at once",
+        "a market that charges for every card"
+      ],
+      "new_in": [
+        "mechanic",
+        "business"
+      ],
+      "avoid": "Praised rules that were hard to follow, and a price on top of the price. Do not put something new to learn and something new to pay in the same first hour.",
+      "figures": "From 60,000 people playing at once to about 1,500 in two months",
+      "source": {
+        "citation": "Wikipedia, Artifact",
+        "url": "https://en.wikipedia.org/wiki/Artifact_(video_game)"
+      }
+    },
+    {
+      "game": "Evolve",
+      "year": 2015,
+      "outcome": "miss",
+      "known": [
+        "four hunters shoot together"
+      ],
+      "new": [
+        "the fifth player is the monster"
+      ],
+      "new_in": [
+        "social"
+      ],
+      "avoid": "The rule worked only while everybody acted their part; once people played to win it fell apart. Test a new rule with somebody who only wants to win.",
+      "figures": "Its writer: four against one 'caused more problems than we ever imagined'",
+      "source": {
+        "citation": "PC Gamer, interview with Colville",
+        "url": "https://www.pcgamer.com/evolve-dev-says-4v1-caused-more-problems-than-we-ever-imagined"
+      }
+    },
+    {
+      "game": "Babylon's Fall",
+      "year": 2022,
+      "outcome": "miss",
+      "known": [
+        "sword combat",
+        "loot",
+        "four players online"
+      ],
+      "new": [],
+      "new_in": [],
+      "avoid": "Good fights in the same corridors with the same enemies. A strong verb does not save places that ask the same of it every time.",
+      "figures": "1,188 people playing at once at its best on Steam, one in May 2022; Metacritic 41 to 46",
+      "source": {
+        "citation": "Wikipedia, Babylon's Fall",
+        "url": "https://en.wikipedia.org/wiki/Babylon%27s_Fall"
+      }
+    }
+  ]
+}

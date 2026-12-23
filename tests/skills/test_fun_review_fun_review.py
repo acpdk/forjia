@@ -3,10 +3,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+DESIGN = Path(__file__).resolve().parents[1] / "fixtures/design"
 SKILL = Path(__file__).resolve().parents[2] / "skills" / "fun-review"
 SCRIPT = SKILL / "scripts" / "fun_review.py"
-CARD = SKILL / "assets" / "core-loop.json"
-REVIEW = SKILL / "assets" / "review.json"
+CARD = DESIGN / "core-loop.json"
+REVIEW = DESIGN / "review.json"
 CATALOGUE = SKILL.parent / "design-lessons" / "assets" / "lessons.json"
 DIMENSIONS = ("core_loop", "first_minute", "choices", "mastery", "feel", "pacing", "variety",
               "fairness", "rewards", "respect")
@@ -196,3 +197,48 @@ def test_empty_wow_demo_fails_depth(tmp_path):
     for part in ("'floor-2' never reached", "'moths' never appeared", "only ever took one",
                  "'upgrade' never offered", "the loop never repeats", "kind(s) of success"):
         assert part in problems, part
+
+
+QUESTIONS = [
+    {"id": "what-moves", "ask": "What moves in there?", "answer": "the moths", "opens": "floor-1",
+     "closes": "floor-3"},
+    {"id": "who-left", "ask": "Who left the flood?", "answer": "the owner", "opens": "floor-2",
+     "closes": "floor-4"}]
+
+
+def loop_with(tmp_path, questions, *flags):
+    card = json.loads(CARD.read_text(encoding="utf-8"))
+    card.pop("questions", None)
+    if questions is not None:
+        card["questions"] = questions
+    path = tmp_path / "questions.json"
+    path.write_text(json.dumps(card), encoding="utf-8")
+    code, out = run("loop", path, *flags)
+    return code, "\n".join(out["data"]["problems"])
+
+
+def test_every_step_carries_a_question(tmp_path):
+    assert loop_with(tmp_path, None)[0] == 0  # a card made before questions existed
+    assert "what the player wants to find out" in loop_with(tmp_path, None, "--curiosity")[1]
+    code, found = loop_with(tmp_path, QUESTIONS, "--curiosity")
+    assert code == 0, found
+    assert "nothing to wonder about at floor-3" in loop_with(tmp_path, QUESTIONS[:1])[1]
+    assert "closes at a later step" in loop_with(
+        tmp_path, [{**QUESTIONS[0], "closes": "floor-1"}])[1]
+    assert "a question the player would ask" in loop_with(
+        tmp_path, [{**QUESTIONS[0], "ask": "Lore."}])[1]
+
+
+def test_a_question_must_open_and_close_in_play(tmp_path):
+    card = json.loads(CARD.read_text(encoding="utf-8"))
+    path = tmp_path / "card.json"
+    path.write_text(json.dumps({**card, "questions": QUESTIONS[:1]}), encoding="utf-8")
+
+    def missing(*states):
+        log = tmp_path / "run.jsonl"
+        log.write_text("\n".join(json.dumps(
+            {"run": "r1", "t": t, "event": "question", "id": "what-moves", "state": state})
+            for t, state in enumerate(states)), encoding="utf-8")
+        return "question 'what-moves'" in "\n".join(run("depth", path, log)[1]["data"]["problems"])
+    assert missing("open") and missing("closed", "open")
+    assert not missing("open", "closed")

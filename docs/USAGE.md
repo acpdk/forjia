@@ -88,8 +88,9 @@ What should the player feel?
 ```
 
 The full list of choices, in order: build mode (one shot, by phases or step by step), how much to build first
-(the whole game, one test level or a few levels), the idea, your seed (one true thing of
-yours), the feeling, an odd rule, clichés to ban (optional), 2D or 3D, genre, look, references you
+(the whole game, one test level or a few levels), the idea, your seed (the moment you
+would tell a friend about, or a true thing of yours), the idea (three to choose from, each with its
+rule and its feeling, none recommended), clichés to ban (optional), 2D or 3D, genre, look, references you
 love, size, device (PC or phone), screens, the most modest machine and stores, playing together, money, engine, tools to install, online asset services,
 account steps (Unreal or Unity only), what goes in the game, when to polish, what "finished"
 means, store pages, and finally "Start building?". What your message already settles is not asked,
@@ -176,7 +177,7 @@ prepares no store page; the full game does, if you asked for one.
 
 ## 4. Good kickoff answers
 
-The seed, the feeling and the odd rule shape every later card and every creative task. A
+The seed and the idea you choose, with its feeling and its odd rule, shape every later card and every creative task. A
 specific answer gives a game nobody else would make; a vague one gives the genre's default.
 
 You can give these answers in your first message instead of card by card: the kickoff records

@@ -19,10 +19,13 @@ bible does not need it. The decision cards are in `SKILL.md`.
 ## Workflow
 
 1. **Read the soul.** Load the brief's `soul`. Guided and missing: ask the cards above. Follow
-   [methods](methods.md) for the seed, emotion and rule.
+   [methods](methods.md) for the seed, emotion and rule. `.forjia/soul/ideas.json` must hold the
+   idea and its choice; when it does not, follow [finding the idea](ideas.md) first.
 2. **Push past the obvious.** For premise, protagonist, mechanic, palette, music and title,
-   write five obvious options, discard them, choose from beyond them and explain the choice from
-   the seed. Save as `.forjia/soul/obvious.json` ([example](../assets/obvious.json)). Run
+   have a fresh agent write the five obvious options, discard them, choose from beyond them and
+   explain the choice from the seed. Another agent that did not choose fills `nearest`: the obvious
+   option closest in meaning, whether it is the same idea in other words, and the difference. Save
+   as `.forjia/soul/obvious.json` ([blank](../assets/obvious.json)). Run
    `python scripts/check_soul.py obvious .forjia/soul/obvious.json`.
 3. **Write the style bible.** Copy [the template](../assets/style-bible.md) to
    `docs/style-bible.md` and fill it: tone, palette, writing voice with a sample line, sound,
@@ -50,7 +53,7 @@ bible does not need it. The decision cards are in `SKILL.md`.
    task that owns the artifact.
 8. **Cohesion review.** Before release, list the title, every level, HUD, menus and ending
    captures, every music cue and the effects as artifacts in `.forjia/soul/cohesion.json`
-   ([example](../assets/cohesion.json)), judge each against every cohesion rule of its domains with
+   ([blank](../assets/cohesion.json)), judge each against every cohesion rule of its domains with
    the evidence seen, and run `python scripts/check_soul.py cohesion .forjia/soul/cohesion.json
    --bible docs/style-bible.md --levels docs/levels/progression.json`. Each broken rule becomes a
    fix task for the task that owns the artifact.
@@ -84,6 +87,7 @@ bible does not need it. The decision cards are in `SKILL.md`.
 
 | Check | Command | Pass |
 |---|---|---|
+| The idea is searched and chosen | `python scripts/ideas.py check .forjia/soul/ideas.json` | exit 0 |
 | Past the obvious | `python scripts/check_soul.py obvious .forjia/soul/obvious.json` | exit 0 |
 | Style bible | `python scripts/check_soul.py bible docs/style-bible.md` | exit 0 |
 | No clichés in text | `python scripts/check_soul.py text --bible docs/style-bible.md <every existing folder or file with player-facing text>` | exit 0, `data.hits` empty; a missing path is exit 2 |

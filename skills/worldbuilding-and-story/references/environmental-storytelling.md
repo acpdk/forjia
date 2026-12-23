@@ -43,8 +43,7 @@ The answer should match the "what happened" sentence.
 
 ## Before and after
 
-Before: a codex entry says "The keepers abandoned the lighthouse in panic when the fog came."
+Before: a text says that the main character moved in with someone who made no room for them.
 
-After: the lighthouse kitchen. Three plates of food, one chair on its side, a lantern still on
-the hook, its wick burned down to nothing; claw-like scrapes on the inside of the door. The
-codex entry is cut.
+After, as *Unpacking* (2021) does it: the player has a framed diploma in their hands and finds no
+free wall in the flat. It ends up under the bed. No text says anything.

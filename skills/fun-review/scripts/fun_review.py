@@ -9,11 +9,14 @@ Subcommands (each prints one JSON object with --json):
                                ids from the design-lessons catalogue, and every core
                                anti-pattern answered, and the depth plan: a
                                progression of steps and ids on every choice and
-                               variation, so play can prove them
+                               variation, so play can prove them. With --curiosity it also
+                               needs the questions the player carries: one open at every
+                               step until the last, each answered at a later step
   depth CARD LOG...            the game has depth in play, not only on the card: the bot
                                logs reach every progression step, see every variation,
                                take every choice with two options or more, and repeat the
-                               loop (3 successes in one run, 2 kinds of success)
+                               loop (3 successes in one run, 2 kinds of success), and
+                               open and answer every question of the card
   play LOG... [--out REVIEW]   bot logs (JSONL, find-the-fun bot log format) meet the play
                                rules: time to first action and first success, longest stretch
                                with nothing happening, the same success repeated, time from a
@@ -34,9 +37,12 @@ Bot log events read by play (other events are ignored):
   {"run": "r1", "t": 22.0, "event": "choice", "group": "upgrade", "option": "dash"}
   {"run": "r1", "t": 40.0, "event": "progress", "id": "floor-2"}
   {"run": "r1", "t": 41.0, "event": "context", "id": "moths"}
+  {"run": "r1", "t": 42.0, "event": "question", "id": "who-lives-here", "state": "open"}
   {"run": "r1", "t": 95.0, "event": "run_end", "result": "win"}
 The game logs `progress` when the player reaches a step of the card's progression, `context`
-when a variation of the card first appears, and `choice` with the card's choice id as `group`.
+when a variation of the card first appears, `choice` with the card's choice id as `group`, and
+`question` with state `open` when the player first meets what makes them wonder, `closed` when
+the game answers it.
 
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """
@@ -146,7 +152,32 @@ def number(value) -> bool:
 
 # ---------------------------------------------------------------- loop
 
-def check_loop(card: dict, scope: str, known: set[str]) -> list[str]:
+def question_problems(questions, steps: list[str]) -> list[str]:
+    """Curiosity pulls a player on: they know enough to wonder, and the answer is still ahead."""
+    if not isinstance(questions, list) or not questions:
+        return ["questions: what the player wants to find out, each with 'id', 'ask', 'answer', "
+                "and the progression ids where it 'opens' and 'closes'"]
+    problems, waiting = id_problems(questions, "questions"), set()
+    for i, question in enumerate(questions):
+        question = question if isinstance(question, dict) else {}
+        if not str(question.get("ask", "")).strip().endswith("?") or not text(
+                question.get("answer")):
+            problems.append(f"questions[{i}]: 'ask' must be a question the player would ask, and "
+                            "'answer' what they find out")
+        opens, closes = question.get("opens"), question.get("closes")
+        if opens not in steps or closes not in steps or steps.index(opens) >= steps.index(closes):
+            problems.append(f"questions[{i}]: 'opens' and 'closes' must be progression ids, and it "
+                            "closes at a later step than it opens")
+            continue
+        waiting |= set(steps[steps.index(opens):steps.index(closes)])
+    idle = [step for step in steps[:-1] if step not in waiting]
+    if idle:
+        problems.append(f"questions: nothing to wonder about at {', '.join(idle)}; open a question "
+                        "there before the last one closes")
+    return problems
+
+
+def check_loop(card: dict, scope: str, known: set[str], curiosity: bool = False) -> list[str]:
     problems: list[str] = []
     pillars = card.get("pillars")
     if not (isinstance(pillars, list) and pillars and all(text(p) for p in pillars)):
@@ -203,6 +234,8 @@ def check_loop(card: dict, scope: str, known: set[str]) -> list[str]:
                         "wave, an unlock, a rule); a game that never grows is a demo")
     for key in ("choices", "variation", "progression"):
         problems += id_problems(card.get(key), key)
+    if curiosity or "questions" in card:
+        problems += question_problems(card.get("questions"), card_ids(card, "progression"))
     refs = card.get("references")
     need = MIN_REFERENCES[scope]
     if not isinstance(refs, list) or len(refs) < need:
@@ -253,7 +286,8 @@ def id_problems(entries, key: str) -> list[str]:
     return problems
 
 
-EVENT_OF = {"choices": "choice (as group)", "variation": "context", "progression": "progress"}
+EVENT_OF = {"choices": "choice (as group)", "variation": "context", "progression": "progress",
+            "questions": "question"}
 
 
 def loop(args) -> tuple[bool, str, dict, list[str]]:
@@ -261,7 +295,7 @@ def loop(args) -> tuple[bool, str, dict, list[str]]:
     if not isinstance(card, dict):
         raise InputError(f"{args.card}: must be a JSON object")
     known = lesson_ids(Path(args.catalogue))
-    problems = check_loop(card, args.scope, known)
+    problems = check_loop(card, args.scope, known, args.curiosity)
     ok = not problems
     summary = ("core-loop card complete: build the greybox" if ok
                else f"{len(problems)} problem(s) in the core-loop card")
@@ -395,6 +429,13 @@ def card_ids(card: dict, key: str) -> list[str]:
     return [e["id"] for e in entries if isinstance(e, dict) and isinstance(e.get("id"), str)]
 
 
+def answered(events: list[dict], question: str) -> bool:
+    """The run opened the question and closed it later."""
+    states = [e.get("state") for e in events
+              if e.get("event") == "question" and e.get("id") == question]
+    return "open" in states and "closed" in states[states.index("open"):]
+
+
 def depth_problems(card: dict, runs: dict[str, list[dict]]) -> tuple[list[str], dict]:
     """What the card promises that the bot never met while playing."""
     events = [e for evs in runs.values() for e in evs]
@@ -426,6 +467,10 @@ def depth_problems(card: dict, runs: dict[str, list[dict]]) -> tuple[list[str], 
         elif taken < MIN_OPTIONS:
             problems.append(f"choice {cid!r}: the bots only ever took one option; give it two "
                             "real options and play it with a random or greedy run too")
+    problems += [f"question {qid!r}: no run opened it and then closed it (`question` events with "
+                 "state open, then closed); the player never wonders, or never finds out"
+                 for qid in card_ids(card, "questions") if not any(
+                     answered(evs, qid) for evs in runs.values())]
     best = max((sum(e.get("event") == "success" for e in evs) for evs in runs.values()),
                default=0)
     kinds = {json.dumps(e.get("what"), sort_keys=True) for e in events
@@ -558,6 +603,8 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("loop", help="check the core-loop card before any code")
     c.add_argument("card")
     c.add_argument("--scope", choices=tuple(MIN_REFERENCES), default="indie")
+    c.add_argument("--curiosity", action="store_true",
+                   help="also require the questions the player carries from step to step")
     c.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     g = sub.add_parser("play", help="measure bot logs against the play rules")
     g.add_argument("logs", nargs="+", help="JSONL bot logs or folders of them")

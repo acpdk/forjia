@@ -9,12 +9,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+DESIGN = Path(__file__).resolve().parents[1] / "fixtures/design"
 ROOT = Path(__file__).resolve().parents[2]
 QA = ROOT / "skills/feature-qa/scripts/qa_cases.py"
-CONTRACT = json.loads((ROOT / "skills/game-completion/assets/completion.json")
+CONTRACT = json.loads((DESIGN / "completion.json")
                       .read_text(encoding="utf-8"))
 GATE = ROOT / "skills/release-checklist/scripts/delivery_gate.py"
-CARD = json.loads((ROOT / "skills/fun-review/assets/core-loop.json").read_text(encoding="utf-8"))
+CARD = json.loads((DESIGN / "core-loop.json").read_text(encoding="utf-8"))
 
 LESSONS = ROOT / "skills/design-lessons/scripts/lessons.py"
 MECHANICS = {"mechanics": [{"id": "drop", "verb": "drop", "rule": "Accept drops the block; "

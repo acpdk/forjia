@@ -54,8 +54,9 @@ the engines and content tools.
   game, start to finish, without stopping to ask; or by phases, stopping only to ask a few key
   choices as cards at the end of each phase. You can also build one finished test level (or a
   few) first and say "extend to the full game" later.
-- **Games with a soul**: the first questions ask for one true thing of yours, the feeling and an
-  odd rule; every key choice discards the five obvious ones, a style bible takes its references
+- **Games with a soul**: the first question asks for the moment you would tell a friend about;
+  then you choose among three ideas that start from random points and from what worked in real
+  games, never from an invented example; every key choice discards the five obvious ones, a style bible takes its references
   from outside games, and the soul guardian rejects clichés and anything that looks like a known
   game.
 - **One game, with music**: music in every state and a sound for every event are essential, never

@@ -1,88 +1,46 @@
 {
-  "game": "Lantern Keeper",
-  "scope": "indie",
+  "_comment": "Blank sheet: copy to docs/mechanics.json and fill every <...> and null. No filled example on purpose: an example is copied. For how real games solved it, run design-lessons' lessons.py find and market.",
+  "game": "<name from game.yaml>",
+  "scope": "<jam, indie, aa or aaa>",
   "status": "prototype",
   "pillars": [
-    {"id": "light_is_life", "name": "Light is life: every choice spends or saves light"},
-    {"id": "read_the_dark", "name": "Read the dark: danger is always telegraphed"},
-    {"id": "small_and_deep", "name": "Small and deep: few rules, many combinations"}
+    {"id": "<pillar_id>", "name": "<the pillar in one sentence, from docs/design.md>"}
   ],
   "verbs": [
-    {"verb": "walk", "core": false},
-    {"verb": "raise_lantern", "core": true},
-    {"verb": "throw_flare", "core": true},
-    {"verb": "refuel", "core": false}
+    {"verb": "<what the player does, one word>", "core": true}
   ],
   "mechanics": [
     {
-      "id": "lantern_radius",
-      "verb": "raise_lantern",
-      "rule": "Holding the lantern high doubles its light radius and burns oil twice as fast.",
-      "feedback": "Light circle grows over 0.2 s, flame sound swells, oil bar drains faster.",
-      "pillars": ["light_is_life", "read_the_dark"],
-      "test": "greybox",
+      "id": "<mechanic_id>",
+      "verb": "<one of the verbs above>",
+      "rule": "<trigger, effect, number and limit in one sentence>",
+      "feedback": "<what is seen and heard when it happens, with times>",
+      "pillars": ["<pillar_id>"],
+      "test": "untested",
       "core": true
-    },
-    {
-      "id": "flare_lure",
-      "verb": "throw_flare",
-      "rule": "A flare lights an area for 8 s; moths and shades move toward it.",
-      "feedback": "Arc preview while aiming, bright pop on landing, enemies turn their heads.",
-      "pillars": ["light_is_life", "small_and_deep"],
-      "test": "paper",
-      "core": true
-    },
-    {
-      "id": "oil_refuel",
-      "verb": "refuel",
-      "rule": "Standing at a lamp post refills oil but the lantern dims to zero while pouring.",
-      "feedback": "Pour sound, oil bar fills, screen edges darken while dimmed.",
-      "pillars": ["light_is_life"],
-      "test": "untested"
-    },
-    {
-      "id": "walk_noise",
-      "verb": "walk",
-      "rule": "Walking is silent; running makes noise shades hear within 6 m.",
-      "feedback": "Footstep ripples drawn on the floor show how far noise travels.",
-      "pillars": ["read_the_dark"],
-      "test": "untested"
     }
   ],
   "interactions": [
-    {"a": "flare_lure", "b": "oil_refuel", "result": "A flare covers the dark moment while refuelling."},
-    {"a": "lantern_radius", "b": "walk_noise", "result": "Raised lantern reveals shades but they see you sooner."}
+    {"a": "<mechanic_id>", "b": "<another mechanic_id>", "result": "<what happens when both meet>"}
   ],
   "options": [
     {
-      "id": "lantern_wicks",
-      "stats": {"radius_m": "higher", "burn_rate": "lower", "price": "lower"},
+      "id": "<choice_table_id>",
+      "stats": {"<stat>": "<higher or lower is better>"},
       "choices": [
-        {"id": "cotton", "values": {"radius_m": 4, "burn_rate": 1.0, "price": 0},
-         "trade_off": "Cheap and steady, small circle."},
-        {"id": "beeswax", "values": {"radius_m": 6, "burn_rate": 1.5, "price": 20},
-         "trade_off": "Wider light, burns faster and costs coins."},
-        {"id": "whale_oil", "values": {"radius_m": 5, "burn_rate": 0.7, "price": 35},
-         "trade_off": "Long burn, mid radius, the most expensive."}
+        {"id": "<option_id>", "values": {"<stat>": null}, "trade_off": "<what it gives and what it costs>"}
       ]
     }
   ],
   "randomness": [
-    {"id": "map_layout", "kind": "input", "notes": "Room order shuffled per night, shown on the map."},
-    {"id": "flare_dud", "kind": "output", "mitigation": "At most 1 dud in 10, never two in a row, shown by a crackle before it fails."}
+    {"id": "<random_id>", "kind": "<input or output>", "notes": "<what is random and how the player sees it>",
+     "mitigation": "<output only: the limit on bad luck>"}
   ],
   "progression": [
-    {"id": "new_rooms", "kind": "skill", "notes": "Later nights mix more enemy types."},
-    {"id": "wick_shop", "kind": "power", "notes": "Wicks bought with coins found in runs."}
+    {"id": "<track_id>", "kind": "<skill or power>", "notes": "<what grows>"}
   ],
   "rewards": [
-    {"id": "coins_per_night", "monetised": false, "random": false},
-    {"id": "lantern_skins", "monetised": true, "random": false, "pay_to_win": false}
+    {"id": "<reward_id>", "monetised": false, "random": false}
   ],
-  "difficulty": {
-    "modes": ["story", "keeper", "nightmare"],
-    "assists": ["slower game speed", "oil never runs out", "longer telegraphs"],
-    "options": ["shade aggression slider"]
-  },
-  "notes": "Fictional example. Copy to docs/mechanics.json and replace."
+  "difficulty": {"modes": ["<mode>"], "assists": ["<assist>"], "options": ["<option>"]}
 }

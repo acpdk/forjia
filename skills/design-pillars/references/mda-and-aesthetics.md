@@ -73,18 +73,19 @@ Weak → strong:
 |---|---|
 | Fun combat | Every fight is won by reading the enemy, never by mashing |
 | Beautiful world | Every vista shows the next place you can reach |
-| Great story | The coast remembers what you did: places change after your choices |
+| Great story | The world remembers what you did: places change after your choices |
 | Lots of content | One more night: a run takes 20 minutes and ends on a hook |
 
 ## Worked example
 
-Pitch: "A lighthouse keeper defends the coast from storms that carry memories."
+A shipped game read this way (*Papers, Please*, 2013; the reading is this skill's, not its
+developer's). Learn the shape, never take its theme.
 
-- Fantasy: "I am the last keeper, holding back the dark with a lantern and what I remember."
-- Aesthetics: Challenge, Discovery, Narrative.
-- Pillars: 1. Light is life (every action spends or earns light). 2. The sea remembers (places
-  tell what happened, without text dumps). 3. One more night (a night is short and ends on a hook).
-- Cut by pillar 1: a free-roaming map with no light cost. Cut by pillar 3: two-hour nights.
+- Fantasy: "I decide who crosses the border, and I have a family to feed."
+- Aesthetics: Challenge, Narrative, Fantasy.
+- Pillars: 1. The desk is the whole game (every story comes to the counter). 2. Rules pile up
+  (each day adds one more thing to check). 3. Mercy has a price (kindness costs pay).
+- Cut by pillar 1: walking around the town. Cut by pillar 3: a choice with no cost.
 
 ## The MDA table
 
@@ -92,9 +93,8 @@ For each mechanic you plan to build, predict the dynamic and name the aesthetic.
 
 | Mechanic | Expected dynamic | Aesthetic |
 |---|---|---|
-| Lantern burns fuel while lit | players plan routes between fuel caches | Challenge |
-| Memory shards replay a scene where found | players search every ruin | Discovery, Narrative |
-| Storm intensity rises each night | players invest early in defences | Challenge |
+| Pay per person processed before the day ends | players hurry and make mistakes | Challenge |
+| A new rule every day | players reread the rulebook and build habits | Challenge |
+| Some people beg with wrong papers | players weigh their pay against a stranger | Narrative |
 
-If a playtest shows a different dynamic (players never light the lantern because fuel is too
-scarce), change the mechanic, not the aesthetic.
+If a playtest shows a different dynamic (players refuse everyone because it is quicker), change the mechanic, not the aesthetic.

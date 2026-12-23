@@ -136,7 +136,10 @@ def check_beats(beats: list[dict], rooms: dict, high: float, max_run: int) -> tu
             problems.append(f"beat {index + 1}: unknown type '{kind}'")
         if room is not None and room not in rooms:
             problems.append(f"beat {index + 1}: unknown room '{room}'")
-        intensity = float(beat.get("intensity", 0))
+        intensity = beat.get("intensity", 0)
+        if isinstance(intensity, bool) or not isinstance(intensity, int | float):
+            problems.append(f"beat {index + 1}: intensity must be a number from 0 to 1")
+            intensity = 0.0
         if not 0 <= intensity <= 1:
             problems.append(f"beat {index + 1}: intensity {intensity} is outside 0..1")
         run = run + 1 if intensity >= high else 0
@@ -174,7 +177,10 @@ def check_metrics(spec: dict, required_ratio: float, optional_ratio: float) -> t
         limits |= {k: v for k, v in extra.items() if isinstance(v, int | float)
                    and not isinstance(v, bool)}
     for item in traversals:
-        kind, size = item.get("kind"), float(item.get("size", 0))
+        kind, size = item.get("kind"), item.get("size", 0)
+        if isinstance(size, bool) or not isinstance(size, int | float):
+            problems.append(f"traversal in '{item.get('room')}': size must be a number")
+            continue
         limit = limits.get(kind)
         if limit is None:
             problems.append(f"traversal in '{item.get('room')}': no metric for kind '{kind}'")

@@ -1226,7 +1226,8 @@ def run(args) -> int:
         found = brief_problems(brief)
         said = f"{len(found)} brief problem(s)." if found else "Brief passes."
         return emit(args, not found, said, {"problems": found},
-                    None if found else game_tech.warnings(brief, genres(brief)))
+                    None if found else game_tech.warnings(brief, genres(brief))
+                    + game_tech.idea_warnings(brief, Path(args.brief)))
     if args.command == "init":
         brief = read_json(Path(args.brief), "brief")
         found = brief_problems(brief)

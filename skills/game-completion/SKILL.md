@@ -57,7 +57,7 @@ the deliverable; take the recommended option for the rest and record it with `"a
 2. **List the genre's pieces.** `python scripts/check_completion.py pieces "GENRE"` takes any
    wording and mixes ("roguelike deckbuilder"). With no list for the genre, name shipped games
    that define it and write the pieces players expect from them, each with `from`.
-3. **Write the contract.** Copy [the example](assets/completion.json) to `docs/completion.json`
+3. **Write the contract.** Copy [the blank contract](assets/completion.json) to `docs/completion.json`
    and fill it as [the contract format](references/contract-format.md) says. Full game and demo:
    arc, win, lose, endings and what comes after. Tech demo and prototype: `shows`.
 4. **Answer every piece.** `how` it appears in this game, or `cut` with the reason. A core piece

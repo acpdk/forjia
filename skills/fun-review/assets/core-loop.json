@@ -1,68 +1,40 @@
 {
-  "game": "Lantern Keeper",
-  "scope": "indie",
-  "pillars": ["P1-light-is-life", "P2-every-room-a-secret", "P3-calm-not-cruel"],
+  "_comment": "Blank: copy to docs/core-loop.json and fill every <...> and null as references/core-loop-card.md says. The reference games are real shipped games.",
+  "game": "<name from game.yaml>",
+  "scope": "<jam, indie, aa or aaa>",
+  "pillars": ["<pillar id>"],
   "loop": [
-    {"step": "Read the dark room and the oil gauge", "verb": "look"},
-    {"step": "Choose a path: the safe route or a detour into the dark", "verb": "decide"},
-    {"step": "Spend oil to light the way and dodge the moths", "verb": "light"},
-    {"step": "Find a secret or the stairs, refill a little oil", "verb": "collect"}
+    {"step": "<what the player reads or notices>", "verb": "<verb>"},
+    {"step": "<what the player decides>", "verb": "<verb>"},
+    {"step": "<what the player does, and what brings the loop back to the start>", "verb": "<verb>"}
   ],
-  "loop_seconds": 40,
-  "why_fun": {
-    "text": "Players enjoy rationing lamp oil because every detour into the dark is a bet that a secret is worth the light.",
-    "pillar": "P1-light-is-life",
-    "aesthetic": "discovery"
-  },
-  "first_minute": {
-    "plan": "The game opens in a dim room with the lamp already in hand; the first press lights a glowing crack that hides the first secret, found within half a minute.",
-    "first_action_s": 3,
-    "first_success_s": 30
-  },
+  "loop_seconds": null,
+  "why_fun": {"text": "<players enjoy X because Y>", "pillar": "<pillar id>", "aesthetic": "<MDA aesthetic>"},
+  "first_minute": {"plan": "<what the player does in the first minute>", "first_action_s": null, "first_success_s": null},
   "choices": [
-    {
-      "id": "detour",
-      "tradeoff": "a detour can hide a secret but costs oil the stairs may need",
-      "best_when": "the gauge is above half, or the room shows a glowing crack",
-      "feedback": "the secret chimes and the oil gauge visibly drops by the detour's cost"
-    },
-    {
-      "id": "upgrade",
-      "tradeoff": "a wider light reveals more but burns faster; a slower wick lasts but shows less",
-      "best_when": "wide light in open floors, slow wick in long corridors",
-      "feedback": "the light cone and the burn rate change on screen at once"
-    }
+    {"id": "<choice id>", "tradeoff": "<what each option gives and costs>", "best_when": "<the situation where it wins>",
+     "feedback": "<what changes on screen and in sound>"}
   ],
   "variation": [
-    {"id": "moths", "after_loops": 3, "change": "moths that are drawn to the light"},
-    {"id": "wind", "after_loops": 6, "change": "rooms with wind that flickers the lamp"},
-    {"id": "flood", "after_loops": 10, "change": "a flooded floor where oil floats and burns"}
+    {"id": "<variation id>", "after_loops": null, "change": "<what makes the player decide differently>"}
   ],
   "progression": [
-    {"id": "floor-1", "change": "two dark rooms, one secret, no moths"},
-    {"id": "floor-2", "change": "longer corridors and the first moths; oil refills are rarer"},
-    {"id": "floor-3", "change": "wind rooms and the wide-light upgrade"},
-    {"id": "floor-4", "change": "the flooded floor, where spilt oil can be lit to clear a path"}
+    {"id": "<step id>", "change": "<what is new or harder from here>"}
+  ],
+  "questions": [
+    {"id": "<question id>", "ask": "<what the player wants to find out?>", "opens": "<step id>", "closes": "<a later step id>",
+     "answer": "<what they find out>"}
   ],
   "references": [
-    {
-      "game": "Spelunky",
-      "what_it_does_well": "every room asks whether the loot is worth the risk",
-      "lessons": ["interesting-decisions", "instant-retry"]
-    },
-    {
-      "game": "Left 4 Dead",
-      "what_it_does_well": "pressure rises and falls so rests feel earned",
-      "lessons": ["peaks-and-valleys"]
-    }
+    {"game": "<a shipped game>", "what_it_does_well": "<the move, not the theme>", "lessons": ["<design-lessons id>"]}
   ],
   "anti_patterns": {
-    "same-loop-same-context": "a new room element every three loops (variation list)",
-    "obvious-best-choice": "the detour is only worth it above half oil; the upgrade depends on the floor shape",
-    "flat-intensity": "each floor ends in a calm lit stairwell after the darkest room",
-    "floaty-or-laggy-controls": "the lamp lights on the frame of the press, with a sound",
-    "cheap-deaths-long-restarts": "running out of oil restarts the room in under 3 s",
-    "grind-as-filler": "no currency to farm; oil only comes from exploring",
-    "unskippable-tutorial": "no tutorial text; the first room teaches the lamp"
+    "same-loop-same-context": "<how this loop avoids it>",
+    "obvious-best-choice": "<how>",
+    "flat-intensity": "<how>",
+    "floaty-or-laggy-controls": "<how>",
+    "cheap-deaths-long-restarts": "<how>",
+    "grind-as-filler": "<how>",
+    "unskippable-tutorial": "<how>"
   }
 }

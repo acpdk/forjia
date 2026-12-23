@@ -57,10 +57,10 @@ Two full routes for one choice, and the choice is forgotten once the route start
 After (branch and bottleneck with a flag and a callback):
 
 ```text
-start -> help_smuggler (sets trusted_smuggler) -> harbour_gate
-start -> refuse_smuggler -> harbour_gate
-harbour_gate -> ending_lamp_lit (requires trusted_smuggler: the smuggler opens the gate)
-harbour_gate -> ending_lamp_lit (else: the player picks the lock)
+start -> help_smuggler (sets trusted_smuggler) -> city_gate
+start -> refuse_smuggler -> city_gate
+city_gate -> ending_home (requires trusted_smuggler: the smuggler opens the gate)
+city_gate -> ending_home (else: the player picks the lock)
 ```
 
 One shared bottleneck, the choice remembered by a character at the gate, half the scenes.

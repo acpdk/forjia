@@ -22,6 +22,7 @@ incomplete card, and the `core-loop` task waits for it.
 | `choices` | each choice in the loop: `id`, `tradeoff`, `best_when`, `feedback`; the game logs `{"event": "choice", "group": <id>, "option": ...}` |
 | `variation` | context changes with `id`, `after_loops` and `change`: jam 1, indie 2, aa 3, aaa 4; the game logs `{"event": "context", "id": <id>}` when each first appears |
 | `progression` | the steps where the game grows (a level, a wave, an unlock, a harder rule), each with `id` and `change`: jam 3, indie 4, aa 5, aaa 6; the game logs `{"event": "progress", "id": <id>}` when the player reaches each |
+| `questions` | what the player wants to find out, each with `id`, `ask` (their question, ending in "?"), `answer`, and the `progression` ids where it `opens` and `closes`; at every step but the last one is open. The game logs `{"event": "question", "id": <id>, "state": "open"}` when the player first meets what makes them wonder, and `"closed"` when the game answers |
 | `references` | shipped games that do this loop well: `game`, `what_it_does_well`, `lessons` (catalogue ids); jam 1, indie 2, aa and aaa 3 |
 | `anti_patterns` | every core anti-pattern answered: a sentence saying how the loop avoids it, or `{"accepted": "reason"}` |
 
@@ -41,14 +42,21 @@ The core anti-patterns are `same-loop-same-context`, `obvious-best-choice`, `fla
 5. For each choice, if `best_when` is "always", it is not a choice: give it a cost or cut it.
 6. For each anti-pattern, say the concrete move ("restart the room in under 3 s"), never
    "we will be careful".
-7. Run `python scripts/fun_review.py loop docs/core-loop.json --scope SCOPE` until it exits 0.
+7. Write `questions` from what the player sees, not from the plot: people wonder about a gap in
+   something they half understand, so show enough to make them ask, and answer at a later step. A
+   question may be about a rule ("what does this lever undo?") as well as a story.
+8. Run `python scripts/fun_review.py loop docs/core-loop.json --scope SCOPE --curiosity` until it
+   exits 0.
 
 ## A weak and a strong card
 
+The strong column reads a shipped game, *Balatro* (2024), as a card. Learn how exact it is; never
+take its theme or its rules.
+
 | Field | Weak | Strong |
 |---|---|---|
-| `why_fun.text` | "Fun exploration with cool upgrades" | "Players enjoy rationing lamp oil because every detour into the dark is a bet that a secret is worth the light" |
-| `choices[0].best_when` | "always useful" | "the gauge is above half, or the room shows a glowing crack" |
-| `variation[0]` | "more enemies" | "after 3 loops: moths drawn to the light" |
-| `progression[1]` | "level 2" | "longer corridors and the first moths; oil refills are rarer" |
-| `anti_patterns.flat-intensity` | "pacing will be good" | "each floor ends in a calm lit stairwell after the darkest room" |
+| `why_fun.text` | "Fun cards with cool upgrades" | "Players enjoy bending a poker hand because each joker makes the same cards worth something else" |
+| `choices[0].best_when` | "always useful" | "the hand already holds a pair and one discard is left" |
+| `variation[0]` | "more enemies" | "every third round: a boss that switches one rule off" |
+| `progression[1]` | "level 2" | "higher targets and the first shop packs; hands stay the same number" |
+| `anti_patterns.flat-intensity` | "pacing will be good" | "each round ends in a quiet shop with no clock after the tightest hand" |

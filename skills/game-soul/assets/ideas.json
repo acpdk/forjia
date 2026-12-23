@@ -1,0 +1,27 @@
+{
+  "_comment": "Blank .forjia/soul/ideas.json. ideas.py draw writes 'prompt', 'first_ideas', 'number' and 'starts'; the idea writer fills 'ideas'; the judge fills every 'nearest'; the main agent fills 'shown', and the person 'chosen'. Format: references/ideas.md.",
+  "prompt": "<the person's words, all of them>",
+  "first_ideas": [],
+  "number": null,
+  "starts": [],
+  "fixed": {},
+  "author": "<who wrote the ideas>",
+  "judge": "<who compared them; not the author>",
+  "ideas": [
+    {"id": "i01", "start": "s01", "line": "<the game in one sentence a stranger understands>",
+     "keeps": "<which words of the person it keeps, copied>",
+     "verb": "<what the player does most, one or two words>",
+     "conflict": "<what stands in the way>", "place": "<where>",
+     "nearest": {"first_idea": "<the closest entry of first_ideas, copied>", "same": null,
+                 "difference": "<what the player would do that the first idea does not have>"}}
+  ],
+  "shown": [
+    {"idea": "i01", "rule": "<the one rule the game grows from>", "feeling": "<how it feels, and when>",
+     "first_minute": "<what the hands do and what answers on the screen>",
+     "known": ["<something players already know how to do>", "<another>"],
+     "new": ["<the one new thing>"], "new_in": ["<mechanic, look, structure, social or story>"],
+     "market": {"game": "<the shipped game closest to it>", "worked": "<what people praised in it>",
+                "failed": "<what people complained about>", "source": "<https:// page that says so>"}}
+  ],
+  "chosen": {"idea": "<idea id, or own>", "by": "<person or delegated>", "words": "<what they answered>"}
+}

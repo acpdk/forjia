@@ -10,9 +10,10 @@ import pytest
 
 from conftest import run_script_with_limits
 
+DESIGN = Path(__file__).resolve().parents[1] / "fixtures/design"
 SKILL = Path(__file__).resolve().parents[2] / "skills/find-the-fun"
 SCRIPT = SKILL / "scripts/check_fun_gate.py"
-EXAMPLE = json.loads((SKILL / "assets/fun-gate.json").read_text(encoding="utf-8"))
+EXAMPLE = json.loads((DESIGN / "fun-gate.json").read_text(encoding="utf-8"))
 
 
 def run(*args, cwd=None):

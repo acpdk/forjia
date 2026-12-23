@@ -1,18 +1,10 @@
 {
-  "game": "Lantern Keeper",
-  "notes": "Fictional example. One entry per level in play order: what it introduces, what it builds on and its planned difficulty. Copy to docs/levels/progression.json.",
+  "_comment": "Blank: copy to docs/levels/progression.json. One entry per level in play order; 'purpose' is teach, develop, twist, test or rest; 'new' and 'uses' hold mechanic ids of docs/mechanics.json; intensity is 0 to 1.",
+  "game": "<name from game.yaml>",
   "levels": [
-    {"id": "level-01", "purpose": "teach", "new": ["lantern_radius"], "uses": [], "intensity": 0.2,
-     "remember": "the dark pushes back when the lantern is raised"},
-    {"id": "level-02", "purpose": "teach", "new": ["oil_refuel"], "uses": ["lantern_radius"], "intensity": 0.35,
-     "remember": "oil is the clock"},
-    {"id": "level-03", "purpose": "develop", "new": [], "uses": ["lantern_radius", "oil_refuel"], "intensity": 0.5,
-     "remember": "a detour costs oil but pays a secret"},
-    {"id": "level-04", "purpose": "teach", "new": ["flare_lure"], "uses": ["oil_refuel"], "intensity": 0.4,
-     "remember": "a flare buys time somewhere else"},
-    {"id": "level-05", "purpose": "twist", "new": [], "uses": ["flare_lure", "lantern_radius"], "intensity": 0.65,
-     "remember": "the flare also lights the way for the moths"},
-    {"id": "level-06", "purpose": "test", "new": [], "uses": ["lantern_radius", "oil_refuel", "flare_lure"], "intensity": 0.85,
-     "remember": "the lighthouse climb uses everything"}
+    {"id": "level-01", "purpose": "teach", "new": ["<mechanic_id>"], "uses": [], "intensity": null,
+     "remember": "<the one thing the player takes away>"},
+    {"id": "level-02", "purpose": "<teach, develop, twist, test or rest>", "new": [], "uses": ["<mechanic_id>"],
+     "intensity": null, "remember": "<the one thing the player takes away>"}
   ]
 }

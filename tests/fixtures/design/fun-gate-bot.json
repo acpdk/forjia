@@ -1,0 +1,71 @@
+{
+  "game": "Lantern Keeper",
+  "scope": "indie",
+  "mode": "bot",
+  "pillars": ["P1-light-is-life", "P2-every-room-a-secret", "P3-calm-not-cruel"],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "loop": "core",
+      "sentence": "Players enjoy rationing lamp oil room by room because each risky detour into the dark can reveal a secret worth the oil.",
+      "pillars": ["P1-light-is-life", "P2-every-room-a-secret"],
+      "aesthetics": ["Discovery", "Challenge"]
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "date": "2026-12-18",
+      "build": "greybox",
+      "hypotheses": ["H1"],
+      "bot_runs": 60,
+      "bot_log": ".forjia/bot-runs/fun-round-1/",
+      "observations": [
+        "Bots that took a detour ran out of oil in 70% of runs; 4% reached the top",
+        "The lamp action was used in every run, the dash in almost none"
+      ],
+      "measures": {
+        "completion_rate": 0.04,
+        "stuck_rate": 0.08,
+        "action_variety_rate": 0.55,
+        "median_seconds_to_first_success": 48,
+        "median_seconds_played": 95,
+        "skill_gap": 0.08,
+        "single_action_win_rate": 0.0
+      },
+      "decision": "change",
+      "change": "Start each floor with twice the lamp oil",
+      "reason": "Detours, the heart of the hypothesis, almost always end the run"
+    },
+    {
+      "round": 2,
+      "date": "2026-12-18",
+      "build": "greybox",
+      "hypotheses": ["H1"],
+      "bot_runs": 60,
+      "bot_log": ".forjia/bot-runs/fun-round-2/",
+      "observations": [
+        "Runs that took detours and found a secret finished more often than runs that took none",
+        "Reviewer captures show the oil gauge and the secret glow are readable in greybox",
+        "Greedy bots that weigh oil against the secret glow win 30 points more often than random ones"
+      ],
+      "measures": {
+        "completion_rate": 0.55,
+        "stuck_rate": 0.03,
+        "action_variety_rate": 0.8,
+        "median_seconds_to_first_success": 21,
+        "median_seconds_played": 240,
+        "skill_gap": 0.3,
+        "single_action_win_rate": 0.02,
+        "unbalanced_choices": 0
+      },
+      "decision": "keep",
+      "reason": "The trade-off now pays off: detours raise the win rate, and no action is dead weight"
+    }
+  ],
+  "verdict": "passed",
+  "verdict_reason": "Risky detours are rewarded and learnable in greybox; build the vertical slice.",
+  "owner_confirmed": false,
+  "reviewer_confirmed": true,
+  "notes": "Fictional example of a one-shot run's bot gate. Copy to .forjia/fun-gate.json and replace every value."
+}

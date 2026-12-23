@@ -86,9 +86,9 @@ Ask every doubt, and make answering quick:
 - **Prompts of up to four cards**, the ones that change the game most first:
   1. The seed, when the message holds none (ask once more with the narrowest prompt before
      writing one yourself, `game-soul`).
-  2. What game it is: when the message gives no genre or idea, one card with three concrete
-     pitches built from whatever the message holds (each a genre, a hook and an example
-     game), not an open "describe your game". People without a clear idea choose well from
+  2. What game it is: when the message gives no genre or idea, the idea card
+     (`game-soul`, finding the idea reference): three ideas searched from whatever the message
+     holds, none recommended, not an open "describe your game". People without a clear idea choose well from
      good options and badly from a blank page. When the words leave open whether it is a full
      game, a demo, a tech demo or a prototype, ask that here too.
   3. Device and the weakest machine, playing together, 2D or 3D, size, look.
@@ -129,15 +129,15 @@ then you build it as well as it can be built and report the gap honestly.
 ## Worked examples
 
 **"hazme un juego"** (make me a game). Said: a game, so a full game. Implied: nothing else. First
-prompt: the seed, three concrete pitches (each a genre, a hook, an example game, and its 2D or 3D),
-PC or mobile with the weakest machine, "you decide the rest". Second prompt, built from the pitch
+prompt: the seed, alone. Then the idea card, with
+PC or mobile with the weakest machine, "you decide the rest". Next prompt, built from the idea
 they picked: size, look, the content card, engine and tools. If they pick "you decide the rest",
 the rest is `delegated`.
 
 **"a cozy game about my grandmother's bakery, for my phone"**. Said: device mobile, seed
 "my grandmother's bakery". Implied (high): cozy tone, no harsh fail state, no combat, portrait one
-hand, short sessions, their phone as the weakest machine. Ask: what game it is (three pitches: a
-bakery management sim, a recipe puzzle, a slice-of-life story), then what the pitch leaves open
+hand, short sessions, their phone as the weakest machine. Ask: which moment of
+the bakery they would tell a friend about, then the idea card, then what the idea leaves open
 (story with a short intro and ending, or none; languages), engine and tools.
 
 **"Quiero un shooter 3D tipo Doom para jugar con mis amigos online, AAA"** on a laptop with

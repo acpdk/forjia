@@ -68,6 +68,7 @@ This skill (`decision-cards`) is the format. Its own choice is how many cards to
    on what it means for the game, and a known example when it helps ("like *Hades*"). Put the
    recommended option first, marked "(recommended)", with a one-line reason tied to their game.
    Options must really differ; never pad to reach four.
+   Only the idea card of the kickoff (`game-soul`) recommends none: the taste is the person's.
 4. **Always offer the free option last:** "Other: describe what you want in your own words."
    In a text card it is the last numbered line. In a built-in choice prompt that already shows its
    own free-text field (Claude Code's `AskUserQuestion` does), that field is the free option; if
