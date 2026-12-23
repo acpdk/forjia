@@ -48,10 +48,14 @@ Before (a chore: no want, no why, nothing remembered):
 
 > Hook: "Bring me 10 wolf pelts." Objective: "Collect wolf pelts (0/10)". Reward: 50 gold.
 
-After (a person with a want, a reason now, a twist and a callback):
+After, from a shipped game (*The Witcher 3*, "A Frying Pan, Spick and Span", an early side quest
+of a few minutes; [walkthrough](https://thewitcher3.wiki.fextralife.com/A+Frying+Pan,+Spick+and+Span)):
 
-> Hook: the tanner's daughter wants pelts to buy passage on the stalled ferry before the fog
-> closes the harbour. Objective: "Hunt wolves on the north ridge (0/3)". Twist: the ridge wolves
-> are fleeing something in the fog. Reward: her lantern charm; later, if the ferry runs, she
-> waves from the deck (callback).
+- Want: an old woman asks for her frying pan, which a man took into the hut next door.
+- Reason now: another man went in after him, and neither came out.
+- Twist: behind the locked door there is a soldier with his throat cut, papers burned in the stove
+  and a pan scrubbed clean. Nobody explains it; the player reads the room.
+- Reward: bread and apples, what she has.
 
+The errand is as small as the wolf pelts. What changes is that someone wants it, that the place
+tells a second story, and that the reward fits the giver. Use the pattern, not the pan.

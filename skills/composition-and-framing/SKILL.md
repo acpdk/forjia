@@ -13,7 +13,7 @@ description: >
 # Composition and framing
 
 Delivers framed key views (gameplay, vistas, menus, key art, store screenshots), each with a
-written intent ("the eye goes to the lighthouse, then follows the pier to the player") and a
+written intent ("the eye goes to the goal, then follows the path to the player") and a
 capture that passes `scripts/focal_check.py`: the strongest spot in the frame is the intended
 focal point and nothing competes with it.
 

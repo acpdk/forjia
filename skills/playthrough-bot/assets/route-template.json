@@ -13,13 +13,13 @@
   "reach": 1.5,
   "steps": [
     {"expect": {"level.complete": false}},
-    {"go": "npc:keeper"},
-    {"talk": "npc:keeper"},
-    {"wait": {"quest.lamp": "given"}, "timeout_s": 10},
-    {"capture": "after-keeper"},
-    {"go": "item:oil-can"},
+    {"go": "npc:guide"},
+    {"talk": "npc:guide"},
+    {"wait": {"quest.<id>": "given"}, "timeout_s": 10},
+    {"capture": "after-guide"},
+    {"go": "item:<id>"},
     {"press": "interact"},
-    {"go": "exit:lighthouse-door"}
+    {"go": "exit:<id>"}
   ],
-  "notes": "Fictional example (Lantern Keeper). Copy to docs/levels/routes/<level id>.json."
+  "notes": "Ids are placeholders. Copy to docs/levels/routes/<level id>.json."
 }

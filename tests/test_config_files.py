@@ -1,5 +1,8 @@
 import json
 
+import pytest
+
+from forjia.envelope import BadInput
 from forjia.install import config_files as cf
 
 
@@ -47,3 +50,9 @@ def test_toml_remove_includes_subtables():
         '[mcp_servers.forjia.env]\nA = "1"\n[other]\nb = 2\n'
     )
     assert cf.toml_remove(text, "mcp_servers.forjia") == "[other]\nb = 2\n"
+
+
+@pytest.mark.parametrize("value", [None, [], "x"])
+def test_json_set_says_when_the_file_holds_something_else(value):
+    with pytest.raises(BadInput, match="mcpServers"):
+        cf.json_set({"mcpServers": value}, ["mcpServers", "forjia"], {})

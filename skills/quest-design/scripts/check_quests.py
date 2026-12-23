@@ -7,7 +7,7 @@ Input JSON (see assets/quest-sheet.json):
      "quests": [{"id": "q_main_01", "kind": "main", "title": "...", "giver": "...",
                  "requires": [], "theme": "trust", "reward": "...",
                  "journal": "One or two sentences in the player's words.",
-                 "objectives": [{"text": "Find the ferryman at the docks", "marker": true}]}]}
+                 "objectives": [{"text": "<verb + target + place>", "marker": true}]}]}
 
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """
@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import traceback
 from pathlib import Path
 
 # Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
@@ -146,4 +147,11 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (ArithmeticError, AttributeError, LookupError, RecursionError, TypeError,
+            ValueError) as exc:  # a value of the wrong type, or a file that is not UTF-8
+        line = traceback.extract_tb(exc.__traceback__)[-1].lineno
+        said = f"bad input: {type(exc).__name__}: {exc} (line {line} of the script)"
+        print(json.dumps({"ok": False, "summary": said}) if "--json" in sys.argv else said)
+        sys.exit(2)

@@ -22,7 +22,7 @@ my-game/
 |---|---|---|
 | Godot | `res://` | `res://characters/hero/sk_hero.glb`, `res://props/lantern/sm_lantern_01.glb`, `res://audio/sfx/sfx_lantern_ignite_01.wav` |
 | Unity | `Assets/_Game/` (one top folder keeps store packages apart) | `Assets/_Game/Props/Lantern/SM_Lantern_01.glb` |
-| Unreal | `Content/<GameName>/` | `Content/LanternKeeper/Props/Lantern/SM_Lantern_01` |
+| Unreal | `Content/<GameName>/` | `Content/YourGame/Props/Lantern/SM_Lantern_01` |
 | O3DE | project `Assets/` | `Assets/Props/Lantern/SM_Lantern_01.fbx` |
 
 Third-party packs keep their own folder (`ThirdParty/<pack>/` or the store's default) with their

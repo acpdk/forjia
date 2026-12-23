@@ -124,7 +124,7 @@ bot run stands in for the person.
 
 ## Resources
 
-- `assets/shot-list.csv`: shot-list template with a five-shot example scene.
+- `assets/shot-list.csv`: blank shot list for one scene.
 - `scripts/check_shot_list.py`: run after every shot-list change.
 - `references/shot-grammar.md`: read when choosing shot sizes, angles and moves, staging
   dialogue, or planning playable cinematic moments.

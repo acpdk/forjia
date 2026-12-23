@@ -10,7 +10,7 @@ end; read the current page before writing a project file, and never guess a fiel
 Keep `docs/stores/gog.md` in the game project. No passwords in it.
 
 ```markdown
-# GOG: Lantern Keeper
+# GOG: Your Game
 - Submitted: YYYY-MM-DD; answer: YYYY-MM-DD; product manager contact:
 - Product ID:          Branches: Staging (password in the person's password manager)
 ## Builds

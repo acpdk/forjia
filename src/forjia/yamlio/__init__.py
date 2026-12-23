@@ -32,7 +32,7 @@ def loads(text: str, json_first: bool = False) -> Any:
     if json_first or text.lstrip().startswith(("{", "[")):
         try:
             return json.loads(text)
-        except json.JSONDecodeError:
+        except ValueError:
             if json_first:
                 raise
     try:

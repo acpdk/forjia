@@ -27,7 +27,7 @@ A question decides the tasks, what to record and who to recruit.
 1. Welcome: "We're testing the game, not you. There are no wrong answers. Please say what you're
    thinking as you play, even small things."
 2. Practice think-aloud for 30 seconds on something unrelated (a menu, a picture).
-3. Give the task in one sentence without game terms: "Find a way to reach the lighthouse."
+3. Give the task in one sentence without game terms: "Find a way to reach the tower."
 4. Observe in silence. If asked "what do I do?", answer "What would you try?".
 5. Intervene only for crashes or after several minutes truly stuck; log the time.
 6. Stop at the planned time, then questions.

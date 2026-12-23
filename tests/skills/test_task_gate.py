@@ -314,3 +314,47 @@ def test_a_verdict_copied_from_another_task_is_refused(game):
     assert code == 2 and "the same as in extra" in out["summary"]
     own = {**accept("other"), "evidence": ["opened other/shot.png"]}
     assert verdict(game, "reviewer", own, "other")[0] == 0
+
+
+def test_a_task_cannot_start_before_what_it_needs(game):
+    # The plan's order was only advice: a model could start the levels before the design.
+    plan = plan_of(game)
+    waiting = next(t for t in load(plan)["tasks"] if t["depends"] and t["role"] != "orchestrator")
+    code, out = run("set", plan, waiting["id"], "doing")
+    assert code == 2 and waiting["depends"][0] in out["summary"]
+    assert task(plan, waiting["id"])["status"] == "todo"
+
+
+def test_two_running_tasks_never_share_a_path(game):
+    add(game)
+    row = {"id": "other", "phase": "design", "role": "audio", "title": "Other",
+           "owns": ["extra/sub/"], "accept": ["a capture"]}
+    assert run("add", plan_of(game), "--task", json.dumps(row))[0] == 0
+    code, out = run("set", plan_of(game), "other", "doing")
+    assert code == 2 and "extra is in doing" in out["summary"]
+
+
+@pytest.mark.parametrize("claim", [{"status": "done"}, {"attempts": 2}, {"verdicts": {"r": {}}}])
+def test_a_task_is_never_added_already_done(game, claim):
+    row = {"id": "extra", "phase": "design", "role": "audio", "title": "Extra",
+           "owns": ["extra/"], "accept": ["a capture"], **claim}
+    code, out = run("add", plan_of(game), "--task", json.dumps(row))
+    assert code == 2 and "starts as 'todo'" in out["summary"]
+
+
+def test_a_report_of_the_wrong_shape_is_a_problem_not_a_crash(game):
+    add(game)
+    good_report(game, evidence=[{"accept": [2], "artifact": "extra", "passed": True}],
+                decisions=[{"skill": ["a"], "question": {}, "choice": "x", "reason": "y"}])
+    code, out = run("verify", plan_of(game), "extra")
+    assert code == 1 and any("number of one check" in p for p in out["data"]["problems"])
+    good_report(game, decisions=[{"skill": ["a"], "question": {}, "choice": "x", "reason": "y"}])
+    assert run("set", plan_of(game), "extra", "review")[0] == 0
+
+
+def test_a_new_folder_of_the_task_is_not_a_strangers_file(game):
+    subprocess.run(["git", "init", "-q"], cwd=game, check=True)
+    write(game, "src/audio/loop.js")
+    write(game, "src/other/x.js")
+    row = {"owns": ["src/audio/"]}
+    assert gate.strangers(row, {}, game)[0].endswith(": src/other/x.js")

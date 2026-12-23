@@ -5,8 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2] / "skills"
 SCRIPT = ROOT / "storyboard-and-previs" / "scripts" / "animatic_check.py"
-SAMPLE = ROOT / "storyboard-and-previs" / "assets" / "animatic.csv"
-SHOTS = ROOT / "cinematics-and-camera" / "assets" / "shot-list.csv"
+SAMPLE = Path(__file__).resolve().parents[1] / "fixtures/craft/animatic.csv"
+SHOTS = Path(__file__).resolve().parents[1] / "fixtures/craft/shot-list.csv"
 HEADER = "scene,panel,shot,duration_s,image,dialogue,transition,cut_reason\n"
 
 

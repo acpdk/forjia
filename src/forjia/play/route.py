@@ -211,7 +211,7 @@ def load(path: str | Path) -> dict:
         raise BadInput(f"Route not found: {file}.")
     try:
         route = json.loads(file.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
+    except ValueError as exc:
         raise BadInput(f"{file.name} is not valid JSON: {exc}") from exc
     found = problems(route)
     if found:

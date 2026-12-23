@@ -7,7 +7,7 @@ from pathlib import Path
 
 SCRIPT = (Path(__file__).resolve().parents[2] / "skills" / "color-theory" / "scripts"
           / "palette_check.py")
-SAMPLE = SCRIPT.parents[1] / "assets" / "palette.json"
+SAMPLE = Path(__file__).resolve().parents[1] / "fixtures/craft/palette.json"
 
 
 def run(*args):

@@ -1,5 +1,5 @@
 {
-  "_about": "Locomotion database for a third-person player (Lantern Keeper). Copy to docs/motion-matching.json; ns_per_float is measured on the weakest target. Checked by scripts/mm_database_check.py.",
+  "_about": "Locomotion database for a third-person player. Copy to docs/motion-matching.json; ns_per_float is measured on the weakest target. Checked by scripts/mm_database_check.py.",
   "sample_rate_hz": 30,
   "mirror": true,
   "features": {

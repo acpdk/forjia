@@ -29,29 +29,28 @@ A case route is a `playthrough-bot` route in `docs/qa/cases/<case id>.json`. Val
 | `item` | the main scene | reach the screen; `press` down/up until `expect` `ui.focus` names the item; `press` accept; `wait` the opened screen (or the item's effect) |
 | `item` on `gameplay` | a level start | play until the event (pause button, death, level end); `wait` the screen it opens |
 | `undo` | the main scene | `expect` the state the action would change (a save slot, a setting); open the confirm; `press` cancel; `press` back; `expect` the same state |
-| `mechanic` | a scene that holds the mechanic | `expect` the state the rule changes (oil, radius, speed); use the verb; `wait` or `expect` the rule's numbers |
+| `mechanic` | a scene that holds the mechanic | `expect` the state the rule changes (stamina, radius, speed); use the verb; `wait` or `expect` the rule's numbers |
 | `limit` | the same scene | one route per limit: resource at zero (use it up first), at maximum, at a wall, during pause; `expect` that only the rule's effect happened |
 | `interaction` | a scene that holds both | use both verbs in the order the result needs; `expect` the combined result |
 | `flow` | the main scene | the whole flow as a player plays it; the table in the case's `check` lists each state to expect |
 
 ## Example: a mechanic case
 
-The rule: "Holding the lantern high doubles its light radius and burns oil twice as fast"
-(1 oil per second lowered, 2 raised). A `hold` releases the control when it ends, so check what
-the hold left behind (oil spent) and read the doubled radius from a `capture` or a state key the
-game keeps, such as `lantern.max_radius_seen`.
+The rule: "Sprinting doubles the speed and burns 2 stamina per second". A `hold` releases the
+control when it ends, so check what the hold left behind (stamina spent) and read the doubled
+speed from a `capture` or a state key the game keeps, such as `player.max_speed_seen`.
 
 ```json
-{"level": "qa.mech.lantern_radius", "start": "res://scenes/test/lantern.tscn",
+{"level": "qa.mech.sprint", "start": "res://scenes/test/sprint.tscn",
  "goal_at": "end",
- "controls": {"raise": "raise_lantern"},
- "goal": {"oil.amount": 96, "lantern.max_radius_seen": 6},
- "steps": [{"expect": {"oil.amount": 100, "lantern.max_radius_seen": 3}},
-           {"hold": ["raise_lantern", 2.0]},
-           {"expect": {"oil.amount": 96, "lantern.max_radius_seen": 6}}]}
+ "controls": {"right": "move_right", "sprint": "sprint"},
+ "goal": {"stamina.amount": 96, "player.max_speed_seen": 6},
+ "steps": [{"expect": {"stamina.amount": 100, "player.max_speed_seen": 3}},
+           {"hold": [["move_right", "sprint"], 2.0]},
+           {"expect": {"stamina.amount": 96, "player.max_speed_seen": 6}}]}
 ```
 
-When a value moves every frame, expose it rounded (whole units of oil) so an `expect` can name
+When a value moves every frame, expose it rounded (whole units of stamina) so an `expect` can name
 it exactly.
 
 ## Example: pause freezes the world

@@ -8,7 +8,7 @@ Everything here is common practice unless a source is named; test each lens in t
 ## The idea
 
 A game looks filmed when its camera behaves the same way everywhere: the title, the walk to the
-door, the talk with the keeper and the last shot belong to one lens kit and one personality. A game
+door, the first talk and the last shot belong to one lens kit and one personality. A game
 with cinematic cutscenes and a default 75-degree camera in play looks like two products.
 
 Choose three to five focal lengths for the whole game and give each a job. Write them in

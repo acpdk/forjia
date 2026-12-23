@@ -210,7 +210,12 @@ def _drop_retired(existing, skills_src, dest_root, dry_run, engines):
 def uninstall(agents: str | None = None, scope: str | None = None,
               dry_run: bool = False) -> Envelope:
     entries = manifest.read()
-    wanted = set(agents.split(",")) if agents and agents != "auto" else None
+    wanted = {part.strip() for part in agents.split(",") if part.strip()} \
+        if agents and agents not in ("auto", "all") else None
+    known = {*registry.load(), *(e.get("agent") for e in entries)}
+    if wanted is not None and (not wanted or wanted - known):
+        raise BadInput(f"Unknown agent {', '.join(sorted(wanted - known)) or agents!r}.",
+                       {"known": sorted(a for a in known if a)})
     keep, removed, edited, warnings = [], [], [], []
     # Last installed, first removed: each undo then finds the file as its install left it, so
     # a backup with the same content can give back the original bytes.

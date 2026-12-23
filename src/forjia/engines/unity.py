@@ -128,6 +128,7 @@ class UnityBackend(EngineBackend):
     def op_test(self, p: dict) -> Envelope:
         results = self.require_project() / ".forjia" / "unity-tests.xml"
         results.parent.mkdir(parents=True, exist_ok=True)
+        results.unlink(missing_ok=True)  # the last run's counts are not this run's
         platform = p.get("suite") or "EditMode"
         envelope = self._batch(["-runTests", "-testPlatform", platform, "-testResults",
                                 str(results)], TEST_TIMEOUT_S, "test", f"{platform} tests passed.",
@@ -146,6 +147,7 @@ class UnityBackend(EngineBackend):
         target, flag, suffix = BUILD_FLAGS[platform]
         project = self.require_project()
         out = Path(p.get("out") or project / "Builds" / platform / f"{project.name}{suffix}")
+        out = out if out.is_absolute() else project / out  # Unity reads it from its own folder
         if p.get("dry_run"):
             return ok(f"Would build {platform} to {out}.")
         envelope = self._batch(["-buildTarget", target, flag, str(out)], BUILD_TIMEOUT_S, "build",

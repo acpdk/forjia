@@ -35,6 +35,9 @@ VITEST = ("node_modules", "vitest", "vitest.mjs")
 ASSET_FOLDERS = {".glb": "models", ".gltf": "models", ".png": "textures", ".jpg": "textures",
                  ".jpeg": "textures", ".webp": "textures", ".ktx2": "textures", ".ogg": "audio",
                  ".mp3": "audio", ".wav": "audio"}
+# Folders of a project that a build must never empty.
+SOURCE_FOLDERS = {"src", "public", "tests", "docs", "tools", "art-source", "node_modules",
+                  ".forjia", ".git", ".github"}
 PRIMITIVES = ("box", "sphere", "capsule", "cylinder", "plane", "camera", "light", "group")
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 SCRIPT_RE = re.compile(r"^[a-z0-9][a-z0-9_/-]*$")
@@ -290,8 +293,7 @@ class ThreejsBackend(EngineBackend):
         if platform != "web":
             return self._package(platform, p)
         project = self._require_runtime()
-        out = Path(p.get("out") or project / "dist")
-        out = out if out.is_absolute() else project / out
+        out = self._build_folder(project, p.get("out"))
         if p.get("dry_run"):
             return ok(f"Would build the web game into {out}.")
         envelope = self._vite_build(out, "build")
@@ -300,6 +302,26 @@ class ThreejsBackend(EngineBackend):
             envelope.data.update(artifact=str(out / "index.html"), bytes=size)
             envelope.summary = f"Built {out.name}/ ({size / 1024**2:.1f} MB); upload the folder."
         return envelope
+
+    @staticmethod
+    def _build_folder(project: Path, wanted: str | None) -> Path:
+        """The folder to build into. Vite empties it first, so a folder that holds anything
+        other than an earlier build is refused."""
+        out = Path(wanted or "dist")
+        out = (out if out.is_absolute() else project / out).resolve()
+        root = project.resolve()
+        inside = out.relative_to(root).parts if out.is_relative_to(root) else None
+        if root.is_relative_to(out) or (inside and inside[0] in SOURCE_FOLDERS):
+            raise BadInput(f"The build empties its output folder first, and {out} holds the "
+                           "project's own files. Leave --out out (dist/) or name a new folder.")
+        if out.exists() and not out.is_dir():
+            raise BadInput(f"{out} is a file; --out needs a folder.")
+        default = inside == ("dist",)
+        if out.is_dir() and not default and any(out.iterdir()) \
+                and not ((out / "index.html").is_file() and (out / "assets").is_dir()):
+            raise BadInput(f"The build empties its output folder first, and {out} holds files "
+                           "that are not an earlier build. Name a new or empty folder.")
+        return out
 
     def _package(self, platform: str, p: dict) -> Envelope:
         project = self._require_runtime()
@@ -532,7 +554,7 @@ def write_json(path: Path, data) -> None:
 def _read_json(path: Path) -> dict:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError) as exc:
         raise BadInput(f"Cannot read {path.name}: {exc}") from exc
 
 
@@ -648,6 +670,6 @@ def _parse_result(stdout: str) -> dict:
         if line.startswith(RESULT_PREFIX):
             try:
                 return json.loads(line[len(RESULT_PREFIX):])
-            except json.JSONDecodeError:
+            except ValueError:
                 return {}
     return {}

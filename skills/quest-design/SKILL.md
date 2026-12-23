@@ -54,7 +54,7 @@ bot run stands in for the person.
    chain). Vary structures between consecutive quests.
 3. **Write the hook in one line**: who asks, what they want, why now. If the "why" is missing,
    the quest is a chore.
-4. **Write objectives** as verb + target + place ("Find the ferryman at the docks"), at most 80
+4. **Write objectives** as verb + target + place ("<verb> <who or what> at <a place the player can find>"), at most 80
    characters so they fit one HUD line (common practice). Give each objective a map marker or
    not, as the markers card chose.
 5. **Choose the reward** (ask the world-change card) to match the time spent and the economy owned
@@ -115,12 +115,12 @@ bot run stands in for the person.
   side (the villain's view, a small-scale version).
 - "How many side quests do you want?" asked as an open question → a non-expert stalls → ask a
   card with concrete amounts and what each costs, plus "Other".
-- Journal written as a designer note ("Trigger flag ferry_03") → unreadable → write it as the
+- Journal written as a designer note ("Trigger flag quest_03") → unreadable → write it as the
   protagonist.
 
 ## Resources
 
-- `assets/quest-sheet.json`: example sheet with one main and one side quest.
+- `assets/quest-sheet.json`: blank sheet with one main and one side quest.
 - `scripts/check_quests.py`: run after every edit of the sheet.
 - `references/quest-structures.md`: read when choosing quest types, designing chains or radiant
   (repeatable) quests.

@@ -7,6 +7,8 @@ import re
 import shutil
 from pathlib import Path
 
+from forjia.envelope import BadInput
+
 BACKUP_SUFFIX = ".bak"
 
 
@@ -56,6 +58,9 @@ def json_set(data: dict, key: list[str], value) -> list[str]:
             node[part] = {}
             created.append(".".join(key[: depth + 1]))
         node = node[part]
+        if not isinstance(node, dict):
+            raise BadInput(f"'{'.'.join(key[: depth + 1])}' in the config file is not an object; "
+                           "fix it by hand, then run this again.")
     node[key[-1]] = value
     return created
 

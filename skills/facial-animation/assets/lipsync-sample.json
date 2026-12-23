@@ -1,5 +1,5 @@
 {
-  "metadata": {"soundFile": "vo/harbour_master_01.wav", "duration": 1.80},
+  "metadata": {"soundFile": "vo/npc_01.wav", "duration": 1.80},
   "mouthCues": [
     {"start": 0.00, "end": 0.12, "value": "X"},
     {"start": 0.12, "end": 0.26, "value": "F"},

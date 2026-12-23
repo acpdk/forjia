@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[2] / "skills" / "quest-design"
+CRAFT = Path(__file__).resolve().parents[1] / "fixtures" / "craft"
 SCRIPT = SKILL / "scripts" / "check_quests.py"
 
 
@@ -14,7 +15,7 @@ def run(path):
 
 
 def test_bundled_sheet_passes():
-    code, out = run(SKILL / "assets" / "quest-sheet.json")
+    code, out = run(CRAFT / "quest-sheet.json")
     assert code == 0, out
 
 

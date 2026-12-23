@@ -1,5 +1,5 @@
 {
-  "game": "Lantern Keeper",
+  "game": "Your Game",
   "budget": {"frame_ms": 33.3, "worst_1pct_ms": 33.3, "source": "game.yaml budgets"},
   "entries": [
     {

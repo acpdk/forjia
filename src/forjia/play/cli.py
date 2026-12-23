@@ -16,7 +16,7 @@ def _validate(a):
     for raw in a.routes:
         try:
             found[raw] = problems(json.loads(Path(raw).read_text(encoding="utf-8")))
-        except (OSError, json.JSONDecodeError) as exc:
+        except (OSError, ValueError) as exc:
             found[raw] = [f"cannot read: {exc}"]
     flat = [f"{name}: {p}" for name, items in found.items() for p in items]
     return checked(flat, f"{len(found)} routes are valid.", f"{len(flat)} route problems.",

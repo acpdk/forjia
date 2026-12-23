@@ -6,17 +6,17 @@
    "kind": "title",
    "music": "audio/music/mus_title.ogg",
    "instruments": [
-    "harmonium",
-    "nylon guitar"
+    "<an instrument of the bible>",
+    "<another of the bible>"
    ]
   },
   {
    "state": "level-01",
    "kind": "play",
-   "music": "audio/music/mus_harbour.ogg",
+   "music": "audio/music/mus_level_01.ogg",
    "instruments": [
-    "nylon guitar",
-    "fog horn"
+    "<another of the bible>",
+    "<a sound of this place>"
    ]
   },
   {
@@ -24,14 +24,14 @@
    "kind": "menu",
    "music": "audio/music/mus_title.ogg",
    "instruments": [
-    "harmonium",
-    "nylon guitar"
+    "<an instrument of the bible>",
+    "<another of the bible>"
    ]
   },
   {
    "state": "ending",
    "kind": "ending",
-   "silence": "the lamp goes out; the bible keeps silence for the last name"
+   "silence": "<why the bible asks for silence here>"
   }
  ],
  "events": [
@@ -40,8 +40,8 @@
    "sound": "audio/sfx/sfx_jump.wav"
   },
   {
-   "event": "write-name",
-   "sound": "audio/sfx/sfx_pencil.wav"
+   "event": "main-verb",
+   "sound": "audio/sfx/sfx_main_verb.wav"
   },
   {
    "event": "ui-confirm",

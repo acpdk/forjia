@@ -143,7 +143,7 @@ In the first, playable delivery dress what the main path shows. Side areas wait 
 
 ## Resources
 
-- `assets/dressing.json`: a full spec to copy.
+- `assets/dressing.json`: a blank spec to copy.
 - `scripts/dress_place.py`: `place`, `check` and `map`; `dressing_checks.py` holds its rules.
 - `references/reading-a-place.md`: read at steps 1 to 4 for groups, traces and wear by place.
 - `references/engine-placement.md`: read at steps 7 and 8 for loading, instancing, decals and

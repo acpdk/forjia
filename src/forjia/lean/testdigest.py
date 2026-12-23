@@ -105,7 +105,7 @@ def parse(path: Path) -> tuple[str, list[dict]]:
     if path.suffix.lower() == ".json":
         try:
             report = json.loads(text)
-        except json.JSONDecodeError as exc:
+        except ValueError as exc:
             raise BadInput(f"{path.name} is not valid JSON: {exc}") from exc
         if not isinstance(report, dict) or "tests" not in report:
             raise BadInput(f"{path.name} is not an Unreal automation report (no 'tests').")

@@ -55,8 +55,8 @@ bot run stands in for the person.
 2. **Set the voice** with the personality card and the voice ladder in
    [voice in system text](references/voice-in-systems.md): which kinds carry voice and which stay
    plain. Copy the game's names for things from the glossary.
-3. **Write prompts and objectives first**: action token, verb, one instruction (`{lamp} to raise
-   the lantern.`); objectives as a verb and a findable target. These are read under pressure.
+3. **Write prompts and objectives first**: action token, verb, one instruction (`{jump} to
+   jump.`); objectives as a verb and a findable target. These are read under pressure.
 4. **Write the balanced and flavour rungs**: quest log, items, achievements, tips, codex. Ask the
    lore card. Information first, then voice; jokes only in flavour rungs.
 5. **Check**: `python scripts/check_game_text.py text/game-text.csv`. Fix and rerun.
@@ -102,12 +102,12 @@ bot run stands in for the person.
 - Item descriptions all lore and no numbers → players cannot choose → what it does first, flavour
   second.
 - A joke in a tutorial prompt → the instruction is misread → jokes only in flavour rungs.
-- Names differ between dialogue and item text ("Lantern" here, "Lamp" there) → the world feels
+- Names differ between dialogue and item text (one thing with two names) → the world feels
   stitched → copy names from the glossary.
 
 ## Resources
 
-- `assets/game-text.csv`: template table with one example of most kinds.
+- `assets/game-text.csv`: blank table with one row of most kinds.
 - `references/voice-in-systems.md`: the voice ladder, rules per kind, before and after examples,
   humour in system text. Read at step 2.
 - `scripts/check_game_text.py`: run after every edit; `--strings` for localization.

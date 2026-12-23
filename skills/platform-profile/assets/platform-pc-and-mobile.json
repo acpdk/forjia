@@ -11,8 +11,8 @@
         "actions": [
           {"action": "move", "keyboard_mouse": "WASD", "gamepad": "left stick"},
           {"action": "aim", "keyboard_mouse": "mouse", "gamepad": "right stick with aim assist"},
-          {"action": "throw-lantern", "keyboard_mouse": "left click", "gamepad": "right trigger"},
-          {"action": "write-logbook", "keyboard_mouse": "E", "gamepad": "X"},
+          {"action": "main-action", "keyboard_mouse": "left click", "gamepad": "right trigger"},
+          {"action": "second-action", "keyboard_mouse": "E", "gamepad": "X"},
           {"action": "pause", "keyboard_mouse": "Esc", "gamepad": "Menu"}
         ]
       },
@@ -34,8 +34,8 @@
         "actions": [
           {"action": "move", "touch": "drag on the lower half (floating stick where the thumb lands)", "touches": 1},
           {"action": "aim", "touch": "automatic toward the nearest dark corner", "touches": 0},
-          {"action": "throw-lantern", "touch": "tap the lantern button", "touches": 1},
-          {"action": "write-logbook", "touch": "tap the logbook button", "touches": 1},
+          {"action": "main-action", "touch": "tap the main button", "touches": 1},
+          {"action": "second-action", "touch": "tap the second button", "touches": 1},
           {"action": "pause", "touch": "pause button at the top, or the app leaving the screen", "touches": 1}
         ]
       },
@@ -46,7 +46,7 @@
       "mechanics": [
         "aiming is automatic; the player only chooses when to throw",
         "each floor is split into rooms of 2-4 minutes with a save between them",
-        "the lamp oil timer pauses while the logbook is open, since writing takes longer by thumb"
+        "the level timer pauses while the second action's panel is open, since it takes longer by thumb"
       ]
     }
   ]

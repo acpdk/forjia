@@ -4,7 +4,8 @@ start, through the controls, without cheats and without engine errors.
 Reads the result.json of bot runs (files or folders searched recursively) and the level
 progression (`docs/levels/progression.json`, the levels in play order). For each level it
 needs a passing run of a policy that proves completion (`scripted` or `explore`; random and
-single-action runs measure fun, not completion). When a progression entry names its `start`,
+single-action runs measure fun, not completion), and only the newest run of each policy counts,
+so a pass from before the level broke does not. When a progression entry names its `start`,
 the run must have started there, so a test scene that begins at the boss does not count.
 `--full-game` also asks for a passing run of the route whose level is `game` (title to ending).
 """
@@ -32,10 +33,10 @@ def results(paths: list[str]) -> list[dict]:
         for file in files:
             try:
                 value = json.loads(file.read_text(encoding="utf-8"))
-            except json.JSONDecodeError as exc:
+            except ValueError as exc:
                 raise BadInput(f"{file} is not valid JSON: {exc}") from exc
             if isinstance(value, dict) and "level" in value and "outcome" in value:
-                found.append({**value, "_file": str(file)})
+                found.append({**value, "_file": str(file), "_when": file.stat().st_mtime_ns})
     return found
 
 
@@ -47,7 +48,7 @@ def progression(path: str | None) -> list[dict]:
         raise BadInput(f"Progression not found: {file}.")
     try:
         levels = json.loads(file.read_text(encoding="utf-8-sig")).get("levels")
-    except (json.JSONDecodeError, AttributeError) as exc:
+    except (ValueError, AttributeError) as exc:
         raise BadInput(f"{file.name} is not a level progression.") from exc
     if not isinstance(levels, list) or not all(isinstance(lv, dict) and "id" in lv
                                                for lv in levels):
@@ -56,10 +57,12 @@ def progression(path: str | None) -> list[dict]:
 
 
 def verdict(level: str, runs: list[dict], start: str | None) -> dict:
-    proving = [r for r in runs if r.get("policy") in PROVING]
-    passing = [r for r in proving if r.get("passed") and r.get("outcome") == "win"
-               and not r.get("cheats") and not r.get("log_errors")
-               and (start is None or r.get("start") == start)]
+    proving = sorted((r for r in runs if r.get("policy") in PROVING),
+                     key=lambda r: r.get("_when", 0))
+    # The game changes between runs: only the newest run of each policy speaks for today's build.
+    newest = {r["policy"]: r for r in proving if start is None or r.get("start") == start}
+    passing = [r for r in newest.values() if r.get("passed") and r.get("outcome") == "win"
+               and not r.get("cheats") and not r.get("log_errors")]
     row = {"level": level, "runs": len(runs), "passed": bool(passing)}
     if passing:
         best = min(passing, key=lambda r: r.get("seconds") or 0)
@@ -68,7 +71,7 @@ def verdict(level: str, runs: list[dict], start: str | None) -> dict:
     if not proving:
         row["reason"] = "no scripted or explore run" if runs else "never run"
         return row
-    last = proving[-1]
+    last = max(newest.values(), key=lambda r: r.get("_when", 0)) if newest else proving[-1]
     if start is not None and all(r.get("start") != start for r in proving):
         row["reason"] = f"no run started at the level's start ({start})"
     elif last.get("cheats"):

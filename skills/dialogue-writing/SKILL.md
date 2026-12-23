@@ -61,7 +61,7 @@ bot run stands in for the person.
    The player does not read: one idea per line, the key word near the start, and anything the
    player must know for the next action also shown on screen or in play.
    Prefer conversations during play (walk-and-talk) over conversations that stop play; write a
-   bridge line for each conversation that can be interrupted ("Where was I? The ferry.").
+   bridge line for each conversation that can be interrupted ("Where was I?" and the topic).
 4. **Branching lines.** Ask the choice-style card. Write choice text as what the protagonist will
    say or do, in 3–8 words (common practice), and make the tone of each option visible; the player
    should never be surprised by what their character says. Every choice gets a reply that
@@ -150,7 +150,7 @@ bot run stands in for the person.
 
 ## Resources
 
-- `assets/line-table.csv`: line table template with example lines and barks.
+- `assets/line-table.csv`: blank line table: scene lines, a choice and bark variations.
 - `assets/voice-sheet.md`: one per speaking character.
 - `scripts/check_lines.py`: run after every edit of the table.
 - `references/dialogue-craft.md`: read for subtext techniques, bark sets and context, conversations

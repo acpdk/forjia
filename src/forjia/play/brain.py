@@ -431,12 +431,14 @@ class Bot:
     def random_play(self) -> None:
         names = sorted(self._control_names())
         while True:
-            if self.rng.random() < 0.5 and self.targets:
+            if self.targets and (self.rng.random() < 0.5 or not names):
                 target = self.rng.choice(sorted(self.targets))
                 hold, axes = self.steer(unit(self.planar(sub(self.target_position(target),
                                                              self.position() or [0, 0]))))
-            else:
+            elif names:
                 hold, axes = {self.rng.choice(names): 1.0}, {}
+            else:  # only an axis moves the player: push it any way that works
+                hold, axes = self.steer(self.rng.choice(self.directions)[1])
             for _ in range(self.ticks(0.5)):
                 self.tick(hold=hold, axes=axes)
 

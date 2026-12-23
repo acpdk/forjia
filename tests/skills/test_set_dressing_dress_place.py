@@ -7,8 +7,9 @@ from pathlib import Path
 import pytest
 
 SKILL = Path(__file__).resolve().parents[2] / "skills" / "set-dressing"
+CRAFT = Path(__file__).resolve().parents[1] / "fixtures/craft"
 SCRIPT = SKILL / "scripts" / "dress_place.py"
-SPEC = json.loads((SKILL / "assets" / "dressing.json").read_text(encoding="utf-8"))
+SPEC = json.loads((CRAFT / "dressing.json").read_text(encoding="utf-8"))
 
 
 def run(*args):
@@ -31,13 +32,13 @@ def problems(tmp_path, spec, placed):
 
 @pytest.fixture
 def placed(tmp_path):
-    code, out = run("place", SKILL / "assets" / "dressing.json", "--out", tmp_path / "first.json")
+    code, out = run("place", CRAFT / "dressing.json", "--out", tmp_path / "first.json")
     assert code == 0, out
     return json.loads((tmp_path / "first.json").read_text(encoding="utf-8"))["placed"]
 
 
 def test_the_sample_is_laid_out_and_passes_with_any_seed(tmp_path):
-    source = SKILL / "assets" / "dressing.json"
+    source = CRAFT / "dressing.json"
     wanted = sum(i.get("count", 1) for g in SPEC["groups"] for i in g["items"]) + 1
     layouts = []
     for seed in (1, 2, 3):
@@ -110,7 +111,7 @@ def test_no_room_is_reported_and_bad_input_exits_2(tmp_path):
 
 def test_the_plan_is_drawn_from_above(tmp_path, placed):
     out_file = tmp_path / "map.svg"
-    code, _ = run("map", SKILL / "assets" / "dressing.json",
+    code, _ = run("map", CRAFT / "dressing.json",
                   save(tmp_path / "p.json", {"placed": placed}), "--out", out_file)
     assert code == 0
     assert out_file.read_text(encoding="utf-8").count("<title>") == len(placed)

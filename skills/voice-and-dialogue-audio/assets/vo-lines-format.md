@@ -15,7 +15,7 @@ ids by hand twice.
 
 | Field | Required | Meaning |
 |---|---|---|
-| `id` | yes | Unique key, lowercase letters, digits, dots, underscores (`keeper.intro.001`). The same key names the WAV, the subtitle and the string-table entry. |
+| `id` | yes | Unique key, lowercase letters, digits, dots, underscores (`npc.intro.001`). The same key names the WAV, the subtitle and the string-table entry. |
 | `speaker` | yes | Character id, as in the cast list. |
 | `text` | yes | The line as spoken and subtitled, in the source language. |
 | `voice` | yes | `none` (text only), `actor` (a recorded person), `tts` (synthetic or AI voice) or `babble` (invented syllables from `voice_babble.py`; no licence or disclosure). |
@@ -32,8 +32,8 @@ ids by hand twice.
 One folder per language, flat, every voiced line as `<id>.wav`:
 
 ```text
-audio/vo/en/keeper.intro.001.wav
-audio/vo/es/keeper.intro.001.wav
+audio/vo/en/npc.intro.001.wav
+audio/vo/es/npc.intro.001.wav
 ```
 
 Run the checker once per language folder, with that language's line list (same ids, translated
@@ -46,7 +46,7 @@ Run the checker once per language folder, with that language's line list (same i
 `--write-cues OUT.json` (the name must end in `.json` and differ from the line list) writes:
 
 ```json
-{"cues": [{"id": "keeper.intro.001", "speaker": "keeper", "start": 0.0, "end": 3.912}]}
+{"cues": [{"id": "npc.intro.001", "speaker": "npc", "start": 0.0, "end": 3.912}]}
 ```
 
 Times are seconds from the start of that line's audio. The engine shows the string-table text

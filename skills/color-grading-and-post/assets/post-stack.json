@@ -10,9 +10,9 @@
     "depth_of_field": {"enabled": true, "player_toggle": true, "notes": "cutscenes only"}
   },
   "scenes": {
-    "harbour_dawn": {"mood": "hopeful, cold air warming up", "lut": "grading/harbour_dawn.png",
+    "<scene-a>": {"mood": "<emotion of the scene, from the style bible>", "lut": "grading/<scene-a>.png",
                      "effects": {"bloom": 0.4}},
-    "lighthouse_storm": {"mood": "dread, the light is the only warmth",
+    "<scene-b>": {"mood": "<emotion of the scene>",
                          "lut": "grading/storm.png", "effects": {"vignette": 0.2}}
   }
 }

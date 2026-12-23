@@ -52,7 +52,7 @@ a reference image or trace it closely; it is for direction only.
 |---|---|---|
 | Title menu | overlay on a live scene | sets the mood before play |
 | Pause and settings | overlay | must stay readable and fast |
-| Health | diegetic (lantern brightness) + overlay bar fallback | critical info needs a fallback |
+| Health | diegetic (a light the player carries) + overlay bar fallback | critical info needs a fallback |
 | Inventory | themed panel (journal pages) | matches "weathered" |
 
 Diegetic UI lives on objects in the world (ammo count on the gun, health on the suit). It

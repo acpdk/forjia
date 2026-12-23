@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[2] / "skills" / "game-text"
+CRAFT = Path(__file__).resolve().parents[1] / "fixtures" / "craft"
 SCRIPT = SKILL / "scripts" / "check_game_text.py"
 
 
@@ -19,7 +20,7 @@ def check(path, *extra):
 
 
 def test_bundled_table_passes():
-    code, out = check(SKILL / "assets" / "game-text.csv")
+    code, out = check(CRAFT / "game-text.csv")
     assert code == 0, out
     assert out["warnings"] == []
 
@@ -58,7 +59,7 @@ def test_ordinary_words_are_not_input(tmp_path):
 
 
 def test_strings_export_for_localization():
-    code, out = run(SKILL / "assets" / "game-text.csv", "--strings")
+    code, out = run(CRAFT / "game-text.csv", "--strings")
     lines = out.splitlines()
     assert code == 0
     assert lines[0] == "key,context,max_chars,en"

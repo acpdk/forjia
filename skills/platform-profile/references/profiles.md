@@ -52,7 +52,7 @@ and prints each visible control's global rectangle), to `.forjia/platform/ui/`:
 {"screen": "hud", "device": "mobile", "resolution": "1080x2400", "dpi": 400,
  "safe_area": [0, 132, 0, 102],
  "elements": [
-   {"id": "lantern-button", "kind": "button", "rect": [820, 2050, 180, 180]},
+   {"id": "main-button", "kind": "button", "rect": [820, 2050, 180, 180]},
    {"id": "oil-label", "kind": "text", "rect": [60, 160, 400, 90], "text_px": 76}]}
 ```
 

@@ -22,7 +22,7 @@ def write(tmp_path, graph):
 def test_bundled_example_passes():
     code, out = run(SKILL / "assets" / "story-graph.json")
     assert code == 0, out
-    assert out["data"]["endings"] == ["ending_alone", "ending_peace"]
+    assert out["data"]["endings"] == ["ending_a", "ending_b"]
 
 
 def test_ending_blocked_by_flags_and_untied_ending(tmp_path):

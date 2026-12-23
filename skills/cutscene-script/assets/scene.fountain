@@ -1,33 +1,29 @@
-Title: Lantern Keeper - Act 1
+Title: <GAME> - <act or chapter>
 Credit: cutscene script
 
-EXT. HARBOUR DOCKS - DUSK
+INT. OR EXT. <PLACE> - <TIME OF DAY>
 
-[[goal: The harbour master wants the keeper to cross tonight; the keeper wants to know why the ferry stopped.]]
+[[goal: <what each speaker wants from the other in this scene>]]
 [[skip: yes]]
 [[control: walk]]
 
-Fog rolls over the empty moorings. The keeper walks the pier; the HARBOUR MASTER keeps pace, coiling a rope that needs no coiling.
+<What the player sees, in the present tense: only what a camera or a microphone can catch.>
 
-HARBOUR MASTER
-Three days and not one crossing. Boats don't sit still for no reason. [[line: ferry.intro.001]]
+<CHARACTER>
+<A line that carries a want.> [[line: <scene>.<part>.001]]
 
-[[interactive: the player picks a question or keeps walking]]
+[[interactive: <what the player can do meanwhile>]]
 
 PLAYER
-What did the ferryman say last? [[line: ferry.intro.002]]
+<The choice as the player says it.> [[line: <scene>.<part>.002]]
 
-HARBOUR MASTER
-(not looking up)
-"Fog's got teeth this year." Then he went quiet. [[line: ferry.intro.003]]
+INT. OR EXT. <SECOND PLACE> - <TIME OF DAY>
 
-INT. FERRY CABIN - NIGHT
-
-[[goal: Show the cabin is abandoned in a hurry, without a word.]]
+[[goal: <what this scene shows without a word>]]
 [[skip: yes]]
 [[control: none]]
 
-The lantern swings on its hook. A half-eaten supper. A chair on its side.
+<The image the scene exists for.>
 
 [[hold: 4s]]
 

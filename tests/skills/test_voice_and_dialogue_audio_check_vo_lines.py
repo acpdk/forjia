@@ -12,7 +12,7 @@ from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[2] / "skills/voice-and-dialogue-audio"
 SCRIPT = SKILL / "scripts/check_vo_lines.py"
-EXAMPLE = SKILL / "assets/vo-lines.csv"
+EXAMPLE = Path(__file__).resolve().parents[1] / "fixtures/craft/vo-lines.csv"
 
 
 def run(*args):

@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[2] / "skills/ux-onboarding"
+CRAFT = Path(__file__).resolve().parents[1] / "fixtures/craft"
 SCRIPT = SKILL / "scripts/check_onboarding.py"
 
 
@@ -16,7 +17,7 @@ def run(*args):
 
 
 def test_template_passes():
-    code, out = run(SKILL / "assets/onboarding-plan.csv", "--json")
+    code, out = run(CRAFT / "onboarding-plan.csv", "--json")
     assert code == 0, out
 
 

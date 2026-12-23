@@ -687,3 +687,52 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_fun_review_fun_review.py::test_every_step_carries_a_question
 - Test: tests/skills/test_fun_review_fun_review.py::test_a_question_must_open_and_close_in_play
 - Not tested: whether a player really wonders (D71)
+
+## G64. A command never destroys or hides the person's work: a build empties only an earlier build, a copied skill whose scripts ran is still updated, and a second unattended run keeps the first one's logs
+
+- Test: tests/test_threejs.py::test_a_build_never_empties_a_folder_that_is_not_a_build
+- Test: tests/test_threejs.py::test_a_build_replaces_an_earlier_build_or_an_empty_folder
+- Test: tests/test_install.py::test_a_copy_whose_scripts_ran_is_still_refreshed
+- Test: tests/test_install.py::test_uninstall_refuses_an_agent_it_does_not_know
+- Test: tests/test_config_files.py::test_json_set_says_when_the_file_holds_something_else
+- Test: tests/test_lean.py::test_a_second_supervise_keeps_the_logs_of_the_first
+- Test: tests/test_lean.py::test_supervise_starts_the_program_that_was_found
+
+## G65. Evidence speaks for today's game: only the newest run of a level counts, a check runs again when its own script changes, reading the evidence is always allowed and writing it by hand is refused
+
+- Test: tests/test_play.py::test_only_the_newest_run_of_a_level_counts
+- Test: tests/test_lean.py::test_cache_run_runs_again_when_its_script_or_its_record_changes
+- Test: tests/test_flow.py::test_reading_the_evidence_is_allowed
+- Test: tests/test_flow.py::test_writing_the_evidence_is_refused_however_it_is_written
+- Not tested: a program that hides its write behind its own code, since the guard reads the command and not what it runs (D72)
+
+## G66. The plan's order holds: a task starts only when what it needs is finished and nobody else works on its files, and no task is added already done
+
+- Test: tests/skills/test_task_gate.py::test_a_task_cannot_start_before_what_it_needs
+- Test: tests/skills/test_task_gate.py::test_two_running_tasks_never_share_a_path
+- Test: tests/skills/test_task_gate.py::test_a_task_is_never_added_already_done
+- Test: tests/skills/test_task_gate.py::test_a_report_of_the_wrong_shape_is_a_problem_not_a_crash
+- Test: tests/skills/test_task_gate.py::test_a_new_folder_of_the_task_is_not_a_strangers_file
+
+## G67. A skill script that cannot read its file says so and exits 2, never 1 with a traceback
+
+- Test: tests/skills/test_malformed_input.py::test_every_script_that_reads_files_answers_bad_input
+- Test: tests/skills/test_malformed_input.py::test_no_script_dies_on_a_file_it_cannot_read
+
+## G68. No skill of ours tells the invented game: its templates are blank and never pass unfilled, and the documents say how many skills there are
+
+- Test: tests/skills/test_blank_templates.py::test_no_skill_of_ours_tells_the_invented_game
+- Test: tests/skills/test_blank_templates.py::test_an_unfilled_template_never_passes
+- Test: tests/test_docs.py::test_the_number_of_skills_is_the_real_one
+- Test: tests/test_docs.py::test_every_link_to_a_section_finds_it
+- Not tested: the before-and-after lines written for a lesson (D71)
+
+## G69. A three.js game that changes level frees what the last level kept on the graphics card
+
+- Test: tests/test_threejs.py::test_a_scene_left_frees_the_graphics_card
+- Not tested: in CI, the memory in a real browser, measured by hand on WebGL and WebGPU's fallback (D16)
+
+## G70. A build is judged by the artifact it wrote now, never by an earlier one at the same path
+
+- Test: tests/test_engines.py::test_a_godot_build_is_judged_by_its_own_artifact
+- Not tested: Unity and Unreal against a real editor (D2)

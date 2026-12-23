@@ -119,7 +119,7 @@ bot run stands in for the person.
 
 ## Resources
 
-- `assets/scene.fountain`: starter script with every note in use.
+- `assets/scene.fountain`: blank script with every note in place.
 - `references/forms-and-pacing.md`: read at step 2 and step 3; forms, pacing, a before and after
   example.
 - `scripts/check_script.py`: run after every edit of a script.

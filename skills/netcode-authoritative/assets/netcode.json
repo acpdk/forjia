@@ -1,5 +1,5 @@
 {
-  "_about": "Netcode plan for a 16-player arena shooter (Lantern Keeper Arena). Copy to docs/netcode.json and edit; checked by scripts/net_budget.py.",
+  "_about": "Netcode plan for a 16-player arena shooter. Copy to docs/netcode.json and edit; checked by scripts/net_budget.py.",
   "tick_hz": 60,
   "snapshot_hz": 30,
   "input_hz": 60,

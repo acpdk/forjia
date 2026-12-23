@@ -7,6 +7,7 @@ from __future__ import annotations
 import itertools
 import json
 import math
+import os
 import shutil
 import socket
 import subprocess
@@ -728,3 +729,42 @@ def test_the_persons_references_replace_the_default_caps(tmp_path, forjia):
     assert code == 0, envelope["data"]
     code, envelope = forjia("review", "visual", shots, "--out", out, "--references", refs)
     assert code == 2
+
+
+def test_only_the_newest_run_of_a_level_counts(tmp_path, forjia):
+    # A pass from before the level broke used to keep the game "finishable".
+    old = result_file(tmp_path / "z-old") / "result.json"
+    new = result_file(tmp_path / "a-new", outcome="stuck", passed=False,
+                      reason="no closer to exit:door") / "result.json"
+    os.utime(old, (1000, 1000))
+    os.utime(new, (2000, 2000))
+    code, envelope = forjia("play", "check", tmp_path)
+    assert code == 1 and "no closer to exit:door" in envelope["data"]["levels"][0]["reason"]
+    os.utime(new, (500, 500))
+    assert forjia("play", "check", tmp_path)[0] == 0
+
+
+class FakeStick(FakeGame):
+    """The same level, moved by one stick."""
+
+    def run(self) -> None:
+        conn = socket.create_connection(self.address)
+        reader = conn.makefile("r")
+        send = lambda m: conn.sendall((json.dumps(m) + "\n").encode())  # noqa: E731
+        send({"hello": self.token, "engine": "fake", "fps": 60, "actions": ["stick"]})
+        for line in reader:
+            command = json.loads(line)
+            if command.get("quit"):
+                break
+            x, y = (command.get("axes") or {}).get("stick", [0, 0])
+            self.x, self.y = self.x + x * command["frames"], self.y + y * command["frames"]
+            self.frame += command["frames"]
+            send({"tick": command["tick"], "t": self.frame / 60, "state": self.state(),
+                  "targets": {}, "events": []})
+        conn.close()
+
+
+def test_random_play_moves_a_game_that_only_has_a_stick(tmp_path):
+    route = {**ROUTE, "policy": "random", "steps": [], "timeout_s": 5,
+             "controls": {"move": {"axis": "stick"}}}
+    assert play(tmp_path, route, FakeStick)["outcome"] == "timeout"

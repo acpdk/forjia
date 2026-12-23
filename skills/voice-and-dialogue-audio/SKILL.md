@@ -60,7 +60,7 @@ bot run stands in for the person.
 
 1. **Set the scope.** Ask the how-much card. Count voiced lines and barks from the line table;
    for each language, multiply. Record the count with the decision.
-2. **Export the line list.** Copy [the example](assets/vo-lines.csv) to `docs/vo-lines.csv` and
+2. **Export the line list.** Copy [the blank list](assets/vo-lines.csv) to `docs/vo-lines.csv` and
    fill it from the `dialogue-writing` line table: same ids, plus `voice` (`none`, `actor`,
    `tts`, `babble`), direction columns and `placeholder`. Format:
    [line list format](assets/vo-lines-format.md).
@@ -171,7 +171,7 @@ bot run stands in for the person.
 
 ## Resources
 
-- [Line list example](assets/vo-lines.csv) and [format](assets/vo-lines-format.md): copy at
+- [Blank line list](assets/vo-lines.csv) and [format](assets/vo-lines-format.md): copy at
   step 2; the format also describes the cue file.
 - [Recording and cleanup](references/recording-and-cleanup.md): read at steps 5–6 for the
   room, microphone, takes, naming, ffmpeg/sox chain and levelling.

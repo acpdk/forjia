@@ -5,7 +5,7 @@ The last rung of the model chain before a placeholder: when no CC0 model fits an
 available, this still gives a real model instead of an engine capsule or cube. Characters come
 rigged and animated; props are shaped from a profile, never a plain cylinder, sphere or box.
 
-  python make_model.py humanoid --out characters/keeper/keeper.glb --name Keeper \
+  python make_model.py humanoid --out characters/player/player.glb --name Player \
       --bible docs/style-bible.md --height 1.6 --head 1.3 --top hood --seed 7
   python make_model.py quadruped --out characters/fox/fox.glb --name Fox --height 0.6
   python make_model.py lantern --out props/lantern/lantern.glb --height 0.5
@@ -36,6 +36,7 @@ import random
 import re
 import struct
 import sys
+import traceback
 import zlib
 from pathlib import Path
 
@@ -719,4 +720,11 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (ArithmeticError, AttributeError, LookupError, RecursionError, TypeError,
+            ValueError) as exc:  # a value of the wrong type, or a file that is not UTF-8
+        line = traceback.extract_tb(exc.__traceback__)[-1].lineno
+        said = f"bad input: {type(exc).__name__}: {exc} (line {line} of the script)"
+        print(json.dumps({"ok": False, "summary": said}) if "--json" in sys.argv else said)
+        sys.exit(2)

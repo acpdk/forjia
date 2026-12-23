@@ -11,9 +11,9 @@ use the help site's search rather than guessing.
 Keep `docs/stores/app-store.md` in the game project. No passwords, certificates or API keys.
 
 ```markdown
-# App Store: Lantern Keeper
+# App Store: Your Game
 - Team: individual | organisation; enrolled YYYY-MM-DD; renews YYYY-MM-DD
-- Bundle ID: com.example.lanternkeeper   SKU: lantern-keeper-001   Apple ID (app): 
+- Bundle ID: com.example.yourgame   SKU: your-game-001   Apple ID (app): 
 - Devices: iPhone, iPad, Mac; price:
 ## Builds
 | Date | Version | Build | Xcode | TestFlight group | Review result | Notes |
@@ -69,7 +69,7 @@ is refused.
 Paste into App Review Information → Notes:
 
 ```text
-Lantern Keeper is a single-player puzzle game. No account is needed.
+Your Game is a single-player puzzle game. No account is needed.
 To reach every feature: start a New Game; the tutorial takes about 2 minutes.
 Settings (gear icon) holds audio, controls and accessibility options.
 In-app purchase "Tide Pack" unlocks chapters 4-6; it appears after chapter 3, or from Shop.
@@ -95,7 +95,7 @@ Add a demo account and steps whenever any part needs a login or a server.
 3. Upload each release candidate to TestFlight from a macOS runner:
 
 ```bash
-fastlane pilot upload --ipa builds/ios/LanternKeeper.ipa \
+fastlane pilot upload --ipa builds/ios/YourGame.ipa \
   --api_key_path "$ASC_API_KEY_JSON" --skip_waiting_for_build_processing true
 ```
 

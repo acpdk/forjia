@@ -6,6 +6,7 @@ Imported by orchestrate.py; it has no command line. Python 3.10+, standard libra
 from __future__ import annotations
 
 import posixpath
+import re
 
 FINISHED = {"done", "skipped", "handoff"}  # a dependency on these is satisfied
 
@@ -16,6 +17,12 @@ class InputError(Exception):
 
 def normal(path: str) -> str:
     return posixpath.normpath(path.replace("\\", "/")).casefold()
+
+
+def bad_owned(path: str) -> bool:
+    flat = path.replace("\\", "/")
+    return (flat.startswith("/") or re.match(r"[A-Za-z]:", flat) is not None
+            or ".." in flat.split("/") or normal(flat) in (".", ""))
 
 
 def overlaps(first: str, second: str) -> bool:
@@ -77,6 +84,24 @@ def chains(plan: dict) -> dict[str, list[str]]:
 def critical_path(plan: dict) -> list[str]:
     """The longest chain of unfinished tasks: the least time the rest of the run can take."""
     return max(chains(plan).values(), key=len, default=[])
+
+
+def waits(plan: dict, task: dict) -> list[str]:
+    """Why a task may not start now, whoever asks: `next` never offers it, and a model that
+    starts it anyway builds on work that does not exist or fights another worker's files."""
+    by_id = {t["id"]: t for t in plan["tasks"]}
+    needs = [d for d in task["depends"] if by_id.get(d, {}).get("status") not in FINISHED]
+    found = [f"it depends on {', '.join(needs)}, not finished"] if needs else []
+    for other in plan["tasks"]:
+        if other is task or other["status"] not in ("doing", "review"):
+            continue
+        if not task["owns"] or not other["owns"]:
+            alone = task if not task["owns"] else other
+            found.append(f"{alone['id']} owns no paths, so it runs alone, and {other['id']} is "
+                         f"in {other['status']}")
+        elif any(overlaps(a, b) for a in task["owns"] for b in other["owns"]):
+            found.append(f"{other['id']} is in {other['status']} and owns some of its paths")
+    return found
 
 
 def ready(plan: dict) -> tuple[list[dict], list[str]]:

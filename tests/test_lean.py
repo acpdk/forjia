@@ -285,3 +285,54 @@ def test_supervise_dry_run_lock_and_prompt_placeholder(tmp_path, monkeypatch, fo
     (root / ".forjia" / "supervisor.lock").write_text(str(os.getpid()), encoding="utf-8")
     code, envelope = forjia("supervise", "--", sys.executable, "agent.py", "{prompt}")
     assert code == 2 and "Another supervisor" in envelope["summary"]
+
+
+def test_cache_run_runs_again_when_its_script_or_its_record_changes(tmp_path, forjia,
+                                                                    monkeypatch):
+    root = project(tmp_path)
+    monkeypatch.chdir(root)
+    data_file, script = root / "input.txt", root / "check.py"
+    data_file.write_text("one", encoding="utf-8")
+    script.write_text("print('old rule')\n", encoding="utf-8")
+    command = ("cache", "run", "rule", "--input", data_file, "--", sys.executable, script)
+    assert forjia(*command)[1]["data"]["cached"] is False
+    assert forjia(*command)[1]["data"]["cached"] is True
+    script.write_text("import sys\nsys.exit(1)\n", encoding="utf-8")  # an updated skill
+    assert forjia(*command)[0] == 1
+    script.write_text("print('old rule')\n", encoding="utf-8")
+    (root / ".forjia/cache/runs/rule.json").write_text('{"key": ', encoding="utf-8")
+    code, envelope = forjia(*command)
+    assert code == 0 and envelope["data"]["cached"] is False
+
+
+def test_map_steps_over_a_broken_link(tmp_path, forjia, monkeypatch):
+    root = project(tmp_path)
+    monkeypatch.chdir(root)
+    try:
+        (root / "gone.png").symlink_to(root / "nowhere.png")
+    except OSError:
+        pytest.skip("symlinks are not available here")
+    code, envelope = forjia("map")
+    assert code == 0, envelope
+
+
+def test_a_second_supervise_keeps_the_logs_of_the_first(tmp_path, monkeypatch):
+    from forjia.lean.supervise import supervise
+
+    root = _run_with_plan(tmp_path, monkeypatch, 4)
+    command = [sys.executable, "agent.py", "{prompt}"]
+    supervise(None, command, max_sessions=2, sleep=lambda _s: None)
+    envelope = supervise(None, command, max_sessions=1, sleep=lambda _s: None)
+    assert [s["session"] for s in envelope.data["sessions"]] == [3]
+    assert len(list((root / ".forjia/logs").glob("session-*.log"))) == 3
+
+
+def test_supervise_starts_the_program_that_was_found(tmp_path, monkeypatch):
+    # Windows finds claude.cmd on the PATH but does not start it by the bare name.
+    from forjia.lean import supervise as module
+
+    _run_with_plan(tmp_path, monkeypatch, 1)
+    monkeypatch.setattr(module, "which", lambda _name: sys.executable)
+    envelope = module.supervise(None, ["someagent", "agent.py", "{prompt}"],
+                                sleep=lambda _s: None)
+    assert envelope.ok

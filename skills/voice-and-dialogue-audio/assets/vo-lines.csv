@@ -1,8 +1,4 @@
 id,speaker,text,voice,file,voice_licence,placeholder,cloned_from,consent_ref,context,emotion,intensity,pronunciation,notes
-keeper.intro.001,keeper,The lamp went dark at midnight. Nobody climbs up here at midnight.,actor,keeper.intro.001.wav,,no,,,First meeting at the lighthouse door; tired and wary,suspicious,2,,
-keeper.intro.002,player,Then who lit it again?,none,,,no,,,Player choice A; text only,,,,
-keeper.intro.003,keeper,"Ask the gulls. They saw more than I did.",actor,keeper.intro.003.wav,,no,,,Answer to choice A; dry humour,wry,2,gulls = GULLZ,
-bark.keeper.alert.01,keeper,Who's on the stairs?,actor,bark.keeper.alert.01.wav,,no,,,Combat bark; hears footsteps,alarmed,4,,variation 1 of 3
-bark.keeper.alert.02,keeper,Show yourself!,actor,bark.keeper.alert.02.wav,,no,,,Combat bark; hears footsteps,alarmed,4,,variation 2 of 3
-bark.keeper.alert.03,keeper,"Up here, are you?",actor,bark.keeper.alert.03.wav,,no,,,Combat bark; hears footsteps,alarmed,4,,variation 3 of 3
-radio.ferry.001,ferry_radio,Ferry Wren to lighthouse. Fog is thick on the bay tonight.,tts,radio.ferry.001.wav,Piper en_US voice; CC0 dataset chain per MODEL_CARD (fictional example),yes,,,Radio voice; flat and distorted,calm,1,Wren = REN,TTS placeholder; replace with an actor
+<character>.<scene>.001,<character>,<the line>,actor,<character>.<scene>.001.wav,,no,,,<who hears it and why it is said>,<emotion>,,<hard word = HOW IT SOUNDS>,
+<character>.<scene>.002,player,<the player's choice>,none,,,no,,,<Player choice A; text only>,,,,
+bark.<character>.<trigger>.01,<character>,<a short line>,actor,bark.<character>.<trigger>.01.wav,,no,,,<Combat bark; what triggers it>,<emotion>,,,<variation 1 of 3>

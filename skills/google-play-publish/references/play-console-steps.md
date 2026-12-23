@@ -12,9 +12,9 @@ Keep `docs/stores/google-play.md` in the game project. It is what the person pas
 what the next update reads first. No passwords, keys or card numbers in it.
 
 ```markdown
-# Google Play: Lantern Keeper
+# Google Play: Your Game
 - Developer account: personal | organisation, created YYYY-MM-DD
-- Package name: com.example.lanternkeeper (never changes)
+- Package name: com.example.yourgame (never changes)
 - Upload key: where the keystore lives (not the password)
 - Price: free | paid; countries:
 ## Releases
@@ -87,7 +87,7 @@ longer with the change and apply again.
 
 ```bash
 fastlane supply --aab builds/android/game.aab --track internal \
-  --package_name com.example.lanternkeeper --json_key "$PLAY_JSON_KEY_PATH"
+  --package_name com.example.yourgame --json_key "$PLAY_JSON_KEY_PATH"
 ```
 
 4. Promote by hand in Play Console, or with `--track_promote_to production` once the team

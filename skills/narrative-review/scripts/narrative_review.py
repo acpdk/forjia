@@ -21,9 +21,9 @@ Bot log events read by play (other events are ignored):
   {"run": "r1", "t": 0.0, "event": "run_start"}
   {"run": "r1", "t": 2.0, "event": "line", "id": "bark.guard.alert.01", "speaker": "guard"}
   {"run": "r1", "t": 5.0, "event": "control", "player": false}
-  {"run": "r1", "t": 9.0, "event": "objective", "id": "find_ferryman",
-   "state": "active", "text": "Find the ferryman"}
-  {"run": "r1", "t": 80.0, "event": "objective", "id": "find_ferryman", "state": "done"}
+  {"run": "r1", "t": 9.0, "event": "objective", "id": "find_guide",
+   "state": "active", "text": "Find the guide"}
+  {"run": "r1", "t": 80.0, "event": "objective", "id": "find_guide", "state": "done"}
   {"run": "r1", "t": 95.0, "event": "run_end", "result": "win"}
 
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
@@ -37,6 +37,7 @@ import json
 import re
 import statistics
 import sys
+import traceback
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -432,4 +433,11 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (ArithmeticError, AttributeError, LookupError, RecursionError, TypeError,
+            ValueError) as exc:  # a value of the wrong type, or a file that is not UTF-8
+        line = traceback.extract_tb(exc.__traceback__)[-1].lineno
+        said = f"bad input: {type(exc).__name__}: {exc} (line {line} of the script)"
+        print(json.dumps({"ok": False, "summary": said}) if "--json" in sys.argv else said)
+        sys.exit(2)

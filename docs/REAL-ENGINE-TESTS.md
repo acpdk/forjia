@@ -28,7 +28,7 @@ From the repository root, naming only the engines that are installed:
 uv run python scripts/real_engines.py --engines godot,unity,unreal --out ~/forjia-real-run
 # Unreal bot bridge as well, in an existing C++ project:
 uv run python scripts/real_engines.py --engines unreal --out ~/forjia-real-run-cpp \
-    --unreal-project ~/Projects/LanternKeeperCpp
+    --unreal-project ~/Projects/<UnrealProject>
 ```
 
 The script first checks that `forjia env detect` finds each engine. It then makes a new project

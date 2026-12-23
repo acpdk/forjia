@@ -1,5 +1,10 @@
+import pytest
+
+from forjia.engines.godot import runtime
+from forjia.engines.godot.backend import GodotBackend
 from forjia.engines.routing import mcp_route
 from forjia.envelope import EXIT_BAD_INPUT, EXIT_TOOL_MISSING
+from forjia.proc import ProcResult
 
 
 def test_mcp_route_for_unity_scene_ops():
@@ -139,3 +144,25 @@ def test_forjia_unity_overrides_the_install_folders(tmp_path, monkeypatch):
         "m_EditorVersion: 6000.7.0f1\n", encoding="utf-8")
     monkeypatch.setenv("FORJIA_UNITY", str(editor))
     assert UnityBackend(project)._editor("test") == str(editor)
+
+
+@pytest.mark.parametrize("code, writes, passes", [(0, True, True), (0, False, False),
+                                                  (1, True, False)])
+def test_a_godot_build_is_judged_by_its_own_artifact(tmp_path, monkeypatch, code, writes, passes):
+    # A failed export over yesterday's build used to say "Built".
+    out = tmp_path / "builds" / "game.x86_64"
+    out.parent.mkdir()
+    out.write_bytes(b"yesterday")
+    (tmp_path / "project.godot").write_text("config_version=5\n", encoding="utf-8")
+    (tmp_path / "export_presets.cfg").write_text(
+        '[preset.0]\n\nname="Linux"\nplatform="Linux"\nexport_path="builds/game.x86_64"\n',
+        encoding="utf-8")
+
+    def export(*_args, **_kwargs):
+        if writes:
+            out.write_bytes(b"today's build")
+        return ProcResult(["godot"], code, "", ""), {"errors": [], "warnings": []}, "log"
+
+    monkeypatch.setattr(runtime, "run_godot", export)
+    monkeypatch.setattr(GodotBackend, "require_binary", lambda *_a: "godot")
+    assert GodotBackend(tmp_path).op_build({"preset": "Linux"}).ok is passes

@@ -1,5 +1,5 @@
 {
-  "_about": "World graph for a small metroidvania (Lantern Keeper's Hollow). Copy to docs/world-graph.json; checked by scripts/gate_check.py.",
+  "_about": "World graph for a small metroidvania. Copy to docs/world-graph.json; checked by scripts/gate_check.py.",
   "start": "hub",
   "end": "throne",
   "rooms": ["hub", "caves-1", "caves-2", "pit", "tower-1", "tower-2", "garden", "vault", "throne"],

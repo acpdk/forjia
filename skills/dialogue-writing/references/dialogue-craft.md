@@ -56,7 +56,7 @@ A bark set is a situation plus a condition. Write the condition in the context c
 
 - Prefer walk-and-talk: the conversation plays while the player keeps control.
 - Write every line to survive interruption: when combat or a pickup cuts in, the runtime stops
-  at the end of the line and resumes with a bridge line ("Where was I? The ferry.").
+  at the end of the line and resumes with a bridge line ("Where was I?" and the topic).
 - Write one or two bridge lines per conversation that can be interrupted.
 - Keep the information the player needs for the next action out of interruptible banter; put it
   in the objective or on screen too.
@@ -67,8 +67,8 @@ A bark set is a situation plus a condition. Write the condition in the context c
 
 - Each meaningful choice sets a flag; at least one later line, bark or object reads it (a
   callback). A choice with no callback is labelled as flavour or cut.
-- Name the callback in the choice line's context ("sets helped_harbour_master; echoed in
-  bark.harbour_master.callback.*").
+- Name the callback in the choice line's context ("sets helped_<character>; echoed in
+  bark.<character>.callback.*").
 - Callbacks are cheap and powerful: one line three hours later proves the game listened.
 
 ## Humour
