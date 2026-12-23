@@ -5,9 +5,9 @@ The model map (docs/model-map.json, written by the model-map task) lists the pla
 character and creature, and every key object, with where its model comes from:
 
   {"models": [
-     {"id": "keeper", "role": "player", "model": "characters/keeper/keeper.glb",
+     {"id": "player", "role": "player", "model": "characters/player/player.glb",
       "source": "generated", "tool": "make_model.py humanoid --top hood --seed 3",
-      "tried": ["cc0: no CC0 keeper fits the bible's hooded fisherfolk",
+      "tried": ["cc0: no CC0 person fits the bible's clothes",
                 "blender: not installed and install_tools is false"]},
      {"id": "lantern", "role": "object", "model": "props/lantern/lantern.glb",
       "source": "cc0", "url": "https://polyhaven.com/a/...", "licence": "CC0-1.0"},
@@ -45,6 +45,7 @@ import json
 import re
 import struct
 import sys
+import traceback
 from pathlib import Path, PurePosixPath
 
 ROLES = ("player", "character", "creature", "object")
@@ -448,4 +449,11 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (ArithmeticError, AttributeError, LookupError, RecursionError, TypeError,
+            ValueError) as exc:  # a value of the wrong type, or a file that is not UTF-8
+        line = traceback.extract_tb(exc.__traceback__)[-1].lineno
+        said = f"bad input: {type(exc).__name__}: {exc} (line {line} of the script)"
+        print(json.dumps({"ok": False, "summary": said}) if "--json" in sys.argv else said)
+        sys.exit(2)

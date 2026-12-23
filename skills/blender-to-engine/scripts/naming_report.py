@@ -24,6 +24,7 @@ import argparse
 import json
 import re
 import sys
+import traceback
 from pathlib import Path
 
 SAFE_RE = re.compile(r"^[A-Za-z0-9_\-]+$")
@@ -143,7 +144,17 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     try:
-        import bpy  # noqa: F401  (present only inside Blender)
+        import bpy
     except ImportError:
+        bpy = None
+    if bpy:
+        blender_main()
+        sys.exit(0)
+    try:
         sys.exit(main())
-    blender_main()
+    except (ArithmeticError, AttributeError, LookupError, RecursionError, TypeError,
+            ValueError) as exc:  # a value of the wrong type, or a file that is not UTF-8
+        line = traceback.extract_tb(exc.__traceback__)[-1].lineno
+        said = f"bad input: {type(exc).__name__}: {exc} (line {line} of the script)"
+        print(json.dumps({"ok": False, "summary": said}) if "--json" in sys.argv else said)
+        sys.exit(2)

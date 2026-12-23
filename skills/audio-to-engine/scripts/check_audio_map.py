@@ -7,7 +7,7 @@ each game state and which sound each game event makes:
   {"states": [
      {"state": "title", "kind": "title", "music": "audio/music/mus_title.ogg",
       "instruments": ["celesta", "nylon guitar"]},
-     {"state": "level-01", "kind": "play", "music": "audio/music/mus_harbour.ogg",
+     {"state": "level-01", "kind": "play", "music": "audio/music/mus_level_01.ogg",
       "instruments": ["nylon guitar", "fog horn"]},
      {"state": "ending", "kind": "ending", "silence": "the lamp goes out; the bible's silence"}],
    "events": [{"event": "jump", "sound": "audio/sfx/sfx_jump.wav"}]}
@@ -56,6 +56,7 @@ import array
 import json
 import re
 import sys
+import traceback
 import wave
 from pathlib import Path, PurePosixPath
 
@@ -412,4 +413,11 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (ArithmeticError, AttributeError, LookupError, RecursionError, TypeError,
+            ValueError) as exc:  # a value of the wrong type, or a file that is not UTF-8
+        line = traceback.extract_tb(exc.__traceback__)[-1].lineno
+        said = f"bad input: {type(exc).__name__}: {exc} (line {line} of the script)"
+        print(json.dumps({"ok": False, "summary": said}) if "--json" in sys.argv else said)
+        sys.exit(2)

@@ -691,7 +691,8 @@ def main(argv: list[str]) -> int:
     args = parser().parse_args(argv)
     try:
         return run(args)
-    except InputError as error:
+    except (InputError, AttributeError, LookupError, RecursionError, TypeError, ValueError) as exc:
+        error = exc if isinstance(exc, InputError) else f"bad input: {type(exc).__name__}: {exc}"
         if args.json:
             print(json.dumps({"ok": False, "summary": str(error), "data": {}, "warnings": [],
                               "next": None}, ensure_ascii=False))

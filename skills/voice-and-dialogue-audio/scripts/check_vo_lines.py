@@ -30,6 +30,7 @@ import json
 import math
 import re
 import sys
+import traceback
 import wave
 from array import array
 from pathlib import Path
@@ -360,4 +361,11 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (ArithmeticError, AttributeError, LookupError, RecursionError, TypeError,
+            ValueError) as exc:  # a value of the wrong type, or a file that is not UTF-8
+        line = traceback.extract_tb(exc.__traceback__)[-1].lineno
+        said = f"bad input: {type(exc).__name__}: {exc} (line {line} of the script)"
+        print(json.dumps({"ok": False, "summary": said}) if "--json" in sys.argv else said)
+        sys.exit(2)
