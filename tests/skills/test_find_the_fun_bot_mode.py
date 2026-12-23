@@ -8,10 +8,11 @@ from pathlib import Path
 
 import pytest
 
+DESIGN = Path(__file__).resolve().parents[1] / "fixtures/design"
 SKILL = Path(__file__).resolve().parents[2] / "skills/find-the-fun"
 GATE = SKILL / "scripts/check_fun_gate.py"
 SUMMARY = SKILL / "scripts/summarize_bot_runs.py"
-EXAMPLE = json.loads((SKILL / "assets/fun-gate-bot.json").read_text(encoding="utf-8"))
+EXAMPLE = json.loads((DESIGN / "fun-gate-bot.json").read_text(encoding="utf-8"))
 
 
 def run(script, *args):

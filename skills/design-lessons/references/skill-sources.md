@@ -17,5 +17,7 @@ The catalogue cites each source per lesson; the main ones are:
   on *The Last of Us Part II* (PlayStation Blog, 2020).
 - Art, sound, animation, camera and controls: Valve on Team Fortress 2 (GDC 2008); Blizzard on
   Overwatch's sound (PC Gamer, 2016); Prosser, Cooper, Keren, Buehler and Kang (Game Developer).
+- What was new in shipped games and how they did (`assets/market.json`): each entry has its page;
+  most sales figures come through Wikipedia, which cites the maker or the press. Read 2026-12-23.
 - Last verified: 2026-12-22. Not verified, and marked `verified: false`: the book-based lessons (Rogers, Adams and Dormans, Hodent) and
   `unfair-hitboxes` (common practice; only its *Celeste* fix is sourced).

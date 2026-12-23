@@ -86,6 +86,15 @@ def problems(brief: dict) -> list[str]:
     return []
 
 
+def idea_warnings(brief: dict, path: Path) -> list[str]:
+    """Now is the last moment to let the person choose the idea; the plan checks it later."""
+    if brief.get("deliverable", "full-game") not in ("full-game", "demo") \
+            or path.with_name("soul").joinpath("ideas.json").is_file():
+        return []
+    return ["no idea was searched and chosen (.forjia/soul/ideas.json): do it while the person is "
+            "here (game-soul, finding the idea reference)"]
+
+
 def warnings(brief: dict, genres: list[str]) -> list[str]:
     """What the plan assumed, or what the words name and the list leaves out."""
     active = technologies(brief, genres)

@@ -21,6 +21,7 @@ and `.forjia/soul/screenshot-test.json`, all passing `scripts/check_soul.py`.
 
 ## When to use
 
+- In the kickoff, once the person's words are read: find the idea ([finding the idea](references/ideas.md)).
 - After the kickoff: the brief's `soul` (seed, core emotion, odd rule) exists and the style
   bible does not (`soul-bible` task of a one-shot plan).
 - Reviewing any creative task in a one-shot run as the soul guardian (`game-guardian` agent).
@@ -36,6 +37,7 @@ direction (`game-visuals`), dialogue craft (`dialogue-writing`), story structure
 | Your task | Read |
 |---|---|
 | Build something creative (art, level, text, sound, menu) and `docs/style-bible.md` exists | this page only |
+| The kickoff, or a game with no idea chosen yet | [finding the idea](references/ideas.md) |
 | `soul-bible`, `soul-review`, the soul guardian, or a guided game with no bible yet | this page, then all of [making the bible and guarding it](references/bible-and-review.md) before any other step |
 
 ## Decision points
@@ -48,9 +50,8 @@ with `"auto": true`, and the guardian agent replaces every "the person approves"
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What true thing of yours is this game's seed? | open answer, with three prompts: something you lived / something you are obsessed with / a real place you know well | *Always*, at step 1 if the brief has no seed |
-| What should the player feel? | three emotions beyond the five obvious ones, built from the seed / one of the obvious ones on purpose | *Always*, at step 1 if the brief has no core emotion |
-| Which odd rule defines the game? | three rules built from the seed and the emotion / no odd rule (the game will be closer to its genre) | *Always*, at step 1 if the brief has no odd rule |
+| Which moment of this game would you tell a friend about? | open answer, before any option is shown; or a true thing of theirs: something you lived / something you are obsessed with / a real place you know well | *Always*, at step 1 if the brief has no seed |
+| Which of these would you play? | three ideas, each with its rule and its feeling, from `ideas.py card`, in its order and none recommended / Other: mix them or tell me yours | *Always*, unless their own words already hold the idea and its rule |
 | This choice is a cliché. Keep it? | replace it with a choice past the obvious (recommended) / keep it on purpose, with the reason, under "Allowed on purpose" | at step 6, when a check flags a cliché the person may have meant |
 
 The step numbers are those of [making the bible and guarding it](references/bible-and-review.md).
@@ -97,8 +98,10 @@ The gates of the bible and of the whole game are in the reference.
   screenshot test, guardian verdict. Read at steps 1, 2, 5 and 7.
 - [clichés](references/cliches.md): the clichés seen in choices. Read at step 5.
 - [style bible template](assets/style-bible.md): copy at step 3.
-- [obvious options example](assets/obvious.json): the format of step 2.
-- [cohesion review example](assets/cohesion.json): the format of step 8.
+- [finding the idea](references/ideas.md): the search, the card and its rules; `scripts/ideas.py`:
+  `draw`, `card`, `check`.
+- [blank obvious options](assets/obvious.json) and [blank ideas](assets/ideas.json): the formats.
+- [blank cohesion review](assets/cohesion.json): the format of step 8.
 - [vetoed clichés](assets/cliches.json): the patterns the text scan uses; edit to change them.
 - `scripts/check_soul.py`: `obvious`, `bible`, `text`, `screenshots`, `cohesion`. `--json`;
   exit 0 pass, 1 problems, 2 bad input.

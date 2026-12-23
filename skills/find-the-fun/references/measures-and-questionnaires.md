@@ -33,7 +33,7 @@ Required for a passed verdict: the first three, in the last round.
 - **Minutes to first fun**: median of each tester's first observed fun moment; testers with no
   such moment count as their whole session length and are noted in observations.
 - **Explained goal**: count only answers that match the design in substance; "collect stuff"
-  for a game about rationing light does not count.
+  for a game about rationing time does not count.
 - **Return next day**: for tests that span days, send the build and do not remind them; count
   who opened it again.
 
@@ -75,11 +75,11 @@ Use a short questionnaire after play, never during. Keep it under two minutes.
 ### Own Likert items
 
 Write 3–5 statements tied to the hypothesis, rated 1 (strongly disagree) to 5 (strongly
-agree). Example items for *Lantern Keeper*:
+agree). For a game of risky choices, for example:
 
 1. I wanted to play another round when I stopped.
 2. I understood what I was trying to do.
-3. I thought about whether a detour was worth it.
+3. I thought about whether the risk was worth it.
 4. I felt clever when a risk paid off.
 5. I got bored at some point. (reverse item; note where)
 

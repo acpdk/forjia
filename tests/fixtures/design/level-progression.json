@@ -1,0 +1,18 @@
+{
+  "game": "Lantern Keeper",
+  "notes": "Fictional example. One entry per level in play order: what it introduces, what it builds on and its planned difficulty. Copy to docs/levels/progression.json.",
+  "levels": [
+    {"id": "level-01", "purpose": "teach", "new": ["lantern_radius"], "uses": [], "intensity": 0.2,
+     "remember": "the dark pushes back when the lantern is raised"},
+    {"id": "level-02", "purpose": "teach", "new": ["oil_refuel"], "uses": ["lantern_radius"], "intensity": 0.35,
+     "remember": "oil is the clock"},
+    {"id": "level-03", "purpose": "develop", "new": [], "uses": ["lantern_radius", "oil_refuel"], "intensity": 0.5,
+     "remember": "a detour costs oil but pays a secret"},
+    {"id": "level-04", "purpose": "teach", "new": ["flare_lure"], "uses": ["oil_refuel"], "intensity": 0.4,
+     "remember": "a flare buys time somewhere else"},
+    {"id": "level-05", "purpose": "twist", "new": [], "uses": ["flare_lure", "lantern_radius"], "intensity": 0.65,
+     "remember": "the flare also lights the way for the moths"},
+    {"id": "level-06", "purpose": "test", "new": [], "uses": ["lantern_radius", "oil_refuel", "flare_lure"], "intensity": 0.85,
+     "remember": "the lighthouse climb uses everything"}
+  ]
+}

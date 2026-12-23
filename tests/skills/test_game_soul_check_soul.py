@@ -6,6 +6,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
+DESIGN = Path(__file__).resolve().parents[1] / "fixtures/design"
 SKILL = Path(__file__).resolve().parents[2] / "skills/game-soul"
 SCRIPT = SKILL / "scripts/check_soul.py"
 
@@ -112,7 +115,7 @@ def run(*args, cwd=None):
 
 
 def obvious():
-    return json.loads((SKILL / "assets/obvious.json").read_text(encoding="utf-8"))
+    return json.loads((DESIGN / "obvious.json").read_text(encoding="utf-8"))
 
 
 def write(path, data):
@@ -121,7 +124,7 @@ def write(path, data):
 
 
 def test_example_obvious_file_passes():
-    code, out = run("obvious", SKILL / "assets/obvious.json")
+    code, out = run("obvious", DESIGN / "obvious.json")
     assert code == 0, out
 
 
@@ -337,7 +340,7 @@ def test_an_idea_of_another_game_of_the_person_is_refused(tmp_path):
 
 
 def test_a_choice_of_another_game_is_refused_unless_it_is_on_purpose(tmp_path):
-    data = json.loads((SKILL / "assets/obvious.json").read_text(encoding="utf-8"))
+    data = json.loads((DESIGN / "obvious.json").read_text(encoding="utf-8"))
     for name in ("one", "two"):
         project(tmp_path / name, BIBLE)
         write(tmp_path / name / ".forjia/soul/obvious.json", data)
@@ -377,7 +380,7 @@ def test_what_the_person_asked_for_is_never_a_repeated_idea(tmp_path):
 
 
 def test_a_second_part_may_take_from_the_first(tmp_path):
-    data = json.loads((SKILL / "assets/obvious.json").read_text(encoding="utf-8"))
+    data = json.loads((DESIGN / "obvious.json").read_text(encoding="utf-8"))
     for name in ("el-farol", "two"):
         project(tmp_path / name, BIBLE)
         write(tmp_path / name / ".forjia/soul/obvious.json", data)
@@ -387,3 +390,19 @@ def test_a_second_part_may_take_from_the_first(tmp_path):
     write(tmp_path / "two/.forjia/brief.json",
           {"settled": {"genre": {"from": "said", "words": "la segunda parte de El Farol"}}})
     assert [run(*f)[0] for f in files] == [0, 0]
+
+
+@pytest.mark.parametrize("change, problem", [
+    ({"same": True}, "in other words"), ({"same": None}, "must be true or false"),
+    ({"option": "something else"}, "must copy the obvious option"),
+    ({"difference": "it is different"}, "must say in a sentence")])
+def test_an_obvious_idea_in_other_words_is_refused(tmp_path, change, problem):
+    data = json.loads((DESIGN / "obvious.json").read_text(encoding="utf-8"))
+    data["decisions"][0]["nearest"].update(change)
+    path = tmp_path / "obvious.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    code, out = run("obvious", path)
+    assert code == 1 and problem in json.dumps(out["data"]["problems"])
+    del data["judge"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert "'judge' must name" in json.dumps(run("obvious", path)[1]["data"]["problems"])

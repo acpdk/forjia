@@ -1,30 +1,22 @@
 {
-  "deliverable": "full-game",
-  "genre": "roguelike",
+  "_comment": "Blank: copy to docs/completion.json. 'at' names a step of docs/core-loop.json's progression; the pieces of the genre come from genre-pieces.json.",
+  "deliverable": "<full-game, demo, tech-demo or prototype>",
+  "genre": "<genre from game.yaml>",
   "starts_at": "title",
   "arc": {
-    "opening": {"what": "The keeper wakes in a dark lighthouse and lights the first room", "at": "floor-1"},
-    "middle": {"what": "Wind enters the tower: the old route stops being safe", "at": "floor-3"},
-    "climax": {"what": "The flooded floor, crossed with the last oil and every skill learned", "at": "floor-4"}
+    "opening": {"what": "<what happens>", "at": "<step id>"},
+    "middle": {"what": "<what changes>", "at": "<step id>"},
+    "climax": {"what": "<the hardest moment, with everything learned>", "at": "<step id>"}
   },
-  "win": {"how": "Light the great lamp on the top floor"},
-  "lose": {"how": "The lamp oil runs out", "screen": "game_over"},
-  "story": {
-    "question": "Why does nobody come when the lamp is lit?",
-    "change": "The keeper stops waiting for the boats and lights the lamp for strangers"
-  },
+  "win": {"how": "<how the player wins>"},
+  "lose": {"how": "<how the player loses>", "screen": "game_over"},
+  "story": {"question": "<what the player wants to know?>", "change": "<what is different at the end>"},
   "endings": [
-    {"id": "lamp-lit", "kind": "story", "how": "Light the great lamp",
-     "shows": "The sea fills with small answering lights; the logbook closes on the last name",
-     "resolves": "The boats were answering all along; the storm hid them", "after": "title"}
+    {"id": "<ending id>", "kind": "story", "how": "<how it is reached>", "shows": "<what is seen>",
+     "resolves": "<the answer to the story's question>", "after": "title"}
   ],
   "pieces": [
-    {"id": "run-goal", "how": "The great lamp on the top floor"},
-    {"id": "permadeath", "how": "Out of oil: the climb starts again from the first floor"},
-    {"id": "run-variation", "how": "Rooms, secrets and moths are placed from the run seed"},
-    {"id": "build-choice", "how": "A wide light or a slow wick on floor 3"},
-    {"id": "meta-progress", "how": "Logbook pages found stay in the book"},
-    {"id": "run-summary", "cut": "The game-over screen already shows the floor and the oil spent"},
-    {"id": "post-win", "how": "After the ending, a stormier night can be chosen at the title"}
+    {"id": "<piece id from genre-pieces.json>", "how": "<how this game has it>"},
+    {"id": "<piece id>", "cut": "<why this game does without it>"}
   ]
 }

@@ -68,7 +68,7 @@ bot run stands in for the person.
    Ask the depth card. Write each loop step as a one-word verb; mark
    1–3 core. Keep the total within the scope cap (Defaults). Read
    [verbs and systems](references/verbs-and-systems.md).
-3. **Write the mechanics sheet.** Copy [the example](assets/mechanics-sheet.json) to
+3. **Write the mechanics sheet.** Copy [the blank sheet](assets/mechanics-sheet.json) to
    `docs/mechanics.json` ([format](assets/mechanics-sheet-format.md)). Per mechanic: verb, rule
    with trigger, effect, number and limit, feedback, pillar ids, test status. Mark the core.
    Hand feedback timing to `game-feel`.
@@ -171,7 +171,7 @@ bot run stands in for the person.
 - [Progression, rewards and ethics](references/progression-rewards-and-ethics.md): read at
   step 6 for skill vs. power, unlock pacing, reward schedules, self-determination theory,
   player types and the ethics line.
-- [Example sheet](assets/mechanics-sheet.json) and [format guide](assets/mechanics-sheet-format.md):
+- [Blank sheet](assets/mechanics-sheet.json) and [format guide](assets/mechanics-sheet-format.md):
   copy and fill at step 3.
 - `scripts/check_mechanics.py`: run at step 8 and after every sheet change. `--help`, `--json`;
   exit 0 pass, 1 problems, 2 bad input.

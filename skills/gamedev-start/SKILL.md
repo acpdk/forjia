@@ -3,7 +3,7 @@ name: gamedev-start
 description: >
   Starts a new game from nothing for a person who knows no game tools: detects the computer,
   reads the opening prompt however short, infers what the words settle and asks every
-  doubt left, in one kickoff round (mode, reach, a personal seed, feeling, odd rule,
+  doubt left, in one kickoff round (mode, reach, a personal seed, the idea,
   2D or 3D, genre, style, size, device, content, what "done" means), recommends an engine, writes game.yaml and the brief, creates the project and hands
   the run to game-orchestrator (one shot, or phased with key cards after each phase), or works
   step by step. Use for
@@ -72,9 +72,8 @@ and none is asked again later; a phased run only adds the key cards of its phase
 | How much should I build first? | the whole game, every level start to finish / one test level, finished with art, music and polish, so you see if it convinces you / a few levels (the first 3) that show the progression | *Always* in one shot and by phases, right after the mode card; store as the brief's `reach` (`full`, `one-level`, `few-levels`) |
 | What do you want to have at the end? | a full game: it starts, grows and ends, at the size you chose / a demo: one part, polished, that closes by inviting to the rest / a tech demo: one technical thing shown working, no story or levels / a prototype: a rough test of whether an idea works | When the person's words leave it open ("a demo" alone does); with no hint it is a full game. Store as the brief's `deliverable` (`full-game`, `demo`, `tech-demo`, `prototype`), their words as `deliverable_asked`, and `game.deliverable` in `game.yaml` (`game-completion`) |
 | How involved do you want to be? | normal: a card at each creative choice / many: also details and visible trade-offs / few: only the big choices | *Always* in step-by-step (`guided`) mode, second; store in `collaboration.questions`. Not asked in one shot or by phases |
-| What true thing of yours is the seed? | open answer, with three prompts: something you lived / something you are obsessed with / a real place you know well | *Always*, right after the idea; store as the brief's `soul.seed` in their words |
-| What should the player feel? | three emotions past the five obvious ones for the pitch, built from the seed / Other | *Always*, after the seed; store as `soul.core_emotion` |
-| Which odd rule defines the game? | three rules built from the seed and the feeling, each with what it does to play / no odd rule, closer to the genre / Other | *Always*, after the feeling; store as `soul.odd_rule` |
+| Which moment of this game would you tell a friend about? | open answer; if nothing comes: something you lived / something you are obsessed with / a real place you know well | *Always*, before showing any idea or option; store as the brief's `soul.seed` in their words |
+| Which of these would you play? | three ideas found as `game-soul` says (finding the idea reference), each with its rule and its feeling, in the order `ideas.py card` gives and none recommended / Other: mix them or tell me yours | *Always*, after the seed, unless their words already hold the idea and its rule; store the line as the pitch, `soul.core_emotion` and `soul.odd_rule` |
 | 2D, 3D or 2.5D? | 2D (cheapest for a first game) / 3D / 2.5D (3D seen from a fixed angle) | *Always* |
 | Genre | 3 genres closest to their pitch, each with an example game | *Always* |
 | Look | 3 styles that fit the pitch, the seed and 2D/3D, each a style family from `art-style-profiles` (pixel art, faithful 8 or 16-bit, HD-2D, vector and flat, illustrated 2D, silhouette, low poly, colourful cartoon, toon, anime 3D, hand-painted, painterly 3D, papercraft, noir, voxel, retro 3D, stylised realism, realistic) with one trait sentence and a reference from outside games (a film, a painter, a craft), and none the genre's default look | *Always*; store the person's words as `art_style` and the family as `style_family` |
@@ -114,7 +113,7 @@ and none is asked again later; a phased run only adds the key cards of its phase
 3. **Interview.** Follow [the interview](assets/interview.md) for the cards the plan asks: one decision card per topic, plain
    words, an example game for each option, the recommended option first and always a free
    "Other" option. Ask the mode card first, then (one shot or phased) the reach card. Right after the idea, ask the
-   [soul questions](assets/interview.md#11-soul-game-soul) (seed, feeling, odd rule) in every mode:
+   [soul questions](assets/interview.md#11-soul-game-soul) (seed, then the idea card) in every mode:
    they shape every later card, so build the genre, look and content options from them and
    never offer the genre's most common choice as the recommended one without a reason. In one shot or by phases, ask every card of the
    [one-shot round](assets/interview.md#one-shot-round) back to back, grouped up to three or
@@ -173,7 +172,8 @@ and none is asked again later; a phased run only adds the key cards of its phase
     details and banned clichés, `seed_source`) and the `platform` profiles from the device and
     screen cards, then
     `python <skills>/game-orchestrator/scripts/orchestrate.py check-brief .forjia/brief.json`
-    (`<skills>` is the folder that holds this skill's folder) and fix every problem. Commit, say
+    (`<skills>` is the folder that holds this skill's folder) and
+    `python <skills>/game-soul/scripts/ideas.py check .forjia/soul/ideas.json`, and fix every problem. Commit, say
     in one sentence that the build starts now and what will be asked (nothing more in one shot;
     a few key cards at the end of each phase when phased), and continue with
     `game-orchestrator` in the same session.

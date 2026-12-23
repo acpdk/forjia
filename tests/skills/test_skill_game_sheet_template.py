@@ -6,6 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+DESIGN = Path(__file__).resolve().parents[1] / "fixtures/design"
 SKILL = Path(__file__).resolve().parents[2] / "skills/game-sheet-template"
 SCRIPT = SKILL / "scripts/check_sheet.py"
 
@@ -17,7 +18,7 @@ def run(*args):
 
 
 def test_worked_example_is_complete():
-    code, report = run(SKILL / "references/example-sheet.md")
+    code, report = run(DESIGN / "example-sheet.md")
     assert code == 0, report
 
 
@@ -29,7 +30,7 @@ def test_template_is_not_complete():
 
 def test_repo_and_debt_links(tmp_path):
     sheet = tmp_path / "sheet.md"
-    shutil.copy(SKILL / "references/example-sheet.md", sheet)
+    shutil.copy(DESIGN / "example-sheet.md", sheet)
     (tmp_path / "debt.md").write_text("| ID | What |\n|---|---|\n| D-004 | Soak |\n")
     code, report = run(sheet, "--repo", tmp_path, "--debt", tmp_path / "debt.md")
     text = " ".join(report["problems"])

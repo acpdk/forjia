@@ -74,7 +74,7 @@ Every known error that can happen in the game gets an answer, so none is passed 
    error counts). Run `python scripts/lessons.py review docs/design-review.json`: it prints each
    error this game owes, its signs and one way out.
 2. Answer each in one sentence that says what this game does about it, with the place, number or
-   rule: "the lamp room asks for the first jump over a puddle; no text". "Avoided" is not an
+   rule: "room 1 asks for the first jump over a harmless gap; no text". "Avoided" is not an
    answer. When the design has the error today, change the design, then answer.
 3. An error the person keeps on purpose is `{"accepted": "reason"}`: a survival game may want few
    lives, a horror game rare saves.
@@ -84,11 +84,11 @@ Every known error that can happen in the game gets an answer, so none is passed 
 
 ```json
 {
-  "name": "Lantern Keeper",
+  "name": "<name from game.yaml>",
   "genres": ["platformer"],
   "answers": {
-    "text-wall-tutorial": "each lamp type appears alone in one room before two are mixed",
-    "saves-that-lose-progress": {"accepted": "one save per night is the tension; quitting saves"}
+    "text-wall-tutorial": "each new rule appears alone in one room before two are mixed",
+    "saves-that-lose-progress": {"accepted": "one save per run is the tension; quitting saves"}
   },
   "not_in_game": {"monetisation": "sold once, nothing to buy inside"}
 }

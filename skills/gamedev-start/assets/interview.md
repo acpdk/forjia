@@ -7,7 +7,7 @@ Contents: rules, one-shot round, questions 0–11, closing summary.
 - Ask each topic as a decision card (`decision-cards`): one question in the person's language
   (every answer is written to `game.yaml` and the brief in English),
   two to four options with an example game for each, the recommended option first with its
-  reason ("(recommended): cheapest to make alone"), and always a last free option ("Other:
+  reason ("(recommended): cheapest to make alone"; the idea card recommends none), and always a last free option ("Other:
   describe what you want in your own words"). Use the AI tool's built-in choice prompt when it
   has one; otherwise print the text card.
 - One card per message (up to three related cards when the tool shows several at once).
@@ -64,7 +64,7 @@ In one shot or by phases, settle everything in this order before building anythi
 open cards in prompts of up to four, and record the rest. Skip question 0
 and 10. Phased mode asks the same round; its only later cards are the phase stops' key ones.
 
-1. The idea (question 1), then the soul (11: seed, feeling, odd rule), then 2D or 3D, genre
+1. The idea (question 1), then the soul (11: seed, idea card), then 2D or 3D, genre
    and look (2–4), references (5). Build the genre, look and content options from the soul.
 2. Size (6), then the AAA look card when they asked for AAA (4, AAA look), the references card
    (4, style target), device, screens and stores (7), playing together (8), money (9).
@@ -127,7 +127,7 @@ Other. Store as `normal`, `many` or `few`.
 ## 1. The idea (game.pitch, game.name)
 
 "Describe your game in one or two sentences, as if you were telling a friend."
-Then propose a short project name in lowercase with hyphens (`lantern-keeper`) and confirm it.
+Then propose a short project name in lowercase with hyphens and confirm it.
 
 ## 2. 2D or 3D (game.dims)
 
@@ -254,26 +254,23 @@ week can you spend?" Use it to size milestones in `scope-and-milestones`.
 ## 11. Soul (game-soul)
 
 Asked in every mode, right after the idea, because every later option is built from it. These
-three answers are what makes the game theirs and not the genre's average. Read
+answers are what makes the game theirs and not the genre's average. Read
 `game-soul` (methods reference) for how each answer is used.
 
-1. **Seed** (open, in their words, `soul.seed`): "Tell me one true thing of yours that this game
-   could grow from. It can be small. For example: something that happened to you and you still
-   think about, something you are obsessed with (a craft, a sound, a collection), or a real
-   place you know well (a kitchen, a bus line, a shop)." Then: "Is there a detail only you would
-   put in, like a name, an object or a phrase?" (`soul.personal_details`, optional). If they say
-   "you decide", ask once: "A place you have been a hundred times?" If they still decline, write
-   a seed from the pitch and store `soul.seed_source: agent`.
-2. **Feeling** (card, `soul.core_emotion`): think of the five emotions anyone would name for this
-   pitch and do not offer them first. Offer three precise ones built from the seed ("the guilt
-   of reading someone's diary", "the calm of a job done right with old tools") / "One of the
-   usual ones on purpose: tell me which" / Other.
-3. **Odd rule** (card, `soul.odd_rule`): "Every memorable game has one strange rule the rest
-   grows from. Which of these fits?" Three rules built from the seed and the feeling, each with
-   one sentence on what the player does differently ("the lamp only burns while you write in
-   the logbook: exploring means leaving the light") / "No strange rule: keep it closer to its
-   genre" (store `"none"`) / Other.
-4. **Clichés to ban** (open, optional, `soul.banned`): "Is there anything you are tired of
+1. **Seed** (open, in their words, `soul.seed`), before any idea, genre or look is shown: "Which
+   moment of this game would you tell a friend about?" If nothing comes: "Tell me one true thing
+   of yours it could grow from: something that happened to you, something you are obsessed with,
+   or a real place you know well." Then: "Is there a detail only you would put in, like a name,
+   an object or a phrase?" (`soul.personal_details`, optional). If they say "you decide", ask
+   once: "A place you have been a hundred times?" If they still decline, write a seed from the
+   pitch and store `soul.seed_source: agent`.
+2. **Idea** (card): search as `game-soul` says (finding the idea reference), then "Which of these
+   would you play?" with the three ideas of `ideas.py card`, in its order, each one sentence with
+   what you do, its rule and how it feels. None is recommended, and nothing is said about how hard
+   it is. Other: "mix them or tell me yours". Store the line as the pitch, its feeling as
+   `soul.core_emotion` and its rule as `soul.odd_rule` (`"none"` when they want it closer to its
+   genre). Skip the card when their own words already hold the idea and its rule.
+3. **Clichés to ban** (open, optional, `soul.banned`): "Is there anything you are tired of
    seeing in games like this?" Store each as the words that would appear in the game
    ("sea monster", not "no sea monster").
 

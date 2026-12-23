@@ -3,8 +3,10 @@
 
 Subcommands (each prints one JSON object with --json):
   obvious FILE              .forjia/soul/obvious.json: every key decision discarded the five most
-                            obvious options, explains its choice from the seed and does not
-                            repeat the choice of another game of the person
+                            obvious options, a judge compared its choice with the nearest of
+                            them and found another idea, not other words for the same one, and
+                            it explains itself from the seed and does not repeat the choice of
+                            another game of the person
   bible FILE                docs/style-bible.md: every section filled, references from outside
                             video games, a palette that is not all grey, a seed trace, and no
                             reference that models repeat (assets/repeated-ideas.json) or that
@@ -52,6 +54,7 @@ OBVIOUS = ".forjia/soul/obvious.json"
 PROJECT = ("game.yaml", ".forjia/brief.json")
 KEY_DECISIONS = ("premise", "protagonist", "mechanic", "palette", "music", "title")
 OBVIOUS_MIN = 5
+MIN_DIFFERENCE_WORDS = 6  # shorter says "it is different", not how; common practice
 BIBLE_SECTIONS = ("seed", "core emotion", "odd rule", "tone", "palette", "writing voice",
                   "sound", "music", "cohesion", "references outside games", "neighbours",
                   "seed trace")
@@ -232,10 +235,29 @@ def repeated_choices(file: Path, data) -> list[str]:
 # ---------------------------------------------------------------- obvious
 
 
+def nearest_problems(name: str, nearest, obvious: list[str]) -> list[str]:
+    """Shared words miss an obvious idea told in other words, so a judge compares the meaning."""
+    if not isinstance(nearest, dict) or nearest.get("option") not in obvious:
+        return [f"{name}: 'nearest.option' must copy the obvious option closest in meaning to the "
+                "choice"]
+    if nearest.get("same") is not False:
+        return [f"{name}: the choice is the obvious option '{nearest['option']}' in other words; "
+                "push past it" if nearest.get("same") is True else
+                f"{name}: 'nearest.same' must be true or false: would a player do the same thing?"]
+    difference = text(nearest.get("difference"))
+    if difference is None or len(words(difference)) < MIN_DIFFERENCE_WORDS:
+        return [f"{name}: 'nearest.difference' must say in a sentence what the player does or sees "
+                "that the obvious option does not have"]
+    return []
+
+
 def obvious_problems(data) -> list[str]:
     if not isinstance(data, dict) or not isinstance(data.get("decisions"), list):
         return ["the file must be an object with a 'decisions' list"]
     found, seen = [], set()
+    if text(data.get("judge")) is None:
+        found.append("'judge' must name who compared the choices with the obvious options: a "
+                     "fresh agent that did not choose")
     for index, item in enumerate(data["decisions"]):
         if not isinstance(item, dict) or text(item.get("decision")) is None:
             found.append(f"decisions[{index}]: needs a 'decision' name")
@@ -258,6 +280,7 @@ def obvious_problems(data) -> list[str]:
             if close:
                 found.append(f"{name}: the choice '{choice}' is one of the discarded obvious "
                              f"options ('{close[0]}'); push past it")
+            found += nearest_problems(name, item.get("nearest"), obvious)
         link = text(item.get("seed_link"))
         if link is None or len(words(link)) < 6:
             found.append(f"{name}: 'seed_link' must say in a full sentence how the choice "

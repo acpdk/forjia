@@ -20,7 +20,7 @@
     "choice": "Warm key light against blue fog",
     "recommended": "Warm key light",
     "auto": true,
-    "reason": "Pillar P1-light-is-life; the brief asks for warm lamp light against storms"
+    "reason": "The brief asks for 'warm windows in a cold street'"
   }
 ]
 ```

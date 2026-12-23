@@ -8,17 +8,17 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
 
 ```json
 {
-  "game": "lantern-keeper",
+  "game": "<game-name>",
   "date": "2026-12-17",
-  "pitch": "A lighthouse keeper defends the coast from storms that carry memories.",
-  "player_experience": "Calm tension: every detour into the dark might pay off.",
-  "core_loop": "Explore a floor, ration lamp oil, find secrets that refill it, climb.",
+  "pitch": "<the idea the person chose, in one sentence>",
+  "player_experience": "<what the player should feel>",
+  "core_loop": "<what the player repeats, in order>",
   "deliverable": "full-game",
   "deliverable_asked": "I want a game people can finish in an evening",
   "scope": "indie",
   "dims": "3d",
   "genre": "platformer",
-  "art_style": "stylized low poly, warm lamp light against blue storms",
+  "art_style": "<the look, in the person's words>",
   "style_family": "low-poly",
   "references": ["Return of the Obra Dinn (mood)", "A Short Hike (scale)"],
   "engine": "godot",
@@ -48,7 +48,7 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
   "technology": ["moving-bodies", "water"],
   "settled": {
     "deliverable": {"from": "said", "words": "a game people can finish in an evening"},
-    "narrative": {"from": "implied", "words": "storms that carry memories"},
+    "narrative": {"from": "implied", "words": "<their words that imply a story>"},
     "cinematics": {"from": "asked", "words": "Scenes at the key moments"},
     "voice": {"from": "delegated", "words": "You decide the rest"}
   },
@@ -61,11 +61,11 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
      "check": "performance-budgets frame stats report"}
   ],
   "soul": {
-    "seed": "My grandfather kept a logbook where he wrote the weather and, in the margins, the names of the boats that never came back.",
-    "core_emotion": "Quiet grief that turns into care: keeping a light on for people you will never meet.",
-    "odd_rule": "The lamp only burns while you write in the logbook; exploring means leaving the light behind.",
-    "personal_details": ["pencil margins", "boats named after saints"],
-    "banned": ["sea monster"],
+    "seed": "<the moment they would tell a friend about, or the true thing of theirs>",
+    "core_emotion": "<how the idea they chose feels>",
+    "odd_rule": "<the rule of the idea they chose, or none>",
+    "personal_details": ["<a detail only they would add>"],
+    "banned": ["<a phrase they are tired of>"],
     "seed_source": "person"
   },
   "allowed": {"install_tools": true, "paid_tools": false, "network": true, "asset_keys": false, "ai_audio": false,

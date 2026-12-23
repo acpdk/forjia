@@ -11,4 +11,17 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
 - Emily Wenger, Yoed Kenett, "We're Different, We're the Same: Creative Homogeneity Across LLMs"
   (2025): answers of different models resemble each other more than those of people:
   https://arxiv.org/abs/2501.19361
-- Last verified: 2026-12-22.
+- Lennart Meincke, Ethan Mollick, Christian Terwiesch, "Prompting Diverse Ideas: Increasing AI
+  Idea Variance" (2024): ideas of a model are less varied than those of people, and the prompt
+  changes how much: https://arxiv.org/abs/2402.01727
+- David Jansson, Steven Smith, "Design fixation", *Design Studies* 12 (1991): designers shown an
+  example repeat it, flaws included: https://doi.org/10.1016/0142-694X(91)90003-F
+- Paul Silvia, "What Is Interesting? Exploring the Appraisal Structure of Interest", *Emotion* 5
+  (2005): interest needs something new that the person feels able to understand:
+  https://doi.org/10.1037/1528-3542.5.1.89
+- George Loewenstein, "The Psychology of Curiosity", *Psychological Bulletin* 116 (1994):
+  curiosity comes from a gap in what one already half knows:
+  https://doi.org/10.1037/0033-2909.116.1.75
+- What was new in shipped games and how they sold: `design-lessons` `assets/market.json`, each
+  with its source.
+- Last verified: 2026-12-23.

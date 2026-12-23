@@ -49,19 +49,19 @@ pattern is mastered; a strong verb keeps producing new patterns as objects combi
   new costs, new goals. Each must name the core mechanic it feeds.
 - A supporting mechanic that does not touch the core is a separate game. Cut it or make it
   feed the core.
-- Keep the core mechanic readable in one sentence: "Holding the lantern high doubles the light
-  and burns oil twice as fast."
+- Keep the core mechanic readable in one sentence: "time moves only when you
+  move" (*SUPERHOT*).
 
 ## Writing a rule
 
 A good rule has a trigger, an effect, a number and a limit.
 
-| Part | Example |
+| Part | Example: the starting Defend card of *Slay the Spire* |
 |---|---|
-| trigger | when the player holds the lantern high |
-| effect | light radius doubles |
-| number | from 4 m to 8 m, over 0.2 s |
-| limit | oil burns twice as fast |
+| trigger | when the player plays it |
+| effect | it blocks incoming damage |
+| number | 5 damage |
+| limit | it costs 1 of the 3 energy of the turn, and the block is gone on the next turn |
 
 Rules without a limit become dominant strategies: the player uses them every time. Rules
 without numbers cannot be tested. Write numbers as starting values; they will change.
@@ -86,9 +86,11 @@ List every pair of mechanics that can meet in play and what happens. Fill the sh
 
 | A | B | Result | Intended? |
 |---|---|---|---|
-| flare_lure | oil_refuel | flare covers the dark moment while refuelling | yes |
-| lantern_radius | walk_noise | raised lantern reveals shades, but they see you sooner | yes |
-| flare_lure | flare_lure | two flares stack light | check: does stacking break stealth? |
+| strength | a card that hits several times | the bonus counts on every hit | yes |
+| block | a card that hits for as much as the block you hold | defending becomes attacking | yes |
+| strength | strength | the bonus adds up with no limit | check: which fight does it make trivial? |
+
+Read from *Slay the Spire*: three rules that share numbers give more plans than ten that do not.
 
 Rules of thumb (common practice):
 
@@ -115,9 +117,9 @@ everything consistently.
 
 | Loop | Length (common practice) | Goal example | Reward example |
 |---|---|---|---|
-| short | seconds | reach the next lamp post | light, safety, a sound |
-| medium | minutes | clear a room or a night | coins, a new room |
-| long | hours | free the lighthouse | an ending, a new mode |
+| short | seconds | survive this turn with this hand | the enemy falls, a sound |
+| medium | minutes | win the fight, choose the next path | a card, gold, a relic |
+| long | an hour or more | beat the last boss with this deck | an ending, a harder mode |
 
 - Every loop needs a visible goal, a way to see progress and a payoff.
 - The short loop must be good on its own; medium and long loops cannot rescue a dull short loop.

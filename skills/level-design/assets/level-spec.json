@@ -1,29 +1,18 @@
 {
-  "level": "harbour",
-  "metrics": {"unit": "m", "measured": true, "jump_reach": 4.2, "jump_height": 1.3,
-              "corridor_min_width": 2.0, "door_height": 2.6},
-  "start": "dock",
-  "goal": "lighthouse",
-  "saves": ["dock", "tower_base"],
+  "_comment": "Blank: one file per level. Room ids are yours; every number comes from the player's measured movement.",
+  "level": "<level id>",
+  "metrics": {"unit": "m", "measured": false, "jump_reach": null, "jump_height": null,
+              "corridor_min_width": null, "door_height": null},
+  "start": "<room id>",
+  "goal": "<room id>",
+  "saves": ["<room id>"],
   "rooms": {
-    "dock": {"exits": [{"to": "market"}]},
-    "market": {"exits": [{"to": "dock"}, {"to": "warehouse"}, {"to": "cliff", "needs": "rope"}]},
-    "warehouse": {"exits": [{"to": "market"}], "grants": "rope"},
-    "cliff": {"exits": [{"to": "tower_base"}]},
-    "tower_base": {"exits": [{"to": "lighthouse"}]},
-    "lighthouse": {"exits": []}
+    "<room id>": {"exits": [{"to": "<room id>", "needs": "<item id, only when locked>"}], "grants": "<item id, only when it gives one>"}
   },
   "beats": [
-    {"room": "dock", "type": "teach", "intensity": 0.1, "mechanic": "jump"},
-    {"room": "market", "type": "develop", "intensity": 0.4, "mechanic": "jump"},
-    {"room": "warehouse", "type": "teach", "intensity": 0.2, "mechanic": "rope"},
-    {"room": "cliff", "type": "twist", "intensity": 0.6, "mechanic": "rope"},
-    {"room": "tower_base", "type": "rest", "intensity": 0.2},
-    {"room": "lighthouse", "type": "climax", "intensity": 0.9, "mechanic": "rope"}
+    {"room": "<room id>", "type": "<teach, develop, twist, rest or climax>", "intensity": null, "mechanic": "<mechanic_id>"}
   ],
   "traversals": [
-    {"room": "market", "kind": "gap", "size": 2.8, "required": true},
-    {"room": "cliff", "kind": "ledge", "size": 0.9, "required": true},
-    {"room": "warehouse", "kind": "gap", "size": 3.9, "required": false}
+    {"room": "<room id>", "kind": "<gap or ledge>", "size": null, "required": true}
   ]
 }

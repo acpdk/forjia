@@ -5,6 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+DESIGN = Path(__file__).resolve().parents[1] / "fixtures/design"
 SKILL = Path(__file__).resolve().parents[2] / "skills/level-design"
 SCRIPT = SKILL / "scripts/check_level.py"
 
@@ -16,7 +17,7 @@ def run(*args):
 
 
 def spec(tmp_path, **changes):
-    data = json.loads((SKILL / "assets/level-spec.json").read_text(encoding="utf-8"))
+    data = json.loads((DESIGN / "level-spec.json").read_text(encoding="utf-8"))
     data.update(changes)
     path = tmp_path / "level.json"
     path.write_text(json.dumps(data), encoding="utf-8")

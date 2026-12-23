@@ -21,7 +21,7 @@ In order of how much each changes the game:
 |---|---|---|
 | How to build | One shot (nothing asked after the kickoff), by phases (a few key cards after design, first playable, whole game and polish) or step by step | `mode` |
 | How much first | The whole game, one finished test level, or the first three levels | `reach` |
-| **The soul** | A true thing of yours (something you lived, an obsession, a real place), what the player should feel past "fun" or "scary", one odd rule the game grows from, small personal details, and clichés you never want to see | `soul` |
+| **The soul** | The moment of the game you would tell a friend about, or a true thing of yours (something you lived, an obsession, a real place), what the player should feel past "fun" or "scary", one odd rule the game grows from, small personal details, and clichés you never want to see | `soul` |
 | The idea | One sentence for the pitch, one for what the player does again and again | `pitch`, `core_loop` |
 | Form | 2D, 3D or 2.5D; genre; games, films or art you love the feel of, and for what | `dims`, `genre`, `references` |
 | Look | Your words, plus a style family if you know one (pixel art, low poly, toon, hand-painted, realistic...); a reference from outside games; whether you have captures for `docs/style-references/` | `art_style`, `style_family` |
