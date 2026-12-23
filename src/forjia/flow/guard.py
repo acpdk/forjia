@@ -23,9 +23,19 @@ SELF_MADE = (".forjia/qa.json", ".forjia/qa-result.json", "qa.json")
 EVIDENCE_TOOLS = re.compile(r"qa_cases\.py|delivery_gate\.py|\bforjia(\.exe)?\s+play\b|"
                             r"\bforjia(\.exe)?\s+flow\s+(status|next|check)\b")
 PERSON_ONLY = re.compile(r"\bforjia(\.exe)?\s+flow\s+off\b")
-WRITES = re.compile(r"(>>?|\btee\b|\bcp\b|\bmv\b|\brm\b|\bsed\s+-i|\btruncate\b|"
-                    r"Set-Content|Out-File|Add-Content|Remove-Item|New-Item|\bwrite_text\b|"
-                    r"\bwriteFile|\bopen\()")
+# A shell command is judged one simple command at a time, because reading evidence is what the
+# agent must do: `grep x .forjia/bot-runs/a.jsonl 2>&1 | tail > /tmp/x` is fine.
+SEPARATORS = re.compile(r"&&|\|\||[;\n|]|(?<![>&])&(?![>&])")
+# These write (or delete) a file they are given.
+CHANGES_ITS_FILES = re.compile(r"\brm\b|\bsed\s+(?:-\w+\s+)*-i|\btruncate\b|\bmv\b|Set-Content|"
+                               r"Out-File|Add-Content|Remove-Item|New-Item|Move-Item|\bdd\b.*\bof=",
+                               re.IGNORECASE)
+COPIES = re.compile(r"^\s*(?:sudo\s+)?(?:cp|copy|Copy-Item|install|rsync)\s+(.+)$", re.IGNORECASE)
+CODE_WRITES = re.compile(r"\bwrite_(?:text|bytes)\b|\b(?:write|append)File|"
+                         r"\bopen\([^)]*,\s*(?:mode\s*=\s*)?['\"][rbt]*[wax+]|"
+                         r"\.open\(\s*(?:mode\s*=\s*)?['\"][rbt]*[wax+]")
+ENTERS = re.compile(r"^\s*(?:cd|pushd|Set-Location)\b", re.IGNORECASE)
+ASSIGNS = re.compile(r"(?:^|\s)\$?\w+\s*=")
 CODE_EXT = {".gd", ".gdshader", ".tscn", ".scn", ".tres", ".cs", ".cpp", ".cc", ".c", ".h",
             ".hpp", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".html", ".htm", ".css",
             ".lua", ".py", ".rs", ".go", ".java", ".kt", ".unity", ".prefab", ".glsl",
@@ -43,7 +53,8 @@ WRITE_TOOL = re.compile(r"write|edit|replace|patch|create|notebook|str_replace|i
                         re.IGNORECASE)
 PATCH_FILE = re.compile(r"^\*\*\* (?:Add|Update|Delete) File: (.+)$|^\*\*\* Move to: (.+)$",
                         re.MULTILINE)
-REDIRECT_TARGET = re.compile(r"(?:>>?|\btee\s+(?:-a\s+)?)\s*['\"]?([^\s'\";|&]+)")
+# Not `=>` or `->`, which are code in an inline script.
+REDIRECT_TARGET = re.compile(r"(?:(?<![=-])>>?|\btee\s+(?:-a\s+)?)\s*['\"]?([^\s'\";|&]+)")
 
 
 @dataclass
@@ -123,12 +134,34 @@ def shell_reason(command: str) -> str | None:
     if PERSON_ONLY.search(command):
         return ("Only the person can turn the ForjIA flow off, in their own terminal. Follow "
                 "the current stage instead (`forjia flow next`).")
-    if EVIDENCE_TOOLS.search(command) or not WRITES.search(command):
-        return None
-    for name in (*PROTECTED, *SELF_MADE[:2]):  # a bare qa.json is too common to match
-        if name.rstrip("/") in command:
-            return evidence_reason(name)
-    return None
+    parts = [p for p in SEPARATORS.split(command.replace("\\", "/"))
+             if p.strip() and not EVIDENCE_TOOLS.search(p)]
+    script = "\n".join(parts)
+    hidden = None  # evidence reached through `cd` or a variable, so later targets do not name it
+    for part in parts:
+        named = _evidence_in(part)
+        targets = shell_code_targets(part)
+        copied = COPIES.search(part)
+        if copied:
+            targets.append(copied.group(1).split()[-1])
+        for target in targets:
+            found = _evidence_in(target)
+            if not found and hidden and not target.startswith(("/dev/", "/tmp/")):
+                by_variable, name = hidden
+                found = name if not by_variable or "$" in target else None
+            if found:
+                return evidence_reason(found)
+        if named and CHANGES_ITS_FILES.search(part):
+            return evidence_reason(named)
+        if named and (ENTERS.search(part) or ASSIGNS.search(part)):
+            hidden = (not ENTERS.search(part), named)
+    named = _evidence_in(script)
+    return evidence_reason(named) if named and CODE_WRITES.search(script) else None
+
+
+def _evidence_in(text: str) -> str | None:
+    # A bare qa.json is too common a name to match.
+    return next((n for n in (*PROTECTED, *SELF_MADE[:2]) if n.rstrip("/") in text), None)
 
 
 def shell_code_targets(command: str) -> list[str]:

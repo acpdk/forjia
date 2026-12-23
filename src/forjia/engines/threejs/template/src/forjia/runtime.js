@@ -1,6 +1,7 @@
 // ForjIA runtime: builds a three.js scene from src/scenes/*.json, runs the scripts attached
 // to its nodes and reports its state on window.__forjia for `forjia engine run|capture`.
-// Owned by forjia: regenerate it with `forjia engine project.create` rather than editing it.
+// Owned by forjia: put the game's own code in src/scripts/, so that this file can be replaced by a
+// newer version (copy it from a project made with `forjia engine project.create` elsewhere).
 //
 // Renderer: 'webgpu' (default) is WebGPURenderer, which falls back to WebGL 2 by itself and draws
 // node materials (TSL) only. 'webgl' is WebGLRenderer, for GLSL ShaderMaterial, onBeforeCompile
@@ -131,10 +132,29 @@ export async function loadScene(name, game) {
   game.scene = scene;
   game.camera = built.find(([, o]) => o.isCamera)?.[1] || defaultCamera(game.kind);
   game.find = (nodeName) => byName.get(nodeName);
+  resize(game); // the loop may draw this camera while the scripts below still load
   for (const [node, object] of built) if (node.script) await attachScript(node.script, object, game);
   for (const script of data.scripts || []) await attachScript(script, scene, game);
   status.scene = name;
   return scene;
+}
+
+// Frees what a scene left keeps on the graphics card; without it every level visited stays there.
+// three.js uploads again anything another scene still uses. A render target's texture has no copy
+// to upload, so it is left to the script that made it.
+function disposeScene(scene) {
+  scene.traverse((object) => {
+    object.geometry?.dispose();
+    object.skeleton?.dispose();
+    if (object !== scene) object.dispose?.(); // lights with shadows, instanced meshes
+    for (const surface of [object.material].flat()) {
+      if (!surface) continue;
+      for (const value of Object.values(surface)) {
+        if (value?.isTexture && !value.isRenderTargetTexture) value.dispose();
+      }
+      surface.dispose();
+    }
+  });
 }
 
 function defaultCamera(kind) {
@@ -207,8 +227,9 @@ export async function startGame(options = {}) {
     for (const script of game.scripts) script.dispose?.();
     game.scripts = [];
     game.mixers = [];
+    const left = game.scene;
     await loadScene(name, game);
-    resize(game);
+    if (left) disposeScene(left);
   };
   try {
     await game.loadScene(params.get('scene') || options.scene || 'main');

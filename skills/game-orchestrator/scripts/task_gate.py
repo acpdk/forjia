@@ -197,6 +197,10 @@ def evidence_problems(task: dict, report: dict, root: Path) -> list[str]:
     proved = set()
     for row in rows:
         number = row.get("accept")
+        if isinstance(number, bool) or not isinstance(number, int):
+            found.append(f"report: evidence 'accept' must be the number of one check; got "
+                         f"{number!r}")
+            continue
         if row.get("passed") is not True:
             found.append(f"report: evidence for accept {number} did not pass")
         else:
@@ -206,7 +210,7 @@ def evidence_problems(task: dict, report: dict, root: Path) -> list[str]:
                              f"{row.get('artifact')!r} is not a file or folder of the project")
             else:
                 proved.add(number)
-    failed = {row.get("accept") for row in rows} - proved
+    failed = {row["accept"] for row in rows if isinstance(row.get("accept"), int)} - proved
     return found + [f"report: no evidence for accept {n}: {task['accept'][n - 1]}"
                     for n in manual(task) if n not in proved and n not in failed]
 
@@ -246,13 +250,17 @@ def strangers(task: dict, report: dict, root: Path) -> list[str]:
     Only a warning: another worker, or the person, may have changed them."""
     if not task["owns"] or not (root / ".git").exists():
         return []
-    done = subprocess.run(["git", "status", "--porcelain", "-z", "--no-renames"], cwd=root,
-                          capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          check=False)
+    done = subprocess.run(["git", "status", "--porcelain", "-z", "--no-renames",
+                           "--untracked-files=all"], cwd=root, capture_output=True,
+                          text=True, encoding="utf-8", errors="replace", check=False)
     paths = [row[3:] for row in done.stdout.split("\0") if len(row) > 3]
     left = [p for p in paths if not _under(p, [*task["owns"], *LEDGERS, STATE])]
     return [f"changed outside this task's paths, so another task or person must own them: "
             f"{', '.join(left[:MAX_LINES])}"] if left else []
+
+
+def _decision_key(row: dict) -> tuple[str, str]:
+    return str(row.get("skill")), str(row.get("question"))
 
 
 def record_decisions(root: Path, report: dict) -> int:
@@ -266,9 +274,9 @@ def record_decisions(root: Path, report: dict) -> int:
         raise InputError(f"cannot read {DECISIONS}: {exc}") from exc
     if not isinstance(log, list):
         raise InputError(f"{DECISIONS} must be a JSON list")
-    known = {(d.get("skill"), d.get("question")) for d in log if isinstance(d, dict)}
+    known = {_decision_key(d) for d in log if isinstance(d, dict)}
     new = [{"date": datetime.date.today().isoformat(), **row, "auto": True} for row in rows
-           if (row.get("skill"), row.get("question")) not in known]
+           if _decision_key(row) not in known]
     if new:
         path.parent.mkdir(parents=True, exist_ok=True)
         temp = path.with_suffix(".tmp")

@@ -123,17 +123,31 @@ class GodotRuntime:
             return ok(f"Would export preset '{preset['name']}' to {out}.")
         out.parent.mkdir(parents=True, exist_ok=True)
         binary = self.require_binary("export the game")
+        before = _written(out)
         result, issues, log = run_godot(binary, project, ["--headless", mode, preset["name"],
                                                           str(out)], BUILD_TIMEOUT_S, "build")
-        if any(m in result.output for m in TEMPLATE_MARKERS) and not out.exists():
+        fresh = out.exists() and (out.is_dir() or _written(out) != before)
+        if any(m in result.output for m in TEMPLATE_MARKERS) and not fresh:
             raise ToolMissing("Godot export templates", "forjia setup apply --yes (downloads "
                               "the templates for the installed Godot, no editor needed)",
                               "export the game")
-        problems = issues["errors"] + ([] if out.exists() else ["no artifact was written"])
+        problems = list(issues["errors"])
+        if not fresh:  # an earlier build at the same path proves nothing
+            problems.append("no artifact was written")
+        if result.timed_out or result.returncode != 0:
+            problems.append("timed out" if result.timed_out else f"exit code {result.returncode}")
         size = out.stat().st_size if out.exists() else 0
         return checked(problems, f"Built {out.name} ({size / 1024**2:.1f} MB).",
                        "The export failed.", {"artifact": str(out), "bytes": size, "log": log},
                        issues["warnings"])
+
+
+def _written(path: Path) -> tuple[int, int] | None:
+    """Size and time of a file, to tell a new artifact from the last build's."""
+    if not path.exists():
+        return None
+    stat = path.stat()
+    return stat.st_size, stat.st_mtime_ns
 
 
 def _resolution(text: str) -> tuple[int, int]:

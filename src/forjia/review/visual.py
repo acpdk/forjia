@@ -176,7 +176,7 @@ def prepare(paths: list[str], concept: str | None, bible: str | None, out: str |
         try:
             old = {c["capture"]: c for c in json.loads(review_path.read_text(encoding="utf-8"))
                    .get("captures", [])}
-        except (json.JSONDecodeError, AttributeError, KeyError):
+        except (ValueError, AttributeError, KeyError):
             old = {}
     concepts = {c: stats(c) for c in concept_files}
     band = visual_target.band(target, reference_files, SAMPLE_PX) if reference_files else None
@@ -259,7 +259,7 @@ def verdict(path: str) -> Envelope:
         raise BadInput(f"Review not found: {file}.")
     try:
         document = json.loads(file.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
+    except ValueError as exc:
         raise BadInput(f"{file.name} is not valid JSON: {exc}") from exc
     entries = document.get("captures") if isinstance(document, dict) else None
     if not isinstance(entries, list) or not entries:

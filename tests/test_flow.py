@@ -195,6 +195,43 @@ def test_the_tools_that_make_evidence_are_allowed(tmp_path):
                                               "tool_input": {"command": command}}) is None
 
 
+@pytest.mark.parametrize("command", [
+    "ls .forjia/bot-runs/ 2>/dev/null",
+    "python <skills>/fun-review/scripts/fun_review.py depth docs/core-loop.json "
+    ".forjia/bot-runs 2>&1 | tail -5",
+    "grep -c fail .forjia/bot-runs/a/events.jsonl > /tmp/n.txt",
+    "cat docs/qa/coverage.md | tee /tmp/copy.md",
+    "forjia digest log .forjia/bot-runs/a/engine.log 2>&1",
+    "python -c \"import json; print(json.load(open('.forjia/bot-runs/a/result.json')))\"",
+    "cp .forjia/bot-runs/a/captures/x.png docs/shots/",
+    "git add .forjia/bot-runs && git commit -m 'runs' > /dev/null",
+])
+def test_reading_the_evidence_is_allowed(command):
+    assert guard.shell_reason(command) is None
+
+
+@pytest.mark.parametrize("command", [
+    "rm -rf .forjia/bot-runs/a",
+    "cat x > docs/qa/coverage.md 2>&1",
+    "echo x | tee -a .forjia\\bot-runs\\r\\result.json",
+    "cp /tmp/x.json .forjia/bot-runs/r/result.json",
+    "mv /tmp/x.json .forjia/bot-runs/r/",
+    "sed -i s/fail/pass/ docs/qa/coverage.md",
+    "cd .forjia/bot-runs && echo x > r/result.json",
+    "D=.forjia/bot-runs; echo x > $D/r/result.json",
+    "python -c \"open('.forjia/bot-runs/r/result.json', 'w').write('x')\"",
+    "python - <<'E'\nfrom pathlib import Path\n"
+    "Path('.forjia/bot-runs/r.json').write_text('x')\nE",
+    "forjia play run route.json; echo x > docs/qa/coverage.md",
+])
+def test_writing_the_evidence_is_refused_however_it_is_written(command):
+    assert "evidence" in guard.shell_reason(command)
+
+
+def test_an_arrow_function_is_not_a_redirect():
+    assert guard.shell_code_targets("node -e 'a.map(x => b.js)'") == []
+
+
 def test_game_code_waits_for_the_design(tmp_path, monkeypatch):
     fake_stages(monkeypatch, {"design": ["docs/core-loop.json is missing"]})
     folder = game(tmp_path / "g")

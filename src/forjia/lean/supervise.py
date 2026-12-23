@@ -47,7 +47,7 @@ LOCK = "supervisor.lock"
 def plan_state(plan_path: Path) -> dict:
     try:
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError) as exc:
         raise BadInput(f"Cannot read {plan_path}: {exc}") from exc
     tasks = plan.get("tasks", []) if isinstance(plan, dict) else []
     finished = sum(1 for t in tasks if t.get("status") in FINISHED)
@@ -80,11 +80,20 @@ def _lock(state: Path) -> Path:
     return lock
 
 
+def _last_session(logs: Path) -> int:
+    """The highest session number already logged: a second supervise keeps the first's logs."""
+    numbers = [int(p.stem.removeprefix("session-")) for p in logs.glob("session-*.log")
+               if p.stem.removeprefix("session-").isdigit()]
+    return max(numbers, default=0)
+
+
 def _alive(pid: int) -> bool:
     if sys.platform == "win32":
         return _alive_windows(pid)
     try:
         os.kill(pid, 0)
+    except PermissionError:  # it runs, under another user
+        return True
     except (OSError, SystemError):
         return False
     return True
@@ -125,7 +134,8 @@ def supervise(host: str | None, command: list[str], max_sessions: int = 20, stal
         raise BadInput("No .forjia/plan.json yet: start the run with gamedev-start, then "
                        "supervise it.")
     argv = command_for(host, command, prompt)
-    if not which(argv[0]):
+    program = which(argv[0])
+    if not program:
         raise ToolMissing(argv[0], "Install the agent's command line and sign in once.",
                           "run the agent without a window")
     start = plan_state(plan_path)
@@ -135,12 +145,14 @@ def supervise(host: str | None, command: list[str], max_sessions: int = 20, stal
                   {"command": argv, "plan": start, "dry_run": True})
     if start["complete"]:
         return ok("The plan is already complete; nothing to resume.", {"plan": start})
+    argv[0] = program  # Windows does not find .cmd shims (npm's claude.cmd) by bare name
     lock = _lock(state)
+    earlier = _last_session(state / "logs")
     sessions, idle, pause = [], 0, FIRST_PAUSE_S
     try:
         for number in range(1, max_sessions + 1):
             before = plan_state(plan_path)
-            log_path = state / "logs" / f"session-{number}.log"
+            log_path = state / "logs" / f"session-{earlier + number}.log"
             log_path.parent.mkdir(parents=True, exist_ok=True)
             began = time.monotonic()
             with log_path.open("w", encoding="utf-8", errors="replace") as log:
@@ -151,7 +163,7 @@ def supervise(host: str | None, command: list[str], max_sessions: int = 20, stal
                 except subprocess.TimeoutExpired:
                     code = -1
             after = plan_state(plan_path)
-            record = {"session": number, "exit_code": code,
+            record = {"session": earlier + number, "exit_code": code,
                       "minutes": round((time.monotonic() - began) / 60, 1),
                       "finished_before": before["finished"], "finished_after": after["finished"],
                       "total": after["total"], "log": str(log_path),

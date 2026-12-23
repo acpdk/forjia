@@ -42,7 +42,7 @@ def weighted(entry: dict) -> float:
 def _read_json(path: Path) -> dict:
     try:
         return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-    except json.JSONDecodeError as exc:
+    except ValueError as exc:
         raise BadInput(f"{path} is not valid JSON: {exc}") from exc
 
 
@@ -56,7 +56,7 @@ def entries(folder: Path) -> list[dict]:
             continue
         try:
             found.append(json.loads(line))
-        except json.JSONDecodeError as exc:
+        except ValueError as exc:
             raise BadInput(f"{LOG_FILE} line {number} is not JSON: {exc}") from exc
     return found
 

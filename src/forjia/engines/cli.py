@@ -59,7 +59,7 @@ def _actions(raw: str | None):
     text = Path(raw).read_text(encoding="utf-8") if Path(raw).is_file() else raw
     try:
         return json.loads(text)
-    except json.JSONDecodeError as exc:
+    except ValueError as exc:
         raise BadInput(f"--actions is not valid JSON: {exc}") from exc
 
 

@@ -281,3 +281,48 @@ console.log(JSON.stringify([30, 60, 75, 144, 240, 1000].map(rate)));
     rates = json.loads(result.stdout)
     assert rates[0] == 30 and rates[1] == 60
     assert all(55 < rate <= 61 for rate in rates[2:]), rates
+
+
+@pytest.mark.parametrize("out", ["src", "public", "src/scenes", ".", "..", "tools", "MINE"])
+def test_a_build_never_empties_a_folder_that_is_not_a_build(game, forjia, tmp_path, out):
+    # Vite empties its output folder first: `--out src` deleted the game.
+    mine = tmp_path / "mine"
+    mine.mkdir()
+    (mine / "thesis.txt").write_text("years of work", encoding="utf-8")
+    for extra in ([], ["--dry-run"]):
+        code, envelope = engine(forjia, game, "build", "--out", mine if out == "MINE" else out,
+                                *extra)
+        assert code == EXIT_BAD_INPUT and "empties its output folder" in envelope["summary"]
+    assert (mine / "thesis.txt").is_file() and (game / "src/main.js").is_file()
+
+
+def test_a_build_replaces_an_earlier_build_or_an_empty_folder(game, forjia, tmp_path):
+    old, empty = tmp_path / "old", tmp_path / "empty"
+    (old / "assets").mkdir(parents=True)
+    (old / "index.html").write_text("<html>", encoding="utf-8")
+    empty.mkdir()
+    (game / "dist").mkdir()
+    (game / "dist" / "notes.txt").write_text("x", encoding="utf-8")
+    for out in (old, empty, tmp_path / "new", "dist", "builds/web"):
+        code, _ = engine(forjia, game, "build", "--out", out, "--dry-run")
+        assert code == 0, out
+
+
+@needs_node
+def test_a_scene_left_frees_the_graphics_card(game):
+    runtime = (game / "src/forjia/runtime.js").read_text(encoding="utf-8")
+    assert "if (left) disposeScene(left);" in runtime
+    start = runtime.index("function disposeScene")
+    code = runtime[start:runtime.index("\n}\n", start) + 3] + """
+const freed = [];
+const thing = (name, more = {}) => ({ dispose: () => freed.push(name), ...more });
+const map = thing('map', { isTexture: true });
+const target = thing('target', { isTexture: true, isRenderTargetTexture: true });
+const material = [thing('a', { map }), thing('b', { target })];
+const nodes = [{ geometry: thing('geometry'), material }, thing('light'), {}];
+const scene = { dispose: () => freed.push('scene'), traverse: (f) => [scene, ...nodes].forEach(f) };
+disposeScene(scene);
+console.log(freed.join(' '));
+"""
+    result = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=False)
+    assert result.stdout.strip() == "geometry map a b light", result.stderr

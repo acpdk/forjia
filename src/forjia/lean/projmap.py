@@ -90,7 +90,9 @@ def walk(root: Path):
     for folder, dirs, files in os.walk(root):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith("."))
         for name in sorted(files):
-            yield Path(folder) / name
+            path = Path(folder) / name
+            if path.is_file():  # not a broken link, a pipe or a socket
+                yield path
 
 
 def entry(path: Path, root: Path, stat: os.stat_result) -> dict:
@@ -153,7 +155,7 @@ def project_map(path: str | None = None, full: bool = False, find_text: str | No
     if out.is_file():
         try:
             previous = json.loads(out.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
+        except ValueError:
             previous = {}
     files, refreshed = build(root.resolve(), previous)
     document = {"version": VERSION, "root": str(root), **summary(files), "files": files}

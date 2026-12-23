@@ -11,6 +11,8 @@ from pathlib import Path
 from forjia.env.system import os_name
 
 SKILL_FILE = "SKILL.md"
+CACHE_DIR = "__pycache__"  # Python writes it beside a skill's scripts when one runs
+CACHES = shutil.ignore_patterns(CACHE_DIR)
 
 
 @dataclass
@@ -41,12 +43,12 @@ def place(source: Path, dest: Path, copy: bool, owned: bool, dry_run: bool) -> L
         return LinkResult("linked" if not copy else "copied", dest, mode)
     dest.parent.mkdir(parents=True, exist_ok=True)
     if copy:
-        shutil.copytree(source, dest)
+        shutil.copytree(source, dest, ignore=CACHES)
         return LinkResult("copied", dest, "copy")
     try:
         os.symlink(source, dest, target_is_directory=True)
     except OSError as exc:
-        shutil.copytree(source, dest)
+        shutil.copytree(source, dest, ignore=CACHES)
         note = "" if os_name() == "windows" else f" ({exc})"
         return LinkResult("copied", dest, "copy",
                           f"Symlinks are not available here{note}; copied {dest.name} instead. "
@@ -70,11 +72,15 @@ def _existing(source: Path, dest: Path, copy: bool, owned: bool, dry_run: bool) 
     return LinkResult("refreshed", dest, "copy" if copy else "symlink")
 
 
-def tree_hash(folder: Path) -> str:
+def tree_hash(folder: Path, caches: bool = False) -> str:
     """SHA-256 over every entry's relative path and content, in sorted order: file bytes,
-    symlink targets and empty folders all count, so any edit changes the hash."""
+    symlink targets and empty folders all count, so any edit changes the hash. Python's cache
+    folders are left out: running a skill's script is not an edit. `caches` counts them, as
+    older manifests did."""
     digest = hashlib.sha256()
     for path in sorted(folder.rglob("*")):
+        if not caches and CACHE_DIR in path.relative_to(folder).parts:
+            continue
         name = path.relative_to(folder).as_posix().encode("utf-8")
         if path.is_symlink():
             digest.update(b"L" + name + b"\0" + os.readlink(path).encode("utf-8") + b"\0")
@@ -99,7 +105,7 @@ def edited_copy(dest: Path, entry: dict) -> bool:
         if not source.is_dir():
             return True
         expected = tree_hash(source)
-    return tree_hash(dest) != expected
+    return expected not in (tree_hash(dest), tree_hash(dest, caches=True))
 
 
 def remove(dest: Path) -> None:

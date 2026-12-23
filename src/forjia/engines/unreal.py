@@ -117,8 +117,9 @@ class UnrealBackend(EngineBackend):
         args = [editor, str(self._uproject()), f"-ExecCmds=Automation RunTests {suite};Quit",
                 "-TestExit=Automation Test Queue Empty", f"-ReportExportPath={report}",
                 *HEADLESS]
-        envelope = run_checked(args, TEST_TIMEOUT_S, "unreal-test", f"Tests '{suite}' passed.")
         index = report / "index.json"
+        index.unlink(missing_ok=True)  # the last run's counts are not this run's
+        envelope = run_checked(args, TEST_TIMEOUT_S, "unreal-test", f"Tests '{suite}' passed.")
         if index.is_file():
             summary = json.loads(index.read_text(encoding="utf-8-sig"))
             envelope.data.update({"passed": summary.get("succeeded"),
@@ -131,7 +132,8 @@ class UnrealBackend(EngineBackend):
         root = editor.parents[3]
         uat = root / "Engine" / "Build" / "BatchFiles" / UAT[os_name()]
         platform = PLATFORMS.get(p.get("platform") or os_name(), p.get("platform"))
-        out = Path(p.get("out") or self._uproject().parent / "Build")
+        out = Path(p.get("out") or "Build")
+        out = out if out.is_absolute() else self._uproject().parent / out
         config = UNREAL_CONFIGS.get((p.get("configuration") or "shipping").lower())
         if not config:
             raise BadInput(f"Unknown configuration '{p.get('configuration')}'.",

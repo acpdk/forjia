@@ -63,7 +63,7 @@ import game_tech
 import task_gate
 import work_order
 from engine_skills import content_root, owned_paths
-from plan_schedule import FINISHED, InputError, batch, critical_path, cycle, normal, ready
+from plan_schedule import FINISHED, InputError, bad_owned, batch, critical_path, cycle, ready, waits
 from run_models import (
     BUDGETS,
     GUIDES,
@@ -144,7 +144,6 @@ DEFAULT_LEVELS = {"jam": 1, "indie": 5, "aa": 12, "aaa": 30}  # common practice
 DEFAULT_EFFORT = {"jam": "arcade", "indie": "overdrive", "aa": "insane", "aaa": "ultra"}
 VISUAL_TARGETS = ("aaa",)  # the brief's visual_target; absent means no target beyond the style
 ATTEMPTS = {"max": 4, "balanced": 3, "min": 2}  # common practice: fewer rounds spend less
-DRIVE_RE = re.compile(r"^[A-Za-z]:")
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -773,12 +772,6 @@ def polish_plan(plan: dict, brief: dict, template: dict, effort: str) -> dict:
 # ---------------------------------------------------------------- check
 
 
-def bad_owned(path: str) -> bool:
-    flat = path.replace("\\", "/")
-    return (flat.startswith("/") or DRIVE_RE.match(flat) is not None
-            or ".." in flat.split("/") or normal(flat) in (".", ""))
-
-
 def later_phase(dep: dict, task: dict) -> bool:
     phases = (dep.get("phase"), task.get("phase"))
     return all(p in PHASES for p in phases) and \
@@ -851,7 +844,7 @@ def plan_problems(plan) -> tuple[list[str], list[str]]:
     loop = cycle(tasks)
     if loop:
         problems.append("dependency cycle: " + " -> ".join(loop))
-    present = {t.get("phase") for t in tasks.values()}
+    present = [t.get("phase") for t in tasks.values()]
     small = plan.get("deliverable") in SMALL
     missing = [p for p in (("setup", "design", "release") if small else PHASES)
                if p not in present]
@@ -899,6 +892,8 @@ def set_status(plan: dict, tid: str, status: str, note: str | None,
         raise InputError(f"task {tid} is essential (the game is not finished without it): "
                          f"never cut it; add a smaller version with `add --replaces {tid}` "
                          "first, then skip it")
+    if status == "doing" and task_gate.enforced(plan) and (why := waits(plan, task)):
+        raise InputError(f"task {tid} cannot start yet: " + "; ".join(why))
     if status == "done" and current == "review" and not text(note):
         raise InputError(f"task {tid}: 'done' needs --note naming the evidence that passed")
     if current == "failed" and status == "todo":
@@ -924,12 +919,12 @@ def add_task(plan: dict, raw: str, replaces: str | None = None,
         raise InputError(f"--task is not valid JSON: {exc}") from exc
     if not isinstance(task, dict):
         raise InputError("--task must be a JSON object")
-    task.setdefault("status", "todo")
-    task.setdefault("attempts", 0)
-    task.setdefault("notes", [])
-    task.setdefault("human", False)
-    task.setdefault("essential", False)
-    for key in ("skills", "owns", "depends", "accept"):
+    if task.get("status", "todo") != "todo" or task.get("attempts") or task.get("verdicts"):
+        raise InputError("a new task starts as 'todo', with no attempts and no verdicts")
+    for key, value in (("status", "todo"), ("attempts", 0), ("human", False),
+                       ("essential", False)):
+        task.setdefault(key, value)
+    for key in ("skills", "owns", "depends", "accept", "notes"):
         task.setdefault(key, [])
     if task.get("role") == "programmer" and isinstance(task["skills"], list):
         task["skills"] = code_gate.with_code_skill(task["skills"])
@@ -1486,12 +1481,13 @@ def main(argv: list[str] | None = None) -> int:
         args.max = 1
     try:
         return run(args)
-    except InputError as exc:
+    except (InputError, AttributeError, LookupError, RecursionError, TypeError) as exc:
+        said = exc if isinstance(exc, InputError) else f"bad input: {type(exc).__name__}: {exc}"
         if args.json:
-            print(json.dumps({"ok": False, "summary": str(exc), "data": {}, "warnings": [],
+            print(json.dumps({"ok": False, "summary": str(said), "data": {}, "warnings": [],
                               "next": None}, ensure_ascii=False))
         else:
-            print(f"error: {exc}", file=sys.stderr)
+            print(f"error: {said}", file=sys.stderr)
         return 2
 
 

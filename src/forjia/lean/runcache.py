@@ -1,6 +1,7 @@
 """`forjia cache run`: skip a check whose inputs and command have not changed since it passed.
 
-The key is the command plus the content hash of every input file. A passing run stores its
+The key is the command plus the content hash of every input file and of every script the
+command names, so an updated check runs again. A passing run stores its
 exit code and output under `.forjia/cache/runs/<tag>.json`; the next call with the same key
 returns the stored result without running anything (`data.cached: true`). A failing run is
 never stored, so a failure is always re-checked. --force runs anyway. CLI only: it runs a
@@ -23,6 +24,7 @@ from forjia.locations import STATE_DIR_NAME, cache_dir
 from forjia.proc import run
 
 TAG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
+SCRIPT_EXT = {".py", ".js", ".mjs", ".cjs", ".ts", ".sh", ".ps1", ".bat", ".cmd", ".gd"}
 TAIL_CHARS = 2000
 DEFAULT_TIMEOUT_S = 1800
 
@@ -44,15 +46,32 @@ def input_files(paths: list[str]) -> list[Path]:
 
 def run_key(command: list[str], files: list[Path]) -> str:
     digest = hashlib.sha256("\0".join(command).encode())
+    files = [*files, *(Path(part) for part in command[1:] if _is_script(part))]
     for path in sorted(files, key=lambda p: p.as_posix()):
         digest.update(f"\n{path.as_posix()}={file_hash(path)}".encode())
     return digest.hexdigest()
 
 
+def _is_script(part: str) -> bool:
+    try:
+        return Path(part).suffix.lower() in SCRIPT_EXT and Path(part).is_file()
+    except (OSError, ValueError):  # a long text argument is no path
+        return False
+
+
+def _stored(store: Path) -> dict:
+    """The last pass of a tag; a damaged file counts as no pass."""
+    try:
+        value = json.loads(store.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return value if isinstance(value, dict) else {}
+
+
 def _envelope_of(stdout: str) -> dict | None:
     try:
         value = json.loads(stdout)
-    except (json.JSONDecodeError, ValueError):
+    except ValueError:
         return None
     return value if isinstance(value, dict) and {"ok", "summary"} <= set(value) else None
 
@@ -69,7 +88,7 @@ def cached_run(tag: str, inputs: list[str], command: list[str], force: bool = Fa
     files = input_files(inputs)
     key = run_key(command, files)
     store = cache_dir() / "runs" / f"{tag}.json"
-    stored = json.loads(store.read_text(encoding="utf-8")) if store.is_file() else {}
+    stored = _stored(store)
     if stored.get("key") == key and not force:
         return ok(f"Skipped '{tag}': its {len(files)} inputs and command are unchanged since it "
                   f"passed at {stored.get('time')}.",
@@ -100,10 +119,8 @@ def status() -> Envelope:
     folder = cache_dir() / "runs"
     entries = []
     for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
-        try:
-            stored = json.loads(path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            continue
-        entries.append({"tag": path.stem, "passed_at": stored.get("time")})
+        stored = _stored(path)
+        if stored:
+            entries.append({"tag": path.stem, "passed_at": stored.get("time")})
     return ok(f"{len(entries)} cached checks in {STATE_DIR_NAME}/cache/runs.",
               {"checks": entries})

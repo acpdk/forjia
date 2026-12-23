@@ -477,3 +477,32 @@ def test_an_edited_copy_or_foreign_link_of_a_removed_skill_stays(agents_home, fo
     (root / "beta").symlink_to(other)
     forjia(*args)
     assert (root / "beta").resolve() == other.resolve()
+
+
+def test_a_copy_whose_scripts_ran_is_still_refreshed(agents_home, forjia):
+    # Python leaves __pycache__ beside a script it runs: that is not an edit by the person.
+    home, source = agents_home
+    (source / "alpha" / "scripts" / "__pycache__").mkdir(parents=True)
+    (source / "alpha" / "scripts" / "__pycache__" / "x.pyc").write_bytes(b"0")
+    flags = ("install", "--agents", "codex", "--source", source, "--copy", "--no-mcp")
+    assert forjia(*flags)[0] == 0
+    alpha = home / ".agents" / "skills" / "alpha"
+    assert not (alpha / "scripts" / "__pycache__").exists()
+    (alpha / "scripts" / "__pycache__").mkdir(parents=True)
+    (alpha / "scripts" / "__pycache__" / "check.pyc").write_bytes(b"1")
+    text = (source / "alpha" / "SKILL.md").read_text(encoding="utf-8") + "\nA new rule.\n"
+    (source / "alpha" / "SKILL.md").write_text(text, encoding="utf-8")
+    code, envelope = forjia(*flags)
+    assert code == 0 and "kept-edited" not in envelope["data"]["agents"]["codex"]["skills"]
+    assert "A new rule." in (alpha / "SKILL.md").read_text(encoding="utf-8")
+    forjia("uninstall")
+    assert not alpha.exists()
+
+
+def test_uninstall_refuses_an_agent_it_does_not_know(agents_home, forjia):
+    _, source = agents_home
+    forjia("install", "--agents", "codex", "--source", source, "--no-mcp")
+    code, envelope = forjia("uninstall", "--agents", "codx")
+    assert code == 2 and "codx" in envelope["summary"]
+    code, envelope = forjia("uninstall", "--agents", "codex, claude-code")
+    assert code == 0 and envelope["data"]["removed"]
