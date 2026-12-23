@@ -4,8 +4,9 @@ This repository is the ForjIA skills and the `forjia` toolkit. These rules are f
 change this repository, not for agents making a game with it.
 
 - **No personal data.** Never write names, emails, user names, machine names, home paths or
-  private repository names into skills, docs, tests or commit messages. Examples use fictional
-  games (for example "Lantern Keeper") and generic paths.
+  private repository names into skills, docs, tests or commit messages. Examples use generic
+  paths and placeholders (`<game name>`), never an invented game: a model copies it. What a skill
+  teaches about games comes from shipped games, with their source.
 - **Skills follow [docs/AUTHORING.md](docs/AUTHORING.md).** Run `uv run forjia skills validate
   --strict` after any change under `skills/`.
 - **Vendored skills** (`source: upstream@...` in `catalog.yaml`) keep upstream's text; record any

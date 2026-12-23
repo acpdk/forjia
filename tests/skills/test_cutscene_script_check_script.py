@@ -4,8 +4,9 @@ import sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[2] / "skills" / "cutscene-script"
+CRAFT = Path(__file__).resolve().parents[1] / "fixtures" / "craft"
 SCRIPT = SKILL / "scripts" / "check_script.py"
-LINES = SKILL.parents[0] / "dialogue-writing" / "assets" / "line-table.csv"
+LINES = Path(__file__).resolve().parents[1] / "fixtures" / "craft" / "line-table.csv"
 
 
 def run(path, *extra):
@@ -15,7 +16,7 @@ def run(path, *extra):
 
 
 def test_bundled_script_passes_against_the_line_table():
-    code, out = run(SKILL / "assets" / "scene.fountain", "--lines", LINES)
+    code, out = run(CRAFT / "scene.fountain", "--lines", LINES)
     assert code == 0, out
     assert out["data"]["scenes"] == 2 and out["data"]["lines"] == 3
 

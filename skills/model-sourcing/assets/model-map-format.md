@@ -5,7 +5,7 @@
 
 ```json
 {"models": [
-   {"id": "keeper", "role": "player", "model": "characters/keeper/keeper.glb",
+   {"id": "player", "role": "player", "model": "characters/player/player.glb",
     "source": "generated",
     "tool": "make_model.py humanoid --height 1.55 --head 1.5 --top hood --seed 3",
     "tried": ["cc0: no CC0 character fits the bible's hooded fisherfolk",

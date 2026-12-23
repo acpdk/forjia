@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[2] / "skills" / "dialogue-writing"
+CRAFT = Path(__file__).resolve().parents[1] / "fixtures" / "craft"
 SCRIPT = SKILL / "scripts" / "check_lines.py"
 
 
@@ -14,7 +15,7 @@ def run(path, *extra):
 
 
 def test_bundled_table_passes():
-    code, out = run(SKILL / "assets" / "line-table.csv")
+    code, out = run(CRAFT / "line-table.csv")
     assert code == 0, out
 
 

@@ -1,5 +1,5 @@
 {
-  "game": "Lantern Keeper",
+  "game": "Your Game",
   "schema_version": 1,
   "motion_effects": ["camera_shake", "motion_blur", "head_bob"],
   "tabs": [

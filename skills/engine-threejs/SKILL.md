@@ -70,7 +70,7 @@ bot run stands in for the person.
 
 | User says | Operation | Command |
 |---|---|---|
-| "Start a new game" | project.create | `forjia engine project.create --engine threejs --path . --name lantern-keeper --template 3d --version r187` |
+| "Start a new game" | project.create | `forjia engine project.create --engine threejs --path . --name your-game --template 3d --version r187` |
 | "What's in the project?" | project.info | `forjia engine project.info` |
 | "Use this model/texture/sound" | asset.import | `forjia engine asset.import --file hero.glb` (to `src/assets/models/`) |
 | "Make a level" | scene.create | `forjia engine scene.create --name level-01 --kind 3d` |

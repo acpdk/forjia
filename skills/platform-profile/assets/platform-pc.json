@@ -29,12 +29,12 @@
             "gamepad": "right stick with aim assist"
           },
           {
-            "action": "throw-lantern",
+            "action": "main-action",
             "keyboard_mouse": "left click",
             "gamepad": "right trigger"
           },
           {
-            "action": "write-logbook",
+            "action": "second-action",
             "keyboard_mouse": "E",
             "gamepad": "X"
           },

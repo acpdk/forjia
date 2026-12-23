@@ -1,32 +1,32 @@
 {
-  "themes": ["trust", "the cost of progress"],
+  "themes": ["<a theme of the story bible>"],
   "quests": [
     {
-      "id": "q_main_01",
+      "id": "<q_main_01>",
       "kind": "main",
-      "title": "The Silent Ferry",
-      "giver": "Harbour master",
+      "title": "<title>",
+      "giver": "<a character who wants something>",
       "requires": [],
-      "theme": "trust",
-      "reward": "Ferry access to the north shore",
-      "journal": "The ferryman has not crossed in three days. The harbour master wants to know why.",
+      "theme": "<one of themes>",
+      "reward": "<something that changes play or the story>",
+      "journal": "<who asked, what they want and why now, in the journal's voice>",
       "objectives": [
-        {"text": "Find the ferryman at the docks", "marker": true},
-        {"text": "Ask the fishers what they saw", "marker": false}
+        {"text": "<verb + target + place>", "marker": true},
+        {"text": "<verb + target the player finds alone>", "marker": false}
       ]
     },
     {
-      "id": "q_side_mill",
+      "id": "<q_side_01>",
       "kind": "side",
-      "title": "Grinding Stones",
-      "giver": "Miller",
-      "requires": ["q_main_01"],
-      "theme": "the cost of progress",
-      "reward": "Cheaper bread at the mill; the miller's view of the new dam",
-      "journal": "The new dam starves the mill wheel. The miller asks me to see the dam for myself.",
+      "title": "<title>",
+      "giver": "<character>",
+      "requires": ["<q_main_01>"],
+      "theme": "<one of themes>",
+      "reward": "<reward>",
+      "journal": "<journal entry>",
       "objectives": [
-        {"text": "Inspect the dam sluice", "marker": true},
-        {"text": "Choose: open the sluice or leave it shut", "marker": false}
+        {"text": "<verb + target + place>", "marker": true},
+        {"text": "<a choice with two honest sides>", "marker": false}
       ]
     }
   ]

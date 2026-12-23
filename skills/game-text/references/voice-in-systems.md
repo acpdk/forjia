@@ -17,9 +17,9 @@ nothing.
 
 ## Per kind
 
-- **Prompt and tutorial**: action token first (`{lamp} to raise the lantern.`), one instruction,
+- **Prompt and tutorial**: action token first (`{jump} to jump.`), one instruction,
   then at most one reason. Teach by doing; the prompt disappears when the player does it.
-- **Objective**: a verb and a target the player can find ("Find the ferryman"), at most 80
+- **Objective**: a verb and a target the player can find ("Find the engineer"), at most 80
   characters. Never a riddle: the mystery goes in the quest log, not in the objective.
 - **Quest log**: who asked, what they want, what the hero knows so far, written in the hero's or
   the journal's voice; updated after each step so a returning player can resume.
@@ -35,10 +35,10 @@ nothing.
 
 | Kind | Before | After |
 |---|---|---|
-| prompt | Press E to interact with the lantern in order to light it | {lamp} to light the lantern. |
-| objective | Discover the truth behind the mysterious disappearance | Find the ferryman |
-| item_desc | A wick. Used for lanterns. +20% burn time. | Burns 20% longer. The keeper before you swore by it; the keeper before him swore at it. |
-| quest_log | Go to the cabin. | The harbour master keeps glancing at the old cabin. Whatever stopped the ferry, he has seen it. |
+| prompt | Press E to interact with the door in order to open it | {interact} to open the door. |
+| objective | Discover the truth behind the mysterious disappearance | Find the engineer |
+| item_desc | A tank. Used for the suit. +20% air. | Holds 20% more air, then one touch of voice: who made it, or who owned it before. |
+| quest_log | Go to the cabin. | Who asked, what they want and what is known so far: "The engineer will not go near the cabin. Ask what they saw there." |
 | error | Error 0x80004005: save failed | The game could not save. Check free space, then try again. |
 
 ## Humour in system text

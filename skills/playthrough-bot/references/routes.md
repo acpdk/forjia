@@ -30,15 +30,15 @@ that step, `note` is free text.
 
 | Step | Example | Does |
 |---|---|---|
-| `go` | `{"go": "npc:keeper"}`, `{"go": [12, 0, 4]}` | Walks to a target id from `forjia_targets()` or a position, steering with the move controls. |
-| `talk` | `{"talk": "npc:keeper"}` | Walks there, presses `interact`, and keeps pressing while `dialogue.open` is true. |
+| `go` | `{"go": "npc:guide"}`, `{"go": [12, 0, 4]}` | Walks to a target id from `forjia_targets()` or a position, steering with the move controls. |
+| `talk` | `{"talk": "npc:guide"}` | Walks there, presses `interact`, and keeps pressing while `dialogue.open` is true. |
 | `press` | `{"press": "jump"}` | Taps a control for one tick. |
 | `hold` | `{"hold": ["move_right", 1.5]}` | Holds a control for that many seconds (runs, charged jumps). A list holds several at once: `{"hold": [["move_right", "jump"], 0.4]}` is a running jump. |
 | `sequence` | `{"sequence": [[["right"], 0.4], [["right", "jump"], 0.3], [["right"], 0.5]]}` | Holds one after another without letting go between them: `right` stays down through the jump. `[[], 0.2]` lets go of everything. Use it for action games and to replay recorded input; two `hold` steps release every control for a tick in between. |
 | `smooth` | `{"smooth": [["right"], 1.0]}` | Browser games: holds the controls with the uneven frame times of real screens and fails when the player trembles (the speed at which it is drawn jumps between frames). Give it a clear, flat stretch; one per game is enough. |
 | `wait` | `{"wait": {"door.open": true}, "timeout_s": 10}` | Waits for state (a cutscene, an elevator); stuck if it never comes. |
-| `expect` | `{"expect": {"quest.keeper": "done"}}` | The state must already hold; otherwise the run fails at that step. |
-| `capture` | `{"capture": "after-keeper"}` | Saves `captures/after-keeper.png` (needs `--render`). |
+| `expect` | `{"expect": {"quest.guide": "done"}}` | The state must already hold; otherwise the run fails at that step. |
+| `capture` | `{"capture": "after-guide"}` | Saves `captures/after-guide.png` (needs `--render`). |
 | `explore` | `{"explore": {"talk": ["npc:*"], "skip": ["item:decor*"]}}` | Visits every target nearest first, talks to those matching `talk`; lists the unreachable ones. |
 
 ## Policies
@@ -59,9 +59,9 @@ Only `scripted` and `explore` runs count in `forjia play check`.
  "controls": {"move": ["move_left", "move_right", "move_forward", "move_back"],
               "interact": "interact", "jump": "jump"},
  "goal": {"level.complete": true}, "reach": 1.2,
- "steps": [{"talk": "npc:ferryman"}, {"expect": {"quest.oar": "given"}},
+ "steps": [{"talk": "npc:guide"}, {"expect": {"quest.key": "given"}},
            {"go": "item:oar"}, {"press": "interact"}, {"expect": {"inventory.oar": true}},
-           {"talk": "npc:ferryman"}, {"wait": {"boat.arrived": true}, "timeout_s": 40},
+           {"talk": "npc:guide"}, {"wait": {"lift.arrived": true}, "timeout_s": 40},
            {"go": "exit:far-shore"}]}
 ```
 

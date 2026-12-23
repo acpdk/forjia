@@ -1,5 +1,5 @@
 {
-  "game": "Lantern Keeper",
+  "game": "Your Game",
   "platforms": ["pc", "steamdeck", "xbox"],
   "online": false,
   "boot": "boot",
@@ -91,7 +91,7 @@
       "id": "gameplay", "kind": "gameplay",
       "items": [
         {"id": "pause", "label": "Start / Esc", "to": "pause"},
-        {"id": "defeated", "label": "(event) lantern goes out", "to": "game_over"}
+        {"id": "defeated", "label": "(event) player defeated", "to": "game_over"}
       ]
     },
     {

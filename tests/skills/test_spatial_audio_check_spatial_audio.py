@@ -116,11 +116,11 @@ def test_reverb_duplicate_ids_and_no_default(tmp_path):
     spec = spec_copy()
     zones = spec["reverb"]["zones"]
     zones[0]["default"] = False
-    zones[2]["id"] = "lighthouse_stairs"
+    zones[2]["id"] = "stairwell"
     code, result = check(tmp_path, spec)
     text = problems_of(result)
     assert code == 1
-    assert "zone id 'lighthouse_stairs' is used twice" in text
+    assert "zone id 'stairwell' is used twice" in text
     assert "no zone has \"default\": true" in text
 
 

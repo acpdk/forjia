@@ -49,9 +49,9 @@ basic shapes only).
 For each voiced line in one language folder:
 
 ```bash
-printf '%s\n' "The lamp went dark at midnight." > /tmp/keeper.intro.001.txt
-rhubarb -f json -d /tmp/keeper.intro.001.txt -o lipsync/en/keeper.intro.001.json \
-  audio/vo/en/keeper.intro.001.wav
+printf '%s\n' "The line exactly as recorded." > /tmp/npc.intro.001.txt
+rhubarb -f json -d /tmp/npc.intro.001.txt -o lipsync/en/npc.intro.001.json \
+  audio/vo/en/npc.intro.001.wav
 ```
 
 - Name output files by line id, one folder per language, beside the cue files.
@@ -85,7 +85,7 @@ speaker, start 0, end = the clip's duration. The engine shows the string-table t
 in the player's language while the clip plays.
 
 - One cue per clip is the simple case. Split a line too long for one subtitle into two line ids
-  and two clips (`keeper.intro.001_a`, `keeper.intro.001_b`), or let the engine split the text
+  and two clips (`npc.intro.001_a`, `npc.intro.001_b`), or let the engine split the text
   at a sentence break and divide the time in proportion to characters (common practice).
 - Unreal's Subtitles and Closed Captions plugin can end a subtitle when its sound finishes
   (`UseSoundDuration`), which matches these cues (Unreal Engine 5.9 documentation).

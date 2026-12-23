@@ -1,5 +1,5 @@
 {
-  "game": "Lantern Keeper",
+  "game": "Your Game",
   "mode": "3d",
   "camera_view": "third_person",
   "output": {"default": "speakers", "hrtf_option": true, "mono_option": true},
@@ -21,7 +21,7 @@
     "mode": "per_area",
     "zones": [
       {"id": "outdoors", "default": true, "preset": "open field", "fade_seconds": 1.0},
-      {"id": "lighthouse_stairs", "preset": "stone stairwell", "fade_seconds": 0.5},
+      {"id": "stairwell", "preset": "stone stairwell", "fade_seconds": 0.5},
       {"id": "cave", "preset": "large cave", "fade_seconds": 1.5}
     ]
   },

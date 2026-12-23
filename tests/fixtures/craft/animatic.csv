@@ -1,0 +1,7 @@
+scene,panel,shot,duration_s,image,dialogue,transition,audio,cut_reason,notes
+c01_ferry,1,1,4.0,panels/c01_01.png,,dissolve,fog horn; gulls,,Harbour in fog; the lighthouse barely visible
+c01_ferry,2,2,3.8,panels/c01_02.png,You're late. The light went out an hour ago.,cut,,harbour master turns to speak,Over the player's shoulder
+c01_ferry,3,3,2.5,panels/c01_03.png,Then I'd better hurry.,l-cut,,reaction to the news,Player answers; his line carries into the next shot
+c01_ferry,4,4,1.0,panels/c01_04a.png,,hold,footsteps on planks,,He walks off along the line of action
+c01_ferry,5,4,1.0,panels/c01_04b.png,,match-cut,,lamp swing matches the dark lighthouse,Key panel of the same move
+c01_ferry,6,5,2.2,panels/c01_05.png,,cut,music swells,,New side; blend to the gameplay camera

@@ -1,5 +1,5 @@
 {
-  "_about": "Arcade circuit for Lantern Keeper Rally: a closed centreline in metres. Copy to docs/tracks/<name>.json; checked by scripts/track_check.py.",
+  "_about": "Arcade circuit: a closed centreline in metres. Copy to docs/tracks/<name>.json; checked by scripts/track_check.py.",
   "points": [
     [290.0, 0.0],
     [276.4, 63.3],

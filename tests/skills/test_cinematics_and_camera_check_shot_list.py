@@ -15,7 +15,7 @@ def run(path):
 
 
 def test_bundled_list_passes():
-    code, out = run(SKILL / "assets" / "shot-list.csv")
+    code, out = run(Path(__file__).resolve().parents[1] / "fixtures/craft/shot-list.csv")
     assert code == 0, out
     assert out["data"]["shots"] == 5
 

@@ -2,20 +2,20 @@
   "start": "intro",
   "nodes": [
     {"id": "intro"},
-    {"id": "village_help", "sets": ["helped_village"]},
-    {"id": "village_ignore"},
-    {"id": "bottleneck_bridge"},
-    {"id": "duel"},
-    {"id": "ending_peace", "ending": true, "requires": ["helped_village"]},
-    {"id": "ending_alone", "ending": true, "requires": ["!helped_village"]}
+    {"id": "choice_a", "sets": ["chose_a"]},
+    {"id": "choice_b"},
+    {"id": "bottleneck"},
+    {"id": "climax"},
+    {"id": "ending_a", "ending": true, "requires": ["chose_a"]},
+    {"id": "ending_b", "ending": true, "requires": ["!chose_a"]}
   ],
   "edges": [
-    ["intro", "village_help"],
-    ["intro", "village_ignore"],
-    ["village_help", "bottleneck_bridge"],
-    ["village_ignore", "bottleneck_bridge"],
-    ["bottleneck_bridge", "duel"],
-    ["duel", "ending_peace"],
-    ["duel", "ending_alone"]
+    ["intro", "choice_a"],
+    ["intro", "choice_b"],
+    ["choice_a", "bottleneck"],
+    ["choice_b", "bottleneck"],
+    ["bottleneck", "climax"],
+    ["climax", "ending_a"],
+    ["climax", "ending_b"]
   ]
 }

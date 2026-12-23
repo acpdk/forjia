@@ -54,7 +54,7 @@ long it stayed.
 
 | Field | Weak | Strong |
 |---|---|---|
-| `win.how` | "Survive as long as possible" | "Survive ten nights and board the ferry at dawn" |
+| `win.how` | "Survive as long as possible" | a real one, *Frostpunk*, "A New Home": keep the city alive until the storm has passed |
 | `arc.middle.what` | "More enemies" | "The bridge falls: the safe base is lost and the player must move" |
-| `endings[0].shows` | "A victory message" | "The ferry leaves; the lamps the player lit are still burning on the shore" |
+| `endings[0].shows` | "A victory message" | *Frostpunk*: a time-lapse of the city this player built, with the decisions they took |
 | `pieces[].cut` | "No time" | "Death is the end of this story, so nothing survives a run" |

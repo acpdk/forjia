@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from forjia.yamlio import load
+
 SKILLS = Path(__file__).resolve().parents[2] / "skills"
 BLANKS = {
     "mechanics-design/assets/mechanics-sheet.json": (
@@ -30,12 +32,27 @@ IDEA_SKILLS = ("game-soul", "gamedev-start", "mechanics-design", "level-design",
                "fun-review", "game-completion", "design-pillars", "design-lessons",
                "game-orchestrator", "decision-cards", "game-sheet-template", "narrative-structure",
                "worldbuilding-and-story")
+CRAFT = {
+    "dialogue-writing/assets/line-table.csv": ("dialogue-writing/scripts/check_lines.py",),
+    "game-text/assets/game-text.csv": ("game-text/scripts/check_game_text.py",),
+    "voice-and-dialogue-audio/assets/vo-lines.csv": (
+        "voice-and-dialogue-audio/scripts/check_vo_lines.py",),
+    "quest-design/assets/quest-sheet.json": ("quest-design/scripts/check_quests.py",),
+    "color-theory/assets/palette.json": ("color-theory/scripts/palette_check.py",),
+    "set-dressing/assets/dressing.json": ("set-dressing/scripts/dress_place.py", "place"),
+    "storyboard-and-previs/assets/animatic.csv": (
+        "storyboard-and-previs/scripts/animatic_check.py",),
+    "ux-onboarding/assets/onboarding-plan.csv": ("ux-onboarding/scripts/check_onboarding.py",),
+    "cinematics-and-camera/assets/shot-list.csv": (
+        "cinematics-and-camera/scripts/check_shot_list.py",),
+    "store-listing/assets/listing.json": ("store-listing/scripts/check_listing.py",),
+}
 OLD_WORLD = re.compile(r"lantern|lighthouse|logbook|lamp oil|\bkeeper\b", re.IGNORECASE)
 
 
-@pytest.mark.parametrize("blank", BLANKS)
+@pytest.mark.parametrize("blank", [*BLANKS, *CRAFT])
 def test_an_unfilled_template_never_passes(blank):
-    script, *command = BLANKS[blank]
+    script, *command = {**BLANKS, **CRAFT}[blank]
     done = subprocess.run([sys.executable, str(SKILLS / script), *command, str(SKILLS / blank)],
                           capture_output=True, text=True, encoding="utf-8")
     assert done.returncode in (1, 2) and "Traceback" not in done.stderr, done.stdout + done.stderr
@@ -59,4 +76,15 @@ def test_the_invented_example_world_is_gone(skill):
     found = [f"{path.relative_to(SKILLS)}: {match[0]}" for path in (SKILLS / skill).rglob("*")
              if path.suffix in (".md", ".json", ".csv", ".py")
              for match in [OLD_WORLD.search(path.read_text(encoding="utf-8"))] if match]
+    assert not found
+
+
+def test_no_skill_of_ours_tells_the_invented_game():
+    catalog = load(SKILLS.parent / "catalog.yaml")["skills"]
+    world = re.compile(r"lantern keeper|harbou?r.?master|ferryman|\blogbook\b|npc:keeper",
+                       re.IGNORECASE)
+    found = [f"{path.relative_to(SKILLS)}: {match[0]}" for path in SKILLS.rglob("*")
+             if path.suffix in (".md", ".json", ".csv", ".py", ".fountain")
+             and catalog[path.relative_to(SKILLS).parts[0]]["source"] == "forjia"
+             for match in [world.search(path.read_text(encoding="utf-8"))] if match]
     assert not found

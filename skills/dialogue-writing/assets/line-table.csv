@@ -1,10 +1,6 @@
 id,speaker,text,context,duration_s
-ferry.intro.001,harbour_master,"Three days and not one crossing. Boats don't sit still for no reason.",First meeting at the docks; worried but proud,4.5
-ferry.intro.002,player,What did the ferryman say last?,Player choice A,
-ferry.intro.003,harbour_master,"""Fog's got teeth this year."" Then he went quiet.",Answer to choice A; quoting someone,3.5
-bark.guard.alert.01,guard,There! By the crates!,Combat bark; guard spots the player,1.5
-bark.guard.alert.02,guard,"Movement, west side!",Combat bark variation,1.5
-bark.guard.alert.03,guard,Light's moving. Get over here!,Combat bark variation; calls an ally
-bark.guard.hurt_low.01,guard,I can't hold the gate alone!,Bark when the guard is below a quarter health; tells the player he is weak
-bark.guard.hurt_low.02,guard,"Get the captain. Now!",Low-health variation
-bark.guard.hurt_low.03,guard,"Back, back! Fall back!",Low-health variation; he retreats
+<scene>.<part>.001,<character id>,<the line in this character's voice>,<who hears it and where; the emotion under it>,
+<scene>.<part>.002,player,<the choice as the player says it>,<Player choice A; the flag it sets>,
+bark.<character id>.<trigger>.01,<character id>,<a short line that tells the player something>,<Combat bark; what triggers it>,
+bark.<character id>.<trigger>.02,<character id>,<the same news in other words>,<Variation>,
+bark.<character id>.<trigger>.03,<character id>,<another variation>,<Variation>,

@@ -5,7 +5,7 @@ from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[2] / "skills" / "narrative-review"
 SCRIPT = SKILL / "scripts" / "narrative_review.py"
-LINES = SKILL.parents[0] / "dialogue-writing" / "assets" / "line-table.csv"
+LINES = Path(__file__).resolve().parents[1] / "fixtures" / "craft" / "line-table.csv"
 DIMENSIONS = ("voice", "subtext", "exposition", "brevity", "flow", "barks", "choices",
               "ludonarrative", "environment", "systems_text", "tone")
 

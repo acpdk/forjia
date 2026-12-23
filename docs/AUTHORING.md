@@ -97,6 +97,11 @@ check or update a number. How to tell the person what was done is one rule for e
   figure, say "common practice".
 - Version-sensitive facts go in a dated `Last verified` line in
   `references/skill-sources.md`.
+- No invented game: templates are blank (`<what to write here>`), and a lesson about games comes
+  from a shipped one with its source. Every new game drifts toward the example it reads. A filled
+  template that a test needs lives in `tests/fixtures/`.
+- A script that reads a file ends like the others: bad input is exit 2 with a message, never a
+  traceback (`tests/skills/test_malformed_input.py`).
 - Keep project data out: no personal names, machines, paths or private project details.
 - Say each rule once. A rule that every task needs lives in the role briefs or in one skill; the
   others name that skill.

@@ -6,7 +6,7 @@ localisation; fonts and scripts; right-to-left; formats; voice-over and subtitle
 ## Keys and context
 
 - Keys describe place and purpose, not content: `menu.main.play`, `hud.ammo.count`,
-  `quest.lighthouse.reward`. Changing the English text must not change the key.
+  `quest.q01.reward`. Changing the English text must not change the key.
 - One string per meaning: "Close" for a door and "Close" for a menu are two keys.
 - Context column: where it appears, who says it, tone, what each placeholder holds, and any length
   limit. Add a screenshot reference for UI strings.

@@ -68,12 +68,12 @@ A `pass` names the effect and what caused it. `n/a` for a menu, or before the ef
 
 ```json
 "verdicts": {
-  "pose": {"result": "fail", "where": "keeper, left arm", "note": "elbow bends backward in the lantern-raise frame"},
+  "pose": {"result": "fail", "where": "player, left arm", "note": "elbow bends backward in the raise-arm frame"},
   "proportions": {"result": "pass", "note": ""},
   "lighting": {"result": "pass", "note": "darker than concept on purpose: storm variant in the bible"},
   "style": {"result": "pass", "note": ""},
   "world": {"result": "pass", "note": "net rack, two boats, a stove with a pot, washing line"},
-  "effects": {"result": "fail", "where": "keeper's feet", "note": "runs through mud with no splash"}
+  "effects": {"result": "fail", "where": "player's feet", "note": "runs through mud with no splash"}
 }
 ```
 

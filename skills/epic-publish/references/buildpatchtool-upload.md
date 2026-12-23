@@ -10,7 +10,7 @@ pattern below names every argument the tool requires, so a missing one is easy t
 Keep `docs/stores/epic.md` in the game project. No secrets in it.
 
 ```markdown
-# Epic Games Store: Lantern Keeper
+# Epic Games Store: Your Game
 - Organization ID:            Product ID:
 - Artifacts: Windows = <ArtifactId>, Mac = <ArtifactId>
 - BuildPatchTool client: <ClientId> (secret in the EPIC_BPT_SECRET environment variable)
@@ -28,10 +28,10 @@ set EPIC_BPT_SECRET=<paste the client secret here, in this terminal only>
 BuildPatchTool.exe -OrganizationId="<org>" -ProductId="<product>" -ArtifactId="<artifact>" ^
   -ClientId="<client id>" -ClientSecretEnvVar="EPIC_BPT_SECRET" ^
   -mode=UploadBinary ^
-  -BuildRoot="C:\work\lantern-keeper\builds\windows" ^
-  -CloudDir="C:\work\bpt-cache\lantern-keeper" ^
+  -BuildRoot="C:\work\your-game\builds\windows" ^
+  -CloudDir="C:\work\bpt-cache\your-game" ^
   -BuildVersion="1.0.0-win64" ^
-  -AppLaunch="LanternKeeper.exe" ^
+  -AppLaunch="YourGame.exe" ^
   -AppArgs=""
 ```
 

@@ -2,13 +2,13 @@
 
 ## Contents
 
-- [Engine skills](#engine-skills): [Godot](#godot-skillsgodot-target-godot-48--read-after-projectgodot-is-detected) ·
-  [Unity](#unity-skillsunity-target-unity-67-lts--60007-existing-projects-63-lts) ·
-  [Unreal](#unreal-skillsunreal-target-ue-59) ·
-  [Web engines](#web-engines-skillsweb-engines--detected-from-packagejson--imports)
-- [Disciplines](#disciplines-skillsdisciplines--cross-engine-concepts)
-- [Genres](#genres-skillsgenres--whole-game-templates)
-- [Workflows](#workflows-skillsworkflows--process--shipping-engine-independent)
+- [Engine skills](#engine-skills): [Godot](#godot-skills-target-godot-48--read-after-projectgodot-is-detected) ·
+  [Unity](#unity-skills-target-unity-67-lts--60007-existing-projects-63-lts) ·
+  [Unreal](#unreal-skills-target-ue-59) ·
+  [Web engines](#web-engines-skills--detected-from-packagejson--imports)
+- [Disciplines](#disciplines-skills--cross-engine-concepts)
+- [Genres](#genres-skills--whole-game-templates)
+- [Workflows](#workflows-skills--process--shipping-engine-independent)
 - [Keyword traps with no owner](#keyword-traps-with-no-owner)
 - [Binding gaps](#binding-gaps-be-honest-do-not-fabricate-a-skill)
 

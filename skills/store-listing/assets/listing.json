@@ -1,12 +1,12 @@
 {
-  "game": "Lantern Keeper",
+  "game": "<game name>",
   "version": "1.0.0",
   "stores": {
     "play": {
-      "privacy_policy_url": "https://example.com/lantern-keeper/privacy",
+      "privacy_policy_url": "https://example.com/<game>/privacy",
       "text": {
-        "title": "Lantern Keeper",
-        "short_description": "Guide the last lantern through a drowned city before the tide returns.",
+        "title": "<game name>",
+        "short_description": "<what the player does and why it matters, in one sentence>",
         "full_description": "Write the full description here: the hook in the first line, then what the player does, then what makes it different. Up to 4,000 characters."
       },
       "images": {
@@ -17,15 +17,15 @@
       }
     },
     "apple": {
-      "privacy_policy_url": "https://example.com/lantern-keeper/privacy",
+      "privacy_policy_url": "https://example.com/<game>/privacy",
       "supports_ipad": true,
       "supports_mac": false,
       "text": {
-        "name": "Lantern Keeper",
-        "subtitle": "Light the drowned city",
+        "name": "<game name>",
+        "subtitle": "<verb and promise>",
         "promotional_text": "",
         "description": "Write the description here. Plain text, up to 4,000 characters.",
-        "keywords": "puzzle,tide,lantern,city,adventure",
+        "keywords": "<words players type, comma separated>",
         "whats_new": ""
       },
       "images": {
@@ -34,8 +34,8 @@
       }
     },
     "steam": {
-      "privacy_policy_url": "https://example.com/lantern-keeper/privacy",
-      "text": {"title": "Lantern Keeper"},
+      "privacy_policy_url": "https://example.com/<game>/privacy",
+      "text": {"title": "<game name>"},
       "images": {
         "header_capsule": "steam/header.png",
         "small_capsule": "steam/small.png",
@@ -46,8 +46,8 @@
       }
     },
     "epic": {
-      "privacy_policy_url": "https://example.com/lantern-keeper/privacy",
-      "text": {"title": "Lantern Keeper"},
+      "privacy_policy_url": "https://example.com/<game>/privacy",
+      "text": {"title": "<game name>"},
       "images": {}
     }
   }

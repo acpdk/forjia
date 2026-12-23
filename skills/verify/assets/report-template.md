@@ -3,7 +3,7 @@
 Said in the chat, in the person's language. Plain words first, details after. A report saved as a
 file is in English, for agents.
 
-**What changed:** one sentence in player terms ("The lantern now lights the path ahead").
+**What changed:** one sentence in player terms ("The player now sees the path ahead").
 
 **How I checked it:**
 - Ran the game for 10 seconds: no errors. *(01-run.json)*

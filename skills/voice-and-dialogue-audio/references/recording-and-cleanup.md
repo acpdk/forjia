@@ -59,7 +59,7 @@ shouting lines rather than asking the actor to hold back.
 
 - Record from the line list, in order of character, then scene, then intensity (shouts last,
   they tire the voice).
-- Slate each take out loud: "keeper intro 001, take 2". The slate is cut later, but it makes
+- Slate each take out loud: "npc intro 001, take 2". The slate is cut later, but it makes
   the raw file searchable.
 - Record two or three takes per line (common practice). Mark the chosen take in the line list
   `notes` column during the session, not afterwards.
@@ -80,9 +80,9 @@ shouting lines rather than asking the actor to hold back.
 
 ## File naming
 
-- Final file name is `<line id>.wav`, exactly, lowercase: `keeper.intro.001.wav`. The checker
+- Final file name is `<line id>.wav`, exactly, lowercase: `npc.intro.001.wav`. The checker
   matches files to lines by this name.
-- Keep raw takes elsewhere (`raw/keeper.intro.001_t2.wav`), never in the language folder the
+- Keep raw takes elsewhere (`raw/npc.intro.001_t2.wav`), never in the language folder the
   game reads: an extra WAV there is reported as an orphan.
 - One folder per language: `audio/vo/en/`, `audio/vo/es/`.
 
@@ -93,10 +93,10 @@ level. These ffmpeg filters exist in current builds (checked with `ffmpeg -filte
 `highpass`, `afftdn`, `anlmdn`, `adeclick`, `deesser`, `acompressor`, `loudnorm`, `silenceremove`.
 
 ```bash
-ffmpeg -i raw/keeper.intro.001_t2.wav -af \
+ffmpeg -i raw/npc.intro.001_t2.wav -af \
   "highpass=f=80,afftdn=nr=12:nf=-50,adeclick,deesser=i=0.4,\
 acompressor=threshold=-18dB:ratio=3:attack=10:release=150" \
-  -ac 1 -ar 48000 -c:a pcm_s24le clean/keeper.intro.001.wav
+  -ac 1 -ar 48000 -c:a pcm_s24le clean/npc.intro.001.wav
 ```
 
 | Step | Filter | Starting values | Note |

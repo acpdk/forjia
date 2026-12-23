@@ -1,6 +1,4 @@
 mechanic,core,segment,method,safe_first_use,reinforced_segment,prompt_text
-move,yes,1,doing;diegetic,yes,2,
-jump,yes,2,doing;prompt,yes,3,{jump} to jump
-lantern,yes,3,doing;prompt,yes,5,Hold {lantern} to light the way
-dodge,yes,4,doing;prompt,yes,6,{dodge} through attacks
-fast_travel,no,5,text,no,,Rest at a beacon to travel
+<core verb>,yes,1,doing;diegetic,yes,2,
+<second verb>,yes,2,doing;prompt,yes,3,{<action>} to <verb>
+<optional verb>,no,<segment>,text,no,,<one short sentence>

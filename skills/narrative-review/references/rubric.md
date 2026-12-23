@@ -48,8 +48,8 @@ Contents: how to score · the scale · anchors per dimension · writing scores �
 ```json
 "scores": {
   "voice": {"score": 3,
-            "evidence": "names hidden on ferry.intro: three of four speakers named; harbour_master and ferryman share short clipped lines",
-            "gap": "ferryman needs his own rhythm: longer sentences and sea words"},
+            "evidence": "names hidden on <scene>.<part>: three of four speakers named; <A> and <B> share short clipped lines",
+            "gap": "<B> needs their own rhythm: longer sentences and words of their trade"},
   "choices": {"score": "n/a", "evidence": "the game has no dialogue choices (brief: linear story)", "gap": ""}
 }
 ```
