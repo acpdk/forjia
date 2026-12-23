@@ -29,9 +29,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS runs nightly, on main and by hand, not on every pull request: hosted macOS
-        # runners are often unavailable for minutes to hours (see docs/debt.md, D12).
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest", "macos-latest"]') }}
+        # macOS runs nightly, on main and by hand, not on every pull request. It uses an Intel
+        # runner because the hosted arm64 ones are often not acquired, which fails the whole
+        # run without running a test (see docs/debt.md, D12).
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest", "macos-26-intel"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
