@@ -725,7 +725,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_blank_templates.py::test_an_unfilled_template_never_passes
 - Test: tests/test_docs.py::test_the_number_of_skills_is_the_real_one
 - Test: tests/test_docs.py::test_every_link_to_a_section_finds_it
-- Not tested: the before-and-after lines written for a lesson (D71)
+- Test: tests/skills/test_blank_templates.py::test_the_after_of_a_lesson_is_a_shipped_game_with_its_source
+- Not tested: whether the page behind each example is right, and the short functional samples (D71)
 
 ## G69. A three.js game that changes level frees what the last level kept on the graphics card
 

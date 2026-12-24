@@ -4,4 +4,5 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
 
 - Sam Kabo Ashwell, "Standard Patterns in Choice-Based Games" (2015), mirrored at
   https://www.ifwiki.org/Standard_Patterns_in_Choice-Based_Games
+- Wrex on Virmire in `patterns.md`: linked in the text (read 2026-12-24).
 - Last verified: 2026-12-17.

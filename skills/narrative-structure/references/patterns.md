@@ -48,20 +48,24 @@ paraphrase the original; cost columns are this skill's reading of it (common pra
 Before (a time cave by accident: every choice splits, nothing is remembered):
 
 ```text
-start -> help_smuggler -> smuggler_route -> ending_a
-start -> refuse_smuggler -> guard_route -> ending_b
+start -> choice_a -> route_a -> ending_a
+start -> choice_b -> route_b -> ending_b
 ```
 
 Two full routes for one choice, and the choice is forgotten once the route starts.
 
-After (branch and bottleneck with a flag and a callback):
+After, *Mass Effect* (2007), Wrex on Virmire: a bottleneck every player reaches, which reads an
+earlier optional assignment
+([Gamer Guides](https://www.gamerguides.com/mass-effect-1-legendary-edition/guide/choices/virmire/kill-or-calm-wrex)).
+As a graph (this skill's reading, not the game's files):
 
 ```text
-start -> help_smuggler (sets trusted_smuggler) -> city_gate
-start -> refuse_smuggler -> city_gate
-city_gate -> ending_home (requires trusted_smuggler: the smuggler opens the gate)
-city_gate -> ending_home (else: the player picks the lock)
+armor_done (sets wrex_armor) -> virmire
+armor_skipped -> virmire
+virmire -> wrex_lives (requires wrex_armor, or a high Charm or Intimidate)
+virmire -> wrex_dies
+wrex_lives, wrex_dies -> rest_of_the_mission
 ```
 
-One shared bottleneck, the choice remembered by a character at the gate, half the scenes.
-
+One shared scene, an earlier act remembered by the character it was done for, and one story after it.
+The result is a flag the next games read. Take the shape, not the scene.

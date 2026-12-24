@@ -155,7 +155,8 @@ bot run stands in for the person.
 - `scripts/check_lines.py`: run after every edit of the table.
 - `references/dialogue-craft.md`: read for subtext techniques, bark sets and context, conversations
   during play, callbacks, humour, choice wording and localisation notes.
-- `references/before-after.md`: read at step 3; default lines a model writes and their rewrites.
+- `references/before-after.md`: read at step 3; faults a model writes and how a
+  shipped game avoids each.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills

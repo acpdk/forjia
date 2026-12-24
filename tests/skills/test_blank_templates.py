@@ -88,3 +88,20 @@ def test_no_skill_of_ours_tells_the_invented_game():
              and catalog[path.relative_to(SKILLS).parts[0]]["source"] == "forjia"
              for match in [world.search(path.read_text(encoding="utf-8"))] if match]
     assert not found
+
+
+@pytest.mark.parametrize(("page", "pairs"), [
+    ("dialogue-writing/references/before-after.md", 7),
+    ("cutscene-script/references/forms-and-pacing.md", 1),
+    ("narrative-structure/references/patterns.md", 1),
+    ("quest-design/references/quest-structures.md", 1),
+    ("worldbuilding-and-story/references/environmental-storytelling.md", 1),
+])
+def test_the_after_of_a_lesson_is_a_shipped_game_with_its_source(page, pairs):
+    text = (SKILLS / page).read_text(encoding="utf-8")
+    afters = re.findall(r"^After\b.*?(?=^#|^Before\b|\Z)", text, re.MULTILINE | re.DOTALL)
+    assert len(afters) == pairs
+    for after in afters:
+        assert re.search(r"\*[A-Z][^*]+\*", after), "names no shipped game: " + after[:80]
+        assert "](https://" in after, "has no source: " + after[:80]
+        assert not re.search(r"^> *[A-Z]{3,}\b.*:", after, re.MULTILINE), "invents a line"

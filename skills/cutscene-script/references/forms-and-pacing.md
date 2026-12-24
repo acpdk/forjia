@@ -41,30 +41,20 @@ Contents: forms · choosing a form · writing for the camera · pacing · before
 
 ## Before and after
 
-Before (control lost, exposition, stated feelings):
+Before (control lost, exposition, stated feelings): a cutscene in which a character stands still,
+says what everybody in the room knows and names what they feel.
 
-```fountain
-INT. THRONE ROOM - DAY
+After, *Half-Life 2* (2004), the laboratory scene: the scientist and the guard set up a teleport and
+quarrel over the scientist's pet headcrab, and no cutscene takes control from the player
+([GamesRadar](https://www.gamesradar.com/shattered-union/)). The history of the invasion hangs on the
+wall as newspaper clippings, for whoever looks
+([TheGamer](https://www.thegamer.com/half-life-2-hands-off-storytelling/)).
 
-KING
-As you know, my son, our kingdom has been at war with the Northmen for ten years since your mother died. I am very sad and very angry.
-```
+The same three moves in a script, whatever the scene:
 
-After (walk-and-talk, want under the words, facts left to the world):
-
-```fountain
-INT. THRONE ROOM - DAY
-
-[[goal: The king wants his son to stay; the son wants to leave for the front.]]
-[[skip: yes]]
-[[control: walk]]
-
-The son crosses the hall. Ten years of northern banners hang torn above the throne.
-
-KING
-(polishing a helmet too small for him)
-Your mother hated this hall. Too cold. [[line: throne.leave.001]]
-```
+- `[[control: walk]]` or `[[control: full]]` before the first line, unless a reveal needs the camera.
+- `[[goal: ...]]` says what each speaker wants now. They argue about that, not about the past.
+- The past goes in an action line, as an object the player can look at or ignore.
 
 ## Notes
 

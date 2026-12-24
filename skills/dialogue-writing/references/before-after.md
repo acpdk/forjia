@@ -2,87 +2,86 @@
 
 Contents: exposition · stated feelings · same voice · wall of text · barks · choices · callbacks
 
-Each pair shows a default a model writes and the rewrite. They show the edit, not a world: never carry
-their names, places or phrases into a game. The rewrite is what the narrative
-review scores at 3 or 4.
+Each pair shows a default a model writes and what a shipped game does instead. The "before" lines are
+blank on purpose: put your own draft in their place and look for the same fault. The "after" is a
+real game with its source, described and barely quoted. Take the technique; never take the names, the
+place or the words. The technique is what the narrative review scores at 3 or 4.
 
 ## Exposition
 
-Before:
+Before: a character tells another what both know ("As you know, <relative>, <ten years of history>").
 
-> KING: As you know, my son, our kingdom has been at war with the Northmen for ten years, ever
-> since your mother died in the raid on the eastern villages.
+After, *Half-Life 2* (2004): Earth lost a war to the invaders before the game starts, and nobody
+recites it. A board of newspaper clippings in a laboratory carries it, one headline being "EARTH
+SURRENDERS", for the player who looks
+([TheGamer](https://www.thegamer.com/half-life-2-hands-off-storytelling/)).
 
-After (the fact is in the world; the line carries a want):
-
-> *(Ten years of torn northern banners hang above the throne.)*
-> KING: Your mother hated this hall. Too cold. Stay for supper.
+The edit: move the fact to an object in the room, and give the line to what the speaker wants now.
 
 ## Stated feelings
 
-Before:
+Before: the character names the feeling and its cause ("I am <feeling> that you <what you did>").
 
-> MIRA: I am so angry that you left me behind at the docks.
+After, *The Last of Us* (2013), last scene: Ellie asks Joel to swear that his story is true. He swears,
+and it is a lie. She pauses and answers "Okay", and the game ends
+([Goomba Stomp](https://goombastomp.com/the-last-of-us-part-1-why-the-ending-is-still-so-impactful/)).
+She does not say whether she believes him.
 
-After (deflection and action):
-
-> MIRA: *(keeps gutting the fish)* Docks were quiet. Nobody needed rescuing.
+The edit: cut the sentence that names the feeling. Leave a pause, an action or a word too small for
+the moment.
 
 ## Same voice
 
-Before (three speakers, one register):
+Before: three speakers give the same information in the same register, and only the name changes.
 
-> GUARD: We must proceed to the gate with caution.
-> SMUGGLER: We must be cautious at the gate.
-> PRIEST: Caution is required at the gate.
+After, *Portal 2* (2011): two artificial minds, told apart with the names covered.
+[Wheatley](https://en.wikipedia.org/wiki/Wheatley_(Portal)) is frantic, chatty and nervous, and
+spills information fast. [GLaDOS](https://en.wikipedia.org/wiki/GLaDOS) is slow and deliberate; one of
+her writers says she never attacks directly, so her cruelty arrives as politeness.
 
-After (vocabulary, rhythm and what they avoid differ):
-
-> GUARD: Gate. Slow. Eyes up.
-> SMUGGLER: Gate's watched Tuesdays. Today's Tuesday. Funny old world.
-> PRIEST: Let us hope the gatekeeper is a merciful man, for once.
+The edit: change speed, sentence length and what each one avoids saying, not only the vocabulary.
 
 ## Wall of text
 
-Before (one speaker, five lines, the player waiting):
+Before: one speaker, five lines of history in a row, the player waiting.
 
-> SAGE: Long ago the wall kept us safe. / Then its builders grew old. / Then the order fell. /
-> The gate broke. / Now only you remain.
+After, *Dark Souls* (2011): a character says a few lines and says more only if the player talks to
+them again. The rest is in item descriptions and in the place: someone mentions an archer who went
+into a forest, and much later an enchanted bow lies on a body in a forest ruin
+([Game Developer](https://gamedeveloper.com/design/narrative-design-in-dark-souls)).
 
-After (two lines, the rest found in the world and in play):
-
-> SAGE: The wall held. Once.
-> SAGE: Touch it. You'll see why it stopped.
+The edit: keep the line the next action needs; move the rest to an item, a place or a second talk.
 
 ## Barks
 
-Before (one line, every time):
+Before: one shouted word per situation, the same every time.
 
-> GUARD (spotted): Intruder!
+After, *F.E.A.R.* (2005): barks are short exchanges that explain what the squad does. A soldier who is
+hit does not just cry out: another asks for his status and he answers. Two soldiers searching ask
+each other what they see. One who is under fire and has no better cover says he has nowhere to go
+([Orkin, GDC 2006](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf)).
 
-After (variants, intensity, information, context):
-
-> bark.guard.spotted.01 — There! By the crates!
-> bark.guard.spotted.02 — Movement, west side!
-> bark.guard.spotted.03 — Light's moving. Get over here!
-> bark.guard.hurt_low.01 — I can't hold the gate alone! *(tells the player he is breaking)*
+The edit: ask what each bark tells the player (state, position, intention), then write variants of
+that, with a second speaker when there is one.
 
 ## Choices
 
-Before (hidden tone, lopsided length):
+Before: a label that hides what the hero will do. *L.A. Noire* (2011) shipped with it: "Doubt" could
+make the detective explode at a witness.
 
-> 1. Ask about the road.
-> 2. Tell him you have travelled very far and you need answers about what happened right now.
+After, *L.A. Noire* remastered (2017): "Truth, Doubt, Lie" became "Good Cop, Bad Cop, Accuse",
+because those words describe better how he behaves
+([Kotaku](https://kotaku.com/rockstar-changed-truth-doubt-lie-for-the-l-a-noire-rem-1820293165)).
 
-After (tone visible, parallel length):
-
-> 1. [Calm] "What happened on the road?"
-> 2. [Push] "Tell me what you saw."
+The edit: name what the hero does, show its tone, and keep the options of similar length.
 
 ## Callbacks
 
-Choice in act 1: the player gives a guard their last coin (`sets gave_coin`).
-Callback in act 3, a bark when the player passes the gate:
+Before: the choice is made, the next line reacts, and the game never mentions it again.
 
-> bark.guard.callback.01 *(requires gave_coin)* — Still owe you that coin. Don't think
-> I forgot.
+After, *Undertale* (2015): a player who kills Toriel, reloads and spares her meets Flowey at the exit,
+who knows both what they did and that they went back
+([Undertale Wiki](https://undertale.wiki/w/Flowey)).
+
+The edit: name the flag the choice sets, and write one later line, by someone with a reason to care,
+that reads it.
