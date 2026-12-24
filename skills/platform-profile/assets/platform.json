@@ -1,0 +1,43 @@
+{
+  "_comment": "Blank plan: copy to docs/platform.json, keep one profile per device of the brief and fill every <...> and null. The numbers to start from are in references/plan-and-review.md (Defaults).",
+  "screens": ["<every screen of the game>"],
+  "profiles": [
+    {
+      "device": "pc",
+      "orientation": "landscape",
+      "resolutions": ["<base WIDTHxHEIGHT>"],
+      "scaling": "<how the view and the UI fill other sizes>",
+      "input": {
+        "schemes": ["keyboard_mouse", "gamepad"],
+        "actions": [
+          {"action": "<action>", "keyboard_mouse": "<key or mouse>", "gamepad": "<button or stick>"}
+        ]
+      },
+      "ui": {"min_text_px": null, "hover": null},
+      "session": {"minutes": [null, null], "interruptible": null, "save": "<when the game saves>"},
+      "performance": {"fps": null, "memory_mb": null, "download_mb": null},
+      "levels": {"minutes": [null, null]},
+      "mechanics": []
+    },
+    {
+      "device": "mobile",
+      "orientation": "<portrait or landscape>",
+      "resolutions": ["<base WIDTHxHEIGHT>"],
+      "browser_page": "<web target only: the resolution above that is the page between the bars>",
+      "scaling": "<how the view and the UI fill other sizes>",
+      "safe_area": true,
+      "reference_screen": {"resolution": "<base WIDTHxHEIGHT>", "dpi": null},
+      "input": {
+        "schemes": ["touch"],
+        "actions": [
+          {"action": "<action>", "touch": "<gesture or on-screen control>", "touches": 1}
+        ]
+      },
+      "ui": {"min_target_dp": null, "min_spacing_dp": null, "min_text_px": null, "hover": false},
+      "session": {"minutes": [null, null], "interruptible": true, "save": "<when the game saves>"},
+      "performance": {"fps": null, "headroom_pct": null, "soak_minutes": null, "memory_mb": null, "download_mb": null},
+      "levels": {"minutes": [null, null]},
+      "mechanics": ["<how one rule changes for touch and short sessions>"]
+    }
+  ]
+}

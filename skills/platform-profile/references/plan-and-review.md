@@ -22,10 +22,10 @@ to a finished plan does not need it. The decision cards are in `SKILL.md`.
    `.forjia/answers.json`; `forjia project validate` also checks `game.platform`). A phone target
    needs a mobile profile, never a port of the PC one; a game for phone browsers is a mobile
    profile with the `web` target.
-2. **Start the plan** from [the example](../assets/platform-pc-and-mobile.json): list every
+2. **Start the plan** from [the blank plan](../assets/platform.json): list every
    screen of the game in `screens` (title, HUD, pause, settings, ending and the rest), keep one
    profile per device in the brief, list every requested resolution (the first is the base the
-   UI is laid out at) and write `scaling` with the engine row of [profiles](profiles.md).
+   UI is laid out at), for a phone browser game add the size of its page (`browser_page`) and write `scaling` with the engine row of [profiles](profiles.md).
 3. **Input.** List every game action from the core loop in `docs/design.md` (and
    `docs/mechanics.json` when it exists) and bind it
    for each scheme: PC on `keyboard_mouse` and `gamepad`; mobile on `touch`, with `touches`
@@ -56,9 +56,11 @@ to a finished plan does not need it. The decision cards are in `SKILL.md`.
 |---|---|---|---|
 | Base resolution | 1920x1080, landscape | 1080x2400 portrait (2400x1080 landscape) | Steam Hardware Survey (1080p most common); common practice for phones |
 | Extra resolutions when asked | 2560x1440, 3840x2160, 1280x720, 2560x1080 | a 4:3 tablet, 1536x2048, or a 16:9 phone; shapes at least 15 % apart | common practice |
+| Page of a phone browser (`web` target) | n/a | `browser_page`: the squarest phone's width, 77 % of its height in portrait, 87 % in landscape; for a 1080x2400 phone, 1080x1848 | Playwright device list (iPhone 14 and 15) |
+| Reference phone | n/a | 360 dp wide: 1080x2400 at 480 dpi | common phones in the Playwright device list |
 | Input | keyboard and mouse plus gamepad, rebindable | touch, at most 2 fingers at once, floating stick, no hover | Apple HIG, game controls |
-| Touch target | n/a | 48 dp, 8 dp apart (about 9 mm); Apple 44 pt, 28 pt for menus | Android accessibility help; Apple HIG |
-| Minimum text | 18 px at 1080p, scaled with height | 18 px per 100 dpi (72 px at 400 dpi) | Xbox Accessibility Guideline 101 |
+| Touch target | n/a | 48 dp, 8 dp apart (about 9 mm); Apple 44 pt, 28 pt at least; the cells of a board or an inventory touch each other, so they are one `grid` with cells of at least 28 dp | Android accessibility help; Apple HIG |
+| Minimum text | 18 px at 1080p, scaled with height | 18 px per 100 dpi (87 px at 480 dpi) | Xbox Accessibility Guideline 101 |
 | Session | 30–90 min, manual and checkpoint saves | at most 10 min, autosave, resume on return | common practice |
 | Level length | 10–20 min | 2–4 min rooms, each ending at a save | common practice |
 | Frame rate | 60 fps at the base resolution | 30 or 60 cap, 20–30 % headroom, 10 min soak | `engine-optimization` mobile-and-handheld |
@@ -91,6 +93,8 @@ to a finished plan does not need it. The decision cards are in `SKILL.md`.
   lay out at the base, anchor to edges, expand the view (engine row in profiles).
 - **Controls under the notch or the home bar** → missed taps → read the safe area every frame
   the screen rotates or resizes; the `ui` check fails anything outside it.
+- **A phone browser game laid out full screen** → the browser's bars take 15 to 23 % of the height
+  → list the page's size as `browser_page` and size the game to the visible page (`100dvh`).
 - **Hover tooltips** → touch players never see them → show the same on tap or focus.
 - **Phone game judged from a two-minute run** → it slows down when hot → soak for 10 minutes.
 - **Session longer than a phone break** → players quit and lose progress → autosave on every

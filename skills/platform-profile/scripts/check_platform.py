@@ -18,7 +18,8 @@ Subcommands (each prints one JSON object with --json):
   plan PLAN --brief FILE           every profile of the brief is planned on every axis, each
                                    device's rules hold (touch on mobile, keyboard and mouse on
                                    PC, sizes, session, budgets), and a mobile profile is never
-                                   the PC one with touch added
+                                   the PC one with touch added; a game for phone browsers also
+                                   names its 'browser_page', the size left between the bars
   ui DUMP... --plan PLAN           UI layout dumps from the engine: every planned screen at every
                                    resolution of its device, touch targets and text big enough,
                                    nothing outside the screen or the phone's safe area
@@ -55,6 +56,12 @@ AXES = ("input", "ui", "session", "performance", "levels", "mechanics")
 BASE_DPI = 160  # Android density-independent pixel: 1 dp is 1 px at 160 dpi
 MIN_TARGET_DP = 48  # Android accessibility help, touch target size (~9 mm; Apple's 44 pt fits)
 MIN_SPACING_DP = 8  # same page: targets separated by 8 dp or more
+MIN_CELL_DP = 28  # a cell of a grid of adjacent cells: Apple's least size of a control, 28 pt
+MAX_REFERENCE_DP = 360  # width of the narrow phones still common (skill-sources.md)
+PHONE_SHAPE = 1.6  # long side over short side of a phone; a tablet is squarer
+# Most of a phone's height that its browser leaves the page, over what Playwright's device list
+# gives for current phones (skill-sources.md): 0.77 to 0.79 portrait, 0.87 landscape on iPhones.
+PAGE_HEIGHT_MAX = {"portrait": 0.85, "landscape": 0.88}
 PC_TEXT_PX_1080 = 18  # Xbox Accessibility Guideline 101: PC text, 18 px at 1080p
 MOBILE_TEXT_PX_PER_100_DPI = 18  # XAG 101, mobile: 18 px at 100 dpi, scaled linearly
 MAX_TOUCHES = 2  # one per thumb; common practice
@@ -68,6 +75,7 @@ MECHANIC_WORDS = ("aim", "timing", "window", "level", "room", "session", "save",
                   "speed", "difficulty", "simultaneous", "assist")
 MIN_DUMP_DPI = 160  # the dp baseline; phones and tablets sold today are denser; common practice
 MAX_BYTES = 5_000_000
+PLACEHOLDER_RE = re.compile(r"<[a-z][^>]*>", re.IGNORECASE)
 
 
 class InputError(Exception):
@@ -199,7 +207,33 @@ def planned_devices(platform) -> list:
     return profiles if isinstance(profiles, list) else []
 
 
-def plan_problems(plan, platform) -> tuple[list[str], list[str]]:
+def placeholders(value) -> list[str]:
+    if isinstance(value, dict | list):
+        rows = value.items() if isinstance(value, dict) else enumerate(value)
+        return [p for key, item in rows if key != "_comment" for p in placeholders(item)]
+    return [value] if isinstance(value, str) and PLACEHOLDER_RE.search(value) else []
+
+
+def page_problems(prof: dict, orientation: str) -> list[str]:
+    """A browser shows its own bars, so the page is as wide as the phone and shorter."""
+    page = prof.get("browser_page")
+    size = size_of(page)
+    phones = [s for r in res_list(prof) if r != page and (s := size_of(r))
+              and max(s) / min(s) >= PHONE_SHAPE]
+    if not phones:
+        return []
+    phone = min(phones, key=lambda s: max(s) / min(s))
+    share = PAGE_HEIGHT_MAX.get(orientation, PAGE_HEIGHT_MAX["portrait"])
+    if size and page in res_list(prof) and size[0] in {p[0] for p in phones} \
+            and size[1] / size[0] <= share * phone[1] / phone[0]:
+        return []
+    return [f"browser_page must name the resolution of the page between the browser's own bars, "
+            f"also listed in resolutions: as wide as a listed phone and at most {share:.0%} of the "
+            f"height of the squarest one ({phone[0]}x{int(share * phone[1])} for "
+            f"{phone[0]}x{phone[1]}); got {page!r}"]
+
+
+def plan_problems(plan, platform, targets=()) -> tuple[list[str], list[str]]:
     if not isinstance(plan, dict) or not isinstance(plan.get("profiles"), list):
         raise InputError("the platform plan must be an object with a 'profiles' list")
     found, warnings = [], []
@@ -207,6 +241,7 @@ def plan_problems(plan, platform) -> tuple[list[str], list[str]]:
             not all(isinstance(x, str) and x.strip() for x in plan["screens"]):
         found.append("'screens' must list every screen of the game (title, hud, pause...); "
                      "ui dumps and captures must show each at every resolution")
+    found += [f"template placeholder left: {p[:60]}" for p in placeholders(plan)]
     planned = {p["device"]: p for p in plan["profiles"] if isinstance(p, dict)
                and p.get("device") in DEVICES}
     for p in plan["profiles"]:
@@ -231,6 +266,13 @@ def plan_problems(plan, platform) -> tuple[list[str], list[str]]:
         missing = [r for r in res_list(brief) if r not in res_list(prof)]
         if missing:
             found.append(f"{where}: brief resolutions not planned: {', '.join(missing)}")
+        if device == "mobile" and "web" in targets:
+            page = [f"{where}: {p}" for p in page_problems(prof, orientation)]
+            # With an app target too, only the person knows if phones also open the web build.
+            if PHONE_TARGETS & {t for t in targets if isinstance(t, str)}:
+                warnings += [f"{p} (only if phones open the web build)" for p in page]
+            else:
+                found += page
         for axis in AXES:
             if axis not in prof:
                 found.append(f"{where}: no '{axis}' section; every device decides it")
@@ -319,10 +361,18 @@ def mobile_rules(prof: dict) -> tuple[list[str], list[str]]:
             found.append(f"action {act.get('action', '?')!r}: touch binding names "
                          f"{', '.join(pc_words)}; describe the gesture or on-screen control")
     ui = part(prof, "ui")
-    dpi = part(prof, "reference_screen").get("dpi")
+    reference = part(prof, "reference_screen")
+    dpi = reference.get("dpi")
     if not number(dpi) or dpi < 100:
-        found.append("reference_screen.dpi must give the test phone's density (for example 400)")
+        found.append("reference_screen.dpi must give the test phone's density (for example 480)")
         dpi = None
+    elif size := size_of(reference.get("resolution")) or size_of((res_list(prof) or [None])[0]):
+        width_dp = min(size) * BASE_DPI / dpi
+        if width_dp > MAX_REFERENCE_DP:
+            found.append(f"reference_screen is {width_dp:.0f} dp wide, and controls sized on it "
+                         f"are too small on the common {MAX_REFERENCE_DP} dp phones: at "
+                         f"{min(size)} px wide give at least "
+                         f"{math.ceil(min(size) * BASE_DPI / MAX_REFERENCE_DP)} dpi")
     if not number(ui.get("min_target_dp")) or ui["min_target_dp"] < MIN_TARGET_DP:
         found.append(f"ui.min_target_dp must be at least {MIN_TARGET_DP} (about 9 mm)")
     if not number(ui.get("min_spacing_dp")) or ui["min_spacing_dp"] < MIN_SPACING_DP:
@@ -336,7 +386,8 @@ def mobile_rules(prof: dict) -> tuple[list[str], list[str]]:
         found.append("ui.hover must be false: no tooltip or menu may need a pointer to hover")
     if prof.get("safe_area") is not True:
         found.append("safe_area must be true: notches, rounded corners and the home bar")
-    ratios = [max(s) / min(s) for s in map(size_of, res_list(prof)) if s]
+    ratios = [max(s) / min(s) for r in res_list(prof) if r != prof.get("browser_page")
+              and (s := size_of(r))]
     if not ratios or max(ratios) / min(ratios) < ASPECT_SPREAD:
         found.append("resolutions must cover screen shapes at least 15 % apart (a tall phone "
                      "and a tablet or 16:9 phone), not two phones of almost the same shape")
@@ -422,6 +473,14 @@ def gap(a, b) -> float:
     return math.hypot(dx, dy)
 
 
+def cell_of(element: dict, rect) -> tuple[float, float] | None:
+    """Width and height of one cell of a `grid`: adjacent cells the player presses."""
+    columns, rows = element.get("columns"), element.get("rows")
+    if not all(isinstance(n, int) and not isinstance(n, bool) and n > 0 for n in (columns, rows)):
+        return None
+    return rect[2] / columns, rect[3] / rows
+
+
 def dump_problems(dump, profiles: dict, name: str) -> list[str]:
     if not isinstance(dump, dict):
         return [f"{name}: a UI dump must be a JSON object"]
@@ -441,7 +500,8 @@ def dump_problems(dump, profiles: dict, name: str) -> list[str]:
         dpi = dump.get("dpi", ref.get("dpi"))
         if not number(dpi) or dpi <= 0:
             return [f"{where}: needs 'dpi' (or reference_screen.dpi in the plan)"]
-        if ref.get("resolution") == dump["resolution"] and number(ref.get("dpi")) \
+        ref_size = size_of(ref.get("resolution"))
+        if ref_size and ref_size[0] == width and number(ref.get("dpi")) \
                 and dpi != ref["dpi"]:
             return [f"{where}: dpi {dpi:g} differs from the plan's reference phone "
                     f"({ref['dpi']:g}); sizes are judged at the real density"]
@@ -454,6 +514,7 @@ def dump_problems(dump, profiles: dict, name: str) -> list[str]:
         else:
             left, top, right, bottom = map(float, inset)
         target_px = or_default(ui.get("min_target_dp"), MIN_TARGET_DP) * dpi / BASE_DPI
+        cell_px = MIN_CELL_DP * dpi / BASE_DPI
         spacing_px = or_default(ui.get("min_spacing_dp"), MIN_SPACING_DP) * dpi / BASE_DPI
         ref_dpi = ref["dpi"] if number(ref.get("dpi")) else dpi
         text_px = or_default(ui.get("min_text_px"), MOBILE_TEXT_PX_PER_100_DPI * ref_dpi / 100) \
@@ -461,7 +522,7 @@ def dump_problems(dump, profiles: dict, name: str) -> list[str]:
     else:
         base = size_of((res_list(prof) or ["1920x1080"])[0]) or (1920, 1080)
         text_px = or_default(ui.get("min_text_px"), PC_TEXT_PX_1080) * height / base[1]
-        target_px = spacing_px = None
+        target_px = spacing_px = cell_px = None
     elements = dump.get("elements")
     if not isinstance(elements, list) or not elements:
         return [*found, f"{where}: 'elements' must list the screen's visible elements"]
@@ -482,6 +543,14 @@ def dump_problems(dump, profiles: dict, name: str) -> list[str]:
             if target_px and min(w, h) < target_px - 0.5:
                 found.append(f"{where}: {label} is {min(w, h):g} px; touch targets need "
                              f"{target_px:g} px")
+        elif kind == "grid":
+            buttons.append((label, rect))
+            cell = cell_of(element, rect)
+            if cell is None:
+                found.append(f"{where}: {label}: a grid needs 'columns' and 'rows', whole numbers")
+            elif cell_px and min(cell) < cell_px - 0.5:
+                found.append(f"{where}: {label} has cells of {min(cell):g} px; a cell needs "
+                             f"{cell_px:g} px ({MIN_CELL_DP} dp)")
         size_px = element.get("text_px")
         if number(size_px) and size_px < text_px - 0.5:
             found.append(f"{where}: {label} text is {size_px:g} px; at least {text_px:g} px here")
@@ -584,7 +653,7 @@ def run(args) -> int:
             raise InputError("the brief must be a JSON object")
         platform = platform_of(doc)
         problems = profile_problems(platform, targets_of(doc))
-        more, warnings = plan_problems(plan, platform)
+        more, warnings = plan_problems(plan, platform, targets_of(doc))
         problems += more
         what = f"{len(planned_devices(platform))} profile(s)"
     elif args.command == "ui":

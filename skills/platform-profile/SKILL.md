@@ -91,6 +91,9 @@ The gates of the plan and of the whole game are in the reference.
   the screen rotates or resizes.
 - **A web game is silent on some iPhones** → Safari plays Ogg only since iOS 18.4 → ship an MP3 (or
   AAC) copy of every sound when a web target includes phones (`audio-to-engine`, Gotchas).
+- **A phone browser game laid out full screen** → the browser's own bars take 15 to 23 % of the
+  height and the bottom controls fall outside → size to the visible page (`100dvh`) and prove
+  every screen at the plan's `browser_page` size too.
 - **Hover tooltips** → touch players never see them → show the same on tap or focus.
 
 ## Resources
@@ -99,8 +102,7 @@ The gates of the plan and of the whole game are in the reference.
   and budgets, and the gates of `docs/platform.json` and of every screen.
 - [profiles](references/profiles.md): the PC vs mobile table, the plan, dump and capture
   formats, resolutions and engine scaling settings. Read at step 2.
-- [platform-pc-and-mobile.json](assets/platform-pc-and-mobile.json) and
-  [platform-pc.json](assets/platform-pc.json): example plans to start from.
+- [blank plan](assets/platform.json): copy to `docs/platform.json`; keep the brief's devices.
 - `scripts/check_platform.py`: `brief`, `plan`, `ui`, `captures`; `--json`; exit 0 pass, 1
   problems, 2 bad input.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.

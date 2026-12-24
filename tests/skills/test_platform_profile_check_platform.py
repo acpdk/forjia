@@ -10,8 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "skills/platform-profile/scripts/check_platform.py"
-EXAMPLE = ROOT / "skills/platform-profile/assets/platform-pc-and-mobile.json"
-PC_ONLY = ROOT / "skills/platform-profile/assets/platform-pc.json"
+EXAMPLE = ROOT / "tests/fixtures/design/platform.json"
 
 
 def run(*args):
@@ -53,12 +52,15 @@ def png(path: Path, width: int, height: int) -> None:
 def test_example_plan_passes_for_pc_and_mobile(tmp_path):
     code, out = run("plan", EXAMPLE, "--brief", write(tmp_path / "brief.json", brief()))
     assert code == 0, out
+    alone = example()
+    del alone["profiles"][1]
+    pc_only = write(tmp_path / "pc-only.json", alone)
     pc = brief(profiles=[{"device": "pc", "orientation": "landscape",
                           "resolutions": ["1920x1080"]}], targets=["windows"])
-    code, out = run("plan", PC_ONLY, "--brief", write(tmp_path / "pc.json", pc))
+    code, out = run("plan", pc_only, "--brief", write(tmp_path / "pc.json", pc))
     assert code == 0, out
     answers = {"game": {"targets": ["windows"], "platform": pc["platform"]}}
-    code, out = run("plan", PC_ONLY, "--brief", write(tmp_path / "answers.json", answers))
+    code, out = run("plan", pc_only, "--brief", write(tmp_path / "answers.json", answers))
     assert code == 0, out  # guided games: the answers game.yaml was written from
 
 
@@ -91,7 +93,7 @@ def test_mobile_rules_refuse_a_pc_design(tmp_path):
     plan = example()
     mobile = plan["profiles"][1]
     mobile["input"]["actions"][2]["touches"] = 3
-    mobile["input"]["actions"][3]["touch"] = "hover over the logbook"
+    mobile["input"]["actions"][3]["touch"] = "hover over the item"
     del mobile["input"]["actions"][4]["touch"]
     mobile["ui"].update(min_target_dp=30, min_text_px=20, hover=True)
     mobile["safe_area"] = False
@@ -105,7 +107,7 @@ def test_mobile_rules_refuse_a_pc_design(tmp_path):
     text = " ".join(out["data"]["problems"])
     assert code == 1
     for expected in ("3 fingers", "uses hover", "no touch binding", "min_target_dp",
-                     "min_text_px must be at least 72", "ui.hover", "safe_area",
+                     "min_text_px must be at least 86.4", "ui.hover", "safe_area",
                      "interruptible", "within 10 min", "30 or 60", "headroom_pct",
                      "soak_minutes", "memory_mb", "mechanics is empty", "15 % apart",
                      "brief resolutions not planned", "longer than"):
@@ -150,15 +152,15 @@ def test_plan_and_brief_must_name_the_same_devices(tmp_path):
 
 
 def dump(device="mobile", resolution="1080x2400", screen="hud", **changes) -> dict:
-    data = {"screen": screen, "device": device, "resolution": resolution, "dpi": 400,
+    data = {"screen": screen, "device": device, "resolution": resolution, "dpi": 480,
             "safe_area": [0, 132, 0, 102],
             "elements": [
-                {"id": "lantern", "kind": "button", "rect": [820, 2050, 180, 180]},
-                {"id": "logbook", "kind": "button", "rect": [600, 2050, 180, 180]},
-                {"id": "oil", "kind": "text", "rect": [60, 160, 400, 90], "text_px": 76}]}
+                {"id": "first", "kind": "button", "rect": [820, 2050, 180, 180]},
+                {"id": "second", "kind": "button", "rect": [600, 2050, 180, 180]},
+                {"id": "label", "kind": "text", "rect": [60, 160, 400, 90], "text_px": 88}]}
     if device == "pc":
         data = {"screen": screen, "device": "pc", "resolution": resolution,
-                "elements": [{"id": "oil", "kind": "text", "rect": [40, 40, 300, 40],
+                "elements": [{"id": "label", "kind": "text", "rect": [40, 40, 300, 40],
                               "text_px": 20}]}
     data.update(changes)
     return data
@@ -275,7 +277,7 @@ def test_bad_input_exits_2_or_reports_never_crashes(tmp_path):
 def test_touch_bindings_and_mechanics_must_be_designed_for_touch(tmp_path):
     plan = example()
     mobile = plan["profiles"][1]
-    mobile["input"]["actions"][2]["touch"] = "click the lantern"
+    mobile["input"]["actions"][2]["touch"] = "click the item"
     mobile["mechanics"] = ["x"]
     mobile["resolutions"] = ["1080x2400", "1080x2340", "1170x2532"]
     small = brief(profiles=[{"device": "mobile", "orientation": "portrait",
@@ -288,3 +290,63 @@ def test_touch_bindings_and_mechanics_must_be_designed_for_touch(tmp_path):
     for expected in ("names click", "names no action and no rule", "15 % apart"):
         assert expected in text, out["data"]["problems"]
     assert "android, ios or web" not in text  # a phone browser game is a mobile profile
+
+
+def phone_plan(**changes) -> dict:
+    mobile = {**example()["profiles"][1], **changes}
+    return {"screens": ["hud"], "profiles": [mobile]}
+
+
+def check_phone(tmp_path, plan, targets):
+    asked = brief(profiles=[{"device": "mobile", "orientation": "portrait",
+                             "resolutions": ["1080x2400"]}], targets=targets)
+    code, out = run("plan", write(tmp_path / "plan.json", plan),
+                    "--brief", write(tmp_path / "brief.json", asked))
+    return code, " ".join(out["data"]["problems"]), " ".join(out["warnings"])
+
+
+def test_a_phone_browser_game_plans_the_page_between_the_bars(tmp_path):
+    assert check_phone(tmp_path, phone_plan(), ["web"])[0] == 0
+    full = phone_plan(resolutions=["1080x2400", "1536x2048"], browser_page=None)
+    code, problems, _ = check_phone(tmp_path, full, ["web"])
+    assert code == 1 and "browser_page must name" in problems
+    assert check_phone(tmp_path, full, ["android"])[0] == 0
+    code, _, warnings = check_phone(tmp_path, full, ["android", "web"])
+    assert code == 0 and "browser_page" in warnings
+    # The page of the squarest phone, and never a second screen shape by itself.
+    short = ["1080x2400", "1080x1920", "1080x1880"]
+    assert check_phone(tmp_path, phone_plan(resolutions=short), ["web"])[0] == 1
+    fits = phone_plan(resolutions=[*short[:2], "1080x1580"], browser_page="1080x1580")
+    assert check_phone(tmp_path, fits, ["web"])[0] == 0
+    alone = phone_plan(resolutions=["1080x2400", "1080x1880"])
+    assert "15 % apart" in check_phone(tmp_path, alone, ["web"])[1]
+
+
+def test_the_blank_plan_never_passes(tmp_path):
+    blank = ROOT / "skills/platform-profile/assets/platform.json"
+    code, out = run("plan", blank, "--brief", write(tmp_path / "brief.json", brief()))
+    assert code == 1 and any("placeholder left" in p for p in out["data"]["problems"])
+
+
+def test_sizes_are_judged_on_a_narrow_phone(tmp_path):
+    wide = phone_plan(reference_screen={"resolution": "1080x2400", "dpi": 400})
+    code, problems, _ = check_phone(tmp_path, wide, ["web"])
+    assert code == 1 and "432 dp wide" in problems and "at least 480 dpi" in problems
+    page = dump(resolution="1080x1880", dpi=400)
+    out = run("ui", write(tmp_path / "page.json", page), "--plan", EXAMPLE)[1]
+    assert any("dpi 400 differs" in p for p in out["data"]["problems"])
+
+
+def test_a_grid_of_adjacent_cells_is_one_control(tmp_path):
+    grid = {"id": "cells", "kind": "grid", "rect": [0, 600, 1080, 1080], "columns": 8, "rows": 8}
+    below = {"id": "below", "kind": "button", "rect": [400, 1700, 180, 180]}
+    plan = plan_with_screens(tmp_path, ["hud"])
+
+    def said(*elements):
+        out = run("ui", write(tmp_path / "grid.json", dump(elements=list(elements))),
+                  "--plan", plan)[1]
+        return " ".join(p for p in out["data"]["problems"] if "no UI dump" not in p)
+    assert said(grid) == ""
+    assert "cells and below are closer" in said(grid, below)
+    assert "has cells of 54 px; a cell needs 84 px" in said({**grid, "columns": 20})
+    assert "needs 'columns' and 'rows'" in said({**grid, "columns": None})

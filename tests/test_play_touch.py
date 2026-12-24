@@ -33,6 +33,10 @@ def _game(folder: Path, *profiles: dict) -> Path:
     ([PHONE], {}, ("mobile", [360, 800], 3, True)),
     ([PHONE], {"resolution": "1536x2048"}, ("mobile", [768, 1024], 2, True)),
     ([PHONE], {"resolution": "2532x1170"}, ("mobile", [779, 360], 3.25, True)),
+    # What the bars of the phone's browser leave: the phone's own scale, not a tablet's.
+    ([PHONE], {"resolution": "1080x1580"}, ("mobile", [360, 527], 3, True)),
+    ([{**PHONE, "resolutions": ["2400x1080"]}], {"resolution": "2400x900"},
+     ("mobile", [800, 300], 3, True)),
     ([{**PHONE, "resolutions": [], "orientation": "landscape"}], {},
      ("mobile", [800, 360], 3, True)),
     ([PC], {"resolution": "2560x1080"}, ("pc", [2560, 1080], 1, False)),

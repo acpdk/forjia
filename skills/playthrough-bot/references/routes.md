@@ -30,7 +30,9 @@ A route is JSON in `docs/levels/routes/<level id>.json`. `forjia play validate` 
 A browser game opens on the screen of its profile: `pc` is a window of the profile's first
 resolution (1280x720 when `game.yaml` declares none), with a mouse; `mobile` has touch and the CSS
 size of the device. A phone (long side at least 1.6 times the short one) is 360 CSS pixels on its
-short side, so 1080x2400 is 360x800 at 3 pixels each; a tablet has 2 pixels per CSS pixel.
+short side, so 1080x2400 is 360x800 at 3 pixels each; a tablet has 2 pixels per CSS pixel. A
+size as wide as a phone of the profile is that phone's page between the browser's bars, at the same
+scale: 1080x1848 is 360x616.
 `result.json` records it: `"screen": {"profile", "resolution", "viewport", "scale", "touch"}`.
 
 The control `touch:<target id>` is a finger at that target's place on the screen (the mouse on
