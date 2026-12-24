@@ -34,7 +34,7 @@ bot logs.
 
 - Line tables (`dialogue-writing` format), cutscene scripts (`cutscene-script`), the game-text
   table (`game-text`), the story bible and `docs/style-bible.md` (writing voice).
-- Bot logs in `.forjia/bot-runs/` (one folder per run, `forjia play run --out`) with `line`, `control` and `objective` events
+- Bot logs in `.forjia/bot-runs/` (one folder per run, `forjia play run --out`) with `pace`, `line`, `control` and `objective` events
   (`playthrough-bot`, bridge reference).
 - `.forjia/decisions.json`. Thresholds are yours: take the defaults below and say what you chose.
 
@@ -66,7 +66,9 @@ bot run stands in for the person.
 5. **Check the verdict.** `python scripts/narrative_review.py verdict
    .forjia/narrative/review.json --floor 2`. Ask the floor card the first time. Each failure and
    each of the three widest gaps becomes a fix for the task that owns the file.
-6. **Check play.** `python scripts/narrative_review.py play .forjia/bot-runs/<task>/`. It fails on
+6. **Check play.** The bot keeps each line on screen as long as a player needs, at 180 words per
+   minute, and logs that pace as a `pace` event (`{"event": "pace", "wpm": 180}`): the shares of
+   time below mean nothing for a bot that skips text. `python scripts/narrative_review.py play .forjia/bot-runs/<task>/`. It fails on
    the same line heard twice inside 60 s, more than 120 s without control, more than a quarter of
    the run without control, more than 60 s in control with no active objective, or an objective
    text over 80 characters. Ask the long-scene card when it reports a long stretch.
@@ -89,6 +91,7 @@ bot run stands in for the person.
 | Longest stretch without control | 120 s | common practice |
 | Share of the run without control | at most 25% | common practice |
 | In control with no objective | at most 60 s | common practice; Xbox Accessibility Guideline 109 asks that the current objective is always available |
+| Reading pace of the bot | 180 words per minute, stated in the output; over 250 fails | `dialogue-writing` (BBC subtitle guideline); `visual-novel` |
 | Objective text | at most 80 characters | `quest-design` default (one HUD line; common practice) |
 
 ## Depth by scope

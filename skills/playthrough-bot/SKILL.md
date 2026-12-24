@@ -74,9 +74,9 @@ bot run stands in for the person.
 4. **Play.** `forjia play run docs/levels/routes/<id>.json`. It starts the game without
    rendering (fast, no GPU), learns which way each move control goes at the first step that walks (`go`,
    `talk`, `explore`), so earlier steps can leave a title screen, plays in lockstep and
-   writes `.forjia/bot-runs/<id>-scripted-<time>/`. Add `--render` for captures (`capture`
-   steps and a `_failure.png` on every failure) and `--record` for a video (Godot Movie Maker,
-   browser video). Unity and Unreal take `--build` with a development player build. **Give it
+   writes `.forjia/bot-runs/<id>-scripted-<time>/`. Captures (`capture` steps and a
+   `_failure.png` on every failure) need `--render`, except in a browser game, which always writes
+   them. `--record` makes a video (Godot Movie Maker, browser video). Unity and Unreal take `--build` with a development player build. **Give it
    all the routes in one command** (`forjia play run docs/levels/routes/*.json --out <folder>`):
    they play side by side and every failure comes back at once, grouped by cause. Fix all of
    them, build once, and repeat the command with `--pending`, which replays only what has not
@@ -89,8 +89,8 @@ bot run stands in for the person.
    Look at the failure capture through `forjia shot reduce`. Fix the level (or the route when
    the reviewer agrees it was wrong), then replay into a new folder. Never write a player of
    your own (a Playwright script, a simulation in Node) to prove a level: it costs more than the
-   game's code and the delivery gate does not count it. The one exception, the `greedy` player of
-   `find-the-fun`, measures the skill gap and proves no level.
+   game's code and the delivery gate does not count it. The players of `find-the-fun`
+   (`greedy`, `rote`, `fail-first`) measure skill gap and exploits; they prove no level.
 6. **Prove the game.** Run an `explore` route per level too: it visits every target, talks to
    every `npc:*` and reports what it could not reach. Then
    `forjia play check .forjia/bot-runs --levels docs/levels/progression.json` (add `--first N`
@@ -105,7 +105,7 @@ bot run stands in for the person.
 | Reach | 1.5 world units (set it from the game's scale: about half a character width beyond the interact range) | common practice |
 | Level time limit | 300 s, or three times the level's planned length | common practice |
 | Deaths allowed in a completion route | 0 | a completion route proves the path, not luck |
-| Rendering | off; `--render` only where a capture or video is needed | a headless run needs no GPU and is several times faster |
+| Rendering | off, except as step 4 says | a headless run needs no GPU and is several times faster |
 
 ## Depth by scope
 
@@ -141,7 +141,9 @@ bot run stands in for the person.
 - **A phone game is played with keys** → the bot proved a game no phone player has → write its
   controls as `touch:<target id>` and give the `touch(id)` hook; check `screen.touch` in
   `result.json`.
-- **Captures are missing** → the run was headless → add `--render` (xvfb on a Linux server).
+- **Captures are missing** outside the browser → add `--render` (xvfb on a Linux server).
+- **A browser run takes many minutes** → `--render` draws every frame without a graphics card →
+  leave it out; the captures are written all the same.
 - **The bot uses a debug key to skip** → a route may only name the input map's controls; and a
   game that reports `debug.cheats` never passes.
 

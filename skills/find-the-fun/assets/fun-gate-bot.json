@@ -21,6 +21,7 @@
       "hypotheses": ["H1"],
       "bot_runs": null,
       "bot_log": ".forjia/bot-runs/<round folder>/",
+      "greedy_rule": "<how the greedy bot chooses, in one sentence>",
       "observations": ["<what was seen, with counts>"],
       "measures": {
         "completion_rate": null,
@@ -30,14 +31,15 @@
         "median_seconds_played": null,
         "skill_gap": null,
         "single_action_win_rate": null,
+        "exploit_gain": null,
         "unbalanced_choices": null
       },
-      "decision": "<keep, change or kill>",
+      "decision": "<pending until the judge decides, then keep, change or kill>",
       "change": "<the one change, only when the decision is change>",
       "reason": "<the observation or measure behind it>"
     }
   ],
-  "verdict": "<passed, killed or pending>",
+  "verdict": "<open, passed or killed>",
   "verdict_reason": "<why, from the last round>",
   "owner_confirmed": false,
   "reviewer_confirmed": false

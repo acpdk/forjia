@@ -164,3 +164,34 @@ def test_non_utf8_table_is_exit_2(tmp_path):
     table = tmp_path / "lines.csv"
     table.write_bytes(b"id,speaker,text\na.1,x,\xff\xfe\n")
     assert run("prepare", table, "--out", tmp_path / "r.json")[0] == 2
+
+
+def test_scores_never_pass_to_changed_text(tmp_path):
+    table, out = tmp_path / "lines.csv", tmp_path / "review.json"
+    table.write_text(LINES.read_text(encoding="utf-8"), encoding="utf-8")
+    run("prepare", table, "--out", out)
+    scored(out, score=4)
+    with table.open("a", encoding="utf-8") as more:
+        more.write("extra.001" + "," * (LINES.read_text(encoding="utf-8")
+                                       .splitlines()[0].count(",")) + "\n")
+    run("prepare", table, "--out", out)
+    assert json.loads(out.read_text(encoding="utf-8"))["scores"]["voice"]["score"] is None
+
+
+def paced(tmp_path, *pace):
+    return run("play", write_log(tmp_path / "run.jsonl", [
+        {"t": 0, "event": "run_start"}, *pace,
+        {"t": 5, "event": "objective", "id": "o1", "state": "active", "text": "Find the exit"},
+        {"t": 10, "event": "line", "id": "a.1"}, {"t": 40, "event": "line", "id": "a.2"},
+        {"t": 100, "event": "objective", "id": "o1", "state": "done"},
+        {"t": 110, "event": "run_end", "result": "win"}]))
+
+
+def test_the_reading_pace_of_the_bot_is_stated(tmp_path):
+    code, env = paced(tmp_path, {"t": 0, "event": "pace", "wpm": 180})
+    assert code == 0 and "180 words per minute" in env["summary"] and not env["warnings"]
+    code, env = paced(tmp_path)
+    assert code == 0 and "unknown pace" in env["summary"]
+    assert "no reading pace" in env["warnings"][0]
+    code, env = paced(tmp_path, {"t": 0, "event": "pace", "wpm": 900})
+    assert code == 1 and "900 words per minute" in env["data"]["problems"][0]

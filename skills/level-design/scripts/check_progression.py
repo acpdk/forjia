@@ -12,8 +12,9 @@ Checks that:
 - every mechanic a level uses is a basic or was introduced in that level or an earlier one;
 - at most --max-basics basics, and none of them introduced again by a level;
 - every mechanic is introduced once, and used again in a later level (develop, twist, test);
-- with --mechanics docs/mechanics.json: every core mechanic of the sheet is introduced, and
-  every mechanic named here exists in the sheet (by id or verb);
+- with --mechanics docs/mechanics.json: every core mechanic of the sheet is introduced, at least one
+  of them by a level and not in `basics` (a known gesture still does something new in this game),
+  and every mechanic named here exists in the sheet (by id or verb);
 - difficulty rises in waves: the last third is harder on average than the first third, no
   step up between two levels is larger than --max-step, no more than --max-rise rises in a row
   without an easier level, and the last level is among the hardest (common practice);
@@ -132,7 +133,8 @@ def check_teaching(levels: list[dict], basics: list[str],
     return problems, warnings, introduced
 
 
-def check_sheet(sheet_path: Path, introduced: dict) -> tuple[list[str], list[str]]:
+def check_sheet(sheet_path: Path, introduced: dict,
+                basics: list[str]) -> tuple[list[str], list[str]]:
     sheet = read_json(sheet_path, "mechanics sheet")
     mechanics = sheet.get("mechanics") if isinstance(sheet, dict) else None
     if not isinstance(mechanics, list):
@@ -146,6 +148,11 @@ def check_sheet(sheet_path: Path, introduced: dict) -> tuple[list[str], list[str
                 core.append((item.get("id"), ids))
     problems = [f"core mechanic '{name}' is never introduced by any level"
                 for name, ids in core if not ids & set(introduced)]
+    assumed = [str(name) for name, ids in core if ids & set(basics)]
+    if core and len(assumed) == len(core):
+        problems.append(f"every core mechanic ({', '.join(assumed)}) is in 'basics', so no "
+                        "level teaches what the game is about: introduce one in the first level's "
+                        "'new', with what the gesture does in this game")
     warnings = [f"'{name}' is not a mechanic id or verb in the mechanics sheet"
                 for name in introduced if name not in known]
     return problems, warnings
@@ -215,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
         placed = {**introduced, **dict.fromkeys(basics, 0)}
         problems += check_curve(levels, args.max_step, args.max_rise)
         if args.mechanics:
-            p, w = check_sheet(Path(args.mechanics), placed)
+            p, w = check_sheet(Path(args.mechanics), placed, basics)
             problems += p
             warnings += w
         if args.levels:

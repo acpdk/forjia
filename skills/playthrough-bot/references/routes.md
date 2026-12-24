@@ -66,7 +66,7 @@ that step, `note` is free text.
 | `smooth` | `{"smooth": [["right"], 1.0]}` | Browser games: holds the controls with the uneven frame times of real screens and fails when the player trembles (the speed at which it is drawn jumps between frames). Give it a clear, flat stretch; one per game is enough. |
 | `wait` | `{"wait": {"door.open": true}, "timeout_s": 10}` | Waits for state (a cutscene, an elevator); stuck if it never comes. |
 | `expect` | `{"expect": {"quest.guide": "done"}}` | The state must already hold; otherwise the run fails at that step. |
-| `capture` | `{"capture": "after-guide"}` | Saves `captures/after-guide.png` (needs `--render`). |
+| `capture` | `{"capture": "after-guide"}` | Saves `captures/after-guide.png`. A browser game draws that frame by itself; the other engines need `--render`. |
 | `explore` | `{"explore": {"talk": ["npc:*"], "skip": ["item:decor*"]}}` | Visits every target nearest first, talks to those matching `talk`; lists the unreachable ones. |
 
 ## Policies

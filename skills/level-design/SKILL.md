@@ -66,7 +66,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    [the blank progression](assets/level-progression.json) to `docs/levels/progression.json`,
    one entry per level with `purpose`, at most one `new` mechanic, the earlier ones it `uses`
    and a planned `intensity`. What the first level assumes (running and jumping in a platformer,
-   pickups, checkpoints) goes in the top-level `basics` list, at most four. Every core mechanic gets a level; each is used again later.
+   pickups, checkpoints) goes in the top-level `basics` list, at most four, never the whole core:
+   the first level still teaches what a familiar gesture does here. Every core mechanic gets a
+   level; each is used again later.
    Difficulty rises in waves to the last level. Run `python scripts/check_progression.py
    docs/levels/progression.json --mechanics docs/mechanics.json`. Each level's brief starts
    from its entry here, so levels built in parallel stay one game.
@@ -78,7 +80,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    (`forjia engine script.add` with a script that holds run + jump and prints apex and reach, then
    `forjia engine run --scene ... --seconds 10` and read the printed line from `forjia engine logs`).
    Record `jump_reach`, `jump_height`, capsule width and height in the spec's `metrics`, other
-   traversal limits (dash, swim, tower range) in `metrics.limits`, and set `measured: true`.
+   traversal limits (dash, swim, tower range) in `metrics.limits`, and set `measured: true`. A game
+   in turns measures what a turn may spend instead (same reference, Turns instead of distances).
 3. **Plan the structure.** Ask the roaming card. Write the room graph (exits, `needs`, `grants`),
    the critical path, the golden path most players will take, optional branches and shortcuts.
 4. **Plan the teaching** with the four-beat structure common in Nintendo's design practice
@@ -102,7 +105,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
     cannot finish through the controls goes back to step 6. Run the harness bots on the greybox
     with `room` on fail and stuck events, then `python scripts/check_level.py docs/levels/<id>.json --bot-log
     .forjia/bot-runs/<level id>/`: it fails a calm room where bots die often and a room where
-    they get stuck, and warns on a planned peak nobody fails. Then playtest (`playtesting`),
+    they get stuck, and warns on a planned peak nobody fails. Neither an opening
+    learned by heart nor a loss on purpose may beat a player who reads the level: play `rote` and
+    `fail-first` runs (`find-the-fun`, bot fun gate). Then playtest (`playtesting`),
     fix, re-run step 6 after every geometry change, and only then hand to art for dressing.
 11. **Check against the progression and the lessons:** `python scripts/check_progression.py
     docs/levels/progression.json --levels docs/levels/` and the level anti-patterns
@@ -125,7 +130,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | Beat before the climax | rest (save point, vista, resources) | common practice |
 | First beat | teach | common practice |
 | Guidance | subtle first; add obvious help only where playtests show players lost | Unity, Level design basics |
-| Greybox colours | one colour per meaning, kept through dressing | common practice |
+| Greybox colours | one colour per meaning, kept through dressing and never on decoration | common practice |
 
 ## Depth by scope
 
@@ -149,31 +154,25 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Gotchas
 
-- **Dressing before it plays** → art is redone when the layout changes → greybox until the
-  playtest passes.
-- **Metrics from formulas** → ideal arcs differ from the fixed-step controller → measure in the
-  engine and size from the log.
+- **Dressing before it plays** → art is redone → greybox until the playtest passes.
+- **Metrics from formulas** → they differ from the fixed-step controller → size from the log.
 - **Connectivity checked but not order** → a key sits behind its own door → the script tracks keys
   held per state; never replace it with a flood fill.
 - **Two-way doors written as one-way, or the reverse** → the check passes a trapping level → write
   each exit as the player can use it.
-- **Testing a mechanic before teaching it** → first contact is lethal → first use is safe.
-- **Guidance by walls** → lost players need a sightline, a light or a landmark, not a barrier.
-- **Leading lines in a corridor** → nothing to choose → guidance matters only where there is a
-  choice.
-- **Flat pacing** → numbness or boredom → sawtooth with rests.
-- **Levels designed one by one** → two levels teach the same thing, one mechanic is never used
-  again, difficulty zigzags → plan the progression first (step 0) and run its checker.
-- **"The bot finished it" taken as done** → completable is not well paced → compare bot deaths
-  per room with the planned intensity (`--bot-log`).
+- **Guidance by walls** → lost players need a sightline, light or landmark.
+- **Leading lines in a corridor** → nothing to choose → guide only at choices.
+- **Levels designed one by one** → repeated lessons, forgotten mechanics, zigzag difficulty →
+  the progression first (step 0).
+- **"The bot finished it" taken as done** → completable is not well paced → `--bot-log`.
+- **A rote opening or a loss on purpose wins** → the start never varies, or a loss pays → vary what
+  the start asks for; give back less than the loss took.
 - **Jump metrics forced on a non-platformer** → wrong limits → use the genre's metrics in
   `metrics.limits`; for puzzles, the solver of the genre skill proves the intended solution.
 - **Unsignposted one-way drops** → players feel cheated → telegraph irreversible moves and make
   sure the landing can still reach the goal.
-- **"What do you want in this level?" as an open question** → a non-expert stalls → ask a card
-  with concrete purposes and moods, plus "Other".
-- **Inconsistent visual language** (a climbable ledge colour used on decoration) → broken trust →
-  one meaning per colour, everywhere.
+- **An open question about the level** → a non-expert stalls → a card with concrete purposes and
+  moods, plus "Other".
 
 ## Resources
 
@@ -184,10 +183,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 - [Level progression](assets/level-progression.json): copy at step 0, once per game.
 - [Level brief](assets/level-brief.md): fill at step 1.
 - [Level spec](assets/level-spec.json): copy at step 6.
-- `scripts/check_progression.py`: run at steps 0 and 11. `--mechanics`, `--levels`, `--json`;
-  exit 0 pass, 1 problems, 2 bad input.
-- `scripts/check_level.py`: run at step 6, after every geometry change and with `--bot-log` at
-  step 10. `--help`, `--json`; exit 0 pass, 1 problems, 2 bad input.
+- `scripts/check_progression.py` (steps 0 and 11) and `scripts/check_level.py` (step 6, after every
+  geometry change, step 10 with `--bot-log`): exit 0 pass, 1 problems, 2 bad input.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills

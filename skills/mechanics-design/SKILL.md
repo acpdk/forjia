@@ -78,7 +78,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    happens when they meet. Keep emergent tricks you want; cap the ones that break pillars.
 5. **Check choices and dominant strategies.** Ask the luck card. Put every numbered choice in an
    option table with a trade-off per option. Mark each random element input or output and give
-   output randomness a mitigation. Read
+   output randomness a mitigation. Ask of the whole set two more questions and write the answers in
+   `notes`: does one opening, repeated without looking, do as well as reading the game, and does
+   losing or wasting something on purpose leave the player better off? A yes is a rule to change. Read
    [choices, randomness and dominance](references/choices-randomness-and-dominance.md).
 6. **Define difficulty and progression.** Ask the difficulty and growth cards. List modes and
    assists; name the difficulty curve and how failure is made fair (telegraph, quick restart).

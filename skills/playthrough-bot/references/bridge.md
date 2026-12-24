@@ -37,6 +37,7 @@ dialogue or objectives:
 | Event | Fields | When |
 |---|---|---|
 | `line` | `id` (the line table id), `speaker` | each time a dialogue line or bark starts playing |
+| `pace` | `wpm` (words per minute) | once per run with dialogue: how long the harness keeps each line on screen; 180 for a review of times (`narrative-review`) |
 | `control` | `player` (true or false) | when a cutscene or conversation takes control away and when it gives it back |
 | `objective` | `id`, `state` (`active`, `done`, `failed`, `removed`), `text` on `active` | when an objective is shown, finished or dropped |
 
@@ -91,7 +92,8 @@ on a page that waits for one is repeated in real time before it is reported (`re
 
 - `events.jsonl`: every action, state change, game event, stuck and the run end, in the
   bot-run format of `find-the-fun`; the route and seed replay it.
-- `captures/`: `capture` steps and `_failure.png`, with `--render`.
+- `captures/`: `capture` steps and `_failure.png`; a browser game writes them without `--render`,
+  which draws every frame and takes many times longer on a computer with no graphics card.
 - Video with `--render --record`: Godot writes `replay.avi` through Movie Maker; the browser
   bridge records WebM. Unity and Unreal: use the engine's own recorder in the development build.
 

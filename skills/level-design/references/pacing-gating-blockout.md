@@ -1,6 +1,6 @@
 # Pacing, gating and blockout
 
-Contents: measuring metrics; metrics by genre; derived sizes; the tension curve; critical path, golden path and
+Contents: measuring metrics; metrics by genre; turns instead of distances; derived sizes; the tension curve; critical path, golden path and
 branches; gating tools; the greybox workflow; 2D vs 3D; blockout review.
 
 ## Measuring metrics
@@ -35,7 +35,22 @@ the same ratios as gaps (common practice).
 | Shooter | weapon effective range, sprint speed, cover height | `range`, `cover` |
 | Racing | tightest turn radius at speed | `turn` |
 | Tower defense | tower range against path length; the genre script checks the wave curve | `range` |
+| Turn-based, board and card games | the budget a plan spends: turns, moves, cards, health (below) | `turns`, `moves`, `health` |
 | Board puzzle (Sokoban, grids) | no space metric: the solver from the `puzzle` skill proves each level solvable and gives its minimum moves, which become its difficulty | none |
+
+### Turns instead of distances
+
+A game played in turns (boards, cards, tactics) has a budget where another game has a jump: turns
+before the threat arrives, moves, cards, health to lose. That budget is its metric (common practice):
+
+1. Name the one or two things the player runs out of. That is the limit; write it in
+   `metrics.limits`, for example `{"turns": 8}`, one value per level when the level sets it.
+2. Measure it in play, not on paper: the median a `greedy` bot run has used when it wins, and the
+   fewest it ever needed. Set `measured: true` from those logs.
+3. Write each demand of the level as a traversal of that `kind`, with what its intended plan spends as
+   the size. The same ratios then hold: a required plan spends at most 0.7 of the limit, an optional
+   one 0.95.
+4. A board with one intended solution (a puzzle) keeps the solver of the `puzzle` skill instead.
 
 ## Derived sizes (common practice, from the measured controller)
 

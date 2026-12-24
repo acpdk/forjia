@@ -242,3 +242,21 @@ def test_a_question_must_open_and_close_in_play(tmp_path):
         return "question 'what-moves'" in "\n".join(run("depth", path, log)[1]["data"]["problems"])
     assert missing("open") and missing("closed", "open")
     assert not missing("open", "closed")
+
+
+def test_scores_and_reviewer_never_pass_to_another_play(tmp_path):
+    out = tmp_path / "review.json"
+    logs = write_log(tmp_path / "round", {"r1": good_run(), "r2": good_run()})
+    run("play", logs, "--out", out)
+    review = json.loads(out.read_text(encoding="utf-8"))
+    review["scores"]["feel"] = {"score": 4, "evidence": "r1", "gap": "none"}
+    review["reviewer"] = "game-reviewer"
+    out.write_text(json.dumps(review), encoding="utf-8")
+    run("play", logs, "--out", out)
+    same = json.loads(out.read_text(encoding="utf-8"))
+    assert same["scores"]["feel"]["score"] == 4 and same["reviewer"] == "game-reviewer"
+    write_log(tmp_path / "round", {"r1": good_run(), "r2": [
+        *good_run()[:-1], (260, "run_end", {"result": "win"})]})
+    run("play", logs, "--out", out)
+    fresh = json.loads(out.read_text(encoding="utf-8"))
+    assert fresh["scores"]["feel"]["score"] is None and not fresh.get("reviewer")

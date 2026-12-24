@@ -24,12 +24,20 @@ Any other event with run, t and a name is somebody else's (states and audio for 
 steps of `forjia play run`, the game's own): it is counted in other_events and read no further. A
 misspelt name shows up there.
 
-Depth measures, from the bot policy on run_start (scripted, explore, random, greedy, single):
+Depth measures, from the bot policy on run_start (scripted, explore, random, greedy, single, rote,
+fail-first):
 skill_gap (win rate of greedy runs minus random runs: playing well must pay off),
-single_action_win_rate (single runs press one action only and should almost never win), and
+single_action_win_rate (single runs repeat one action and should almost never win: the rate of the
+action that wins most, because an average over actions that never win hides the one that does; every
+action's rate is in single_actions), exploit_gain (win rate of the best of the rote runs, a fixed
+opening that reads nothing, and the fail-first runs, a loss on purpose, minus the greedy one:
+neither may be the best plan), and
 unbalanced_choices (choice groups where one option is taken in more than 80% of picks or an
-offered option in under 5%, once a group has 20 picks; common practice). Core measures leave
-single runs out, because they probe for a degenerate strategy, not for how players play.
+offered option in under 5%, once a group has 20 picks; common practice).
+Each unbalanced choice also gives its share per policy: one that only the greedy runs take that way
+may show the rule of the bot, not the game. Core measures leave
+single, rote and fail-first runs out, because they probe for a degenerate strategy, not for how
+players play.
 stuck_rate also leaves random runs out when there are scripted or greedy ones: pressing keys
 without looking gets nowhere in a good game of skill, and says nothing about readable spaces.
 Their share is printed apart, as random_stuck_rate.
@@ -57,7 +65,9 @@ for stream in (sys.stdout, sys.stderr):
 MAX_BYTES = 200_000_000  # bot logs for a large game stay well under this
 EVENTS = {"run_start", "action", "choice", "success", "fail", "stuck", "run_end"}
 RESULTS = {"win", "lose", "quit", "timeout"}
-POLICIES = {"scripted", "explore", "random", "greedy", "single"}
+POLICIES = {"scripted", "explore", "random", "greedy", "single", "rote", "fail-first"}
+EXPLOITS = ("rote", "fail-first")
+PROBES = {"single", *EXPLOITS}  # look for a strategy that empties the game, not how people play
 CHOICE_MIN_PICKS = 20  # picks in a group before its balance is judged; common practice
 CHOICE_TOP = 0.8  # one option above this share of picks dominates; common practice
 CHOICE_FLOOR = 0.05  # an offered option below this share is dead weight; common practice
@@ -120,7 +130,7 @@ def read_runs(paths: list[Path]) -> tuple[dict[str, dict], list[str], Counter]:
             run = runs.setdefault(key, {"start": None, "end": None, "result": None,
                                         "available": set(), "used": set(), "first_success":
                                         None, "fails": 0, "stuck": [], "policy": None,
-                                        "choices": []})
+                                        "choices": [], "repeats": None})
             kind, when = event["event"], float(event["t"])
             if kind == "run_start":
                 run["start"] = when
@@ -132,6 +142,8 @@ def read_runs(paths: list[Path]) -> tuple[dict[str, dict], list[str], Counter]:
                     problems.append(f"{where}: 'policy' must be one of "
                                     f"{', '.join(sorted(POLICIES))}")
                 run["policy"] = policy if policy in POLICIES else None
+                repeats = event.get("repeats")
+                run["repeats"] = repeats if isinstance(repeats, str) else None
             elif kind == "choice":
                 group, option = event.get("group"), event.get("option")
                 options = event.get("options")
@@ -167,10 +179,13 @@ def win_rate(runs: list[dict]) -> float | None:
 def choice_balance(runs: list[dict]) -> list[dict]:
     """Groups where one option dominates or an offered option is almost never taken."""
     picks: dict[str, Counter] = {}
+    by_policy: dict[str, dict[str, Counter]] = {}
     offered: dict[str, Counter] = {}
     for run in runs:
         for group, option, options in run["choices"]:
             picks.setdefault(group, Counter())[option] += 1
+            by_policy.setdefault(group, {}).setdefault(run["policy"] or "unset",
+                                                       Counter())[option] += 1
             offered.setdefault(group, Counter()).update(set(options))
     found = []
     for group, counter in sorted(picks.items()):
@@ -181,8 +196,20 @@ def choice_balance(runs: list[dict]) -> list[dict]:
             share = counter[option] / total
             if share > CHOICE_TOP or share < CHOICE_FLOOR:
                 found.append({"group": group, "option": option, "share": round(share, 3),
-                              "problem": "dominant" if share > CHOICE_TOP else "ignored"})
+                              "problem": "dominant" if share > CHOICE_TOP else "ignored",
+                              "share_by_policy": {
+                                  policy: round(took[option] / sum(took.values()), 3)
+                                  for policy, took in sorted(by_policy[group].items())}})
     return found
+
+
+def single_actions(runs: list[dict]) -> dict[str, float]:
+    """The win rate of each action that a single run repeated, with what it needs first."""
+    groups: dict[str, list[dict]] = {}
+    for run in runs:
+        groups.setdefault(run["repeats"] or "+".join(sorted(run["used"])) or "none",
+                          []).append(run)
+    return {name: round(win_rate(group), 3) for name, group in sorted(groups.items())}
 
 
 def depth(complete: list[dict]) -> tuple[dict, list[dict]]:
@@ -191,10 +218,12 @@ def depth(complete: list[dict]) -> tuple[dict, list[dict]]:
     greedy, random = win_rate(by_policy["greedy"]), win_rate(by_policy["random"])
     if greedy is not None and random is not None:
         result["skill_gap"] = round(greedy - random, 3)
-    single = win_rate(by_policy["single"])
-    if single is not None:
-        result["single_action_win_rate"] = round(single, 3)
-    balance = choice_balance([r for r in complete if r["policy"] != "single"])
+    if by_policy["single"]:
+        result["single_action_win_rate"] = max(single_actions(by_policy["single"]).values())
+    exploits = [win_rate(by_policy[p]) for p in EXPLOITS if by_policy[p]]
+    if exploits and greedy is not None:
+        result["exploit_gain"] = round(max(exploits) - greedy, 3)
+    balance = choice_balance([r for r in complete if r["policy"] not in PROBES])
     if any(r["choices"] for r in complete):
         result["unbalanced_choices"] = len({(c["group"], c["option"]) for c in balance})
     return result, balance
@@ -206,7 +235,7 @@ def stuck_rate(runs: list[dict]) -> float:
 
 def measures(runs: dict[str, dict]) -> dict:
     every = [r for r in runs.values() if r["start"] is not None and r["end"] is not None]
-    complete = [r for r in every if r["policy"] != "single"]
+    complete = [r for r in every if r["policy"] not in PROBES]
     if not complete:
         return {"bot_runs": 0}
     count = len(complete)
@@ -234,7 +263,9 @@ def measures(runs: dict[str, dict]) -> dict:
     extra, balance = depth(every)
     result.update(extra)
     return {"measures": result, "stuck_places": stuck_places.most_common(5),
-            "choices": balance, "policies": dict(sorted(Counter(
+            "choices": balance,
+            "single_actions": single_actions([r for r in every if r["policy"] == "single"]),
+            "policies": dict(sorted(Counter(
                 r["policy"] or "unset" for r in every).items())),
             "incomplete_runs": len(runs) - len(every)}
 

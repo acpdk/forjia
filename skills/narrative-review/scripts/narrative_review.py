@@ -7,7 +7,7 @@ Subcommands (each prints one JSON object with --json):
                                (game-text format: id, kind, text[, context]); write review.json
                                with the measures, the flags, the score caps they imply and an
                                empty score per rubric dimension. Scores already written for the
-                               same dimensions are kept.
+                               same tables are kept; changed text starts with no scores.
   verdict REVIEW [--floor N]   the reviewer's review.json is complete and honest: every
                                dimension scored 0-4 (or "n/a" with a reason, at most 3), every
                                score has evidence, every score under 4 names its gap, no score
@@ -15,10 +15,13 @@ Subcommands (each prints one JSON object with --json):
   play LOG... [options]        bot logs (JSONL from the playtest harness) show the writing
                                works in play: no line repeated inside the repeat window, no
                                stretch without player control longer than the limit, an active
-                               objective whenever the player has control, objective text short
+                               objective whenever the player has control, objective text short;
+                               the output states the reading pace the bot kept, because a bot
+                               that skips text makes every share of time look good
 
 Bot log events read by play (other events are ignored):
   {"run": "r1", "t": 0.0, "event": "run_start"}
+  {"run": "r1", "t": 0.0, "event": "pace", "wpm": 180}
   {"run": "r1", "t": 2.0, "event": "line", "id": "bark.guard.alert.01", "speaker": "guard"}
   {"run": "r1", "t": 5.0, "event": "control", "player": false}
   {"run": "r1", "t": 9.0, "event": "objective", "id": "find_guide",
@@ -33,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import re
 import statistics
@@ -63,6 +67,8 @@ REPEAT_WINDOW_S = 60.0  # the same line twice inside a minute is noticed; common
 MAX_NO_CONTROL_S = 120.0  # common practice; long cutscenes are split by a playable beat
 MAX_NO_CONTROL_SHARE = 0.25  # common practice: story scenes take at most a quarter of play
 MAX_NO_OBJECTIVE_S = 60.0  # common practice: a player in control always knows what to do next
+PACE_WPM = 180  # dialogue-writing: the upper end of the BBC subtitle guideline
+MAX_PACE_WPM = 250  # readers average 200 to 250 (visual-novel); faster is skipping
 MAX_OBJECTIVE_CHARS = 80  # same limit as quest-design: one HUD line; common practice
 MAX_BYTES = 50_000_000
 
@@ -194,17 +200,21 @@ def prepare(args) -> tuple[bool, str, dict, list[str]]:
         rows += read_table(Path(name))
     measures, flags = measure(rows)
     out = Path(args.out)
+    # A score belongs to the text it judged: other text starts with no scores.
+    judged = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
     old_scores = {}
     if out.is_file():
         try:
-            old_scores = json.loads(out.read_text(encoding="utf-8")).get("scores", {})
+            old = json.loads(out.read_text(encoding="utf-8"))
+            old_scores = old.get("scores", {}) if old.get("text_sha256") == judged else {}
         except (json.JSONDecodeError, AttributeError):
             old_scores = {}
     blank = {"score": None, "evidence": "", "gap": ""}
     scores = {d: old_scores.get(d, dict(blank)) if isinstance(old_scores.get(d), dict)
               else dict(blank) for d in DIMENSIONS}
-    review = {"tables": [str(t) for t in args.tables], "measures": measures, "flags": flags,
-              "caps": {d: CAP for d in flags}, "scores": scores}
+    review = {"tables": [str(t) for t in args.tables], "text_sha256": judged,
+              "measures": measures, "flags": flags, "caps": {d: CAP for d in flags},
+              "scores": scores}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(review, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     warnings = [f"{d}: {msg}" for d, msgs in flags.items() for msg in msgs]
@@ -366,7 +376,13 @@ def play_run(name: str, events: list[dict], args) -> tuple[list[str], dict]:
         problems.append(f"{name}: {longest_idle:.0f}s in control with no active objective (max "
                         f"{args.max_no_objective:g}s)")
     lines = sum(1 for e in events if e.get("event") == "line")
-    return problems, {"lines_heard": lines, "repeats": repeats,
+    paces = [e["wpm"] for e in events if e.get("event") == "pace"
+             and isinstance(e.get("wpm"), (int, float)) and not isinstance(e["wpm"], bool)]
+    if paces and max(paces) > MAX_PACE_WPM:
+        problems.append(f"{name}: the bot read at {max(paces):g} words per minute; nobody reads "
+                        f"over {MAX_PACE_WPM}, so its times are not a player's: play at {PACE_WPM}")
+    return problems, {"lines_heard": lines, "reading_wpm": max(paces, default=None),
+                      "repeats": repeats,
                       "longest_no_control_s": round(longest, 1),
                       "no_control_share": round(without / duration, 3),
                       "longest_no_objective_s": round(longest_idle, 1)}
@@ -382,10 +398,17 @@ def play(args) -> tuple[bool, str, dict, list[str]]:
     if not any(s["lines_heard"] for s in per_run.values()):
         problems.append("no line events in the logs; the harness must log every line it plays "
                         "(playthrough-bot bridge)")
+    silent = [name for name, s in per_run.items() if s["lines_heard"] and not s["reading_wpm"]]
+    warnings = [f"{name}: no reading pace in the log, so its times without control may be those of "
+                f"a bot that skips text: log {{\"event\": \"pace\", \"wpm\": {PACE_WPM}}} and keep "
+                "every line on screen that long" for name in silent]
+    pace = max((s["reading_wpm"] for s in per_run.values() if s["reading_wpm"]), default=None)
     ok = not problems
-    summary = (f"{len(runs)} run(s): no repeated lines, control and objectives within limits"
+    read_at = f"{pace:g} words per minute" if pace and not silent else "an unknown pace"
+    summary = (f"{len(runs)} run(s): no repeated lines, control and objectives within limits, "
+               f"read at {read_at}"
                if ok else f"{len(problems)} problem(s) in play")
-    return ok, summary, {"runs": per_run, "problems": problems}, []
+    return ok, summary, {"runs": per_run, "problems": problems}, warnings
 
 
 def emit(as_json: bool, ok: bool, summary: str, data: dict, warnings: list[str],
