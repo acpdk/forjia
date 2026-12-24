@@ -2,11 +2,13 @@
 """Check that a game keeps its soul: no obvious choices, a style bible, no clichés, no look-alikes.
 
 Subcommands (each prints one JSON object with --json):
-  obvious FILE              .forjia/soul/obvious.json: every key decision discarded the five most
-                            obvious options, a judge compared its choice with the nearest of
-                            them and found another idea, not other words for the same one, and
-                            it explains itself from the seed and does not repeat the choice of
-                            another game of the person
+  obvious FILE [--judged]   .forjia/soul/obvious.json: every key decision discarded the five most
+                            obvious options, explains its choice from the seed and does not
+                            repeat the choice of another game of the person. With --judged, or
+                            once 'judge' is filled: an agent that did not write the choices
+                            listed the obvious options again without seeing them, compared each
+                            choice with the nearest of all, and found another idea, not other
+                            words for the same one
   bible FILE                docs/style-bible.md: every section filled, references from outside
                             video games, a palette that is not all grey, a seed trace, and no
                             reference that models repeat (assets/repeated-ideas.json) or that
@@ -28,6 +30,7 @@ When the person asked for a game with no music or no sound effects (check_audio_
 `left_out`, read from the current folder's brief or game.yaml), the checks that need them are
 dropped.
 
+--json goes before or after the subcommand.
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """
 
@@ -251,27 +254,45 @@ def nearest_problems(name: str, nearest, obvious: list[str]) -> list[str]:
     return []
 
 
-def obvious_problems(data) -> list[str]:
+def options_problems(name: str, key: str, options) -> list[str]:
+    if not isinstance(options, list) or not all(text(o) for o in options):
+        return [f"{name}: '{key}' must list the options anyone would think of first"]
+    distinct = len({o.strip().lower() for o in options})
+    return [] if distinct >= OBVIOUS_MIN else [
+        f"{name}: '{key}': list at least {OBVIOUS_MIN} different obvious options; got {distinct}"]
+
+
+def signature_problems(data: dict, judged: bool) -> list[str]:
+    """The author of a choice always finds it new, so another agent judges it."""
+    author, judge = text(data.get("author")), text(data.get("judge"))
+    if author is None:
+        return ["'author' must name who made and wrote the choices"]
+    if judged and judge is None:
+        return ["'judge' must name who compared the choices with the obvious options: a fresh "
+                "agent that did not choose"]
+    if judge and judge.casefold() == author.casefold():
+        return ["'author' and 'judge' must name two different agents: whoever made a choice does "
+                "not judge it"]
+    return []
+
+
+def obvious_problems(data, judged: bool) -> list[str]:
     if not isinstance(data, dict) or not isinstance(data.get("decisions"), list):
         return ["the file must be an object with a 'decisions' list"]
-    found, seen = [], set()
-    if text(data.get("judge")) is None:
-        found.append("'judge' must name who compared the choices with the obvious options: a "
-                     "fresh agent that did not choose")
+    judged = judged or text(data.get("judge")) is not None
+    found, seen = signature_problems(data, judged), set()
+    if PLACEHOLDER_RE.search(json.dumps([data.get("author"), data["decisions"]])):
+        found.append("a template placeholder <...> is left")
     for index, item in enumerate(data["decisions"]):
         if not isinstance(item, dict) or text(item.get("decision")) is None:
             found.append(f"decisions[{index}]: needs a 'decision' name")
             continue
         name = item["decision"].strip().lower()
         seen.add(name)
-        obvious = item.get("obvious")
-        if not isinstance(obvious, list) or not all(text(o) for o in obvious):
-            found.append(f"{name}: 'obvious' must list the options anyone would think of first")
-            continue
-        distinct = {o.strip().lower() for o in obvious}
-        if len(distinct) < OBVIOUS_MIN:
-            found.append(f"{name}: list at least {OBVIOUS_MIN} different obvious options before "
-                         f"choosing; got {len(distinct)}")
+        lists = ("obvious", "fresh") if judged else ("obvious",)
+        found += [p for key in lists for p in options_problems(name, key, item.get(key))]
+        obvious = [o for key in lists if isinstance(item.get(key), list)
+                   for o in item[key] if text(o)]
         choice = text(item.get("choice"))
         if choice is None:
             found.append(f"{name}: 'choice' is empty")
@@ -280,7 +301,7 @@ def obvious_problems(data) -> list[str]:
             if close:
                 found.append(f"{name}: the choice '{choice}' is one of the discarded obvious "
                              f"options ('{close[0]}'); push past it")
-            found += nearest_problems(name, item.get("nearest"), obvious)
+            found += nearest_problems(name, item.get("nearest"), obvious) if judged else []
         link = text(item.get("seed_link"))
         if link is None or len(words(link)) < 6:
             found.append(f"{name}: 'seed_link' must say in a full sentence how the choice "
@@ -624,10 +645,12 @@ def read_bible(path: Path) -> str:
 def run(args) -> int:
     if args.command == "obvious":
         data = read_json(Path(args.file), "obvious-options")
-        found = obvious_problems(data) + repeated_choices(Path(args.file), data)
+        found = obvious_problems(data, args.judged) + repeated_choices(Path(args.file), data)
+        waiting = [] if found or text(data.get("judge")) else [
+            "not judged yet: a fresh agent fills 'fresh', 'nearest' and 'judge', then --judged"]
         return emit(args, not found, "Every key decision pushed past the obvious." if not found
                     else f"{len(found)} problem(s) with the obvious options.",
-                    {"problems": found})
+                    {"problems": found}, waiting)
     if args.command == "bible":
         markdown = read_bible(Path(args.file))
         found, info = bible_problems(markdown)
@@ -671,7 +694,10 @@ def parser() -> argparse.ArgumentParser:
     main = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     main.add_argument("--json", action="store_true", help="print one JSON object")
     sub = main.add_subparsers(dest="command", required=True)
-    sub.add_parser("obvious", help="check .forjia/soul/obvious.json").add_argument("file")
+    options = sub.add_parser("obvious", help="check .forjia/soul/obvious.json")
+    options.add_argument("file")
+    options.add_argument("--judged", action="store_true",
+                         help="fail until another agent judged the choices")
     sub.add_parser("bible", help="check docs/style-bible.md").add_argument("file")
     scan = sub.add_parser("text", help="scan player-facing text for clichés")
     scan.add_argument("paths", nargs="+")
@@ -684,6 +710,9 @@ def parser() -> argparse.ArgumentParser:
     together.add_argument("--bible", required=True, help="docs/style-bible.md: its cohesion rules")
     together.add_argument("--levels", help="docs/levels/progression.json: every level judged")
     together.add_argument("--root", default=".", help="folder the file paths are relative to")
+    for command in sub.choices.values():  # SUPPRESS keeps a --json given before the subcommand
+        command.add_argument("--json", action="store_true", default=argparse.SUPPRESS,
+                             help="print one JSON object")
     return main
 
 

@@ -53,10 +53,10 @@ For each key decision (premise, protagonist, mechanic, palette, music, title):
 2. Discard all five. They go in `.forjia/soul/obvious.json` under `obvious`.
 3. Ask: what would only this person, with this seed, choose? Write three answers.
 4. Pick the one that best serves the core emotion and the odd rule. Write the `seed_link`.
-5. An agent that did not choose compares the choice with the obvious option closest in meaning
-   (`nearest`). The same idea in other words is not a new one, and counting shared words does not
-   see it.
-6. Check: `check_soul.py obvious`.
+5. An agent that did not choose writes its own five options before it sees the choice (`fresh`),
+   then compares the choice with the obvious option of either list closest in meaning (`nearest`).
+   The same idea in other words is not a new one, and counting shared words does not see it.
+6. Check: `check_soul.py obvious`; after the judge, with `--judged`.
 
 Use the same habit for every smaller creative choice in a task (a character's name, a sound, a
 prop): name the first idea, then use the second or third.
