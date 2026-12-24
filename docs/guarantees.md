@@ -980,3 +980,46 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_task_gate.py::test_an_early_task_is_done_only_after_what_it_was_built_on
 - Test: tests/skills/test_task_gate.py::test_nothing_starts_early_past_the_fun_gate_or_for_a_phase_stop
 - Test: tests/skills/test_task_gate.py::test_paths_the_notes_name_are_asked_for_before_the_work_not_after_it
+
+## G103. What characters say is understood and correct before anybody judges its style: a reader who saw only the text as the player meets it answers for every line, at every scope
+
+- Test: tests/skills/test_cold_gate.py::test_a_conversation_reaches_no_judge_before_somebody_read_it_cold
+- Test: tests/skills/test_cold_gate.py::test_the_writer_never_answers_for_the_reader
+- Test: tests/skills/test_cold_gate.py::test_after_three_readers_the_scene_goes_back_to_its_plain_draft
+- Test: tests/skills/test_cold_gate.py::test_a_plan_made_before_the_export_line_still_owes_the_cold_read
+- Test: tests/skills/test_cold_gate.py::test_every_task_that_writes_lines_owes_the_cold_read_and_the_verdict
+- Test: tests/skills/test_cold_gate.py::test_the_judge_reads_what_was_understood_before_the_story
+- Test: tests/skills/test_cold_gate.py::test_the_only_judge_of_a_small_game_reads_it_after_its_blind_list
+- Test: tests/skills/test_cold_gate.py::test_a_game_whose_scenes_say_nothing_needs_no_reader
+- Test: tests/skills/test_narrative_review_narrative_review.py::test_the_page_of_the_cold_read_holds_only_what_the_player_meets
+- Test: tests/skills/test_narrative_review_narrative_review.py::test_a_scene_nobody_set_and_a_line_nobody_explained_are_not_exported
+- Test: tests/skills/test_narrative_review_narrative_review.py::test_an_answer_counts_only_when_it_is_whole_and_from_somebody_else
+- Test: tests/skills/test_narrative_review_narrative_review.py::test_what_the_reader_did_not_follow_goes_back_by_the_id_of_the_line
+- Test: tests/skills/test_narrative_review_narrative_review.py::test_changed_words_need_a_new_reader_and_the_same_words_do_not
+- Test: tests/skills/test_narrative_review_narrative_review.py::test_verdict_refuses_without_a_complete_cold_read
+- Test: tests/skills/test_narrative_review_narrative_review.py::test_verdict_needs_a_judge_who_compared_the_meaning
+- Test: tests/skills/test_narrative_review_narrative_review.py::test_sense_and_language_pass_only_at_three_whatever_the_floor
+- Test: tests/skills/test_narrative_review_narrative_review.py::test_no_measure_reads_the_words_of_one_language
+- Test: tests/test_agents.py::test_the_cold_reader_is_told_nothing_of_the_run_and_can_open_little
+- Not tested: whether a reader finds every fault that a person would, in every language (D79)
+
+## G104. No writing skill puts style before sense, lets a small game skip being understood, forbids a plain line or quotes a line to imitate, and no weak model writes or judges what characters say
+
+- Test: tests/skills/test_sense_before_style.py::test_a_line_is_understood_before_it_has_a_voice_and_corrected_after
+- Test: tests/skills/test_sense_before_style.py::test_no_small_game_may_skip_being_understood
+- Test: tests/skills/test_sense_before_style.py::test_no_writing_skill_quotes_a_line_to_imitate
+- Test: tests/skills/test_sense_before_style.py::test_a_style_bible_always_leaves_room_for_a_plain_line
+- Test: tests/skills/test_sense_before_style.py::test_the_blank_tables_never_reach_a_reader
+- Test: tests/skills/test_worldbuilding_and_story_check_bible.py::test_a_story_nobody_could_tell_a_friend_is_refused
+- Test: tests/skills/test_game_soul_check_soul.py::test_the_notes_of_a_line_table_may_say_anything_plainly
+- Test: tests/skills/test_cold_gate.py::test_the_model_that_writes_or_judges_text_is_never_a_weak_one
+- Test: tests/skills/test_cold_gate.py::test_the_plan_says_who_writes_and_reads_the_text_when_it_starts
+
+## G105. A phone game is proven as a phone plays it: no case asks it for a focus, the bot presses the phone's own Back, and a case about a failure passes with the error it names and no other
+
+- Test: tests/skills/test_feature_qa_qa_cases.py::test_a_screen_owes_its_focus_where_there_is_one_and_never_on_a_phone
+- Test: tests/skills/test_feature_qa_qa_cases.py::test_a_case_about_a_failure_passes_with_its_own_error_and_says_so
+- Test: tests/test_play_touch.py::test_the_phones_back_reaches_the_game_or_fails_the_step
+- Test: tests/test_play_touch.py::test_only_a_phone_has_a_back
+- Test: tests/test_play_touch.py::test_a_case_about_a_failure_passes_with_the_error_it_names_and_no_other
+- Test: tests/test_play_touch.py::test_an_expected_error_never_hides_the_others
