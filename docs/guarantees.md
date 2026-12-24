@@ -1035,3 +1035,22 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play_touch.py::test_only_a_phone_has_a_back
 - Test: tests/test_play_touch.py::test_a_case_about_a_failure_passes_with_the_error_it_names_and_no_other
 - Test: tests/test_play_touch.py::test_an_expected_error_never_hides_the_others
+
+## G106. A rule that ForjIA adds to a design check never locks the code of a game that is already being built: it is a warning there, and an error for a new plan and at delivery
+
+- Test: tests/skills/test_flow_real_checks.py::test_a_newer_design_rule_never_locks_the_code_of_a_game_being_built
+- Test: tests/skills/test_flow_real_checks.py::test_code_in_src_says_a_game_is_being_built_and_the_template_does_not
+- Test: tests/skills/test_flow_real_checks.py::test_a_new_plan_and_the_delivery_owe_every_design_rule
+- Not tested: that a rule added tomorrow is put with the newer ones (D80)
+
+## G107. A joined plan loses no order, path or evidence of its parts, no request or grant opens the repository or the run's evidence, and nothing is skipped or excused in silence
+
+- Test: tests/skills/test_plan_join.py::test_the_parts_of_a_join_come_in_the_order_the_full_plan_needs
+- Test: tests/skills/test_plan_join.py::test_a_check_that_several_parts_share_says_that_it_is_about_all_of_them
+- Test: tests/skills/test_plan_join.py::test_a_part_that_may_change_every_scene_does_not_leave_the_task_without_paths
+- Test: tests/skills/test_task_gate.py::test_a_grant_is_refused_without_reason_or_over_running_work
+- Test: tests/skills/test_task_gate.py::test_a_request_never_opens_the_repository_or_the_evidence
+- Test: tests/skills/test_narrative_review_narrative_review.py::test_a_table_in_a_subfolder_is_read_and_one_with_another_header_is_named
+- Test: tests/test_play_touch.py::test_an_expected_error_never_hides_the_others
+- Test: tests/skills/test_find_the_fun_bot_mode.py::test_one_lucky_win_is_too_few_runs_and_not_a_strategy
+- Test: tests/test_threejs.py::test_a_broken_json_of_the_game_is_named_by_the_build
