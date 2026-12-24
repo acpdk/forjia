@@ -39,7 +39,7 @@ Before: several speakers give the same information in the same way, or each one 
 After, *Portal 2* (2011): two artificial minds, told apart with the names covered by how they treat
 the player. [Wheatley](https://en.wikipedia.org/wiki/Wheatley_(Portal)) is nervous and tells more than he
 should; [GLaDOS](https://en.wikipedia.org/wiki/GLaDOS) is deliberate and, one of her writers says, never
-attacks directly. Both speak in whole sentences anybody can follow.
+attacks directly. Anybody can follow both.
 
 The edit: decide what each one wants from the player and gives away about themselves, then rewrite the few
 lines where that shows.
@@ -64,8 +64,8 @@ hit does not just cry out: another asks for his status and he answers. Two soldi
 each other what they see
 ([Orkin, GDC 2006](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf)).
 
-The edit: ask what each bark tells the player (state, position, intention), then write variants of
-that, with a second speaker when there is one.
+The edit, in any genre: ask what each bark tells the player (what changed, what somebody needs or is about
+to do), then write variants of that, with a second speaker when there is one.
 
 ## Choices
 

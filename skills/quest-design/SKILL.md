@@ -70,7 +70,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    one.
 8. **Write the journal entry**: who asked for what, where things stand and what to do next, in whole
    sentences of the game's language, readable in a few seconds by somebody who comes back after a
-   month. The protagonist's voice comes after that. Proofread it (`dialogue-writing`, step 8).
+   month. The protagonist's voice comes after that. Proofread it (`dialogue-writing`, step 9).
 9. **Fill and check** the sheet: `python scripts/check_quests.py quest-sheet.json`.
 10. Hand dialogue to `dialogue-writing`, spaces to `level-design`, implementation to the engine
     skill and `save-systems` for quest state.

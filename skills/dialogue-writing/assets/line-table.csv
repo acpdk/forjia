@@ -1,5 +1,5 @@
 id,kind,speaker,name,text,after,meaning,context,keep,duration_s
-<scene>.<part>.001,line,<character id>,<name on screen when it is not the id>,<a whole sentence>,,<what the player must understand>,<who hears it; the tone; what a translator needs>,,
+<scene>.<part>.001,line,<character id>,<name on screen when it is not the id>,<what they say; as somebody would say it aloud>,,<what the player must understand>,<who hears it; the tone; what a translator needs>,,
 <scene>.<part>.002,choice,player,,<what the player will say or do>,,<what picking it does>,<the flag it sets and who reads it later>,,
 <scene>.<part>.003,line,<character id>,,<the reply to that choice>,<scene>.<part>.002,<what the player must understand>,<tone>,,
 bark.<character id>.<situation>.01,bark,<character id>,,<a short phrase that says one thing>,,<what it tells the player>,<condition; priority; cooldown>,,

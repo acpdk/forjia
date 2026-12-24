@@ -24,7 +24,8 @@ def page(skill, name="SKILL.md"):
 def test_a_line_is_understood_before_it_has_a_voice_and_corrected_after():
     steps = page("dialogue-writing").split("## Workflow", 1)[1].split("## Defaults", 1)[0]
     order = ["Know what the player knows", "Say who wants what", "Write the plain draft",
-             "Read it as somebody who knows nothing", "Add voice, last", "Proofread", "Cold read"]
+             "Read it as somebody who knows nothing", "Say it aloud", "Add voice, last",
+             "Proofread", "Cold read"]
     places = [steps.index(f"**{name}") for name in order]
     assert places == sorted(places)
     assert "Never write or plan a line in English" in steps
@@ -51,6 +52,27 @@ def test_a_style_bible_always_leaves_room_for_a_plain_line():
     voice = bible.split("## Writing voice", 1)[1].split("\n## ", 1)[0]
     rules = [line for line in voice.splitlines() if line.startswith("- ")]
     assert rules[0].startswith("- Clear first:")
+
+
+def test_the_step_another_skill_names_is_the_proofreading():
+    step = re.search(r"^(\d+)\. \*\*Proofread", page("dialogue-writing"), re.M)[1]
+    named = {skill: re.findall(r"`dialogue-writing`, step (\d+)", page(skill)) for skill in WRITING}
+    assert {n for steps in named.values() for n in steps} == {step}
+
+
+def test_the_tone_is_asked_open_and_barks_belong_to_any_game():
+    card = next(line for line in page("dialogue-writing").splitlines()
+                if line.startswith("| What should the characters sound like?"))
+    assert "no menu of tones" in card
+    barks = page("dialogue-writing", "references/dialogue-craft.md")
+    barks = barks.split("## Bark sets", 1)[1].split("## Conversations", 1)[0]
+    assert not re.search(r"enem|combat|\bally\b|\bfight|reload", barks)
+
+
+def test_a_small_game_knows_which_rows_of_a_voice_sheet_it_owes():
+    sheet = page("dialogue-writing", "assets/voice-sheet.md")
+    owed = [line for line in sheet.splitlines() if re.match(r"\| .* \* \| \|$", line)]
+    assert len(owed) == 5 and "marked `*`" in page("dialogue-writing")
 
 
 def test_the_blank_tables_never_reach_a_reader(tmp_path):

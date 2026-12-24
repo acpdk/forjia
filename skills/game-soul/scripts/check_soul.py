@@ -507,8 +507,11 @@ def text_files(paths: list[Path]) -> tuple[list[Path], list[str]]:
 
 
 def seen(path: Path) -> list[tuple[int, str]]:
-    """The numbered lines of a file that reach the player, without the notes of a line table."""
+    """The numbered lines of a file that reach the player, without the notes of a line table and
+    the voice sheets beside it, which name the words a character never says."""
     said = path.read_text(encoding="utf-8")
+    if path.suffix.lower() == ".md" and said.startswith("# Voice sheet:"):
+        return []
     if path.suffix.lower() == ".csv":
         rows = csv.reader(io.StringIO(said.lstrip("\ufeff")))
         notes = [n for n, name in enumerate(next(rows, [])) if name.strip().lower() in NOTES]

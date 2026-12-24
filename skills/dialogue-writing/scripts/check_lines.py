@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Check a dialogue line table for subtitle fit and localisation safety.
 
-Input: CSV (UTF-8) with columns id, speaker, text and optional duration_s; the others of
+Input: CSV (UTF-8) with columns id, speaker, text and optional name and duration_s; the others of
 assets/line-table.csv (meaning, context, ...) are read by narrative-review. Whether anybody
 understands the lines is not checked here: that is the cold read of narrative-review.
 
 Checks:
 - ids unique and made of lowercase letters, digits, dots and underscores (stable string keys);
-- every line has a speaker and text, and the text does not repeat the speaker as "NAME:";
+- every line has a speaker and text, and the text does not open with "NAME:", the id or the
+  on-screen name of a speaker of the table (any other words before a colon are the line's own);
 - the text fits a subtitle of at most 2 lines of 40 characters (Xbox Accessibility Guideline
   104 and the Game Accessibility Guidelines); 3 lines is reported as a warning;
 - when duration_s is given, reading speed stays at or under 180 words per minute (upper end of
@@ -42,7 +43,7 @@ MAX_WPM = 180
 MIN_BARK_VARIANTS = 3  # common practice
 ID_RE = re.compile(r"^[a-z0-9_]+(?:\.[a-z0-9_]+)*$")
 POSITIONAL_RE = re.compile(r"\{\}|\{\d+\}|%[sdif]")
-SPEAKER_PREFIX_RE = re.compile(r"^[A-Z][A-Za-z .'-]{0,30}:\s")
+COLON_RE = re.compile(r"\s*[:\uff1a]")
 
 
 class InputError(Exception):
@@ -64,9 +65,14 @@ def subtitle_lines(text: str, width: int) -> int:
     return len(textwrap.wrap(text, width=width, break_long_words=False)) or 1
 
 
+def name_key(name: str | None) -> str:
+    return " ".join((name or "").replace("_", " ").casefold().split())
+
+
 def analyse(rows: list[dict], width: int, max_wpm: int) -> tuple[list[str], list[str], dict]:
     problems, warnings = [], []
     seen: set[str] = set()
+    speakers = {name_key(row.get(k)) for row in rows for k in ("speaker", "name")} - {""}
     for number, row in enumerate(rows, 2):
         line_id = (row.get("id") or "").strip()
         where = line_id or f"row {number}"
@@ -83,7 +89,8 @@ def analyse(rows: list[dict], width: int, max_wpm: int) -> tuple[list[str], list
         if not text:
             problems.append(f"{where}: empty text")
             continue
-        if SPEAKER_PREFIX_RE.match(text):
+        before, *after = COLON_RE.split(text, maxsplit=1)
+        if after and name_key(before) in speakers:
             problems.append(f"{where}: speaker name written inside the text; use the speaker "
                             "column")
         if POSITIONAL_RE.search(text):

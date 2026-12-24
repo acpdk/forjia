@@ -1,11 +1,11 @@
 ---
 name: dialogue-writing
 description: >
-  Writes game dialogue a player follows at once: first what each line means, in whole sentences of
-  the game's own language, then a distinct voice per character, subtext, barks and choices, short
-  enough for subtitles and safe to localise. Delivers a line table with stable ids and the plain
-  meaning of each line, checked for length and proofread. Use for dialogue, conversations, barks,
-  NPC chatter, choice wording, "the conversations make no sense", bad grammar or "characters all
+  Writes game dialogue a player follows at once: first what each line means, then how people of that
+  place say it aloud, then a distinct voice per character, subtext, barks and choices, short enough
+  for subtitles and safe to localise. Delivers a line table with stable ids and the plain meaning of
+  each line, checked for length and proofread. Use for dialogue, conversations, barks, NPC chatter,
+  choice wording, "the conversations make no sense", bad grammar, stiff lines or "characters all
   sound the same". Not for the dialogue runtime in Ink, Yarn or JSON (use dialogue-systems) or the
   story itself (use worldbuilding-and-story).
 ---
@@ -14,16 +14,14 @@ description: >
 
 Delivers dialogue as a line table (`lines.csv`), the scenes it belongs to (`scenes.csv`) and a voice
 sheet per speaking character. A player who knows nothing but what the game has shown understands
-every line the first time, in correct and natural language; then it also sounds like the character who
-says it. Sense comes before style: a voice on top of a line nobody follows is noise. Implementation
-(Ink, Yarn, JSON runner, conditions) is handed to `dialogue-systems`.
+every line the first time; it is what a person would say aloud there, and what this one would say.
+Sense comes before style: a voice on top of a line nobody follows is noise.
 
 ## When to use
 
 - Writing conversations, cutscene scripts, barks, ambient chatter, choice options.
-- Players do not understand a conversation, it reads like a translation, or it has bad grammar.
+- Players do not understand a conversation, or it reads like a translation or like a letter.
 - Characters all sound alike, lines are too long, or subtitles overflow.
-- Preparing lines for voice recording or translation.
 
 **Not this skill:** running dialogue in the engine (`dialogue-systems`), the branching shape of the
 story (`narrative-structure`), the plot and cast (`worldbuilding-and-story`), text box UI
@@ -50,70 +48,73 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What tone should the characters speak in? | the bible's tone if it has one, else: serious / playful / dry | *Taste.* *Always*, before step 1, when the bible does not set the tone |
+| What should the characters sound like? | no menu of tones: the person's own words for it, or the bible's; without either, ask it open, with two or three descriptions made from this premise as a start | *Taste.* *Always*, before step 1, when neither says it |
 | Will characters have recorded voices? | text only (cheapest; any change is free) / voice for key scenes only / fully voiced (cost per line and per language) | *Always*, before step 1 |
 | How should the player pick what to say? | short options showing what the hero will say and its tone / short labels for the act / no choices, linear conversations | *Taste.* before step 3, when the scene has choices |
-| How much do enemies and NPCs talk during play? | a few short barks per situation / none, sounds only / lots of chatter that reacts to the player (more writing and recording) | *Taste.* before step 4 |
+| How much do characters say during play, outside conversations? | a few short barks per situation / none, sounds only / lots of chatter that reacts to the player (more writing and recording) | *Taste.* before step 4 |
 
 ## Workflow
 
-Do the steps in this order. Style on an unfinished draft hides that the draft makes no sense.
+Keep this order. Style on an unfinished draft hides that the draft makes no sense.
 
-1. **Know what the player knows.** Ask the tone and voice-acting cards. For each scene, in order of
-   play, fill a row of `assets/scenes.csv`: `on_screen`, one neutral sentence for who is there and
-   what just happened in play; `known`, each person, place, thing and fact the lines use that the
-   player has already seen, heard or done; `purpose`, what happens in the scene, said as you would to
-   a friend. What the lines need and `known` lacks is introduced in the scene, in words, before
-   anybody leans on it: a fact that is only in the story bible does not exist for the player. Write
-   these notes and `meaning` in the game's language: notes in English leave English in the lines.
-2. **Say who wants what.** One plain sentence per speaker: what they want done by the end of this
-   scene, and from whom. When you cannot say it, the scene is not ready to be written.
+1. **Know what the player knows.** Settle the tone and recording cards; what the request, the bible or
+   a one-shot run answers is not asked. In `dialogue/`, fill a row of `assets/scenes.csv` per scene, in
+   order of play: `on_screen`, one neutral sentence for who is there and what just happened in play;
+   `known`, each person, place, thing and fact the lines use that the player has already seen, heard or
+   done; `purpose`, what happens in the scene, said as you would to a friend. What the lines need and
+   `known` lacks is introduced in the scene before anybody leans on it: a fact that is only in the story
+   bible does not exist for the player. These notes, `meaning` and the answers of the voice sheets are in
+   the game's language, because notes in English leave English in the lines; `context` is in English.
+2. **Say who wants what**, at the end of `purpose`: one plain sentence per speaker, what they want by the
+   end of this scene, and from whom. When you cannot say it, the scene is not ready to be written.
 3. **Write the plain draft**, straight in the game's language. Never write or plan a line in English
-   and translate it: its word order and its idioms come along. Write the whole exchange in complete
-   sentences: each has its subject, its verb and its object as this language needs them, and leaves
-   out only what the line before supplies. Each line answers what was just said or moves it on, every
-   question gets its answer (or somebody refuses it aloud), and a name comes with who that is the
-   first time. Write the choices here too, with the replies: choice text says what the protagonist
-   will say or do, in 3–8 words (common practice), every option has a reply that acknowledges it, and
-   options are of similar length. A choice that matters sets a flag that a later line, bark or object
-   reads (a callback); name it in `context`. Put in `meaning`, per line, what the player must
-   understand from it.
-4. **Barks** (ask the card). Sets per situation, with at least three variations each (common
-   practice) that say the same news in whole, short phrases a player gets at once in a fight. Write
-   the condition, priority and cooldown of each set in `context`. A shout may be one word; it still
-   means one thing.
-5. **Read it as somebody who knows nothing.** Only `on_screen` and the text, scene by scene. After
-   each line ask: who is "she", what is "it", why do they say this now, what did I just learn? A line
-   whose answer comes from the bible, the `context` or the `meaning` is rewritten now.
-6. **Add voice, last and lightly.** Fill `assets/voice-sheet.md` per speaker: what they notice first,
-   what they ask about, what they leave out, how they treat the other person. That is a voice; a
-   trick in each line is a tic. Change a plain line only where the character would say it in another
-   way, and keep the change only when its `meaning` can still be read from the words alone. In a
-   scene, at least two lines of three stay plain, one line at most carries a joke or a metaphor, and
-   a verbal habit returns at most once. Subtext is a second meaning under a sentence that already
-   makes sense by itself, never a sentence with its meaning taken out (`references/dialogue-craft.md`).
-7. **Fit the subtitle**: 2 lines of 40 characters at most (3 in exceptional cases), per Xbox
-   Accessibility Guideline 104 and the Game Accessibility Guidelines. A line that does not fit is
-   split into two whole sentences with their own ids, or loses an idea. Never cut its grammar: no
-   dropped verb, subject, article or connector to win characters. What the player must know for the
-   next action is also on screen or in play.
-8. **Proofread in the game's language**, one line at a time, as a corrector who reads nothing else:
+   and translate it: its word order and its idioms come along. Write the whole exchange, every subject,
+   verb and object in place, so that you see what each line says. Each line is there because of what was
+   just said or done. That is not a deal of question and answer: people also interrupt, dodge,
+   misunderstand, change the subject or do something instead, and the player must be able to tell that
+   it happened. A name comes with who that is the first time. Write the choices too: what the protagonist
+   will say or do, in 3–8 words (common practice), of similar length, each with a reply that acknowledges
+   it. A choice that matters sets a flag that a later line, bark or object reads (a callback); name it in
+   `context`. Put in `meaning`, per line, what the player must understand from it.
+4. **Barks** (ask the card). List the situations of this game in which somebody would speak up, from
+   what the player does in it; write at least three variations each (common practice) of the same news,
+   short enough to be caught while doing something else. Condition, priority and cooldown of each set go
+   in `context`.
+5. **Read it as somebody who knows nothing.** Only `on_screen` and the text, scene by scene: who is
+   "she", what is "it", why do they say this now? Then look for each fault of Gotchas. A line that needs
+   the bible, the `context` or the `meaning` to be understood is rewritten now.
+6. **Say it aloud**, line by line: how would somebody of this region, age and schooling say this to this
+   person, right after what they just heard? The draft is written language; change it to the tenses people
+   there speak in, leave out what the line before supplies, call a thing just named what a speaker would,
+   and join the sentences with the words people there use for it. The `meaning` stays
+   (`references/dialogue-craft.md`).
+7. **Add voice, last.** Fill `assets/voice-sheet.md` per speaker as `dialogue/voices/<character id>.md`.
+   A voice is how this one treats the other and talks aloud: who leads, who gives way, how directly they
+   ask, what they do with a question they dislike, how long they go on. Rewrite the lines another
+   speaker of the scene could say as they are, and keep a change only when its `meaning` can still be
+   read from the words alone. It is not decoration: jokes, metaphors and habits stay rare (Defaults), and
+   most lines are plain. Subtext is a second meaning under a line that already makes sense.
+8. **Fit the subtitle**: 2 lines of 40 characters at most (3 in exceptional cases). A line that does not
+   fit is split in two with their own ids, or loses an idea. Never drop a verb, subject, article or
+   connector that a speaker would say to win characters. What the player must know for the next action is
+   also on screen or in play.
+9. **Proofread in the game's language**, one line at a time, as a corrector who reads nothing else:
    agreement of gender, number and person; tense and mood; prepositions the verb asks for; what each
-   pronoun points to; articles and connectors; the punctuation of that language, its opening signs
-   included; spelling and accents; one regional variety, and one form of address per pair of speakers.
-   Check each idiom and set phrase: write it only when you know people who live in that language say
-   it, never one built from the words of an English one.
-9. **Make it safe to translate**: one whole sentence per line, never built from fragments; named
-   placeholders (`{player_name}`); gender and plural variants as separate lines when needed.
-10. **Fill and check the table** (`assets/line-table.csv`; ids `scene.part.number`, in order of play,
-    `kind` `line`, `choice` or `bark`, `after` the choice a line replies to, `name` the speaker's name
-    on screen when it is not the id): `python scripts/check_lines.py lines.csv`.
-11. **Cold read.** `python <skills>/narrative-review/scripts/narrative_review.py export dialogue/
-    --writer <you>`, then a fresh agent that gets only that page says what it understood
-    (`narrative-review`, steps 1 to 3). You never answer for it, and you rewrite what it did not follow
-    or had to correct. Then its judge scores the table.
-12. **Hand off** the table to `dialogue-systems` for implementation and to the audio team for
-    recording.
+   pronoun points to; the punctuation of that language, its opening signs included; spelling and accents;
+   one regional variety. Correct the spoken line, never back into written language. Each speaker keeps
+   one form of address for each person; two people may address each other differently when their relation
+   is so. Write an idiom only when you know people who live in that language say it.
+10. **Make it safe to translate**: one line, one complete thought, never built from fragments; named
+    placeholders (`{player_name}`); gender and plural variants as separate lines when needed.
+11. **Fill and check the table** (`assets/line-table.csv`; ids `scene.part.number`, in order of play,
+    `kind` `line`, `choice` or `bark`, `speaker` a character's id and always `player` for the
+    protagonist, `name` the name on screen when it is not the id, `after` the line it replies to or, for
+    a callback, the choice of an earlier scene): `python scripts/check_lines.py lines.csv`.
+12. **Cold read.** `python <skills>/narrative-review/scripts/narrative_review.py export dialogue/
+    --writer <you>`, then a fresh agent that gets only that page says what it understood and what nobody
+    would say aloud (`narrative-review`, steps 1 to 3). You never answer for it, and you rewrite what it
+    sends back. Then its judge scores the table.
+13. **Hand off** the table to `dialogue-systems` and, when voiced, to `voice-and-dialogue-audio`.
 
 ## Defaults
 
@@ -127,8 +128,7 @@ Do the steps in this order. Style on an unfinished draft hides that the draft ma
 | Line ids | `scene.part.number`, never reused after deletion | Common practice for localisation and VO |
 | Barks | ≥ 3 variations per situation, no repeat inside 60 s | Common practice |
 | Lines in a row by one speaker | at most 3 during play | Common practice; `narrative-review` flags 4 or more |
-| Choice text | 3–8 words, what the hero does is clear | Common practice |
-| Plain lines | at least 2 of 3 in a scene | Common practice |
+| Counting a scene's lines (length, jokes, plain ones) | what one player hears: one option of each choice, its replies, no barks | Common practice |
 | Jokes and metaphors | at most 1 line per scene, none in a scene that gives the next objective | Common practice |
 | A verbal habit | at most once per scene, and not in every scene | Common practice |
 
@@ -136,73 +136,64 @@ Do the steps in this order. Style on an unfinished draft hides that the draft ma
 
 | Scope | Deliver |
 |---|---|
-| jam | Lines for the critical path, every step above: scenes, plain draft, proofreading, both checks and the cold read. Only the voice sheets are shorter. |
-| indie | The same with full voice sheets and one read-aloud pass. |
+| jam | Lines for the critical path, every step above, both checks and the cold read. The voice sheets keep the rows marked `*`. |
+| indie | The same with full voice sheets. |
 | aa | Writer per area plus an editor; table read with actors or team; localisation kit with context and character limits. |
 | aaa | Dialogue database with ids, VO script export, pickup tracking, localisation QA per language, line-level change history. |
 
 ## Review gate
 
-- **Line table** (always): `python scripts/check_lines.py
-  lines.csv [--width 40] [--max-wpm 180] [--json]`. Pass: exit 0; unique stable ids, speaker and
-  text on every line, no speaker name inside the text, every line fits 2 subtitle lines, timed
-  lines at or below the reading speed, only named placeholders, every bark set with 3 or more
-  variants.
+- **Line table** (always): `python scripts/check_lines.py lines.csv [--width 40] [--max-wpm 180]
+  [--json]` exits 0: stable ids, subtitle fit, reading speed, named placeholders, bark variants.
 - **Understood** (always): `narrative_review.py read .forjia/narrative/cold-read.md` exits 0: a reader
-  who saw only the lines understood each one and corrected none.
+  who saw only the lines understood each one, corrected none and would say nearly all of them aloud.
 - **Quality** (always): `narrative-review` verdict passes on the table, scored by an agent that
   neither wrote it nor read it cold.
-- **Voice test** (indie and up): a reader sees one scene with speaker names hidden and names the
-  speakers. Record the result in the voice sheet. Pass: every speaker identified.
+- **Told apart** (when two people meet in more than one scene): the page hides the names of one scene,
+  and `prepare` caps `voice` when the reader gives fewer than 3 of 4 lines to who says them.
 
 ## Gotchas
 
-Each is a fault models make by default, described so you can find it in your own lines:
+Faults models make by default, described so you can find them in your own lines:
 
 - Riddles instead of talk → less was taken for better → say the fact; hide only what a character has a
   reason to hide, and let the other one notice it.
 - Lines side by side that answer nothing → each was written alone, to sound good → write the exchange,
-  not the lines; every line takes up the last one.
+  not the lines.
+- Correct lines nobody would say → the plain draft was left as it was written → step 6.
+- A polite deal of question and answer, everyone helpful in the same way → the want of one of them is
+  missing → let the one who does not want this talk show it in what they do with the questions.
 - A line leans on a person, a deal or an event nobody has shown → the writer read the bible → `known`
   is the only source; introduce it or drop it.
 - A closing phrase on every line → each line tries to be quoted → keep the one that costs the speaker
   something, make the others plain.
-- Everything said in the words of a trade or a hobby until the sentence means nothing → the voice
-  sheet was taken as a rule per line → the trade shows in what the person notices.
-- Missing verbs, subjects or articles → the line was cut to fit → split it or cut the idea (step 7).
+- Everything said in the words of a trade or a hobby → the voice sheet was taken as a rule per line →
+  the trade shows in what the person notices.
+- Missing verbs or articles → the line was cut to fit → split it or cut the idea (step 8).
 - Correct words, foreign sentence → thought in English → write the scene again from its `purpose`.
 - An abstract noun does what a person should do → borrowed literary habit → name who did what.
 - A character tells another what both know → exposition with no want → give the fact to somebody who
   does not know it and needs it now, or show it. Never answer it by making the fact unreadable.
 - A choice says one thing and the hero does another → broken trust → write the option as the act.
-- Sentences built from fragments of text around a variable → untranslatable → one full line with a
-  named placeholder, plural variants as separate lines.
-- One bark per situation → repetition noticed quickly → three or more variations, no immediate
-  repeats (implementation in `dialogue-systems` or `audio-design`).
-- Ids renumbered after edits → recordings and translations no longer match → never reuse or
-  renumber ids.
-- Five lines in a row from one speaker → the player waits and skips → give the other one the question
-  the player has, or move the rest into the world or the quest log.
+- Ids renumbered after edits → recordings and translations no longer match → never reuse ids.
+- Five lines in a row from one speaker → the player skips → let the other one cut in, or move the rest
+  into the world or the quest log.
 - A choice the game never mentions again → feels like a lie → add a callback line or label it as
   flavour.
 
 ## Resources
 
 - `assets/line-table.csv` and `assets/scenes.csv`: the blank tables; keep both in one folder.
-- `assets/voice-sheet.md`: one per speaking character.
-- `scripts/check_lines.py`: run after every edit of the table.
-- `references/dialogue-craft.md`: read at step 6 for subtext and humour that keep their sense, and for
-  bark sets, conversations during play, callbacks, choice wording and localisation notes.
-- `references/before-after.md`: read at step 5; faults to look for in the draft and how a shipped
-  game avoids each.
+- `references/dialogue-craft.md`: read at steps 6 and 7 for speech, voices, subtext and humour that keep
+  their sense; also bark sets, conversations during play, callbacks and localisation notes.
+- `references/before-after.md`: read at step 5; how a shipped game avoids each fault.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
-- `voice-and-dialogue-audio`: recording or generating the written lines, lip sync and subtitle timing.
-- `cutscene-script`: story scenes in screenplay form; its lines live in this table.
+- `voice-and-dialogue-audio`: recording the written lines, lip sync and subtitle timing.
+- `cutscene-script`: story scenes in screenplay form.
 - `game-text`: tutorial, item, quest and menu text in the same voice.
 - `quest-design`: quest-giver lines and journal voice.
 - `localization`: string tables, translation workflow and language QA.
-- `accessibility`: subtitle presentation options and other player settings.
-- `audio-mix`: dialogue as the anchor of the mix.
+- `accessibility`: subtitle presentation options.

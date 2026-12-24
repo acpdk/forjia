@@ -67,7 +67,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    lore card. Information first, then voice; jokes only in flavour rungs. Keep a change of voice only
    when the plain text still says the same.
 5. **Check**: `python scripts/check_game_text.py text/game-text.csv`. Then proofread every text in the
-   game's language (`dialogue-writing`, step 8). A text over its limit loses an idea, never its
+   game's language (`dialogue-writing`, step 9). A text over its limit loses an idea, never its
    grammar. Fix and rerun.
 6. **Hand off**: `python scripts/check_game_text.py text/game-text.csv --strings >
    text/game-text.strings.csv` for `localization`; the table to `narrative-review` (dimension

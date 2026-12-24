@@ -65,9 +65,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 3. **Write the scene** from `assets/scene.fountain`: heading, `[[goal: ...]]` (what each speaker
    wants), `[[skip: ...]]` (skip card), `[[control: ...]]`, action lines in present tense, cues
    and lines. Start late and end early, once the player knows who is there and what they want. Write
-   the lines with the steps of `dialogue-writing`: a plain draft in whole sentences of the game's
-   language, read as somebody who knows nothing, voice last, then proofread. An image can carry a
-   feeling; a fact the player needs later is also said in words.
+   the lines with the steps of `dialogue-writing`: a plain draft in the game's
+   language, read as somebody who knows nothing, said aloud, voice last, then proofread. An image can
+   carry a feeling; a fact the player needs later is also said in words.
 4. **Mark play.** Put `[[interactive: ...]]` where the player acts, `[[control: none]]` where
    control is lost, `[[control: walk]]` or `[[control: full]]` where it comes back, and
    `[[hold: Ns]]` on action beats that take time.
