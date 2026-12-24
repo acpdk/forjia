@@ -46,7 +46,7 @@ before and after
 
 Before (a chore: no want, no why, nothing remembered):
 
-> Hook: "Bring me 10 wolf pelts." Objective: "Collect wolf pelts (0/10)". Reward: 50 gold.
+> Hook: "Bring me <n> <items>." Objective: "Collect <items> (0/<n>)". Reward: <n> gold.
 
 After, from a shipped game (*The Witcher 3*, "A Frying Pan, Spick and Span", an early side quest
 of a few minutes; [walkthrough](https://thewitcher3.wiki.fextralife.com/A+Frying+Pan,+Spick+and+Span)):
@@ -57,5 +57,5 @@ of a few minutes; [walkthrough](https://thewitcher3.wiki.fextralife.com/A+Frying
   and a pan scrubbed clean. Nobody explains it; the player reads the room.
 - Reward: bread and apples, what she has.
 
-The errand is as small as the wolf pelts. What changes is that someone wants it, that the place
+The errand is as small as collecting ten items. What changes is that someone wants it, that the place
 tells a second story, and that the reward fits the giver. Use the pattern, not the pan.

@@ -129,7 +129,7 @@ person goes to a fresh reviewer agent (autonomy contract in `game-orchestrator`)
 
 ## Resources
 
-- `assets/waves.json`: a calm harbour wave set to start from.
+- `assets/waves.json`: a calm wave set to start from.
 - `scripts/gerstner_check.py`: run after any change to the waves; prints speeds and periods.
 - `references/water-recipes.md`: read when writing the shader: Gerstner vertex code with
   normals, the surface fragment with depth, fresnel and foam, a Godot version and toon water.

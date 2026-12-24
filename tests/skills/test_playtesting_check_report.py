@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[2] / "skills/playtesting"
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "craft"
 SCRIPT = SKILL / "scripts/check_report.py"
 
 
@@ -16,7 +17,7 @@ def run(*args):
 
 
 def test_template_passes_and_ranks():
-    code, out = run(SKILL / "assets/issue-log.csv", "--json")
+    code, out = run(FIXTURES / "issue-log.csv", "--json")
     assert code == 0, out
     assert json.loads(out)["data"]["ranked"][0]["id"] == "3"
 

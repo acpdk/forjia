@@ -1,14 +1,53 @@
 {
-  "_about": "Starting roster for a medieval RTS: a rock-paper-scissors triangle plus a worker. Copy to docs/units.json; checked by scripts/counter_check.py.",
+  "_about": "Roster: three units that beat each other in a circle, plus support units the check skips. Copy to docs/units.json; checked by scripts/counter_check.py.",
   "units": [
-    {"id": "worker", "cost": 50, "hp": 40, "dps": 3, "tags": ["light"], "support": true},
-    {"id": "spearman", "cost": 50, "hp": 120, "dps": 8, "tags": ["melee", "light"]},
-    {"id": "archer", "cost": 60, "hp": 70, "dps": 10, "tags": ["ranged", "light"]},
-    {"id": "cavalry", "cost": 100, "hp": 250, "dps": 14, "tags": ["cavalry"]}
+    {
+      "id": "<worker>",
+      "cost": "<n>",
+      "hp": "<n>",
+      "dps": "<n>",
+      "tags": [
+        "<tag>"
+      ],
+      "support": true
+    },
+    {
+      "id": "<unit_a>",
+      "cost": "<n>",
+      "hp": "<n>",
+      "dps": "<n>",
+      "tags": [
+        "<tag_a>"
+      ]
+    },
+    {
+      "id": "<unit_b>",
+      "cost": "<n>",
+      "hp": "<n>",
+      "dps": "<n>",
+      "tags": [
+        "<tag_b>"
+      ]
+    },
+    {
+      "id": "<unit_c>",
+      "cost": "<n>",
+      "hp": "<n>",
+      "dps": "<n>",
+      "tags": [
+        "<tag_c>"
+      ]
+    }
   ],
   "multipliers": {
-    "spearman": {"cavalry": 3.0},
-    "archer": {"melee": 3.0},
-    "cavalry": {"ranged": 2.0}
+    "<unit_a>": {
+      "<tag_b>": "<n>"
+    },
+    "<unit_b>": {
+      "<tag_c>": "<n>"
+    },
+    "<unit_c>": {
+      "<tag_a>": "<n>"
+    }
   }
 }

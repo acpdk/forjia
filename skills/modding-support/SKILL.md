@@ -49,7 +49,7 @@ person.
 
 1. **Scope**: list what mods may change (tables, textures, models, sounds, levels, scripts) and
    what they may not (save format, network protocol, anti-cheat, achievements).
-2. **Manifest**: each mod is a folder with `mod.json` (`assets/mods/` has an example): id
+2. **Manifest**: each mod is a folder with `mod.json` (`assets/mods/` has a blank one): id
    (reverse-domain style), name, version (semantic versioning), game version range,
    dependencies with version ranges, load after, and the files it adds or overrides.
 3. **Check**: `python scripts/mod_check.py <mods-folder> --game-version X.Y.Z`. It reports
@@ -115,7 +115,7 @@ person.
 
 ## Resources
 
-- `assets/mods/`: two example mods with manifests.
+- `assets/mods/`: a blank mod with its manifest.
 - `scripts/mod_check.py`: manifests, version ranges, dependencies, cycles, conflicts, native
   code and the load order; run in CI on the example mods and by players on theirs.
 - `references/modding-recipes.md`: read when writing the loader, the Lua sandbox, or

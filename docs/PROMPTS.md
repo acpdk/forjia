@@ -85,7 +85,7 @@ Details to keep: pencil margins, boats named after saints. Never show: sea monst
 
 Pitch: a lighthouse keeper defends the coast from storms that carry memories.
 Core loop: explore a floor, ration lamp oil, find secrets that refill it, climb.
-Form: 3D platformer. References: Return of the Obra Dinn (mood), A Short Hike (scale).
+Form: 3D platformer. References: <a game or work you love> (<what to take from it>).
 Look: warm lamp light against blue storms, low poly, like Edward Hopper's paintings. No captures.
 
 Size: indie. Device: PC at 1920x1080 and 2560x1440, Windows and Linux.

@@ -26,7 +26,7 @@ Contents: spreadsheet export, engine importers, registry, hot reload, migrations
 load all tables at start (or per level)
 index rows by id
 resolve refs to direct references once; fail loudly on a missing ref
-expose typed getters: weapons.get("weapon.longbow")
+expose typed getters: items.get("item.<name>")
 ```
 
 ## Hot reload (development builds)

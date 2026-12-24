@@ -1,5 +1,5 @@
 {
-  "_about": "Gerstner wave set for a calm harbour. Lengths in metres; speed comes from deep-water dispersion. Short ripples live in the scrolling normal maps, not here.",
+  "_about": "Gerstner wave set for calm water. Lengths in metres; speed comes from deep-water dispersion. Short ripples live in the scrolling normal maps, not here.",
   "mesh_spacing": 0.5,
   "waves": [
     {"direction": [1.0, 0.2], "wavelength": 24.0, "amplitude": 0.45, "steepness": 0.6},

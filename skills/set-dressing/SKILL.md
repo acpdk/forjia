@@ -51,8 +51,8 @@ true`.
 ## Workflow
 
 1. **Write the place's story** in three facts: `who` uses it and for what, what `happened` lately,
-   what is true `now`. Facts, not moods: "she covered half the delivery and ran inside", not "a
-   mysterious alley". Every object below must come from one of them.
+   what is true `now`. Facts, not moods: "<who> did <what> and left <this> behind", not "a
+   mysterious <place>". Every object below must come from one of them.
    Trees, grass, flowers, rocks, road and markers are the land, not the dressing: a place that
    has only those is still empty.
 2. **List groups, not objects.** A group is what one person left in one spot for one reason (`why`).

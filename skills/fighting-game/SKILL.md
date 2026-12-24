@@ -117,7 +117,7 @@ person's play tests in step 9.
 
 ## Resources
 
-- `assets/moves.json`: example move list for one character.
+- `assets/moves.json`: blank move list for one character.
 - `scripts/frame_advantage.py`: advantage on hit and block, punishable moves, true
   blockstrings and infinite loops; run after every frame data change.
 - `references/fighting-recipes.md`: read when writing the input parser, hitbox data, combo

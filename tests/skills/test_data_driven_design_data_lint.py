@@ -6,8 +6,8 @@ from pathlib import Path
 
 SCRIPT = (Path(__file__).resolve().parents[2] / "skills" / "data-driven-design" / "scripts"
           / "data_lint.py")
-SCHEMA = SCRIPT.parents[1] / "assets" / "schema.json"
-DATA = SCRIPT.parents[1] / "assets" / "data"
+SCHEMA = Path(__file__).resolve().parents[1] / "fixtures" / "craft" / "schema.json"
+DATA = Path(__file__).resolve().parents[1] / "fixtures" / "craft" / "data"
 
 
 def run(schema, data):

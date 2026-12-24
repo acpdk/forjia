@@ -1,0 +1,9 @@
+[
+  {
+    "id": "item.<name>",
+    "name_key": "<TEXT_KEY>",
+    "kind": "<kind>",
+    "amount": "<n>",
+    "belongs_to": "group.<name>"
+  }
+]

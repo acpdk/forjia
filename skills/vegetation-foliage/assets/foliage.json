@@ -1,5 +1,5 @@
 {
-  "_about": "Vegetation layers for a temperate valley. Copy to docs/foliage.json; checked by scripts/foliage_budget.py per device.",
+  "_about": "Vegetation layers of one area. Copy to docs/foliage.json; checked by scripts/foliage_budget.py per device.",
   "fov_deg": 90,
   "devices": {
     "pc": {"max_instances": 60000, "max_tris": 3000000},

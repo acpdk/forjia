@@ -5,7 +5,7 @@ from pathlib import Path
 
 SCRIPT = (Path(__file__).resolve().parents[2] / "skills" / "metroidvania" / "scripts"
           / "gate_check.py")
-SAMPLE = SCRIPT.parents[1] / "assets" / "world-graph.json"
+SAMPLE = Path(__file__).resolve().parents[1] / "fixtures" / "craft" / "world-graph.json"
 
 
 def run(*args):

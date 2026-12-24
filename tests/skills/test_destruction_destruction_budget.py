@@ -28,8 +28,8 @@ def test_sample_passes():
     code, report = run(SAMPLE)
     assert code == 0, report
     assert report["data"]["worst_bodies"] == 72 + 90 + 40
-    assert report["data"]["largest"][0]["id"] == "cover-wall"
-    assert any("cover-wall" in w for w in report["warnings"])
+    assert report["data"]["largest"][0]["id"] == "gameplay-piece"
+    assert any("gameplay-piece" in w for w in report["warnings"])
 
 
 def test_over_budget_fails(tmp_path):

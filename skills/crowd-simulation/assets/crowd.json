@@ -1,5 +1,5 @@
 {
-  "_about": "Crowd plan for a festival square: 800 pedestrians at the busiest moment. Copy to docs/crowd.json; ns_per_neighbour is measured on the weakest target. Checked by scripts/crowd_budget.py.",
+  "_about": "Crowd plan for the busiest moment of the game. Copy to docs/crowd.json; ns_per_neighbour is measured on the weakest target. Checked by scripts/crowd_budget.py.",
   "agents": 800,
   "area_m2": 2500,
   "agent_radius_m": 0.28,

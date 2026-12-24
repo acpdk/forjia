@@ -108,7 +108,7 @@ bot run stands in for the person.
 ## Gotchas
 
 - **Pillars are adjectives** ("fun", "polished", "immersive") → they cut nothing → rewrite as a
-  demand: "every room hides one secret worth backtracking for".
+  demand: "every <part of the game> <does this for the player>".
 - **Starting from mechanics** ("a game with crafting") → the feeling is accidental → choose the
   aesthetic first, then the mechanics that cause it.
 - **Too many aesthetics** → every feature serves something → keep three at most; the rest are

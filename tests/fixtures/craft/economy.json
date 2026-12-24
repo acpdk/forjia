@@ -1,0 +1,19 @@
+{
+  "hours": 12,
+  "sources": [
+    {"name": "quest rewards", "currency": "gold", "per_hour": 100, "growth_per_hour": 0.1},
+    {"name": "loot sales", "currency": "gold", "per_hour": 40, "growth_per_hour": 0.1}
+  ],
+  "sinks": [
+    {"name": "repairs", "currency": "gold", "per_hour": 20, "growth_per_hour": 0.1,
+     "mandatory": true},
+    {"name": "consumables", "currency": "gold", "per_hour": 30, "growth_per_hour": 0.1,
+     "from_hour": 2}
+  ],
+  "items": [
+    {"name": "iron sword", "currency": "gold", "price": 200, "target_hour": 2},
+    {"name": "chain armour", "currency": "gold", "price": 350, "target_hour": 4},
+    {"name": "steel sword", "currency": "gold", "price": 500, "target_hour": 7},
+    {"name": "mount", "currency": "gold", "price": 900, "target_hour": 11}
+  ]
+}

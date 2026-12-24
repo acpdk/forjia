@@ -320,8 +320,8 @@ and nothing else:
 
 ```json
 {"task": "characters", "verdict": "fix",
- "evidence": ["check_soul.py text: dialogue/intro.json:4 ai-default-names 'Elara'"],
- "fixes": ["Rename Elara to a name from the seed's fishing village and give her one habit"],
+ "evidence": ["check_soul.py text: dialogue/intro.json:4 ai-default-names '<name>'"],
+ "fixes": ["Rename <character> to a name from the seed's real place and give them one habit"],
  "allowed": []}
 ```
 

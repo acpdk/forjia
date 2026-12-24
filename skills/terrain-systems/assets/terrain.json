@@ -1,5 +1,5 @@
 {
-  "_about": "Terrain plan for a 4 km valley in Unreal. Copy to docs/terrain.json; checked by scripts/terrain_plan.py.",
+  "_about": "Terrain plan for one engine. Copy to docs/terrain.json; checked by scripts/terrain_plan.py.",
   "engine": "unreal",
   "size_m": 4032,
   "heightmap_px": 4033,

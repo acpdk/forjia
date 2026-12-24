@@ -27,7 +27,7 @@ def test_template_passes(tmp_path):
     code, out = run(spec(tmp_path), "--json")
     assert code == 0, out
     events = {e["event"]: e for e in json.loads(out)["data"]["events"]}
-    assert events["sword_hit"]["hitstop_steps"] == 3
+    assert events["hit"]["hitstop_steps"] == 3
 
 
 def test_buffer_window_scales_with_tick_rate(tmp_path):

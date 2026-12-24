@@ -116,7 +116,7 @@ in for the person's playtests in step 9.
 
 ## Resources
 
-- `assets/units.json`: example roster with tags and multipliers.
+- `assets/units.json`: blank roster with tags and multipliers.
 - `scripts/counter_check.py`: equal-cost Lanchester matchups, dominant units, units without a
   counter; run after any change to the roster.
 - `references/rts-recipes.md`: read when building selection and orders, fog of war, AI build

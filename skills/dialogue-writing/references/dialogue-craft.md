@@ -30,7 +30,7 @@ the want is resolved (common screenwriting practice).
 
 Per enemy or NPC type, write sets for: idle, notice (suspicious), spotted, lost target, search,
 hurt, ally down, reloading or recovering, victory, flee. At least three variations each (common
-practice), from mild to intense. Barks double as gameplay information: "Reloading!" tells the
+practice), from mild to intense. Barks double as gameplay information: a reloading bark tells the
 player there is an opening, so write them to be heard, not read.
 
 ## Barks in context

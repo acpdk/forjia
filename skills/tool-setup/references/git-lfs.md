@@ -26,9 +26,9 @@ Ignored per engine (never committed): Godot `.godot/`; Unity `Library/`, `Temp/`
 ## Locking
 
 ```bash
-git lfs lock Content/Maps/MAP_Harbour.umap   # before editing
+git lfs lock Content/Maps/MAP_Level01.umap   # before editing
 git lfs locks                                 # who holds what
-git lfs unlock Content/Maps/MAP_Harbour.umap  # after pushing
+git lfs unlock Content/Maps/MAP_Level01.umap  # after pushing
 ```
 
 Files marked `lockable` are checked out read-only until locked, which prevents silent conflicts.

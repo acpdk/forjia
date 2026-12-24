@@ -8,8 +8,8 @@
     "date": "2026-12-17",
     "skill": "art-2d",
     "question": "Which look should the game have?",
-    "choice": "Pixel art at 32 px, warm palette",
-    "recommended": "Pixel art",
+    "choice": "<the option taken, in concrete words>",
+    "recommended": "<the recommended option>",
     "free_text": false,
     "reopen": false
   },
@@ -17,10 +17,10 @@
     "date": "2026-12-18",
     "skill": "lighting-and-mood",
     "question": "Which mood for level 03?",
-    "choice": "Warm key light against blue fog",
-    "recommended": "Warm key light",
+    "choice": "<the option taken>",
+    "recommended": "<the recommended option>",
     "auto": true,
-    "reason": "The brief asks for 'warm windows in a cold street'"
+    "reason": "The brief asks for '<their words>'"
   }
 ]
 ```

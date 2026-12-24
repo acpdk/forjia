@@ -114,7 +114,7 @@ for the person's run in step 9.
 
 ## Resources
 
-- `assets/world-graph.json`: example world graph with gates, a one-way drop and saves.
+- `assets/world-graph.json`: blank world graph with gates, a one-way drop and saves.
 - `scripts/gate_check.py`: reachability by ability stage, softlocks, ability order and save
   spacing; run after any change to rooms or gates.
 - `references/metroidvania-recipes.md`: read when designing gates and abilities, building the

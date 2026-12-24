@@ -49,7 +49,7 @@ Where visuals and performance are validated. CI has no GPU and does not count.
 | Minimum | [CPU, GPU, RAM, OS] | [30 fps at 1080p, low preset] |
 | Recommended | [CPU, GPU, RAM, OS] | [60 fps at 1080p, high preset] |
 
-Reference seeds and scenes for captures and benchmarks: [seed 3, scene res://bench/harbour.tscn].
+Reference seeds and scenes for captures and benchmarks: [seed 3, scene res://bench/<scene>.tscn].
 
 ## Phases
 
