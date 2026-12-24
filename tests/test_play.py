@@ -642,6 +642,15 @@ def test_visual_review_measures_against_concept_and_keeps_verdicts(tmp_path, for
     code, envelope = forjia("review", "visual", shots, "--concept", concept, "--out", out)
     assert envelope["data"]["kept_verdicts"] == 1
     assert (out / "sheet-level-01-start.jpg").is_file()
+    # A new picture is judged again, with the last round's verdicts at hand but never counted.
+    for shade in (250, 245):
+        _image(shots / "level-01-start.png", (shade, 255, 255))
+        envelope = forjia("review", "visual", shots, "--concept", concept, "--out", out)[1]
+        entry = json.loads(review.read_text(encoding="utf-8"))["captures"][0]
+        assert not any(entry["verdicts"].values()) and "level-01-start.png" in str(
+            envelope["warnings"])
+        assert entry["before"]["verdicts"]["world"]["result"] == "pass"
+    assert forjia("review", "visual-verdict", review)[0] == 1
 
 
 def test_a_portrait_capture_keeps_its_height_and_a_sheet_is_never_a_capture(tmp_path, forjia):

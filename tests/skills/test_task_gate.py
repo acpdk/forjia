@@ -566,3 +566,23 @@ def test_a_screen_task_is_judged_on_its_own_screens_and_dialogue_before_the_wiri
     for tid in ("hud", "menus", "touch-controls"):
         assert "check_platform.py" in rows[tid] and "--screens" in rows[tid], tid
     assert "test scene of its own" in rows["dialogue"]
+
+
+def test_the_order_says_how_to_report_what_is_not_plain_work(game):
+    """A removed file, a line only a judge can score and a path the plan has not granted yet."""
+    add(game, accept=["a capture of the extra part", "forjia review visual-verdict "
+                      ".forjia/visual/extra/review.json exits 0: judged against the concept art"])
+    text = run("order", plan_of(game), "extra")[1]["data"]["order"]
+    assert '"deleted": []' in text and "until the plan holds its `grant`" in text
+    assert "2. forjia review visual-verdict" in text and "a judge scores it after your work" in text
+    write(game, "other/old.txt")
+    code, out = run("grant", plan_of(game), "extra", "other/old.txt", "--note", "it is replaced")
+    assert code == 0, out
+    (game / "other/old.txt").unlink()
+    evidence = [{"accept": 1, "artifact": "extra/debt.md", "passed": True}]
+    good_report(game, evidence=evidence, changed=["other/old.txt"])
+    code, out = run("verify", plan_of(game), "extra")
+    assert code == 1 and "goes in 'deleted'" in out["data"]["problems"][0], out
+    good_report(game, evidence=evidence, deleted=["other/old.txt"])
+    code, out = run("verify", plan_of(game), "extra")
+    assert code == 0, out

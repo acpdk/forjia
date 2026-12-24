@@ -157,6 +157,15 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _before(entry: dict) -> dict:
+    """What a judge wrote about the last picture of this capture, or about the one before it when
+    the last one was never judged."""
+    scored = {"verdicts": entry.get("verdicts"),
+              "scores": (entry.get("target") or {}).get("scores")}
+    found = {k: v for k, v in scored.items() if isinstance(v, dict) and any(v.values())}
+    return found or entry.get("before") or {}
+
+
 def prepare(paths: list[str], concept: str | None, bible: str | None, out: str | None,
             target: str | None = None, references: str | None = None) -> Envelope:
     if target and target not in visual_target.TARGETS:
@@ -209,13 +218,17 @@ def prepare(paths: list[str], concept: str | None, bible: str | None, out: str |
         name = _shown(capture, root)
         previous = old.get(name)
         verdicts = {item: None for item in RUBRIC}
-        if previous and previous.get("sha256") == digest and previous.get("verdicts"):
+        kept_now = bool(previous and previous.get("sha256") == digest
+                        and previous.get("verdicts"))
+        if kept_now:
             verdicts |= previous["verdicts"]
             kept += 1
         entry = {"capture": name, "sha256": digest,
                  "concept": _shown(match, root) if match else None,
                  "sheet": _shown(target_sheet, root),
                  "measured": measured, "flags": found, "verdicts": verdicts}
+        if previous and not kept_now and (before := _before(previous)):
+            entry["before"] = before  # an older picture's scores: a start for the judge, never read
         if target:
             same = previous if previous and previous.get("sha256") == digest else {}
             entry["target"] = visual_target.empty(target, capture, SAMPLE_PX,
@@ -235,6 +248,10 @@ def prepare(paths: list[str], concept: str | None, bible: str | None, out: str |
                                                 "images": len(reference_files), "band": band}
     review_path.write_text(json.dumps(document, indent=1), encoding="utf-8")
     warnings = [] if concept_files else ["no concept art given: lighting is judged by eye only"]
+    if again := [Path(e["capture"]).name for e in entries if "before" in e]:
+        warnings.append(f"{len(again)} new pictures of judged captures ({', '.join(again[:8])}): "
+                        "their verdicts and scores are empty. The last round's are in `before`: "
+                        "look at each new sheet, then copy what still holds and score the rest")
     data = {"review": str(review_path), "sheets": [e["sheet"] for e in entries],
             "kept_verdicts": kept, "tokens_est": tokens,
             "flags": {e["capture"]: e["flags"] for e in entries if e["flags"]}}

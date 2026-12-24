@@ -97,6 +97,12 @@ def proves_all(line: str) -> bool:
         not re.match(r",? and\b", line.rsplit("exits 0", 1)[1])
 
 
+def left_to_judges(line: str) -> bool:
+    """Every command of the line reads what a judge writes, so no worker can make it pass."""
+    ran = commands(line)
+    return proves_all(line) and all(is_judged(command) for command in ran)
+
+
 def shown(command: list[str]) -> str:
     return " ".join((["python"] if command[0].endswith(".py") else []) + command)
 
@@ -191,7 +197,8 @@ def changed_problems(task: dict, report: dict, root: Path) -> list[str]:
             found.append(f"report: {raw!r} is not a path inside the project")
             continue
         if raw in changed and not path.exists():
-            found.append(f"report: {raw} is listed as changed but does not exist")
+            found.append(f"report: {raw} is listed as changed but does not exist; a "
+                         "file you removed goes in 'deleted'")
         relative = path.relative_to(root.resolve()).as_posix()
         if task["owns"] and not covers([*task["owns"], *LEDGERS, STATE], relative):
             found.append(f"report: {raw} is not under the task's owned paths; undo it and ask "

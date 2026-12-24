@@ -171,7 +171,9 @@ def checks(task: dict, by_hand: str = " [you prove it: save an artifact]") -> li
     mine = task_gate.manual(task)
     return ["## Accept", "", f"Artifacts go under `.forjia/evidence/{task['id']}/`, bot logs under "
             f"`.forjia/bot-runs/{task['id']}/`.", "",
-            *[f"{n}. {line}" + (by_hand if n in mine else " [the plan runs it]")
+            *[f"{n}. {line}" + (by_hand if n in mine else
+                                " [a judge scores it after your work; leave its scores empty]"
+                                if task_gate.left_to_judges(line) else " [the plan runs it]")
               for n, line in enumerate(task["accept"], 1)], ""]
 
 
@@ -200,7 +202,7 @@ def verify(task: dict, plan_path: str) -> str:
 
 
 def report(task: dict, plan_path: str) -> list[str]:
-    shape = {"task": task["id"], "result": "ready_for_review", "changed": [],
+    shape = {"task": task["id"], "result": "ready_for_review", "changed": [], "deleted": [],
              "evidence": [{"accept": n, "artifact": "", "passed": True}
                           for n in task_gate.manual(task)],
              "decisions": [], "requests": [], "problems": []}
@@ -210,6 +212,10 @@ def report(task: dict, plan_path: str) -> list[str]:
             f"Write `{task_gate.REPORTS}/{task['id']}.json` in this shape, then run "
             f"`{verify(task, plan_path)}` until it exits 0:", "",
             "```json", json.dumps(shape, indent=1), "```", "",
+            "`verify` refuses a path outside yours until the plan holds its `grant`. When your "
+            "prompt allows you such a path and `verify` does not, keep the change and end your "
+            "answer with the path and the reason, so the run records the grant and verifies "
+            "again.", "",
             'Each `requests` row is `{"task": "", "path": "", "change": ""}`: a change another '
             "task has to make. `task` is the id of a task of the plan that has not started "
             "(`orchestrate.py status`), or a list of ids when several must do it; the plan copies "
