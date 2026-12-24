@@ -1358,8 +1358,7 @@ def run(args) -> int:
             task.pop("verdicts", None)  # a verdict counts for one round
             data["decisions_recorded"] = task_gate.record_decisions(root, report)
             data["requests"] = report.get("requests", [])
-            data["requests_given"], lost = task_gate.assign_requests(plan, task, report)
-            notices += lost
+            data["requests_given"] = task_gate.assign_requests(plan, task, report, notices)
         save_plan(plan_path, plan)
         if checked and args.status == "doing":
             task_gate.drop_report(root, args.id)

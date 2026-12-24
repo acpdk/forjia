@@ -313,16 +313,16 @@ def request_target(plan: dict, task: dict, row) -> tuple[dict | None, str]:
     return None, f"{busy[0]['id']} is {busy[0]['status']}" if busy else why
 
 
-def assign_requests(plan: dict, task: dict, report: dict) -> tuple[dict[str, int], list[str]]:
-    """Copy each request to the notes of the task that waits for it. Returns how many each task
-    got, and the requests that reached nobody, which the orchestrator turns into tasks."""
+def assign_requests(plan: dict, task: dict, report: dict, warnings: list[str]) -> dict[str, int]:
+    """Copy each request to the notes of the task that waits for it and return how many each task
+    got. One that reached nobody is added to `warnings`: the orchestrator makes its task."""
     rows = report.get("requests", [])
-    given, lost = {}, []
+    given: dict[str, int] = {}
     for row in rows if isinstance(rows, list) else [rows]:
         said = row if isinstance(row, str) else json.dumps(row, ensure_ascii=False)
         target, why = request_target(plan, task, row)
         if target is None:
-            lost.append(f"request reached no task ({why}): {said}")
+            warnings.append(f"request reached no task ({why}): {said}")
             continue
         note = f"request from {task['id']}: " + ": ".join(
             str(row[k]) for k in ("path", "change") if row.get(k))
@@ -331,7 +331,7 @@ def assign_requests(plan: dict, task: dict, report: dict) -> tuple[dict[str, int
         if note not in target["notes"]:
             target["notes"].append(note)
         given[target["id"]] = given.get(target["id"], 0) + 1
-    return given, lost
+    return given
 
 
 # ---------------------------------------------------------------- the judges

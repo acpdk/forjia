@@ -26,7 +26,7 @@ HOW = {
         "next. Do not skip, join or add steps. Where a skill gives a number, use that number."],
 }
 FIX_ROUND = [
-    "A review sent this task back. The work that passed stays as it is: do only the fixes the notes "
+    "A review sent this task back. What passed stays as it is: do only the fixes the notes "
     "list, each from its cause. Load a skill only when a fix needs it, and read the part the fix "
     "is about; do not follow any skill's workflow from the start again."]
 

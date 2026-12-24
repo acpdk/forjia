@@ -1,11 +1,11 @@
 """The bot: plays a route through the game's own controls and reports what happened.
 
-One brain for every engine. It learns which way each move control goes (calibration: press
-each for a moment and watch the player, at the first step that walks), steers toward targets by holding the controls that
-point that way, notices when it stops getting closer (stuck), talks to NPCs by pressing the
-interact control until the dialogue closes, and stops on the goal, a death, a stuck place or
-the time limit. Every tick is logged in the bot-run JSONL format of `find-the-fun`, and the
-outcome goes to result.json.
+One brain for every engine. At the first step that walks it learns which way each move control
+goes (calibration: press each for a moment and watch the player), then steers toward targets by
+holding the controls that point that way, notices when it stops getting closer (stuck), talks to
+NPCs by pressing the interact control until the dialogue closes, and stops on the goal, a death, a
+stuck place or the time limit. Every tick is logged in the bot-run JSONL format of
+`find-the-fun`, and the outcome goes to result.json.
 
 Sound heard: a bridge that measures the game's real audio output (web, Godot, Unity) sends
 `audio` on each tick: {"measured": true, "peak", "max_peak", "audible_s", "longest_s", "wall"},

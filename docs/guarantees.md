@@ -827,7 +827,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_design_pillars_check_pillars.py::test_every_pillar_has_its_own_id
 - Test: tests/skills/test_design_pillars_check_pillars.py::test_the_core_loop_has_three_to_five_steps_of_its_own
 - Test: tests/skills/test_game_soul_check_soul.py::test_a_game_with_a_story_decides_its_ending
-- Not tested: that a guardian really writes its blind list before it opens the report; the order is only in its brief
+- Not tested: that a guardian really writes its blind list before it opens the report; the order is only in its brief (D67)
 
 ## G85. A request of one task reaches the task that waits for it or is named as lost, and a fix round asks only for the fixes
 

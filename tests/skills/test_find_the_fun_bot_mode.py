@@ -232,7 +232,8 @@ def test_the_events_of_other_tools_are_counted_and_not_called_problems(tmp_path)
              {"event": "step"}, {"event": "step"}, {"event": "state"}, {"event": "audio"},
              {"event": "run_end", "result": "win"}]
     log = tmp_path / "log.jsonl"
-    log.write_text("\n".join(json.dumps({"run": "r", "t": 1, **e}) for e in lines), encoding="utf-8")
+    log.write_text("\n".join(json.dumps({"run": "r", "t": 1, **e}) for e in lines),
+                   encoding="utf-8")
     code, out = run(SUMMARY, log, "--json")
     data = json.loads(out)["data"]
     assert code == 0 and data["problems"] == []
