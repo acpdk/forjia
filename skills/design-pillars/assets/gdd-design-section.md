@@ -15,10 +15,11 @@ Scope: <jam | indie | aa | aaa>. Last updated: <date>.
 
 ## Pillars
 
-<!-- Three numbered pillars. Bold name, then one sentence that lets you say no to a feature. -->
-1. **<Pillar name>** — <what every feature must do for this pillar>
-2. **<Pillar name>** — <what every feature must do for this pillar>
-3. **<Pillar name>** — <what every feature must do for this pillar>
+<!-- Three numbered pillars: bold name, its id in lowercase (docs/mechanics.json and
+     docs/core-loop.json name it), then one sentence that lets you say no to a feature. -->
+1. **<Pillar name>** (`<pillar_id>`) — <what every feature must do for this pillar>
+2. **<Pillar name>** (`<pillar_id>`) — <what every feature must do for this pillar>
+3. **<Pillar name>** (`<pillar_id>`) — <what every feature must do for this pillar>
 
 ## Core loop
 
@@ -41,7 +42,7 @@ Scope: <jam | indie | aa | aaa>. Last updated: <date>.
 
 ## Traceability
 
-<!-- Every feature names the pillar numbers (or names) it serves and a priority:
+<!-- Every feature names the pillar numbers (or ids, or names) it serves and a priority:
      must, should, could or cut. A feature that serves no pillar is cut or justified. -->
 | Feature | Pillars | Priority |
 |---|---|---|

@@ -32,6 +32,9 @@
       ]
     }
   ],
+  "per_device": [
+    {"device": "<pc or mobile>", "mechanic": "<mechanic_id>", "change": "<the sentence of docs/platform.json, copied>", "values": "<the rule's numbers on this device>"}
+  ],
   "randomness": [
     {"id": "<random_id>", "kind": "<input or output>", "notes": "<what is random and how the player sees it>",
      "mitigation": "<output only: the limit on bad luck>"}

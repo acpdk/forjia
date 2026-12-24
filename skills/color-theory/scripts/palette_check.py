@@ -210,8 +210,8 @@ def load_palette(path: Path) -> list[dict]:
         shares = item.get("shares")
         if shares is not None and role != "ui-text":
             raise InputError(f"colour {index + 1}: only a ui-text colour may have 'shares'")
-        out.append({"shares": shares, "name": str(item.get("name", item["hex"])), "hex": str(item["hex"]).upper(),
-                    "role": role, "rgb": rgb, "lab": rgb_to_lab(rgb)})
+        out.append({"name": str(item.get("name", item["hex"])), "hex": str(item["hex"]).upper(),
+                    "role": role, "shares": shares, "rgb": rgb, "lab": rgb_to_lab(rgb)})
     inks = {c["name"] for c in out if c["role"] in KEY_ROLES - {"ui-text"}}
     for color in out:
         if color["shares"] is not None and color["shares"] not in inks:

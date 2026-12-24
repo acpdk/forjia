@@ -17,9 +17,11 @@ assets/mechanics-sheet.json) and checks that:
 - progression entries say "skill" or "power";
 - no reward is pay-to-win or fake urgency, and monetised random rewards (loot boxes) need an
   explicit "allowed_by_owner" record;
+- per_device entries name a device, the change of the platform plan they carry out and its values;
+  with --platform docs/platform.json, every change the plan lists for a device has one;
 - at indie scope or larger, difficulty lists at least one assist or difficulty option.
 
-Usage: check_mechanics.py SHEET.json [--json]
+Usage: check_mechanics.py SHEET.json [--platform docs/platform.json] [--json]
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """
 
@@ -48,7 +50,8 @@ RANDOM_KINDS = {"input", "output"}
 PROGRESSION_KINDS = {"skill", "power"}
 DIRECTIONS = {"higher", "lower"}
 LISTS = ("pillars", "verbs", "mechanics", "interactions", "options", "randomness",
-         "progression", "rewards")
+         "progression", "rewards", "per_device")
+DEVICES = ("pc", "mobile")
 
 
 class InputError(Exception):
@@ -359,7 +362,40 @@ def check_difficulty(sheet: dict, scope: str | None, problems: list[str], data: 
                         "option (accessibility); list it in 'assists' or 'options'")
 
 
-def check(sheet: dict) -> tuple[list[str], list[str], dict]:
+def planned_changes(path: Path) -> list[tuple[str, str]]:
+    """(device, sentence) of every rule the platform plan changes on a device."""
+    try:
+        plan = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError, RecursionError) as exc:
+        raise InputError(f"Cannot read the platform plan {path}: {exc}") from exc
+    profiles = plan.get("profiles") if isinstance(plan, dict) else None
+    if not isinstance(profiles, list) or not all(isinstance(p, dict) for p in profiles):
+        raise InputError(f"{path} has no 'profiles' list; it is not a platform plan")
+    return [(str(p.get("device")), change) for p in profiles
+            if isinstance(p.get("mechanics"), list) for change in p["mechanics"] if text(change)]
+
+
+def check_per_device(sheet: dict, mech_ids: set[str], changes: list[tuple[str, str]],
+                     problems: list[str]) -> None:
+    carried = set()
+    for index, row in enumerate(sheet.get("per_device", [])):
+        name = f"per_device[{index}]"
+        if not isinstance(row, dict) or row.get("device") not in DEVICES:
+            problems.append(f"{name}: 'device' must be pc or mobile")
+            continue
+        for key, why in (("change", "the sentence of docs/platform.json it carries out"),
+                         ("values", "the numbers of the rule on this device")):
+            if not text(row.get(key)):
+                problems.append(f"{name}: needs '{key}' ({why})")
+        if "mechanic" in row and row["mechanic"] not in mech_ids:
+            problems.append(f"{name}: mechanic {row['mechanic']!r} is not a mechanic id")
+        carried.add((row["device"], str(row.get("change")).strip()))
+    problems += [f"per_device: no entry gives the values of the {device} change '{change}' "
+                 "(copy the sentence into 'change')" for device, change in changes
+                 if (device, change.strip()) not in carried]
+
+
+def check(sheet: dict, changes: list[tuple[str, str]] = ()) -> tuple[list[str], list[str], dict]:
     problems: list[str] = []
     warnings: list[str] = []
     data: dict = {}
@@ -375,6 +411,7 @@ def check(sheet: dict) -> tuple[list[str], list[str], dict]:
     data["pillars"] = len(pillars)
     verbs = check_verbs(sheet, scope, problems, data)
     mech_ids = check_mechanics(sheet, verbs, pillars, problems, warnings, data)
+    check_per_device(sheet, mech_ids, changes, problems)
     check_interactions(sheet, mech_ids, problems, warnings)
     check_options(sheet, problems, warnings, data)
     check_randomness(sheet, problems, data)
@@ -387,11 +424,14 @@ def check(sheet: dict) -> tuple[list[str], list[str], dict]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("path", help="mechanics sheet (JSON)")
+    parser.add_argument("--platform", help="platform plan (docs/platform.json): every rule it "
+                        "changes on a device needs its values in per_device")
     parser.add_argument("--json", action="store_true", help="print one JSON object")
     args = parser.parse_args(argv)
     try:
         sheet = load(Path(args.path))
-        problems, warnings, data = check(sheet)
+        problems, warnings, data = check(
+            sheet, planned_changes(Path(args.platform)) if args.platform else [])
     except InputError as exc:
         print(json.dumps({"ok": False, "summary": str(exc), "data": {}, "warnings": [],
                           "next": None}) if args.json else f"error: {exc}")

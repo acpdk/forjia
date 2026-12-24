@@ -8,7 +8,8 @@ Subcommands (each prints one JSON object with --json):
                             once 'judge' is filled: an agent that did not write the choices
                             listed the obvious options again without seeing them, compared each
                             choice with the nearest of all, and found another idea, not other
-                            words for the same one
+                            words for the same one. A game with a story (content.narrative in
+                            the brief) also decides its ending
   bible FILE                docs/style-bible.md: every section filled, references from outside
                             video games, a palette that is not all grey, a seed trace, and no
                             reference that models repeat (assets/repeated-ideas.json) or that
@@ -98,6 +99,14 @@ def left_out() -> frozenset[str]:
         return module.left_out(Path("."))
     except module.InputError as error:
         raise InputError(str(error)) from None
+
+
+def has_story() -> bool:
+    """The brief of this folder asks for a story."""
+    brief = Path(".forjia/brief.json")
+    data = read_json(brief, "brief") if brief.is_file() else {}
+    content = data.get("content") if isinstance(data, dict) else None
+    return isinstance(content, dict) and content.get("narrative") is True
 
 
 def text(value) -> str | None:
@@ -306,7 +315,8 @@ def obvious_problems(data, judged: bool) -> list[str]:
         if link is None or len(words(link)) < 6:
             found.append(f"{name}: 'seed_link' must say in a full sentence how the choice "
                          "comes from the seed")
-    missing = [d for d in KEY_DECISIONS if d not in seen and d not in left_out()]
+    keys = (*KEY_DECISIONS, *(("ending",) if has_story() else ()))
+    missing = [d for d in keys if d not in seen and d not in left_out()]
     if missing:
         found.append(f"missing key decisions: {', '.join(missing)}")
     return found

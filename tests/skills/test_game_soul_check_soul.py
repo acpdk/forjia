@@ -143,6 +143,22 @@ def test_choice_on_the_obvious_list_fails(tmp_path):
     assert "missing key decisions: title" in found
 
 
+@pytest.mark.parametrize("story", [True, False])
+def test_a_game_with_a_story_decides_its_ending(tmp_path, monkeypatch, story):
+    (tmp_path / ".forjia").mkdir()
+    write(tmp_path / ".forjia/brief.json", {"content": {"narrative": story}})
+    monkeypatch.chdir(tmp_path)
+    data = obvious()
+    data["decisions"] = [d for d in data["decisions"] if d["decision"] != "ending"]
+    file = write(tmp_path / "obvious.json", data)
+    code, out = run("obvious", file)
+    assert code == (1 if story else 0), out
+    if story:
+        assert out["data"]["problems"] == ["missing key decisions: ending"]
+        data["decisions"].append({**data["decisions"][0], "decision": "ending"})
+        assert run("obvious", write(file, data))[0] == 0
+
+
 def test_filled_bible_passes_and_template_fails(tmp_path):
     code, out = run("bible", write(tmp_path / "bible.md", BIBLE))
     assert code == 0, out

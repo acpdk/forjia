@@ -1,5 +1,5 @@
 {
-  "_comment": "Blank .forjia/soul/obvious.json. The author fills 'author', 'obvious', 'choice' and 'seed_link'. The judge, another agent, writes 'fresh' (its own five obvious options, before it reads the choices), then 'nearest' and 'judge'. No filled example on purpose. Check: check_soul.py obvious .forjia/soul/obvious.json, with --judged after the judge.",
+  "_comment": "Blank .forjia/soul/obvious.json. The author fills 'author', 'obvious', 'choice' and 'seed_link'. The judge, another agent, writes 'fresh' (its own five obvious options, before it reads the choices), then 'nearest' and 'judge'. A game with a story (content.narrative in the brief) adds an 'ending' decision with the same fields. No filled example on purpose. Check: check_soul.py obvious .forjia/soul/obvious.json, with --judged after the judge.",
   "author": "<who made the choices>",
   "judge": "",
   "decisions": [

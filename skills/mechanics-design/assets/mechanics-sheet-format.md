@@ -20,6 +20,7 @@ edit it, and run `python scripts/check_mechanics.py docs/mechanics.json`. One JS
 | `progression` | list | no | `{"id", "kind", "notes"}` |
 | `rewards` | list | no | `{"id", "monetised", "random", "pay_to_win", "fake_urgency", "allowed_by_owner"}` |
 | `difficulty` | object | indie+ | `modes`, `assists`, `options` (lists of strings); indie and larger need one assist or option |
+| `per_device` | list | with a platform plan | `{"device", "mechanic", "change", "values"}`: one entry per sentence of the plan's `mechanics` for that device; `change` copies the sentence, `values` gives the numbers the rule has there, `mechanic` is the id when the change belongs to one |
 | `notes` | string | no | anything; ignored |
 
 ## Mechanics
