@@ -55,7 +55,7 @@ What it does:
 2. `uv tool install "forjia[mcp,images] @ git+https://github.com/acpdk/forjia"` (Python 3.11+ is
    fetched by uv when needed).
 3. `forjia install`: links every skill into each detected agent, registers the `forjia` MCP
-   server with it and, in Claude Code, OpenCode, Codex and Gemini CLI, writes the eight role
+   server with it and, in Claude Code, OpenCode, Codex and Gemini CLI, writes the nine role
    agents of a one-shot run (see below), and adds a short ForjIA block to the always-loaded
    instructions file of Claude Code and Codex (see [The instructions block](#the-instructions-block)),
    and adds the flow hooks to Claude Code, Codex, Gemini CLI and Cursor (see
@@ -165,13 +165,13 @@ Antigravity and Copilot get no hooks yet: there, the gates in `orchestrate.py`,
 
 A one-shot run (`game-orchestrator`) sends each task to a role subagent (`game-designer`,
 `game-programmer`, `game-artist`, `game-audio`, `game-ui`, `game-qa`, `game-reviewer`,
-`game-guardian`) so several run at once. `forjia install` writes them, generated from
+`game-guardian`, `game-reader`) so several run at once. `forjia install` writes them, generated from
 `skills/game-orchestrator/references/roles.md`, where the agent reads custom subagents:
 
 | Agent | Folder (user) | Folder (project) | Format |
 |---|---|---|---|
-| Claude Code | `~/.claude/agents` | `.claude/agents` | `model` and `effort` per role; judges get read-only tools |
-| OpenCode | `~/.config/opencode/agents` | `.opencode/agents` | `mode: subagent`; judges get `edit: deny`; no worker starts subagents (`task: deny`) |
+| Claude Code | `~/.claude/agents` | `.claude/agents` | `model` and `effort` per role; judges get read-only tools, the cold reader only `Read` |
+| OpenCode | `~/.config/opencode/agents` | `.opencode/agents` | `mode: subagent`; judges get `edit: deny`, the cold reader also `read` and `bash: deny`; no worker starts subagents (`task: deny`) |
 | Codex | `~/.codex/agents` | `.codex/agents` | TOML: `model`, `model_reasoning_effort`, the brief as `developer_instructions` |
 | Gemini CLI | `~/.gemini/agents` | `.gemini/agents` | `model`, `max_turns` and `timeout_mins` raised for long tasks; no effort field |
 
@@ -183,7 +183,7 @@ the session's model unless you give one per tier (`--model opencode:fast=provide
 shortcuts `--strong-model` and `--fast-model`; `opencode models` lists yours). Which model suits
 each role, in every agent, is in [MODELS.md](MODELS.md). The OpenCode files use OpenCode's V1
 frontmatter, which V2 still reads ([migration guide](https://opencode.ai/docs/migrate-v1/)).
-Check with `opencode agent list`: the eight `game-*` entries show as `(subagent)`. A file you
+Check with `opencode agent list`: the nine `game-*` entries show as `(subagent)`. A file you
 wrote yourself at the same path is never replaced. Other agents run the roles as general
 subagents with the role briefs.
 

@@ -31,13 +31,15 @@ Subcommands (each prints one JSON object with --json):
   order PLAN ID [--host H | --tier T] [--for JUDGE]
                                the task written for its worker: open, standard or closed steps
                                by the tier it runs on (run_models.py); unknown tier: standard;
-                               or for its reviewer or its guardian (--for)
+                               or for its reviewer, its guardian or its cold reader (--for)
   grant PLAN ID PATH --note WHY
                                let an unfinished task change a path outside its own, on the record
   verify PLAN ID [--root DIR]  what still keeps the task out of review (task_gate.py)
   verdict PLAN ID --by JUDGE [--file F]
                                record a judge's JSON answer (stdin by default); every judge the
-                               task needs must accept before `set ID done`
+                               task needs must accept before `set ID done`. With --by reader, what
+                               somebody who saw only the text understood (cold_gate.py); a task
+                               that writes what characters say needs it before `set ID review`
   status PLAN [--progress MD]  counts per phase, milestone reached, and the progress file
   report PLAN --brief B [--decisions D] --out MD [--root DIR]
                                the final report for the person, with the delivery gate's verdict
@@ -53,8 +55,6 @@ from __future__ import annotations
 
 import argparse
 import datetime
-import functools
-import importlib.util
 import json
 import os
 import re
@@ -63,6 +63,7 @@ import tempfile
 from pathlib import Path
 
 import code_gate
+import cold_gate
 import engine_skills
 import game_tech
 import plan_join
@@ -79,6 +80,7 @@ from plan_schedule import (
     early,
     grant,
     ready,
+    sibling_script,
     unfinished,
     waits,
 )
@@ -388,20 +390,8 @@ def visual_target_problems(brief: dict) -> list[str]:
     return []
 
 
-@functools.lru_cache
-def sibling_script(skill: str, name: str):
-    """Load a check script from a skill installed next to this one."""
-    script = Path(__file__).resolve().parents[2] / skill / "scripts" / f"{name}.py"
-    if not script.is_file():
-        raise InputError(f"the orchestrator needs the {skill} skill installed next to this "
-                         f"one: its scripts/{name}.py is missing")
-    spec = importlib.util.spec_from_file_location(name, script)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 GATES = ("delivery", "code")
+JUDGES = (cold_gate.READER, *task_gate.JUDGES)  # who answers about a worker's task
 
 
 def project_root(plan_path: Path, root: str | None) -> Path:
@@ -1081,6 +1071,10 @@ def worker_command(args, plan: dict, plan_path: Path) -> int:
     task = next((t for t in plan["tasks"] if t["id"] == args.id), None)
     if task is None:
         raise no_task(plan, args.id)
+    root = project_root(plan_path, args.root) if args.command != "grant" else None
+    if args.command == "order" and args.judge == cold_gate.READER:
+        page = cold_gate.order(task, root)
+        return emit(args, True, page.rstrip(), {"order": page})
     if args.command == "order" and args.judge:
         order = work_order.judge_order(plan, task, args.judge, args.plan)
         return emit(args, True, order.rstrip(), {"order": order})
@@ -1097,13 +1091,17 @@ def worker_command(args, plan: dict, plan_path: Path) -> int:
         guide, why = guide_of(plan, task, args.host, args.tier)
         order = work_order.order(task, guide, why, args.plan, plan.get("search_budget"))
         return emit(args, True, order.rstrip(), {"guide": guide, "why": why, "order": order})
-    root = project_root(plan_path, args.root)
     if args.command == "verify":
         _, found, warnings = task_gate.review_problems(plan, task, root)
-        found += code_gate.code_problems(task, root)
+        found += code_gate.code_problems(task, root) + cold_gate.left_open(task, root)
         return emit(args, not found, f"{task['id']} is ready for review." if not found else
                     f"{len(found)} problem(s) before review.", {"problems": found}, warnings)
     raw = sys.stdin.read() if args.file == "-" else Path(args.file).read_text(encoding="utf-8-sig")
+    if args.by == cold_gate.READER:
+        found, step = cold_gate.record(task, root, raw, args.plan)
+        return emit(args, not found, "The reader followed every line." if not found else
+                    f"{len(found)} line(s) a player would not follow.", {"problems": found},
+                    next_step=step)
     verdicts = task_gate.record_verdict(plan, task, args.by, raw)
     save_plan(plan_path, plan)
     left = task_gate.missing_judges(plan, task)
@@ -1216,6 +1214,11 @@ def run(args) -> int:
                 return emit(args, False, f"{args.id} stays doing: it has not proved its work.",
                             {"problems": found}, notices, next_step="Send the list to the same "
                             "worker, or do it yourself without subagents.")
+            found, step = cold_gate.problems(target, root, args.plan)
+            if found:
+                return emit(args, False, f"{args.id} stays doing: no reader who saw only its text "
+                            "has understood all of it.", {"problems": found}, notices,
+                            next_step=step)
             args.note = args.note or task_gate.causes(report)
         if checked and moves == ("review", "done"):
             found, notices = task_gate.done_problems(plan, target, root)
@@ -1380,12 +1383,12 @@ def parser() -> argparse.ArgumentParser:
                                  help="the agent that runs the worker with the Models table")
                 cmd.add_argument("--tier", choices=list(TIER_GUIDE),
                                  help="the tier the worker really runs on, when you chose it")
-                cmd.add_argument("--for", dest="judge", choices=task_gate.JUDGES,
-                                 help="the order of a judge instead of the worker's")
-                continue
+                cmd.add_argument("--for", dest="judge", choices=JUDGES,
+                                 help="the order of a judge, or of the cold reader of a task that "
+                                      "writes what characters say, instead of the worker's")
             cmd.add_argument("--root", help="project folder for the gates")
             if name == "verdict":
-                cmd.add_argument("--by", required=True, choices=task_gate.JUDGES)
+                cmd.add_argument("--by", required=True, choices=JUDGES)
                 cmd.add_argument("--file", default="-", help="the judge's JSON (default: stdin)")
         elif name == "report":
             cmd.add_argument("--brief", required=True)

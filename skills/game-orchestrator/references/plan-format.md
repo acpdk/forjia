@@ -86,6 +86,11 @@ todo ──► doing ──► review ──► done
   `accept` from every judge in this round (`verdict`) and the same commands to pass, with the
   ones that read a judge's scores. A check whose tool is missing on this computer is a warning.
   `verify ID` prints what is left.
+- **Cold read.** A task whose `accept` runs `narrative_review.py verdict` writes what characters say.
+  `set ID review` keeps it `doing`, with no review round spent, until a fresh `game-reader` that got
+  only the text of `order ID --for reader` has answered (`verdict ID --by reader`) and nothing in its
+  answer is open: every line understood, following from the one before and correct in its language.
+  Changed words need a new reader; the same words keep their answer.
 - **Requests.** `review` copies each row of the report's `requests` (`{"task", "path", "change"}`)
   to the notes of every `todo` task it names (`task` is an id, a list of ids, or a role, which is
   every waiting task of it), else of the first one that owns its path, else, when that owner has

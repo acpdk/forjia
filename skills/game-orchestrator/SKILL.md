@@ -147,7 +147,12 @@ recommended option and records with `"auto": true` (`decision-cards`).
    that reached no task: `orchestrate.py add` one for it, or drop it with your reason. When a
    worker cannot finish without one file outside its paths and no running task owns it, let it on the record:
    `orchestrate.py grant PLAN ID PATH --note "<why>"`. When it
-   refuses, the task stays `doing`: send the printed problems to the same worker. Read its
+   refuses, the task stays `doing`: send the printed problems to the same worker. A task that writes
+   what characters say (`dialogue`, `cinematics`, the joined `scenes`) also stays until its **cold
+   read** is clean: start a fresh `game-reader` whose whole prompt is the text of `orchestrate.py order
+   PLAN ID --for reader`, never this session or the worker, and record its JSON as it came with
+   `verdict PLAN ID --by reader`. Add no story and no hint: it answers for a player, who has neither.
+   What it did not follow goes to the same worker, and the new text to a new reader. Read its
    warnings: a file changed outside the task's paths belongs to another running task or to the
    person, or goes back.
 6. **Review.** Start a fresh `game-reviewer` subagent (never the worker that built it) with the text of
@@ -251,7 +256,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 
 | Scope | What changes |
 |---|---|
-| jam | About 16 to 18 joined tasks with one level, one more per extra level; one judge per task; few systems; the whole run is hours. |
+| jam | About 16 to 18 joined tasks with one level, one more per extra level; one judge per task; few systems; the whole run is hours. The cold read and the verdict on what characters say are never dropped. |
 | indie | About 50 tasks with levels, menus, save and accessibility. |
 | aa | Adds CI and more levels; runs for days. Story, cinematics, voice and languages follow the brief at every scope. |
 | aaa | The most tasks and passes; the same phases with no milestone stops, so only the time grows. The art direction, every level and the final review are scored against the style target (the AAA target with `visual_target: aaa`) and the gap is reported. |

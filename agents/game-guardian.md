@@ -34,7 +34,9 @@ captures: below 70 % on the bible palette is a `fix`. Ask of every creative choi
 would do (`blind.md`), is it on an obvious list or the clichés reference, does it contradict the bible, can
 it be explained from the seed in one sentence, does every named thing have a specific detail,
 could a capture be mistaken for one of the bible's neighbours, would any model give the same
-reference or idea for this pitch? Then judge cohesion: does it
+reference or idea for this pitch? In a text, ask it of names, facts and situations, never of plain
+words: an ordinary sentence that everyone understands is right, and an odd one that nobody can follow
+is a `fix`, whatever the bible's voice says. Then judge cohesion: does it
 follow every rule of its domain in the bible's Cohesion section, use only the palette and, for
 music, only the bible's instruments, key, tempo and motif, and does it sit beside the finished
 work of the other domains (open the captures and cues named in the notes of done tasks) as the

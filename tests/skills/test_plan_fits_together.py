@@ -35,6 +35,7 @@ OUTSIDE_THE_PLAN = {
         "ai-behavior-trees-utility-ai", "compute-shaders", "data-driven-design",
         "ecs-architecture", "godot-csharp", "local-ai-runtime", "modding-support",
         "performance-optimization", "raymarching-sdf"},
+    "read by the judge its order names, never by the writer it judges": {"narrative-review"},
     "stores that need an agreement first": {"epic-publish", "gog-publish"},
 }
 

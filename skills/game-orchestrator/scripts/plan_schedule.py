@@ -5,8 +5,11 @@ Imported by orchestrate.py; it has no command line. Python 3.10+, standard libra
 
 from __future__ import annotations
 
+import functools
+import importlib.util
 import posixpath
 import re
+from pathlib import Path
 
 FINISHED = {"done", "skipped", "handoff"}  # a dependency on these is satisfied
 
@@ -200,3 +203,16 @@ def batch(plan: dict, limit: int, together: bool = False) -> list[dict]:
         chosen.append(task)
         taken += task["owns"]
     return chosen
+
+
+@functools.lru_cache
+def sibling_script(skill: str, name: str):
+    """Load a check script from a skill installed next to this one."""
+    script = Path(__file__).resolve().parents[2] / skill / "scripts" / f"{name}.py"
+    if not script.is_file():
+        raise InputError(f"the orchestrator needs the {skill} skill installed next to this "
+                         f"one: its scripts/{name}.py is missing")
+    spec = importlib.util.spec_from_file_location(name, script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module

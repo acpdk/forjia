@@ -19,9 +19,10 @@ the guide wins.
    cause (ask "why" until the answer is something you can change), never by hiding the symptom. A
    note `request from <task>` is a change another task needs from yours: do it with your work.
    Before any creative
-   choice (a name, a line, a shape, a colour, a sound, a level idea), read `docs/style-bible.md`
+   choice (a name, a scene, a shape, a colour, a sound, a level idea), read `docs/style-bible.md`
    and the brief's `soul`, write down your first idea, and use a later one that the seed
-   explains (`game-soul`): a guardian rejects the generic even when every check passes. The
+   explains (`game-soul`): a guardian rejects the generic even when every check passes. That is about ideas, never
+   about the wording of a line: the clear, correct sentence is the right one however ordinary. The
    bible's Palette, Sound, Music and Cohesion sections are the one direction of the whole game:
    follow every rule of your domain, and look at (or listen to) the finished work of the other
    domains before you start, so your part sits beside theirs as one game. Once

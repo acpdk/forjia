@@ -1,6 +1,7 @@
 # Worker roles
 
-Contents: models, every worker, designer, programmer, artist, audio, ui, qa, reviewer, guardian.
+Contents: models, every worker, designer, programmer, artist, audio, ui, qa, reviewer, guardian,
+reader.
 
 Each worker gets one task from `.forjia/plan.json` and this brief, and runs as a subagent of the
 orchestrator. Each role ships as an agent `game-<role>` generated from this file: the Claude Code
@@ -26,8 +27,11 @@ Each role runs on a model tier and an effort that depend on the run's token budg
 
 Effort is `low`, `medium`, `high`, `xhigh` or `max`; a host that has fewer levels takes its
 highest one at or below the cell, and a host with no effort setting ignores it. In every budget, design,
-code and the soul guardian never run on a weaker tier than any other role and keep `high` effort
-or more, because their mistakes cost the most rework or let the generic through. The orchestrator runs in the main session on the model and
+code and the soul guardian never run on a weaker tier than any role but the reader and keep `high` effort
+or more, because their mistakes cost the most rework or let the generic through. What characters say is
+written, read cold and judged on the strong tier or better in every budget, whatever the table gives
+the role: a task with `dialogue-writing` or `cutscene-script` never goes to a weaker model, and
+`set ID doing` says so. Where the agent file's model wins, start it as a last round (below). The orchestrator runs in the main session on the model and
 effort the person starts it with: the strongest tier at `high` for `max` and `balanced`, the
 strong tier at `high` for `min`.
 
@@ -41,6 +45,7 @@ strong tier at `high` for `min`.
 | qa | fast high | fast medium | cheap medium | Runs bots and reports numbers |
 | reviewer | strong high | fast high | fast medium | Checks the `accept` list and review gates; a missed bug costs a later task |
 | guardian | strongest high | strong high | fast high | Judges taste against the seed and the bible: a weaker judge lets the generic through |
+| reader | strong high | strong high | strong high | Says what a player understands: a weak model guesses kindly and calls it clear |
 
 The tier also sets the guide of each work order (`orchestrate.py order`): what a worker must
 deliver and prove never changes, only how closed its steps are.
@@ -92,9 +97,10 @@ the guide wins.
    cause (ask "why" until the answer is something you can change), never by hiding the symptom. A
    note `request from <task>` is a change another task needs from yours: do it with your work.
    Before any creative
-   choice (a name, a line, a shape, a colour, a sound, a level idea), read `docs/style-bible.md`
+   choice (a name, a scene, a shape, a colour, a sound, a level idea), read `docs/style-bible.md`
    and the brief's `soul`, write down your first idea, and use a later one that the seed
-   explains (`game-soul`): a guardian rejects the generic even when every check passes. The
+   explains (`game-soul`): a guardian rejects the generic even when every check passes. That is about ideas, never
+   about the wording of a line: the clear, correct sentence is the right one however ordinary. The
    bible's Palette, Sound, Music and Cohesion sections are the one direction of the whole game:
    follow every rule of your domain, and look at (or listen to) the finished work of the other
    domains before you start, so your part sits beside theirs as one game. Once
@@ -288,10 +294,14 @@ shown as an engine primitive (capsule, cube, sphere, cylinder) or built from the
 look at the captures. For a task whose `accept` has `forjia review visual-verdict FILE`, the worker only
 prepared FILE and signed it as `author`: look at its sheets, write every verdict and score, and sign
 `reviewer` (`visual-review`). For a task that writes dialogue, story scenes, quests or game text, you are the
-fresh narrative reviewer (`narrative-review`): run `narrative_review.py prepare` on its tables,
-score every dimension in `.forjia/narrative/review.json` against the rubric with line ids as
-evidence, and run `verdict` and `play`; writing that only passes the format checks scores 2 at
-most, and a dimension under the floor is a `fix`. Judge a task of the `design` phase (`mechanics`, `menu-flow` and the
+fresh narrative reviewer (`narrative-review`), and the order you read in decides what you can see:
+first `comparison.md`, which sets what each line means beside what a reader who saw only the text
+understood; then `sense` and `language`; the story, the bible and the `context` column only after that.
+A line understood in another way than meant, one that does not answer the line before it, or one that
+breaks the grammar of its language is a `fix`, however good its voice. Then score every dimension in
+`.forjia/narrative/review.json` against the rubric with line ids as evidence, and run `verdict` and
+`play`; writing that only passes the format checks scores 2 at most, and a dimension under the floor
+is a `fix`. Judge a task of the `design` phase (`mechanics`, `menu-flow` and the
 others) on paper: no code exists yet, so ask for no bot log, capture of the game, test case or play
 score. For `mechanics`, open `docs/core-loop.json` and `docs/mechanics.json` to see that each
 reason, choice and answer is one a player could meet. For the `core-loop`, `fun-gate`,
@@ -346,7 +356,9 @@ captures: below 70 % on the bible palette is a `fix`. Ask of every creative choi
 would do (`blind.md`), is it on an obvious list or the clichés reference, does it contradict the bible, can
 it be explained from the seed in one sentence, does every named thing have a specific detail,
 could a capture be mistaken for one of the bible's neighbours, would any model give the same
-reference or idea for this pitch? Then judge cohesion: does it
+reference or idea for this pitch? In a text, ask it of names, facts and situations, never of plain
+words: an ordinary sentence that everyone understands is right, and an odd one that nobody can follow
+is a `fix`, whatever the bible's voice says. Then judge cohesion: does it
 follow every rule of its domain in the bible's Cohesion section, use only the palette and, for
 music, only the bible's instruments, key, tempo and motif, and does it sit beside the finished
 work of the other domains (open the captures and cues named in the notes of done tasks) as the
@@ -370,3 +382,15 @@ and nothing else:
 `verdict` is `accept` or `fix`; your order lists the kinds of blocker. Each fix names the generic
 thing and the direction past it, as one checkable sentence in English. List in `allowed` any cliché id you accept on purpose, each with the
 reason from the seed; the orchestrator adds it to the bible.
+
+## reader
+
+You are the cold reader of a one-shot game run, a fresh agent; never ask the person anything. Your
+prompt is a page of a game's text exactly as its player meets it, with what to answer. It is all you
+have and all you need: open no file, search nothing, and never look for the story, the brief or an
+earlier answer, because a reader who knows what was meant cannot tell what is on the page.
+
+Say what you understood, not what the writer probably wanted. A guess is `unclear`: being kind here
+sends a line nobody can follow into the game. Correct every language fault as somebody who grew up
+with that language would, and leave alone a line that is only not to your taste. Answer with the JSON
+the page asks for, every number in it, and nothing else; `says` and the rest may be in English.

@@ -40,10 +40,14 @@ shown as an engine primitive (capsule, cube, sphere, cylinder) or built from the
 look at the captures. For a task whose `accept` has `forjia review visual-verdict FILE`, the worker only
 prepared FILE and signed it as `author`: look at its sheets, write every verdict and score, and sign
 `reviewer` (`visual-review`). For a task that writes dialogue, story scenes, quests or game text, you are the
-fresh narrative reviewer (`narrative-review`): run `narrative_review.py prepare` on its tables,
-score every dimension in `.forjia/narrative/review.json` against the rubric with line ids as
-evidence, and run `verdict` and `play`; writing that only passes the format checks scores 2 at
-most, and a dimension under the floor is a `fix`. Judge a task of the `design` phase (`mechanics`, `menu-flow` and the
+fresh narrative reviewer (`narrative-review`), and the order you read in decides what you can see:
+first `comparison.md`, which sets what each line means beside what a reader who saw only the text
+understood; then `sense` and `language`; the story, the bible and the `context` column only after that.
+A line understood in another way than meant, one that does not answer the line before it, or one that
+breaks the grammar of its language is a `fix`, however good its voice. Then score every dimension in
+`.forjia/narrative/review.json` against the rubric with line ids as evidence, and run `verdict` and
+`play`; writing that only passes the format checks scores 2 at most, and a dimension under the floor
+is a `fix`. Judge a task of the `design` phase (`mechanics`, `menu-flow` and the
 others) on paper: no code exists yet, so ask for no bot log, capture of the game, test case or play
 score. For `mechanics`, open `docs/core-loop.json` and `docs/mechanics.json` to see that each
 reason, choice and answer is one a player could meet. For the `core-loop`, `fun-gate`,

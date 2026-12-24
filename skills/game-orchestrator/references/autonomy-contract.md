@@ -14,7 +14,9 @@ else in the skill still applies. Every "one-shot run" in a skill means both mode
 - Every file the run writes is in English, written for an agent to read: the brief, the plan,
   `.forjia/decisions.json`, `.forjia/progress.md`, worker reports, code, comments, docs, the
   final review and `docs/one-shot-report.md`. The person's words go in as a faithful English
-  translation. Text the player sees follows the game's languages (`localization`).
+  translation. Text the player sees follows the game's languages (`localization`), and it is written
+  in them from the first draft, with the writer's own notes on it (`dialogue-writing`): never planned
+  or drafted in English and then translated.
 - When the run ends, tell the person what the report says in their language, in the chat.
 
 ## Questions
@@ -126,7 +128,8 @@ and reduced captures (roles, Every worker), so a run spends on decisions, not on
   raw logs, no full-size captures unless a digest points at a line or a detail.
 - `over`: for the rest of that phase, artist, audio, ui, qa and reviewer tasks that are not
   essential run one tier lower (strong to fast, fast to cheap) at the same effort. Designer,
-  programmer, guardian, essential tasks and the last review round never move down. Record it
+  programmer, guardian, reader, essential tasks, a task that writes what characters say with its
+  judges, and the last review round never move down. Record it
   in `.forjia/decisions.json` with `"auto": true`.
 - Tokens never stop the run, cut a task or skip a review: a game finished over budget is
   reported as over budget, with the phase and the tasks that spent most.

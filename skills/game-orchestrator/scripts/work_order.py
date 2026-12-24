@@ -12,6 +12,8 @@ import json
 import re
 from pathlib import Path
 
+import cold_gate
+import run_models
 import task_gate
 
 HOW = {
@@ -57,9 +59,13 @@ def dispatch(tasks: list[dict]) -> str | None:
     if not workers:
         return None
     names = ", ".join(f"{t['id']} -> game-{t['role']}" for t in workers)
+    texts = [t["id"] for t in workers if run_models.writes_text(t)]
+    strong = (f" {', '.join(texts)} writes what characters say: its worker, reader and judges run "
+              "on the strong tier or better in every budget, so pass that model when the table "
+              "gives a role less.") if texts else ""
     return ("start one subagent per task, all in one message, each with its `orchestrate.py "
             f"order` text as the prompt: {names}. Do not do a task in this session unless the "
-            "host has no subagent tool.")
+            "host has no subagent tool." + strong)
 
 
 def judging(task: dict, judges: list[str] | None) -> str | None:
@@ -120,12 +126,15 @@ def judge_order(plan: dict, task: dict, judge: str, plan_path: str) -> str:
                   f"reviewer's. Read the section `reviewer` of `{ROLES}` too. A line that names "
                   "the reviewer or the guardian means you.", ""]
     blind = judge == "guardian" and not task["attempts"]
+    cold = cold_gate.judging_first(task, blind) if judge == "reviewer" or sole else []
+    lines += [] if blind else cold
     if blind:
+        then = "Then what a player understood (below), and only after it" if cold else "Then"
         lines += [f"1. Write `{own}blind.md` first, from the title above and the brief's `pitch`, "
                   "`genre`, `art_style` and `soul.seed`, with nothing else open.",
-                  f"2. Then open `{task_gate.REPORTS}/{tid}.json`, the files it lists and the "
+                  f"2. {then} open `{task_gate.REPORTS}/{tid}.json`, the files it lists and the "
                   f"task's `notes` in `{plan_path}` ({len(task['notes'])} left out of this order).",
-                  ""]
+                  "", *cold]
     else:
         lines += [f"Report: `{task_gate.REPORTS}/{tid}.json`", "Owned paths: " +
                   (", ".join(f"`{p}`" for p in task["owns"]) or "none: it could change any file"),

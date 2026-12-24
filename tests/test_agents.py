@@ -28,13 +28,24 @@ def test_every_agent_has_valid_frontmatter_and_never_asks():
     agents = sorted((ROOT / "agents").glob("game-*.md"))
     assert {a.stem for a in agents} == {"game-designer", "game-programmer", "game-artist",
                                          "game-audio", "game-ui", "game-qa", "game-reviewer",
-                                         "game-guardian"}
+                                         "game-guardian", "game-reader"}
     for path in agents:
         head = path.read_text(encoding="utf-8").split("---")[1]
         fields = yamlio.loads(head)
         assert fields["name"] == path.stem
         assert "one-shot" in str(fields["description"])
         assert "never ask" in path.read_text(encoding="utf-8")
+
+
+def test_the_cold_reader_is_told_nothing_of_the_run_and_can_open_little():
+    text = (ROOT / "agents/game-reader.md").read_text(encoding="utf-8")
+    assert yamlio.loads(text.split("---")[1])["tools"] == "Read"
+    for told in (".forjia/brief.json", "style-bible", "Every worker"):
+        assert told not in text
+    sync = load_sync()
+    files = sync.role_agents.render_all(sync.ROLES_FILE.read_text(encoding="utf-8"), "opencode")
+    assert "  read: deny" in files["game-reader.md"]
+    assert "  read: deny" not in files["game-reviewer.md"]
 
 
 def test_stale_agent_is_reported(tmp_path, monkeypatch):
@@ -73,7 +84,10 @@ def test_every_agent_runs_on_the_model_its_role_needs():
         assert set(table) == set(sync.DESCRIPTIONS)
         # Design, code and taste never sit below any other role, in any budget.
         floor = max(rank.index(table[r][0]) for r in ("designer", "programmer", "guardian"))
-        assert all(rank.index(t) >= floor for t, _ in table.values()), budget
+        assert all(rank.index(t) >= floor for r, (t, _) in table.items()
+                   if r != "reader"), budget
+        # Whoever says what a player understands is never a weak model.
+        assert rank.index(table["reader"][0]) <= rank.index("strong"), budget
         # Judgement keeps high effort or more, except the reviewer when tokens are scarce.
         assert table["guardian"][1] in {"high", "xhigh", "max"}, budget
     # A bigger budget never runs a role on a weaker tier or a lower effort.
