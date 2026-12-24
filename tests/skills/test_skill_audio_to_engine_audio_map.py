@@ -2,19 +2,23 @@
 
 import json
 import math
+import os
+import shutil
 import struct
 import subprocess
 import sys
 import wave
 from pathlib import Path
 
+import pytest
+
 SCRIPT = (Path(__file__).resolve().parents[2]
           / "skills/audio-to-engine/scripts/check_audio_map.py")
 BIBLE = "## Music\n\n- Instruments: harmonium, nylon guitar, fog horn\n- Key and mode: D dorian\n"
 
 
-def run(*args):
-    result = subprocess.run([sys.executable, str(SCRIPT), *map(str, args), "--json"],
+def run(*args, env=None):
+    result = subprocess.run([sys.executable, str(SCRIPT), *map(str, args), "--json"], env=env,
                             capture_output=True, text=True, encoding="utf-8", timeout=60)
     return result.returncode, json.loads(result.stdout)
 
@@ -153,3 +157,53 @@ def test_a_pause_that_keeps_the_music_of_any_level(tmp_path):
     states[-1] = {"state": "level-02", "kind": "play", "music": "keep"}
     code, out = run("plan", write(tmp_path / "map.json", audio_map(states=states)))
     assert code == 1 and "names its own music" in "\n".join(out["data"]["problems"])
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+def test_compressed_files_are_measured_too_and_named_when_nothing_can(tmp_path):
+    states = [{"state": "title", "kind": "title", "music": f"{name}.ogg"}
+              for name in ("good", "short", "silent")]
+    path = write(tmp_path / "map.json", audio_map(states=states, events=[]))
+    for name, seconds, amplitude in (("good", 9, 0.5), ("short", 2, 0.5), ("silent", 9, 0.0)):
+        tone(tmp_path / f"{name}.wav", seconds, amplitude)
+        subprocess.run(["ffmpeg", "-v", "error", "-i", str(tmp_path / f"{name}.wav"),
+                        str(tmp_path / f"{name}.ogg")], check=True)
+    code, out = run("files", path, "--root", tmp_path)
+    found = out["data"]["problems"]
+    assert code == 1 and len(found) == 2 and out["warnings"] == []
+    assert "(short.ogg): 2.0 s is too short" in found[0] and "(silent.ogg): the" in found[1]
+    code, out = run("files", path, "--root", tmp_path,
+                    env={**os.environ, "PATH": str(tmp_path / "none")})
+    assert code == 0 and "3 file(s)" in out["warnings"][0] and "ffmpeg" in out["warnings"][0]
+
+
+def test_the_takes_of_one_event_are_declared_checked_and_heard(tmp_path):
+    event = {"event": "step", "sound": "a.wav", "variations": ["b.wav"]}
+    path = write(tmp_path / "map.json", audio_map(events=[event]))
+    assert run("plan", path, "--root", tmp_path)[0] == 0
+    tone(tmp_path / "a.wav", 0.2)
+    found = run("files", path, "--root", tmp_path, "--only", "sfx")[1]["data"]["problems"]
+    assert found == ["sfx for step (b.wav): file missing or empty"]
+    heard = [{**e, "file": "b.ogg"} if e.get("kind") == "sfx" else e for e in full_run()]
+    assert run("play", path, log(tmp_path / "b.jsonl", heard))[0] == 0
+    code, out = run("play", path, log(tmp_path / "none.jsonl", full_run()))
+    assert code == 1 and "no variation of it" in out["data"]["problems"][0]
+    for wrong, said in (("b.wav", "must list"), ([], "must list"), (["a.wav"], "listed twice")):
+        path = write(tmp_path / "bad.json", audio_map(events=[{**event, "variations": wrong}]))
+        code, out = run("plan", path, "--root", tmp_path)
+        assert code == 1 and said in out["data"]["problems"][0]
+
+
+def test_every_state_the_completion_contract_names_is_in_the_map(tmp_path):
+    path = write(tmp_path / "map.json", audio_map())
+    contract = {"starts_at": "title", "lose": {"screen": "game_over"},
+                "endings": [{"id": "x", "after": "results"}]}
+    write(tmp_path / "docs/completion.json", contract)
+    code, out = run("plan", path, "--root", tmp_path)
+    found = out["data"]["problems"]
+    assert code == 1 and len(found) == 2
+    assert "state game_over" in found[0] and "lose.screen" in found[0]
+    assert "state results" in found[1] and "endings[0].after" in found[1]
+    after = {"state": "after", "kind": "menu", "music": "keep", "screens": ["game_over", "results"]}
+    path = write(tmp_path / "map.json", audio_map(states=[*audio_map()["states"], after]))
+    assert run("plan", path, "--root", tmp_path)[0] == 0

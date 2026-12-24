@@ -78,12 +78,13 @@ bot run stands in for the person.
 7. **Check.** `forjia engine logs --since 10m` (no import warnings), `forjia engine run` with a
    test scene that plays each category; hand loudness to `audio-mix` (`forjia review loudness`).
 8. **Prove it is heard.** Keep `docs/audio-map.json` ([example](assets/audio-map.json)): every
-   game state (title, each level, ending) with its music or a reasoned silence, every event with
-   its sound. `python skills/audio-to-engine/scripts/check_audio_map.py plan docs/audio-map.json
+   game state (title, each level, ending, and each state `docs/completion.json` names) with its music
+   or a reasoned silence, every event with its `sound` and, when it varies, its other takes in
+   `variations`. `python skills/audio-to-engine/scripts/check_audio_map.py plan docs/audio-map.json
    --bible docs/style-bible.md --levels docs/levels/progression.json`, then `files`, then `play`
    on bot logs whose harness writes `state` and `audio` events (format in the script's help):
    every state visited starts its cue within 3 s and never goes quiet for long, and every
-   event's sound plays. The game's `audio` events say what it meant to play; `forjia play run`
+   event's sound plays (any of its takes). The game's `audio` events say what it meant to play; `forjia play run`
    also measures what really came out (`audio_out` in `result.json`, from the bridge, never
    from the game), and release-checklist's `delivery_gate.py` needs 8 s of sound in a row there:
    a running AudioContext or one beep per event is not music. Music belongs to every screen,
@@ -129,7 +130,7 @@ about 200 KB each even when idle.
 | Files ready for import | `audio_import_plan.py audio/ --engine ENGINE` | exit 0 |
 | Imported cleanly | `forjia engine logs --since 10m` | no audio import errors or warnings |
 | Map complete | `check_audio_map.py plan docs/audio-map.json --bible docs/style-bible.md` | exit 0: title, play and ending states; music on each; instruments from the bible |
-| Files present | `check_audio_map.py files docs/audio-map.json` | exit 0: every file exists, is audio, music lasts and is not silent |
+| Files present | `check_audio_map.py files docs/audio-map.json` | exit 0 with no warning: every file exists, is audio and not silent, music lasts (OGG and MP3 need ffmpeg) |
 | Plays in game | `check_audio_map.py play docs/audio-map.json <bot logs>` | exit 0: every state's music and every event's sound heard |
 | Loops seamless in engine | play past two repetitions | no gap or click |
 | Mix | `forjia review loudness CAPTURE.wav` (from `audio-mix`) | within the platform target |
