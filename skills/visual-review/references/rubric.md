@@ -60,7 +60,8 @@ hitting, collecting), not a standing pose. Fail when:
 
 - The player moves, lands, hits or collects and nothing appears where it touches.
 - An effect looks borrowed: soft round sprites in a drawn, low-poly or pixel world.
-- Nothing in the place moves by itself (compare two captures one second apart).
+- Nothing in the place moves by itself (compare two captures one second apart), and the style bible
+  has no rule that asks for stillness.
 
 A `pass` names the effect and what caused it. `n/a` for a menu, or before the effects task has run.
 

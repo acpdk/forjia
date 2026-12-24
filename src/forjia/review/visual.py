@@ -47,7 +47,8 @@ RUBRIC = {
     "world": "The place is in use: groups of things people made, left or use, not only ground, "
              "road, rocks and repeated plants; no large stretch of bare ground without a reason.",
     "effects": "What the player does and touches answers with a visible effect drawn in the "
-               "game's style, and something in the place moves by itself.",
+               "game's style, and something in the place moves by itself unless the style bible "
+               "asks for stillness.",
 }
 # A pass on these must name what the capture shows: "looks fine" is how an empty place got through.
 NAMED = {"world": "name three or more things in it that are not ground, rocks or plants",

@@ -15,7 +15,9 @@ Rules:
 - colour keys used by enemy or player gameplay effects are reserved: ambient and environment
   effects may not use them, so decoration never looks like danger;
 - the player's own actions show something (one effect or more with owner player) and the place
-  moves by itself (one ambient or environment effect or more);
+  moves by itself (one ambient or environment effect or more). A game whose style bible wants a
+  still place says so with a row whose effect is `none`, role `ambient`, and the bible's rule in
+  the `notes` column;
 - with --played, every effect of the sheet was seen in a bot run: the game logs
   {"event": "vfx", "id": "<effect>"} each time one starts;
 - the worst-case particle count (sum of max_particles x max_instances) stays within
@@ -43,6 +45,7 @@ COLUMNS = {"effect", "role", "owner", "anticipation_ms", "impact_ms", "dissipati
 ROLES = {"telegraph", "hit", "projectile", "pickup", "ambient", "ui", "environment"}
 OWNERS = {"player", "enemy", "ally", "world"}
 DECORATIVE = {"ambient", "environment"}
+NONE = "none"
 GAMEPLAY_OWNERS = {"player", "enemy"}
 NUMBERS = ("anticipation_ms", "impact_ms", "dissipation_ms", "max_particles", "max_instances")
 
@@ -93,13 +96,29 @@ def played(paths: list[str]) -> set[str]:
     return seen
 
 
-def missing(rows: list[dict], seen: set[str] | None) -> list[str]:
+def stillness(rows: list[dict]) -> tuple[list[dict], list[str], list[str]]:
+    """(effects, reasons, problems): the `none` row is a declaration, not an effect."""
+    declared = [r for r in rows if r["effect"].lower() == NONE and r["role"] in DECORATIVE]
+    effects = [r for r in rows if r not in declared]
+    reasons = [r["notes"] for r in declared if r.get("notes")]
+    problems = [] if len(reasons) == len(declared) else [
+        "the `none` row needs its reason in `notes`: the rule of the style bible that keeps the "
+        "place still"]
+    if declared and any(r["role"] in DECORATIVE for r in effects):
+        problems.append("the sheet declares a still place and lists an ambient or environment "
+                        "effect: keep one of the two")
+    return effects, reasons, problems
+
+
+def missing(rows: list[dict], seen: set[str] | None, still: bool = False) -> list[str]:
     """What a game without effects lacks: an answer to the player, a moving place, a real play."""
     problems = []
     if not any(r["owner"] == "player" for r in rows):
         problems.append("no effect has owner player: moving, acting and landing show nothing")
-    if not any(r["role"] in DECORATIVE for r in rows):
-        problems.append("no ambient or environment effect: the place stands still")
+    if not still and not any(r["role"] in DECORATIVE for r in rows):
+        problems.append("no ambient or environment effect: the place stands still; when the style "
+                        "bible wants that, add a row `none` with role ambient and its rule in "
+                        "`notes`")
     if seen is not None:
         problems += [f"{r['effect']}: never played in the bot runs (no vfx event with this id)"
                      for r in rows if r["effect"] not in seen]
@@ -161,9 +180,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="print one JSON object")
     args = parser.parse_args(argv)
     try:
-        rows = load(Path(args.table))
-        problems, warnings, stats = analyse(rows, args.budget)
-        problems += missing(rows, played(args.played) if args.played else None)
+        rows, reasons, problems = stillness(load(Path(args.table)))
+        found, warnings, stats = analyse(rows, args.budget)
+        problems += found
+        problems += missing(rows, played(args.played) if args.played else None, bool(reasons))
+        warnings += [f"still place, for the reviewer to find in the style bible: {r}"
+                     for r in reasons]
     except InputError as exc:
         return emit(args.json, False, str(exc), {}, [], 2)
     ok = not problems

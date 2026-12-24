@@ -64,7 +64,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    projectile, pickup, ambient, ui, environment) and owner (player, enemy, ally, world). Go
    through the game's own verbs, one row or more for each: moving fast, jumping, landing, the
    main action, touching something, a reward, being hurt, winning. Then one or more things that
-   move by themselves in every place (smoke, leaves, birds, flags, water).
+   move by themselves in every place, unless the style bible asks for stillness: then one row `none`,
+   role `ambient`, with that rule in `notes`.
 2. **Readability first.** For each gameplay effect write what the player must learn from it in
    one line (danger zone, damage dealt, item available). If the effect does not answer it, change
    the shape before the detail.
@@ -107,7 +108,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Scope | Deliver |
 |---|---|
-| jam | The sheet with one effect per verb of the player, hits, pickups and one ambient; readability over polish. |
+| jam | The sheet with one effect per verb of the player, hits, pickups and one ambient (or the `none` row); readability over polish. |
 | indie | VFX sheet checked by the script, captures in context, flash check. |
 | aa | VFX style guide (shapes, colour keys, timing ranges), per-platform budgets, LOD and culling per effect. |
 | aaa | Effect library with reusable modules, automated budget profiling per scene, photosensitivity testing with a dedicated tool, accessibility options (reduce effects). |
@@ -117,7 +118,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 - **VFX sheet** (indie and up): `python scripts/check_vfx_sheet.py vfx-sheet.csv --budget N
   [--json]`. Pass: exit 0; enemy telegraphs have anticipation, hits have impact and dissipation,
   no decorative effect uses a gameplay colour key, worst-case particles within the budget, the
-  player has an effect and the place moves.
+  player has an effect, and the place moves or the sheet names the bible's rule that keeps it still.
 - **Played** (always): the same command with `--played .forjia/bot-runs/`. Pass: exit 0, every
   effect of the sheet started in a bot run. A sheet alone proves nothing on screen.
 - **In-context capture** (always for gameplay effects): `forjia engine capture` at the moment of
