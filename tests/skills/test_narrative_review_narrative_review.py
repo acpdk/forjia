@@ -96,6 +96,20 @@ def test_the_page_of_the_cold_read_holds_only_what_the_player_meets(tmp_path):
     assert not any(w in state for w in ("MEANT", "CONTEXT", "KNOWN", "PURPOSE"))
 
 
+def test_a_table_in_a_subfolder_is_read_and_one_with_another_header_is_named(tmp_path):
+    scenes = ["a,1,Two people at a gate.,Nothing yet.,Bo asks for the key."]
+    folder = written(tmp_path, ["a.1,bo,Have you got the key?,Bo wants the key"], scenes)
+    written(folder, ["b.1,al,It is under the stone.,Al says where the key is"],
+            [scenes[0].replace("a,1", "b,2", 1)])
+    page, code, env = exported(tmp_path, folder)
+    assert code == 0 and env["data"]["lines"] == 2, env
+    assert "under the stone" in page.read_text(encoding="utf-8")
+    other = folder / "dialogue" / "town.csv"
+    other.write_text("key,line\nc.1,Nobody checks this.\n", encoding="utf-8")
+    code, env = exported(tmp_path, folder)[1:]
+    assert code != 0 and "dialogue/dialogue/town.csv" in json.dumps(env)
+
+
 def test_a_scene_nobody_set_and_a_line_nobody_explained_are_not_exported(tmp_path):
     long = "word " * 40
     folder = written(tmp_path, ["a.1,bo,One.,", "a.2,bo,These are the same words.,"

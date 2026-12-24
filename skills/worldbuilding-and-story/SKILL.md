@@ -35,7 +35,7 @@ characters (`character-design`), Ink/Yarn implementation (`dialogue-systems`).
 2. Read the core loop from the design document: the verbs the player repeats most are what the
    story is really about, whatever the cutscenes say.
 3. `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
-   there. Two works the person likes go into the tone card's options.
+   there. Works the person likes help to describe a tone, never to choose it.
 4. Decide everything else (structure, rule set, cast size) with the defaults below and say what
    you chose.
 
@@ -51,7 +51,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | How much story should the game have? | alongside play: story beats between and inside play / in the background: told by places and objects, play comes first / drives play: the story is the main reason to keep going | *Taste.* *Always*, before step 1 |
-| What tone should the story have? | the tone closest to the pitch first, from: hopeful / bleak / comic / eerie, each with an example work | *Taste.* *Always*, before step 1 |
+| What tone should the story have? | no menu of tones: the person's own words for it, or the bible's; without either, ask it open, with two or three descriptions made from this premise as a start | *Taste.* *Always*, before step 1, when neither says it |
 | What feeling should the player leave with? | the feeling from `design-pillars` if recorded, else: hope / loss with meaning / wonder / unease | *Taste.* before step 2 |
 | Who is the hero? | a person with a personal goal they could fail at / a hero the player shapes (name, look, choices) / a silent stand-in for the player, like *Link* | *Taste.* before step 5 |
 | Should the world have groups to side with? | no factions, one clear conflict (cheapest) / two or three factions with goals the player can agree with / many factions with reputation (aa scope and up) | *Taste.* before step 6 |
@@ -140,8 +140,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
   agree with and a method the player may not.
 - World rules quietly broken for a cutscene → players notice and trust drops → if the plot needs
   an exception, make the exception a story event.
-- "What tone do you want?" asked as an open question → a non-expert stalls → ask a card with
-  concrete tones and example works, plus "Other".
+- "What tone do you want?" asked with nothing beside it → a non-expert stalls → describe two or three
+  ways this premise could feel, in plain words, and let the answer be none of them.
 - Every fact delivered in dialogue or codex text → the world is decoration → move facts the
   player can see into the space (environmental stories) and cut the text.
 - Model invents canon in later tasks → contradictions → every narrative skill reads the bible

@@ -64,6 +64,9 @@ def test_the_tone_is_asked_open_and_barks_belong_to_any_game():
     card = next(line for line in page("dialogue-writing").splitlines()
                 if line.startswith("| What should the characters sound like?"))
     assert "no menu of tones" in card
+    story = next(line for line in page("worldbuilding-and-story").splitlines()
+                 if line.startswith("| What tone should the story have?"))
+    assert story.split("|")[2] == card.split("|")[2]  # one way to ask, in both skills
     barks = page("dialogue-writing", "references/dialogue-craft.md")
     barks = barks.split("## Bark sets", 1)[1].split("## Conversations", 1)[0]
     assert not re.search(r"enem|combat|\bally\b|\bfight|reload", barks)

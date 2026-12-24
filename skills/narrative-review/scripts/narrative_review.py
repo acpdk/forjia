@@ -2,9 +2,9 @@
 """Review game writing: have it read cold, measure the line tables, check the reviewer's scores,
 check play logs.
 
-A TABLE is a CSV or a folder of them: dialogue line tables (dialogue-writing format: id, speaker,
-text, meaning[, kind, after, context, keep, duration_s], with a scenes.csv in the same folder) and
-game-text tables (game-text format: id, kind, text[, context]).
+A TABLE is a CSV or a folder of them, subfolders too: dialogue line tables (dialogue-writing format:
+id, speaker, text, meaning[, kind, after, context, keep, duration_s], with a scenes.csv in the same
+folder) and game-text tables (game-text format: id, kind, text[, context]).
 
 Subcommands (each prints one JSON object with --json):
   export TABLE... --writer W   write the page of the cold read (cold_read.py): the text as the

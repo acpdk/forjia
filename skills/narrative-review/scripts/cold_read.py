@@ -98,18 +98,24 @@ def read_table(path: Path, needed: tuple[str, ...] = ("id", "text")) -> list[dic
 
 
 def tables_of(names: list[str]) -> tuple[list[Path], list[str]]:
-    """The tables named, with every table of a named folder, and the folders that do not exist yet:
-    a story scene may be written after the conversations. A missing .csv is an error."""
-    found, absent = [], []
+    """The tables named, with every table of a named folder and its subfolders, and the folders that
+    do not exist yet: a story scene may be written after the conversations. A missing .csv is an
+    error, and so is one in a folder that is no line table: its lines would reach no reader."""
+    found, absent, strange = [], [], []
     for name in names:
         path = Path(name)
         if path.is_dir():
-            found += [p for p in sorted(path.glob("*.csv")) if p.name != SCENES
-                      and {"id", "text"} <= set(_header(p))]
+            inside = [p for p in sorted(path.rglob("*")) if p.is_file()
+                      and p.suffix.lower() == ".csv" and p.name != SCENES]
+            strange += [p.as_posix() for p in inside if not {"id", "text"} <= set(_header(p))]
+            found += inside
         elif path.suffix.lower() == ".csv":
             found.append(path)
         else:
             absent.append(name)
+    if strange:
+        raise InputError(f"no columns id and text in {', '.join(strange)}: give a line table its "
+                         "header, or keep what no player reads in another folder")
     if not found:
         raise InputError(f"no table with the columns id and text in: {', '.join(names)}")
     return list(dict.fromkeys(found)), absent
