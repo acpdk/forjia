@@ -1,5 +1,5 @@
 {
-  "_comment": "What each {placeholder} of plan-template.json stands for. Read by scripts/engine_skills.py. engines: placeholder to the skills of each engine, a list or a list per dims; an engine with no entry adds nothing, because its engine-<name> skill covers it. art and rigging: by dims. looks: added to {look} by the brief's style_family. stores: added to {stores} by each of the brief's targets. content: the folder that holds game content (asset-conventions), added to every owned path that is not project level. code: where an engine keeps code apart from content; programmer and ui tasks own the same path there too. settings: the project files behind the owned path {settings}; <Name> is the game's name in PascalCase. An engine skill that no plan can load is listed in tests/skills/test_plan_fits_together.py with its reason.",
+  "_comment": "What each {placeholder} of plan-template.json stands for. Read by scripts/engine_skills.py. engines: placeholder to the skills of each engine, a list or a list per dims; an engine with no entry adds nothing, because its engine-<name> skill covers it. art and rigging: by dims. looks: added to {look} by the brief's style_family. stores: added to {stores} by each of the brief's targets. content: the folder that holds game content (asset-conventions), added to every owned path that is not project level. code: where an engine keeps code apart from content; programmer and ui tasks own the same path there too. settings: the project files behind the owned path {settings}; wiring: the files behind {wiring} that join the features into one game (entry point, input map, first scene), for an engine whose settings do not hold them. <Name> is the game's name in PascalCase. An engine skill that no plan can load is listed in tests/skills/test_plan_fits_together.py with its reason.",
   "engines": {
     "{code}": {"godot": ["godot-gdscript", "godot-nodes-scenes"], "unity": ["unity-csharp-scripting"], "unreal": ["unreal-cpp-gameplay", "unreal-blueprints"], "threejs": ["threejs-scene-setup", "threejs-gltf-loading", "threejs-materials-lighting"]},
     "{test}": {"godot": ["godot-gdscript-headless-testing"]},
@@ -61,5 +61,8 @@
     "o3de": ["project.json", "Registry/", "CMakeLists.txt"],
     "cryengine": ["<Name>.cryproject"],
     "threejs": ["package.json", "package-lock.json", "vite.config.js", "index.html"]
+  },
+  "wiring": {
+    "threejs": ["src/main.js", "src/input-map.json", "src/scenes/main.json", "src/scripts/"]
   }
 }

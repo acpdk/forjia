@@ -765,3 +765,33 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 ## G74. game.yaml accepts every style family that has a profile, and no other
 
 - Test: tests/test_project.py::test_the_style_families_are_the_ones_with_a_profile
+
+## G75. The folders a plan gives each task are read by the three.js runtime: a feature keeps its scenes, scripts and media in its own folder of src/, and the files that join the features have an owner that is not the setup task
+
+- Test: tests/test_threejs.py::test_every_feature_folder_keeps_its_own_scenes_scripts_and_media
+- Test: tests/test_threejs.py::test_a_script_of_a_feature_folder_is_attached_by_its_path
+- Test: tests/skills/test_plan_fits_together.py::test_code_and_settings_live_where_each_engine_keeps_them
+- Not tested: in CI, the Vite build and the browser that read those folders, run by hand (D16)
+
+## G76. A portrait three.js scene keeps its width on every phone
+
+- Test: tests/test_threejs.py::test_a_portrait_scene_keeps_its_width_on_any_phone
+
+## G77. Git keeps the plan, the decisions and the reports of a game, and never what a command makes again; a binary file of any engine is never converted as text
+
+- Test: tests/test_threejs.py::test_a_new_project_commits_its_plan_and_not_what_a_command_makes_again
+- Test: tests/test_env_setup.py::test_a_binary_file_is_never_text_whatever_the_order_of_the_rules
+
+## G78. `forjia setup plan` asks for nothing that is already there or that the game does not use, and a browser of another version of Playwright opens the game
+
+- Test: tests/test_env_setup.py::test_the_plan_lists_nothing_already_done_or_not_needed
+- Test: tests/test_env_setup.py::test_a_chromium_of_another_playwright_is_found
+- Test: tests/test_threejs.py::test_another_chromium_is_used_when_playwright_misses_its_own
+
+## G79. A capture that was not checked for being blank says so
+
+- Test: tests/test_threejs.py::test_a_capture_nobody_could_check_says_so
+
+## G80. The three.js skill teaches only asset names that the naming check accepts
+
+- Test: tests/skills/test_skill_asset_conventions.py::test_the_default_engine_teaches_names_the_checker_accepts

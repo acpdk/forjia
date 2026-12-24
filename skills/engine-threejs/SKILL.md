@@ -72,9 +72,9 @@ bot run stands in for the person.
 |---|---|---|
 | "Start a new game" | project.create | `forjia engine project.create --engine threejs --path . --name your-game --template 3d --version r187` |
 | "What's in the project?" | project.info | `forjia engine project.info` |
-| "Use this model/texture/sound" | asset.import | `forjia engine asset.import --file hero.glb` (to `src/assets/models/`) |
+| "Use this model/texture/sound" | asset.import | `forjia engine asset.import --file SK_Hero.glb` (to `src/assets/models/`; `--dest src/characters` for a feature's own folder) |
 | "Make a level" | scene.create | `forjia engine scene.create --name level-01 --kind 3d` |
-| "Put X in the level" | scene.add | `forjia engine scene.add --scene level-01 --asset src/assets/models/hero.glb --position 0,0,0` |
+| "Put X in the level" | scene.add | `forjia engine scene.add --scene level-01 --asset src/assets/models/SK_Hero.glb --position 0,0,0` |
 | "Make it move / add logic" | script.add | `forjia engine script.add --name player --code-file player.js --scene level-01 --parent hero` |
 | "Jump with space or A" | input.map | `forjia engine input.map --actions '{"jump": ["space", "joy:a"], "left": ["a", "left", "joy:left", "joy:ls-left"]}'` |
 | "Does it run?" | run | `forjia engine run --scene level-01 --seconds 5` |
@@ -94,11 +94,17 @@ bot run stands in for the person.
    [project and setup](references/project-and-setup.md)).
 3. **Import** each file with `asset.import`: glTF 2.0 (`.glb` preferred), PNG, JPEG, WebP, KTX2,
    OGG, MP3, WAV. FBX and OBJ are refused; export `.glb` with
-   `forjia export ASSET.blend --engine threejs`.
-4. **Build scenes** with `scene.create` and `scene.add`. For fields the CLI does not set
+   `forjia export ASSET.blend --engine threejs`. Name them by `asset-conventions`
+   (`check_names.py --engine threejs`); for phones add an MP3 copy of each OGG, because Safari plays
+   OGG only since iOS 18.4 (`audio-to-engine`).
+4. **Build scenes** with `scene.create` and `scene.add`. A name may hold folders: `test/greybox`
+   is in `src/scenes/`, `src/levels/level-01/main` in the level's own folder (opened as
+   `levels/level-01/main`). A 2D game held upright sets the camera's `width`, so a taller phone
+   never cuts the sides. For fields the CLI does not set
    (rotation, scale, colour, props, shadows) edit the scene JSON by the rules in
    [contract](references/contract.md); the scene test checks the result.
-5. **Code.** Write each behaviour as a module in `src/scripts/` that exports
+5. **Code.** Write each behaviour as a module in `src/scripts/`, or in the folder of its feature
+   (attached as `core/player`), that exports
    `default function (node, game)` and returns `{ update(dt), dispose() }`. Apply it with
    `script.add`, which refuses code that does not parse and keeps the last good file. Hand
    three.js API questions to the `threejs-*` skills.
@@ -125,7 +131,7 @@ bot run stands in for the person.
 | Frame step | Variable delta capped at 0.1 s; `run` and `capture` use a fixed 1/60 s step | common practice |
 | Rules at a fixed step | Draw everything that moves between its last two steps (`last + (now - last) * owed / step`), never the last step as it is: one frame holds one step, the next three, and the player trembles. Prove it with a `smooth` step (`playthrough-bot`) | common practice; found by a player on a real screen |
 | Shadows | Off; a scene turns them on with `"shadows": true` | common practice for phones and laptops |
-| Folders | `src/scenes`, `src/scripts`, `src/assets/{models,textures,audio}`, `tests` | forjia template |
+| Folders | `src/scenes`, `src/scripts`, `src/assets/{models,textures,audio}`, `tests`; a planned game also has one folder per feature (`src/core`, `src/levels/level-01`, `src/ui/hud`, `src/audio/music`), which the runtime reads the same way ([contract](references/contract.md)) | forjia template; `game-orchestrator` |
 | Download budget | Under 20 MB for a jam game, first scene playable under 5 s on a laptop | common practice |
 
 ## Depth by scope
@@ -158,8 +164,8 @@ bot run stands in for the person.
 - **Black or flat-colour capture** → no light in a 3D scene, the camera inside a mesh, or a
   material that needs light → `scene.create` adds a camera and two lights; keep them or add your
   own, and check `data.blank`.
-- **`Asset not found: src/...`** → the file was copied by hand outside `src/assets`, or the
-  scene path has a typo → use `asset.import` and the exact path it prints.
+- **`Asset not found: src/...`** → the file is outside `src/`, its type is not one the runtime reads
+  outside `src/assets`, or the scene path has a typo → use `asset.import` and the exact path it prints.
 - **Works in `npm run dev`, 404s after upload** → absolute URLs (`/assets/x.glb`) or files in
   `public/` referenced from code → reference assets only through scene paths or
   `assetUrl('src/assets/...')`; `vite.config.js` keeps `base: './'`.
@@ -167,8 +173,9 @@ bot run stands in for the person.
   points at missing textures → re-export from Blender as `.glb` with `forjia export`.
 - **Code from an older three.js** → `Geometry`, `outputEncoding`, `examples/jsm` paths do not
   exist in r187 → use `three/addons/...` and `threejs-scene-setup`'s release notes.
-- **Run fails with "Chromium for Playwright"** → the browser is not downloaded → run
-  `npx playwright install chromium` in the project, or set `FORJIA_CHROMIUM` to a Chrome binary.
+- **Run fails with "Chromium for Playwright"** → no Chromium of any version of Playwright is on
+  this computer → run `npx playwright install chromium` in the project, or set `FORJIA_CHROMIUM` to
+  a Chrome binary.
 - **Audio silent in the browser** → browsers block sound until the first click or key → start
   the `AudioContext` on the first input event. For placed sound use `audio-to-engine`'s
   `sound-scene.js`; do not write effects with oscillators unless the look is chip.

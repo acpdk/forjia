@@ -153,6 +153,10 @@ about 200 KB each even when idle.
   play` on a full run from title to ending.
 - **A web game that beeps** → sounds written with oscillators in the code → play files;
   `check_sound_sources.py` (`audio-sourcing`) refuses it in a realistic game.
+- **An older iPhone plays no sound in the browser** → Safari decodes Ogg only since iOS 18.4 → a web
+  game whose targets include phones ships an MP3 (or AAC) copy beside each Ogg file, and picks once at
+  the start: `new Audio().canPlayType('audio/ogg; codecs=vorbis') ? 'ogg' : 'mp3'` (in
+  `sound-scene.js`, inside the `url` function). MP3 loops can gap: hide it with a crossfade.
 - **No sound at all in the browser** → the `AudioContext` stays suspended until a user gesture →
   resume it on the first input; the bot's first action is a real input event.
 

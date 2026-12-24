@@ -176,6 +176,10 @@ def test_code_and_settings_live_where_each_engine_keeps_them():
     assert "Code/core/" in owned["cryengine"]
     assert "project.godot" in owned["godot"] and "core/" in owned["godot"]
     assert "Assets/_Game/core/" in owned["unity"] and "src/core/" in owned["threejs"]
+    wiring = {"src/main.js", "src/input-map.json", "src/scenes/main.json", "src/scripts/"}
+    web = {tid: set(t["owns"]) for tid, t in tasks_of({**brief, "engine": "threejs"}).items()}
+    assert wiring <= web["core-loop"] and wiring <= web["integration"]
+    assert not wiring & web["setup-project"]  # game code waits for the design
     for paths in owned.values():
         assert not [p for p in paths if "{" in p or "<" in p]
     art = tasks_of({**brief, "engine": "unreal"})["characters"]["owns"]

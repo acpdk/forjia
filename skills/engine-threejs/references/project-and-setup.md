@@ -5,7 +5,7 @@
 | Tool | Why | How |
 |---|---|---|
 | Node.js LTS (22 or newer) and npm | runs Vite, Vitest and the browser driver | https://nodejs.org/ or `forjia setup plan` |
-| Chromium for Playwright | `run` and `capture` | `npx playwright install chromium` in the project, once per machine |
+| Chromium for Playwright | `run` and `capture` | `npx playwright install chromium` in the project, once per machine; not needed when `forjia setup plan` does not list it |
 
 Check: `forjia engine project.info` shows `installed: true`, then `forjia engine run` passes.
 
@@ -27,18 +27,20 @@ game/
 ├── tests/*.test.js         # Vitest
 ├── dist/                   # build output, not committed
 ├── release/                # desktop apps, not committed
-└── .forjia/                # logs, captures, preview build, not committed
+└── .forjia/                # the plan and its evidence; logs, captures and preview not committed
 ```
 
-Names: lowercase with hyphens for scenes, scripts and assets (`level-01.json`, `hero.glb`),
-matching `asset-conventions`.
+Names: lowercase with hyphens for scenes and scripts (`level-01.json`, `player.js`). Models, images
+and sounds follow `asset-conventions` (`SK_Hero.glb`, `T_Wall_BaseColor.png`, `MUS_Title.ogg`),
+checked by its `check_names.py --engine threejs`.
 
 ## Git
 
-- `.gitignore`: `project.create` writes a minimal one (`node_modules/`, `dist/`, `release/`, `.forjia/`);
-  `env/gitignore/threejs.gitignore` is the full version.
-- `.gitattributes`: `env/gitattributes/threejs.gitattributes` followed by
-  `common.gitattributes`; `forjia setup apply` writes both. Models, images and audio go through
+- `.gitignore`: `project.create` writes `env/gitignore/common.gitignore` followed by
+  `threejs.gitignore`. It keeps the plan, the decisions and the reports of `.forjia/` in Git and
+  ignores only what a command makes again.
+- `.gitattributes`: `env/gitattributes/common.gitattributes` followed by
+  `threejs.gitattributes`; `forjia setup apply` writes both. Models, images and audio go through
   Git LFS.
 - Commit `package-lock.json` so every machine installs the same versions; CI uses `npm ci`.
 

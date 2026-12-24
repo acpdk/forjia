@@ -89,6 +89,8 @@ The gates of the plan and of the whole game are in the reference.
   lay out at the base, anchor to edges, expand the view (engine row in profiles).
 - **Controls under the notch or the home bar** → missed taps → read the safe area every frame
   the screen rotates or resizes.
+- **A web game is silent on some iPhones** → Safari plays Ogg only since iOS 18.4 → ship an MP3 (or
+  AAC) copy of every sound when a web target includes phones (`audio-to-engine`, Gotchas).
 - **Hover tooltips** → touch players never see them → show the same on tap or focus.
 
 ## Resources
