@@ -43,11 +43,14 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | How should this model be painted? | Colours per part with wear and dirt baked from a paint spec (unique per model, no cost) / Free CC0 materials per part from `free-assets` (realistic, less unique) / One tileable material from `materials-procedural` (fastest) | *Always*, before step 2 |
-| New or worn? | Lightly used: wear on edges, dirt in cavities / Clean and new / Heavily battle-worn, with scratches and grime | *Always*, before step 3; show a quick render of each on the model when cheap |
-| What painting style? | Follow the game's art style (keeps assets consistent) / Realistic materials / Hand-painted look with painted light and shade | Before step 3, when the style guide does not say |
+| New or worn? | Lightly used: wear on edges, dirt in cavities / Clean and new / Heavily battle-worn, with scratches and grime | *Taste.* *Always*, before step 3; show a quick render of each on the model when cheap |
+| What painting style? | Follow the game's art style (keeps assets consistent) / Realistic materials / Hand-painted look with painted light and shade | *Taste.* Before step 3, when the style guide does not say |
 | How sharp should the textures be? | 2048 px for heroes, 1024 px for props (balanced) / 1024 px for everything (smaller download, softer) / 4096 px for close-up heroes (sharpest, largest; aa and aaa) | Before step 4, when the asset plan gives no resolution |
 
 ## Workflow

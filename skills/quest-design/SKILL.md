@@ -39,12 +39,15 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How much optional content do you want? | a few side quests that each show the story's theme from another side / none, only the main story (smallest scope) / many side quests (more writing, art and testing) | *Always*, before step 2 |
-| Should the world change visibly when quests finish? | yes, something the player can see changes (a rebuilt bridge, a person who stays) / only items and rewards / only story and relationships | *Always*, before step 5 |
-| How does the player know where to go? | map markers on main quests, side quests read the journal and the world / markers on everything / no markers, directions only in words and landmarks, like *Morrowind* | before step 4 |
-| What kind of quests should there be most? | a mix, never the same kind twice in a row / mostly investigation and choice (story-heavy) / mostly fights and defence (action-heavy) | before step 2 |
+| How much optional content do you want? | a few side quests that each show the story's theme from another side / none, only the main story (smallest scope) / many side quests (more writing, art and testing) | *Taste.* *Always*, before step 2 |
+| Should the world change visibly when quests finish? | yes, something the player can see changes (a rebuilt bridge, a person who stays) / only items and rewards / only story and relationships | *Taste.* *Always*, before step 5 |
+| How does the player know where to go? | map markers on main quests, side quests read the journal and the world / markers on everything / no markers, directions only in words and landmarks, like *Morrowind* | *Taste.* before step 4 |
+| What kind of quests should there be most? | a mix, never the same kind twice in a row / mostly investigation and choice (story-heavy) / mostly fights and defence (action-heavy) | *Taste.* before step 2 |
 
 ## Workflow
 

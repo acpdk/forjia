@@ -47,11 +47,14 @@ One-shot or phased run: ask none; take the option the art direction or the style
 else the recommended one, and record it with `"auto": true`. A look at captures that waits on the
 person goes to a fresh reviewer agent (autonomy contract in `game-orchestrator`).
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How many light bands? | Two: lit and shadow, the cleanest anime look / Three: lit, mid and shadow, more form / A soft toon: bands with a narrow blend | *Always*, before step 2 |
-| What do the outlines look like? | Thin dark lines on characters, none or faint on the world / Bold lines on everything, comic style / No outlines, shape from bands and rim | Before step 5 |
-| Where does colour go in shadow? | A cool tint per material, colour stays alive / A darker version of the same colour / One shared shadow colour for the whole scene | Before step 3 |
+| How many light bands? | Two: lit and shadow, the cleanest anime look / Three: lit, mid and shadow, more form / A soft toon: bands with a narrow blend | *Taste.* *Always*, before step 2 |
+| What do the outlines look like? | Thin dark lines on characters, none or faint on the world / Bold lines on everything, comic style / No outlines, shape from bands and rim | *Taste.* Before step 5 |
+| Where does colour go in shadow? | A cool tint per material, colour stays alive / A darker version of the same colour / One shared shadow colour for the whole scene | *Taste.* Before step 3 |
 
 ## Workflow
 

@@ -739,3 +739,10 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 - Test: tests/test_engines.py::test_a_godot_build_is_judged_by_its_own_artifact
 - Not tested: Unity and Unreal against a real editor (D2)
+
+## G71. A decision of taste has no recommended option in our skills, and a worker's decision needs its reason
+
+- Test: tests/skills/test_taste_rows.py::test_a_row_of_taste_recommends_nothing
+- Test: tests/skills/test_taste_rows.py::test_a_question_of_style_is_marked_as_taste
+- Test: tests/skills/test_task_gate.py::test_a_false_or_incomplete_report_is_refused
+- Not tested: whether the reason really comes from the game (D71)

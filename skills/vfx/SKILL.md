@@ -48,11 +48,14 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What style should the effects have? | Match the game's art style (consistent) / Stylised, bold shapes and colours / Realistic smoke, sparks and fire / Pixel-art flipbooks | *Always*, before step 1; ask for one reference game and show one sample effect when cheap |
-| How big and flashy should effects be? | Clear: gameplay effects stand out, decoration stays quiet (easiest to read) / Big spectacle (more exciting, harder to read, costs performance) / Minimal (calm, cheapest) | Before step 5 |
-| Which colours mark player and enemy effects? | Use the colours from the character and lighting design / One cool colour for the player, one warm for enemies | Before step 5, when no colour language exists |
+| What style should the effects have? | Match the game's art style (consistent) / Stylised, bold shapes and colours / Realistic smoke, sparks and fire / Pixel-art flipbooks | *Taste.* *Always*, before step 1; ask for one reference game and show one sample effect when cheap |
+| How big and flashy should effects be? | Clear: gameplay effects stand out, decoration stays quiet (easiest to read) / Big spectacle (more exciting, harder to read, costs performance) / Minimal (calm, cheapest) | *Taste.* Before step 5 |
+| Which colours mark player and enemy effects? | Use the colours from the character and lighting design / One cool colour for the player, one warm for enemies | *Taste.* Before step 5, when no colour language exists |
 | Offer a reduce-flashes option? | Yes, in settings (safer for photosensitive players) / No, keep only the three-flashes-per-second cap | Before step 10 |
 
 ## Workflow

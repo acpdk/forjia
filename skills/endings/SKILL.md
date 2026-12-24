@@ -40,13 +40,16 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How should the player feel when the game ends? | satisfied: the conflict and the hero's arc resolve (closed) / moved: the goal is reached at a cost (bittersweet) / thoughtful: the meaning is left to them (open) / surprised: a twist changes what came before, like *Braid* | *Always*, before step 1 |
-| One ending or several? | one strong ending your choices colour (cheapest to do well) / two or three endings, each with its own scenes / several, plus a secret ending found by a hint in the world | *Always*, before step 7 |
-| How does the final moment play? | the player does the decisive act with the game's core moves / a last choice between values / a quiet final walk, like *The Last of Us* / a cutscene (only for what the player cannot do) | before step 3 |
-| What comes after the climax? | a short playable epilogue where the world shows the ending / epilogue slides, one per major choice / letters or messages from characters | before step 5 |
-| Where does the player go after the credits? | back to the world with the ending applied (post-game) / new game plus / the title screen with a changed scene | before step 10, indie scope and above |
+| How should the player feel when the game ends? | satisfied: the conflict and the hero's arc resolve (closed) / moved: the goal is reached at a cost (bittersweet) / thoughtful: the meaning is left to them (open) / surprised: a twist changes what came before, like *Braid* | *Taste.* *Always*, before step 1 |
+| One ending or several? | one strong ending your choices colour (cheapest to do well) / two or three endings, each with its own scenes / several, plus a secret ending found by a hint in the world | *Taste.* *Always*, before step 7 |
+| How does the final moment play? | the player does the decisive act with the game's core moves / a last choice between values / a quiet final walk, like *The Last of Us* / a cutscene (only for what the player cannot do) | *Taste.* before step 3 |
+| What comes after the climax? | a short playable epilogue where the world shows the ending / epilogue slides, one per major choice / letters or messages from characters | *Taste.* before step 5 |
+| Where does the player go after the credits? | back to the world with the ending applied (post-game) / new game plus / the title screen with a changed scene | *Taste.* before step 10, indie scope and above |
 
 ## Workflow
 

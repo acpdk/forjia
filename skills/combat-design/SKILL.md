@@ -43,12 +43,15 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How hard should fights feel? | fair challenge: deaths feel earned, like *Hollow Knight* / relaxed: forgiving, the story or fantasy comes first / punishing: tight windows, like *Dark Souls* | *Always*, before step 1 |
-| How does the player defend? | dodge (move out of the way) / block and parry (stand ground, reward timing) / both (more to learn and tune) / no defence, avoid by positioning (shooters, bullet hell) | before step 1 |
-| How many enemies fight at once? | a few at a time, others wait their turn / one-on-one duels / big crowds of weak enemies, like *Vampire Survivors* | before step 5 |
-| How much should a boss differ from normal fights? | new attack patterns with clear warnings / bigger version of a known enemy (cheapest) / no bosses | before step 3, when the game has bosses |
+| How hard should fights feel? | fair challenge: deaths feel earned, like *Hollow Knight* / relaxed: forgiving, the story or fantasy comes first / punishing: tight windows, like *Dark Souls* | *Taste.* *Always*, before step 1 |
+| How does the player defend? | dodge (move out of the way) / block and parry (stand ground, reward timing) / both (more to learn and tune) / no defence, avoid by positioning (shooters, bullet hell) | *Taste.* before step 1 |
+| How many enemies fight at once? | a few at a time, others wait their turn / one-on-one duels / big crowds of weak enemies, like *Vampire Survivors* | *Taste.* before step 5 |
+| How much should a boss differ from normal fights? | new attack patterns with clear warnings / bigger version of a known enemy (cheapest) / no bosses | *Taste.* before step 3, when the game has bosses |
 | Which difficulty options should players get? | a few sliders (damage taken, enemy aggression, timing windows) / easy, normal and hard presets / none, one difficulty for everyone | before step 9 |
 
 ## Workflow

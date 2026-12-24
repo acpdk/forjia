@@ -42,9 +42,12 @@ layout and guidance (`level-design`); camera rig code (`camera-systems`); networ
 Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
 record it with `"auto": true`, and let AI-only races stand in for the person's laps in step 9.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How should the race stay close? | Light catch-up hidden in AI pace, never in the player's car (fair) / Strong catch-up and items for the back (party, kart) / None, pure skill (sim, time trial) | *Always*, at step 7 |
+| How should the race stay close? | Light catch-up hidden in AI pace, never in the player's car (fair) / Strong catch-up and items for the back (party, kart) / None, pure skill (sim, time trial) | *Taste.* *Always*, at step 7 |
 
 ## Workflow
 

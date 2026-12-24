@@ -50,11 +50,14 @@ in-engine recording of the same corridor with each setting) so the person hears 
 One-shot or phased run: ask none; take the option the brief or pillars imply, else the recommended
 one, and record it with `"auto": true`. A reviewer agent or a bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Do players need to hear enemies to play well? | yes: key sounds are loud, clear and always shown on screen too (direction markers, captions) / partly: helpful but never required / no: sound is atmosphere only | *Always*, at step 2 |
 | How should walls change sound? | simple muffling: sounds behind a wall get duller and quieter (cheap, clear) / full occlusion: partial blocking by pillars and doorways too (stealth, shooters; more tuning) / none: walls do nothing (jam, open outdoor games) | *Always* for 3D games, at step 4 |
-| How should rooms sound? | reverb per area: caves echo, tents are dry, smooth change at doors / one reverb for the whole game / none: dry and punchy | at step 5 |
+| How should rooms sound? | reverb per area: caves echo, tents are dry, smooth change at doors / one reverb for the whole game / none: dry and punchy | *Taste.* at step 5 |
 | Should 3D sound be tuned for headphones? | speakers first, with a "Headphones 3D audio" option (works everywhere) / headphones first, HRTF on by default (VR, horror, handhelds; can sound odd on speakers) / no HRTF, plain panning (smallest effort) | at step 3, for 3D games |
 | Which tool should run the 3D sound? | the engine's own audio (free, enough for most games) / Steam Audio on top (free, open source; realistic walls and echoes, more setup) / FMOD (sound designer friendly; licence terms apply) / Wwise (deepest control; licence terms apply) | *Always* at `aa`/`aaa` scope, at step 4; otherwise at step 4 or 5 when the walls or rooms answer needs more than the engine offers |
 

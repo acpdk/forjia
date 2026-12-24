@@ -40,10 +40,13 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What should the game sound like? | Match the art style: retro synth for pixel and arcade, recorded sounds for realistic (consistent) / Retro arcade synth bleeps / Realistic recorded sounds / Soft, designed sounds | *Always*, before step 1; play two or three quick `sfx_synth.py` or library samples with the card |
-| How should pickups and menus sound? | What the style bible's Sound section names, tried in two versions / Played notes / Real touches of the object / Very quiet clicks | Before step 1, when UI or pickup sounds are on the list; play a sample of each |
+| What should the game sound like? | Match the art style: retro synth for pixel and arcade, recorded sounds for realistic (consistent) / Retro arcade synth bleeps / Realistic recorded sounds / Soft, designed sounds | *Taste.* *Always*, before step 1; play two or three quick `sfx_synth.py` or library samples with the card |
+| How should pickups and menus sound? | What the style bible's Sound section names, tried in two versions / Played notes / Real touches of the object / Very quiet clicks | *Taste.* Before step 1, when UI or pickup sounds are on the list; play a sample of each |
 | Where do the sounds come from? | Free CC0 libraries and synthesis (no cost) / Recordings you give me at the start (unique, takes your time) / Paid sound libraries (wide choice, costs money) | Before step 1 |
 | How much variety for repeated sounds? | 4–8 footsteps per surface, 3–5 hits (natural, no machine-gun repeats) / 1–2 each (fastest, fine for a jam) | Before step 3 |
 

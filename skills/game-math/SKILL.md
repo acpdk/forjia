@@ -43,9 +43,12 @@ free "Other" option.
 In a one-shot run (`collaboration.mode: oneshot` or `phased`) ask nothing: take the recommended
 option, record it with `"auto": true`, and let the bot runs of step 6 show whether it is fair.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How well should enemies aim? | They lead you but with a small error, so moving helps / They aim where you are, so moving always saves you / They almost never miss | At step 3, when enemies shoot and the mechanics do not say |
+| How well should enemies aim? | They lead you but with a small error, so moving helps / They aim where you are, so moving always saves you / They almost never miss | *Taste.* At step 3, when enemies shoot and the mechanics do not say |
 
 ## Workflow
 

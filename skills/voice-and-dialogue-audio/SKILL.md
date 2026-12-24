@@ -49,11 +49,14 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | How much of the game is spoken aloud? | key scenes and barks voiced, the rest text (most feeling for the cost) / every line voiced (more cost per line and per language) / only barks and grunts (cheap, keeps character) / invented syllables while the text shows (charming in small stylised games, any language, free) / no voice, text only | *Always*, before step 2 |
 | Who gives the characters their voices? | TTS placeholders now, actors later (build timing early, then replace) / friends or actors you record and give me (real acting, needs a quiet room) / licensed TTS voices in the release (cheapest, weaker acting, store disclosure) | *Always*, before step 3 |
-| What should each main character sound like? | play 2–3 short samples (recorded reads or TTS voices) with the card and pick one / describe the voice in words (age, pitch, accent, energy) and record a test | before step 3, once per main character |
+| What should each main character sound like? | play 2–3 short samples (recorded reads or TTS voices) with the card and pick one / describe the voice in words (age, pitch, accent, energy) and record a test | *Taste.* before step 3, once per main character |
 | How should mouths move when characters talk? | Rhubarb mouth shapes timed to speech (6–9 drawings or blend shapes per face) / simple open-and-close flaps from loudness / none (portraits, distant cameras) | before step 8, when talking faces are visible |
 
 ## Workflow

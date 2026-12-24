@@ -48,10 +48,13 @@ One-shot or phased run: ask none; take the option the brief, the style bible or 
 implies, else the recommended one, and record it with `"auto": true`. Any look at stills that waits
 on the person goes to a fresh reviewer agent instead (autonomy contract in `game-orchestrator`).
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What camera personality should the scenes have? | Classic film: steady moves, natural lenses / Documentary: handheld, reactive, longer lenses / Stylised: wide lenses close to the action, bold moves | *Always*, before step 2 |
-| How much background blur? | Gentle: subject sharp, background soft / Strong cinematic blur in close-ups / Everything sharp (clarity, stylised or low-end devices) | Before step 4 |
+| What camera personality should the scenes have? | Classic film: steady moves, natural lenses / Documentary: handheld, reactive, longer lenses / Stylised: wide lenses close to the action, bold moves | *Taste.* *Always*, before step 2 |
+| How much background blur? | Gentle: subject sharp, background soft / Strong cinematic blur in close-ups / Everything sharp (clarity, stylised or low-end devices) | *Taste.* Before step 4 |
 | How much motion blur? | Film-like, with an option to turn it off / None | Before step 5 |
 | Should players get a photo mode? | No / Yes, with lens, focus and grade controls | At aa and up, before step 9 |
 

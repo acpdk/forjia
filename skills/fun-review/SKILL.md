@@ -53,9 +53,12 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| Which games should the core loop learn from? | the ones I propose from the lesson catalogue, each with what it does well / your favourite games, which I map to lessons / no reference games, only the lessons | *Always*, at step 2 |
+| Which games should the core loop learn from? | the ones I propose from the lesson catalogue, each with what it does well / your favourite games, which I map to lessons / no reference games, only the lessons | *Taste.* *Always*, at step 2 |
 | How good must the game feel before we build content? | competent everywhere (floor 2) / close to the target everywhere (floor 3; more rounds) / only nothing broken (floor 1; jam) | At step 6, the first time |
 | A play rule fails on purpose (a slow horror opening, a hard boss). Keep it? | fix it to pass the rule / keep it as a recorded exception, with the reason, for this one place / change the design so the moment works another way | At step 5, when a failure looks intended |
 

@@ -43,9 +43,12 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| Which qualities must the game never sacrifice, in order? | 2–3 ordered sets of 2–4 pillars built from their pitch and references, the closest fit first | *Always*, at step 3 |
+| Which qualities must the game never sacrifice, in order? | 2–3 ordered sets of 2–4 pillars built from their pitch and references, the closest fit first | *Taste.* *Always*, at step 3 |
 | What must never happen to a player? | Losing progress (recommended for any game that saves) / a crash or freeze mid-session / stutter in the busiest moment | At step 4 |
 | Which computer must the game run well on? | Your own computer (recommended for indie) / your computer plus an older, cheaper one (minimum spec, from aa up) / a device you name, like a handheld or a phone | At step 6 |
 | Which decisions stay yours only? | The default list in the template (recommended) / the defaults plus story, art or prices / fewer: let the AI decide more | At step 9 |

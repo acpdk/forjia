@@ -41,9 +41,12 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the re
 record it with `"auto": true`, and run the stress test of step 8 as a bot scene instead of a
 person's playtest.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How should the crowd move? | Smooth flowing groups that never overlap (RVO-style) / Loose swarms that flock (boids, cheap) / Tight formations that hold shape (armies) | *Always*, at step 1 |
+| How should the crowd move? | Smooth flowing groups that never overlap (RVO-style) / Loose swarms that flock (boids, cheap) / Tight formations that hold shape (armies) | *Taste.* *Always*, at step 1 |
 
 ## Workflow
 

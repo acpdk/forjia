@@ -44,9 +44,12 @@ the shot list implies, else the recommended one, and record it with `"auto": tru
 the animatic that waits on the person goes to a fresh reviewer agent, which watches the panels in
 order and reports what it understood (autonomy contract in `game-orchestrator`).
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What rhythm should the scene have? | Measured: holds and few cuts / Fast: many short cuts, energy / Builds: slow start, faster to the climax | *Always*, before step 3 |
+| What rhythm should the scene have? | Measured: holds and few cuts / Fast: many short cuts, energy / Builds: slow start, faster to the climax | *Taste.* *Always*, before step 3 |
 | How should the boards look? | Rough sketches or grey renders (fast) / Clean boards in the game's style (for showing others) | Before step 2 |
 | What should the scene be timed to? | The dialogue / A music cue / Both: dialogue first, music cut to fit | Before step 5 |
 

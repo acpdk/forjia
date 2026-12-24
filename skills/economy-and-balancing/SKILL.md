@@ -41,13 +41,16 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | How long should the game last? | the hours in the scope plan / shorter, so it can be finished in a weekend / longer, with a post-game to keep playing | *Always*, before step 2, unless the scope plan sets it |
-| How should progress feel? | steady: each purchase takes about the same effort / generous: rewards flow, like a power fantasy / scarce: every coin counts, like a survival game | *Always*, before step 3 |
+| How should progress feel? | steady: each purchase takes about the same effort / generous: rewards flow, like a power fantasy / scarce: every coin counts, like a survival game | *Taste.* *Always*, before step 3 |
 | How many kinds of money or resources? | one currency plus a few materials / one currency only (simplest to read) / a separate currency per activity (needs more balancing) | before step 1 |
 | How should random rewards work? | random, with a guaranteed drop after a few misses / fixed rewards, no luck / pure luck (long dry spells happen) | before step 1, when the game has drops or loot |
-| What should players spend on late in the game? | upgrades that keep growing / cosmetics and decoration / repairs and consumables | before step 1, indie scope and above |
+| What should players spend on late in the game? | upgrades that keep growing / cosmetics and decoration / repairs and consumables | *Taste.* before step 1, indie scope and above |
 
 ## Workflow
 

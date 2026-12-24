@@ -47,10 +47,13 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What style of music? | Match the art style: chiptune for pixel art, orchestral or synth for others (consistent) / Chiptune (like *Shovel Knight*) / Orchestral / Synth and electronic | *Always*, before step 1, when the brief does not say; render a short sketch with `midi_song.py` to play with the card |
-| What energy should this piece have? | Steady, mid tempo (fits exploration) / Calm and slow / Fast and driving (combat, chases) | Before step 1, for each cue the brief leaves open |
+| What style of music? | Match the art style: chiptune for pixel art, orchestral or synth for others (consistent) / Chiptune (like *Shovel Knight*) / Orchestral / Synth and electronic | *Taste.* *Always*, before step 1, when the brief does not say; render a short sketch with `midi_song.py` to play with the card |
+| What energy should this piece have? | Steady, mid tempo (fits exploration) / Calm and slow / Fast and driving (combat, chases) | *Taste.* Before step 1, for each cue the brief leaves open |
 | How long before the music repeats? | Shorter loop (less to compose, repeats sooner) / longer loop (repeats less often, more composing) | Before step 1, when the brief gives no length |
 
 ## Workflow

@@ -40,9 +40,12 @@ destruction in level flow and cover (`level-design`, `combat-design`).
 Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
 record it with `"auto": true`, and let a bot run the stress test in step 7.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What can players break? | Props and marked walls that open paths (readable, budgetable) / Most of the environment, cosmetic only / Whole buildings that collapse (heavy, design-defining) | *Always*, at step 1 |
+| What can players break? | Props and marked walls that open paths (readable, budgetable) / Most of the environment, cosmetic only / Whole buildings that collapse (heavy, design-defining) | *Taste.* *Always*, at step 1 |
 
 ## Workflow
 

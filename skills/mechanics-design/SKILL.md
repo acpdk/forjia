@@ -52,12 +52,15 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How hard should the game be? | fair challenge with assists: hard but readable, assists for anyone who wants them, like *Celeste* / relaxed: little failure, like cosy farming games / punishing: failure costs a lot and mastery is the reward, like *Dark Souls* (narrower audience) | *Always*, at step 6, unless `combat-design` already recorded its difficulty card (then reuse that answer) |
-| How should players grow? | mostly skill: the player gets better, new challenges and techniques, like *Celeste* / both: skill plus some upgrades, like *Hades* / mostly power: levels and gear, like many RPGs (risk of grind) | *Always*, at step 6 |
-| How much should luck matter? | luck before decisions: random maps or hands you plan around, like *Slay the Spire* / almost none: same result every time, like chess or *Into the Breach* / luck on results too: hit rolls and drops, with protection against bad streaks | at step 5, when the game has any random element |
-| Deep or quick to learn? | quick to learn, deep to master: few rules that combine / quick and light: few rules, short to master / deep and complex: many systems for players who want to study | at step 2, indie scope and above |
+| How hard should the game be? | fair challenge with assists: hard but readable, assists for anyone who wants them, like *Celeste* / relaxed: little failure, like cosy farming games / punishing: failure costs a lot and mastery is the reward, like *Dark Souls* (narrower audience) | *Taste.* *Always*, at step 6, unless `combat-design` already recorded its difficulty card (then reuse that answer) |
+| How should players grow? | mostly skill: the player gets better, new challenges and techniques, like *Celeste* / both: skill plus some upgrades, like *Hades* / mostly power: levels and gear, like many RPGs (risk of grind) | *Taste.* *Always*, at step 6 |
+| How much should luck matter? | luck before decisions: random maps or hands you plan around, like *Slay the Spire* / almost none: same result every time, like chess or *Into the Breach* / luck on results too: hit rolls and drops, with protection against bad streaks | *Taste.* at step 5, when the game has any random element |
+| Deep or quick to learn? | quick to learn, deep to master: few rules that combine / quick and light: few rules, short to master / deep and complex: many systems for players who want to study | *Taste.* at step 2, indie scope and above |
 | A paid random reward (loot box) is proposed. What do we do? | remove it: sell a known item at a shown price, or nothing (no gambling-law risk) / keep it with shown odds, recorded in `allowed_by_owner` (some countries restrict or ban it; see `design-lessons`) | *Always*, at step 6, only when one is proposed and the `design-lessons` money card has not settled it. Pay-to-win and fake urgency are never offered: the checker always fails them |
 
 ## Workflow

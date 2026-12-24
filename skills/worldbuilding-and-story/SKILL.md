@@ -44,13 +44,16 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How much story should the game have? | alongside play: story beats between and inside play / in the background: told by places and objects, play comes first / drives play: the story is the main reason to keep going | *Always*, before step 1 |
-| What tone should the story have? | the tone closest to the pitch first, from: hopeful / bleak / comic / eerie, each with an example work | *Always*, before step 1 |
-| What feeling should the player leave with? | the feeling from `design-pillars` if recorded, else: hope / loss with meaning / wonder / unease | before step 2 |
-| Who is the hero? | a person with a personal goal they could fail at / a hero the player shapes (name, look, choices) / a silent stand-in for the player, like *Link* | before step 5 |
-| Should the world have groups to side with? | no factions, one clear conflict (cheapest) / two or three factions with goals the player can agree with / many factions with reputation (aa scope and up) | before step 6 |
+| How much story should the game have? | alongside play: story beats between and inside play / in the background: told by places and objects, play comes first / drives play: the story is the main reason to keep going | *Taste.* *Always*, before step 1 |
+| What tone should the story have? | the tone closest to the pitch first, from: hopeful / bleak / comic / eerie, each with an example work | *Taste.* *Always*, before step 1 |
+| What feeling should the player leave with? | the feeling from `design-pillars` if recorded, else: hope / loss with meaning / wonder / unease | *Taste.* before step 2 |
+| Who is the hero? | a person with a personal goal they could fail at / a hero the player shapes (name, look, choices) / a silent stand-in for the player, like *Link* | *Taste.* before step 5 |
+| Should the world have groups to side with? | no factions, one clear conflict (cheapest) / two or three factions with goals the player can agree with / many factions with reputation (aa scope and up) | *Taste.* before step 6 |
 
 ## Workflow
 
