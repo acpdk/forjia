@@ -2,11 +2,15 @@
 
 import array
 import json
+import math
+import os
 import struct
 import subprocess
 import sys
 import wave
 from pathlib import Path
+
+import pytest
 
 SCRIPT = Path(__file__).resolve().parents[2] / "skills/music-production/scripts/midi_song.py"
 
@@ -127,3 +131,59 @@ def test_a_wrong_instrument_or_room_is_refused(tmp_path):
     code, report = run(song(tmp_path, tracks=bad), "--out", tmp_path / "x.mid")
     assert code == 2 and "kazoo" in report["summary"]
     assert run(song(tmp_path, room="stadium"), "--out", tmp_path / "x.mid")[0] == 2
+
+
+FAKE_FLUIDSYNTH = """#!/usr/bin/env python3
+# Writes 5 s of a loud stereo tone, longer than the song, as the real one does with its reverb.
+import array, sys, wave
+with wave.open(sys.argv[sys.argv.index("-F") + 1], "wb") as out:
+    out.setnchannels(2); out.setsampwidth(2); out.setframerate(44100)
+    out.writeframes(array.array("h", [20000, -20000] * (5 * 44100)).tobytes())
+"""
+
+
+@pytest.mark.skipif(os.name == "nt", reason="needs a shebang script")
+def test_a_fluidsynth_loop_wraps_its_tail_like_the_built_in_one(tmp_path):
+    tools = tmp_path / "bin"
+    tools.mkdir()
+    (tools / "fluidsynth").write_text(FAKE_FLUIDSYNTH, encoding="utf-8")
+    (tools / "fluidsynth").chmod(0o755)
+    (tmp_path / "x.sf2").write_bytes(b"sf2")
+    env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}"}
+    code, report = run(song(tmp_path), "--out", tmp_path / "s.mid", "--render", tmp_path / "s.wav",
+                       "--stems", tmp_path / "stems", "--soundfont", tmp_path / "x.sf2",
+                       "--synth", "fluidsynth", env=env)
+    assert code == 0, report
+    for name in ("s.wav", "stems/lead.wav"):  # one scale, so the balance of the stems stays
+        with wave.open(str(tmp_path / name), "rb") as audio:
+            assert audio.getnframes() == 4 * 44100  # 2 bars at 120 BPM, exactly
+            frames = array.array("h", audio.readframes(audio.getnframes()))
+        # The fifth second is added to the first.
+        assert frames[0] == pytest.approx(0.89 * 32767, abs=2)
+        assert frames[2 * 44100] == pytest.approx(frames[0] / 2, abs=2) and frames[1] == -frames[0]
+
+
+def timbre(kit, voices, program):
+    """Strength of eight overtones of a held A3 and the shape of its loudness."""
+    name = voices.instrument({"program": program})
+    left = kit.note(name, 57, 11025, 6, program)[0]
+    held, overtones = left[2000:6410], []
+    for h in range(1, 9):
+        w = math.tau * 220 * h / voices.RATE
+        overtones.append(math.hypot(sum(v * math.cos(w * i) for i, v in enumerate(held)),
+                                    sum(v * math.sin(w * i) for i, v in enumerate(held))))
+    level = [math.hypot(*left[k:k + 400]) for k in range(0, len(left) - 400, 400)]
+    return name, [v / math.hypot(*overtones) for v in overtones] + [
+        level[k] / max(level) for k in (0, 2, 7, 25)] + [min(1, len(left) / voices.RATE)]
+
+
+def test_no_two_general_midi_programs_sound_the_same():
+    sys.path.insert(0, str(SCRIPT.parent))
+    import synth_voices
+
+    kit, heard = synth_voices.Kit(), {}
+    for program in range(128):
+        name, found = timbre(kit, synth_voices, program)
+        for other, before in heard.setdefault(name, {}).items():
+            assert math.dist(found, before) > 0.1, (name, other, program)
+        heard[name][program] = found

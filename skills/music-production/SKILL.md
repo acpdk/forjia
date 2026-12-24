@@ -68,8 +68,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    from the seed's mood (`game-soul`), not a stock progression. For richer synths, an LMMS
    project (`.mmp` XML the agent writes) rendered by LMMS's command line:
    [LMMS guide](references/lmms-guide.md).
-3. **Loop-ready arrangement**: the last bar leads into the first; reverb and delay tails that
-   should continue across the seam are written into the start of the loop (the "tail wrap").
+3. **Loop-ready arrangement**: the last bar leads into the first; the tails that ring past the
+   last bar start the loop. `midi_song.py` does it with either synth; in LMMS write them yourself.
 4. **Render the full mix.** `python skills/music-production/scripts/midi_song.py
    music/src/level1.json --out music/src/level1.mid --render music/render/level1_loop.wav
    --soundfont SOUNDFONT.sf2` (every track ends on the loop end, from `bars`). Without
@@ -79,7 +79,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    For chip music add `--sound chip`: pulse waves, a stepped triangle bass and noise drums; keep to
    three voices and drums, as the hardware had. For the built-in studio set choose each track's
    `instrument` (`pad`, `strings`, `epiano`, `synthbass`...), `pan`, `echo` and `reverb`, and the
-   song's `room`; its tails already ring into the loop start, so step 3's tail wrap is done.
+   song's `room`.
 5. **Render stems** when layering: add `--stems music/render/level1_stems/` (one WAV per track,
    same length as the mix); LMMS: `lmms rendertracks ...` (the output folder must exist).
 6. **Check every loop and stem.**

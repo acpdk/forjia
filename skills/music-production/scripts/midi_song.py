@@ -17,7 +17,8 @@ the General MIDI instrument number 0-127. Checks: notes inside the loop of `bars
 other off). For the built-in instruments a song may add "sound" (studio or chip) and "room" (none,
 room, hall, cathedral), and a track "instrument" (a voice of synth_voices.py, such as pad,
 strings, epiano, synthbass), "pan" -1 to 1, "gain", "reverb" 0 to 1 and "echo" 0 to 0.9.
---render runs `fluidsynth -ni -F WAV -r 44100 SOUNDFONT MIDI`; without
+--render runs `fluidsynth -ni -F WAV -r 44100 SOUNDFONT MIDI`; with `bars` set, both renders last
+exactly those bars and the tails that ring past them start the loop. Without
 --soundfont it looks for FORJIA_SOUNDFONT and the usual system SoundFont paths. --synth builtin
 renders with the instruments of synth_voices.py: a stereo studio set, or with --sound chip (or
 "sound": "chip" in the song) the pulse, triangle and noise of an 8-bit console. A run never ends
@@ -144,29 +145,62 @@ def render(synth: str, soundfont: str, midi: Path, wav: Path) -> str | None:
     return None
 
 
+def wrap_tail(wav: Path, song: dict, scale: float | None = None) -> float:
+    """Give a FluidSynth render the length of the song's bars: what rings past them is added to the
+    start, as in the built-in render, so the loop has no gap and no cut reverb. Returns the scale
+    that keeps the sum under full scale; stems pass the mix's scale so their balance stays."""
+    with wave.open(str(wav), "rb") as audio:
+        channels, width, rate = audio.getnchannels(), audio.getsampwidth(), audio.getframerate()
+        raw = audio.readframes(audio.getnframes())
+    if width != 2:
+        raise ValueError(f"{wav.name}: expected a 16-bit render, got {8 * width}-bit")
+    samples = array.array("h", raw)
+    if sys.byteorder == "big":
+        samples.byteswap()
+    size = loop_frames(song, rate) * channels
+    loop = array.array("l", samples[:size]) + array.array("l", [0]) * max(0, size - len(samples))
+    for start in range(size, len(samples), size):
+        for i, value in enumerate(samples[start:start + size]):
+            loop[i] += value
+    if scale is None:
+        peak = max(max(loop), -min(loop)) / 32767
+        scale = PEAK / peak if peak > 1 else 1.0
+    pcm = array.array("h", (max(-32767, min(32767, int(v * scale))) for v in loop))
+    write_wav(wav, pcm, channels, rate)
+    return scale
+
+
+def loop_frames(song: dict, rate: int) -> int:
+    numerator, denominator = song.get("time_signature", [4, 4])
+    beats = song.get("bars", 0) * numerator * 4 / denominator
+    return round(beats * 60 / float(song.get("bpm", 120)) * rate)
+
+
+def write_wav(wav: Path, pcm: array.array, channels: int, rate: int) -> None:
+    if sys.byteorder == "big":
+        pcm.byteswap()
+    wav.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(wav), "wb") as out:
+        out.setnchannels(channels)
+        out.setsampwidth(2)
+        out.setframerate(rate)
+        out.writeframes(pcm.tobytes())
+
+
 def builtin_render(song: dict, wav: Path, scale: float | None = None,
                    sound: str = "studio") -> float:
     """Render the song to a 16-bit WAV with the built-in instruments, deterministically.
     The mix is scaled to a -1 dBFS peak; stems pass the mix's scale so their balance stays."""
-    numerator, denominator = song.get("time_signature", [4, 4])
-    loop_beats = song.get("bars", 0) * numerator * 4 / denominator
     last = max((float(n[0]) + float(n[1]) for t in song["tracks"] for n in t.get("notes", [])),
                default=0)
-    count = round((loop_beats or last) * 60 / float(song.get("bpm", 120)) * RATE)
+    count = loop_frames(song, RATE) or round(last * 60 / float(song.get("bpm", 120)) * RATE)
     channels = synth_voices.render(song, count, pitch, sound)
     if scale is None:
         peak = max((max(map(abs, c), default=0.0) for c in channels), default=0.0)
         scale = PEAK / peak if peak else 1.0
     pcm = array.array("h", (int(max(-1.0, min(1.0, v * scale)) * 32767)
                             for frame in zip(*channels) for v in frame))
-    if sys.byteorder == "big":
-        pcm.byteswap()
-    wav.parent.mkdir(parents=True, exist_ok=True)
-    with wave.open(str(wav), "wb") as out:
-        out.setnchannels(len(channels))
-        out.setsampwidth(2)
-        out.setframerate(RATE)
-        out.writeframes(pcm.tobytes())
+    write_wav(wav, pcm, len(channels), RATE)
     return scale
 
 
@@ -239,7 +273,13 @@ def main(argv: list[str] | None = None) -> int:
             mix_scale.append(builtin_render(part, wav_path, mix_scale[0] if mix_scale else None,
                                             sound))
             return None
-        return render(synth, soundfont, midi_path, wav_path)
+        failed = render(synth, soundfont, midi_path, wav_path)
+        if not failed and part.get("bars"):
+            try:
+                mix_scale.append(wrap_tail(wav_path, part, mix_scale[0] if mix_scale else None))
+            except (wave.Error, EOFError, ValueError) as exc:
+                failed = f"the render cannot be wrapped into a loop: {exc}"
+        return failed
 
     error = render_one(song, Path(args.out), Path(args.render))
     if not error and args.stems:
