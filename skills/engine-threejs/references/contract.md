@@ -82,7 +82,10 @@ A plan gives each task its own folder of `src/` (`src/core/`, `src/levels/level-
 | `src/core/player.js`, a script | `core/player` | `"script"` of a node, `"scripts"` of a scene |
 | `src/characters/SK_Hero.glb` | its path | `"asset"` of a node, `assetUrl(...)` |
 
-`src/scenes/NAME.json` and `src/scripts/NAME.js` win over the same name elsewhere. Rules and data
+`src/scenes/NAME.json` and `src/scripts/NAME.js` win over the same name elsewhere. A build holds only
+the scripts that a scene names and the modules they import (`onlyNamed` in `vite.config.js`), so a
+page that shows work in progress never ships; a release also leaves out the scenes in a folder called
+`test`. Rules and data
 that no node runs are plain modules that a script imports. In a planned game `core-loop`, then
 `integration`, own what joins the features: `src/main.js`, `src/input-map.json`,
 `src/scenes/main.json` and `src/scripts/`. `project.create` in `setup-project` writes them as the

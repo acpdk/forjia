@@ -14,7 +14,7 @@ Check: `forjia engine project.info` shows `installed: true`, then `forjia engine
 ```text
 game/
 ├── index.html              # canvas page; loads src/main.js
-├── vite.config.js          # base './', 127.0.0.1 dev server, the game's code in one file
+├── vite.config.js          # base './', 127.0.0.1 dev server, only the scripts scenes name, in one file
 ├── package.json            # three pinned with ~, dev: vite, vitest, playwright
 ├── src/
 │   ├── main.js             # entry; calls startGame({ renderer })
@@ -50,7 +50,10 @@ checked by its `check_names.py --engine threejs`.
 2. Zip the contents of `dist/` (the zip's top level holds `index.html`).
 3. On itch.io: kind of project HTML, upload the zip, tick "This file will be played in the
    browser", set the viewport size to the game's design resolution.
-4. Other hosts (GitHub Pages, Cloudflare Pages, Netlify) serve `dist/` as static files; no
+4. When the person asks for the game as one HTML file, everything the build holds is inside it, played
+   or not: keep each sound in one format before you build (MP3 plays in every browser) and point the
+   audio map at it, because the runtime takes every sound of `src/` and a second copy doubles the audio.
+5. Other hosts (GitHub Pages, Cloudflare Pages, Netlify) serve `dist/` as static files; no
    server code is needed.
 
 Mobile browsers: test touch input with `web-game-playtest` on a phone viewport, and keep the

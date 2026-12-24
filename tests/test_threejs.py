@@ -257,7 +257,7 @@ def test_the_runtime_waits_for_an_async_script(game):
     runtime = (game / "src" / "forjia" / "runtime.js").read_text(encoding="utf-8")
     start = runtime.index("async function attachScript")
     attach = runtime[start:runtime.index("\n}\n", start) + 3]
-    code = attach + """
+    code = "const SLOW_MS = 10000;" + attach + """
     const SCRIPTS = { '../scripts/hero.js': async () => ({
       default: async () => ({ update: () => 'moved' }) }) };
     const game = { scripts: [] };
@@ -454,6 +454,61 @@ console.log(JSON.stringify(names));
     names = json.loads(result.stdout)
     assert len(set(names[:3])) == 1 and names[0]
     assert names[3:] == [None] * len(outside)
+
+
+@needs_node
+def test_a_build_holds_only_the_scripts_a_scene_names(game):
+    """A page that shows work in progress was built into the game: its top-level await that never
+    ended left the whole build black, with no error."""
+    for file in ("scripts/hero.js", "core/player.js", "core/greybox.js", "look/preview.js"):
+        out = game / "src" / file
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text("export default () => {};\n", encoding="utf-8")
+    main = scene(game)
+    main["nodes"][0]["script"], main["scripts"] = "hero", ["core/player"]
+    backend.write_json(game / "src/scenes/main.json", main)
+    backend.write_json(game / "src/scenes/test/greybox.json",
+                       {**main, "scripts": ["core/greybox"]})
+    code = """
+const { default: config } = await import(process.argv[1]);
+const [src, ...asked] = process.argv.slice(2);
+const kept = {};
+for (const release of ['', '1']) {
+  process.env.VITE_RELEASE = release;
+  const plugin = config.plugins.find((p) => p.name === 'forjia-only-named');
+  plugin.buildStart();
+  const from = (who) => asked.filter((f) => plugin.resolveId(`../${f}`, `${src}/${who}`) === null);
+  kept[release || 'debug'] = from('forjia/runtime.js');
+  kept.imported = from('core/player.js');
+}
+console.log(JSON.stringify(kept));
+"""
+    asked = ["scripts/hero.js", "core/player.js", "scenes/main.json", "input-map.json",
+             "core/greybox.js", "scenes/test/greybox.json", "look/preview.js"]
+    done = subprocess.run(["node", "--input-type=module", "-e", code,
+                           (game / "vite.config.js").as_uri(), (game / "src").as_posix(), *asked],
+                          capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stderr
+    kept = json.loads(done.stdout)
+    assert kept["debug"] == asked[:6] and kept["1"] == asked[:4]
+    assert kept["imported"] == asked  # what a module of the game imports is always built
+
+
+@needs_node
+def test_a_script_that_never_loads_is_named_in_the_log(game):
+    runtime = (game / "src/forjia/runtime.js").read_text(encoding="utf-8")
+    start = runtime.index("async function attachScript")
+    code = "const SLOW_MS = 20;" + runtime[start:runtime.index("\n}\n", start) + 3] + """
+    const SCRIPTS = { '../scripts/hero.js': () => new Promise(() => {}) };
+    attachScript('hero', {}, { scripts: [] });
+    setTimeout(() => process.exit(0), 200);
+    """
+    result = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=False)
+    assert "Script hero has not loaded" in result.stderr
+
+
+def test_the_tests_of_the_runs_own_folder_are_not_the_games(game):
+    assert "'.forjia/**'" in (game / "vite.config.js").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("configuration, bot_kept, warns", [

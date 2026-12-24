@@ -1,7 +1,8 @@
 // ForjIA runtime: builds a three.js scene from src/scenes/*.json, runs the scripts attached
 // to its nodes and reports its state on window.__forjia for `forjia engine run|capture`.
 // Owned by forjia: put the game's own code in src/scripts/, so that this file can be replaced by a
-// newer version (copy it from a project made with `forjia engine project.create` elsewhere).
+// newer version (copy it, with vite.config.js, from a project made with `forjia engine
+// project.create` elsewhere). vite.config.js builds only the scripts a scene names.
 //
 // Renderer: 'webgpu' (default) is WebGPURenderer, which falls back to WebGL 2 by itself and draws
 // node materials (TSL) only. 'webgl' is WebGLRenderer, for GLSL ShaderMaterial, onBeforeCompile
@@ -21,6 +22,7 @@ const SCENES = import.meta.glob(['../**/*.json', '!../assets/**', '!../input-map
 const SCRIPTS = import.meta.glob(['../**/*.js', '!../forjia/**', '!../assets/**', '!../main.js', '!../**/*.test.js', '!../**/forjia_bot*.js']);
 const ASSETS = import.meta.glob(['../assets/**/*', '../**/*.{glb,gltf,bin,png,jpg,jpeg,webp,ktx2,hdr,ogg,mp3,wav,woff2}'], { eager: true, query: '?url', import: 'default' });
 const MAX_DT = 0.1;
+const SLOW_MS = 10000; // a large first load on a slow connection may pass it: it is only a message
 const FIXED_DT = 1 / 60;
 const DEG = Math.PI / 180;
 let THREE; // the three.js build of the chosen renderer, set once by startGame
@@ -107,7 +109,10 @@ function place(object, node) {
 async function attachScript(name, object, game) {
   const load = SCRIPTS[`../scripts/${name}.js`] || SCRIPTS[`../${name}.js`];
   if (!load) throw new Error(`Script not found: src/scripts/${name}.js or src/${name}.js`);
-  const module = await load();
+  // A top-level await that never ends leaves a black page and no error, so say where to look.
+  const slow = setTimeout(() => console.error(`Script ${name} has not loaded after ${SLOW_MS / 1000} s: a top-level `
+    + 'await, in it or in a script built with it, may never end'), SLOW_MS);
+  const module = await load().finally(() => clearTimeout(slow));
   const instance = (await module.default(object, game)) || {}; // a script may be async
   game.scripts.push(instance);
 }

@@ -279,7 +279,8 @@ class ThreejsBackend(EngineBackend):
         if report.exists():
             report.unlink()
         args = [self._node(), str(project.joinpath(*VITEST)), "run", "--reporter=json",
-                f"--outputFile={report}", *([p["suite"]] if p.get("suite") else [])]
+                f"--outputFile={report}", "--exclude", ".forjia/**",
+                *([p["suite"]] if p.get("suite") else [])]
         result = run(args, timeout=TEST_TIMEOUT_S, cwd=project)
         log = self._log("test", result.output)
         summary = _read_json(report) if report.is_file() else {}

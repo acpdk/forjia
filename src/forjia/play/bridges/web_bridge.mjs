@@ -173,14 +173,19 @@ if (fast) {
   await context.addInitScript(REAL_WAITS);
   await page.clock.install();
 }
-page.on('pageerror', (error) => console.log('ERROR: page: ' + error.message));
+const broken = []; // what went wrong before the hooks answered: the real reason they never do
+const report = (text) => { broken.push(text.split('\n')[0]); console.log('ERROR: ' + text); };
+page.on('pageerror', (error) => report('page: ' + error.message));
+page.on('response', (res) => { if (res.status() >= 400) broken.push(`HTTP ${res.status()} ${res.url()}`); });
 page.on('console', (msg) => {
-  if (msg.type() === 'error') console.log('ERROR: console: ' + msg.text());
+  if (msg.type() === 'error') report('console: ' + msg.text());
   if (msg.type() === 'warning') console.log('WARNING: console: ' + msg.text());
 });
 await page.goto(url);
 await page.waitForFunction(() => typeof window.forjia_bot?.state === 'function', null,
-  { timeout: READY_TIMEOUT_MS }).catch(() => fail('the page has no window.forjia_bot.state() (a release build leaves it out: build without --configuration release)'));
+  { timeout: READY_TIMEOUT_MS }).catch(() => fail(broken.length
+    ? `the game did not start, so its bot hooks never loaded: ${broken.slice(0, 3).join(' | ')}`
+    : 'the page has no window.forjia_bot.state() and no error (a release build leaves the hooks out: build without --configuration release)'));
 const lockstep = await page.evaluate(() => typeof window.forjia_bot.step === 'function');
 const clocked = fast && !lockstep;
 // The clock still runs while the order to stop it travels, so on a busy machine the stop time may

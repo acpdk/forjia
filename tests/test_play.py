@@ -505,6 +505,26 @@ def test_web_bot_finishes_a_browser_level(tmp_path, forjia):
     assert code == 0, envelope
 
 
+@pytest.mark.skipif(_global_playwright() is None, reason="node and Playwright not installed")
+def test_a_page_that_breaks_before_its_hooks_says_what_broke(tmp_path, forjia):
+    project = tmp_path / "web"
+    (project / "dist").mkdir(parents=True)
+    (project / "dist" / "index.html").write_text(
+        "<!doctype html><script type=module>import './gone.js'; window.forjia_bot = {};</script>",
+        encoding="utf-8")
+    (project / "node_modules").mkdir()
+    (project / "node_modules" / "playwright").symlink_to(_global_playwright())
+    route = project / "route.json"
+    route.write_text(json.dumps({
+        "level": "level-01", "start": "index.html", "goal": {"done": True},
+        "controls": {"right": "ArrowRight"}, "timeout_s": 5, "steps": [{"wait": {"done": True}}]}),
+        encoding="utf-8")
+    code, envelope = forjia("play", "run", route, "--engine", "web", "--project", project,
+                            "--out", tmp_path / "run")
+    said = json.dumps(envelope)
+    assert code == 1 and "the game did not start" in said and "gone.js" in said, envelope
+
+
 # A game with a fixed step of 1/120 s. DRAW says what the player sees: the last step as it is, or
 # the place between the last two.
 FIXED_STEP_GAME = """<!doctype html><script>

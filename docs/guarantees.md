@@ -938,3 +938,11 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_plan_join.py::test_a_host_that_waits_for_the_batch_gets_tasks_of_one_length
 - Test: tests/skills/test_plan_join.py::test_a_search_for_numbers_has_a_budget_the_order_states
 - Not tested: how long a short plan takes with a real model, and whether a judge files a real blocker as a note (D76)
+
+## G98. A web build holds the game and nothing else, and a build that cannot start says why
+
+- Test: tests/test_threejs.py::test_a_build_holds_only_the_scripts_a_scene_names
+- Test: tests/test_threejs.py::test_a_script_that_never_loads_is_named_in_the_log
+- Test: tests/test_threejs.py::test_the_tests_of_the_runs_own_folder_are_not_the_games
+- Test: tests/test_play.py::test_a_page_that_breaks_before_its_hooks_says_what_broke
+- Not tested: the real Vite bundle (D74)
