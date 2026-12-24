@@ -59,7 +59,7 @@ and prints each visible control's global rectangle), to `.forjia/platform/ui/`:
 ```
 
 `kind` is `button` (anything the player presses or clicks), `grid`, `text` or `icon`. A `grid` is one control made of equal adjacent cells the player
-presses (a board, an inventory): give its `columns` and `rows`, never a button per cell. Its cells
+presses: give its `columns` and `rows`, never a button per cell. Its cells
 need 28 dp and no space between them; the 8 dp apply around the whole grid. A cell under 48 dp
 shows which one is pressed before the finger lifts. `rect` is
 `[x, y, width, height]` in screen pixels. `safe_area` is `[left, top, right, bottom]` insets in

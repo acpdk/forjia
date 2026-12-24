@@ -61,7 +61,7 @@ to a finished plan does not need it. The decision cards are in `SKILL.md`.
 | Page of a phone browser (`web` target) | n/a | `browser_page`: the squarest phone's width, 77 % of its height in portrait, 87 % in landscape; for a 1080x2400 phone, 1080x1848 | Playwright device list (iPhone 14 and 15) |
 | Reference phone | n/a | 360 dp wide: 1080x2400 at 480 dpi | common phones in the Playwright device list |
 | Input | keyboard and mouse plus gamepad, rebindable | touch, at most 2 fingers at once, floating stick, no hover | Apple HIG, game controls |
-| Touch target | n/a | 48 dp, 8 dp apart (about 9 mm); Apple 44 pt, 28 pt at least; the cells of a board or an inventory touch each other, so they are one `grid` with cells of at least 28 dp | Android accessibility help; Apple HIG |
+| Touch target | n/a | 48 dp, 8 dp apart (about 9 mm); Apple 44 pt, 28 pt at least; the cells of a grid the player presses touch each other, so they are one `grid` with cells of at least 28 dp | Android accessibility help; Apple HIG |
 | Minimum text | 18 px at 1080p, scaled with height | 18 px per 100 dpi (87 px at 480 dpi) | Xbox Accessibility Guideline 101 |
 | Session | 30–90 min, manual and checkpoint saves | at most 10 min, autosave, resume on return | common practice |
 | Level length | 10–20 min | 2–4 min rooms, each ending at a save | common practice |

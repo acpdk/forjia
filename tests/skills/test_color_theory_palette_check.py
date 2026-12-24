@@ -54,7 +54,7 @@ def test_red_green_at_same_value_fails_for_colour_blind_players(tmp_path):
 
 def test_text_may_share_an_ink_only_when_the_palette_says_so(tmp_path):
     colors = [{"name": "paper", "hex": "#F0F0F0", "role": "background"},
-              {"name": "piece", "hex": "#202020", "role": "gameplay"},
+              {"name": "accent", "hex": "#202020", "role": "gameplay"},
               {"name": "text", "hex": "#202020", "role": "ui-text"}]
     path = tmp_path / "p.json"
 
@@ -63,11 +63,11 @@ def test_text_may_share_an_ink_only_when_the_palette_says_so(tmp_path):
                         encoding="utf-8")
         return run(path)
     assert check()[0] == 1
-    assert check(shares="piece")[0] == 0
-    code, out = check(shares="piece", hex="#E0E0E0")
+    assert check(shares="accent")[0] == 0
+    code, out = check(shares="accent", hex="#E0E0E0")
     assert code == 1 and "text vs background paper" in out["data"]["problems"][0]
     assert check(shares="paper")[0] == 2
-    assert check(role="gameplay", shares="piece")[0] == 2
+    assert check(role="gameplay", shares="accent")[0] == 2
 
 
 def test_key_colour_that_vanishes_in_grayscale_fails(tmp_path):

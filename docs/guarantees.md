@@ -955,7 +955,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 ## G100. The craft checks do not fail or warn about what a game does right
 
 - Test: tests/skills/test_composition_and_framing_focal_check.py::test_a_wide_flat_colour_pulls_less_than_a_figure_in_front_of_a_plain_wall
-- Test: tests/skills/test_ai_behavior_design_check_ai_spec.py::test_rivals_that_never_fight_need_no_attack_tokens
+- Test: tests/skills/test_ai_behavior_design_check_ai_spec.py::test_characters_that_never_fight_need_no_attack_tokens
 - Test: tests/skills/test_level_design_check_level.py::test_a_mechanic_may_be_developed_in_a_later_level
 - Test: tests/skills/test_cutscene_script_check_script.py::test_a_hold_is_the_whole_length_of_its_action
 - Test: tests/skills/test_cutscene_script_check_script.py::test_lines_may_stay_in_the_table_of_the_dialogue

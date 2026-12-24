@@ -12,7 +12,7 @@ Checks:
 - every attack has a cue and a telegraph at or above reaction + latency;
 - a group attacker limit (attack tokens) exists when enemies fight together;
 - a lose-target state (search, return) exists, warned when missing.
-An archetype with no combat state and no attack (a rival at a table, a racer, a villager) is
+An archetype with no combat state and no attack (it only takes turns, races or talks) is
 checked only for the cue of each state.
 
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.

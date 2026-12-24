@@ -465,11 +465,11 @@ def test_a_granted_path_passes_the_report_and_its_reason_is_kept(game):
 @pytest.mark.parametrize("path, note, said", [
     ("../out.js", "why", "relative path inside"),
     ("shared/helper.js", " ", "needs its reason"),
-    ("rival/a.js", "why", "rival is in doing and owns"),
+    ("neighbour/a.js", "why", "neighbour is in doing and owns"),
 ])
 def test_a_grant_is_refused_without_reason_or_over_running_work(game, path, note, said):
     add(game)
-    add(game, id="rival", owns=["rival/"])
+    add(game, id="neighbour", owns=["neighbour/"])
     code, out = run("grant", plan_of(game), "extra", path, "--note", note)
     assert code == 2 and said in json.dumps(out), out
     assert task(plan_of(game), "extra")["owns"] == ["extra/"]

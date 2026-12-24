@@ -46,9 +46,9 @@ def test_bad_input(tmp_path):
     assert run(path)[0] == 2
 
 
-def test_rivals_that_never_fight_need_no_attack_tokens(tmp_path):
-    rival = {"states": [{"name": "thinks", "cues": ["anim"]}, {"name": "plays", "cues": ["sfx"]}]}
+def test_characters_that_never_fight_need_no_attack_tokens(tmp_path):
+    calm = {"states": [{"name": "thinks", "cues": ["anim"]}, {"name": "plays", "cues": ["sfx"]}]}
     path = tmp_path / "ai.json"
-    path.write_text(json.dumps({"archetypes": [{"name": "a", **rival}, {"name": "b", **rival}]}))
+    path.write_text(json.dumps({"archetypes": [{"name": "a", **calm}, {"name": "b", **calm}]}))
     code, out = run(path, "--json")
     assert code == 0, out
