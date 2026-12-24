@@ -10,7 +10,7 @@ goals and loops; readable state and feedback; examples by genre; cutting.
 - **Object**: a thing the verb acts on: a platform, an enemy, a tile, a card.
 - **Rule**: what the game does when a verb meets an object, with its numbers.
 - **Mechanic**: one verb, its rule and its feedback. A mechanic is testable on its own.
-- **System**: several mechanics that share state (oil, health, position, a deck).
+- **System**: several mechanics that share state (ammunition, health, position, a deck).
 - **Dynamics**: what players actually do with the mechanics over time. MDA (Hunicke, LeBlanc,
   Zubek 2004) names three layers: mechanics, dynamics, aesthetics. The designer writes
   mechanics; dynamics only appear in play, so the sheet predicts and playtests confirm.
@@ -133,9 +133,9 @@ outcome is discernable (the player can see it) and integrated (it matters later)
 
 - Every mechanic needs feedback the player notices at once: sound, motion, a number, a light.
   Hand the timing and intensity to `game-feel`.
-- Every piece of state the player decides on must be readable: health, oil, cooldowns, enemy
+- Every piece of state the player decides on must be readable: health, ammunition, cooldowns, enemy
   intent. Hidden state the player needs is a trap, not depth.
-- Show the cause of failure. "I died" is useless; "the shade heard me run" teaches.
+- Show the cause of failure. "I died" is useless; "it heard me run" teaches.
 - One input should never do two unrelated things depending on hidden state.
 
 ## Examples by genre

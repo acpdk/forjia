@@ -55,6 +55,6 @@ long it stayed.
 | Field | Weak | Strong |
 |---|---|---|
 | `win.how` | "Survive as long as possible" | a real one, *Frostpunk*, "A New Home": keep the city alive until the storm has passed |
-| `arc.middle.what` | "More enemies" | "The bridge falls: the safe base is lost and the player must move" |
+| `arc.middle.what` | "More enemies" | *Portal*: the tests end in an incinerator, the player escapes, and the game moves from test rooms to the maintenance areas behind them |
 | `endings[0].shows` | "A victory message" | *Frostpunk*: a time-lapse of the city this player built, with the decisions they took |
-| `pieces[].cut` | "No time" | "Death is the end of this story, so nothing survives a run" |
+| `pieces[].cut` | "No time" | `<the part of this game the piece would break, and how>` |

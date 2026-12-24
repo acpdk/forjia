@@ -19,8 +19,8 @@ nothing.
 
 - **Prompt and tutorial**: action token first (`{jump} to jump.`), one instruction,
   then at most one reason. Teach by doing; the prompt disappears when the player does it.
-- **Objective**: a verb and a target the player can find ("Find the engineer"), at most 80
-  characters. Never a riddle: the mystery goes in the quest log, not in the objective.
+- **Objective**: a verb and a target the player can find (`<verb> <person, place or thing>`), at
+  most 80 characters. Never a riddle: the mystery goes in the quest log, not in the objective.
 - **Quest log**: who asked, what they want, what the hero knows so far, written in the hero's or
   the journal's voice; updated after each step so a returning player can resume.
 - **Item name and description**: the name says what it is; the first sentence of the description
@@ -33,12 +33,15 @@ nothing.
 
 ## Before and after
 
+Text in `<...>` is for the game's own words. The item is from a shipped game, *Hollow Knight*
+([charm texts](https://hollowknight.wiki/w/Charms)): learn the order, never take the words.
+
 | Kind | Before | After |
 |---|---|---|
 | prompt | Press E to interact with the door in order to open it | {interact} to open the door. |
-| objective | Discover the truth behind the mysterious disappearance | Find the engineer |
-| item_desc | A tank. Used for the suit. +20% air. | Holds 20% more air, then one touch of voice: who made it, or who owned it before. |
-| quest_log | Go to the cabin. | Who asked, what they want and what is known so far: "The engineer will not go near the cabin. Ask what they saw there." |
+| objective | Discover the truth behind the mysterious disappearance | `<verb> <the person or place the story names>` |
+| item_desc | A charm. Used for coins. Auto-pickup: on. | The charm Gathering Swarm: "A swarm will follow the bearer and gather up any loose Geo", then one sentence on who would want it: people who cannot leave anything behind. |
+| quest_log | Go to `<place>`. | `<who asked> <what they want>. <What the hero knows so far, and what is still odd about it>.` |
 | error | Error 0x80004005: save failed | The game could not save. Check free space, then try again. |
 
 ## Humour in system text

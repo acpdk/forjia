@@ -59,10 +59,10 @@ Only `scripted` and `explore` runs count in `forjia play check`.
  "controls": {"move": ["move_left", "move_right", "move_forward", "move_back"],
               "interact": "interact", "jump": "jump"},
  "goal": {"level.complete": true}, "reach": 1.2,
- "steps": [{"talk": "npc:guide"}, {"expect": {"quest.key": "given"}},
-           {"go": "item:oar"}, {"press": "interact"}, {"expect": {"inventory.oar": true}},
+ "steps": [{"talk": "npc:guide"}, {"expect": {"quest.fetch": "given"}},
+           {"go": "item:key"}, {"press": "interact"}, {"expect": {"inventory.key": true}},
            {"talk": "npc:guide"}, {"wait": {"lift.arrived": true}, "timeout_s": 40},
-           {"go": "exit:far-shore"}]}
+           {"go": "exit:level-03"}]}
 ```
 
 ## What a route may not do

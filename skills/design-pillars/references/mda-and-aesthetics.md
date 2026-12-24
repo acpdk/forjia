@@ -62,19 +62,20 @@ Test each pillar:
 
 1. **Does it cut something?** Name a plausible feature it rejects. If none, it is too vague.
 2. **Is it about the player's experience?** "Uses ray tracing" is a technology choice, not a
-   pillar. "Light is the only safe place" is.
+   pillar. "Every enemy shows its attack before you act" is.
 3. **Is it distinct from the other two?** Two pillars that always agree are one pillar.
 4. **Can a playtest observe it?** "Players stop to look at vistas" can be observed; "the world
    is deep" cannot.
 
-Weak → strong:
+Weak → strong. The strong column writes what a shipped game does as a pillar (this skill's reading,
+not its developer's words). Learn how exact it is; write yours from your own idea.
 
-| Weak | Strong |
-|---|---|
-| Fun combat | Every fight is won by reading the enemy, never by mashing |
-| Beautiful world | Every vista shows the next place you can reach |
-| Great story | The world remembers what you did: places change after your choices |
-| Lots of content | One more night: a run takes 20 minutes and ends on a hook |
+| Weak | Strong | Read from |
+|---|---|---|
+| Fun combat | Every enemy shows its attack before you act: you lose by a decision, never by surprise | [*Into the Breach*](https://www.wikiwand.com/en/articles/Into_the_Breach) |
+| Beautiful world | Every hill hides something and shows it bit by bit; over or around is your choice | [*Breath of the Wild*](https://kotaku.com/breath-of-the-wilds-biggest-design-secret-lots-of-tria-1819113140) |
+| Great story | The game remembers what you did, even what you tried to undo | [*Undertale*](https://undertale.wiki/w/Flowey) |
+| Lots of content | A run has a clock: 30 minutes at most, then the end comes for you, and the gold you keep buys the next one | [*Vampire Survivors*](https://www.wikiwand.com/en/articles/Vampire_Survivors) |
 
 ## Worked example
 
