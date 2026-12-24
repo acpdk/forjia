@@ -749,3 +749,19 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play_touch.py::test_a_scripted_touch_with_no_place_fails_at_its_step
 - Test: tests/test_play_touch.py::test_random_and_single_play_a_game_that_is_only_touched
 - Not tested: two fingers at once, the other engines and a real phone (D73)
+
+## G72. Whoever makes a key choice never judges it: the check refuses a judge who is the author, and the plan closes `soul-bible` only after another agent compared each choice with obvious options it wrote itself
+
+- Test: tests/skills/test_game_soul_check_soul.py::test_the_author_of_a_choice_never_judges_it
+- Test: tests/skills/test_game_soul_check_soul.py::test_the_worker_passes_its_own_check_before_the_judge
+- Test: tests/skills/test_task_gate.py::test_the_worker_of_the_bible_never_waits_for_its_judge
+- Not tested: that the two names are two agents, and that the judge wrote its options before it read the choices (D67)
+
+## G73. The flow and the task gate do not refuse or blame a running worker for what the plan gives it or another running worker
+
+- Test: tests/test_flow.py::test_the_setup_task_writes_its_project_files_during_the_design
+- Test: tests/skills/test_task_gate.py::test_the_files_of_a_running_task_and_the_installed_skills_are_no_strangers
+
+## G74. game.yaml accepts every style family that has a profile, and no other
+
+- Test: tests/test_project.py::test_the_style_families_are_the_ones_with_a_profile
