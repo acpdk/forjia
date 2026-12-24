@@ -208,6 +208,26 @@ def test_scripted_route_wins_and_logs_the_bot_run_format(tmp_path):
     assert any(e["event"] == "calibrated" for e in log)
 
 
+class TitleFirst(FakeGame):
+    """The same level behind a title screen: nothing walks until `interact` closes it."""
+
+    title = True
+
+    def step(self, hold: dict) -> None:
+        if self.title:
+            self.title = "interact" not in hold
+            hold = {}
+        super().step(hold)
+
+
+def test_a_route_leaves_the_title_before_the_bot_learns_to_walk(tmp_path):
+    steps = [{"press": "interact"}, *ROUTE["steps"]]
+    result = play(tmp_path, {**ROUTE, "steps": steps}, TitleFirst)
+    assert result["outcome"] == "win", result
+    kinds = [e["event"] for e in events(result)]
+    assert kinds.count("calibrated") == 1 and kinds.index("step") < kinds.index("calibrated")
+
+
 def test_rotated_controls_are_learned_by_calibration(tmp_path):
     result = play(tmp_path, ROUTE, rotate=90)
     assert result["outcome"] == "win", result

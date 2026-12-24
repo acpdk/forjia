@@ -72,7 +72,8 @@ bot run stands in for the person.
    its first `game.yaml` profile (`"profile": "mobile"` picks another), and a control may be
    `touch:<target id>`: a finger that taps, holds and drags (routes, Touch controls).
 4. **Play.** `forjia play run docs/levels/routes/<id>.json`. It starts the game without
-   rendering (fast, no GPU), learns which way each move control goes, plays in lockstep and
+   rendering (fast, no GPU), learns which way each move control goes at the first step that walks (`go`,
+   `talk`, `explore`), so earlier steps can leave a title screen, plays in lockstep and
    writes `.forjia/bot-runs/<id>-scripted-<time>/`. Add `--render` for captures (`capture`
    steps and a `_failure.png` on every failure) and `--record` for a video (Godot Movie Maker,
    browser video). Unity and Unreal take `--build` with a development player build. **Give it
@@ -86,8 +87,9 @@ bot run stands in for the person.
    `_failure` capture say where and why; `data.log_errors` lists engine errors in one line each.
    Look at the failure capture through `forjia shot reduce`. Fix the level (or the route when
    the reviewer agrees it was wrong), then replay into a new folder. Never write a player of
-   your own (a Playwright script, a simulation in Node): it costs more than the game's code and
-   the delivery gate does not count it.
+   your own (a Playwright script, a simulation in Node) to prove a level: it costs more than the
+   game's code and the delivery gate does not count it. The one exception, the `greedy` player of
+   `find-the-fun`, measures the skill gap and proves no level.
 6. **Prove the game.** Run an `explore` route per level too: it visits every target, talks to
    every `npc:*` and reports what it could not reach. Then
    `forjia play check .forjia/bot-runs --levels docs/levels/progression.json` (add `--first N`
@@ -126,9 +128,9 @@ bot run stands in for the person.
 
 - **The route passes but no player could do it** → the route started from a test scene near the
   goal → give every progression entry its `start`; `play check` refuses a run from elsewhere.
-- **"error: no move control moved the player"** → the start is a menu, the player is frozen in
-  an intro, or `controls.move` names actions that do not exist → start at the level scene, or
-  `wait` for control before moving; use the input map's names.
+- **"error: no move control moved the player"** → the first walking step comes while a menu
+  is open or the player is frozen in an intro, or `controls.move` names actions that do not exist → `press` through
+  the menu and `wait` for control before the first `go`; use the input map's names.
 - **Stuck on a ledge the player clears** → `go` steers on the plane only → add the `jump`
   control (the bot jumps when stuck) or script the jump with `hold` and `press`.
 - **Talk never ends** → the game has no `dialogue.open` key, or a choice needs a different key →

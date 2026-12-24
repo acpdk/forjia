@@ -20,7 +20,11 @@ action_variety_rate (mean share of the available actions each run used),
 median_seconds_to_first_success, median_seconds_played and fails_per_run, plus the places where
 bots got stuck most.
 
-Depth measures, from the bot policy on run_start (scripted, random, greedy, single):
+Any other event with run, t and a name is somebody else's (states and audio for the audio map, the
+steps of `forjia play run`, the game's own): it is counted in other_events and read no further. A
+misspelt name shows up there.
+
+Depth measures, from the bot policy on run_start (scripted, explore, random, greedy, single):
 skill_gap (win rate of greedy runs minus random runs: playing well must pay off),
 single_action_win_rate (single runs press one action only and should almost never win), and
 unbalanced_choices (choice groups where one option is taken in more than 80% of picks or an
@@ -53,7 +57,7 @@ for stream in (sys.stdout, sys.stderr):
 MAX_BYTES = 200_000_000  # bot logs for a large game stay well under this
 EVENTS = {"run_start", "action", "choice", "success", "fail", "stuck", "run_end"}
 RESULTS = {"win", "lose", "quit", "timeout"}
-POLICIES = {"scripted", "random", "greedy", "single"}
+POLICIES = {"scripted", "explore", "random", "greedy", "single"}
 CHOICE_MIN_PICKS = 20  # picks in a group before its balance is judged; common practice
 CHOICE_TOP = 0.8  # one option above this share of picks dominates; common practice
 CHOICE_FLOOR = 0.05  # an offered option below this share is dead weight; common practice
@@ -86,9 +90,10 @@ def finite(value) -> float | None:
     return float(value) if math.isfinite(value) else None
 
 
-def read_runs(paths: list[Path]) -> tuple[dict[str, dict], list[str]]:
+def read_runs(paths: list[Path]) -> tuple[dict[str, dict], list[str], Counter]:
     runs: dict[str, dict] = {}
     problems: list[str] = []
+    others: Counter = Counter()
     for path in paths:
         try:
             lines = path.read_text(encoding="utf-8-sig").splitlines()
@@ -103,10 +108,13 @@ def read_runs(paths: list[Path]) -> tuple[dict[str, dict], list[str]]:
             except ValueError:
                 problems.append(f"{where}: not JSON")
                 continue
-            if not isinstance(event, dict) or event.get("event") not in EVENTS or \
+            if not isinstance(event, dict) or not isinstance(event.get("event"), str) or \
                     not isinstance(event.get("run"), str) or finite(event.get("t")) is None:
-                problems.append(f"{where}: needs 'run' (string), 't' (seconds) and a known "
-                                "'event'")
+                problems.append(f"{where}: needs 'run' and 'event' (strings) and 't' "
+                                "(seconds)")
+                continue
+            if event["event"] not in EVENTS:
+                others[event["event"]] += 1
                 continue
             key = f"{path}#{event['run']}"
             run = runs.setdefault(key, {"start": None, "end": None, "result": None,
@@ -149,7 +157,7 @@ def read_runs(paths: list[Path]) -> tuple[dict[str, dict], list[str]]:
                 if result not in RESULTS:
                     problems.append(f"{where}: run_end 'result' must be one of "
                                     f"{', '.join(sorted(RESULTS))}")
-    return runs, problems
+    return runs, problems, others
 
 
 def win_rate(runs: list[dict]) -> float | None:
@@ -237,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="print one JSON object")
     args = parser.parse_args(argv)
     try:
-        runs, problems = read_runs(files(args.paths))
+        runs, problems, others = read_runs(files(args.paths))
     except InputError as exc:
         print(json.dumps({"ok": False, "summary": str(exc), "data": {}}) if args.json
               else f"error: {exc}")
@@ -247,6 +255,7 @@ def main(argv: list[str] | None = None) -> int:
     summary = (f"{data['measures']['bot_runs']} complete bot run(s) summarised." if ok
                else "No complete run (run_start and run_end) in the logs.")
     data["problems"] = problems[:50]
+    data["other_events"] = dict(sorted(others.items()))
     if args.json:
         print(json.dumps({"ok": ok, "summary": summary, "data": data}, indent=2,
                          ensure_ascii=False))

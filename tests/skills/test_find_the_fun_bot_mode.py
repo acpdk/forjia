@@ -225,3 +225,18 @@ def test_bot_pass_needs_the_depth_measures(tmp_path):
     code, result = check(tmp_path, gate)
     assert code == 1
     assert "skill_gap, single_action_win_rate" in "\n".join(result["data"]["problems"])
+
+
+def test_the_events_of_other_tools_are_counted_and_not_called_problems(tmp_path):
+    lines = [{"event": "run_start", "policy": "explore"}, {"event": "calibrated"},
+             {"event": "step"}, {"event": "step"}, {"event": "state"}, {"event": "audio"},
+             {"event": "run_end", "result": "win"}]
+    log = tmp_path / "log.jsonl"
+    log.write_text("\n".join(json.dumps({"run": "r", "t": 1, **e}) for e in lines), encoding="utf-8")
+    code, out = run(SUMMARY, log, "--json")
+    data = json.loads(out)["data"]
+    assert code == 0 and data["problems"] == []
+    assert data["other_events"] == {"audio": 1, "calibrated": 1, "state": 1, "step": 2}
+    log.write_text(log.read_text(encoding="utf-8") + '\n{"run": "r", "t": 1}', encoding="utf-8")
+    assert "needs 'run' and 'event'" in json.loads(run(SUMMARY, log, "--json")[1])["data"][
+        "problems"][0]

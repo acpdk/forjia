@@ -1,7 +1,7 @@
 """The bot: plays a route through the game's own controls and reports what happened.
 
 One brain for every engine. It learns which way each move control goes (calibration: press
-each for a moment and watch the player), steers toward targets by holding the controls that
+each for a moment and watch the player, at the first step that walks), steers toward targets by holding the controls that
 point that way, notices when it stops getting closer (stuck), talks to NPCs by pressing the
 interact control until the dialogue closes, and stops on the goal, a death, a stuck place or
 the time limit. Every tick is logged in the bot-run JSONL format of `find-the-fun`, and the
@@ -29,7 +29,7 @@ import random
 import statistics
 from pathlib import Path
 
-from forjia.play.route import held_controls, touch_controls
+from forjia.play.route import WALK_OPS, held_controls, touch_controls
 from forjia.play.session import BridgeError
 
 CALIBRATE_S = 0.3
@@ -249,13 +249,15 @@ class Bot:
     # -- movement -------------------------------------------------------------------------
 
     def calibrate(self) -> None:
-        """Press each move control and record where the player went."""
+        """Press each move control and record where the player went. Once per run, and not
+        before the bot has to walk: a route may start on a title screen."""
+        if self.directions:
+            return
         move = self.route["controls"]["move"]
         if isinstance(move, dict):
             options = [(f"axis:{v}", v) for v in ([1, 0], [-1, 0], [0, 1], [0, -1])]
         else:
             options = [(name, None) for name in move]
-        self.directions = []
         for name, axis_value in options:
             start = self.position()
             if start is None:
@@ -272,7 +274,8 @@ class Bot:
                 self.directions.append((name, unit(delta)))
         if not self.directions:
             raise Outcome("error", "no move control moved the player during calibration; "
-                          "check controls.move and that the player can move at the start")
+                          "check controls.move and that the player can move when "
+                          "the first step that walks begins")
         size = len(self.directions[0][1])
         self.movable = [any(abs(d[i]) > MOVE_SHARE for _, d in self.directions)
                         for i in range(size)]
@@ -486,6 +489,8 @@ class Bot:
             reach = float(step.get("reach", self.route["reach"]))
             limit = float(step.get("timeout_s", self.route["timeout_s"]))
             self.log("step", index=index + 1, op=op, arg=arg)
+            if op in WALK_OPS:
+                self.calibrate()
             if op == "go":
                 self.go(arg, reach, limit)
             elif op == "talk":
@@ -518,8 +523,8 @@ class Bot:
     def play(self) -> None:
         policy = self.route["policy"]
         self.tick()
-        # A menu or test route that never walks has no move controls and nothing to learn.
-        if "move" in self.route["controls"]:
+        # A game that is only touched has no move controls and nothing to learn.
+        if policy != "scripted" and "move" in self.route["controls"]:
             self.calibrate()
         if policy == "scripted":
             self.run_steps()

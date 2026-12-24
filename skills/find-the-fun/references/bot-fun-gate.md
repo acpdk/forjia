@@ -28,8 +28,10 @@ The `playtest-harness` task of the plan builds it before the core loop:
   Each run has a time limit; reaching it is a `timeout`.
 - Headless runs: `forjia play run ROUTE` (`playthrough-bot`) plays any engine through its
   controls with the `scripted`, `random` or `single` policy and writes this log format; `--seeds
-  16` plays a random route 16 times, each with its own seed, side by side; a
-  `greedy` player needs the game's own knowledge, so the harness writes it. `forjia engine run
+  16` plays a random route 16 times, each with its own seed, side by side. Routes
+  have no `greedy` policy: that player needs the game's own knowledge, so the harness writes it,
+  through the same controls. It is the one player a harness may write (`playthrough-bot`): it
+  measures the skill gap and never proves that a level can be finished. `forjia engine run
   --scene <scene> --seconds N` with an in-game bot, or Playwright (`web-game-playtest`), also
   work.
 
@@ -49,7 +51,8 @@ One JSON object per line in `.forjia/bot-runs/<round>/*.jsonl`:
 | `state` | `run`, `t`, `state` | A game state begins (title, a level id, pause, ending); the audio map names the states. |
 | `audio` | `run`, `t`, `kind`, `file` | `kind` `music` (with `playing` false when it stops) or `sfx` (with the `trigger` event). `check_audio_map.py` (`audio-to-engine`) proves music and sound from these. |
 
-`t` is seconds since the run started. `run_start` also carries `policy`; `stuck` may carry
+Other events (`step`, `calibrated`, `capture`, the game's own) may stand in the same file; the summary
+counts them in `other_events`. `t` is seconds since the run started. `run_start` also carries `policy`; `stuck` may carry
 `room` like `fail`.
 
 ## A round
