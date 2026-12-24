@@ -872,3 +872,54 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_threejs.py::test_the_code_of_the_game_is_built_into_one_file
 - Test: tests/test_threejs.py::test_a_release_build_says_when_it_still_holds_the_bot
 - Not tested: a real Vite build with this grouping, checked by hand only (D74)
+
+## G90. A task changes a file outside its own only with a recorded reason, and a change to finished work reaches the task that joins the game
+
+- Test: tests/skills/test_task_gate.py::test_a_granted_path_passes_the_report_and_its_reason_is_kept
+- Test: tests/skills/test_task_gate.py::test_a_grant_is_refused_without_reason_or_over_running_work
+- Test: tests/skills/test_task_gate.py::test_a_finished_task_is_never_granted_more
+- Test: tests/skills/test_task_gate.py::test_a_request_about_finished_work_goes_to_the_task_that_joins_the_game
+- Test: tests/skills/test_task_gate.py::test_the_integration_shows_every_finished_asset
+
+## G91. What a worker cannot prove is left openly to the reviewer, who must prove it, and the guardian's first order carries no note of the worker
+
+- Test: tests/skills/test_task_gate.py::test_a_line_left_to_the_reviewer_is_accepted_only_when_the_reviewer_proves_it
+- Test: tests/skills/test_task_gate.py::test_a_line_is_left_open_only_with_a_reason_and_never_a_command
+- Test: tests/skills/test_task_gate.py::test_the_first_order_of_the_guardian_carries_no_note_of_the_worker
+
+## G92. Every line of the plan can pass when its task runs: a gate it names exists, a screen task proves its own screens, and small text is judged by the scope
+
+- Test: tests/skills/test_task_gate.py::test_every_review_gate_the_plan_asks_for_exists
+- Test: tests/skills/test_task_gate.py::test_a_screen_task_is_judged_on_its_own_screens_and_dialogue_before_the_wiring
+- Test: tests/skills/test_platform_profile_check_platform.py::test_a_task_proves_the_screens_it_owns_while_others_are_not_built
+- Test: tests/skills/test_ui_hud_design_check_hud.py::test_text_scaling_follows_the_scope
+
+## G93. A score never passes to another play or to changed text, and the reading pace behind a dialogue play is stated
+
+- Test: tests/skills/test_fun_review_fun_review.py::test_scores_and_reviewer_never_pass_to_another_play
+- Test: tests/skills/test_narrative_review_narrative_review.py::test_scores_never_pass_to_changed_text
+- Test: tests/skills/test_narrative_review_narrative_review.py::test_the_reading_pace_of_the_bot_is_stated
+- Not tested: a pace the harness logs and does not keep (D75)
+
+## G94. The fun gate waits for its reviewer without passing, and shows one action, one fixed opening or one planned loss that wins
+
+- Test: tests/skills/test_find_the_fun_bot_mode.py::test_a_round_waits_for_its_reviewer_only_while_the_gate_is_open
+- Test: tests/skills/test_find_the_fun_bot_mode.py::test_one_action_that_wins_is_not_hidden_by_those_that_never_do
+- Test: tests/skills/test_find_the_fun_bot_mode.py::test_an_opening_learned_by_heart_or_a_planned_loss_must_not_pay
+- Test: tests/skills/test_find_the_fun_bot_mode.py::test_a_skill_gap_says_how_its_greedy_bot_chooses
+- Test: tests/skills/test_level_design_check_progression.py::test_the_whole_core_is_never_assumed
+- Not tested: a gate whose harness plays no rote or fail-first run, which only warns (D75)
+
+## G95. One take of a built sound has one pitch, a tuned sound keeps the written one, and a sound file that no check would read is a problem
+
+- Test: tests/skills/test_skill_audio_sfx_kit.py::test_two_strikes_of_one_take_ring_the_same_note
+- Test: tests/skills/test_skill_audio_sfx_kit.py::test_tuned_takes_keep_the_written_pitch
+- Test: tests/skills/test_skill_audio_sfx_kit.py::test_a_strike_starts_at_its_time_inside_a_loop
+- Test: tests/skills/test_skill_audio_to_engine_audio_map.py::test_a_sound_file_under_a_key_nothing_reads_is_a_problem
+- Test: tests/test_external_tools.py::test_a_sound_too_short_for_a_loudness_is_brought_to_a_peak_in_every_format
+
+## G96. A visual check judges the images it was given, at a size that can be read
+
+- Test: tests/test_asset_gates.py::test_images_inside_the_runs_own_folder_are_judged_when_named
+- Test: tests/test_asset_gates.py::test_half_length_figures_are_told_apart_by_their_heads
+- Test: tests/test_play.py::test_a_portrait_capture_keeps_its_height_and_a_sheet_is_never_a_capture
