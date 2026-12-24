@@ -1,0 +1,22 @@
+# Shared by every engine template.
+# .forjia/ holds the plan, the decisions, the soul and the reports of the game: commit it. Only what
+# a forjia command makes again is ignored.
+.forjia/bot-runs/
+.forjia/cache/
+.forjia/captures/
+.forjia/logs/
+.forjia/preview/
+.forjia/shots/
+.forjia/env.json
+.forjia/flow-hook.json
+.forjia/map.json
+.forjia/vitest.json
+.forjia/**/*.tmp
+# Skills that `forjia install --scope project` links with the paths of this computer. A skill of
+# your own in one of these folders needs `git add -f`.
+.agents/skills/
+.claude/skills/
+.cursor/skills/
+.gemini/skills/
+.github/skills/
+.opencode/skills/

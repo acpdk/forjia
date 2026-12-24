@@ -1,4 +1,4 @@
-# O3DE. Append env/gitattributes/common.gitattributes.
+# O3DE. Goes after env/gitattributes/common.gitattributes (forjia setup apply writes both).
 *.prefab text eol=lf
 *.json text eol=lf
 *.setreg text eol=lf

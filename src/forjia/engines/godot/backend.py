@@ -19,6 +19,7 @@ from forjia.engines.godot.common import (
 )
 from forjia.engines.godot.runtime import GodotRuntime
 from forjia.envelope import BadInput, Envelope, checked, ok
+from forjia.setup.repo_files import compose, templates
 
 DEFAULT_VERSION = "4.8"
 CHECK_TIMEOUT_S = 120
@@ -58,7 +59,7 @@ class GodotBackend(GodotRuntime, EngineBackend):
         cfg.save(target / PROJECT_FILE, config)
         kept = []
         for file, text in (("main.tscn", scenes.new_scene("Main", kind)),
-                           (".gitignore", ".godot/\n.forjia/\n/android/\n")):
+                           (".gitignore", compose(templates("gitignore", "godot")))):
             if (target / file).exists():
                 kept.append(file)
             else:

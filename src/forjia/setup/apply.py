@@ -10,10 +10,10 @@ from pathlib import Path
 
 from forjia.env.system import os_name
 from forjia.env.tools import require
-from forjia.envelope import Envelope, ToolMissing, checked
-from forjia.locations import data_path, find_project
+from forjia.envelope import BadInput, Envelope, ToolMissing, checked
+from forjia.locations import find_project
 from forjia.proc import run
-from forjia.setup import fetch
+from forjia.setup import fetch, repo_files
 from forjia.setup.plan import DOWNLOADS, build_plan
 
 INSTALL_TIMEOUT_S = 1800
@@ -27,13 +27,10 @@ def _write_repo_file(action: dict) -> str | None:
     target = Path(action["file"])
     if target.exists():
         return None
-    parts = []
-    for template in action["templates"]:
-        source = data_path(template)
-        if source is None:
-            return f"template {template} is missing"
-        parts.append(source.read_text(encoding="utf-8").rstrip("\n"))
-    target.write_text("\n\n".join(parts) + "\n", encoding="utf-8")
+    try:
+        target.write_text(repo_files.compose(action["templates"]), encoding="utf-8")
+    except BadInput as exc:
+        return str(exc)
     return None
 
 

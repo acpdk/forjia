@@ -1,7 +1,8 @@
 # Git LFS per engine
 
-`forjia setup apply --yes` writes `.gitattributes` from `env/gitattributes/<engine>.gitattributes`
-plus `common.gitattributes`, and `.gitignore` from `env/gitignore/<engine>.gitignore`.
+`forjia setup apply --yes` writes `.gitattributes` from `env/gitattributes/common.gitattributes`
+followed by `<engine>.gitattributes` (the last line that matches a file wins), and `.gitignore` from
+the same two files of `env/gitignore/`.
 
 ## Order matters
 

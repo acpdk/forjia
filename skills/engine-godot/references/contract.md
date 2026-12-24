@@ -39,8 +39,8 @@ editor binary (`Godot_v4.8-stable_*`, `godot` from a package manager, or the Fla
 
 - Use `--version` from `game.yaml`. The forjia default is 4.5 when `--version` is omitted, below the
   4.8 baseline, so always pass it.
-- forjia writes `config_version=5`, `config/name`, `run/main_scene`, `config/features` and a
-  minimal `.gitignore`. Replace the `.gitignore` with `env/gitignore/godot.gitignore` and add
+- forjia writes `config_version=5`, `config/name`, `run/main_scene`, `config/features` and the
+  `.gitignore` (`env/gitignore/common.gitignore` + `godot.gitignore`). Add
   `env/gitattributes/common.gitattributes` + `godot.gitattributes` as `.gitattributes`.
 - Renderer: leave the default (Forward+) for desktop 3D. For web or low-end 2D set
   `rendering/renderer/rendering_method="gl_compatibility"` in `project.godot` before the

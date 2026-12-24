@@ -10,8 +10,8 @@
 # prerequisites: what a person does once, before any run, because it needs their own account or
 #   licence. `forjia setup plan` lists them while the tool is missing; a run never waits on them.
 # plugins: add-ons that connect a tool to the agent or the engine. `when` is one of
-#   always | engine:<name> | optional. `action` is performed by `forjia setup apply` (no editor
-#   needed); `commands` are run in the project folder.
+#   always | engine:<name> | optional, and `dims` limits it to those games. `action` is performed
+#   by `forjia setup apply` (no editor needed); `commands` are run in the project folder.
 # verified: false marks a URL pattern or command that has not been run by hand yet.
 # Last verified: 2026-12.
 
@@ -350,4 +350,5 @@ tools:
         source: https://gltf-transform.dev/cli
         when: engine:threejs
         purpose: Compresses every .glb that `forjia export --engine threejs` writes (meshopt geometry, KTX2 textures with toktx).
+        dims: ["2.5d", "3d"]
         commands: ["npm install -D @gltf-transform/cli@4"]

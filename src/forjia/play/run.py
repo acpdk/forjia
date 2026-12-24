@@ -17,6 +17,7 @@ from pathlib import Path
 
 from forjia.engines.godot.common import GD_DIR
 from forjia.engines.godot.runtime import _display_prefix
+from forjia.env.browser import downloaded_chromium
 from forjia.envelope import BadInput, Envelope, ToolMissing, checked, ok
 from forjia.lean.logdigest import digest_lines
 from forjia.locations import STATE_DIR_NAME, find_project
@@ -69,6 +70,8 @@ def web_command(project: Path, route: dict, address: str, render: bool, record: 
         args += ["--dist", dist]
     if record:
         args += ["--video", str(record.parent)]
+    if other := downloaded_chromium():
+        args += ["--chromium", other]
     return args
 
 

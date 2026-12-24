@@ -57,8 +57,8 @@ manager, so GUIDs stay intact. Mirror the `art-source/` structure inside `Assets
    Files (both in Project Settings).
 2. `git init`, `git lfs install`.
 3. `.gitattributes` = `env/gitattributes/common.gitattributes` + `env/gitattributes/unity.gitattributes`.
-4. `.gitignore` = `env/gitignore/unity.gitignore` (ignores `Library/`, `Temp/`, `Obj/`, `Logs/`,
-   `UserSettings/`, `Build(s)/`, generated `.csproj`/`.sln`, `.forjia/`).
+4. `.gitignore` = `env/gitignore/common.gitignore` + `unity.gitignore` (ignores `Library/`, `Temp/`, `Obj/`, `Logs/`,
+   `UserSettings/`, `Build(s)/`, generated `.csproj`/`.sln`, what forjia makes again in `.forjia/`).
 5. Commit `Assets/` with every `.meta`, `Packages/manifest.json`, `Packages/packages-lock.json`,
    `ProjectSettings/`.
 6. Every asset and its `.meta` move, rename and commit together. A pull request that adds an asset

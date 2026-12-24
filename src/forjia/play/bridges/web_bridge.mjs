@@ -4,7 +4,7 @@
 //
 // node web_bridge.mjs --project DIR --start PATH_OR_URL --address HOST:PORT:TOKEN
 //                     [--dist DIR] [--fps 60] [--video DIR] [--pace fast|real] [--draw yes|no]
-//                     [--screen JSON]
+//                     [--screen JSON] [--chromium PATH]
 //
 // The page exposes window.forjia_bot = {state(), targets(), events(), step?(frames), frame?(dt),
 // touch?(id)}.
@@ -31,6 +31,7 @@ import { createRequire } from 'node:module';
 import { connect } from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { launchChromium } from './chromium.mjs';
 import { pointer } from './web_pointer.mjs';
 
 const MIME = {
@@ -142,10 +143,9 @@ if (!/^https?:\/\//.test(url)) {
 }
 
 // The same browser and software renderer as `forjia engine run`.
-const browser = await playwright.chromium.launch({
-  executablePath: process.env.FORJIA_CHROMIUM || undefined,
+const browser = await launchChromium(playwright, {
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-});
+}, opts.chromium);
 const screen = JSON.parse(opts.screen || '{"viewport": [1280, 720], "scale": 1, "touch": false}');
 const viewport = { width: screen.viewport[0], height: screen.viewport[1] };
 const context = await browser.newContext({

@@ -1,4 +1,4 @@
-# Unity (Force Text serialisation). Append env/gitattributes/common.gitattributes.
+# Unity (Force Text serialisation). Goes after env/gitattributes/common.gitattributes (forjia setup apply writes both).
 # YAML assets merge with UnityYAMLMerge once the driver is configured (see the tool-setup skill,
 # references/git-lfs.md). Without it git falls back to its normal text merge.
 *.unity merge=unityyamlmerge eol=lf

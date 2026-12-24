@@ -14,9 +14,12 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createInput } from './input.js';
 import inputMap from '../input-map.json';
 
-const SCENES = import.meta.glob('../scenes/*.json', { eager: true, import: 'default' });
-const SCRIPTS = import.meta.glob('../scripts/**/*.js');
-const ASSETS = import.meta.glob('../assets/**/*', { eager: true, query: '?url', import: 'default' });
+// Every feature may keep its scenes, scripts and media in its own folder of src/. A scene or script
+// name is a path from src/scenes/ or src/scripts/ (`test/greybox`), else from src/
+// (`levels/level-01/main`).
+const SCENES = import.meta.glob(['../**/*.json', '!../assets/**', '!../input-map.json'], { eager: true, import: 'default' });
+const SCRIPTS = import.meta.glob(['../**/*.js', '!../forjia/**', '!../assets/**', '!../main.js', '!../**/*.test.js']);
+const ASSETS = import.meta.glob(['../assets/**/*', '../**/*.{glb,gltf,bin,png,jpg,jpeg,webp,ktx2,hdr,ogg,mp3,wav,woff2}'], { eager: true, query: '?url', import: 'default' });
 const MAX_DT = 0.1;
 const FIXED_DT = 1 / 60;
 const DEG = Math.PI / 180;
@@ -33,8 +36,8 @@ export function assetUrl(path) {
 }
 
 function sceneData(name) {
-  const data = SCENES[`../scenes/${name}.json`];
-  if (!data) throw new Error(`Scene not found: src/scenes/${name}.json`);
+  const data = SCENES[`../scenes/${name}.json`] || SCENES[`../${name}.json`];
+  if (!data) throw new Error(`Scene not found: src/scenes/${name}.json or src/${name}.json`);
   return data;
 }
 
@@ -61,7 +64,9 @@ async function buildNode(node, game) {
   if (type === 'camera') {
     if (game.kind === '2d') {
       const half = (node.size || 10) / 2;
-      return new THREE.OrthographicCamera(-half, half, half, -half, 0.1, 1000);
+      const camera = new THREE.OrthographicCamera(-half, half, half, -half, 0.1, 1000);
+      if (node.width) camera.userData.view = { width: node.width, height: node.size || 0 };
+      return camera;
     }
     return new THREE.PerspectiveCamera(node.fov || 60, 1, node.near || 0.1, node.far || 500);
   }
@@ -100,8 +105,8 @@ function place(object, node) {
 }
 
 async function attachScript(name, object, game) {
-  const load = SCRIPTS[`../scripts/${name}.js`];
-  if (!load) throw new Error(`Script not found: src/scripts/${name}.js`);
+  const load = SCRIPTS[`../scripts/${name}.js`] || SCRIPTS[`../${name}.js`];
+  if (!load) throw new Error(`Script not found: src/scripts/${name}.js or src/${name}.js`);
   const module = await load();
   const instance = (await module.default(object, game)) || {}; // a script may be async
   game.scripts.push(instance);
@@ -186,7 +191,10 @@ function resize(game) {
   if (camera.isPerspectiveCamera) {
     camera.aspect = width / height;
   } else if (camera.isOrthographicCamera) {
-    const half = (camera.top - camera.bottom) / 2;
+    const { view } = camera.userData; // the area a scene with a camera `width` always shows whole
+    const half = view ? Math.max(view.width * (height / width), view.height) / 2 : (camera.top - camera.bottom) / 2;
+    camera.top = half;
+    camera.bottom = -half;
     camera.left = -half * (width / height);
     camera.right = half * (width / height);
   }

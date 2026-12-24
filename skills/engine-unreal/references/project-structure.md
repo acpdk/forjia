@@ -52,8 +52,8 @@ interfaces), one class per file pair.
 1. `git init`, `git lfs install`.
 2. `.gitattributes` = `env/gitattributes/common.gitattributes` + `env/gitattributes/unreal.gitattributes`
    (`*.uasset` and `*.umap` in LFS and `lockable`; `.ini`, `.uproject`, `.uplugin`, C++ as text).
-3. `.gitignore` = `env/gitignore/unreal.gitignore` (ignores `Binaries/`, `Build/`,
-   `DerivedDataCache/`, `Intermediate/`, `Saved/`, plugin binaries, IDE files, `.forjia/`).
+3. `.gitignore` = `env/gitignore/common.gitignore` + `unreal.gitignore` (ignores `Binaries/`, `Build/`,
+   `DerivedDataCache/`, `Intermediate/`, `Saved/`, plugin binaries, IDE files, what forjia makes again in `.forjia/`).
 4. Commit `.uproject`, `Config/`, `Content/`, `Source/`, `Plugins/*/Source` and `.uplugin`.
 5. External actors (`Content/__ExternalActors__/`, `__ExternalObjects__/`) are content: commit them.
 6. Fix Up Redirectors before committing moves and renames.

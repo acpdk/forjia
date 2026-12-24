@@ -1,4 +1,4 @@
-# Godot 4. Append env/gitattributes/common.gitattributes (forjia setup apply does both).
+# Godot 4. Goes after env/gitattributes/common.gitattributes (forjia setup apply writes both).
 # Text scenes and resources merge as text; keep them LF.
 *.tscn text eol=lf
 *.tres text eol=lf

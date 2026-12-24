@@ -2,10 +2,15 @@
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const files = readdirSync('src/scenes').filter((f) => f.endsWith('.json'));
+// Scenes are in src/scenes/ or in the folder of their feature, such as src/levels/level-01/.
+const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
+const files = readdirSync('src', { recursive: true })
+  .map((f) => `src/${f.replaceAll('\\', '/')}`)
+  .filter((f) => f.endsWith('.json') && !f.startsWith('src/assets/') && read(f).nodes);
+const hasScript = (name) => existsSync(`src/scripts/${name}.js`) || existsSync(`src/${name}.js`);
 
 describe.each(files)('scene %s', (file) => {
-  const scene = JSON.parse(readFileSync(`src/scenes/${file}`, 'utf8'));
+  const scene = read(file);
   const names = (scene.nodes || []).map((n) => n.name);
 
   it('has unique node names and known parents', () => {
@@ -18,10 +23,10 @@ describe.each(files)('scene %s', (file) => {
   it('points at assets and scripts that exist', () => {
     for (const node of scene.nodes || []) {
       if (node.asset) expect(existsSync(node.asset), node.asset).toBe(true);
-      if (node.script) expect(existsSync(`src/scripts/${node.script}.js`), node.script).toBe(true);
+      if (node.script) expect(hasScript(node.script), node.script).toBe(true);
     }
     for (const script of scene.scripts || []) {
-      expect(existsSync(`src/scripts/${script}.js`), script).toBe(true);
+      expect(hasScript(script), script).toBe(true);
     }
   });
 });
