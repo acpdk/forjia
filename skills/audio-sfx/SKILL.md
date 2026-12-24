@@ -75,7 +75,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    trims silence, peak-normalises to −1 dBFS, writes `<stem>_01..04` with ±150 cent pitch and
    up to −2 dB volume changes (seeded). Kit sounds are already trimmed, normalised and varied: skip this step for them.
    For longer sounds (ambiences over ~3 s) use
-   `forjia audio normalize IN --target -18 --peak -1 --out OUT` instead.
+   `forjia audio normalize IN --target -18 --peak -1 --out OUT` instead. When the audio direction gives a
+   category its own peak, or the game ships two formats, use `forjia audio normalize IN --to-peak <dBTP of
+   the category> --out OUT.ogg --out OUT.mp3`: a sound under 400 ms has no loudness to target.
 4. **Fine edits** when a sound needs more than batch processing (fade, EQ, noise reduction,
    layering): sox or ffmpeg recipes in the reference.
 5. **Loops** (engines, wind, hum): cut at zero crossings, crossfade the seam, check with

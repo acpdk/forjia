@@ -13,7 +13,8 @@ each game state and which sound each game event makes:
    "events": [{"event": "jump", "sound": "audio/sfx/sfx_jump.wav"},
               {"event": "step", "sound": "audio/sfx/sfx_step_01.wav",
                "variations": ["audio/sfx/sfx_step_02.wav", "audio/sfx/sfx_step_03.wav"]}]}
-`variations` lists the other takes the game picks from for the same event, when it has them.
+`variations` lists the other takes the game picks from for the same event, when it has them. A
+sound file under any other key is a problem, because no check would read it.
 
 Subcommands (each prints one JSON object with --json):
   plan MAP [--bible F] [--levels F]   the map is complete: a title, play and ending state; every
@@ -84,6 +85,7 @@ PROBE_RATE = 48000  # Hz, stereo: how ffmpeg hands over a compressed file to mea
 PROBE_TIMEOUT_S = 120
 PERSON_SAID = ("said", "asked")  # leaving sound out is never inferred or delegated
 AUDIO_MAGIC = {b"RIFF": "wav", b"OggS": "ogg", b"fLaC": "flac", b"ID3": "mp3"}
+SOUND_FILE_RE = re.compile(r"\.(?:wav|ogg|mp3|flac|opus|m4a|webm)$", re.IGNORECASE)
 INSTRUMENTS_RE = re.compile(r"^\s*(?:[-*]\s+)?\**instruments\**\s*:\s*(.+)$", re.IGNORECASE)
 
 
@@ -193,9 +195,24 @@ def takes_of(entry: dict) -> list[str]:
     return [str(f) for f in (entry.get("sound"), *(more if isinstance(more, list) else [])) if f]
 
 
+def unread_files(data: dict) -> list[str]:
+    """Sound files under a key nothing here reads: the game may play them, and no check would."""
+    found = []
+    for kind, read in (("states", ("music",)), ("events", ("sound", "variations"))):
+        for entry in data[kind]:
+            name = entry[kind[:-1]]
+            for key, value in entry.items():
+                parts = value if isinstance(value, list) else [value]
+                if key not in read and any(isinstance(v, str) and SOUND_FILE_RE.search(v)
+                                           for v in parts):
+                    found.append(f"{kind[:-1]} {name}: '{key}' names sound files and is not read; "
+                                 f"list them under '{read[-1]}'")
+    return found
+
+
 def plan_problems(data: dict, instruments: set[str] | None, levels: list[str],
                   without: frozenset[str] = frozenset()) -> list[str]:
-    problems: list[str] = []
+    problems = unread_files(data)
     states = data["states"]
     names = [s["state"] for s in states]
     for name in sorted({n for n in names if names.count(n) > 1}):
@@ -286,7 +303,7 @@ def wav_facts(path: Path) -> tuple[float, float] | None:
 
 def file_problems(data: dict, root: Path, only: str | None) -> tuple[list[str], list[str]]:
     """Problems, and the files nothing here can measure."""
-    problems: list[str] = []
+    problems = unread_files(data)
     unmeasured: list[str] = []
     wanted = []
     if only in (None, "music"):

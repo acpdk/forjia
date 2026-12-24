@@ -43,7 +43,8 @@ far, `--space` for each place, `--variations` for repeats.
 | `pulses` | engines, creaks, rattles | **`freq`** [start, end] firings per second, `rough` 0 to 1, **`band`**, **`env`** |
 
 `env` is [attack, hold, decay] in seconds; the decay falls to -60 dB. A `strike` rings by its
-material instead. In a loop, `env` is ignored.
+material instead. In a loop, `env` is ignored: a layer plays all the time, and `at` moves it round
+the loop. A `strike` in a loop sounds once at its `at` and rings over the start when it comes late.
 
 ## Recordings
 
@@ -64,7 +65,7 @@ them wherever there is one (`recorded: true` in the output); `recipe NAME --reco
 |---|---|
 | `take` | a library name (one of its files is picked, never the same twice running) or a path to your own file |
 | `pitch` | semitones, by playing slower or faster: -5 is a bigger, heavier thing |
-| `vary` | semitones each variation may differ (0.6 when absent) |
+| `vary` | semitones each variation may differ (0.6 when absent; 0 in a `tuned` sound) |
 | `part` | [start, end] seconds of the file |
 | `reverse` | plays backwards: a swell before a blow |
 | `band`, `band_end`, `env` | as in the other layers; without `env` the recording keeps its own shape |
@@ -88,6 +89,10 @@ command prints: near things are clear and far things are washed, as in a real co
 other 1), `swell` [depth 0 to 1, seconds] for gusts and waves, `tremolo` [depth, Hz].
 
 ## Whole-sound fields
+
+`tuned` true keeps every take on the written pitch (also `build --tuned`): use it when the bible gives
+the sounds notes. Without it each take moves by up to 4 %, all its layers together, so the intervals
+between them and the note of an object struck twice always hold.
 
 `length` in seconds (required for a loop), `loop`, `stereo` (wide ambiences only), `space` and
 `space_mix` 0 to 1, `drive` 0 to 1 (saturation: denser and louder), `about`, `group`.

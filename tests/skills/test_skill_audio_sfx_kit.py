@@ -2,6 +2,7 @@
 the finishes differ, loops meet their start and a broken spec is refused."""
 
 import json
+import math
 import struct
 import subprocess
 import sys
@@ -108,3 +109,53 @@ def test_a_recipe_can_be_copied_changed_and_a_dry_run_writes_nothing(tmp_path):
     assert code == 0 and len(report["data"]["files"]) == 4
     assert not (tmp_path / "out").exists()
     assert run("build", "no_such_sound", "--out", tmp_path)[0] == 2
+
+
+def strike(at=0.0, **changes):
+    return {"type": "strike", "material": "glass", "at": at, **changes}
+
+
+def built(tmp_path, spec, *extra, variations=1):
+    path = tmp_path / "spec.json"
+    path.write_text(json.dumps(spec), encoding="utf-8")
+    code, report = run("build", path, "--out", tmp_path / "out", "--variations", str(variations),
+                       "--finish", "designed", *extra)
+    assert code == 0, report
+    return [samples(f["file"])[1] for f in report["data"]["files"]]
+
+
+def pitch(values, near):
+    """The strongest frequency within 8 % of `near`, in steps of 0.25 %."""
+    def power(freq):
+        turn = 2 * math.pi * freq / 48000
+        return math.hypot(sum(v * math.cos(turn * i) for i, v in enumerate(values)),
+                          sum(v * math.sin(turn * i) for i, v in enumerate(values)))
+    return max((near * (1 + step / 400) for step in range(-32, 33)), key=power)
+
+
+def test_two_strikes_of_one_take_ring_the_same_note(tmp_path):
+    for take in built(tmp_path, {"layers": [strike(), strike(0.8)], "length": 1.6}, variations=4):
+        first, second = pitch(take[2400:7200], 1750), pitch(take[43200:48000], 1750)
+        assert abs(first - second) / first < 0.004
+
+
+def test_tuned_takes_keep_the_written_pitch(tmp_path):
+    spec = {"layers": [{"type": "tone", "freq": [1000, 1000], "wave": "sine",
+                        "env": [0.01, 0.3, 0.2]}]}
+    loose = {pitch(v[2000:7000], 1000) for v in built(tmp_path, spec, variations=3)}
+    assert len(loose) > 1
+    written = built(tmp_path, {**spec, "tuned": True}, variations=3)
+    for takes in (written, built(tmp_path, spec, "--tuned", variations=3)):
+        assert all(abs(pitch(v[2000:7000], 1000) - 1000) < 5 for v in takes)
+
+
+def test_a_strike_starts_at_its_time_inside_a_loop(tmp_path):
+    loop = built(tmp_path, {"layers": [strike(0.5)], "length": 1.0, "loop": True})[0]
+    peak = max(map(abs, loop))
+    assert len(loop) == 48000 and max(map(abs, loop[20000:23800])) < peak * 0.05
+    assert max(map(abs, loop[24000:25000])) > peak * 0.5
+    late = tmp_path / "late.json"
+    late.write_text(json.dumps({"layers": [strike(1.0)], "length": 1.0, "loop": True}),
+                    encoding="utf-8")
+    code, out = run("build", late, "--out", tmp_path / "x")
+    assert code == 2 and "earlier than the loop" in json.dumps(out)

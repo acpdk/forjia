@@ -207,3 +207,17 @@ def test_every_state_the_completion_contract_names_is_in_the_map(tmp_path):
     after = {"state": "after", "kind": "menu", "music": "keep", "screens": ["game_over", "results"]}
     path = write(tmp_path / "map.json", audio_map(states=[*audio_map()["states"], after]))
     assert run("plan", path, "--root", tmp_path)[0] == 0
+
+
+def test_a_sound_file_under_a_key_nothing_reads_is_a_problem(tmp_path):
+    data = audio_map()
+    data["events"][0]["takes"] = ["audio/sfx/sfx_jump_02.wav"]
+    data["states"][0]["layer"] = "audio/music/mus_title_b.ogg"
+    data["events"][0]["note"] = "short"
+    path = write(tmp_path / "docs/audio-map.json", data)
+    for mode in ("plan", "files"):
+        code, out = run(mode, path)
+        text = " ".join(out["data"]["problems"])
+        assert code == 1, out
+        assert "event jump: 'takes' names sound files" in text and "'variations'" in text
+        assert "state title: 'layer'" in text and "'note'" not in text
