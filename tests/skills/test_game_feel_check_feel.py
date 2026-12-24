@@ -7,6 +7,7 @@ from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[2] / "skills/game-feel"
 SCRIPT = SKILL / "scripts/check_feel.py"
+FILLED = Path(__file__).resolve().parents[1] / "fixtures/craft/feel-spec.json"
 
 
 def run(*args):
@@ -16,14 +17,14 @@ def run(*args):
 
 
 def spec(tmp_path, **changes):
-    data = json.loads((SKILL / "assets/feel-spec.json").read_text(encoding="utf-8"))
+    data = json.loads(FILLED.read_text(encoding="utf-8"))
     data.update(changes)
     path = tmp_path / "feel.json"
     path.write_text(json.dumps(data), encoding="utf-8")
     return path
 
 
-def test_template_passes(tmp_path):
+def test_a_filled_spec_passes(tmp_path):
     code, out = run(spec(tmp_path), "--json")
     assert code == 0, out
     events = {e["event"]: e for e in json.loads(out)["data"]["events"]}
@@ -54,6 +55,19 @@ def test_problems(tmp_path):
                  "reduce-flashing", "exceeds 150 ms", "outside 0..1", "two or more",
                  "no sound or rumble"):
         assert text in problems
+
+
+def test_an_option_is_asked_for_only_when_an_event_needs_it(tmp_path):
+    calm = [{"event": "confirm", "tier": "medium", "channels": ["sfx", "scale"]}]
+    code, out = run(spec(tmp_path, events=calm, options={}), "--json")
+    assert code == 0 and not json.loads(out)["warnings"], out
+    for change, option in (({"trauma": 0.3}, "shake_slider"),
+                           ({"channels": ["sfx", "flash"]}, "reduce_flash")):
+        needs = [{**calm[0], **change}]
+        for claim in ({}, {option: False}, {option: "planned"}):
+            code, out = run(spec(tmp_path, events=needs, options=claim), "--json")
+            assert code == 1 and option in json.loads(out)["data"]["problems"][0], out
+        assert run(spec(tmp_path, events=needs, options={option: True}))[0] == 0
 
 
 def test_bad_input(tmp_path):

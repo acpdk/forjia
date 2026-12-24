@@ -859,3 +859,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_plan_fits_together.py::test_the_core_loop_owns_an_aim_file_only_when_something_aims
 - Test: tests/skills/test_plan_fits_together.py::test_the_input_map_needs_proof_that_the_running_game_reads_it
 - Test: tests/skills/test_skill_gamedev_method.py::test_no_debt_file_means_no_debt_recorded
+
+## G88. A feel spec asks for a comfort option only when an event of the game needs it, and only `true` counts as having it
+
+- Test: tests/skills/test_game_feel_check_feel.py::test_an_option_is_asked_for_only_when_an_event_needs_it
+- Test: tests/skills/test_blank_templates.py::test_an_unfilled_template_never_passes

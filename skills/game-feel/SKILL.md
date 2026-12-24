@@ -71,8 +71,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    [feedback recipes](references/feedback-recipes.md).
 5. **Run effects in simulation time.** Hit-stop freezes the world update for N steps while the tick
    keeps counting; shake decays per step; effects end at their rest values.
-6. **Add comfort options**: shake slider 0–1 (default from the shake card, below 1), reduce
-   flashing, reduce camera motion. With all reduced and sound muted, every medium and large event
+6. **Add the comfort options this game needs**: a shake slider 0–1 (default from the shake card,
+   below 1) when anything shakes the view, reduce flashing when anything flashes, reduce camera
+   motion when anything moves the camera. With all reduced and sound muted, every medium and large event
    must still read.
 7. **Write the feel spec** from [the template](assets/feel-spec.json) to `docs/feel-spec.json` and run
    `python scripts/check_feel.py docs/feel-spec.json`.
@@ -101,7 +102,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Scope | What changes |
 |---|---|
-| jam | Buffer and coyote on, one feedback bundle per tier, shake slider. Spec optional, but run the checker if you write one. |
+| jam | Buffer and coyote on, one feedback bundle per tier, a shake slider when anything shakes. Spec optional, but run the checker if you write one. |
 | indie | Full feel spec checked, automated window tests, comfort options, captures of each tier. |
 | aa | Feel spec per character or weapon class, latency measured on each target with a high-speed camera, rumble profiles per platform, review with a second designer. |
 | aaa | Feel targets per platform signed off at vertical slice; automated latency and hit-stop regression tests in CI; dedicated polish passes per milestone. |
@@ -113,7 +114,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | Spec complete and proportional | `python scripts/check_feel.py docs/feel-spec.json --json` | exit 0 |
 | Windows work | `forjia engine test --suite feel` log | buffer, coyote and overlapping hit-stop tests pass |
 | Large event reads | `forjia engine capture` mid-effect and at rest | the hit is visible mid-effect; the rest frame is identical to the pre-hit frame (no drift) |
-| Comfort | settings capture with shake 0 and reduce flashing on | the option exists and the event still reads (sound or rumble present) |
+| Comfort | settings capture with shake 0 and reduce flashing on, for the ones the spec needs | the option exists and the event still reads (sound or rumble present) |
 
 ## Gotchas
 
