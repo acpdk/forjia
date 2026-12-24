@@ -7,6 +7,7 @@
 .forjia/logs/
 .forjia/preview/
 .forjia/shots/
+.forjia/visual/**/sheet-*.jpg
 .forjia/env.json
 .forjia/flow-hook.json
 .forjia/map.json

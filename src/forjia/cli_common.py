@@ -12,6 +12,9 @@ Handler = Callable[[argparse.Namespace], Envelope]
 _COMMON = argparse.ArgumentParser(add_help=False)
 _COMMON.add_argument("-v", "--verbose", action="store_true", default=argparse.SUPPRESS,
                      help="print progress to stderr")
+# The scripts of the skills need --json; an agent that adds it to a forjia command means no harm.
+_COMMON.add_argument("--json", action="store_true", default=argparse.SUPPRESS,
+                     help="accepted and ignored: the output is always one JSON object")
 
 
 def leaf(sub, name: str, help_text: str, handler: Handler,

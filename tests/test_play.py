@@ -599,6 +599,28 @@ def test_visual_review_measures_against_concept_and_keeps_verdicts(tmp_path, for
     assert (out / "sheet-level-01-start.jpg").is_file()
 
 
+def test_a_visual_review_is_committed_without_paths_of_the_computer(tmp_path, forjia, monkeypatch):
+    pytest.importorskip("PIL.Image")
+    (tmp_path / "game.yaml").write_text("game: {}\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    for folder in ("shots", "concept"):
+        (tmp_path / folder).mkdir()
+        _image(tmp_path / folder / "view.png", (90, 70, 50), band=(150, 120, 90))
+    asked = ("review", "visual", tmp_path / "shots", "--concept", tmp_path / "concept",
+             "--target", "low-poly", "--references", tmp_path / "concept")
+    forjia(*asked)
+    review = tmp_path / ".forjia/visual/review.json"
+    text = review.read_text(encoding="utf-8")
+    assert str(tmp_path) not in text and "/shots" not in text
+    entry = json.loads(text)["captures"][0]
+    assert (entry["capture"], entry["concept"], entry["sheet"]) == (
+        "shots/view.png", "concept/view.png", ".forjia/visual/sheet-view.jpg")
+    # A review of an older version named the capture by its whole path: its verdicts are kept.
+    review.write_text(text.replace('"shots/', f'"{(tmp_path / "shots").as_posix()}/').replace(
+        '"pose": null', '"pose": {"result": "pass"}'), encoding="utf-8")
+    assert forjia(*asked)[1]["data"]["kept_verdicts"] == 1
+
+
 def test_an_empty_place_or_a_game_without_effects_cannot_pass_in_silence(tmp_path, forjia):
     review = tmp_path / "review.json"
 

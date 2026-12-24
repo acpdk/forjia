@@ -143,6 +143,12 @@ def sheet(capture: Path, concept: Path | None, out: Path) -> tuple[int, int]:
     return canvas.size
 
 
+def _shown(path: Path, root: Path) -> str:
+    """A path as review.json keeps it: from the project's root, because the file is committed."""
+    full = path.resolve()
+    return full.relative_to(root).as_posix() if full.is_relative_to(root) else str(path)
+
+
 def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -167,16 +173,16 @@ def prepare(paths: list[str], concept: str | None, bible: str | None, out: str |
     bible_path = Path(bible) if bible else (find_project() or Path.cwd()) / DEFAULT_BIBLE
     if bible_path.is_file():
         palette = bible_palette(bible_path.read_text(encoding="utf-8"))
-    root = find_project() or Path.cwd()
+    root = (find_project() or Path.cwd()).resolve()
     folder = Path(out) if out else root / STATE_DIR_NAME / "visual"
     folder.mkdir(parents=True, exist_ok=True)
     review_path = folder / REVIEW_FILE
     old = {}
     if review_path.is_file():
         try:
-            old = {c["capture"]: c for c in json.loads(review_path.read_text(encoding="utf-8"))
-                   .get("captures", [])}
-        except (ValueError, AttributeError, KeyError):
+            entries = json.loads(review_path.read_text(encoding="utf-8")).get("captures", [])
+            old = {_shown(root / c["capture"], root): c for c in entries}
+        except (ValueError, AttributeError, KeyError, TypeError):
             old = {}
     concepts = {c: stats(c) for c in concept_files}
     band = visual_target.band(target, reference_files, SAMPLE_PX) if reference_files else None
@@ -194,13 +200,15 @@ def prepare(paths: list[str], concept: str | None, bible: str | None, out: str |
         size = sheet(capture, match, target_sheet)
         tokens += image_tokens(*size)
         digest = _sha(capture)
-        previous = old.get(str(capture))
+        name = _shown(capture, root)
+        previous = old.get(name)
         verdicts = {item: None for item in RUBRIC}
         if previous and previous.get("sha256") == digest and previous.get("verdicts"):
             verdicts |= previous["verdicts"]
             kept += 1
-        entry = {"capture": str(capture), "sha256": digest,
-                 "concept": str(match) if match else None, "sheet": str(target_sheet),
+        entry = {"capture": name, "sha256": digest,
+                 "concept": _shown(match, root) if match else None,
+                 "sheet": _shown(target_sheet, root),
                  "measured": measured, "flags": found, "verdicts": verdicts}
         if target:
             same = previous if previous and previous.get("sha256") == digest else {}
@@ -214,7 +222,7 @@ def prepare(paths: list[str], concept: str | None, bible: str | None, out: str |
                               "indie, 3 close to the target, 4 matches the target",
                               "dimensions": visual_target.TARGETS[target]}
         if band:
-            document["target"]["references"] = {"folder": str(references),
+            document["target"]["references"] = {"folder": _shown(Path(references), root),
                                                 "images": len(reference_files), "band": band}
     review_path.write_text(json.dumps(document, indent=1), encoding="utf-8")
     warnings = [] if concept_files else ["no concept art given: lighting is judged by eye only"]

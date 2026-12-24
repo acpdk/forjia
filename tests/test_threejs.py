@@ -398,8 +398,9 @@ console.log(JSON.stringify([
 def test_a_new_project_commits_its_plan_and_not_what_a_command_makes_again(game):
     subprocess.run(["git", "init", "-q"], cwd=game, check=True)
     kept = [".forjia/plan.json", ".forjia/decisions.json", ".forjia/soul/ideas.json",
-            ".forjia/reports/core-loop.json"]
+            ".forjia/visual/review.json", ".forjia/reports/core-loop.json"]
     made = [".forjia/bot-runs/a/result.json", ".forjia/preview/index.html", ".forjia/map.json",
+            ".forjia/visual/level-01/sheet-a.jpg",
             ".forjia/logs/a.log", ".claude/skills/verify", "node_modules/three/package.json"]
     done = subprocess.run(["git", "check-ignore", *kept, *made], cwd=game, capture_output=True,
                           text=True, check=False)
