@@ -464,6 +464,9 @@ def test_a_granted_path_passes_the_report_and_its_reason_is_kept(game):
 
 @pytest.mark.parametrize("path, note, said", [
     ("../out.js", "why", "relative path inside"),
+    (".git/config", "why", "never granted"),
+    ("sub/.Git./hooks/pre-commit", "why", "never granted"),
+    (".forjia/plan.json", "why", "never granted"),
     ("shared/helper.js", " ", "needs its reason"),
     ("neighbour/a.js", "why", "neighbour is in doing and owns"),
 ])
@@ -473,6 +476,26 @@ def test_a_grant_is_refused_without_reason_or_over_running_work(game, path, note
     code, out = run("grant", plan_of(game), "extra", path, "--note", note)
     assert code == 2 and said in json.dumps(out), out
     assert task(plan_of(game), "extra")["owns"] == ["extra/"]
+
+
+def test_a_request_never_opens_the_repository_or_the_evidence(game):
+    add(game)
+    run("add", plan_of(game), "--task", json.dumps({
+        "id": "sheet", "phase": "design", "role": "ui", "title": "sheet", "accept": ["a capture"],
+        "owns": [".forjia/sheet/"]}))
+    for path in (".git/config", ".forjia/sheet/a.json"):
+        write(game, path)
+    good_report(game, requests=[
+        {"task": "core-loop", "path": ".git/config", "change": "another remote"},
+        {"task": "core-loop", "path": ".forjia/plan.json", "change": "mark it done"},
+        {"path": ".git/config", "change": "to nobody"},
+        {"task": "sheet", "path": ".forjia/sheet/a.json", "change": "wider"}])
+    before = task(plan_of(game), "core-loop")
+    code, out = run("set", plan_of(game), "extra", "review")
+    assert code == 0 and out["data"]["requests_given"] == {"sheet": 1}, out
+    assert " ".join(out["warnings"]).count("no request may change .") == 3
+    assert task(plan_of(game), "core-loop") == before
+    assert "granted" not in task(plan_of(game), "sheet")
 
 
 def test_a_finished_task_is_never_granted_more(game):

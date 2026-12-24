@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 
 FINISHED = {"done", "skipped", "handoff"}  # a dependency on these is satisfied
+KEPT = (".git", ".forjia")
 
 
 class InputError(Exception):
@@ -26,6 +27,12 @@ def bad_owned(path: str) -> bool:
     flat = path.replace("\\", "/")
     return (flat.startswith("/") or re.match(r"[A-Za-z]:", flat) is not None
             or ".." in flat.split("/") or normal(flat) in (".", ""))
+
+
+def kept(path: str) -> bool:
+    """The repository's own data and the run's state and evidence: no grant or request opens them.
+    Windows ignores dots and spaces at the end of a name."""
+    return any(part.rstrip(". ") in KEPT for part in normal(path).split("/"))
 
 
 def overlaps(first: str, second: str) -> bool:
@@ -48,6 +55,9 @@ def grant(plan: dict, task: dict, path: str, why: str) -> bool:
     owned the path already."""
     if bad_owned(path):
         raise InputError(f"{path!r} must be a relative path inside the project")
+    if kept(path):
+        raise InputError(f"{path!r} is never granted: {' and '.join(KEPT)} hold the repository and "
+                         "the evidence of the run")
     if not why.strip():
         raise InputError("a grant needs its reason (--note): the judges read it")
     if not task["owns"]:

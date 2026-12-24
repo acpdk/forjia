@@ -43,12 +43,42 @@ def test_joining_keeps_every_check_path_and_skill_of_the_full_plan():
                 for name in (t["id"], *(p["id"] for p in t.get("parts", [])))}
         for task in full:
             mine = kept[task["id"]]
-            assert set(task["accept"]) <= set(mine["accept"]), task["id"]
+            lines = [a.partition("; the evidence covers every joined part")[0]
+                     for a in mine["accept"]]
+            assert {a.rstrip(".") for a in task["accept"]} <= {a.rstrip(".") for a in lines}
             assert set(task["skills"]) <= set(mine["skills"]), task["id"]
-            assert not mine["owns"] or all(orchestrate.task_gate.covers(mine["owns"], p)
-                                           for p in task["owns"]), task["id"]
+            assert all(gate.covers(mine["owns"], p) for p in task["owns"]), task["id"]
             assert mine["essential"] or not task["essential"], task["id"]
             assert mine.get("gate") == task.get("gate") or not task.get("gate")
+
+
+def test_the_parts_of_a_join_come_in_the_order_the_full_plan_needs():
+    for brief in jam_briefs():
+        full = {t["id"]: t for t in orchestrate.build_plan(brief, TEMPLATE, joined=False)["tasks"]}
+        for task in orchestrate.build_plan(brief, TEMPLATE)["tasks"]:
+            names = [p["id"] for p in task.get("parts", [])]
+            for place, name in enumerate(names):
+                assert not before(full, name) & set(names[place + 1:]), (task["id"], names)
+
+
+def test_a_check_that_several_parts_share_says_that_it_is_about_all_of_them():
+    screens = tasks_of(brief_of("jam-2d-web"))["screens"]
+    shared = [a for a in screens["accept"] if "every joined part: hud, menus" in a]
+    assert len(shared) == 1 and "check_code_size.py" in shared[0]
+    parts = [{"id": name, "accept": ["a capture.", "check_x.py exits 0", f"only {name}"]}
+             for name in ("one", "two")]
+    said = "; the evidence covers every joined part: one, two"
+    assert orchestrate.plan_join._accept(parts) == [
+        f"a capture{said}", f"check_x.py exits 0{said}", "only one", "only two"]
+    line = f"python <skills>/x/scripts/y.py docs/a.json exits 0{said}"
+    assert gate.commands(line) and gate.proves_all(line)  # the plan still runs it
+
+
+def test_a_part_that_may_change_every_scene_does_not_leave_the_task_without_paths():
+    owns = tasks_of(brief_of("jam-3d-web"))["integration"]["owns"]
+    for path in ("src/main/", "src/save/", "src/core/", "src/levels/level-01/", "src/characters/"):
+        assert gate.covers(owns, path), path
+    assert not gate.covers(owns, "docs/mechanics.json")
 
 
 def test_a_small_game_gets_a_short_plan_with_something_playable_early():

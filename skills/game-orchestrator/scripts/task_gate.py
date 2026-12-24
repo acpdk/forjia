@@ -31,6 +31,7 @@ from plan_schedule import (
     bad_owned,
     covers,
     grant,
+    kept,
     overlaps,
     unfinished,
 )
@@ -235,9 +236,9 @@ def changed_problems(task: dict, report: dict, root: Path) -> list[str]:
                          "file you removed goes in 'deleted'")
         relative = path.relative_to(root.resolve()).as_posix()
         if task["owns"] and not covers([*task["owns"], *LEDGERS, STATE], relative):
-            found.append(f"report: {raw} is not under the task's owned paths; undo it and ask "
-                         "for it in 'requests', unless the orchestrator approves it with "
-                         f"`grant PLAN {task['id']} {raw} --note WHY`")
+            found.append(f"report: {raw} is not under the task's owned paths; undo it" + (
+                "" if kept(relative) else " and ask for it in 'requests', unless the orchestrator "
+                f"approves it with `grant PLAN {task['id']} {raw} --note WHY`"))
     return found
 
 
@@ -408,7 +409,7 @@ def _path_of(row) -> str | None:
 
 def _free(plan: dict, path: str, target: dict, root: Path) -> bool:
     """A real path that no other unfinished task owns: its owner has finished, or it had none."""
-    return not bad_owned(path) and (root / path).exists() and not any(
+    return not bad_owned(path) and not kept(path) and (root / path).exists() and not any(
         overlaps(path, own) for t in plan["tasks"]
         if t is not target and t["status"] not in FINISHED for own in t["owns"])
 
@@ -432,6 +433,9 @@ def assign_requests(plan: dict, task: dict, report: dict, warnings: list[str],
         said = row if isinstance(row, str) else json.dumps(row, ensure_ascii=False)
         targets, lost = request_targets(plan, task, row)
         path = _path_of(row)
+        if path and kept(path):  # only its owner, whoever the request names
+            targets = [t for t in targets if covers(t["owns"], path)]
+            lost = lost if targets else [f"no request may change {path}"]
         if not targets and (heir := _heir(plan, task, path, root)):
             targets, lost = [heir], []
         warnings += [f"request reached no task ({why}): {said}" for why in lost]

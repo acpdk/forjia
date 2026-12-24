@@ -44,15 +44,57 @@ def _outer(paths: list[str]) -> list[str]:
     return [p for p in dict.fromkeys(paths) if p in kept]
 
 
-def _merged(row: dict, parts: list[dict]) -> dict:
+def _before(part: dict, by_id: dict[str, dict]) -> set[str]:
+    """Everything the full plan finishes before this part starts."""
+    found, left = set(), list(part["depends"])
+    while left:
+        name = left.pop()
+        if name in by_id and name not in found:
+            found.add(name)
+            left += by_id[name]["depends"]
+    return found
+
+
+def _in_order(parts: list[dict], by_id: dict[str, dict]) -> list[dict]:
+    """The parts as the full plan would do them; its row's order where nothing depends."""
+    left, done = list(parts), []
+    while left:
+        names = {p["id"] for p in left}
+        done.append(next((p for p in left if not names & _before(p, by_id)), left[0]))
+        left.remove(done[-1])
+    return done
+
+
+def _accept(parts: list[dict]) -> list[str]:
+    """Every check once. One that several parts ask for says that it is about all of them, so
+    evidence about the first never passes for the others."""
+    asked: dict[str, list[str]] = {}
+    for part in parts:
+        for line in dict.fromkeys(part["accept"]):
+            asked.setdefault(line, []).append(part["id"])
+    return [line if len(names) == 1 else
+            f"{line.rstrip('.')}; the evidence covers every joined part: {', '.join(names)}"
+            for line, names in asked.items()]
+
+
+def _owns(parts: list[dict], by_id: dict[str, dict]) -> list[str]:
+    """What the parts own. A part that owns nothing (the models put into every scene) changes what
+    the tasks before it built, so it brings their paths and the other parts keep theirs."""
+    built = [task for task in by_id.values() if task["phase"] not in ("setup", "design")]
+    return _outer([path for p in parts for path in p["owns"] or
+                   [own for t in built if t["id"] in _before(p, by_id) for own in t["owns"]]])
+
+
+def _merged(row: dict, parts: list[dict], by_id: dict[str, dict]) -> dict:
+    parts = _in_order(parts, by_id)
+
     def union(key: str) -> list[str]:
         return list(dict.fromkeys(value for part in parts for value in part[key]))
 
     gate = next((p["gate"] for p in parts if p.get("gate")), None)
-    alone = any(not p["owns"] for p in parts)  # one part may touch any file: so may the task
     return {"id": row["id"], "phase": row["phase"], "role": row["role"], "title": row["title"],
-            "skills": union("skills"), "owns": [] if alone else _outer(union("owns")),
-            "depends": union("depends"), "accept": union("accept"), "human": False,
+            "skills": union("skills"), "owns": _owns(parts, by_id),
+            "depends": union("depends"), "accept": _accept(parts), "human": False,
             "essential": any(p["essential"] for p in parts), "status": "todo", "attempts": 0,
             "notes": [], **({"gate": gate} if gate else {}),
             **({"long": True} if any(p.get("long") for p in parts) else {}),
@@ -68,7 +110,7 @@ def join(tasks: list[dict], rows: list[dict], phases: tuple[str, ...]) -> list[d
     for row in rows:
         parts = [by_id[name] for name in row["parts"] if name in by_id]
         if len(parts) > 1:
-            merged = _merged(row, parts)
+            merged = _merged(row, parts, by_id)
             where.update({p["id"]: merged for p in parts})
             first[id(merged)] = min(tasks.index(p) for p in parts)
     result = [t for t in tasks if t["id"] not in where]
