@@ -6,7 +6,8 @@ Reads an 8-bit, non-interlaced PNG (grayscale, RGB, gray+alpha or RGBA), the for
 - clipped highlights: share of pixels at 253 or above;
 - crushed shadows: share of pixels at 2 or below;
 - mean and median value (0-255) and the 5th/95th percentiles;
-- with --focus X,Y,W,H (fractions of the image), the mean value of that region against the
+- with --focus X,Y,W,H (left, top, width and height as fractions 0-1 of the image, not pixels),
+  the region it used in pixels and the mean value of that region against the
   rest, so a capture can show whether light pulls the eye to the goal.
 
 Pass when clipped and crushed shares stay under the limits and, if --min-focus-delta is given,
@@ -122,9 +123,10 @@ def parse_focus(text: str) -> tuple[float, float, float, float]:
     try:
         x, y, w, h = (float(v) for v in text.split(","))
     except ValueError as exc:
-        raise InputError("--focus takes X,Y,W,H as fractions, e.g. 0.4,0.3,0.2,0.3") from exc
+        raise InputError("--focus takes X,Y,W,H as fractions 0-1, e.g. 0.4,0.3,0.2,0.3") from exc
     if not (0 <= x < 1 and 0 <= y < 1 and 0 < w <= 1 - x and 0 < h <= 1 - y):
-        raise InputError("--focus must lie inside the image (fractions between 0 and 1)")
+        raise InputError("--focus must lie inside the image: X,Y,W,H are fractions of it "
+                         "between 0 and 1, not pixels")
     return x, y, w, h
 
 
@@ -147,6 +149,7 @@ def analyse(width: int, height: int, luma: list[int], focus: str | None) -> dict
         total_inside = sum(inside)
         rest = count - len(inside)
         outside_mean = (sum(luma) - total_inside) / rest if rest else 0.0
+        report["focus"] = {"fractions": [fx, fy, fw, fh], "pixels": [x0, y0, x1 - x0, y1 - y0]}
         report["focus_mean"] = round(total_inside / len(inside), 1)
         report["rest_mean"] = round(outside_mean, 1)
         report["focus_delta"] = round(report["focus_mean"] - outside_mean, 1)
@@ -172,7 +175,8 @@ def main(argv: list[str] | None = None) -> int:
                                      epilog="Exit codes: 0 pass, 1 problems found, 2 bad input.")
     parser.add_argument("png", help="8-bit PNG capture")
     parser.add_argument("--out", help="write a grayscale copy here (the squint test image)")
-    parser.add_argument("--focus", help="X,Y,W,H fractions of the region the eye should go to")
+    parser.add_argument("--focus", help="X,Y,W,H of the region the eye should go to: left, top, "
+                        "width and height as fractions 0-1 of the image, not pixels")
     parser.add_argument("--min-focus-delta", type=float,
                         help="minimum |focus mean - rest mean| in values (0-255)")
     parser.add_argument("--max-clipped", type=float, default=2.0,

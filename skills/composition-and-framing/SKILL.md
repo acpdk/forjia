@@ -75,7 +75,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    their background; the HUD sits in negative space, not on the focal point.
 8. **Capture and check**: `forjia engine capture --scene SCENE --camera CAMERA --out view.png`,
    then `python scripts/focal_check.py view.png --focus X,Y,W,H --out view-check.png` with the
-   focus box on the intended focal point. Fix until it passes.
+   focus box on the intended focal point (left, top, width, height as fractions 0-1 of the image). Fix until it passes.
 9. **Frame for every aspect ratio** in `targets` (16:9, 16:10, 21:9, phones): keep the focal
    point and HUD inside the safe area of all of them.
 10. **Key art and screenshots**: choose with the screenshots card, frame with steps 3 to 7, hide

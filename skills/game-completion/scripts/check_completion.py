@@ -161,6 +161,14 @@ def genre_skills(words: str) -> list[str]:
     return skills
 
 
+def how_to_research(words: str, need: int) -> str:
+    return (f"no list for the genre {words!r}, so research it: find at least three shipped games "
+            "that players call by that name (store tags, reviews, design-lessons), note what all "
+            "of them have and what players miss when it is absent, and write at least "
+            f"{need} of those as pieces, each with 'how' this game has it and 'from', the shipped "
+            "game that shows it")
+
+
 def expected_pieces(words: str) -> dict[str, dict]:
     table = genre_table()
     pieces: dict[str, dict] = {}
@@ -297,9 +305,7 @@ def piece_problems(contract: dict, want: dict) -> list[str]:
         need = MIN_OWN_PIECES[want["scope"]]
         own = [p for p in pieces if p.get("id") in built and text(p.get("from"))]
         if len(own) < need:
-            problems.append(f"pieces: genre {want['genre']!r} has no list, so write your own: at "
-                            f"least {need} pieces players expect, each with 'how' and 'from' "
-                            "(the shipped game that shows it)")
+            problems.append(f"pieces: {how_to_research(want['genre'], need)}")
     elif not built:
         problems.append("pieces: no piece is built")
     return problems
@@ -461,7 +467,7 @@ def run(args) -> tuple[bool, str, dict]:
         found = genres_of(args.genre)
         pieces = list(expected_pieces(args.genre).values())
         summary = f"{', '.join(found)}: {len(pieces)} pieces." if found else (
-            f"No list for {args.genre!r}: write your own pieces, each with 'from'.")
+            f"Not a failure: {how_to_research(args.genre, MIN_OWN_PIECES['indie'])}.")
         return True, summary, {"genres": found, "skills": genre_skills(args.genre),
                                "pieces": pieces}
     root = Path(args.root).resolve()

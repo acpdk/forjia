@@ -58,8 +58,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    is small. The table in [deliverables](references/deliverables.md) maps words to kinds. Never
    lower a full game to a demo because time or context runs short.
 2. **List the genre's pieces.** `python scripts/check_completion.py pieces "GENRE"` takes any
-   wording and mixes ("roguelike deckbuilder"). With no list for the genre, name shipped games
-   that define it and write the pieces players expect from them, each with `from`.
+   wording and mixes. A genre with no list is no failure: the command says how to research its pieces,
+   and you write them, each with `from`.
 3. **Write the contract.** Copy [the blank contract](assets/completion.json) to `docs/completion.json`
    and fill it as [the contract format](references/contract-format.md) says. Full game and demo:
    arc, win, lose, endings and what comes after. Tech demo and prototype: `shows`.
@@ -72,10 +72,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    the first thing cut.
 7. **Log it.** The game logs `ending`, `piece` and `shown` through the bot hooks
    (`playthrough-bot`), at the moment the player sees each one.
-8. **Prove it.** Write the route whose `level` is `game`, from the title to the state after the
-   ending; its `goal` is that last state with `"goal_at": "end"`. Run it with `forjia play run`,
+8. **Prove it.** Write `docs/levels/routes/game.json`, the route whose `level` is `game`, from the
+   title to the state after the ending (`integration` owns it in a run); its `goal` is that last state with `"goal_at": "end"`. Run it with `forjia play run`,
    plus one run that loses, then `python scripts/check_completion.py play --root .`. Several
-   endings need one route each.
+   endings need one route each, in `docs/levels/routes/game/`.
 9. **Look at it.** A fresh reviewer watches the captures of the opening, the climax and the
    ending and answers: does it read as an end, and does the middle lead to it?
 
@@ -124,7 +124,7 @@ The delivery gate (`release-checklist`) and `forjia flow` rerun the second check
 ## Resources
 
 - `scripts/check_completion.py`: the contract and play checks, and the genre lists; `--help`.
-- `assets/completion.json`: a filled contract for a small roguelike with a story.
+- `assets/completion.json`: the blank contract to copy at step 3.
 - `assets/genre-pieces.json`: the pieces of 33 genres; read through `pieces`.
 - `references/deliverables.md`: read at step 1, to tell the four kinds apart.
 - `references/contract-format.md`: read at step 3, when filling the contract.

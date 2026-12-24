@@ -47,6 +47,7 @@ def test_mid_grey_with_bright_goal_passes(tmp_path):
                     "--min-focus-delta", "20", "--out", gray)
     assert code == 0, out
     assert out["data"]["focus_mean"] == 200.0
+    assert out["data"]["focus"] == {"fractions": [0.4, 0.4, 0.2, 0.2], "pixels": [4, 4, 2, 2]}
     assert gray.read_bytes().startswith(b"\x89PNG")
     code, again = run(gray)
     assert again["data"]["mean"] == out["data"]["mean"]
@@ -67,3 +68,5 @@ def test_bad_input_exits_2(tmp_path):
     assert run(bad)[0] == 2
     rows = [[(1, 1, 1)] * 2] * 2
     assert run(png(tmp_path / "c.png", rows), "--focus", "2,2,1,1")[0] == 2
+    code, out = run(png(tmp_path / "c.png", rows), "--focus", "10,10,40,40")
+    assert code == 2 and "fractions" in out["summary"] and "not pixels" in out["summary"]
