@@ -73,6 +73,10 @@ todo ──► doing ──► review ──► done
   `accept` from every judge in this round (`verdict`) and the same commands to pass, with the
   ones that read a judge's scores. A check whose tool is missing on this computer is a warning.
   `verify ID` prints what is left.
+- **Requests.** `review` copies each row of the report's `requests` (`{"task", "path", "change"}`)
+  to the notes of the `todo` task it names, else of the one that owns its path
+  (`data.requests_given`). One that names a role, a finished or running task, or nothing is a
+  warning: it needs its own task (`add`).
 - `done` takes its note from the verdicts, and `todo` from their fixes, when you give none.
 - A task that loads `game-code-quality` goes from `doing` to `review` only when
   `check_code_size.py` passes on its owned files, or on the whole project when it owns none or

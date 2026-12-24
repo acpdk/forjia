@@ -21,14 +21,15 @@ bible does not need it. The decision cards are in `SKILL.md`.
 1. **Read the soul.** Load the brief's `soul`. Guided and missing: ask the cards above. Follow
    [methods](methods.md) for the seed, emotion and rule. `.forjia/soul/ideas.json` must hold the
    idea and its choice; when it does not, follow [finding the idea](ideas.md) first.
-2. **Push past the obvious.** For premise, protagonist, mechanic, palette, music and title,
-   write the five obvious options, discard them, choose from beyond them and explain the choice
+2. **Push past the obvious.** For premise, protagonist, mechanic, palette, music and title, and the
+   ending of a game with a story (`content.narrative`), write the five obvious options, discard them, choose from beyond them and explain the choice
    from the seed. Save as `.forjia/soul/obvious.json` ([blank](../assets/obvious.json)) with your
    name in `author`, leave the judge's fields empty and run
    `python scripts/check_soul.py obvious .forjia/soul/obvious.json`.
    Another agent judges: in a run the guardian of `soul-bible`, in its review; in a guided game a
-   fresh agent, before step 3. Before it reads the choices it writes its own five obvious options
-   per decision (`fresh`). Then it fills `nearest`, the option of either list closest in meaning,
+   fresh agent, before step 3. Before it reads the choices or the author's report it writes its own
+   five obvious options per decision in `.forjia/evidence/soul-bible/guardian/blind.md`, then copies
+   them to `fresh`. Then it fills `nearest`, the option of either list closest in meaning,
    whether it is the same idea in other words, and the difference, signs `judge` and runs the same
    command with `--judged`. A choice you change later loses its `fresh`, `nearest` and `judge`.
 3. **Write the style bible.** Copy [the template](../assets/style-bible.md) to
@@ -69,7 +70,7 @@ bible does not need it. The decision cards are in `SKILL.md`.
 | Item | Default | Source |
 |---|---|---|
 | Obvious options discarded per key decision | 5 | common practice |
-| Key decisions | premise, protagonist, mechanic, palette, music, title | common practice |
+| Key decisions | premise, protagonist, mechanic, palette, music, title; ending when there is a story | common practice |
 | References outside games | at least 4, from at least 3 media | common practice |
 | Neighbours named | at least 3 | common practice |
 | Palette | 4 to 8 colours; never all below 0.2 HSV saturation | common practice |

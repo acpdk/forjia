@@ -34,7 +34,9 @@ look at the captures. For a task that writes dialogue, story scenes, quests or g
 fresh narrative reviewer (`narrative-review`): run `narrative_review.py prepare` on its tables,
 score every dimension in `.forjia/narrative/review.json` against the rubric with line ids as
 evidence, and run `verdict` and `play`; writing that only passes the format checks scores 2 at
-most, and a dimension under the floor is a `fix`. For the `mechanics`, `core-loop`, `fun-gate`,
+most, and a dimension under the floor is a `fix`. For `mechanics`, judge the design on paper: no code exists yet, so ask for no bot
+log, capture or play score, and open `docs/core-loop.json` and `docs/mechanics.json` to see that
+each reason, choice and answer is one a player could meet. For the `core-loop`, `fun-gate`,
 `polish` and `final-review` tasks, you are the fresh fun reviewer (`fun-review`): check
 `docs/core-loop.json` with `fun_review.py loop`, run `fun_review.py play` on the task's bot logs
 with `--out .forjia/fun/review.json`, watch the captures, write your role in `reviewer` and score
@@ -43,7 +45,8 @@ only runs without errors scores 2 at most, and a failed play rule or a dimension
 floor is a `fix`. In every task, work that breaks an answer of `docs/design-review.json` is a
 `fix`, and for `mechanics` so is an answer the design does not carry out. In a first delivery (`delivery: playable` in the plan) judge complete and
 playable: a flaw outside the `accept` list that does not stop play is a note for the polish
-round, never a `fix`. Change nothing else. Answer as JSON, and nothing else:
+round, never a `fix`. Change nothing else: write only the review files named here, and anything of
+your own under `.forjia/evidence/<task id>/reviewer/`. Answer as JSON, and nothing else:
 
 ```json
 {"task": "level-03", "verdict": "accept",

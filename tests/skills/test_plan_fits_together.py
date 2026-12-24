@@ -285,3 +285,25 @@ def test_every_script_a_skill_names_exists():
                     and not (ROOT / "scripts" / m[2]).is_file():
                 wrong.append(f"{path.relative_to(ROOT)}: {m[0]}")
     assert not wrong, wrong
+
+
+def test_a_task_waits_for_the_plans_its_checks_read_and_names_only_its_own_engine():
+    brief = brief_of("jam-3d-web")
+    for engine in ENGINES:
+        tasks = tasks_of({**brief, "engine": engine})
+        assert "platform-plan" in tasks["art-direction"]["depends"]
+        harness = " ".join(tasks["playtest-harness"]["accept"])
+        assert ("bridge files" in harness) is (engine in ("unity", "unreal")), engine
+        # The first run of the plan's own check, not a line a reader has to believe.
+        checks = [c for a in tasks["mechanics"]["accept"] for c in
+                  orchestrate.task_gate.commands(a)]
+        assert any("check_mechanics.py" in c[0] and "--platform" in c for c in checks)
+
+
+def test_the_judges_of_a_design_ask_for_nothing_that_cannot_exist():
+    roles = (SKILLS / "game-orchestrator/references/roles.md").read_text(encoding="utf-8")
+    reviewer = roles.split("## reviewer")[1].split("## guardian")[0]
+    played = re.search(r"For the ([^.]*?) tasks, you are the fresh fun reviewer", reviewer)[1]
+    assert "mechanics" not in played
+    guardian = " ".join(roles.split("## guardian")[1].split())
+    assert guardian.index("blind.md") < guardian.index("read the worker's report")

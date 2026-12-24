@@ -15,7 +15,8 @@ the guide wins.
 
 1. Read `game.yaml`, `.forjia/brief.json`, `.forjia/decisions.json` and the order. Notes
    from an earlier review are the fix list: do those first, each from its root
-   cause (ask "why" until the answer is something you can change), never by hiding the symptom.
+   cause (ask "why" until the answer is something you can change), never by hiding the symptom. A
+   note `request from <task>` is a change another task needs from yours: do it with your work.
    Before any creative
    choice (a name, a line, a shape, a colour, a sound, a level idea), read `docs/style-bible.md`
    and the brief's `soul`, write down your first idea, and use a later one that the seed
@@ -27,7 +28,8 @@ the guide wins.
    sizes, session and level length, budgets, every resolution): a phone profile is designed for
    thumbs, short sessions and the phone's limits, never the PC version made smaller
    (`platform-profile`).
-2. Load the order's skills, in order, and follow their workflows. A skill your skill tool
+2. Load the order's skills, in order, and follow their workflows; when a review sent the task
+   back, load only what its fixes need. A skill your skill tool
    does not list, or lists without a description, is still installed: read its `SKILL.md`
    with `skill_read` on the `forjia` MCP server, or from the folder that holds the
    `game-orchestrator` skill. The skills of engines other than three.js are never listed; when
@@ -39,7 +41,8 @@ the guide wins.
    `docs/licences/`, `art-source/free/` (downloads), `THIRD_PARTY_NOTICES.md` and `docs/debt.md`.
    Append your own rows or files and never rewrite another's, because other workers add theirs at
    the same time. A change you need elsewhere (a shared scene, project settings, another
-   task's folder) goes in your report under `requests`; the orchestrator assigns it. Write bot
+   task's folder) goes in your report under `requests`, with the id of the plan's
+   unfinished `task` that owns it: the plan copies it to that task's notes. A role name reaches nobody. Write bot
    logs to `.forjia/bot-runs/<task id>/`. Write every file, comment, name and report in English,
    for an agent to read; only text the player sees follows the game's languages (`localization`).
 4. Run every check in `accept` and each loaded skill's review gate. Save the artifacts (logs,

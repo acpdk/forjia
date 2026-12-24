@@ -463,6 +463,9 @@ def applies(when: dict, brief: dict) -> bool:
         if key == "scope_at_least":
             if scope_index(brief["scope"]) < scope_index(value):
                 return False
+        elif key == "engine":
+            if brief["engine"] not in value:
+                return False
         elif key == "dims":
             if brief["dims"] not in value:
                 return False
@@ -1355,6 +1358,8 @@ def run(args) -> int:
             task.pop("verdicts", None)  # a verdict counts for one round
             data["decisions_recorded"] = task_gate.record_decisions(root, report)
             data["requests"] = report.get("requests", [])
+            data["requests_given"], lost = task_gate.assign_requests(plan, task, report)
+            notices += lost
         save_plan(plan_path, plan)
         if checked and args.status == "doing":
             task_gate.drop_report(root, args.id)

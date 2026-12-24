@@ -805,3 +805,36 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 ## G81. The three.js skill teaches only asset names that the naming check accepts
 
 - Test: tests/skills/test_skill_asset_conventions.py::test_the_default_engine_teaches_names_the_checker_accepts
+
+## G82. A phone browser game is planned, sized and played on the page its browser leaves, on a phone 360 dp wide
+
+- Test: tests/test_play_touch.py::test_a_browser_game_opens_on_the_screen_of_its_profile
+- Test: tests/skills/test_platform_profile_check_platform.py::test_a_phone_browser_game_plans_the_page_between_the_bars
+- Test: tests/skills/test_platform_profile_check_platform.py::test_sizes_are_judged_on_a_narrow_phone
+- Test: tests/skills/test_platform_profile_check_platform.py::test_a_grid_of_adjacent_cells_is_one_control
+- Test: tests/skills/test_platform_profile_check_platform.py::test_the_blank_plan_never_passes
+
+## G83. A visual review can be committed: it holds no path of the computer, and its sheets stay out of Git
+
+- Test: tests/test_play.py::test_a_visual_review_is_committed_without_paths_of_the_computer
+- Test: tests/test_threejs.py::test_a_new_project_commits_its_plan_and_not_what_a_command_makes_again
+
+## G84. A design is judged on what can exist before code, and each design file holds what the next one reads
+
+- Test: tests/skills/test_plan_fits_together.py::test_a_task_waits_for_the_plans_its_checks_read_and_names_only_its_own_engine
+- Test: tests/skills/test_plan_fits_together.py::test_the_judges_of_a_design_ask_for_nothing_that_cannot_exist
+- Test: tests/skills/test_mechanics_design_check_mechanics.py::test_every_change_of_the_platform_plan_has_its_values
+- Test: tests/skills/test_design_pillars_check_pillars.py::test_every_pillar_has_its_own_id
+- Test: tests/skills/test_design_pillars_check_pillars.py::test_the_core_loop_has_three_to_five_steps_of_its_own
+- Test: tests/skills/test_game_soul_check_soul.py::test_a_game_with_a_story_decides_its_ending
+- Not tested: that a guardian really writes its blind list before it opens the report; the order is only in its brief
+
+## G85. A request of one task reaches the task that waits for it or is named as lost, and a fix round asks only for the fixes
+
+- Test: tests/skills/test_task_gate.py::test_a_request_reaches_the_notes_of_the_task_that_waits_for_it
+- Test: tests/skills/test_task_gate.py::test_a_fix_round_loads_only_the_skills_its_fixes_need
+
+## G86. A route may start on a title screen, and its log is read by the fun gate without false problems
+
+- Test: tests/test_play.py::test_a_route_leaves_the_title_before_the_bot_learns_to_walk
+- Test: tests/skills/test_find_the_fun_bot_mode.py::test_the_events_of_other_tools_are_counted_and_not_called_problems

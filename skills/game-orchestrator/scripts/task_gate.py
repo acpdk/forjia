@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 from code_gate import CODE_SKILL
-from plan_schedule import InputError, normal
+from plan_schedule import FINISHED, InputError, normal
 
 SKILLS = Path(__file__).resolve().parents[2]
 REPORTS = ".forjia/reports"
@@ -291,6 +291,47 @@ def record_decisions(root: Path, report: dict) -> int:
                         encoding="utf-8")
         temp.replace(path)
     return len(new)
+
+
+def request_target(plan: dict, task: dict, row) -> tuple[dict | None, str]:
+    """The waiting task a request goes to, or None and why it reaches nobody: the task it names,
+    else the one that owns the path it names."""
+    named, path = (row.get("task"), row.get("path")) if isinstance(row, dict) else (None, None)
+    others = [t for t in plan["tasks"] if t is not task and t.get("role") != "orchestrator"]
+    if isinstance(named, str) and named.strip():
+        found = [t for t in others if t["id"] == named.strip()]
+        why = f"no task {named.strip()!r} in the plan"
+    elif isinstance(path, str) and path.strip():
+        found = [t for t in others if _under(path, t["owns"])]
+        why = f"no other task owns {path}"
+    else:
+        return None, "it names no task and no path"
+    waiting = [t for t in found if t["status"] == "todo"]
+    if waiting:
+        return waiting[0], ""
+    busy = [t for t in found if t["status"] not in FINISHED] or found[-1:]
+    return None, f"{busy[0]['id']} is {busy[0]['status']}" if busy else why
+
+
+def assign_requests(plan: dict, task: dict, report: dict) -> tuple[dict[str, int], list[str]]:
+    """Copy each request to the notes of the task that waits for it. Returns how many each task
+    got, and the requests that reached nobody, which the orchestrator turns into tasks."""
+    rows = report.get("requests", [])
+    given, lost = {}, []
+    for row in rows if isinstance(rows, list) else [rows]:
+        said = row if isinstance(row, str) else json.dumps(row, ensure_ascii=False)
+        target, why = request_target(plan, task, row)
+        if target is None:
+            lost.append(f"request reached no task ({why}): {said}")
+            continue
+        note = f"request from {task['id']}: " + ": ".join(
+            str(row[k]) for k in ("path", "change") if row.get(k))
+        if not row.get("change"):
+            note = f"request from {task['id']}: {said}"
+        if note not in target["notes"]:
+            target["notes"].append(note)
+        given[target["id"]] = given.get(target["id"], 0) + 1
+    return given, lost
 
 
 # ---------------------------------------------------------------- the judges

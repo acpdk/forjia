@@ -25,6 +25,10 @@ HOW = {
         "Do the steps below in order, one at a time. Finish and save one before you start the "
         "next. Do not skip, join or add steps. Where a skill gives a number, use that number."],
 }
+FIX_ROUND = [
+    "A review sent this task back. The work that passed stays as it is: do only the fixes the notes "
+    "list, each from its cause. Load a skill only when a fix needs it, and read the part the fix "
+    "is about; do not follow any skill's workflow from the start again."]
 
 
 def dispatch(tasks: list[dict]) -> str | None:
@@ -47,7 +51,8 @@ def order(task: dict, guide: str, why: str, plan_path: str) -> str:
              "Owned paths: " + (", ".join(f"`{p}`" for p in task["owns"]) or
                                 "none: you run alone and may change any file"),
              "Skills: " + (", ".join(f"`{s}`" for s in task["skills"]) or "none"), ""]
-    lines += [*HOW[guide], ""]
+    lines += [*(FIX_ROUND if task["attempts"] else []),
+              *(HOW[guide] if guide == "closed" or not task["attempts"] else []), ""]
     if task["notes"]:
         lines += ["## Notes, oldest first", "",
                   *[f"- {line}" for note in task["notes"] for line in note.splitlines()], ""]
@@ -83,10 +88,12 @@ def steps(task: dict, plan_path: str) -> list[str]:
     result = ["Read `game.yaml`, `.forjia/brief.json` and `.forjia/decisions.json`, then "
               "`docs/style-bible.md` and `docs/platform.json` when they exist."]
     if task["attempts"]:
-        result.append("Do every fix the notes list, one by one, before anything else. For each, "
-                      "write down its cause first.")
-    result += [f"Load the skill `{skill}`. Do its Workflow step by step for this task, then its "
-               "Review gate." for skill in task["skills"]]
+        result.append("Do every fix the notes list, one by one. For each, write down its cause "
+                      "first and load only the skills that fix needs.")
+        result.append("Run again the review gate of each skill those fixes touch, and no other.")
+    else:
+        result += [f"Load the skill `{skill}`. Do its Workflow step by step for this task, then "
+                   "its Review gate." for skill in task["skills"]]
     result += [f"Prove accept {n}: do what it says and save the log, capture or report as a file "
                f"under `.forjia/evidence/{task['id']}/`." for n in task_gate.manual(task)]
     result += ["Write the report below.",
@@ -111,4 +118,8 @@ def report(task: dict, plan_path: str) -> list[str]:
     return ["## Report", "",
             f"Write `{task_gate.REPORTS}/{task['id']}.json` in this shape, then run "
             f"`{verify(task, plan_path)}` until it exits 0:", "",
-            "```json", json.dumps(shape, indent=1), "```"]
+            "```json", json.dumps(shape, indent=1), "```", "",
+            'Each `requests` row is `{"task": "", "path": "", "change": ""}`: a change another '
+            "task has to make. `task` is the id of a task of the plan that is not finished "
+            "(`orchestrate.py status`), and the plan copies the row to its notes; leave it empty "
+            "when none fits. A role is not a task."]

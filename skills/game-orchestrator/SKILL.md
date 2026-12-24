@@ -129,14 +129,15 @@ recommended option and records with `"auto": true` (`decision-cards`).
    last round in [roles](references/roles.md), Models).
 5. **Verify.** `set ID review`. The plan checks the worker's report, the owned paths, the
    evidence, the code size and every `accept` command it can run; it records the decisions and
-   prints the `requests`, which you turn into new tasks (`orchestrate.py add`). When it
+   copies each request to the notes of the waiting task it names. A warning lists every request
+   that reached no task: `orchestrate.py add` one for it, or drop it with your reason. When it
    refuses, the task stays `doing`: send the printed problems to the same worker. Read its
    warnings: a file changed outside the task's paths belongs to another running task or to the
    person, or goes back.
 6. **Review.** Start a fresh `game-reviewer` subagent (never the worker that built it) with the task, the
    report and the changed paths. For a designer, artist, audio or ui task, and for
-   `soul-review`, also start a fresh `game-guardian` with the same inputs, in the same message
-   so both judge at once. Go back to step 3 while they judge. Record each answer as it came:
+   `soul-review`, also start a fresh `game-guardian` in the same message, so both judge at
+   once; give it only the task id, because it opens the report and the files after its own list. Go back to step 3 while they judge. Record each answer as it came:
    `orchestrate.py verdict PLAN ID --by reviewer` (or `guardian`) with its JSON on stdin. Never
    write a verdict yourself. Add each cliché id in the guardian's `allowed` to the bible's
    "Allowed on purpose" section with its reason. The command names the next step: `set ID done`,

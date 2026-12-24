@@ -8,10 +8,10 @@ from test_game_orchestrator import BRIEFS, brief_of, init, load, run
 RULES = "game-code-quality"
 
 
-def put(plan, tid, status):
+def put(plan, tid, status, **fields):
     """Set a task's status in the file, without walking the state machine."""
     data = load(plan)
-    next(t for t in data["tasks"] if t["id"] == tid)["status"] = status
+    next(t for t in data["tasks"] if t["id"] == tid).update(status=status, **fields)
     plan.write_text(json.dumps(data), encoding="utf-8")
 
 

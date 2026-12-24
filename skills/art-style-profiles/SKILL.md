@@ -95,7 +95,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    test keeps the game apart from.
 5. **Style test render.** Build one small scene with the player, one enemy or prop, the ground
    and the HUD, in the target engine, at the base resolution of each device. Capture it with
-   `forjia engine capture --scene SCENE --camera CAMERA --out style-test.png`.
+   `forjia engine capture --scene SCENE --camera CAMERA --out style-test.png`. Before the project
+   has a scene (the `art-direction` task, which owns none), render or compose the same content with
+   the art tools at those resolutions; the art tasks repeat the check on engine captures.
    Make it a place, not a row of models: land with levels, one landmark, air, dressing. Low poly,
    cartoon and toon follow [stylised scenes](references/stylized-scenes.md); voxel, papercraft, watercolour, hand-painted
    and anime add [material scenes](references/material-scenes.md); 2D styles follow step

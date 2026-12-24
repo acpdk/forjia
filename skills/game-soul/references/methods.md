@@ -47,13 +47,15 @@ move" (*SUPERHOT*), "the rules are blocks you can push" (*Baba Is You*).
 
 ## Past the five obvious options
 
-For each key decision (premise, protagonist, mechanic, palette, music, title):
+For each key decision (premise, protagonist, mechanic, palette, music, title, and ending when there
+is a story):
 
 1. Write the five options anyone would think of first for this pitch and genre.
 2. Discard all five. They go in `.forjia/soul/obvious.json` under `obvious`.
 3. Ask: what would only this person, with this seed, choose? Write three answers.
 4. Pick the one that best serves the core emotion and the odd rule. Write the `seed_link`.
-5. An agent that did not choose writes its own five options before it sees the choice (`fresh`),
+5. An agent that did not choose writes its own five options in a file of its own before it sees the choice or
+   the author's report, then copies them to `fresh`,
    then compares the choice with the obvious option of either list closest in meaning (`nearest`).
    The same idea in other words is not a new one, and counting shared words does not see it.
 6. Check: `check_soul.py obvious`; after the judge, with `--judged`.
@@ -100,7 +102,9 @@ first level, a busy moment, the ending), one text excerpt and one music clip:
 
 ## The guardian's verdict
 
-The guardian is a fresh agent that did not build the task and changes nothing. It reads the task
+The guardian is a fresh agent that did not build the task and changes nothing of it. It writes its
+own first ideas for the task before it opens anything the worker wrote
+(`.forjia/evidence/<task id>/guardian/blind.md`). Then it reads the task
 report, the style bible, the brief's soul and the changed files, and answers `accept` or `fix`.
 A task is a `fix` when any of these is true, even if its acceptance checks passed:
 

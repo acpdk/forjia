@@ -85,6 +85,7 @@ def test_a_task_reaches_review_only_with_a_true_report(game):
     code, out = run("set", plan_of(game), "extra", "review")
     assert code == 0, out
     assert out["data"]["requests"] == [{"path": "src/main.js", "change": "load extra"}]
+    assert out["data"]["requests_given"] == {"core-loop": 1}  # it owns src/main.js
     log = json.loads((game / ".forjia/decisions.json").read_text(encoding="utf-8"))
     assert log[0]["auto"] is True and log[0]["date"] and log[0]["choice"] == "Quiet"
 
@@ -118,6 +119,33 @@ def test_the_plan_runs_the_accept_commands_itself(game):
     code, out = run("set", plan_of(game), "extra", "review")
     assert code == 1 and any("check_debt.py extra/debt.md exits" in p
                              for p in out["data"]["problems"]), out
+
+
+def test_a_request_reaches_the_notes_of_the_task_that_waits_for_it(game):
+    add(game)
+    run("add", plan_of(game), "--task", json.dumps({
+        "id": "owner", "phase": "design", "role": "ui", "title": "Owner", "owns": ["screens/"],
+        "accept": ["a capture"]}))
+    good_report(game, requests=[
+        {"task": "owner", "path": "screens/a.js", "change": "move the button"},
+        {"path": "screens/b.js", "change": "wider"},
+        {"task": "ui", "change": "a role is not a task"}, "just words"])
+    code, out = run("set", plan_of(game), "extra", "review")
+    assert code == 0 and out["data"]["requests_given"] == {"owner": 2}
+    assert task(plan_of(game), "owner")["notes"] == [
+        "request from extra: screens/a.js: move the button",
+        "request from extra: screens/b.js: wider"]
+    lost = [w for w in out["warnings"] if w.startswith("request reached no task")]
+    assert "no task 'ui'" in lost[0] and "just words" in lost[1] and len(lost) == 2
+    order = run("order", plan_of(game), "owner", "--tier", "fast")[1]["data"]["order"]
+    assert "request from extra: screens/a.js" in order
+    # The second round asks the same: nothing is copied twice, and a running task is named.
+    for status in ("todo", "doing"):
+        put(plan_of(game), "extra", "doing")
+        put(plan_of(game), "owner", status)
+        out = run("set", plan_of(game), "extra", "review")[1]
+        assert len(task(plan_of(game), "owner")["notes"]) == 2
+    assert "(owner is doing)" in " ".join(out["warnings"])
 
 
 def test_an_old_report_never_passes_a_new_round(game):
@@ -272,6 +300,15 @@ def test_every_guide_gives_the_same_task_checks_and_report(game):
     places = [steps.index(f"Load the skill `{s}`") for s in job["skills"]]
     assert places == sorted(places)
     assert "## Steps" not in texts["open"] and "## Steps" not in texts["standard"]
+
+
+@pytest.mark.parametrize("tier", ["strong", "fast", "cheap"])
+def test_a_fix_round_loads_only_the_skills_its_fixes_need(game, tier):
+    put(plan_of(game), "core-loop", "todo", attempts=1, notes=["reviewer: the jump is late"])
+    text = run("order", plan_of(game), "core-loop", "--tier", tier)[1]["data"]["order"]
+    assert "Load a skill only when a fix needs it" in text and "the jump is late" in text
+    assert "Load the skill `" not in text and "Load the skills in order" not in text
+    assert '"cause"' in text and "## Accept" in text
 
 
 def test_a_work_order_names_scripts_by_a_path_that_can_be_pasted():
