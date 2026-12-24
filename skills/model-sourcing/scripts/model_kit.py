@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Build almost any object, creature or vehicle as a .glb from a JSON list of parts.
 
-  python model_kit.py list                                 ready recipes, shapes and rigs
-  python model_kit.py recipe spider --out art-source/spider/spider.json
+  python model_kit.py list                                 neutral bases, shapes and rigs
+  python model_kit.py recipe many-legs --out art-source/<id>/<id>.json
   python model_kit.py build art-source/spider/spider.json --out creatures/spider/spider.glb \
       --bible docs/style-bible.md --height 0.8
   python model_kit.py joints art-source/knight/knight.json  joint names and positions
   python model_preview.py creatures/spider/spider.glb --out spider.png --clips
 
-Start from the nearest recipe, change its parts and colours to the game's own design, build,
+Start from the base of the rig, build the game's own design in place of its grey masses, build,
 look at the preview, repeat. The spec format (shapes, colours, joints, clips) is in
 references/model-kit-spec.md. The .glb is glTF 2.0 like make_model.py's: one mesh, Y up, front
 +Z, metres, origin at the feet, clips by rig. The stylised finish (default) has one material with
@@ -673,11 +673,11 @@ def parser() -> argparse.ArgumentParser:
                          help="stylised (flat palette colours) or realistic (PBR materials)")
         cmd.add_argument("--palette", help='"#rrggbb,..." in the order ' + ", ".join(base.ROLES))
         cmd.add_argument("--bible", help="docs/style-bible.md, for its ## Palette")
-    copy = sub_.add_parser("recipe", help="copy a ready spec to start from")
+    copy = sub_.add_parser("recipe", help="copy the neutral base of a rig, with no design")
     copy.add_argument("recipe")
     copy.add_argument("--out", help="where to write it (default: print it)")
     copy.add_argument("--force", action="store_true", help="overwrite --out")
-    for cmd in (one, joints, copy, sub_.add_parser("list", help="recipes, shapes and rigs")):
+    for cmd in (one, joints, copy, sub_.add_parser("list", help="bases, shapes and rigs")):
         cmd.add_argument("--json", action="store_true")
     return p
 

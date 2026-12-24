@@ -1,0 +1,13 @@
+{"name": "Hinged",
+ "about": "Something that opens: a body, a part on a hinge joint, and the clips open and close. The design is yours.",
+ "height": 0.6,
+ "palette": {"main": "#8c8c94", "dark": "#4a4a52"},
+ "joints": {
+  "root": [0, 0, 0],
+  "hinge": {"at": [0, 0.4, -0.25], "parent": "root"}},
+ "parts": [
+  {"note": "body", "shape": "box", "colour": "main", "size": [0.8, 0.4, 0.5], "at": [0, 0.2, 0]},
+  {"note": "part that turns", "shape": "box", "colour": "main+", "joint": "hinge", "size": [0.8, 0.15, 0.5], "at": [0, 0.47, 0]}],
+ "clips": {
+  "open": {"length": 0.8, "rot": {"hinge": [[0, 0, 0, 0], [0.15, 4, 0, 0], [0.7, -112, 0, 0], [0.85, -102, 0, 0], [1, -106, 0, 0]]}},
+  "close": {"length": 0.5, "rot": {"hinge": [[0, -106, 0, 0], [0.7, 0, 0, 0], [0.85, -7, 0, 0], [1, 0, 0, 0]]}}}}

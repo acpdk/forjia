@@ -110,7 +110,7 @@ reviewer agent.
 
 | Decision | Default | Source |
 |---|---|---|
-| Family when the person says "you decide" | 2D: illustrated 2D or pixel art; 3D: low poly or cartoon; whichever the bible's references suggest | common practice: cheapest families to make well |
+| Family when the person says "you decide" | the one that carries the bible's feeling and references best: compare three families from `list` and write the reason; cost only breaks a tie | this skill: a fixed default makes every game look the same |
 | Budgets per family and device | `assets/profiles.json`, shown by `style_profile.py show` | common practice |
 | Pixel art grid | every colour edge on one whole-number grid, scale 2 to 12, 90 % of edges | this skill's check, common practice |
 | Pixel art colours in a capture | 64 or fewer | common practice; palettes are 16 to 32 colours |
@@ -190,9 +190,9 @@ reviewer agent.
 - `references/stylized-3d.md`: read for low poly, cartoon, toon, hand-painted, anime 3D and
   painterly 3D.
 - `references/stylized-scenes.md`: read at step 5 for low poly, cartoon and toon: what turns models
-  into a finished frame, with the three.js kit and two worked scenes in `assets/threejs/`.
+  into a finished frame, with the three.js kit in `assets/threejs/` and how to wire it.
 - `references/material-scenes.md`: read at step 5 for voxel, papercraft, watercolour, hand-painted and
-  anime: what makes each material believable, with a kit and a worked scene for each.
+  anime: what makes each material believable, with a kit for each and how to wire it.
 - `references/graphic-and-hybrid.md`: read for HD-2D, silhouette, papercraft and noir.
 - `references/voxel-and-retro.md`: read for voxel and retro 3D.
 - `references/realistic.md`: read for realistic and stylised realism, including what a run can

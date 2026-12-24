@@ -119,3 +119,17 @@ def test_the_after_of_a_lesson_is_a_shipped_game_with_its_source(page, pairs):
         assert re.search(r"\*[A-Z][^*]+\*", after), "names no shipped game: " + after[:80]
         assert "](https://" in after, "has no source: " + after[:80]
         assert not re.search(r"^> *[A-Z]{3,}\b.*:", after, re.MULTILINE), "invents a line"
+
+
+@pytest.mark.parametrize("folder", ["art-2d/assets/recipes", "art-2d/assets/scenes",
+                                    "art-2d/assets/vector-scenes", "model-sourcing/assets/recipes"])
+def test_a_base_of_the_art_skills_decides_no_design(folder):
+    """A base teaches joints and layers. One with a design is copied into every game."""
+    files = sorted((SKILLS / folder).glob("*.json"))
+    assert files
+    for path in files:
+        spec = json.loads(path.read_text(encoding="utf-8"))
+        assert re.search(r"\b(yours|your)\b", spec["about"]), path.name
+        for code in re.findall(r"#[0-9a-fA-F]{6}", path.read_text(encoding="utf-8")):
+            red, green, blue = (int(code[i:i + 2], 16) for i in (1, 3, 5))
+            assert max(red, green, blue) - min(red, green, blue) <= 45, (path.name, code)

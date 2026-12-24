@@ -316,35 +316,6 @@
    {"type": "recording", "take": "scream_creature", "gain": 0.35, "pitch": -2}
   ]
  },
- "horror_scare": {
-  "group": "body",
-  "about": "the fright: scream, blow and metal at the same instant",
-  "space": "corridor",
-  "space_mix": 0.3,
-  "drive": 0.35,
-  "layers": [
-   {"type": "recording", "take": "scream_woman", "gain": 0.9, "pitch": 2, "vary": 0.3},
-   {"type": "recording", "take": "scream_woman", "gain": 0.55, "pitch": -5, "vary": 0.3},
-   {"type": "recording", "take": "scream_creature", "gain": 0.8, "pitch": -5, "vary": 0.3},
-   {"type": "recording", "take": "roar", "gain": 0.5, "pitch": -4, "vary": 0.3, "part": [0, 2]},
-   {"type": "recording", "take": "slam_metal", "gain": 0.9, "pitch": -7},
-   {"type": "recording", "take": "gong", "gain": 0.55, "pitch": -7, "part": [0, 4], "env": [0.001, 0.4, 3.4]},
-   {"type": "recording", "take": "metal_sheet", "gain": 0.4, "pitch": -6},
-   {"type": "tone", "wave": "sine", "freq": [82, 27], "env": [0.004, 0.02, 1.3], "gain": 1, "at": 0}
-  ]
- },
- "horror_rise": {
-  "group": "body",
-  "about": "the seconds before the fright; cut it at the blow",
-  "space": "corridor",
-  "space_mix": 0.15,
-  "layers": [
-   {"type": "recording", "take": "cymbal_swell", "gain": 1, "pitch": -3, "part": [2.7, 7.2], "vary": 0},
-   {"type": "recording", "take": "drum_rub", "gain": 0.4, "at": 0.3, "pitch": -5, "vary": 0, "part": [0, 3.4]},
-   {"type": "recording", "take": "scream_woman", "gain": 0.14, "reverse": true, "pitch": -8, "vary": 0, "at": 2.7}
-  ],
-  "length": 5.35
- },
  "creature_growl": {
   "group": "body",
   "about": "low growl, near",
@@ -400,35 +371,6 @@
    {"type": "recording", "take": "room_tone", "gain": 0.21, "vary": 0},
    {"type": "recording", "take": "drop", "gain": 0.8, "per_minute": 22, "vary": 3, "env": [0, 0.06, 1.1]},
    {"type": "recording", "take": "rubble", "gain": 0.05, "per_minute": 3}
-  ]
- },
- "abandoned_building": {
-  "group": "ambience",
-  "about": "empty corridor at night: air, water, a building that moves",
-  "length": 30,
-  "loop": true,
-  "stereo": true,
-  "space": "corridor",
-  "space_mix": 0.4,
-  "layers": [
-   {"type": "recording", "take": "air_vent", "gain": 0.231, "vary": 0, "pitch": -4, "band": [35, 2500]},
-   {"type": "recording", "take": "room_tone", "gain": 0.21, "vary": 0, "pitch": -2},
-   {"type": "recording", "take": "eerie_bed", "gain": 0.092, "vary": 0, "pitch": -3, "band": [40, 1800]},
-   {"type": "recording", "take": "water_flow", "gain": 0.021, "vary": 0, "band": [300, 6000]},
-   {"type": "recording", "take": "drop", "gain": 0.8, "per_minute": 20, "vary": 3, "env": [0, 0.06, 1.1]},
-   {"type": "recording", "take": "metal_fall", "gain": 0.1, "pitch": -7, "vary": 4, "per_minute": 4, "band": [80, 1500]},
-   {"type": "recording", "take": "wood_crack", "gain": 0.12, "pitch": -6, "vary": 4, "per_minute": 6, "band": [80, 2500]}
-  ]
- },
- "dread": {
-  "group": "ambience",
-  "about": "the threat itself: rises with danger, over the place's own ambience",
-  "length": 30,
-  "loop": true,
-  "stereo": true,
-  "layers": [
-   {"type": "recording", "take": "ominous_bed", "gain": 1, "vary": 0, "pitch": -3, "band": [28, 1200]},
-   {"type": "recording", "take": "eerie_bed", "gain": 0.5, "vary": 0, "pitch": -7, "band": [40, 1500]}
   ]
  }
 }

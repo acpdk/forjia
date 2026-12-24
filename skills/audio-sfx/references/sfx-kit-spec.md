@@ -1,7 +1,7 @@
 # Sound kit spec
 
 Contents: commands · a spec · layers · recordings · the echo of a place · shared fields · whole-sound fields · materials · spaces ·
-finishes · making a recipe the game's own · checks.
+finishes · sounds with no recipe · making a recipe the game's own · checks.
 
 `sfx_kit.py` builds a sound from layers, the way a designed effect is made: an attack, a body and
 a tail, each from a source that behaves like the real thing. Nothing is downloaded; recordings are
@@ -11,9 +11,9 @@ read with ffmpeg.
 
 ```bash
 python scripts/sfx_kit.py list
-python scripts/sfx_kit.py recipe door_wood --out art-source/audio/sfx/vault_door.json
-python scripts/sfx_kit.py build art-source/audio/sfx/vault_door.json --out audio/sfx/env \
-    --name sfx_env_vault_door_open --variations 4 --finish realistic --size 1.8 --space cave
+python scripts/sfx_kit.py recipe door_wood --out art-source/audio/sfx/<door>.json
+python scripts/sfx_kit.py build art-source/audio/sfx/<door>.json --out audio/sfx/env \
+    --name sfx_env_<door>_open --variations 4 --finish realistic --size 1.8 --space cave
 ```
 
 One spec gives a whole family: `--size` for a light or heavy version, `--distance` for near and
@@ -49,7 +49,7 @@ material instead. In a loop, `env` is ignored.
 
 `list --takes` shows the library (`assets/recordings/`, all CC0, credits in its `index.json`): steps
 by surface, cloth, blows, breath, screams, creatures, doors, metal, wood, glass, stone, water, rain,
-wind, rooms, and low drums and cymbals for frights. The `realistic` finish uses a recipe made from
+wind, rooms, and low drums and cymbals. The `realistic` finish uses a recipe made from
 them wherever there is one (`recorded: true` in the output); `recipe NAME --recorded` copies it.
 `--synthetic` turns them off.
 
@@ -66,7 +66,7 @@ them wherever there is one (`recorded: true` in the output); `recipe NAME --reco
 | `pitch` | semitones, by playing slower or faster: -5 is a bigger, heavier thing |
 | `vary` | semitones each variation may differ (0.6 when absent) |
 | `part` | [start, end] seconds of the file |
-| `reverse` | plays backwards: a swell before a fright |
+| `reverse` | plays backwards: a swell before a blow |
 | `band`, `band_end`, `env` | as in the other layers; without `env` the recording keeps its own shape |
 | `per_minute` | in a loop, scatters the take that many times a minute instead of repeating it |
 
@@ -114,11 +114,29 @@ room, hall, corridor, street, cave, outdoors. For a sound that plays in many pla
 `audio_route.py` (`audio-sourcing`) names the finish for the game's look. Use one finish for the
 whole game.
 
+## Sounds with no recipe
+
+The recipes are physical events: a step on a surface, a door, a blow, water. What does not exist in the
+world (magic, a machine of the future, a reward, the feeling of a threat) has no recipe on purpose, because
+its sound is a decision of this game. Build it from these parts, starting in the bible's Sound section:
+
+| The sound must say | How the layers say it |
+|---|---|
+| Gain, yes, up | Pitch rises: two `tone` notes, the second 60 to 90 ms later, or one glide of an octave or two |
+| Loss, no, down | The same downwards, shorter and duller |
+| Something gathers, then leaves | A slow attack (0.1 to 0.5 s) with `band_end` above `band`, then a short bright layer |
+| Energy, not matter | `tone` with `fm` index 3 or more, or `voices` with `detune`; almost no `strike` |
+| A machine that runs | A low `tone` in a loop, `pulses` for its parts, a `noise` band for its air, one slow `swell` |
+| A blow that frightens | Silence or a reversed swell first; then low `tone` falling below 40 Hz, a voice and a hard hit at the same instant |
+| A threat that is near | A loop below 200 Hz with no rhythm, its level driven by the distance to the danger |
+| A place | A steady bed, one layer that swells, and single sounds of that place with `per_minute` |
+
+One material or interval of the game's own, repeated in several of them, makes them a family.
+
 ## Making a recipe the game's own
 
 An unchanged recipe is a stock sound. Change what the style bible's Sound section names: the
-material and size of the objects, one signature layer that several effects share (for example a
-small bell under every pickup), the space, the lengths.
+material and size of the objects, one signature layer that several effects share, the space, the lengths.
 
 ## Checks
 

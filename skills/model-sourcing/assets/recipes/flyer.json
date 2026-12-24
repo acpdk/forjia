@@ -1,0 +1,17 @@
+{"name": "Flyer",
+ "about": "A body between two wings with a tip joint each. Plain masses on the right joints: the design is yours.",
+ "height": 0.5,
+ "rig": "flyer",
+ "palette": {"main": "#8c8c94", "dark": "#4a4a52"},
+ "joints": {
+  "root": [0, 0.3, 0],
+  "head": {"at": [0, 0.42, 0.2], "parent": "root"},
+  "wing_L": {"at": [0.08, 0.36, 0.02], "parent": "root"},
+  "wingtip_L": {"at": [0.42, 0.38, 0], "parent": "wing_L"},
+  "wing_R": {"at": [-0.08, 0.36, 0.02], "parent": "root"},
+  "wingtip_R": {"at": [-0.42, 0.38, 0], "parent": "wing_R"}},
+ "parts": [
+  {"note": "body", "shape": "blend", "colour": "main", "smooth": 0.08, "detail": 24, "items": [{"limb": [[0, 0.28, -0.2, 0.07], [0, 0.29, 0.02, 0.12], [0, 0.34, 0.12, 0.1]], "joint": "root"}, {"ball": 0.09, "at": [0, 0.44, 0.2], "joint": "head"}]},
+  {"note": "inner wings", "shape": "extrude", "colour": "main-", "joint": "wing_L", "depth": 0.03, "bevel": 0.012, "rot": [90, 0, 0], "at": [0, 0.37, 0], "mirror": true, "points": [[0.05, 0.12], [0.44, 0.12], [0.44, -0.14], [0.05, -0.14]]},
+  {"note": "wing tips", "shape": "extrude", "colour": "main-", "joint": "wingtip_L", "depth": 0.026, "bevel": 0.01, "rot": [90, 0, 0], "at": [0, 0.37, 0], "mirror": true, "points": [[0.42, 0.12], [0.78, 0.02], [0.78, -0.06], [0.42, -0.14]]},
+  {"note": "where it looks", "shape": "blob", "colour": "dark", "joint": "head", "radii": [0.018, 0.018, 0.018], "at": [0.05, 0.47, 0.275], "mirror": true}]}

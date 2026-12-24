@@ -42,8 +42,8 @@ def document(path):
     return json.loads(data[20:20 + struct.unpack("<I", data[12:16])[0]])
 
 
-# one recipe of each family: a dressed biped, fur, leaves, bump, a building, glass and wheels
-@pytest.mark.parametrize("name", ["knight", "wolf", "oak", "rocks", "house", "car"])
+# one base of each family: a dressed biped, four legs, leaves, bump, a hinge and wheels
+@pytest.mark.parametrize("name", ["human", "quadruped", "plant", "stone", "hinged", "vehicle"])
 def test_a_realistic_model_has_pbr_materials(tmp_path, name):
     out = tmp_path / f"{name}.glb"
     code, data = run(KIT, "build", SKILL / f"assets/recipes/{name}.json", "--out", out,

@@ -6,7 +6,7 @@ Reads three CSV files (templates in assets/):
 - attacks.csv:    actor,attack,kind,windup_ms,active_ms,recovery_ms,damage,telegraph
                   (kind: attack or defend; telegraph: channels separated by ';', e.g. anim;sfx)
 - encounter-table.csv: encounter,order,enemies,max_attackers,intensity
-                  (enemies like `grunt*3;archer*1`; intensity 1-10)
+                  (enemies like `enemy_a*3;enemy_b*1`; intensity 1-10)
 
 Checks:
 - every enemy attack telegraphs longer than the player's fastest attack windup, and at least

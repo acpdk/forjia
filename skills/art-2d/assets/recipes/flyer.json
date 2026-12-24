@@ -1,0 +1,15 @@
+{"name": "flyer",
+ "about": "A body between two wings, seen from the front. Plain masses on the right joints: the design is yours.",
+ "size": [48, 44],
+ "pivot": [24, 34],
+ "rig": "flyer",
+ "palette": {"main": "#8c8c94", "part": "#6e6e78", "mark": "#2a2a32"},
+ "bones": {
+  "body": [0, 9],
+  "wing_L": {"at": [3, 11], "parent": "body"},
+  "wing_R": {"at": [-3, 11], "parent": "body"}},
+ "parts": [
+  {"note": "left wing", "shape": "poly", "bone": "wing_L", "colour": "part", "points": [[2, 12], [16, 14], [14, 8], [2, 7]], "bevel": 2, "z": 0},
+  {"note": "right wing", "shape": "poly", "bone": "wing_R", "colour": "part", "points": [[-2, 12], [-16, 14], [-14, 8], [-2, 7]], "bevel": 2, "z": 0},
+  {"note": "body", "shape": "ellipse", "bone": "body", "colour": "main", "at": [0, 9], "r": [4.6, 6], "z": 2},
+  {"note": "where it looks", "shape": "pixels", "bone": "body", "at": [-1, 11], "rows": [["mark:0", null, "mark:0"]], "z": 3}]}

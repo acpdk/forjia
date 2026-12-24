@@ -7,8 +7,8 @@ what makes vector art look cheap.
 them into PNG with an installed Chrome, Chromium or Edge. Use it for `vector-flat`, `cartoon` and
 `illustrated-2d` games: the style proof, backdrops, menus and key art.
 
-Two scenes ship as starting points, with opposite shape languages: `misty-grove` (round and soft)
-and `dusk-canyon` (straight edges and triangles). Take the format from them, not the picture.
+`recipe layers` copies a depth plan in grey: five layers, a gap for the landmark and a place to stand.
+It has no place, colours or shape language: those come from the style bible.
 
 ## The file
 

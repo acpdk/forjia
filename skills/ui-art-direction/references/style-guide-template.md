@@ -20,9 +20,9 @@ the JSON is what the engine and the checker use.
 
 | Mood word | Pillar it serves | What it means on screen |
 |---|---|---|
-| warm | Light is life | amber accent, soft glow on focus, no cold blue |
-| weathered | The sea remembers | paper and wood textures on panels, worn edges |
-| hopeful | One more night | bright confirm states, short upbeat confirm sound |
+| `<word 1>` | `<pillar 1>` | `<a colour, a shape, a font or a motion>` |
+| `<word 2>` | `<pillar 2>` | |
+| `<word 3>` | `<pillar 3>` | |
 
 - Three words the UI must never be (for example "sterile", "neon", "cluttered").
 - Style chosen on the decision card: clean minimal / themed to the world / diegetic.
@@ -50,10 +50,10 @@ a reference image or trace it closely; it is for direction only.
 
 | Screen or element | Presentation | Why |
 |---|---|---|
-| Title menu | overlay on a live scene | sets the mood before play |
+| Title menu | | |
 | Pause and settings | overlay | must stay readable and fast |
-| Health | diegetic (a light the player carries) + overlay bar fallback | critical info needs a fallback |
-| Inventory | themed panel (journal pages) | matches "weathered" |
+| Critical values (health, ammo) | | critical info needs an overlay fallback |
+| Other screens | | |
 
 Diegetic UI lives on objects in the world (ammo count on the gun, health on the suit). It
 must still meet the same text size and contrast rules when it shows text, and every critical

@@ -8,15 +8,16 @@ library, checks, engine settings, licence.
 | The game needs | Use |
 |---|---|
 | A person of any age, realistic or nearly | `human_model.py` |
-| Elf, dwarf, orc, goblin, zombie, demon, alien: two legs, two arms, a face | `human_model.py` |
+| A creature with two legs, two arms and a face | `human_model.py` |
 | Wolf, dog, fox, deer, stag, frog, raptor, T. rex, triceratops, wyvern | `creature_model.py`, either finish |
 | Cartoon or blocky people, monsters, slimes, robots, mechs | `creature_model.py`, stylised |
-| A body in neither (spider, snake, fish, four-legged dragon), or no packs and no network | `model_kit.py` |
+| A body in neither (many legs, none, fins, four legs and wings), or no packs and no network | `model_kit.py` |
 | 2D or pixel art | not here: `art-2d` |
 
 ## A person's spec
 
-One JSON object. Copy the nearest recipe and change it. Every field but `name` is optional.
+One JSON object. `human_model.py recipe adult` copies one with every field at its middle value; set each from
+the character sheet. Every field but `name` is optional.
 `human_model.py list` prints every name of hair, clothes, skins, eyes and shapes.
 
 | Field | Meaning |
@@ -50,7 +51,8 @@ chin, cheek, mouth, eyes, head) before the clothes.
 taken from the photographed skin, oily and dry zones, folds at the elbows and the knees, dark seams
 and pale worn edges, dirt from the ground up, strips of strands over the hair, and the shade of
 every corner of the body in the vertex colours. Nobody looks real without `cloth` and `skin_marks`
-set to what the person has lived: a night watchman wears `wear` 0.8 and `dirt` 0.6, a bride 0.
+set to what the person has lived: someone who works outdoors
+wears `wear` 0.8 and `dirt` 0.6, someone in new clothes 0.
 
 `--detail` is the video memory: 1024 for a hero, 512 for others or for a card with 4 GB or less that
 also draws a rich place, 2048 only for a film-close shot. `--finish plain` is the raw model: one
@@ -77,17 +79,19 @@ body, so it always fits and moves with it.
 ## Gear: things it carries
 
 Parts of [the model kit](model-kit-spec.md) in metres, on this skeleton. `"hold": "R"` puts a part
-or a whole weapon recipe in the closed hand, grip at the origin, pointing up along Y in the fist:
-`{"shape": "use", "model": "sword", "hold": "R"}`. A gun is built with its barrel along +Z (see the
-`soldier` recipe). `"anchor": "head"` (or `jaw`, `chest`, `spine`, `forearm_L`...) fixes horns,
+or a whole spec in the closed hand, grip at the origin, pointing up along Y in the fist:
+`{"shape": "use", "model": "<thing>.json", "hold": "R"}`. A gun is built with its barrel along +Z: the
+grip at the origin, the body 0.09 above it, the barrel from 0.18 forwards and the stock at -0.25.
+A shield goes on `"anchor": "forearm_L"`, `"rot": [0, 90, 0]`. `"anchor": "head"` (or `jaw`, `chest`, `spine`, `forearm_L`...) fixes horns,
 visors, pouches; `"mirror": true` makes the other side. Horns go near `[0.055, 0.15, 0.05]` from
 the head joint, a visor near `[0, 0.047, 0.1]`.
 
 ## A creature from a person
 
 Change in this order: `size` (head, hands, legs) for the silhouette, `posture`, `shape` past 1 for
-the skull, jaw, nose and ears, `skin_colour`, eyes, then gear such as tusks and horns. The recipes
-`orc`, `goblin`, `demon` and `alien` show one each. A silhouette that still reads as a person in
+the skull, jaw, nose and ears, `skin_colour`, eyes, then gear on the head or the jaw. As a
+scale: `size` 0.9 to 1.3 on two or three parts, 10 to 15 degrees of `posture` at the chest with the neck and the
+head turned back up, and six to ten `shape` values between 0.8 and 1.6. A silhouette that still reads as a person in
 paint needs more of the first two.
 
 ## The animal library

@@ -1,0 +1,7 @@
+{"name": "Held",
+ "about": "Something carried in a hand: the grip at the origin, the rest up along Y (in a hand use rot [82, 0, 0]). The design is yours.",
+ "height": 0.8,
+ "palette": {"main": "#8c8c94", "dark": "#4a4a52"},
+ "parts": [
+  {"note": "grip", "shape": "tube", "colour": "dark", "sides": 6, "caps": "flat", "path": [[0, -0.09, 0, 0.018], [0, 0, 0, 0.021], [0, 0.09, 0, 0.018]]},
+  {"note": "what it holds", "shape": "extrude", "colour": "main", "at": [0, 0.08, 0], "depth": 0.03, "bevel": 0.01, "points": [[-0.04, 0], [0.04, 0], [0.04, 0.6], [-0.04, 0.6]]}]}

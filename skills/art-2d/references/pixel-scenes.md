@@ -8,18 +8,17 @@ the sprites of `sprite_kit.py`, one transparent PNG per parallax layer. Use it f
 (the first picture of the game), for the backdrops of the levels, and for menus and key art.
 Playable terrain still comes from `pixel_tiles.py` and `tilemaps`; its colours come from this scene.
 
-Two scenes ship as starting points: `sunset-keep` (low sun, ruins, castle) and `windmill-coast`
-(bright day, sea, windmill). They show the format. A game's scene has its own place, landmark,
-ramps and characters: a shipped scene with other colours is the same picture.
+`recipe layers` copies a depth plan in grey: five layers, a gap for the landmark and a place to stand.
+It has no place, palette or character: those come from the style bible.
 
 ## The file
 
 ```json
-{"name": "gate", "size": [384, 216], "seed": 1, "sun": [268, 112],
- "ramps": {"ink": "#120d22", "sky": "#1d1547 #57297a #c64c86 #fba860", "stone": ["#1b1838", "#544d80", "#b0aecd"]},
+{"name": "<place>", "size": [384, 216], "seed": 1, "sun": [268, 112],
+ "ramps": {"ink": "#120d22", "sky": "#5f5f67 #83838b #a3a3ab #bebec6", "ground": ["#2e2e35", "#5b5b64", "#8c8c95"]},
  "layers": [
   {"name": "sky", "scroll": 0.0, "draw": [{"kind": "sky", "stops": [60, 110, 150]}]},
-  {"name": "play", "scroll": 1.0, "draw": [{"kind": "ground", "box": [0, 160, 384, 216], "shade": 1}]}]}
+  {"name": "play", "scroll": 1.0, "draw": [{"kind": "ground", "box": [0, 160, 384, 216], "ramp": "ground", "shade": 1}]}]}
 ```
 
 - `ramps`: colours dark to light, picked by hand, 3 to 9 each. `ink` is required: the outline.
@@ -52,7 +51,7 @@ ramps and characters: a shipped scene with other colours is the same picture.
 | `tree` | `at`, `height`, `crown`, `ramp`, `bark` |
 | `banner`, `lamp`, `gem` | `at`; `lamp` with `post` or `chain` length |
 | `light` | `at`, `r`, `core`: a stepped pool over what its own layer already drew |
-| `sprite` | `kit` (a spec path next to the scene, or a recipe name), `at` (its pivot), `clip`, `frame`, `flip` |
+| `sprite` | `kit` (a spec path next to the scene, or a base such as `biped`), `at` (its pivot), `clip`, `frame`, `flip` |
 | `shape` | `parts` of `poly`, `rect`, `line`, `ball`, each with `c`; `at`, `size`, `outline`, `flip` |
 | `leaves` | `at`, `spread` in degrees, `count`, `length`: a dark frame for a corner |
 

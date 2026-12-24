@@ -10,14 +10,14 @@ game flips it.
 ## A small example
 
 ```json
-{"name": "lantern", "size": [16, 24], "pivot": [8, 22],
- "palette": {"iron": "#59606b", "flame": "#ffc14a"},
- "bones": {"root": [0, 0], "light": {"at": [0, 7], "parent": "root"}},
+{"name": "thing", "size": [16, 24], "pivot": [8, 22],
+ "palette": {"frame": "#6e6e78", "light": "#b4b4bc"},
+ "bones": {"root": [0, 0], "core": {"at": [0, 7], "parent": "root"}},
  "parts": [
-  {"note": "glass", "shape": "ellipse", "bone": "light", "colour": "flame", "at": [0, 7], "r": [4, 5], "z": 1},
-  {"note": "foot", "shape": "poly", "bone": "root", "colour": "iron", "points": [[-4, 0], [4, 0], [3, 3], [-3, 3]], "z": 2},
-  {"note": "cap", "shape": "poly", "bone": "root", "colour": "iron", "points": [[-4, 12], [4, 12], [0, 16]], "z": 2}],
- "clips": {"glow": {"frames": 4, "fps": 6, "loop": true, "scale": {"light": [[0, 1, 1], [0.5, 1.12, 1.05], [1, 1, 1]]}}}}
+  {"note": "part that moves", "shape": "ellipse", "bone": "core", "colour": "light", "at": [0, 7], "r": [4, 5], "z": 1},
+  {"note": "foot", "shape": "poly", "bone": "root", "colour": "frame", "points": [[-4, 0], [4, 0], [3, 3], [-3, 3]], "z": 2},
+  {"note": "top", "shape": "poly", "bone": "root", "colour": "frame", "points": [[-4, 12], [4, 12], [0, 16]], "z": 2}],
+ "clips": {"pulse": {"frames": 4, "fps": 6, "loop": true, "scale": {"core": [[0, 1, 1], [0.5, 1.12, 1.05], [1, 1, 1]]}}}}
 ```
 
 ## The file
@@ -28,7 +28,7 @@ game flips it.
 | `palette` | Names to `#rrggbb`. Each name becomes a ramp of five shades, with cool shadows and warm lights. A list of five colours, dark to light, is a ramp picked by hand: better for the hero and for a scene whose colours it shares. |
 | `light` | Where light comes from, default `[-1, 1]` (upper left). The same for the whole game. |
 | `outline` | `colour` (dark shade of the colour it borders, default), `dark` (one colour), `ink` (the darkest colour, also between overlapping parts: the reading of 8-bit heroes) or `none`. |
-| `style`, `accent` | An art style (see below); the colours that stay in `noir`, such as `["cape"]`. |
+| `style`, `accent` | An art style (see below); the colours that stay in `noir`. |
 | `rig`, `bones` | See below. |
 | `parts`, `clips` | See below. |
 
@@ -92,8 +92,12 @@ where the part turns: the shoulder, not the middle of the arm.
 | `float` | one bone in the middle | idle, attack, hit, death |
 | `spin` | one bone in the middle | spin |
 
-A top-down hero needs three specs with one palette: `hero-front`, `hero-back` and a side view,
-flipped for the fourth direction.
+`recipe NAME` copies a base for each rig (and `still`, with no bones): grey masses on the right joints,
+with every ready clip and no design. Draw the game's own shapes in place of the masses, and move the
+joints to fit them.
+
+A top-down character needs three specs with one palette: `front`, the same without a face for the back,
+and `biped` for the side, flipped for the fourth direction.
 
 ## Clips
 
@@ -121,8 +125,8 @@ with a ready clip's name replaces it; `null` removes it.
 3. Head, hands and weapon are a little too big; at 16 to 32 pixels real proportions vanish.
 4. Neighbouring parts differ in colour or by one shade; at most 32 colours, fewer on small sprites.
 5. Every clip loops without a jump and the feet stay on one line.
-6. One part dominates (a hood, a shell, a fist), one line sweeps (a scarf, a horn, a crook) and the
-   limbs are small. Three parts of equal size read as a doll. `keeper` and `beetle` show it.
+6. One part dominates, one line sweeps and the limbs are small. Three parts of equal size read
+   as a doll.
 7. Big areas are `flat` polygons in two or three shades placed by hand; automatic shading is for
    balls (a glove, a shoulder).
-8. It is not a recipe with other colours: change shapes, proportions and gear.
+8. None of the base's grey masses is left: shapes, proportions, colours and gear are the game's own.

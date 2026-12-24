@@ -1,0 +1,18 @@
+{"name": "Chain",
+ "about": "A long body of any number of segments that bends along itself. Plain masses on the right joints: the design is yours.",
+ "height": 0.42,
+ "rig": "chain",
+ "palette": {"main": "#8c8c94", "dark": "#4a4a52"},
+ "joints": {
+  "seg0": [0, 0.08, 0.45],
+  "head": {"at": [0, 0.36, 0.62], "parent": "seg0"},
+  "seg1": {"at": [0, 0.08, 0.2], "parent": "seg0"},
+  "seg2": {"at": [0, 0.08, -0.05], "parent": "seg1"},
+  "seg3": {"at": [0, 0.08, -0.3], "parent": "seg2"},
+  "seg4": {"at": [0, 0.07, -0.55], "parent": "seg3"},
+  "seg5": {"at": [0, 0.06, -0.8], "parent": "seg4"},
+  "seg6": {"at": [0, 0.045, -1.05], "parent": "seg5"}},
+ "parts": [
+  {"note": "body", "shape": "tube", "colour": "main", "sides": 8, "shading": "smooth", "joints": ["head", "head", "seg0", "seg0", "seg0", "seg1", "seg2", "seg3", "seg4", "seg5", "seg6", "seg6"], "path": [[0, 0.39, 0.64, 0.055], [0, 0.32, 0.6, 0.06], [0, 0.22, 0.56, 0.07], [0, 0.12, 0.5, 0.08], [0, 0.088, 0.36, 0.088], [0, 0.092, 0.12, 0.092], [0, 0.092, -0.12, 0.092], [0, 0.088, -0.38, 0.088], [0, 0.076, -0.64, 0.076], [0, 0.058, -0.9, 0.058], [0, 0.036, -1.12, 0.036], [0, 0.014, -1.36, 0.008]]},
+  {"note": "head", "shape": "blob", "colour": "main", "joint": "head", "radii": [0.075, 0.06, 0.1], "at": [0, 0.4, 0.69]},
+  {"note": "where it looks", "shape": "blob", "colour": "dark", "joint": "head", "radii": [0.016, 0.016, 0.016], "at": [0.055, 0.43, 0.74], "mirror": true}]}
