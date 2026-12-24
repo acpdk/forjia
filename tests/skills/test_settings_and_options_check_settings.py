@@ -183,3 +183,15 @@ def test_bad_input(tmp_path, content):
 
 def test_missing_file(tmp_path):
     assert run(tmp_path / "missing.json")[0] == 2
+
+
+def test_a_menu_of_few_settings_has_one_reset_and_a_sound_toggle(tmp_path):
+    spec = example()
+    spec["settings"] = [{"id": "sound", "tab": "all", "type": "toggle", "default": True,
+                         "key": "audio/on", "apply": "live", "bus": "master"}]
+    spec.update(tabs=[{"id": "all", "label": "all"}], reset=True, presets=[], motion_effects=[])
+    assert problems_for(tmp_path, spec) == (0, "")
+    spec["settings"] += [{**spec["settings"][0], "id": f"s{n}", "key": f"k{n}", "bus": "x"}
+                         for n in range(6)]
+    code, problems = problems_for(tmp_path, spec)
+    assert code == 1 and "no reset" in problems and "no audio slider" in problems

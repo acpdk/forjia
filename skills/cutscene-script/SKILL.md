@@ -65,9 +65,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 4. **Mark play.** Put `[[interactive: ...]]` where the player acts, `[[control: none]]` where
    control is lost, `[[control: walk]]` or `[[control: full]]` where it comes back, and
    `[[hold: Ns]]` on action beats that take time.
-5. **Tie the lines.** Give each line `[[line: id]]` and add the same id, speaker and text to
-   `cinematics/lines.csv` (`dialogue-writing` format, ids prefixed with the scene, never reused
-   from `dialogue/lines.csv`), so voice, subtitles and translation share one source. Run
+5. **Tie the lines.** Give each line `[[line: id]]` with its id, speaker and text in one line
+   table (`dialogue-writing` format), so voice, subtitles and translation share one source. A line
+   that `dialogue/lines.csv` already holds stays there: pass that table too, with a second
+   `--lines`. The others go to `cinematics/lines.csv`, with ids prefixed with the scene. Run
    `dialogue-writing`'s `check_lines.py` on it too.
 6. **Check**: `python scripts/check_script.py cinematics/scripts/act1.fountain --lines
    cinematics/lines.csv`. Fix and rerun. Ask the long-scene card when it reports a long stretch.
@@ -81,7 +82,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 |---|---|---|
 | Format | Fountain plain text, one file per act or chapter | https://fountain.io; diffable and readable by any tool |
 | Spoken pace for timing | 150 words per minute | common practice for voice-over scripts |
-| Untimed action paragraph | about 2 s | common practice estimate |
+| Action paragraph with no hold note | about 2 s | common practice estimate |
 | Longest stretch without control | 120 s | common practice; same limit as `narrative-review` |
 | Skippable | every scene, unless the skip note gives a reason | common practice |
 | Replay | key story and instructions can be seen again (recap, log or scene replay) | common practice; Xbox Accessibility Guideline 109 (objective clarity: the player can review the current objective) |

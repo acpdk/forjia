@@ -58,7 +58,8 @@ each mechanic gets four beats across a level.
 | Conclude (ketsu) | a final test or a satisfying use | a sequence of twisted platforms to the goal |
 
 In the level spec, give these beats the types `teach`, `develop`, `twist` and `test` with the same
-`mechanic` value. The checker warns when a mechanic is taught but never developed or tested.
+`mechanic` value. The checker warns when a mechanic is taught but never developed or tested; `--levels docs/levels/`
+counts the levels that develop it later.
 
 ## Environmental storytelling
 

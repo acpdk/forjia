@@ -105,7 +105,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 ## Review gate
 
 - **Attention check** (always, every key view): `python scripts/focal_check.py view.png --focus
-  X,Y,W,H --json`. Pass: exit 0 (peak inside the focus, density ratio met, no competing spot).
+  X,Y,W,H --json`. Pass: exit 0 (peak inside the focus, density ratio met, no competing spot). The
+  script measures contrast, not meaning. When it fails on a focus that is a face or a figure, or on
+  a frame that follows an approved concept, the thumbnail read decides: write the script's result
+  and who named the intent in the frame review, and leave the picture as it is.
 - **Thumbnail read** (indie and up): shrink the capture to 160 px wide; a fresh reviewer agent or
   the person names the subject and where they would go. Pass: they name the intent.
 - **Aspect ratios** (indie and up): a capture per target ratio passes the attention check.

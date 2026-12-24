@@ -6,12 +6,13 @@ Input: a .fountain file (plain-text screenplay, https://fountain.io). ForjIA rea
   character cue    an upper-case line after a blank line, followed by dialogue; extensions
                    (V.O.) (O.S.) (CONT'D) are allowed
   parenthetical    a line in (brackets) inside a dialogue block
-  notes            [[key: value]] on their own line, or at the end of a dialogue line:
+  notes            [[key: value]] on their own line, or at the end of a dialogue or action line:
                      [[goal: what each speaker wants]]   once per scene
                      [[skip: yes]] or [[skip: no - reason]]   once per scene
                      [[control: none|walk|full]]   player control from here on (default full)
                      [[interactive: what the player does]]   a playable beat inside a scene
-                     [[hold: 4s]]   an action beat that takes this long
+                     [[hold: 4s]]   how long the action takes; at the end of an action
+                     paragraph or on its own line after it, in place of the estimate
                      [[line: scene.part.001]]   the line id of a dialogue line
 
 Checks:
@@ -136,7 +137,9 @@ def parse(text: str) -> tuple[list[dict], list[str]]:
             scene["beats"] += after
             continue
         if stripped and not NOTE_RE.fullmatch(stripped):
-            scene["beats"].append({"kind": "action", "text": stripped})
+            scene["beats"].append({"kind": "action", "text": NOTE_RE.sub("", stripped).strip()})
+            for key, value in NOTE_RE.findall(stripped):
+                note(scene, key, value, problems, scene["beats"])
         index += 1
     return scenes, problems
 
@@ -158,7 +161,8 @@ def check(scenes: list[dict], table: dict[str, dict] | None, wpm: float,
             problems.append(f"{name}: no [[skip: yes]] or [[skip: no - reason]] note")
         elif skip.lower().startswith("no") and len(skip.split()) < 3:
             problems.append(f"{name}: skip: no needs a reason")
-        for beat in scene["beats"]:
+        following = [*[b["kind"] for b in scene["beats"][1:]], ""]
+        for beat, then in zip(scene["beats"], following, strict=True):
             seconds = 0.0
             if beat["kind"] == "line":
                 line_count += 1
@@ -189,7 +193,7 @@ def check(scenes: list[dict], table: dict[str, dict] | None, wpm: float,
             elif beat["kind"] == "hold":
                 seconds = beat["seconds"]
             elif beat["kind"] == "action":
-                seconds = ACTION_S
+                seconds = 0.0 if then == "hold" else ACTION_S  # the hold is its whole length
             elif beat["kind"] == "control":
                 control = beat["value"]
             if control != "none" or beat["kind"] == "interactive":
@@ -240,7 +244,9 @@ def main(argv: list[str] | None = None) -> int:
                     "time without player control.",
         epilog="Exit codes: 0 pass, 1 problems found, 2 bad input.")
     parser.add_argument("script", help=".fountain file")
-    parser.add_argument("--lines", help="dialogue line table (dialogue-writing format)")
+    parser.add_argument("--lines", action="append",
+                        help="dialogue line table (dialogue-writing format); repeat it when the "
+                             "lines are in more than one table")
     parser.add_argument("--wpm", type=float, default=WPM,
                         help=f"spoken words per minute used to time lines (default {WPM})")
     parser.add_argument("--max-no-control", type=float, default=MAX_NO_CONTROL_S,
@@ -263,7 +269,12 @@ def main(argv: list[str] | None = None) -> int:
         scenes, problems = parse(source)
         if not scenes:
             raise InputError(f"{path}: no scene heading (INT. / EXT. / .NAME) found")
-        table = load_table(Path(args.lines)) if args.lines else None
+        table = {} if args.lines else None
+        for path in args.lines or []:
+            rows = load_table(Path(path))
+            if twice := sorted(rows.keys() & table.keys()):
+                raise InputError(f"{path}: the id {twice[0]} is also in another table")
+            table |= rows
     except InputError as exc:
         return emit(args.json, False, str(exc), {}, 2)
     more, stats = check(scenes, table, args.wpm, args.max_no_control)

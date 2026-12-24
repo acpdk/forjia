@@ -74,3 +74,25 @@ def test_wrapped_dialogue_is_one_line_and_block_notes_apply(tmp_path):
     code, out = run(script, "--lines", LINES)
     assert code == 0, out
     assert out["data"]["lines"] == 1 and out["data"]["longest_no_control_s"] == 3
+
+
+def test_a_hold_is_the_whole_length_of_its_action(tmp_path):
+    head = "INT. ROOM - DAY\n\n[[goal: x]]\n[[skip: yes]]\n[[control: none]]\n\n"
+    script = tmp_path / "act.fountain"
+    for body, seconds in (("A door opens.\n\n[[hold: 5s]]", 5), ("A door opens. [[hold: 5s]]", 5),
+                          ("A door opens.\n\nIt shuts.", 4)):
+        script.write_text(f"{head}{body}\n\n[[control: full]]\n", encoding="utf-8")
+        code, out = run(script)
+        assert code == 0 and out["data"]["no_control_s"] == seconds, (body, out)
+
+
+def test_lines_may_stay_in_the_table_of_the_dialogue(tmp_path):
+    script, tables = tmp_path / "act.fountain", []
+    for name in ("one", "two"):
+        tables += ["--lines", tmp_path / f"{name}.csv"]
+        tables[-1].write_text(f"id,speaker,text\n{name}.a,HERO,Go {name}.\n", encoding="utf-8")
+    script.write_text("INT. ROOM - DAY\n\n[[goal: x]]\n[[skip: yes]]\n\nHERO\nGo one. "
+                      "[[line: one.a]]\n\nHERO\nGo two. [[line: two.a]]\n", encoding="utf-8")
+    assert run(script, *tables)[0] == 0
+    assert run(script, *tables[:2])[0] == 1
+    assert run(script, *tables, *tables[:2])[0] == 2  # one id in two tables

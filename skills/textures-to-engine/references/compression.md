@@ -33,6 +33,11 @@ ASTC always uses 128-bit blocks; the block footprint sets the bit rate (128 / pi
 | UI | BC7 or uncompressed | ASTC 4×4 or uncompressed | sRGB |
 | Pixel art | Uncompressed / lossless | Uncompressed / lossless | sRGB |
 
+2D art with flat colours and clean line (inked characters, icons, UI, posters) ships lossless:
+PNG, or WebP lossless, which is smaller. Lossy WebP, and JPEG as most tools write it, halve the colour resolution and turn flat
+inks into soft gradients with a halo at each line. When the size budget forces it, compare the file
+with its source at 200 % before you accept a quality. Painted backgrounds and photos hide the loss.
+
 ## Per engine
 
 - **Godot 4**: Import dock > Compress > Mode: VRAM Compressed (3D), Lossless (2D/pixel art,

@@ -10,6 +10,7 @@ ids and keys. Save it as UTF-8 (a BOM is accepted).
 |---|---|---|
 | `schema_version` | yes | Integer ≥ 1. Raise it when a key is renamed or a meaning changes; the game migrates old files. |
 | `tabs` | yes | List of `{"id", "label", "reset": true}`. `reset: true` means the tab has a "Reset to defaults" action for that tab only. |
+| `reset` | no | `true`: one "Reset to defaults" for the whole menu. Enough, with a toggle on the master bus in place of its slider, for a menu of at most 6 settings. |
 | `settings` | yes | List of settings (below). |
 | `presets` | no | List of graphics presets. When present, one must be `{"id": "custom", "custom": true}`. |
 | `motion_effects` | no | Roles of motion or screen effects the game uses, e.g. `camera_shake`, `motion_blur`, `head_bob`. Each needs a setting with that `role` that can be turned off. |

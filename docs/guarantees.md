@@ -946,3 +946,20 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_threejs.py::test_the_tests_of_the_runs_own_folder_are_not_the_games
 - Test: tests/test_play.py::test_a_page_that_breaks_before_its_hooks_says_what_broke
 - Not tested: the real Vite bundle (D74)
+
+## G99. A work order says how to report a removed file, a line only a judge can score and a path not granted yet, and a new picture starts from the last round's scores
+
+- Test: tests/skills/test_task_gate.py::test_the_order_says_how_to_report_what_is_not_plain_work
+- Test: tests/test_play.py::test_visual_review_measures_against_concept_and_keeps_verdicts
+
+## G100. The craft checks do not fail or warn about what a game does right
+
+- Test: tests/skills/test_composition_and_framing_focal_check.py::test_a_wide_flat_colour_pulls_less_than_a_figure_in_front_of_a_plain_wall
+- Test: tests/skills/test_ai_behavior_design_check_ai_spec.py::test_rivals_that_never_fight_need_no_attack_tokens
+- Test: tests/skills/test_level_design_check_level.py::test_a_mechanic_may_be_developed_in_a_later_level
+- Test: tests/skills/test_cutscene_script_check_script.py::test_a_hold_is_the_whole_length_of_its_action
+- Test: tests/skills/test_cutscene_script_check_script.py::test_lines_may_stay_in_the_table_of_the_dialogue
+- Test: tests/skills/test_settings_and_options_check_settings.py::test_a_menu_of_few_settings_has_one_reset_and_a_sound_toggle
+- Test: tests/skills/test_skill_music_production.py::test_a_padded_file_is_judged_between_the_loop_points_of_the_engine
+- Test: tests/skills/test_skill_music_production_midi.py::test_an_instrument_nobody_can_hear_is_named
+- Not tested: a strong repeated pattern still beats a face in the attention check (D77)

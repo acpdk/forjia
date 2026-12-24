@@ -8,6 +8,7 @@ Reads the JSON written from assets/level-spec.json:
   climax), intensity 0..1 and the mechanic they use;
 - traversals (gap or ledge sizes, or any kind named in metrics.limits) checked against the
   measured metrics;
+- with --levels, the other level specs of the game, where a mechanic taught here may develop;
 - with --bot-log, bot playthroughs of this level (JSONL from the playtest harness, with `room`
   on fail and stuck events) against the planned intensity: no unplanned death spike in a calm
   room, no room where bots get stuck, no planned peak that nobody fails.
@@ -31,6 +32,7 @@ if hasattr(sys.stdout, "reconfigure"):
 BEAT_TYPES = {"teach", "develop", "twist", "test", "combat", "rest", "story", "explore",
               "climax"}
 PRESSURE = {"test", "combat", "climax"}
+DEVELOPS = PRESSURE | {"develop", "twist"}
 MAX_STATES = 100_000
 CALM = 0.4  # beats below this intensity are calm; common practice
 SPIKE_FAILS_PER_RUN = 0.5  # fails per run in a calm room that count as a spike; common practice
@@ -124,7 +126,24 @@ def check_graph(spec: dict) -> tuple[list[str], list[str], dict]:
                                 "states": len(states)}
 
 
-def check_beats(beats: list[dict], rooms: dict, high: float, max_run: int) -> tuple[list, list]:
+def developed_in(folder: Path) -> set[str]:
+    """The mechanics that a level spec of the folder develops, twists or tests."""
+    if not folder.is_dir():
+        raise InputError(f"--levels: no folder {folder}")
+    found = set()
+    for path in sorted(folder.glob("*.json")):
+        try:
+            spec = json.loads(path.read_text(encoding="utf-8-sig"))
+        except ValueError as exc:
+            raise InputError(f"{path.name} is not valid JSON: {exc}") from exc
+        beats = spec.get("beats") if isinstance(spec, dict) else None
+        found |= {b.get("mechanic") for b in beats or [] if isinstance(b, dict)
+                  and b.get("type") in DEVELOPS}
+    return found
+
+
+def check_beats(beats: list[dict], rooms: dict, high: float, max_run: int,
+                elsewhere: set[str]) -> tuple[list, list]:
     problems, warnings = [], []
     if not beats:
         return problems, ["no beats listed; pacing and teaching were not checked"]
@@ -158,8 +177,9 @@ def check_beats(beats: list[dict], rooms: dict, high: float, max_run: int) -> tu
                 problems.append(f"beat {index + 1}: '{mechanic}' is tested before it is taught "
                                 "in a safe space")
     for mechanic, kinds in uses.items():
-        if "teach" in kinds and not set(kinds) & {"develop", "twist", "test", "combat", "climax"}:
-            warnings.append(f"'{mechanic}' is taught but never developed, twisted or tested")
+        if "teach" in kinds and not set(kinds) & DEVELOPS and mechanic not in elsewhere:
+            warnings.append(f"'{mechanic}' is taught but never developed, twisted or tested in "
+                            "this level; when another level does it, pass --levels FOLDER")
     climaxes = [float(b.get("intensity", 0)) for b in beats if b.get("type") == "climax"]
     if climaxes and max(climaxes) < max(float(b.get("intensity", 0)) for b in beats):
         warnings.append("a non-climax beat is more intense than the climax")
@@ -258,11 +278,14 @@ def main(argv: list[str] | None = None) -> int:
                         help="largest required gap as a share of measured reach")
     parser.add_argument("--optional-ratio", type=float, default=0.95,
                         help="largest optional gap as a share of measured reach")
+    parser.add_argument("--levels", help="folder with the level specs of the game: a mechanic "
+                        "taught here may be developed in any of them")
     parser.add_argument("--bot-log", help="JSONL bot log (file or folder) of this level")
     parser.add_argument("--json", action="store_true", help="print one JSON object")
     args = parser.parse_args(argv)
     try:
         spec = load(Path(args.path))
+        elsewhere = developed_in(Path(args.levels)) if args.levels else set()
         play = (check_bot_log(spec, Path(args.bot_log), args.high) if args.bot_log
                 else ([], [], None))
     except InputError as exc:
@@ -270,7 +293,8 @@ def main(argv: list[str] | None = None) -> int:
               if args.json else f"error: {exc}")
         return 2
     problems, warnings, data = check_graph(spec)
-    p, w = check_beats(spec.get("beats") or [], spec["rooms"], args.high, args.max_high_run)
+    p, w = check_beats(spec.get("beats") or [], spec["rooms"], args.high, args.max_high_run,
+                       elsewhere)
     problems += p
     warnings += w
     p, w = check_metrics(spec, args.required_ratio, args.optional_ratio)
