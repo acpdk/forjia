@@ -39,6 +39,10 @@ Bot log events the harness writes (other events are ignored):
    "playing": true}
   {"run": "r1", "t": 3.1, "event": "audio", "kind": "sfx", "file": "sfx_jump.wav",
    "trigger": "jump"}
+Music plays in real time. A browser run that `forjia play run` played on its fast clock
+(`clock.pace` is `fast` in the result.json beside the log) proves states and sounds, not music that
+seems late, stopped or of the state before: a run in real time ("sound": true in its route) has to
+visit that state.
 Files compare by name without folder or extension, so an engine's imported path matches.
 A state may list the menu screens it plays under ("screens": ["main_menu"]): release-checklist's
 delivery gate needs a state with music for every title, main menu, pause (or a reasoned
@@ -342,7 +346,8 @@ def file_problems(data: dict, root: Path, only: str | None) -> tuple[list[str], 
     return problems, unmeasured
 
 
-def read_logs(paths: list[Path]) -> dict[str, list[dict]]:
+def read_logs(paths: list[Path]) -> tuple[dict[str, list[dict]], set[str]]:
+    """The events of each run, and the runs played on the fast clock."""
     files: list[Path] = []
     for path in paths:
         if path.is_dir():
@@ -354,7 +359,9 @@ def read_logs(paths: list[Path]) -> dict[str, list[dict]]:
     if not files:
         raise InputError("no .jsonl bot logs found")
     runs: dict[str, list[dict]] = {}
+    fast: set[str] = set()
     for file in files:
+        on_fast_clock = fast_clock(file)
         for number, line in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
             if not line.strip():
                 continue
@@ -363,13 +370,25 @@ def read_logs(paths: list[Path]) -> dict[str, list[dict]]:
             except ValueError as exc:
                 raise InputError(f"{file}:{number}: not JSON: {exc}") from exc
             if isinstance(event, dict) and isinstance(event.get("t"), (int, float)):
-                runs.setdefault(f"{file}:{event.get('run', '')}", []).append(event)
-    return runs
+                name = f"{file}:{event.get('run', '')}"
+                runs.setdefault(name, []).append(event)
+                fast |= {name} if on_fast_clock else set()
+    return runs, fast
 
 
-def one_run(name: str, events: list[dict], by_state: dict[str, dict],
-            only: str | None) -> tuple[list[str], set[str], set[str]]:
-    """Problems, states visited and sounds heard in one bot run."""
+def fast_clock(log: Path) -> bool:
+    """The run played faster than real time, so its seconds say nothing about its music."""
+    try:
+        clock = json.loads((log.parent / "result.json").read_text(encoding="utf-8")).get("clock")
+    except (OSError, ValueError, AttributeError):
+        return False  # a harness of the game's own: its log is in real time
+    return isinstance(clock, dict) and clock.get("pace") == "fast"
+
+
+def one_run(name: str, events: list[dict], by_state: dict[str, dict], only: str | None,
+            late: set[str] | None = None) -> tuple[list[str], set[str], set[str]]:
+    """Problems, states visited and sounds heard in one bot run. With `late`, a run on the fast
+    clock, a state whose music looks late, stopped or wrong is added there: no problem yet."""
     problems: list[str] = []
     visited: set[str] = set()
     fired: set[str] = set()
@@ -380,6 +399,11 @@ def one_run(name: str, events: list[dict], by_state: dict[str, dict],
 
     def close(at: float) -> None:
         if not cue():
+            return
+        if late is not None:
+            quiet = now["entered"] if not now["started"] else now["quiet"]
+            if quiet is not None and at - quiet > min(START_WITHIN_S, GAP_S):
+                late.add(now["state"])
             return
         if not now["started"] and at - now["entered"] > START_WITHIN_S:
             problems.append(f"{name}: state {now['state']} had no music for "
@@ -407,8 +431,11 @@ def one_run(name: str, events: list[dict], by_state: dict[str, dict],
             if not cue():
                 continue
             if cue() != KEEP and stem(now["playing"]) != stem(cue()):
-                problems.append(f"{name}: state {now['state']} played {now['playing']}, "
-                                f"the map says {cue()}")
+                if late is None:
+                    problems.append(f"{name}: state {now['state']} played {now['playing']}, "
+                                    f"the map says {cue()}")
+                else:  # it may be the cue of the state before, late
+                    late.add(now["state"])
                 continue
             close(t)
             now["started"], now["quiet"] = True, None
@@ -419,16 +446,23 @@ def one_run(name: str, events: list[dict], by_state: dict[str, dict],
     return problems, visited, fired
 
 
-def play_problems(data: dict, runs: dict[str, list[dict]], only: str | None) -> list[str]:
+def play_problems(data: dict, runs: dict[str, list[dict]], only: str | None,
+                  fast_runs: frozenset[str] | set[str] = frozenset()) -> list[str]:
     by_state = {s["state"]: s for s in data["states"]}
     visited: set[str] = set()
     fired: set[str] = set()
     problems: list[str] = []
+    late: set[str] = set()
+    timed: set[str] = set()  # states that a run in real time visited
     for name, events in runs.items():
-        found, seen, heard = one_run(name, events, by_state, only)
+        fast = name in fast_runs
+        found, seen, heard = one_run(name, events, by_state, only, late if fast else None)
         problems += found
         visited |= seen
+        timed |= set() if fast else seen
         fired |= heard
+    problems += [f"state {name}: only runs on the fast clock visited it, and they cannot time its "
+                 'music; play it in a route with "sound": true' for name in sorted(late - timed)]
     if only != "sfx":
         problems += [f"state {name} was never visited by the bots; play the whole game "
                      "(title to ending) in the logs" for name in by_state if name not in visited]
@@ -469,8 +503,8 @@ def run(args) -> int:
                             + ", ".join(unmeasured))
         what = "every file present and audible" if not problems else "file problems"
     else:
-        runs = read_logs([Path(p) for p in args.logs])
-        problems = play_problems(data, runs, args.only)
+        runs, fast_runs = read_logs([Path(p) for p in args.logs])
+        problems = play_problems(data, runs, args.only, fast_runs)
         what = f"{len(runs)} bot run(s)"
     summary = f"{what}: " + ("pass" if not problems else f"{len(problems)} problem(s)")
     return emit(args, not problems, summary, {"problems": problems}, warnings)

@@ -221,3 +221,19 @@ def test_a_sound_file_under_a_key_nothing_reads_is_a_problem(tmp_path):
         assert code == 1, out
         assert "event jump: 'takes' names sound files" in text and "'variations'" in text
         assert "state title: 'layer'" in text and "'note'" not in text
+
+
+def test_a_run_on_the_fast_clock_does_not_time_the_music(tmp_path):
+    """Music plays in real time, so in a run played faster it starts and stops late."""
+    map_file = write(tmp_path / "map.json", audio_map())
+    late = [{**e, "t": e["t"] + 60} if e.get("kind") == "music" else e for e in full_run()]
+    late.append({"run": "r1", "t": 90, "event": "run_end"})
+    fast = log(tmp_path / "fast/events.jsonl", late)
+    assert run("play", map_file, fast)[0] == 1  # nothing says it was fast
+    write(tmp_path / "fast/result.json", {"clock": {"pace": "fast"}})
+    code, out = run("play", map_file, fast)
+    assert code == 1 and '"sound": true' in " ".join(out["data"]["problems"]), out
+    assert not any("had no music" in p for p in out["data"]["problems"])
+    real = log(tmp_path / "real/events.jsonl", full_run())
+    write(tmp_path / "real/result.json", {"clock": {"pace": "real"}})
+    assert run("play", map_file, fast, real)[0] == 0
