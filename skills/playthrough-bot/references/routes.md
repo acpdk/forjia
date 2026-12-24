@@ -11,7 +11,7 @@ A route is JSON in `docs/levels/routes/<level id>.json`. `forjia play validate` 
 |---|---|---|
 | `level` | yes | The level id of `docs/levels/progression.json`; `game` for a title-to-ending route. |
 | `start` | yes | Where the run begins: a Godot scene (`res://...tscn`), a Unity scene name, an Unreal map (`/Game/Maps/Level01`), or a page of the built web game (`index.html?level=1`) or a local URL. Must equal the progression entry's `start`. |
-| `controls` | yes | `move` (optional when no step walks: `go`, `talk`, `explore`; a menu test has none and skips calibration): the move actions (2 to 6, any order: the bot learns their directions) or `{"axis": "<2D action>"}` for an Unreal Enhanced Input axis; other keys name one control each (`interact`, `jump`). Names are the game's own: Godot input actions, Unity Input System key names (`A`, `Space`), Unreal Input Action paths, browser key names (`ArrowLeft`, `e`) or `touch:<target id>` ([touch controls](#touch-controls)). |
+| `controls` | yes | `move` (optional when no step walks: `go`, `talk`, `explore`; a menu test has none and skips calibration): the move actions (2 to 6, any order: the bot learns their directions) or `{"axis": "<2D action>"}` for an Unreal Enhanced Input axis; other keys name one control each (`interact`, `jump`). Names are the game's own: Godot input actions, Unity Input System key names (`A`, `Space`), Unreal Input Action paths, browser key names (`ArrowLeft`, `e`) `touch:<target id>` or `phone:back` ([touch controls](#touch-controls)). |
 | `goal` | yes | Flat state that means finished, e.g. `{"level.complete": true}`. Checked every tick. |
 | `goal_at` | no | `any` (default): win the first tick the goal holds. `end`: check the goal only after every step passed; test cases of `feature-qa` use it so a case cannot win before its checks ran. |
 | `policy` | no | `scripted` (default), `explore`, `random`, `single`. |
@@ -23,6 +23,7 @@ A route is JSON in `docs/levels/routes/<level id>.json`. `forjia play validate` 
 | `sound` | no | `true` plays a browser game in real time and measures the sound the player hears; `false` plays it as fast as the machine can and measures none. Default: `true` for the `game` route only. When a music state (pause, game over) is not in the `game` route, one short route with `"sound": true` holds each for at least 3 s. A route with exact holds or drags sets `false`, also when its level is `game`: in real time a slow machine makes each tick longer than planned. |
 | `profile` | no | Browser games: the device of `game.yaml` `game.platform.profiles` to play on, `pc` or `mobile`. Default: the first profile. |
 | `resolution` | no | Browser games: `"WxH"` in the device's own pixels, instead of the first resolution of the profile. |
+| `expected_errors` | no | Test cases only (`level` `qa.<case id>`): up to 5 texts, each part of an error the failure under test must log (the file or message, 8 characters or more). Those errors do not fail the run; any other does, and so does one that never comes. |
 | `action` | `single` only | The one control a `single` run presses. |
 
 ## Touch controls
@@ -43,11 +44,13 @@ The control `touch:<target id>` is a finger at that target's place on the screen
 |---|---|
 | Tap | `{"press": "touch:<id>"}` |
 | Hold a finger down | `{"hold": ["touch:<id>", 0.8]}` |
+| Go back, on a `mobile` profile | `{"press": "phone:back"}`: the phone's own Back button or gesture, which acts once per press (bridge reference, Touch) |
 | Drag from one target to another | `{"sequence": [[["touch:<from>"], 0.1], [["touch:<to>"], 0.2]]}`: the finger slides to the second without lifting, and lifts at the end |
 
 - The place is read when the finger goes down or starts to slide, not while it rests.
 - A target with no place when the finger needs it fails a `scripted` or `explore` run at that step,
   with the reason. A `random` or `single` run goes on and lists it in `untouched`.
+- `phone:back` fails the step when nothing answers it, because on a phone it leaves the game.
 - There is one finger: a hold with two touch controls is refused.
 - `random` and `single` need no `controls.move` when a control is a touch one.
 

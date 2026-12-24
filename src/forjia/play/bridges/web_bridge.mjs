@@ -7,7 +7,7 @@
 //                     [--screen JSON] [--chromium PATH]
 //
 // The page exposes window.forjia_bot = {state(), targets(), events(), step?(frames), frame?(dt),
-// touch?(id)}.
+// touch?(id), back?()}.
 // state() returns flat keys (player.position, level.complete, ...), targets() id -> [x, y(, z)],
 // events() the events since the last call. With step(frames) the game advances exactly that
 // many frames (lockstep). Without it, `--pace fast` (the default) puts the page on Playwright's
@@ -22,7 +22,8 @@
 // Controls are KeyboardEvent key names ("ArrowLeft", "KeyE", " "), pressed with real key
 // events, or `touch:<target id>`: a finger (the mouse on a PC) held at that target's place, which
 // touch(id) returns as [x, y] in CSS pixels, or a visible element with data-forjia="<id>"
-// (web_pointer.mjs). Nothing is evaluated from forjia: the bridge only reads those functions.
+// (web_pointer.mjs), or `phone:back`, the phone's own Back, which back() may take. Nothing is
+// evaluated from forjia: the bridge only calls those functions.
 // The bridge also injects web_audio_probe.js and sends its measure of the sound the page
 // really plays as `audio` on every tick, apart from the game's own events. With --video and
 // `--pace real` it also writes that sound to sound-<n>.webm in the video's folder (Playwright's
@@ -34,7 +35,7 @@ import { connect } from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchChromium } from './chromium.mjs';
-import { pointer } from './web_pointer.mjs';
+import { pointer, pressBack } from './web_pointer.mjs';
 
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
@@ -189,7 +190,11 @@ const report = (text) => { broken.push(text.split('\n')[0]); console.log('ERROR:
 page.on('pageerror', (error) => report('page: ' + error.message));
 page.on('response', (res) => { if (res.status() >= 400) broken.push(`HTTP ${res.status()} ${res.url()}`); });
 page.on('console', (msg) => {
-  if (msg.type() === 'error') report('console: ' + msg.text());
+  // The browser's own message for a file that failed does not say which file.
+  if (msg.type() === 'error') {
+    const which = /^Failed to load resource/.test(msg.text()) ? ' ' + msg.location().url : '';
+    report('console: ' + msg.text() + which);
+  }
   if (msg.type() === 'warning') console.log('WARNING: console: ' + msg.text());
 });
 await page.goto(url);
@@ -224,6 +229,8 @@ const readLine = lineReader(socket);
 const send = (message) => socket.write(JSON.stringify(message) + '\n');
 send({ hello: token, engine: 'web', version: browser.version(), fps, actions: [], capture: true, lockstep, pace: clocked ? 'fast' : 'real' });
 
+const BACK = 'phone:back';
+let backHeld = false; // Back acts once, when it is pressed
 let held = new Set();
 let clock = 0;
 const point = await pointer(page, screen.touch);
@@ -255,12 +262,15 @@ for (;;) {
   const command = JSON.parse(line);
   if (command.quit) await finish(0);
   const controls = Object.keys(command.hold || {});
-  const hold = new Set(controls.filter((name) => !name.startsWith('touch:')));
+  const hold = new Set(controls.filter((name) => !/^(touch|phone):/.test(name)));
   for (const key of held) if (!hold.has(key)) await page.keyboard.up(key);
   for (const key of hold) if (!held.has(key)) await page.keyboard.down(key);
   held = hold;
   const frames = Math.max(1, Number(command.frames) || 1);
   if (skipDraw) await page.evaluate((on) => { window.__forjiaDraw = on; }, Boolean(command.capture));
+  const back = controls.includes(BACK);
+  const stays = back && !backHeld ? await pressBack(page) : undefined;
+  backHeld = back;
   const touching = controls.find((name) => name.startsWith('touch:'));
   const touched = await point(touching, command.frame_dt ? 0 : frames, advance);
   let drawn = null;
@@ -284,5 +294,6 @@ for (;;) {
     report.real_waits = await page.evaluate(() => window.__forjiaRealWaits === true);
   }
   if (touched.why) report.untouched = { control: touching, why: touched.why };
+  if (stays) report.untouched = { control: BACK, why: stays };
   send({ tick: command.tick, t: clock, ...report, captured, drawn });
 }

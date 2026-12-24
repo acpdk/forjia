@@ -73,3 +73,27 @@ export async function pointer(page, touch) {
     return { played };
   };
 }
+
+// Runs in the page. What a phone's Back does before the browser gets it: the game's own handler
+// (a wrapped game gets Back from its shell), else the open dialog. "history" leaves it to the
+// browser; otherwise true, or why Back would leave the game.
+function backInPage() {
+  const leaves = 'Back would leave the game: no screen it can go back to is in the history, no '
+    + 'dialog is open and forjia_bot.back() does not take it';
+  if (typeof window.forjia_bot.back === 'function') {
+    return window.forjia_bot.back() === false ? leaves : true;
+  }
+  const dialog = [...document.querySelectorAll('dialog:modal')].pop();
+  if (dialog) {
+    if (dialog.requestClose) dialog.requestClose(); else dialog.close();
+    return true;
+  }
+  return window.navigation?.canGoBack ? 'history' : leaves;
+}
+
+// The phone's own Back. Returns the reason when the game does not answer it.
+export async function pressBack(page) {
+  const did = await page.evaluate(backInPage);
+  if (did === 'history') await page.goBack({ waitUntil: 'commit' });
+  return did === true || did === 'history' ? undefined : did;
+}

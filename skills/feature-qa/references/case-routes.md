@@ -22,7 +22,12 @@ A case route is a `playthrough-bot` route in `docs/qa/cases/<case id>.json`. Val
   skips calibration and needs no `player.position`, so menus can be tested.
 - On a phone (browser games) the controls are `touch:<item or target id>`: one `press` on the item
   replaces moving the focus and accepting, and a drag is a `sequence` of two touch controls
-  (`playthrough-bot`, routes). `ui.focus` stays empty, so expect `ui.screen` or the item's effect.
+  (`playthrough-bot`, routes). `ui.focus` stays empty, so expect `ui.screen` or the item's effect; a
+  screen case on the `mobile` profile owes no focus. Back is the control `phone:back`: press it on
+  each screen, and on the root one, where it must open the quit confirm and never leave the game.
+- A case about a failure (a level that does not load, a save that is broken) names the error the game
+  must log, in the route: `"expected_errors": ["<the file or message of this failure>"]`. Any other
+  error still fails the run, and so does a run where the named one never comes.
 - Expectations come from the case's `check` text: its numbers, its screens, its focus. Never
   copy what the game currently does into the expectation.
 

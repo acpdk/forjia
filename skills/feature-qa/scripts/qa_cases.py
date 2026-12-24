@@ -17,11 +17,13 @@ fails a case when:
 - the route checks nothing before the first input or nothing after the last one, or no state
   key checked before differs after (the input changed nothing the test can see); steady cases
   (cancel, rapid input) need the same key equal before and after instead;
-- a screen case never checks ui.screen and ui.focus, an item case that opens a screen never
+- a screen case never checks ui.screen and, where there is a focus (never on a phone), ui.focus,
+  an item case that opens a screen never
   checks that ui.screen after an input, a mechanic case checks only ui.* keys;
 - a case with a `state` never checks it before its last input;
 - no run played it, the newest run played an older version of the route, or that run did not
-  win, used cheats or logged engine errors.
+  win, used cheats or logged engine errors. A case about a failure (a load that breaks) names the
+  errors it must log in its route's `expected_errors`, and `check` lists them as warnings.
 
 `--delivery playable` is the first delivery: cases of mechanic limits, combinations and rapid
 input that are not proven get the status `later` instead of failing, and wait for the polish
@@ -54,6 +56,7 @@ MAX_CONDITIONS = 10  # as check_menu_flow.py
 PREFIX = "qa."  # route level of a case; `forjia play check` leaves these out of the levels
 CASES_DIR = "docs/qa/cases"
 DEFAULT_PLAN = "docs/qa/test-plan.json"
+PLATFORM = "docs/platform.json"
 KINDS = ("mechanic", "limit", "interaction", "screen", "item", "undo", "flow", "extra")
 INPUT_OPS = ("press", "hold", "sequence", "smooth", "go", "talk")
 CHECK_OPS = ("expect", "wait")
@@ -343,6 +346,22 @@ def checks(steps: list, ops) -> list[tuple[int, dict]]:
     return found
 
 
+def on_phone(route: dict) -> bool:
+    """The route plays on a phone, where nothing has focus: its profile, else the game's first one,
+    else a route that only touches."""
+    device = route.get("profile")
+    if device is None and Path(PLATFORM).is_file():
+        profiles = read_json(Path(PLATFORM), "Platform plan").get("profiles")
+        first = profiles[0] if isinstance(profiles, list) and profiles else None
+        device = first.get("device") if isinstance(first, dict) else None
+    if device is not None:
+        return device == "mobile"
+    controls = route.get("controls")
+    names = [n for v in controls.values() for n in (v if isinstance(v, list) else [v])] \
+        if isinstance(controls, dict) else []
+    return bool(names) and all(str(n).startswith(("touch:", "phone:")) for n in names)
+
+
 def route_problems(case: dict, route) -> list[str]:
     if not isinstance(route, dict):
         return ["the route is not a JSON object"]
@@ -391,7 +410,8 @@ def route_problems(case: dict, route) -> list[str]:
     if case["kind"] == "screen":
         if not any(c.get("ui.screen") == case.get("screen") for c in all_checks):
             found.append(f"never checks ui.screen == {case.get('screen')!r}")
-        if case.get("focus") and not any(c.get("ui.focus") == case["focus"] for c in all_checks):
+        if case.get("focus") and not on_phone(route) and \
+                not any(c.get("ui.focus") == case["focus"] for c in all_checks):
             found.append(f"never checks the default focus ui.focus == {case['focus']!r}")
     opens = case.get("opens") or []
     opens = [opens] if isinstance(opens, str) else opens
@@ -435,7 +455,7 @@ def same_route(played, route: dict) -> bool:
     if not isinstance(played, dict):
         return False
     return all(played.get(k) == route.get(k) for k in
-            ("start", "goal", "steps", "controls", "profile", "resolution"))
+            ("start", "goal", "steps", "controls", "profile", "resolution", "expected_errors"))
 
 
 def run_problem(runs: list[dict], route: dict) -> tuple[str | None, str | None]:
@@ -482,6 +502,10 @@ def check_plan(plan: dict, runs: dict | None, only: set[str] | None,
                 found = route_problems(case, route)
             except InputError as exc:
                 route, found = None, [str(exc)]
+            if route and route.get("expected_errors"):
+                warnings.append(f"{case['id']}: passes with these errors in its log, right only "
+                                "for a case about a failure: "
+                                + "; ".join(map(str, route["expected_errors"])))
             if found:
                 row.update(status="fail", reason="; ".join(found))
             elif runs is None:

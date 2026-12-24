@@ -19,7 +19,7 @@ from forjia.engines.godot.common import GD_DIR
 from forjia.engines.godot.runtime import _display_prefix
 from forjia.env.browser import downloaded_chromium
 from forjia.envelope import BadInput, Envelope, ToolMissing, checked, ok
-from forjia.lean.logdigest import digest_lines
+from forjia.lean.logdigest import digest_lines, severity
 from forjia.locations import STATE_DIR_NAME, find_project
 from forjia.play import route as routes
 from forjia.play.brain import Bot
@@ -138,16 +138,21 @@ def _missing_controls(route: dict, hello: dict) -> list[str]:
     if not isinstance(known, list) or not known:
         return []
     return sorted(n for n in routes.control_names(route["controls"])
-                  if n not in known and not n.startswith(("/", routes.TOUCH)))
+                  if n not in known and not n.startswith(("/", routes.TOUCH, routes.PHONE)))
 
 
 def _screen(name: str, root: Path, route: dict) -> dict | None:
     """The screen of a browser game. The other bridges have no touch and choose no screen yet."""
+    names = routes.control_names(route["controls"])
     if name in BROWSER:
-        return screen_of(route, root)
+        screen = screen_of(route, root)
+        if routes.BACK in names and not screen["touch"]:
+            raise BadInput(f"Only a mobile profile has {routes.BACK}; this route plays on "
+                           f"'{screen['profile']}'.")
+        return screen
     asked = [f"'{key}'" for key in ("profile", "resolution") if key in route]
-    asked += [f"control '{c}'" for c in
-              sorted(routes.touch_controls(routes.control_names(route["controls"])))]
+    asked += [f"control '{c}'" for c in sorted(names)
+              if c.startswith((routes.TOUCH, routes.PHONE))]
     if asked:
         raise BadInput(f"Only browser games take {', '.join(asked)} in a route; this game runs "
                        f"in {name}.")
@@ -183,7 +188,7 @@ def play_route(route: dict, engine: str | None = None, project: str | None = Non
         result.setdefault("clock", {})["why"] = why
     if screen:
         result["screen"] = screen
-    return _finish(result, folder, folder / "engine.log")
+    return _finish(result, folder, folder / "engine.log", route.get("expected_errors", []))
 
 
 def _launch(name: str, root: Path, route: dict, folder: Path, render: bool,
@@ -267,10 +272,19 @@ def _error(reason: str):
     return Outcome("error", reason)
 
 
-def _finish(result: dict, folder: Path, log_path: Path) -> Envelope:
+def _without(lines, expected: list[str], came: set[str]):
+    """The log with the errors a test case expects left blank; `came` gets the ones it had."""
+    for line in lines:
+        hit = [text for text in expected if text in line and severity(line) == "error"]
+        came.update(hit)
+        yield "\n" if hit else line
+
+
+def _finish(result: dict, folder: Path, log_path: Path, expected: list[str]) -> Envelope:
     groups: dict = {}
+    came: set[str] = set()
     with log_path.open(encoding="utf-8", errors="replace") as handle:
-        digest_lines(handle, log_path.name, groups)
+        digest_lines(_without(handle, expected, came), log_path.name, groups)
     errors = [g for g in groups.values() if g["severity"] == "error"]
     result["log"] = str(log_path)
     if hint := _real_time_hint(result):
@@ -279,6 +293,13 @@ def _finish(result: dict, folder: Path, log_path: Path) -> Envelope:
     if errors and result.get("passed"):
         result["passed"] = False
         result["reason"] += f"; the engine logged {len(errors)} distinct errors"
+    if expected:
+        result["expected_errors"] = sorted(came)
+        never = [text for text in expected if text not in came]
+        if never and result.get("passed"):
+            result["passed"] = False
+            result["reason"] += "; the failure this case is about never happened: its log has no " \
+                                f"'{never[0]}'"
     (folder / "result.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
     problems = [] if result.get("passed") else [_explain(result)]
     clock = result.get("clock") or {}

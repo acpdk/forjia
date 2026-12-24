@@ -236,3 +236,55 @@ def test_the_flow_cases_name_nothing_a_game_may_not_have(tmp_path):
     for word in ("death", "dead", "enem", "health", "level", "inventory", "quest", "score",
                  "dialogue", "pickup"):
         assert word not in told, word
+
+
+FOCUS_CASE = {"id": "screen.options", "kind": "screen", "screen": "options", "focus": "volume",
+              "check": "The options open."}
+TOUCHED = {"level": "qa.screen.options", "start": "index.html", "goal_at": "end",
+           "goal": {"ui.screen": "title"},
+           "controls": {"open": "touch:options", "back": "phone:back"},
+           "steps": [{"expect": {"ui.screen": "title"}}, {"press": "touch:options"},
+                     {"wait": {"ui.screen": "options"}}, {"press": "phone:back"},
+                     {"wait": {"ui.screen": "title", "options.seen": True}}]}
+TOUCHED["steps"][0]["expect"]["options.seen"] = False
+
+
+def test_a_screen_owes_its_focus_where_there_is_one_and_never_on_a_phone(tmp_path):
+    plan = single_case_plan(tmp_path, FOCUS_CASE)
+
+    def focus_owed(change, platform=None):
+        file = tmp_path / "docs/platform.json"
+        file.unlink(missing_ok=True)
+        if platform:
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(json.dumps({"profiles": [{"device": d} for d in platform]}),
+                            encoding="utf-8")
+        write_route(tmp_path, FOCUS_CASE["id"], {**TOUCHED, **change})
+        code, out = run(tmp_path, "check", plan, "--routes-only")
+        problems = " ".join(out["data"]["problems"])
+        assert (code == 1) == bool(problems) and "ui.focus" in problems + "ui.focus" * (not code)
+        return bool(code)
+
+    keys = {"controls": {"open": "Enter", "back": "Escape", "tap": "touch:options",
+                         "phone": "phone:back"}}
+    assert not focus_owed({"profile": "mobile"}, ["pc", "mobile"])
+    assert not focus_owed({}, ["mobile"])  # the game's first profile, as the bot plays it
+    assert not focus_owed({})  # nothing says which device: only touches means a phone
+    assert focus_owed(keys)
+    assert focus_owed({}, ["pc", "mobile"])
+    assert focus_owed({"profile": "pc"}, ["mobile"])
+
+
+def test_a_case_about_a_failure_passes_with_its_own_error_and_says_so(tmp_path):
+    plan = single_case_plan(tmp_path, SETTINGS_CASE)
+    route = {**EXAMPLE, "level": "qa.item.main_menu.settings"}
+    write_route(tmp_path, SETTINGS_CASE["id"], route)
+    write_run(tmp_path, "a", route)
+    assert run(tmp_path, "check", plan)[0] == 0
+    named = {**route, "expected_errors": ["levels/missing.json"]}
+    write_route(tmp_path, SETTINGS_CASE["id"], named)
+    code, out = run(tmp_path, "check", plan)  # the run before it proves nothing of the new route
+    assert code == 1 and "older version" in out["data"]["problems"][0]
+    write_run(tmp_path, "b", named)
+    code, out = run(tmp_path, "check", plan)
+    assert code == 0 and "levels/missing.json" in out["warnings"][0]

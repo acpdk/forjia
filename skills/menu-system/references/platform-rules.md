@@ -54,6 +54,9 @@ with this table and record the decision.
 - Gamepad: B / Circle (east face button) = Back; on Switch the east button is A, so read the
   platform's confirm/back layout instead of hard-coding positions (common practice).
 - Android: system Back = Back; on the root screen open the quit confirm (phone) or go home (TV).
+- Web on a phone: Back is the browser's. Push a history entry on the touch that opens a screen and
+  treat `popstate` as Back, or it leaves the page. The bot presses it as `phone:back`
+  (`playthrough-bot`).
 - Never let Back exit the game without a confirm.
 
 ## Pause and suspend

@@ -65,6 +65,17 @@ touch, mouse and click events reach the game as from a player, and a slide sends
 the frames of its tick. If the page scrolls instead of dragging, the game gets `pointercancel` as on
 a phone: set `touch-action: none` on the canvas.
 
+**The phone's Back** (`phone:back`) goes, in this order, to:
+
+1. the hook `back()`, when the game has one: a wrapped game gets Back from its shell and passes it to
+   the same function. It returns false when the game does not take Back, and the shell would close;
+2. the open modal `<dialog>`, which Chrome closes on Back;
+3. the page's history: a game that pushes an entry (`history.pushState`) when it opens a screen gets
+   `popstate`. Push it on the player's touch: a browser's Back skips entries added without one
+   ([history intervention](https://github.com/chromium/chromium/blob/main/docs/history_manipulation_intervention.md)).
+
+With none of them the step fails: Back would leave the game.
+
 ## Protocol
 
 `forjia play run` listens on 127.0.0.1 with a random port and a one-time token, and starts the

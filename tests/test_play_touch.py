@@ -72,6 +72,7 @@ TOUCH_ROUTE = {
     ({"steps": [{"press": "touch:other"}]}, "not one of the route's controls"),
     ({"steps": [{"sequence": [[["touch:handle", "touch:slot"], 1]]}]}, "one finger"),
     ({"steps": [{"hold": [["touch:handle", "touch:slot"], 1]}]}, "one finger"),
+    ({"controls": {"home": "phone:home"}}, "the phone has phone:back"),
 ])
 def test_touch_route_problems(change, expected):
     assert routes.problems(TOUCH_ROUTE) == []
@@ -159,14 +160,19 @@ LOOPS = {"lockstep": "forjia_bot.step = (n) => { g.frames += n; };",
 
 
 def _run(tmp_path: Path, forjia, loop: str, profile: dict, **change) -> dict:
+    return played(tmp_path, forjia, TOUCH_GAME.replace("LOOP", LOOPS[loop]), profile,
+                  {**TOUCH_ROUTE, **change})
+
+
+def played(tmp_path: Path, forjia, page: str, profile: dict, plan: dict) -> dict:
+    """The result of the bot's run of `plan` on a page in a real browser."""
     project = _game(tmp_path / "web", profile)
     (project / "dist").mkdir()
-    (project / "dist" / "index.html").write_text(TOUCH_GAME.replace("LOOP", LOOPS[loop]),
-                                                 encoding="utf-8")
+    (project / "dist" / "index.html").write_text(page, encoding="utf-8")
     (project / "node_modules").mkdir()
     (project / "node_modules" / "playwright").symlink_to(_global_playwright())
     route = project / "route.json"
-    route.write_text(json.dumps({**TOUCH_ROUTE, **change}), encoding="utf-8")
+    route.write_text(json.dumps(plan), encoding="utf-8")
     code, envelope = forjia("play", "run", route, "--engine", "web", "--project", project,
                             "--out", tmp_path / "run")
     assert (code == 0) is envelope["ok"]
@@ -202,3 +208,86 @@ def test_a_target_that_is_not_on_the_screen_fails_with_its_reason(tmp_path, forj
     result = _run(tmp_path, forjia, "clock", PHONE, steps=[{"press": "touch:handle"}])
     assert result["outcome"] == "stuck" and result["failed_step"]["index"] == 1
     assert 'no visible element has data-forjia="handle"' in result["reason"]
+
+
+BACK_ROUTE = {"level": "qa.flow.back", "start": "index.html", "goal": {"ui.screen": "title"},
+              "goal_at": "end", "controls": {"open": "touch:open", "back": "phone:back"},
+              "timeout_s": 20,
+              "steps": [{"expect": {"ui.screen": "title"}}, {"press": "touch:open"},
+                        {"expect": {"ui.screen": "options"}}, {"press": "phone:back"},
+                        {"expect": {"ui.screen": "title", "backs": 1}}]}
+BACK_GAME = """<!doctype html><meta name=viewport content="width=device-width">
+<button data-forjia=open>Open</button><dialog>A dialog</dialog><script>
+const g = {screen: 'title', backs: 0};
+const back = () => { g.screen = 'title'; g.backs += 1; };
+const dialog = document.querySelector('dialog');
+window.forjia_bot = {targets: () => ({}), events: () => [],
+  state: () => ({'ui.screen': g.screen, backs: g.backs})};
+document.querySelector('button').addEventListener('click', () => { g.screen = 'options'; OPEN });
+ANSWER
+</script>"""
+
+
+@needs_browser
+@pytest.mark.parametrize("opens, answer, passes", [
+    ("history.pushState({}, '');", "addEventListener('popstate', back);", True),
+    ("dialog.showModal();", "dialog.addEventListener('close', back);", True),
+    ("", "forjia_bot.back = () => { back(); };", True),
+    ("", "forjia_bot.back = () => false;", False),
+    ("", "", False),
+])
+def test_the_phones_back_reaches_the_game_or_fails_the_step(tmp_path, forjia, opens, answer,
+                                                            passes):
+    result = played(tmp_path, forjia, BACK_GAME.replace("OPEN", opens).replace("ANSWER", answer),
+                    PHONE, BACK_ROUTE)
+    assert bool(result["passed"]) is passes, result
+    if not passes:
+        assert result["failed_step"]["index"] == 4 and "leave the game" in result["reason"]
+
+
+def test_only_a_phone_has_a_back(tmp_path, forjia):
+    route = tmp_path / "route.json"
+    route.write_text(json.dumps(BACK_ROUTE), encoding="utf-8")
+    code, envelope = forjia("play", "run", route, "--engine", "web", "--dry-run", "--project",
+                            _game(tmp_path / "web", PC))
+    assert code == 2 and "Only a mobile profile has phone:back" in envelope["summary"]
+
+
+FAILING_GAME = """<!doctype html><button data-forjia=open>Open</button><script>
+const g = {screen: 'title'};
+window.forjia_bot = {targets: () => ({}), events: () => [], state: () => ({'ui.screen': g.screen})};
+document.querySelector('button').addEventListener('click', async () => {
+  if (!(await fetch('levels/missing-level.json')).ok) g.screen = 'load_error'; });
+</script>"""
+FAILING_ROUTE = {"level": "qa.flow.load-error", "start": "index.html", "goal_at": "end",
+                 "goal": {"ui.screen": "load_error"}, "controls": {"open": "touch:open"},
+                 "timeout_s": 20,
+                 "steps": [{"expect": {"ui.screen": "title"}}, {"press": "touch:open"},
+                           {"wait": {"ui.screen": "load_error"}}]}
+
+
+@needs_browser
+@pytest.mark.parametrize("expected, passes, said", [
+    ([], False, "distinct errors"),
+    (["levels/missing-level.json"], True, ""),
+    (["levels/missing-level.json", "levels/other.json"], False, "never happened"),
+])
+def test_a_case_about_a_failure_passes_with_the_error_it_names_and_no_other(
+        tmp_path, forjia, expected, passes, said):
+    result = played(tmp_path, forjia, FAILING_GAME, PHONE,
+                    {**FAILING_ROUTE, "expected_errors": expected})
+    assert bool(result["passed"]) is passes and said in result["reason"], result
+    if passes:
+        assert result["log_errors"] == [] and result["expected_errors"] == expected
+
+
+@pytest.mark.parametrize("change, said", [
+    ({"level": "level-01"}, "only for a test case"),
+    ({"expected_errors": ["Failed to load resource"]}, "fits any error"),
+    ({"expected_errors": ["short"]}, "8 to 200 characters"),
+    ({"expected_errors": "levels/missing-level.json"}, "8 to 200 characters"),
+])
+def test_an_expected_error_never_hides_the_others(change, said):
+    route = {**FAILING_ROUTE, "expected_errors": ["levels/missing-level.json"]}
+    assert routes.problems(route) == []
+    assert any(said in p for p in routes.problems({**route, **change}))
