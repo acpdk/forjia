@@ -29,9 +29,10 @@ fail-first):
 skill_gap (win rate of greedy runs minus random runs: playing well must pay off),
 single_action_win_rate (single runs repeat one action and should almost never win: the rate of the
 action that wins most, because an average over actions that never win hides the one that does; every
-action's rate is in single_actions), exploit_gain (win rate of the best of the rote runs, a fixed
-opening that reads nothing, and the fail-first runs, a loss on purpose, minus the greedy one:
-neither may be the best plan), and
+action's rate is in single_actions, and one with under 10 runs says "too few runs" there and leaves
+single_action_win_rate out: one lucky win is not a strategy), exploit_gain (win rate of the best of
+the rote runs, a fixed opening that reads nothing, and the fail-first runs, a loss on
+purpose, minus the greedy one: neither may be the best plan), and
 unbalanced_choices (choice groups where one option is taken in more than 80% of picks or an
 offered option in under 5%, once a group has 20 picks; common practice).
 Each unbalanced choice also gives its share per policy: one that only the greedy runs take that way
@@ -68,6 +69,7 @@ RESULTS = {"win", "lose", "quit", "timeout"}
 POLICIES = {"scripted", "explore", "random", "greedy", "single", "rote", "fail-first"}
 EXPLOITS = ("rote", "fail-first")
 PROBES = {"single", *EXPLOITS}  # look for a strategy that empties the game, not how people play
+SINGLE_MIN_RUNS = 10  # single runs of an action before its win rate is judged; common practice
 CHOICE_MIN_PICKS = 20  # picks in a group before its balance is judged; common practice
 CHOICE_TOP = 0.8  # one option above this share of picks dominates; common practice
 CHOICE_FLOOR = 0.05  # an offered option below this share is dead weight; common practice
@@ -203,13 +205,16 @@ def choice_balance(runs: list[dict]) -> list[dict]:
     return found
 
 
-def single_actions(runs: list[dict]) -> dict[str, float]:
-    """The win rate of each action that a single run repeated, with what it needs first."""
+def single_actions(runs: list[dict]) -> dict[str, float | str]:
+    """The win rate of each action that a single run repeated, with what it needs first, or that it
+    has too few runs to tell a strategy from luck."""
     groups: dict[str, list[dict]] = {}
     for run in runs:
         groups.setdefault(run["repeats"] or "+".join(sorted(run["used"])) or "none",
                           []).append(run)
-    return {name: round(win_rate(group), 3) for name, group in sorted(groups.items())}
+    return {name: round(win_rate(group), 3) if len(group) >= SINGLE_MIN_RUNS else
+            f"too few runs ({len(group)} of {SINGLE_MIN_RUNS})"
+            for name, group in sorted(groups.items())}
 
 
 def depth(complete: list[dict]) -> tuple[dict, list[dict]]:
@@ -218,8 +223,9 @@ def depth(complete: list[dict]) -> tuple[dict, list[dict]]:
     greedy, random = win_rate(by_policy["greedy"]), win_rate(by_policy["random"])
     if greedy is not None and random is not None:
         result["skill_gap"] = round(greedy - random, 3)
-    if by_policy["single"]:
-        result["single_action_win_rate"] = max(single_actions(by_policy["single"]).values())
+    rates = single_actions(by_policy["single"]).values()
+    if rates and not any(isinstance(rate, str) for rate in rates):
+        result["single_action_win_rate"] = max(rates)
     exploits = [win_rate(by_policy[p]) for p in EXPLOITS if by_policy[p]]
     if exploits and greedy is not None:
         result["exploit_gain"] = round(max(exploits) - greedy, 3)
@@ -285,6 +291,9 @@ def main(argv: list[str] | None = None) -> int:
     ok = bool(data.get("measures"))
     summary = (f"{data['measures']['bot_runs']} complete bot run(s) summarised." if ok
                else "No complete run (run_start and run_end) in the logs.")
+    problems = [f"single action {name}: {rate}, so it is not judged; play it with other seeds"
+                for name, rate in data.get("single_actions", {}).items()
+                if isinstance(rate, str)] + problems
     data["problems"] = problems[:50]
     data["other_events"] = dict(sorted(others.items()))
     if args.json:

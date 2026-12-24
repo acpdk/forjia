@@ -284,10 +284,18 @@ def test_a_case_about_a_failure_passes_with_the_error_it_names_and_no_other(
 @pytest.mark.parametrize("change, said", [
     ({"level": "level-01"}, "only for a test case"),
     ({"expected_errors": ["Failed to load resource"]}, "fits any error"),
+    *(({"expected_errors": [text]}, "fits any error") for text in (
+        "ERROR: page: ", "TypeError", "ERROR: page: TypeError: ", "Uncaught (in promise) TypeError",
+        "SCRIPT ERROR: ", "NullReferenceException", "rror: console: ", "http://127.0.0.1:8080/",
+        "the server responded with a status of 500", "Cannot read properties of undefined",
+        "ERROR: console: Failed to load resource: net::ERR_FAILED")),
     ({"expected_errors": ["short"]}, "8 to 200 characters"),
     ({"expected_errors": "levels/missing-level.json"}, "8 to 200 characters"),
 ])
 def test_an_expected_error_never_hides_the_others(change, said):
+    for text in ("ERROR: page: TypeError: save slot 2 is broken", "error_level.json",
+                 "ERROR: Cannot open file 'res://levels/x.tscn'", "SaveError: version 9"):
+        assert routes.problems({**FAILING_ROUTE, "expected_errors": [text]}) == [], text
     route = {**FAILING_ROUTE, "expected_errors": ["levels/missing-level.json"]}
     assert routes.problems(route) == []
     assert any(said in p for p in routes.problems({**route, **change}))

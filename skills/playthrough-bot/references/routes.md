@@ -23,7 +23,7 @@ A route is JSON in `docs/levels/routes/<level id>.json`. `forjia play validate` 
 | `sound` | no | `true` plays a browser game in real time and measures the sound the player hears; `false` plays it as fast as the machine can and measures none. Default: `true` for the `game` route only. When a music state (pause, game over) is not in the `game` route, one short route with `"sound": true` holds each for at least 3 s. A route with exact holds or drags sets `false`, also when its level is `game`: in real time a slow machine makes each tick longer than planned. |
 | `profile` | no | Browser games: the device of `game.yaml` `game.platform.profiles` to play on, `pc` or `mobile`. Default: the first profile. |
 | `resolution` | no | Browser games: `"WxH"` in the device's own pixels, instead of the first resolution of the profile. |
-| `expected_errors` | no | Test cases only (`level` `qa.<case id>`): up to 5 texts, each part of an error the failure under test must log (the file or message, 8 characters or more). Those errors do not fail the run; any other does, and so does one that never comes. |
+| `expected_errors` | no | Test cases only (`level` `qa.<case id>`): up to 5 texts, each part of an error the failure under test must log (the file or message, 8 characters or more, never only a prefix such as `ERROR: page:`, an error class or what a browser says of any error). Those errors do not fail the run; any other does, and so does one that never comes. |
 | `action` | `single` only | The one control a `single` run presses. |
 
 ## Touch controls

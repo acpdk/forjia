@@ -23,13 +23,12 @@ The `playtest-harness` task of the plan builds it before the core loop:
     hidden state) and takes the action that looks best one step ahead. The gap between its
     wins and the random wins is the skill gap: if thinking does not beat mashing, the loop has
     no mastery to offer.
-  - `single`: repeats one action over and over (one run per action the player decides to take, a
-    skill included). An action that only works after another (a target picked, a cost earned, a turn
-    ended) is played with the shortest fixed sequence that makes it legal, the same every time and
+  - `single`: repeats one action over and over (at least 10 runs, each with its own seed, per action
+    the player decides to take, a skill included). An action that only works after another (a target
+    picked, a cost earned, a turn ended) is played with the shortest fixed sequence that makes it legal, the same every time and
     chosen without reading the state; `repeats` on `run_start` names the action it is about. An
-    action that is waiting for its cooldown is tried again until it works. A win here is a
-    degenerate strategy that empties every choice; play that action again with other seeds
-    before you call it luck.
+    action that is waiting for its cooldown is tried again until it works. An action
+    that wins here is a degenerate strategy that empties every choice; one win in few runs is luck.
   - `rote`: plays one fixed opening whatever the screen shows, then plays as `greedy`. Try the
     openings a player would copy from a guide: the same first moves every time, in every level.
   - `fail-first`: loses, wastes or lets go on purpose at the start, wherever the rules give
@@ -70,8 +69,8 @@ times of `fun-review` are wrong. `run_start` also carries `policy`, and in a `si
 ## A round
 
 1. Run at least the scope minimum of bot playthroughs (jam 20, indie 50, aa 100, aaa 200;
-   common practice), split between `scripted`, `random` and `greedy`, plus one `single` run per
-   available action and at least ten `rote` and ten `fail-first` runs (common practice). These last three do not
+   common practice), split between `scripted`, `random` and `greedy`, plus at least ten `single` runs
+   per available action, ten `rote` and ten `fail-first` runs (common practice). These last three do not
    count toward the minimum.
 2. `python scripts/summarize_bot_runs.py .forjia/bot-runs/<round>/ --json` gives the measures.
    `action_variety_rate` needs `actions_available` on `run_start`, and
@@ -89,7 +88,7 @@ times of `fun-review` are wrong. `run_start` also carries `policy`, and in a `si
 | `action_variety_rate` | Every verb earns its place | at least 0.5 |
 | `median_seconds_to_first_success` | Time to the first fun moment | recorded; lower is better between rounds |
 | `skill_gap` | Mastery: playing well pays off | at least 0.1 (greedy wins minus random wins) |
-| `single_action_win_rate` | No degenerate strategy | at most 0.1, for the action that wins most; `single_actions` lists each |
+| `single_action_win_rate` | No degenerate strategy | at most 0.1, for the action that wins most; `single_actions` lists each. An action with under 10 `single` runs says "too few runs", and the measure is left out until it has them |
 | `exploit_gain` | Reading the game beats a copied opening and a planned failure | at most 0.05 (the better of `rote` and `fail-first` wins minus `greedy` wins) |
 | `unbalanced_choices` | Every option is a real choice | 0 when the game logs choices (no option above 80% or below 5% of a group's picks once it has 20) |
 

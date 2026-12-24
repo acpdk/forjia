@@ -50,9 +50,27 @@ PHONE = "phone:"
 BACK = "phone:back"  # the phone's Back button or gesture
 CASE = "qa."  # level of a feature-qa test case
 MAX_EXPECTED = 5
-# What the browser says of any failed file: as an expected error it would hide every other one.
-ANY_ERROR = ("error: console: page: failed to load resource: "
-             "the server responded with a status of 404 (not found)")
+MIN_EXPECTED = 8
+# An expected error hides every line that holds it, so its text must be this failure's alone. These
+# start any error: severities, the source that logged it, the class of the exception, the server.
+ERROR_START = re.compile(
+    r"^[\W_]*(?:(?:(?:script|user|shader|parse|fatal|uncaught|unhandled|in promise|promise|"
+    r"rejection|critical|assertion failed|warning|page|console|https?://[^/\s]*|log\w*:|[\w.]*(?:error|"
+    r"exception))(?![\w.]))[\W_]*)*", re.IGNORECASE)
+# What a browser or an engine says of any fault of a kind; a part of one of these names no failure.
+ANY_ERROR = (
+    "error: console: page: uncaught (in promise) typeerror: failed to fetch",
+    "failed to load resource: the server responded with a status of 404 (not found) http",
+    "failed to load resource: the server responded with a status of 500 (internal server error)",
+    "failed to load resource: net::err_file_not_found", "failed to load resource: net::err_failed",
+    "failed to load resource: net::err_connection_refused",
+    "networkerror when attempting to fetch resource",
+    "cannot read properties of undefined (reading '", "cannot read properties of null (reading '",
+    "cannot set properties of undefined (setting '", "cannot set properties of null (setting '",
+    "undefined is not an object", "undefined is not a function", "assignment to constant variable",
+    "object reference not set to an instance of an object",
+    "invalid call. nonexistent function '", "invalid access to property or key '",
+    "maximum call stack size exceeded")
 PROFILES = ("pc", "mobile")
 RESOLUTION_RE = r"[1-9][0-9]{2,4}x[1-9][0-9]{2,4}"  # as in game.schema.json
 NAME_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
@@ -202,13 +220,19 @@ def _expected_problems(route: dict) -> list[str]:
     """`expected_errors`: the errors that the failure a test case is about must log."""
     texts = route.get("expected_errors", [])
     if not isinstance(texts, list) or len(texts) > MAX_EXPECTED or \
-            not all(isinstance(t, str) and 8 <= len(t) <= 200 for t in texts):
-        return [f"expected_errors: up to {MAX_EXPECTED} texts of 8 to 200 characters"]
+            not all(isinstance(t, str) and MIN_EXPECTED <= len(t) <= 200 for t in texts):
+        return [f"expected_errors: up to {MAX_EXPECTED} texts of {MIN_EXPECTED} to 200 characters"]
     if texts and not str(route.get("level")).startswith(CASE):
         return [f"expected_errors is only for a test case ({CASE}<case id>): a level that can be "
                 "finished logs no error"]
     return [f"expected_errors: '{t}' fits any error; name the file or the message of this failure"
-            for t in texts if t.strip().lower() in ANY_ERROR]
+            for t in texts if _fits_any(t.strip().lower())]
+
+
+def _fits_any(text: str) -> bool:
+    """Nothing is left of the text without its prefixes, or what is left names no one failure."""
+    left = ERROR_START.sub("", text).strip()
+    return len(left) < MIN_EXPECTED or any(t in known for t in (text, left) for known in ANY_ERROR)
 
 
 def problems(route) -> list[str]:

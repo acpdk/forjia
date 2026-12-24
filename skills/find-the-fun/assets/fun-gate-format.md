@@ -79,7 +79,7 @@ Bot mode measures, from `scripts/summarize_bot_runs.py` (keys with `seconds` mus
 | `median_seconds_to_first_success` | median seconds to the first success event (required) |
 | `median_seconds_played` | median run length |
 | `skill_gap` | win rate of `greedy` runs minus `random` runs, -1 to 1; at least 0.1 for `passed` (required): playing well must pay off |
-| `single_action_win_rate` | win rate of the action that wins most among the `single` runs (one action over and over); at most 0.1 for `passed` (required) |
+| `single_action_win_rate` | win rate of the action that wins most among the `single` runs (one action over and over, at least 10 runs each); at most 0.1 for `passed` (required) |
 | `exploit_gain` | win rate of the better of the `rote` and `fail-first` runs minus the `greedy` one, -1 to 1; at most 0.05 for `passed` when those runs were played |
 | `unbalanced_choices` | options taken in over 80% or under 5% of a choice group's picks; 0 for `passed` when the game logs choices |
 
