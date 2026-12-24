@@ -581,6 +581,9 @@ def _image(path: Path, colour, size=(320, 180), band=None):
     return path
 
 
+SIGNED = {"author": "game-artist", "reviewer": "game-reviewer"}
+
+
 def test_visual_review_measures_against_concept_and_keeps_verdicts(tmp_path, forjia):
     pytest.importorskip("PIL.Image")
     shots, concept = tmp_path / "shots", tmp_path / "concept"
@@ -595,8 +598,10 @@ def test_visual_review_measures_against_concept_and_keeps_verdicts(tmp_path, for
     assert any("brighter than the concept" in f for f in flags)
     review = out / "review.json"
     code, envelope = forjia("review", "visual-verdict", review)
-    assert code == 1 and "no pose verdict" in envelope["data"]["problems"][0]
-    document = json.loads(review.read_text(encoding="utf-8"))
+    problems = envelope["data"]["problems"]
+    assert code == 1 and "'author' must name" in problems[0]
+    assert "'reviewer' must name" in problems[1] and "no pose verdict" in problems[2]
+    document = {**json.loads(review.read_text(encoding="utf-8")), **SIGNED}
     document["captures"][0]["verdicts"] = {
         "pose": {"result": "n/a", "note": "no character in the shot"},
         "proportions": {"result": "n/a", "note": "no character in the shot"},
@@ -647,8 +652,8 @@ def test_an_empty_place_or_a_game_without_effects_cannot_pass_in_silence(tmp_pat
     def verdict(world, effects):
         verdicts = {item: {"result": "pass"} for item in RUBRIC}
         verdicts |= {"world": world, "effects": effects}
-        review.write_text(json.dumps({"captures": [{"capture": "lap.png", "verdicts": verdicts}]}),
-                          encoding="utf-8")
+        review.write_text(json.dumps({**SIGNED, "captures": [
+            {"capture": "lap.png", "verdicts": verdicts}]}), encoding="utf-8")
         return forjia("review", "visual-verdict", review)
 
     seen = {"result": "pass", "note": "stand, hay bales and a tractor"}
@@ -673,7 +678,7 @@ def test_visual_target_scores_need_gaps_and_respect_measured_caps(tmp_path, forj
     out = tmp_path / "visual"
     code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "aaa")
     review = out / "review.json"
-    document = json.loads(review.read_text(encoding="utf-8"))
+    document = {**json.loads(review.read_text(encoding="utf-8")), **SIGNED}
     entry = document["captures"][0]
     assert set(entry["target"]["scores"]) == set(document["target"]["dimensions"])
     assert entry["target"]["measured"]["edge_share"] < 0.18
@@ -716,7 +721,7 @@ def test_every_style_family_is_a_target_with_its_own_caps(tmp_path, forjia):
     out = tmp_path / "visual"
     code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "pixel-art")
     review = out / "review.json"
-    document = json.loads(review.read_text(encoding="utf-8"))
+    document = {**json.loads(review.read_text(encoding="utf-8")), **SIGNED}
     entry = document["captures"][0]
     assert set(entry["target"]["scores"]) == {"grid", "palette", "clusters", "readability",
                                               "animation", "depth"}
@@ -732,7 +737,7 @@ def test_every_style_family_is_a_target_with_its_own_caps(tmp_path, forjia):
     assert code == 0, envelope["data"]
     assert envelope["data"]["target"]["percent"] == 75
     code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "noir")
-    document = json.loads(review.read_text(encoding="utf-8"))
+    document = {**json.loads(review.read_text(encoding="utf-8")), **SIGNED}
     entry = document["captures"][0]
     entry["verdicts"] = {item: {"result": "n/a", "note": "test frame"}
                          for item in RUBRIC}
@@ -757,7 +762,7 @@ def test_the_persons_references_replace_the_default_caps(tmp_path, forjia):
     code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "silhouette",
                             "--references", refs)
     review = out / "review.json"
-    document = json.loads(review.read_text(encoding="utf-8"))
+    document = {**json.loads(review.read_text(encoding="utf-8")), **SIGNED}
     assert document["target"]["references"]["images"] == 1
     entry = document["captures"][0]
     assert entry["target"]["measured"]["value_spread"] < 0.59
@@ -771,6 +776,31 @@ def test_the_persons_references_replace_the_default_caps(tmp_path, forjia):
     assert code == 0, envelope["data"]
     code, envelope = forjia("review", "visual", shots, "--out", out, "--references", refs)
     assert code == 2
+
+
+def test_the_author_of_the_art_never_scores_it(tmp_path, forjia):
+    pytest.importorskip("PIL.Image")
+    shot, out = _image(tmp_path / "a.png", (90, 90, 90)), tmp_path / "visual"
+    review = out / "review.json"
+    forjia("review", "visual", shot, "--out", out)
+    document = json.loads(review.read_text(encoding="utf-8"))
+    document["captures"][0]["verdicts"] = {item: {"result": "n/a", "note": "test frame"}
+                                           for item in RUBRIC}
+
+    def signed(author, reviewer):
+        review.write_text(json.dumps({**document, "author": author, "reviewer": reviewer}),
+                          encoding="utf-8")
+        return forjia("review", "visual-verdict", review)
+
+    code, envelope = signed("Game-Artist", "game-artist ")
+    assert code == 1 and "two different agents" in envelope["data"]["problems"][0]
+    assert signed("game-artist", "game-reviewer")[0] == 0
+    # Unchanged captures keep their signature; a new one needs the reviewer to sign again.
+    forjia("review", "visual", shot, "--out", out)
+    assert forjia("review", "visual-verdict", review)[0] == 0
+    forjia("review", "visual", shot, _image(tmp_path / "b.png", (80, 90, 90)), "--out", out)
+    again = json.loads(review.read_text(encoding="utf-8"))
+    assert (again["author"], again["reviewer"]) == ("game-artist", "")
 
 
 def test_only_the_newest_run_of_a_level_counts(tmp_path, forjia):

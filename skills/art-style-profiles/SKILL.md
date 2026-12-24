@@ -106,8 +106,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    (add `--region X,Y,W,H` to leave the HUD out of a pixel-grid test), then `lighting-and-mood`'s
    `value_report.py` and `game-soul`'s screenshot test. Fix the cause the script names. Then
    run `forjia review visual style-test.png --target T` (T is `visual_target` when set, else
-   the family; add `--references docs/style-references` when it holds images) and score it
-   (`visual-review`); record the percent in the art direction as the starting point.
+   the family; add `--references docs/style-references` when it holds images). Another agent
+   scores it (`visual-review`; the reviewer, in a run): its percent is the starting point.
 7. **Hand the profile to every art task.** Characters, environment, VFX, HUD and animation tasks
    read `docs/art-direction.md` and re-run step 6 on their own captures.
 
@@ -151,7 +151,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 - **Not a look-alike:** `game-soul`'s screenshot test passes.
 - **Style target:** `docs/art-direction.md` has a `## Style target` section (`## AAA target`
   with `visual_target: aaa`) with a rule per pillar, and `forjia review visual-verdict` exits 0
-  on the style test scored with `--target`, with the percent reached written down.
+  on the style test scored with `--target` by an agent that did not make it.
 
 ## Gotchas
 

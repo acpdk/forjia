@@ -8,7 +8,8 @@ sheets and fills the verdicts: poses, proportions, lighting, style, how lived-in
 its effects are judged by eye, never by these numbers alone.
 `forjia review visual-verdict review.json` then checks that every capture has every verdict, that
 each failure says where, that a pass on the place or its effects names what it saw, and that a
-measured lighting flag is not waved through without a reason. Verdicts of a capture whose file did
+measured lighting flag is not waved through without a reason, and that the `reviewer` who signed
+is not the `author` of the art. Verdicts of a capture whose file did
 not change are kept, so an unchanged shot is not judged (and paid for) twice.
 """
 
@@ -177,13 +178,14 @@ def prepare(paths: list[str], concept: str | None, bible: str | None, out: str |
     folder = Path(out) if out else root / STATE_DIR_NAME / "visual"
     folder.mkdir(parents=True, exist_ok=True)
     review_path = folder / REVIEW_FILE
-    old = {}
+    old, signed = {}, {}
     if review_path.is_file():
         try:
-            entries = json.loads(review_path.read_text(encoding="utf-8")).get("captures", [])
+            signed = json.loads(review_path.read_text(encoding="utf-8"))
+            entries = signed.get("captures", [])
             old = {_shown(root / c["capture"], root): c for c in entries}
         except (ValueError, AttributeError, KeyError, TypeError):
-            old = {}
+            old, signed = {}, {}
     concepts = {c: stats(c) for c in concept_files}
     band = visual_target.band(target, reference_files, SAMPLE_PX) if reference_files else None
     entries, problems, tokens, kept = [], [], 0, 0
@@ -216,7 +218,10 @@ def prepare(paths: list[str], concept: str | None, bible: str | None, out: str |
                                                   same.get("target"), band)
         entries.append(entry)
         problems += [f"{capture.name}: {f}" for f in found]
-    document = {"rubric": RUBRIC, "palette": palette, "captures": entries}
+    # The author stays; a capture without a verdict needs a reviewer who signs again.
+    document = {"author": signed.get("author") or "",
+                "reviewer": (signed.get("reviewer") or "") if kept == len(entries) else "",
+                "rubric": RUBRIC, "palette": palette, "captures": entries}
     if target:
         document["target"] = {"name": target, "scale": "0 absent, 1 prototype, 2 competent "
                               "indie, 3 close to the target, 4 matches the target",
@@ -261,6 +266,18 @@ def _verdict_problems(entry: dict) -> list[str]:
     return found
 
 
+def _signature_problems(document: dict) -> list[str]:
+    """Whoever made the art always finds it good, so another agent scores it."""
+    author, reviewer = (str(document.get(k) or "").strip() for k in ("author", "reviewer"))
+    found = [f"'{key}' must name who {did}" for key, name, did in (
+        ("author", author, "made the art"),
+        ("reviewer", reviewer, "looked at the sheets and wrote these verdicts")) if not name]
+    if not found and author.casefold() == reviewer.casefold():
+        found = ["'author' and 'reviewer' must name two different agents: whoever made the art "
+                 "does not score it"]
+    return found
+
+
 def verdict(path: str) -> Envelope:
     file = Path(path)
     if not file.is_file():
@@ -272,7 +289,8 @@ def verdict(path: str) -> Envelope:
     entries = document.get("captures") if isinstance(document, dict) else None
     if not isinstance(entries, list) or not entries:
         raise BadInput(f"{file.name} has no captures; run forjia review visual first.")
-    problems = [p for e in entries for p in _verdict_problems(e) + visual_target.problems(e)]
+    problems = _signature_problems(document)
+    problems += [p for e in entries for p in _verdict_problems(e) + visual_target.problems(e)]
     fails = sum(1 for e in entries for v in (e.get("verdicts") or {}).values()
                 if isinstance(v, dict) and v.get("result") == "fail")
     data = {"captures": len(entries), "failed_verdicts": fails}

@@ -73,7 +73,9 @@ bot run stands in for the person.
    [style rubric](references/style-rubric.md) (the [AAA rubric](references/aaa-rubric.md) for
    `aaa`), against the written target and the person's references, never against the last
    build.
-4. **Write verdicts** in `review.json`: for each item `{"result": "pass" | "fail" | "n/a",
+4. **Write verdicts** in `review.json`. `author` names who made the art and `reviewer` who looked:
+   two different agents, or the check refuses the review. In a run the task's worker does steps 1
+   and 2 and signs `author`; its reviewer does 3 and 4 and signs `reviewer`. For each item `{"result": "pass" | "fail" | "n/a",
    "where": "...", "note": "..."}`. A `fail` names where (character, body part, area of the
    frame) and what is wrong; `n/a` says why (no character in the shot). Passing lighting over a
    measured flag needs a note with the reason. Target scores go in the capture's `target.scores`:
@@ -115,7 +117,7 @@ bot run stands in for the person.
 | Check | Command | Pass |
 |---|---|---|
 | Sheets and measures | `forjia review visual CAPTURES --concept art-source/concept/` | exit 0, or every flag answered in a verdict note |
-| Verdicts complete and passing | `forjia review visual-verdict .forjia/visual/review.json` | exit 0 |
+| Verdicts complete and passing | `forjia review visual-verdict .forjia/visual/review.json` | exit 0, signed by a `reviewer` who is not the `author` |
 | Target scores honest | same command | exit 0: every pillar scored, each gap named, no score above the measured caps |
 
 ## Gotchas
