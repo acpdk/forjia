@@ -24,8 +24,10 @@
 // touch(id) returns as [x, y] in CSS pixels, or a visible element with data-forjia="<id>"
 // (web_pointer.mjs). Nothing is evaluated from forjia: the bridge only reads those functions.
 // The bridge also injects web_audio_probe.js and sends its measure of the sound the page
-// really plays as `audio` on every tick, apart from the game's own events.
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+// really plays as `audio` on every tick, apart from the game's own events. With --video and
+// `--pace real` it also writes that sound to sound-<n>.webm in the video's folder (Playwright's
+// video has none), one file for each page load (web_sound_tape.js).
+import { appendFileSync, createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { connect } from 'node:net';
@@ -68,8 +70,8 @@ const NO_DRAW = () => {
     }
   }
 };
-const PROBE = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),
-  'web_audio_probe.js'), 'utf8');
+const beside = (name) => readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), name), 'utf8');
+const PROBE = beside('web_audio_probe.js');
 
 function options(argv) {
   const out = {};
@@ -135,7 +137,7 @@ if (!playwright) fail('Playwright is not installed in the project (npm install -
 let url = opts.start;
 let server = null;
 if (!/^https?:\/\//.test(url)) {
-  if (!opts.dist) fail('--start is a path: pass --build with the built folder (dist).');
+  if (!opts.dist) fail('--start is a page of the built game: pass --dist with the built folder.');
   server = await serve(opts.dist);
   url = `http://127.0.0.1:${server.address().port}/${url.replace(/^\//, '')}`;
 } else if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(url)) {
@@ -158,6 +160,15 @@ const context = await browser.newContext({
 const fast = opts.pace !== 'real';
 const skipDraw = opts.draw === 'no';
 await context.addInitScript(PROBE);
+const taped = Boolean(opts.video) && !fast;
+if (taped) {
+  let files = 0;
+  await context.exposeFunction('__forjia_save_sound', (opens, piece) => {
+    if (opens) files += 1;
+    appendFileSync(path.join(opts.video, `sound-${files}.webm`), Buffer.from(piece, 'base64'));
+  });
+  await context.addInitScript(beside('web_sound_tape.js'));
+}
 if (skipDraw) await context.addInitScript(NO_DRAW);
 const page = await context.newPage();
 // Files still load in real time: the clock waits for them, or a slow load would look like a hang.
@@ -218,8 +229,11 @@ let clock = 0;
 const point = await pointer(page, screen.touch);
 // Plays whole frames of the game.
 async function advance(frames) {
-  if (lockstep) await page.evaluate((n) => window.forjia_bot.step(n), frames);
-  else if (clocked) {
+  const due = Date.now() + (1000 * frames) / fps;
+  if (lockstep) {
+    await page.evaluate((n) => window.forjia_bot.step(n), frames);
+    if (!fast) await page.waitForTimeout(Math.max(0, due - Date.now())); // sound keeps real time
+  } else if (clocked) {
     await loaded();
     await page.clock.runFor(Math.round(1000 * (clock + frames / fps)) - Math.round(1000 * clock));
   } else await page.waitForTimeout((1000 * frames) / fps);
@@ -227,6 +241,7 @@ async function advance(frames) {
 }
 async function finish(code) {
   for (const key of held) await page.keyboard.up(key).catch(() => {});
+  if (taped) await page.evaluate(() => window.__forjia_tape.stop()).catch(() => {});
   await context.close();
   await browser.close();
   if (server) server.close();

@@ -18,8 +18,10 @@ from typing import ClassVar
 import pytest
 
 from forjia.env.tools import locate
+from forjia.envelope import BadInput
 from forjia.play import route as routes
 from forjia.play.brain import Bot
+from forjia.play.run import web_command
 from forjia.play.session import BridgeError, Session
 from forjia.review.visual import RUBRIC
 
@@ -885,3 +887,11 @@ def test_random_play_moves_a_game_that_only_has_a_stick(tmp_path):
     route = {**ROUTE, "policy": "random", "steps": [], "timeout_s": 5,
              "controls": {"move": {"axis": "stick"}}}
     assert play(tmp_path, route, FakeStick)["outcome"] == "timeout"
+
+
+def test_a_web_route_without_a_build_says_how_to_make_one(tmp_path, monkeypatch):
+    monkeypatch.setattr("forjia.play.run.which", lambda name: name)
+    route = {**ROUTE, "start": "index.html?level=1", "fps": 60}
+    with pytest.raises(BadInput) as refused:
+        web_command(tmp_path, route, "address", False, None, None)
+    assert "forjia engine build" in refused.value.summary

@@ -66,6 +66,10 @@ def web_command(project: Path, route: dict, address: str, render: bool, record: 
             "--draw", "yes" if render or record else "no",
             "--screen", json.dumps(screen_of(route, project))]
     dist = build or (str(project / "dist") if (project / "dist").is_dir() else None)
+    if not dist and not route["start"].startswith(("http://", "https://")):
+        raise BadInput(f"The route starts at '{route['start']}', a page of the built game, and "
+                       "there is no dist/ folder. Run `forjia engine build` first, or pass --build "
+                       "with the folder of another build.")
     if dist:
         args += ["--dist", dist]
     if record:
@@ -206,6 +210,8 @@ def _launch(name: str, root: Path, route: dict, folder: Path, render: bool,
         session.close(quit_game=False)
     if session.hello:
         result["clock"] = _clock(session, route, result.get("seconds"))
+    if recording and (sounds := sorted(folder.glob("sound-*.webm"))):
+        result["sound_files"] = [str(p) for p in sounds]
     return result, session.real_waits
 
 

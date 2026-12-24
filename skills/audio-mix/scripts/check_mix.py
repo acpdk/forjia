@@ -9,7 +9,8 @@ each file against the PlayStation recommendation as published by Audiokinetic (F
 - integrated loudness -24 LUFS +-2 LU (console/home) or -18 LUFS +-2 LU (mobile/portable);
 - true peak at or below -1 dBTP;
 - loudness range at most 20 LU;
-- a capture of at least 30 minutes of representative gameplay.
+- a capture of at least 30 minutes of representative gameplay, or, with --whole-game, one complete
+  run of a game that is shorter than that.
 Capture length is read from WAV headers; for other formats pass --minutes.
 
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
@@ -64,7 +65,8 @@ def wav_minutes(path: Path) -> float | None:
         return None
 
 
-def analyse(files: list[dict], platform: str, minutes: float | None) -> tuple[list[str], list]:
+def analyse(files: list[dict], platform: str, minutes: float | None,
+            whole_game: bool = False) -> tuple[list[str], list]:
     target = TARGETS[platform]
     problems, rows = [], []
     for item in files:
@@ -85,9 +87,10 @@ def analyse(files: list[dict], platform: str, minutes: float | None) -> tuple[li
             problems.append(f"{name}: loudness range {lra} LU above {MAX_LRA}")
         if length is None:
             problems.append(f"{name}: capture length unknown; pass --minutes")
-        elif length < MIN_MINUTES:
+        elif length < MIN_MINUTES and not whole_game:
             problems.append(f"{name}: capture is {length:.1f} min; measure at least "
-                            f"{MIN_MINUTES:g} min of representative gameplay")
+                            f"{MIN_MINUTES:g} min of representative gameplay (--whole-game when "
+                            "it is a complete run of a shorter game)")
         rows.append({"file": name, "integrated_lufs": lufs, "true_peak_dbtp": peak,
                      "loudness_range_lu": lra,
                      "minutes": None if length is None else round(length, 1)})
@@ -112,10 +115,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("report", help="JSON from `forjia audio report`, or - for stdin")
     parser.add_argument("--platform", choices=sorted(TARGETS), default="console")
     parser.add_argument("--minutes", type=float, help="capture length when it is not a WAV")
+    parser.add_argument("--whole-game", action="store_true",
+                        help="the capture is one complete run of a game shorter than 30 minutes")
     parser.add_argument("--json", action="store_true", help="print one JSON object")
     args = parser.parse_args(argv)
     try:
-        problems, rows = analyse(load_report(args.report), args.platform, args.minutes)
+        problems, rows = analyse(load_report(args.report), args.platform, args.minutes,
+                                 args.whole_game)
     except InputError as exc:
         return emit(args.json, False, str(exc), {}, 2)
     ok = not problems

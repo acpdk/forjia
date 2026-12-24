@@ -73,7 +73,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    with `forjia audio normalize IN --target -18 --peak -1 --out OUT` before mixing (a per-file
    working level, not the mix target; one per category, kept for the whole project).
 7. **Capture the mix**: record at least 30 minutes of representative gameplay (combat,
-   exploration, dialogue, menus) from the game's output.
+   exploration, dialogue, menus) from the game's output. In a browser game `forjia play run ROUTE
+   --record` writes what the player hears to `sound-1.webm`; in Godot, `--render --record` writes it
+   inside `replay.avi` (`playthrough-bot`); elsewhere use the engine's recorder or the system's
+   loopback. A game that ends sooner is captured once from its title to its ending.
 8. **Measure**: `forjia audio report capture.wav > report.json`, then
    `forjia review loudness capture.wav --platform console|mobile|pc` and
    `python scripts/check_mix.py report.json --platform console`.
@@ -112,8 +115,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
   --platform console|mobile|pc`. Pass: `"ok": true`; integrated loudness within ±2 LU of the
   target and true peak at or below -1 dBTP.
 - **Range and length** (indie and up): `forjia audio report CAPTURE.wav > report.json` then
-  `python scripts/check_mix.py report.json --platform console [--minutes N] [--json]`. Pass:
-  exit 0; also loudness range ≤ 20 LU and a capture of at least 30 minutes.
+  `python scripts/check_mix.py report.json --platform console [--minutes N] [--whole-game] [--json]`. Pass:
+  exit 0; also loudness range ≤ 20 LU and a capture of at least 30 minutes, or `--whole-game` when the
+  capture is a complete run of a shorter game. `--minutes` is the length of a capture that is not
+  a WAV (`data.seconds` of the bot run, divided by 60).
 - **Dialogue check** (always with dialogue): during the capture's loudest combat, a listener who
   did not write the lines repeats three lines correctly.
 

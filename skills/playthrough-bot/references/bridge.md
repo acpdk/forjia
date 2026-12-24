@@ -95,7 +95,10 @@ on a page that waits for one is repeated in real time before it is reported (`re
 - `captures/`: `capture` steps and `_failure.png`; a browser game writes them without `--render`,
   which draws every frame and takes many times longer on a computer with no graphics card.
 - Video with `--render --record`: Godot writes `replay.avi` through Movie Maker; the browser
-  bridge records WebM. Unity and Unreal: use the engine's own recorder in the development build.
+  bridge records WebM.
+- Sound with `--record`: Godot's `replay.avi` holds it. The browser bridge writes what the player hears
+  to `sound-1.webm`, in real time (`sound_files` in `result.json`; one more file for each page
+  load); `forjia audio report` measures it. Unity and Unreal: use the engine's own recorder in the development build.
 
 ## Limits
 

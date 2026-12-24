@@ -39,6 +39,7 @@
           connect.call(keepAlive, analyser);
           constant.start();
           Object.defineProperty(this, '__forjiaTap', { value: tap });
+          window.__forjia_tape?.add(this, tap);
           taps.push({ analyser, data: new Float32Array(analyser.fftSize) });
         }
         return this.__forjiaTap;
@@ -54,7 +55,17 @@
     }
     return play.apply(this, args);
   };
+  // An element the game plays through Web Audio reaches the tape from that context.
+  const routed = new WeakSet();
+  const route = window.AudioContext?.prototype.createMediaElementSource;
+  if (route) window.AudioContext.prototype.createMediaElementSource = function (element) {
+    routed.add(element);
+    return route.call(this, element);
+  };
+  // The captured stream does not know the element's volume.
+  const volume = ({ element }) => (element.muted || routed.has(element) ? 0 : element.volume);
   function attach(entry) {
+    if (entry.level) entry.level.gain.value = volume(entry);
     if (entry.analyser || !entry.stream.getAudioTracks().length || !window.AudioContext) return;
     try {
       probeContext = probeContext || new window.AudioContext();
@@ -64,6 +75,12 @@
       entry.analyser.fftSize = 2048;
       entry.data = new Float32Array(entry.analyser.fftSize);
       source.connect(entry.analyser);
+      if (window.__forjia_tape) {
+        entry.level = probeContext.createGain();
+        entry.level.gain.value = volume(entry);
+        source.connect(entry.level);
+        window.__forjia_tape.add(probeContext, entry.level);
+      }
     } catch { /* not measurable */ }
   }
   const getData = AnalyserNode.prototype.getFloatTimeDomainData;

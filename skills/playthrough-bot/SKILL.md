@@ -76,7 +76,9 @@ bot run stands in for the person.
    `talk`, `explore`), so earlier steps can leave a title screen, plays in lockstep and
    writes `.forjia/bot-runs/<id>-scripted-<time>/`. Captures (`capture` steps and a
    `_failure.png` on every failure) need `--render`, except in a browser game, which always writes
-   them. `--record` makes a video (Godot Movie Maker, browser video). Unity and Unreal take `--build` with a development player build. **Give it
+   them. `--record` makes a video (Godot Movie Maker, browser video) and records the sound (inside Godot's video; `sound-1.webm` beside the browser's). Unity and Unreal take `--build` with a development player build. A
+   browser game is played from `dist/`, so run `forjia engine build` after every change; when other workers
+   build at the same time, build to a folder of your own outside the project (`--out <folder>`) and give it to `--build`. **Give it
    all the routes in one command** (`forjia play run docs/levels/routes/*.json --out <folder>`):
    they play side by side and every failure comes back at once, grouped by cause. Fix all of
    them, build once, and repeat the command with `--pending`, which replays only what has not

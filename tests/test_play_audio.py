@@ -171,3 +171,28 @@ def test_godot_and_unity_bridges_send_their_measure():
     assert "AudioServer.get_bus_peak_volume_left_db(0, 0)" in godot and '"audio": _audio' in godot
     unity = (BRIDGES / "unity/ForjiaBotBridge.cs").read_text(encoding="utf-8")
     assert "AudioListener.GetOutputData" in unity and "AudioJson()" in unity
+
+
+@pytest.mark.skipif(_global_playwright() is None or shutil.which("ffmpeg") is None,
+                    reason="node, Playwright or ffmpeg not installed")
+def test_a_recorded_web_run_leaves_the_sound_the_player_heard(tmp_path, forjia):
+    project = tmp_path / "web"
+    (project / "dist").mkdir(parents=True)
+    page = AUDIO_GAME.replace("MODE", '"music"')
+    (project / "dist" / "index.html").write_text(page, encoding="utf-8")
+    (project / "node_modules").mkdir()
+    (project / "node_modules" / "playwright").symlink_to(_global_playwright())
+    route = project / "route.json"
+    route.write_text(json.dumps({
+        "level": "level-01", "start": "index.html", "goal": {"level.complete": True},
+        "sound": True, "controls": {"start": "Enter"}, "timeout_s": 30,
+        "steps": [{"press": "Enter"}, {"wait": {"level.complete": True}, "timeout_s": 10}]}),
+        encoding="utf-8")
+    code, envelope = forjia("play", "run", route, "--engine", "web", "--project", project,
+                            "--out", tmp_path / "run", "--record")
+    assert code == 0, envelope
+    sound, = envelope["data"]["sound_files"]
+    code, envelope = forjia("audio", "report", sound)
+    assert code == 0, envelope
+    # a sine at 0.2 of full scale peaks at -14 dBFS
+    assert -15.5 < envelope["data"]["files"][0]["true_peak_dbtp"] < -12.5, envelope

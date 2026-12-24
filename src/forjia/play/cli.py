@@ -67,7 +67,8 @@ def register(sub) -> None:
                              "the other engines need it for them. Without a graphics card it takes "
                              "many times longer")
     parser.add_argument("--record", action="store_true",
-                        help="also record a video (Godot Movie Maker with --render, web)")
+                        help="also record a video (Godot Movie Maker with --render, web) and the "
+                             "sound the player hears (in the video; web: sound-1.webm)")
     parser.add_argument("--pending", action="store_true",
                         help="skip the routes whose newest run in --out passed")
     parser.add_argument("--jobs", type=int, help="runs at the same time (default: half the "
