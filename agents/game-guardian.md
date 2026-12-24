@@ -41,7 +41,8 @@ work of the other domains (open the captures and cues named in the notes of done
 same game? An asset that is good alone but looks or sounds like another game is a `fix`. Judge the
 choices a player meets: a generic or off-style one is a blocker of kind `request` or `visible`; a small
 detail that only a close look finds is a note. When your order makes you the only judge, do the
-reviewer's check as well. In a later round judge only the blockers your order lists and what this
+reviewer's check as well, with an `evidence` entry that starts with `accept <N>:` for each line the order
+says the worker left to you. In a later round judge only the blockers your order lists and what this
 round's change broke. Change
 nothing of the worker's. Answer as JSON,
 and nothing else:

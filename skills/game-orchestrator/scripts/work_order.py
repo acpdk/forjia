@@ -89,6 +89,11 @@ def order(task: dict, guide: str, why: str, plan_path: str, search: dict | None 
                   "whichever ends first. Then keep the best numbers found and write what is still "
                   "off in `docs/debt.md`. A check of the Accept list is not a search.", ""]
     lines += notes(task)
+    if away := task_gate.outside(task):
+        lines += ["The notes name paths you do not own: " + ", ".join(f"`{p}`" for p in away)
+                  + ". Read them as you like. When a note asks you to change or delete one, ask "
+                  "for its `grant` as the Report section says; without it `verify` refuses the "
+                  "change.", ""]
     if task["role"] in task_gate.GUARDED_ROLES and "mechanics" not in task["id"]:
         lines += ["`docs/design-review.json`, when it exists, says how this game avoids each known "
                   "error; keep the answers that touch this task.", ""]
@@ -133,8 +138,11 @@ def judge_order(plan: dict, task: dict, judge: str, plan_path: str) -> str:
     if judge == "reviewer" or sole:
         left = task.get("left_to_reviewer", {})
         lines += checks(task, " [the worker proves it: open its artifact]")
-        lines += [f"The worker left accept {n} to you: {why}. Prove it yourself, with an "
-                  f'`evidence` entry that starts with "accept {n}:".' for n, why in left.items()]
+        # the reason is the worker's text, so a judge who still owes a blind list only learns where
+        lines += [f"The worker left accept {n} to you: "
+                  + (f"its reason is in its report, for after `{own}blind.md`" if blind else why)
+                  + f'. Prove it yourself, with an `evidence` entry that starts with "accept {n}:".'
+                  for n, why in left.items()]
         lines += [""] if left else []
     return real_paths("\n".join([*lines, *answer(past)]) + "\n", task_gate.SKILLS)
 

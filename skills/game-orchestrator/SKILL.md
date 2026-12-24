@@ -103,6 +103,11 @@ recommended option and records with `"auto": true` (`decision-cards`).
    `--together`: it groups tasks of similar length, because a batch lasts as long as its slowest
    one; never put a long search or simulation beside short tasks. Use `--max 1` when the host has
    no subagents.
+   **Early start.** The `early` list of `next` names tasks that wait only for judges: everything they
+   build on is in review. With a free slot, `set ID doing --early` starts one, so a review does not
+   hold up the work that joins its parts. Its `done` is refused until all it depends on is accepted;
+   if one of those goes back, the plan notes it, drops the verdicts given so far and you tell the
+   worker. Do not start early on work you expect to come back.
    **Phase stop (phased only).** When `next` returns a task with role `orchestrator`, follow
    [phased runs and extending](references/phased-and-extend.md), Phase stop.
 4. **Dispatch.** For each task `set ID doing`, then start its role worker as a subagent, all of
@@ -151,7 +156,9 @@ recommended option and records with `"auto": true` (`decision-cards`).
    start both in the same message, so they judge at once. In a `jam` plan each task has one
    judge, who does both checks: the guardian on a creative task, the reviewer on the others. A
    judge gets the text of `order PLAN ID --for <judge>` and nothing else: on a first round the
-   guardian's leaves out the notes, because it writes its own list before it reads anyone's. Go back to step 3 while they judge. Record each answer as it came:
+   guardian's leaves out the notes, because it writes its own list before it reads anyone's. When the
+   host leaves you one agent for both judges, give it the guardian's order first and the reviewer's
+   only after its `blind.md` exists. Go back to step 3 while they judge. Record each answer as it came:
    `orchestrate.py verdict PLAN ID --by reviewer` (or `guardian`) with its JSON on stdin. Never
    write a verdict yourself. Add each cliché id in the guardian's `allowed` to the bible's
    "Allowed on purpose" section with its reason. The command names the next step: `set ID done`,

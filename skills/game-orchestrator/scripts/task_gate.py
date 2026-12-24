@@ -25,7 +25,15 @@ from pathlib import Path
 
 from code_gate import CODE_SKILL
 from plan_join import holds, parts_of
-from plan_schedule import FINISHED, InputError, bad_owned, covers, grant, overlaps
+from plan_schedule import (
+    FINISHED,
+    InputError,
+    bad_owned,
+    covers,
+    grant,
+    overlaps,
+    unfinished,
+)
 
 SKILLS = Path(__file__).resolve().parents[2]
 REPORTS = ".forjia/reports"
@@ -54,6 +62,8 @@ COMMAND = re.compile(r"(?:python (?P<script><skills>/[\w-]+/scripts/\w+\.py)|"
 # The words after "exits 0" that leave the command complete. "exits 0 on each file" does not.
 COMPLETE = re.compile(r"$|[:;.]|,? and\b| with (?!--)")
 INSTALLED_SKILL = re.compile(r"\.[\w-]+/skills/")  # .claude/skills/... from `forjia install`
+# A file with its folder ("ui/a.png"), not a URL, a `<placeholder>` or a pattern.
+NOTE_PATH = re.compile(r"(?<![\w./:<>*-])(?:[\w-]+/)+[\w.-]*\w\.\w{1,8}(?![\w/*])")
 PROSE = re.compile(r"[<>*`'\"]|^(?:on|the|each|every|a)$")
 # Checks over what the reviewer or the guardian writes: they can pass only after the review.
 JUDGED = ("verdict", "visual-verdict", "screenshots", "cohesion", "check_fun_gate.py", "--judged")
@@ -153,9 +163,33 @@ def report_path(root: Path, tid: str) -> Path:
     return root / REPORTS / f"{tid}.json"
 
 
-def drop_report(root: Path, tid: str) -> None:
-    """A new round starts without the last round's report, so it can never pass again."""
-    report_path(root, tid).unlink(missing_ok=True)
+def unread_report(plan: dict, task: dict, root: Path) -> bool:
+    """A finished report written after the task last went to review: work nobody has judged."""
+    path = report_path(root, task.get("id", ""))
+    if not path.is_file() or read_report(root, task["id"])[0].get("result") != "ready_for_review":
+        return False
+    judged = [row["at"] for row in plan.get("log", []) if row.get("task") == task["id"]
+              and row.get("to") == "review"]
+    if not judged:
+        return True
+    last = datetime.datetime.strptime(judged[-1], "%Y-%m-%dT%H:%M:%SZ")
+    utc = datetime.timezone.utc  # noqa: UP017 - skill scripts support Python 3.10
+    return path.stat().st_mtime >= last.replace(tzinfo=utc).timestamp() + 1  # `at` has no parts
+
+
+def set_aside_report(root: Path, tid: str, unread: bool) -> list[str]:
+    """A new round starts without the last round's report, so it can never pass again. The file is
+    kept: its worker may have finished before anyone said that it started."""
+    path = report_path(root, tid)
+    if not path.is_file():
+        return []
+    kept = path.parent / "previous" / path.name
+    kept.parent.mkdir(exist_ok=True)
+    path.replace(kept)
+    old, new = (p.relative_to(root).as_posix() for p in (kept, path))
+    return [f"{tid} had a finished report that no judge has read, now in {old}. When it is this "
+            f"round's work, start no other worker: move it back to {new} and set {tid} review"] \
+        if unread else []
 
 
 def _inside(root: Path, raw) -> Path | None:
@@ -205,6 +239,15 @@ def changed_problems(task: dict, report: dict, root: Path) -> list[str]:
                          "for it in 'requests', unless the orchestrator approves it with "
                          f"`grant PLAN {task['id']} {raw} --note WHY`")
     return found
+
+
+def outside(task: dict) -> list[str]:
+    """Project paths the notes name that the task does not own: when a note asks to change or
+    delete one, its report is refused until the plan grants the path."""
+    named = [p.rstrip(".") for note in task["notes"] for p in NOTE_PATH.findall(note)]
+    return [] if not task["owns"] else [
+        p for p in dict.fromkeys(named)
+        if not bad_owned(p) and not covers([*task["owns"], *LEDGERS, STATE], p)]
 
 
 def evidence_problems(task: dict, report: dict, root: Path) -> list[str]:
@@ -493,7 +536,7 @@ def record_verdict(plan: dict, task: dict, judge: str, raw: str) -> dict:
     fixes = [_fix(row, task) for row in fixes]
     evidence = [str(e) for e in evidence]
     unproved = [n for n in task.get("left_to_reviewer", {}) if not any(
-        re.match(rf"accept {n}\b", e.strip()) for e in evidence)]
+        re.match(rf"accept {n}\b", e.strip(), re.IGNORECASE) for e in evidence)]
     if judge == judges[0] and data["verdict"] == "accept" and unproved:
         raise InputError("the worker left accept " + ", ".join(unproved) + " to you: prove each, "
                          f"with an 'evidence' entry that starts with \"accept {unproved[0]}:\"")
@@ -512,6 +555,15 @@ def record_verdict(plan: dict, task: dict, judge: str, raw: str) -> dict:
     return task["verdicts"]
 
 
+def base_sent_back(plan: dict, tid: str) -> None:
+    """Tasks that started early on this one are told it went back, and are judged again."""
+    for task in plan["tasks"]:
+        if tid in task.get("early", []) and task["status"] in ("doing", "review"):
+            task["notes"].append(f"{tid}, which this task built on before it was accepted, went "
+                                 "back to its worker: check your work again when it is done")
+            task.pop("verdicts", None)
+
+
 def missing_judges(plan: dict, task: dict) -> list[str]:
     return [j for j in judges_of(plan, task) if j not in task.get("verdicts", {})]
 
@@ -521,6 +573,8 @@ def done_problems(plan: dict, task: dict, root: Path) -> tuple[list[str], list[s
              f"with `verdict {task['id']} --by {judge}`" for judge in missing_judges(plan, task)]
     found += [f"the {judge} asked for fixes: set it todo" for judge, row
               in task.get("verdicts", {}).items() if row["verdict"] == "fix"]
+    if task.get("early") and (left := unfinished(plan, task["depends"])):
+        found.append(f"it started early: it stays in review until {', '.join(left)} finished")
     if found:
         return found, []
     return accept_problems(task, root, judged=True)

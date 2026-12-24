@@ -514,7 +514,7 @@ def test_a_line_left_to_the_reviewer_is_accepted_only_when_the_reviewer_proves_i
     code, out = verdict(game, "reviewer", accept())
     assert code == 2 and "left accept 2 to you" in json.dumps(out)
     assert verdict(game, "guardian", accept())[0] == 0  # it is not the guardian's line
-    answer = {**accept(), "evidence": ["accept 2: opened the capture, it shows the part"]}
+    answer = {**accept(), "evidence": ["Accept 2: opened the capture, it shows the part"]}
     assert verdict(game, "reviewer", answer)[0] == 0
 
 
@@ -586,3 +586,91 @@ def test_the_order_says_how_to_report_what_is_not_plain_work(game):
     good_report(game, evidence=evidence, deleted=["other/old.txt"])
     code, out = run("verify", plan_of(game), "extra")
     assert code == 0, out
+
+
+def test_paths_the_notes_name_are_asked_for_before_the_work_not_after_it(game):
+    ask = "request from other: old/part.js: delete it. See docs/style.md, not extra/a.js"
+    add(game, notes=[ask, "see https://example.com/pages/a.html and .forjia/evidence/other/b.png"])
+    put(plan_of(game), "extra", "todo")
+    code, out = run("set", plan_of(game), "extra", "doing")
+    said = " ".join(out["warnings"])
+    assert code == 0 and "old/part.js, docs/style.md. When" in said and "grant PLAN extra" in said
+    text = run("order", plan_of(game), "extra")[1]["data"]["order"]
+    assert "paths you do not own: `old/part.js`, `docs/style.md`." in text
+    assert run("grant", plan_of(game), "extra", "old/part.js", "--note", "replaced")[0] == 0
+    text = run("order", plan_of(game), "extra")[1]["data"]["order"]
+    assert "paths you do not own: `docs/style.md`." in text
+
+
+def test_work_finished_before_anyone_said_it_started_is_never_lost(game):
+    add(game)
+    good_report(game)
+    put(plan_of(game), "extra", "todo")
+    report, kept = (game / ".forjia/reports" / p for p in ("extra.json", "previous/extra.json"))
+    written = report.read_bytes()
+    code, out = run("set", plan_of(game), "extra", "doing")
+    assert code == 0 and "no judge has read" in " ".join(out["warnings"]), out
+    assert not report.exists() and kept.read_bytes() == written
+    kept.replace(report)  # as the hint says
+    assert run("set", plan_of(game), "extra", "review")[0] == 0
+    # a report a judge has read is kept too, with nothing to say about it
+    assert run("set", plan_of(game), "extra", "todo", "--note", "too loud")[0] == 0
+    code, out = run("set", plan_of(game), "extra", "doing")
+    assert code == 0 and out["warnings"] == [] and kept.read_bytes() == written
+
+
+# ---------------------------------------------------------------- an early start
+
+
+def joining(game):
+    """A task that joins the work of `extra`, which is in review."""
+    add(game)
+    row = {"id": "joined", "phase": "design", "role": "programmer", "title": "Joined",
+           "owns": ["joined/"], "accept": ["a capture"], "depends": ["extra"]}
+    assert run("add", plan_of(game), "--task", json.dumps(row))[0] == 0
+    return plan_of(game)
+
+
+def test_a_task_starts_early_only_on_work_that_is_with_its_judges(game):
+    plan = joining(game)
+    assert "joined" not in run("next", plan)[1]["data"]["early"]
+    assert run("set", plan, "joined", "doing", "--early")[0] == 2  # extra is still being built
+    good_report(game)
+    assert run("set", plan, "extra", "review")[0] == 0
+    assert "joined" in run("next", plan)[1]["data"]["early"]
+    code, out = run("set", plan, "joined", "doing")
+    assert code == 2 and "--early" in out["summary"]
+    assert run("set", plan, "joined", "todo", "--early")[0] == 2
+    assert run("set", plan, "joined", "doing", "--early")[0] == 0
+    assert task(plan, "joined")["early"] == ["extra"]
+
+
+def test_an_early_task_is_done_only_after_what_it_was_built_on(game):
+    plan = joining(game)
+    good_report(game)
+    assert run("set", plan, "extra", "review")[0] == 0
+    assert run("set", plan, "joined", "doing", "--early")[0] == 0
+    put(plan, "joined", "review")
+    assert verdict(game, "reviewer", {**accept("joined"), "evidence": ["ran it"]}, "joined")[0] == 0
+    code, out = run("set", plan, "joined", "done")
+    assert code == 1 and "until extra finished" in " ".join(out["data"]["problems"])
+    # what it was built on goes back: it is told, and its judges look again
+    assert run("set", plan, "extra", "todo", "--note", "too loud")[0] == 0
+    row = task(plan, "joined")
+    assert "verdicts" not in row and "went back to its worker" in row["notes"][-1]
+    put(plan, "extra", "done")
+    assert "has not judged" in json.dumps(run("set", plan, "joined", "done")[1])
+    assert verdict(game, "reviewer", {**accept("joined"), "evidence": ["ran it"]}, "joined")[0] == 0
+    assert run("set", plan, "joined", "done")[0] == 0
+
+
+def test_nothing_starts_early_past_the_fun_gate_or_for_a_phase_stop():
+    def row(tid, phase, role, status, depends=()):
+        return {"id": tid, "phase": phase, "role": role, "status": status, "owns": [tid + "/"],
+                "depends": list(depends)}
+    gate_row = row("fun", "fun-gate", "qa", "review")
+    built = row("built", "design", "artist", "review")
+    later = row("later", "production", "artist", "todo", ["fun"])
+    stop = row("ask", "design", "orchestrator", "todo", ["built"])
+    fine = row("fine", "design", "artist", "todo", ["built"])
+    assert orchestrate.early({"tasks": [gate_row, built, later, stop, fine]}) == ["fine"]

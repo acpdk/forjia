@@ -119,12 +119,26 @@ def critical_path(plan: dict) -> list[str]:
     return max(chains(plan).values(), key=len, default=[])
 
 
-def waits(plan: dict, task: dict) -> list[str]:
-    """Why a task may not start now, whoever asks: `next` never offers it, and a model that
-    starts it anyway builds on work that does not exist or fights another worker's files."""
+def unfinished(plan: dict, ids: list[str]) -> list[str]:
     by_id = {t["id"]: t for t in plan["tasks"]}
-    needs = [d for d in task["depends"] if by_id.get(d, {}).get("status") not in FINISHED]
-    found = [f"it depends on {', '.join(needs)}, not finished"] if needs else []
+    return [i for i in ids if by_id.get(i, {}).get("status") not in FINISHED]
+
+
+def in_review(plan: dict, ids: list[str]) -> bool:
+    """Each of these tasks is built and with its judges, so its files exist. The fun gate does not
+    count: its judge may stop the game every later task belongs to."""
+    by_id = {t["id"]: t for t in plan["tasks"]}
+    return all(by_id.get(i, {}).get("status") == "review" and by_id[i]["phase"] != "fun-gate"
+               for i in ids)
+
+
+def waits(plan: dict, task: dict, early: bool = False) -> list[str]:
+    """Why a task may not start now, whoever asks: `next` never offers it, and a model that
+    starts it anyway builds on work that does not exist or fights another worker's files. `early`
+    lets it start on work that waits only for its judges."""
+    needs = unfinished(plan, task["depends"])
+    early = early and task.get("role") != "orchestrator" and in_review(plan, needs)
+    found = [f"it depends on {', '.join(needs)}, not finished"] if needs and not early else []
     for other in plan["tasks"]:
         if other is task or other["status"] not in ("doing", "review"):
             continue
@@ -151,6 +165,12 @@ def ready(plan: dict) -> tuple[list[dict], list[str]]:
     found = chains(plan)
     waiting.sort(key=lambda t: -len(found.get(t["id"], [])))  # stable: plan order breaks ties
     return waiting, blocked
+
+
+def early(plan: dict) -> list[str]:
+    """Tasks that wait only for the judges of what they build on, and whose paths are free."""
+    return [t["id"] for t in plan["tasks"] if t["status"] == "todo"
+            and waits(plan, t) and not waits(plan, t, early=True)]
 
 
 def batch(plan: dict, limit: int, together: bool = False) -> list[dict]:

@@ -8,7 +8,7 @@ Subcommands (each prints one JSON object with --json):
   check PLAN                   ids, roles, phases, dependencies, ownership and statuses
   next PLAN [--max N]          ready tasks to start now: owned paths never overlap, at most N
                                workers building at once, longest remaining chain first
-  set PLAN ID STATUS [--note] [--root DIR]
+  set PLAN ID STATUS [--note] [--root DIR] [--early]
                                move a task: todo, doing, review, done, failed, skipped, handoff;
                                an essential task (music, sound, art, integration...) is skipped
                                only after a smaller version replaces it (add --replaces); a task
@@ -16,7 +16,9 @@ Subcommands (each prints one JSON object with --json):
                                release-checklist's delivery_gate.py passes on the project; a
                                task that writes code reaches review only when its files pass
                                game-code-quality's size check (code_gate.py); review and done
-                               also need the proof task_gate.py asks for
+                               also need the proof task_gate.py asks for; `doing --early`
+                               starts a task whose dependencies are all in review, and keeps its
+                               `done` closed until they are accepted
   add PLAN --task JSON         add a task the run discovered (a split, a fix, an extra pass)
   extend PLAN --brief B        grow a trial (one level or a few) into the full game: add the
                                missing levels and passes, reopen what must replay; nothing
@@ -74,8 +76,10 @@ from plan_schedule import (
     batch,
     critical_path,
     cycle,
+    early,
     grant,
     ready,
+    unfinished,
     waits,
 )
 from run_models import (
@@ -916,7 +920,7 @@ def no_task(plan: dict, tid: str) -> InputError:
 
 
 def set_status(plan: dict, tid: str, status: str, note: str | None,
-               unwanted: bool = False) -> dict:
+               unwanted: bool = False, ahead: bool = False) -> dict:
     task = next((t for t in plan["tasks"] if t["id"] == tid), None)
     if task is None:
         raise no_task(plan, tid)
@@ -941,8 +945,14 @@ def set_status(plan: dict, tid: str, status: str, note: str | None,
         raise InputError(f"task {tid} is essential (the game is not finished without it): "
                          f"never cut it; add a smaller version with `add --replaces {tid}` "
                          "first, then skip it")
-    if status == "doing" and task_gate.enforced(plan) and (why := waits(plan, task)):
-        raise InputError(f"task {tid} cannot start yet: " + "; ".join(why))
+    if status == "doing" and task_gate.enforced(plan):
+        if why := waits(plan, task, ahead):
+            hint = "" if ahead or waits(plan, task, early=True) else \
+                "; --early starts it while they are judged"
+            raise InputError(f"task {tid} cannot start yet: " + "; ".join(why) + hint)
+        task.pop("early", None)
+        if built_on := unfinished(plan, task["depends"]):
+            task["early"] = built_on
     if status == "done" and current == "review" and not text(note):
         raise InputError(f"task {tid}: 'done' needs --note naming the evidence that passed")
     if current == "failed" and status == "todo":
@@ -954,6 +964,7 @@ def set_status(plan: dict, tid: str, status: str, note: str | None,
         if task["attempts"] >= plan.get("max_attempts", MAX_ATTEMPTS):
             status = "failed"
             note = (note or "") + f" (failed after {task['attempts']} review rounds; replan it)"
+        task_gate.base_sent_back(plan, tid)
     task["status"] = status
     if text(note):
         task["notes"].append(note.strip())
@@ -1189,7 +1200,7 @@ def run(args) -> int:
                     if chosen else ("Plan complete." if data["complete"] else
                                     "Nothing new to start: wait for running tasks or replan "
                                     "failed ones."),
-                    {"batch": chosen, "running": data["running"],
+                    {"batch": chosen, "running": data["running"], "early": early(plan),
                      "blocked_by_failed": data["blocked_by_failed"], "complete": data["complete"]},
                     next_step=work_order.dispatch(chosen))
     if args.command == "set":
@@ -1236,7 +1247,10 @@ def run(args) -> int:
                             "(add --feeds " + args.id + "), then set it done again.")
         unwanted = args.status == "skipped" and \
             left_out(root, target)
-        task = set_status(plan, args.id, args.status, args.note, unwanted)
+        if args.early and args.status != "doing":
+            raise InputError("--early goes with 'doing': it starts a task")
+        unread = checked and task_gate.unread_report(plan, target, root)
+        task = set_status(plan, args.id, args.status, args.note, unwanted, args.early)
         data = {"task": task}
         if checked and moves == ("doing", "review"):
             task.pop("verdicts", None)  # a verdict counts for one round
@@ -1247,7 +1261,11 @@ def run(args) -> int:
             data["judges"] = list(task_gate.judges_of(plan, task))
         save_plan(plan_path, plan)
         if checked and args.status == "doing":
-            task_gate.drop_report(root, args.id)
+            notices += task_gate.set_aside_report(root, args.id, unread)
+            if away := task_gate.outside(task):
+                notices.append(f"the notes of {args.id} name paths it does not own: "
+                               f"{', '.join(away)}. When a note asks to change or delete one, "
+                               f"`grant PLAN {args.id} PATH --note WHY` before you give the order")
         return emit(args, True, f"{task['id']} is now {task['status']}.", data, notices,
                     next_step="replan" if task["status"] == "failed" else
                     work_order.dispatch([task]) if task["status"] == "doing" else
@@ -1326,6 +1344,9 @@ def parser() -> argparse.ArgumentParser:
             cmd.add_argument("status", choices=STATUSES)
             cmd.add_argument("--note")
             cmd.add_argument("--root", help="project folder for the gates")
+            cmd.add_argument("--early", action="store_true",
+                             help="with doing: start although what it depends on is still in "
+                                  "review; `done` stays closed until that is accepted")
         elif name == "add":
             cmd.add_argument("--task", required=True, help="the task as a JSON object")
             cmd.add_argument("--replaces", metavar="ID",

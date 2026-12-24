@@ -54,6 +54,7 @@ search for numbers by bots or simulation; each order says it.
 | `parts` | The template tasks a joined task stands for, with the role, title and skills of each. A request or `--feeds` that names a part reaches the joined task. |
 | `long` | `true` for a task that takes much longer than most; `next --together` never puts it beside short ones. |
 | `depends` | Task ids that must be `done`, `skipped` or `handoff` first. |
+| `early` | Set by `set ID doing --early`: what the task depends on and was still in review when it started. Its `done` waits until all of `depends` is finished. |
 | `accept` | Checks that prove the task is done: a command and its pass condition, or an artifact. |
 | `human` | `true` only for steps that need the person's own account, money or signature (store upload). |
 | `status` | See the state machine below. |
@@ -97,6 +98,8 @@ todo ──► doing ──► review ──► done
 - **Lines left open.** An evidence row `{"accept": N, "for": "reviewer", "why": "..."}` passes the
   worker's gate, and the reviewer cannot accept without an `evidence` entry that starts with
   `accept N:`.
+- **Kept reports.** `set ID doing` moves the last report to `.forjia/reports/previous/`, so it never
+  passes a new round, and warns when no judge has read it: move it back when it is this round's work.
 - `done` takes its note from the verdicts, and `todo` from their fixes, when you give none.
 - **Blockers and notes.** Each entry of a verdict's `fixes` is a blocker of one kind: `broken`,
   `unfinishable`, `request`, `visible` or `accept` (with the number of the line). `verdict` refuses

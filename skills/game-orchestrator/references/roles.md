@@ -268,7 +268,8 @@ your order lists and what this round's change broke.
 The plan has already run every `accept` command it can and proved that the reported files exist:
 do not run those again. Spend your time on what no script sees: read the worker's report, open
 the changed files and artifacts, and check that each artifact shows what its `accept` line asks.
-A line your order says the worker left to you is yours to prove, and its reason may be wrong. A change under a
+A line your order says the worker left to you is yours to prove, and its reason may be wrong: give it an
+`evidence` entry that starts with `accept <N>:`, or your `accept` is refused. A change under a
 granted path is judged like the rest: it does what the grant says and no more.
 For a task that touches controls, mechanics, levels, UI or
 performance, check it against every profile of `docs/platform.json`: work done for one device
@@ -352,7 +353,8 @@ work of the other domains (open the captures and cues named in the notes of done
 same game? An asset that is good alone but looks or sounds like another game is a `fix`. Judge the
 choices a player meets: a generic or off-style one is a blocker of kind `request` or `visible`; a small
 detail that only a close look finds is a note. When your order makes you the only judge, do the
-reviewer's check as well. In a later round judge only the blockers your order lists and what this
+reviewer's check as well, with an `evidence` entry that starts with `accept <N>:` for each line the order
+says the worker left to you. In a later round judge only the blockers your order lists and what this
 round's change broke. Change
 nothing of the worker's. Answer as JSON,
 and nothing else:

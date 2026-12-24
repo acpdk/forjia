@@ -141,6 +141,9 @@ def test_the_sole_judge_is_named_and_owes_the_lines_left_to_the_reviewer(small):
     good_report(small, evidence=[{"accept": 2, "for": "reviewer", "why": "only fresh eyes can"}])
     code, out = run("set", plan_of(small), "extra", "review")
     assert code == 0 and out["data"]["judges"] == ["guardian"] and "game-guardian" in out["next"]
+    # the worker's reason waits until the judge has written its own list
+    order = run("order", plan_of(small), "extra", "--for", "guardian")[1]["data"]["order"]
+    assert "left accept 2 to you" in order and "only fresh eyes can" not in order
     assert verdict(small, "reviewer", accept())[0] == 2
     assert verdict(small, "guardian", accept())[0] == 2
     proved = {**accept(), "evidence": ["accept 2: opened the capture"]}
