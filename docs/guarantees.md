@@ -736,3 +736,16 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 - Test: tests/test_engines.py::test_a_godot_build_is_judged_by_its_own_artifact
 - Not tested: Unity and Unreal against a real editor (D2)
+
+## G71. A browser game is played on the screen of its device profile, and a phone game with a finger: taps and drags are real input at the place where the target is drawn, and a target that is not on the screen fails the run with its reason
+
+- Test: tests/test_play_touch.py::test_a_browser_game_opens_on_the_screen_of_its_profile
+- Test: tests/test_play_touch.py::test_a_profile_the_game_does_not_declare_is_refused
+- Test: tests/test_play_touch.py::test_touch_route_problems
+- Test: tests/test_play_touch.py::test_only_a_browser_game_takes_a_screen_or_a_touch
+- Test: tests/test_play_touch.py::test_the_web_bot_plays_a_phone_game_with_its_finger
+- Test: tests/test_play_touch.py::test_a_touch_control_is_the_mouse_on_a_pc
+- Test: tests/test_play_touch.py::test_a_target_that_is_not_on_the_screen_fails_with_its_reason
+- Test: tests/test_play_touch.py::test_a_scripted_touch_with_no_place_fails_at_its_step
+- Test: tests/test_play_touch.py::test_random_and_single_play_a_game_that_is_only_touched
+- Not tested: two fingers at once, the other engines and a real phone (D73)

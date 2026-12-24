@@ -23,12 +23,14 @@ from forjia.locations import STATE_DIR_NAME, find_project
 from forjia.play import route as routes
 from forjia.play.brain import Bot
 from forjia.play.check import PROVING
+from forjia.play.screen import screen_of
 from forjia.play.session import BridgeError, Session
 from forjia.proc import which
 from forjia.project.game_file import load_game_or_empty
 
 HERE = Path(__file__).resolve().parent
 ENGINES = ("godot", "threejs", "web", "unity", "unreal")
+BROWSER = ("threejs", "web")
 EXIT_GRACE_S = 30
 
 
@@ -60,7 +62,8 @@ def web_command(project: Path, route: dict, address: str, render: bool, record: 
     args = [node, str(HERE / "bridges" / "web_bridge.mjs"), "--project", str(project),
             "--start", route["start"], "--address", address, "--fps", str(route["fps"]),
             "--pace", "real" if route.get("sound") or record else "fast",
-            "--draw", "yes" if render or record else "no"]
+            "--draw", "yes" if render or record else "no",
+            "--screen", json.dumps(screen_of(route, project))]
     dist = build or (str(project / "dist") if (project / "dist").is_dir() else None)
     if dist:
         args += ["--dist", dist]
@@ -128,7 +131,20 @@ def _missing_controls(route: dict, hello: dict) -> list[str]:
     if not isinstance(known, list) or not known:
         return []
     return sorted(n for n in routes.control_names(route["controls"])
-                  if n not in known and not n.startswith("/"))
+                  if n not in known and not n.startswith(("/", routes.TOUCH)))
+
+
+def _screen(name: str, root: Path, route: dict) -> dict | None:
+    """The screen of a browser game. The other bridges have no touch and choose no screen yet."""
+    if name in BROWSER:
+        return screen_of(route, root)
+    asked = [f"'{key}'" for key in ("profile", "resolution") if key in route]
+    asked += [f"control '{c}'" for c in
+              sorted(routes.touch_controls(routes.control_names(route["controls"])))]
+    if asked:
+        raise BadInput(f"Only browser games take {', '.join(asked)} in a route; this game runs "
+                       f"in {name}.")
+    return None
 
 
 def play(route_path: str, engine: str | None = None, project: str | None = None,
@@ -142,6 +158,7 @@ def play_route(route: dict, engine: str | None = None, project: str | None = Non
                out: str | None = None, render: bool = False, record: bool = False,
                build: str | None = None, dry_run: bool = False) -> Envelope:
     name, root = engine_and_project(engine, project)
+    screen = _screen(name, root, route)
     folder = _out_dir(out, route)
     recording = (folder / "replay") if record else None
     if dry_run:
@@ -155,6 +172,8 @@ def play_route(route: dict, engine: str | None = None, project: str | None = Non
         result, _ = _launch(name, root, {**route, "sound": True}, folder, render, recording,
                             build)
         result["replayed"] = "in real time: the page waits for a CSS animation or a media file"
+    if screen:
+        result["screen"] = screen
     return _finish(result, folder, folder / "engine.log")
 
 

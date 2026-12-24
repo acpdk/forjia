@@ -68,7 +68,9 @@ bot run stands in for the person.
    `controls` are the input map's own names, `goal` is the finished state, and the steps are
    what a player does: `go`, `talk`, `press`, `hold`, `wait`, `expect`, `capture`, `explore`.
    `forjia play validate docs/levels/routes/*.json`. There is no step that sets state or
-   teleports, so a passing route proves a player can finish.
+   teleports, so a passing route proves a player can finish. A browser game opens on the screen of
+   its first `game.yaml` profile (`"profile": "mobile"` picks another), and a control may be
+   `touch:<target id>`: a finger that taps, holds and drags (routes, Touch controls).
 4. **Play.** `forjia play run docs/levels/routes/<id>.json`. It starts the game without
    rendering (fast, no GPU), learns which way each move control goes, plays in lockstep and
    writes `.forjia/bot-runs/<id>-scripted-<time>/`. Add `--render` for captures (`capture`
@@ -133,6 +135,9 @@ bot run stands in for the person.
   expose `dialogue.open`; for choices, `press` the choice control in the route.
 - **Every run passes in seconds** → the goal is already true at the start → an `expect` of the
   opposite state as the first step catches it.
+- **A phone game is played with keys** → the bot proved a game no phone player has → write its
+  controls as `touch:<target id>` and give the `touch(id)` hook; check `screen.touch` in
+  `result.json`.
 - **Captures are missing** → the run was headless → add `--render` (xvfb on a Linux server).
 - **The bot uses a debug key to skip** → a route may only name the input map's controls; and a
   game that reports `debug.cheats` never passes.

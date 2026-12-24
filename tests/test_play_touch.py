@@ -1,0 +1,200 @@
+"""The bot on a phone: the screen of the game's profile and real touches on named targets."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import ClassVar
+
+import pytest
+
+from forjia.envelope import BadInput
+from forjia.play import route as routes
+from forjia.play.screen import screen_of
+from test_play import ROUTE, FakeGame, _global_playwright, events, play
+
+needs_browser = pytest.mark.skipif(_global_playwright() is None,
+                                   reason="node and Playwright not installed")
+PHONE = {"device": "mobile", "orientation": "portrait", "resolutions": ["1080x2400", "1536x2048"]}
+PC = {"device": "pc", "resolutions": ["1920x1080", "1280x720"]}
+
+
+def _game(folder: Path, *profiles: dict) -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "game.yaml").write_text(
+        json.dumps({"game": {"platform": {"profiles": list(profiles)}}}), encoding="utf-8")
+    return folder
+
+
+@pytest.mark.parametrize("profiles, route, expected", [
+    ([], {}, ("pc", [1280, 720], 1, False)),
+    ([PC, PHONE], {}, ("pc", [1920, 1080], 1, False)),
+    ([PC, PHONE], {"profile": "mobile"}, ("mobile", [360, 800], 3, True)),
+    ([PHONE], {}, ("mobile", [360, 800], 3, True)),
+    ([PHONE], {"resolution": "1536x2048"}, ("mobile", [768, 1024], 2, True)),
+    ([PHONE], {"resolution": "2532x1170"}, ("mobile", [779, 360], 3.25, True)),
+    ([{**PHONE, "resolutions": [], "orientation": "landscape"}], {},
+     ("mobile", [800, 360], 3, True)),
+    ([PC], {"resolution": "2560x1080"}, ("pc", [2560, 1080], 1, False)),
+])
+def test_a_browser_game_opens_on_the_screen_of_its_profile(tmp_path, profiles, route, expected):
+    root = _game(tmp_path, *profiles) if profiles else tmp_path
+    screen = screen_of(route, root)
+    assert (screen["profile"], screen["viewport"], screen["scale"], screen["touch"]) == expected
+
+
+def test_a_profile_the_game_does_not_declare_is_refused(tmp_path):
+    with pytest.raises(BadInput, match="declares only pc"):
+        screen_of({"profile": "mobile"}, _game(tmp_path, PC))
+    with pytest.raises(BadInput, match="is not valid"):
+        screen_of({}, _game(tmp_path / "bad", {"device": "watch", "resolutions": []}))
+
+
+TOUCH_ROUTE = {
+    "level": "level-01", "start": "index.html", "goal": {"placed": True}, "goal_at": "end",
+    "controls": {"play": "touch:play", "piece": "touch:piece", "square": "touch:square"},
+    "timeout_s": 20,
+    "steps": [{"expect": {"ui.screen": "title"}}, {"press": "touch:play"},
+              {"expect": {"ui.screen": "gameplay", "placed": False}},
+              {"sequence": [[["touch:piece"], 0.1], [["touch:square"], 0.2]]},
+              {"expect": {"placed": True}}]}
+
+
+@pytest.mark.parametrize("change, expected", [
+    ({"profile": "watch"}, "profile must be one of"),
+    ({"resolution": "tall"}, "resolution must be WIDTHxHEIGHT"),
+    ({"controls": {"tap": "touch:"}}, "must be touch:<target id>"),
+    ({"controls": {"move": {"axis": "touch:stick"}}}, "axis cannot be a touch control"),
+    ({"steps": [{"press": "touch:other"}]}, "not one of the route's controls"),
+    ({"steps": [{"sequence": [[["touch:piece", "touch:square"], 1]]}]}, "one finger"),
+    ({"steps": [{"hold": [["touch:piece", "touch:square"], 1]}]}, "one finger"),
+])
+def test_touch_route_problems(change, expected):
+    assert routes.problems(TOUCH_ROUTE) == []
+    assert any(expected in p for p in routes.problems({**TOUCH_ROUTE, **change}))
+
+
+@pytest.mark.parametrize("change", [{"profile": "mobile"}, {"resolution": "1080x2400"},
+                                    {"controls": {"tap": "touch:x"}}])
+def test_only_a_browser_game_takes_a_screen_or_a_touch(tmp_path, forjia, change):
+    route = tmp_path / "route.json"
+    route.write_text(json.dumps({**ROUTE, "steps": [{"wait": {"a": 1}}], **change}),
+                     encoding="utf-8")
+    code, envelope = forjia("play", "run", route, "--engine", "unity", "--project", tmp_path,
+                            "--build", tmp_path / "Game", "--dry-run")
+    assert code == 2 and "Only browser games take" in envelope["summary"]
+
+
+class Board(FakeGame):
+    """A touch game with no player to walk; the piece is on the screen, the square is not."""
+
+    seen: ClassVar[list[str]] = []
+
+    def step(self, hold: dict) -> None:
+        self.seen.append(next(iter(hold), ""))
+        self.missed = "touch:square" in hold
+        self.complete = self.complete or self.seen.count("touch:piece") > 60
+        self.frame += 1
+
+    def extra(self) -> dict:
+        return {"untouched": {"control": "touch:square", "why": "it is not on the screen"}} \
+            if self.missed else {}
+
+
+@pytest.mark.parametrize("policy", [{"policy": "random"},
+                                    {"policy": "single", "action": "touch:piece"}])
+def test_random_and_single_play_a_game_that_is_only_touched(tmp_path, policy):
+    Board.seen = []
+    route = {**TOUCH_ROUTE, "goal": {"level.complete": True}, "goal_at": "any",
+             "controls": {"piece": "touch:piece", "square": "touch:square"}, "steps": [], **policy}
+    assert routes.problems(route) == []
+    result = play(tmp_path, route, Board)
+    assert result["outcome"] == "win", result
+    assert "" in Board.seen, "the finger never lifted"
+    assert result["untouched"] == (["touch:square"] if policy["policy"] == "random" else [])
+
+
+def test_a_scripted_touch_with_no_place_fails_at_its_step(tmp_path):
+    route = {**TOUCH_ROUTE, "steps": [{"press": "touch:piece"}, {"press": "touch:square"}]}
+    result = play(tmp_path, route, Board)
+    assert result["outcome"] == "stuck" and result["failed_step"]["index"] == 2
+    assert "cannot press 'touch:square': it is not on the screen" in result["reason"]
+    assert any(e["event"] == "stuck" for e in events(result))
+
+
+# A title with an HTML button over a canvas with a piece and a square. The piece moves only when
+# trusted pointer moves carry it, and counts them; LOOP is the game's step hook or its own loop.
+TOUCH_GAME = """<!doctype html><meta name=viewport content="width=device-width">
+<style>body {margin: 0} canvas {touch-action: none; display: block}
+#play {position: fixed; left: 100px; top: 600px; width: 120px; height: 60px}</style>
+<canvas id=c></canvas><button id=play data-forjia=play>Play</button><script>
+const canvas = document.getElementById('c');
+canvas.width = innerWidth; canvas.height = innerHeight;
+const g = {screen: 'title', piece: [80, 200], square: [280, 500], carried: false, moves: 0,
+  frames: 0, movedFrames: new Set(), placed: false, kind: '', trusted: true};
+const near = (a, x, y) => Math.hypot(a[0] - x, a[1] - y) < 24;
+document.getElementById('play').addEventListener('click', (e) => {
+  g.trusted &&= e.isTrusted; g.screen = 'gameplay'; e.target.style.display = 'none'; });
+canvas.addEventListener('pointerdown', (e) => {
+  g.kind = e.pointerType; g.trusted &&= e.isTrusted;
+  g.carried = near(g.piece, e.clientX, e.clientY); });
+canvas.addEventListener('pointermove', (e) => { if (g.carried) {
+  g.piece = [e.clientX, e.clientY]; g.moves += 1; g.movedFrames.add(g.frames); } });
+canvas.addEventListener('pointerup', (e) => {
+  g.placed = g.carried && near(g.square, e.clientX, e.clientY); g.carried = false; });
+window.forjia_bot = {targets: () => ({}), events: () => [],
+  touch: (id) => (g.screen === 'gameplay' ? g[id] ?? null : null),
+  state: () => ({'ui.screen': g.screen, placed: g.placed && g.moves > 5 && g.movedFrames.size > 3,
+    'touch.kind': g.kind, 'touch.trusted': g.trusted, 'screen.width': innerWidth,
+    'screen.height': innerHeight, 'screen.scale': devicePixelRatio,
+    'screen.coarse': matchMedia('(pointer: coarse)').matches})};
+LOOP
+</script>"""
+LOOPS = {"lockstep": "forjia_bot.step = (n) => { g.frames += n; };",
+         "clock": "(function loop() { g.frames += 1; requestAnimationFrame(loop); })();"}
+
+
+def _run(tmp_path: Path, forjia, loop: str, profile: dict, **change) -> dict:
+    project = _game(tmp_path / "web", profile)
+    (project / "dist").mkdir()
+    (project / "dist" / "index.html").write_text(TOUCH_GAME.replace("LOOP", LOOPS[loop]),
+                                                 encoding="utf-8")
+    (project / "node_modules").mkdir()
+    (project / "node_modules" / "playwright").symlink_to(_global_playwright())
+    route = project / "route.json"
+    route.write_text(json.dumps({**TOUCH_ROUTE, **change}), encoding="utf-8")
+    code, envelope = forjia("play", "run", route, "--engine", "web", "--project", project,
+                            "--out", tmp_path / "run")
+    assert (code == 0) is envelope["ok"]
+    return json.loads((tmp_path / "run" / "result.json").read_text(encoding="utf-8"))
+
+
+@needs_browser
+@pytest.mark.parametrize("loop, extra", [("lockstep", {}), ("clock", {}),
+                                         ("clock", {"sound": True})])
+def test_the_web_bot_plays_a_phone_game_with_its_finger(tmp_path, forjia, loop, extra):
+    result = _run(tmp_path, forjia, loop, PHONE, **extra, steps=[
+        *TOUCH_ROUTE["steps"], {"capture": "placed"}], goal={
+        "placed": True, "touch.kind": "touch", "touch.trusted": True, "screen.width": 360,
+        "screen.height": 800, "screen.scale": 3, "screen.coarse": True})
+    assert result["passed"], result
+    assert result["screen"] == {"profile": "mobile", "resolution": "1080x2400",
+                                "viewport": [360, 800], "scale": 3, "touch": True}
+    picture = Path(result["captures"][0]).read_bytes()
+    assert [int.from_bytes(picture[at:at + 4], "big") for at in (16, 20)] == [1080, 2400]
+
+
+@needs_browser
+def test_a_touch_control_is_the_mouse_on_a_pc(tmp_path, forjia):
+    result = _run(tmp_path, forjia, "clock", PC, goal={
+        "placed": True, "touch.kind": "mouse", "touch.trusted": True, "screen.width": 1920})
+    assert result["passed"], result
+    assert result["screen"]["profile"] == "pc"
+
+
+@needs_browser
+def test_a_target_that_is_not_on_the_screen_fails_with_its_reason(tmp_path, forjia):
+    # The piece exists but the title covers the game: the hook answers null.
+    result = _run(tmp_path, forjia, "clock", PHONE, steps=[{"press": "touch:piece"}])
+    assert result["outcome"] == "stuck" and result["failed_step"]["index"] == 1
+    assert 'no visible element has data-forjia="piece"' in result["reason"]

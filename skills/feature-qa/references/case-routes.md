@@ -17,6 +17,9 @@ A case route is a `playthrough-bot` route in `docs/qa/cases/<case id>.json`. Val
   and after.
 - Leave `controls.move` out when the route never walks (`go`, `talk`, `explore`): the bot then
   skips calibration and needs no `player.position`, so menus can be tested.
+- On a phone (browser games) the controls are `touch:<item or target id>`: one `press` on the item
+  replaces moving the focus and accepting, and a drag is a `sequence` of two touch controls
+  (`playthrough-bot`, routes). `ui.focus` stays empty, so expect `ui.screen` or the item's effect.
 - Expectations come from the case's `check` text: its numbers, its screens, its focus. Never
   copy what the game currently does into the expectation.
 

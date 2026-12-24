@@ -29,7 +29,7 @@ import random
 import statistics
 from pathlib import Path
 
-from forjia.play.route import held_controls
+from forjia.play.route import held_controls, touch_controls
 from forjia.play.session import BridgeError
 
 CALIBRATE_S = 0.3
@@ -94,6 +94,12 @@ def dot(a: list[float], b: list[float]) -> float:
     return sum(x * y for x, y in zip(a, b))
 
 
+def one_finger(hold: dict[str, float]) -> dict[str, float]:
+    """The same controls with only the first touch one: the bot has one finger."""
+    extra = touch_controls(hold)[1:]
+    return {name: value for name, value in hold.items() if name not in extra}
+
+
 class Bot:
     def __init__(self, session, route: dict, out: Path, run_id: str = "run-1"):
         self.session = session
@@ -118,6 +124,7 @@ class Bot:
         self.movable: list[bool] = []
         self.captures: list[str] = []
         self.unreachable: list[str] = []
+        self.untouched: list[str] = []
         self.step_index: int | None = None
         self.step_op: str | None = None
         self.log_handle = None
@@ -153,7 +160,22 @@ class Bot:
                     and event["event"] not in BRIDGE_ONLY_EVENTS:
                 self.log(**{k: v for k, v in event.items() if k not in ("run", "t")})
         self._watch()
+        self._note_untouched(reply.get("untouched"))
         return reply
+
+    def _note_untouched(self, missed) -> None:
+        """A touch control whose target has no place on the screen now. A route that names it
+        fails there; a random or single run goes on, as a player who sees no such button."""
+        if not isinstance(missed, dict):
+            return
+        control, reason = str(missed.get("control")), str(missed.get("why"))
+        fails = self.route["policy"] in ("scripted", "explore")
+        if fails or control not in self.untouched:
+            self.log("stuck" if fails else "untouched", where=control, reason=reason)
+        if fails:
+            raise Outcome("stuck", f"cannot press '{control}': {reason}", where=control)
+        if control not in self.untouched:
+            self.untouched.append(control)
 
     def _hear(self, audio) -> None:
         """Keep the bridge's latest measure of the sound the game really played."""
@@ -274,7 +296,7 @@ class Bot:
                 axes[move["axis"]] = [current[0] + value[0], current[1] + value[1]]
             else:
                 hold[name] = 1.0
-        return hold, axes
+        return one_finger(hold), axes
 
     def target_position(self, target) -> list[float]:
         if isinstance(target, list):
@@ -322,7 +344,7 @@ class Bot:
         side = [d for _, d in self.directions if abs(dot(d, unit(offset))) < MOVE_SHARE]
         if jump:
             hold, axes = self.steer(unit(offset))
-            self.tick(hold={**hold, jump: 1.0}, axes=axes)
+            self.tick(hold=one_finger({jump: 1.0, **hold}), axes=axes)
             for _ in range(self.ticks(0.4)):
                 self.tick(hold=hold, axes=axes)
         if side:
@@ -431,7 +453,7 @@ class Bot:
     def random_play(self) -> None:
         names = sorted(self._control_names())
         while True:
-            if self.targets and (self.rng.random() < 0.5 or not names):
+            if self.directions and self.targets and (self.rng.random() < 0.5 or not names):
                 target = self.rng.choice(sorted(self.targets))
                 hold, axes = self.steer(unit(self.planar(sub(self.target_position(target),
                                                              self.position() or [0, 0]))))
@@ -439,6 +461,8 @@ class Bot:
                 hold, axes = {self.rng.choice(names): 1.0}, {}
             else:  # only an axis moves the player: push it any way that works
                 hold, axes = self.steer(self.rng.choice(self.directions)[1])
+            if touch_controls(hold) and touch_controls(self.held) and self.rng.random() < 0.5:
+                self.tick()  # half the time a new tap, half the time a drag
             for _ in range(self.ticks(0.5)):
                 self.tick(hold=hold, axes=axes)
 
@@ -546,7 +570,7 @@ class Bot:
             "reason": outcome.reason, "seconds": round(self.t, 2), "deaths": self.deaths,
             "cheats": self.cheats, "failed_step": failed_step,
             "position": [round(v, 2) for v in position] if position else None,
-            "unreachable": self.unreachable, "captures": self.captures,
+            "unreachable": self.unreachable, "untouched": self.untouched, "captures": self.captures,
             "events": str(events), "audio_out": self.audio, **outcome.detail,
         }
         if self.cheats:

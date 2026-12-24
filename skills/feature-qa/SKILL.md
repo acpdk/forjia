@@ -77,7 +77,8 @@ fix task (autonomy contract in `game-orchestrator`).
    them side by side and lists every failure, grouped by cause; add `--render` when a failure
    needs its picture and the engine is not the browser. In a polished
    delivery, once per device profile of `docs/platform.json` when the profiles use different controls (copy the routes per profile
-   with that profile's controls).
+   with that profile's controls). A browser game plays on its first profile; each copy names its own
+   (`"profile": "mobile"`) and presses `touch:<target id>` controls on a phone.
 5. **Check.** `python scripts/qa_cases.py check docs/qa/test-plan.json --runs
    .forjia/bot-runs/<task id> --report docs/qa/coverage.md`. A case passes only with a winning
    run of its current route, without cheats or engine errors.

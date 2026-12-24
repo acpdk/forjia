@@ -1,6 +1,6 @@
 # The bridge
 
-Contents: hooks per engine, the protocol, recording, limits.
+Contents: hooks per engine, touch, the protocol, recording, limits.
 
 The bot (one brain, in `forjia`) talks to a small bridge inside the running game over a local
 TCP connection. The bridge only presses input and reads three hook functions; the game decides
@@ -13,7 +13,7 @@ what they return. The bridge is never part of a release build.
 | Godot 4 | Any node in the group `forjia_bot` (template: `tools/bot/forjia_bot_hooks.gd`) | `forjia_state() -> Dictionary`, `forjia_targets() -> Dictionary` (id -> Vector2/Vector3), `forjia_events() -> Array` |
 | Unity 6 (Input System) | One MonoBehaviour implementing `Forjia.Bot.IForjiaBotHooks` | `ForjiaState()`, `ForjiaTargets()`, `ForjiaEvents()`; the bridge compiles only into development builds and the editor |
 | Unreal 5 (Enhanced Input) | One actor implementing `IForjiaBotHooks` (C++ or Blueprint) | `GetForjiaState()`, `GetForjiaTargets()`, `GetForjiaEvents()` return JSON text; compiled out of Shipping; the module needs `Sockets`, `Networking`, `Json`, `EnhancedInput` |
-| Browser (three.js or any) | `window.forjia_bot` (template: `tools/bot/forjia_bot.js`) | `state()`, `targets()`, `events()`, optional `step(frames)` for lockstep, optional `frame(dt)` for the `smooth` step: one frame as the game's own loop makes it, returning where the player's model is drawn |
+| Browser (three.js or any) | `window.forjia_bot` (template: `tools/bot/forjia_bot.js`) | `state()`, `targets()`, `events()`, optional `step(frames)` for lockstep, optional `frame(dt)` for the `smooth` step: one frame as the game's own loop makes it, returning where the player's model is drawn, optional `touch(id)` for touch controls |
 
 State keys the bot reads: `player.position` (required: `[x, y]` or `[x, y, z]`, or
 `player.x`/`player.y`/`player.z`), the goal keys, `player.dead`, `dialogue.open`,
@@ -45,6 +45,22 @@ Events the game logs for the completion check (`game-completion`):
 | `ending` | `id` | an ending of `docs/completion.json` starts |
 | `piece` | `id` | a genre piece of the contract happens in play |
 | `shown` | `id` | tech demo and prototype: an item of `shows` worked |
+
+## Touch
+
+Browser games only. A route's `touch:<target id>` control puts a finger (the mouse on a `pc`
+profile) at the place of that target. Give each thing the player touches a place in one of two ways:
+
+- **Drawn on the canvas**: `touch(id)` returns `[x, y]`, its centre now in CSS pixels of the window
+  (`clientX`, `clientY`), or null when the player cannot see it. In three.js, project its world
+  position with the camera and map it to the canvas rectangle, as the template does. The hook only
+  reads: it never presses, selects or moves anything.
+- **HTML element**: `data-forjia="<target id>"`; the finger goes to its centre while it is visible.
+
+The bridge asks the hook first, then looks for the element. The input is real and trusted: pointer,
+touch, mouse and click events reach the game as from a player, and a slide sends 12 moves spread over
+the frames of its tick. If the page scrolls instead of dragging, the game gets `pointercancel` as on
+a phone: set `touch-action: none` on the canvas.
 
 ## Protocol
 
@@ -79,6 +95,8 @@ on a page that waits for one is repeated in real time before it is reported (`re
 
 ## Limits
 
+- One finger: a game that needs two thumbs at once cannot be played by touch yet (debt D73). Touch
+  and screen profiles exist only in the browser bridge.
 - `go` steers in the plane the move controls cover; height (ledges, ladders) needs `jump` or
   scripted steps.
 - The Unity bridge presses keyboard keys through the Input System; games on the old Input

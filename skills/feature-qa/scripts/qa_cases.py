@@ -372,7 +372,8 @@ def find_runs(folders: list[str]) -> dict[str, list[dict]]:
 def same_route(played, route: dict) -> bool:
     if not isinstance(played, dict):
         return False
-    return all(played.get(k) == route.get(k) for k in ("start", "goal", "steps", "controls"))
+    return all(played.get(k) == route.get(k) for k in
+            ("start", "goal", "steps", "controls", "profile", "resolution"))
 
 
 def run_problem(runs: list[dict], route: dict) -> tuple[str | None, str | None]:

@@ -70,7 +70,8 @@ def _proven(runs: list[tuple[int, Path]], route: dict) -> bool:
     newest = runs[-1][1]
     result, played = _read(newest / "result.json"), _read(newest / "route.json")
     return result.get("passed") is True and \
-        all(played.get(k) == route.get(k) for k in ("start", "goal", "steps", "controls"))
+        all(played.get(k) == route.get(k) for k in
+            ("start", "goal", "steps", "controls", "profile", "resolution"))
 
 
 def _plan(paths: list[str], base: Path, seeds: int, pending: bool) -> tuple[list, list[str]]:

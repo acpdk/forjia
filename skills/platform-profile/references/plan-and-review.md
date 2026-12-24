@@ -81,7 +81,7 @@ to a finished plan does not need it. The decision cards are in `SKILL.md`.
 | Plan complete and device-true | `python scripts/check_platform.py plan docs/platform.json --brief .forjia/brief.json` | exit 0 |
 | UI sizes and safe area | `python scripts/check_platform.py ui .forjia/platform/ui/ --plan docs/platform.json` | exit 0 |
 | Every screen at every resolution | `python scripts/check_platform.py captures .forjia/platform/captures/ --plan docs/platform.json` | exit 0, and a reviewer finds no clipped or stretched element in the PNGs |
-| Plays on its device | bot log of a full run per profile (touch actions on mobile) | `run_end` reached in each |
+| Plays on its device | a full `playthrough-bot` run per profile; browser games: one route per profile with `"profile"` and, on mobile, `touch:<target id>` controls | `run_end` reached in each; in a browser game `result.json` `screen` names the profile |
 
 ## Gotchas
 

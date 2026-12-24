@@ -1,6 +1,6 @@
 # Routes
 
-Contents: fields, steps, policies, examples, what a route may not do.
+Contents: fields, touch controls, steps, policies, examples, what a route may not do.
 
 A route is JSON in `docs/levels/routes/<level id>.json`. `forjia play validate` checks it;
 `forjia play run` plays it.
@@ -11,7 +11,7 @@ A route is JSON in `docs/levels/routes/<level id>.json`. `forjia play validate` 
 |---|---|---|
 | `level` | yes | The level id of `docs/levels/progression.json`; `game` for a title-to-ending route. |
 | `start` | yes | Where the run begins: a Godot scene (`res://...tscn`), a Unity scene name, an Unreal map (`/Game/Maps/Level01`), or a page of the built web game (`index.html?level=1`) or a local URL. Must equal the progression entry's `start`. |
-| `controls` | yes | `move` (optional when no step walks: `go`, `talk`, `explore`; a menu test has none and skips calibration): the move actions (2 to 6, any order: the bot learns their directions) or `{"axis": "<2D action>"}` for an Unreal Enhanced Input axis; other keys name one control each (`interact`, `jump`). Names are the game's own: Godot input actions, Unity Input System key names (`A`, `Space`), Unreal Input Action paths, browser key names (`ArrowLeft`, `e`). |
+| `controls` | yes | `move` (optional when no step walks: `go`, `talk`, `explore`; a menu test has none and skips calibration): the move actions (2 to 6, any order: the bot learns their directions) or `{"axis": "<2D action>"}` for an Unreal Enhanced Input axis; other keys name one control each (`interact`, `jump`). Names are the game's own: Godot input actions, Unity Input System key names (`A`, `Space`), Unreal Input Action paths, browser key names (`ArrowLeft`, `e`) or `touch:<target id>` ([touch controls](#touch-controls)). |
 | `goal` | yes | Flat state that means finished, e.g. `{"level.complete": true}`. Checked every tick. |
 | `goal_at` | no | `any` (default): win the first tick the goal holds. `end`: check the goal only after every step passed; test cases of `feature-qa` use it so a case cannot win before its checks ran. |
 | `policy` | no | `scripted` (default), `explore`, `random`, `single`. |
@@ -21,7 +21,33 @@ A route is JSON in `docs/levels/routes/<level id>.json`. `forjia play validate` 
 | `allow_deaths` | no | Deaths tolerated before the run is lost (0). |
 | `seed`, `frames_per_tick`, `fps` | no | Random seed (1), frames per tick (6), physics rate (60). |
 | `sound` | no | `true` plays a browser game in real time and measures the sound the player hears; `false` plays it as fast as the machine can and measures none. Default: `true` for the `game` route only. When a music state (pause, game over) is not in the `game` route, one short route with `"sound": true` holds each for at least 3 s. |
+| `profile` | no | Browser games: the device of `game.yaml` `game.platform.profiles` to play on, `pc` or `mobile`. Default: the first profile. |
+| `resolution` | no | Browser games: `"WxH"` in the device's own pixels, instead of the first resolution of the profile. |
 | `action` | `single` only | The one control a `single` run presses. |
+
+## Touch controls
+
+A browser game opens on the screen of its profile: `pc` is a window of the profile's first
+resolution (1280x720 when `game.yaml` declares none), with a mouse; `mobile` has touch and the CSS
+size of the device. A phone (long side at least 1.6 times the short one) is 360 CSS pixels on its
+short side, so 1080x2400 is 360x800 at 3 pixels each; a tablet has 2 pixels per CSS pixel.
+`result.json` records it: `"screen": {"profile", "resolution", "viewport", "scale", "touch"}`.
+
+The control `touch:<target id>` is a finger at that target's place on the screen (the mouse on
+`pc`). The place comes from the hook `touch(id)` or from an HTML element with
+`data-forjia="<target id>"` (bridge reference, Touch); list each one in `controls` like any other.
+
+| To do this | Write |
+|---|---|
+| Tap | `{"press": "touch:<id>"}` |
+| Hold a finger down | `{"hold": ["touch:<id>", 0.8]}` |
+| Drag from one target to another | `{"sequence": [[["touch:<from>"], 0.1], [["touch:<to>"], 0.2]]}`: the finger slides to the second without lifting, and lifts at the end |
+
+- The place is read when the finger goes down or starts to slide, not while it rests.
+- A target with no place when the finger needs it fails a `scripted` or `explore` run at that step,
+  with the reason. A `random` or `single` run goes on and lists it in `untouched`.
+- There is one finger: a hold with two touch controls is refused.
+- `random` and `single` need no `controls.move` when a control is a touch one.
 
 ## Steps
 
