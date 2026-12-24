@@ -21,7 +21,7 @@ consult the official docs for the full language.
 | Declare variable | `VAR gold = 0` (global), `~ temp x = 0` | `<<declare $gold = 0>>` |
 | Set variable | `~ gold = gold - 5` | `<<set $gold = $gold - 5>>` |
 | Show variable | `{gold}` | `{$gold}` |
-| Condition on choice | `* {gold >= 50} [Bribe] ...` | `-> Bribe <<if $gold >= 50>>` |
+| Condition on choice | `* {gold >= 50} [Pay] ...` | `-> Pay <<if $gold >= 50>>` |
 | Conditional text | `{flag: yes text\|no text}` | `<<if $flag>>...<<else>>...<<endif>>` |
 | Constants | `CONST MAX = 3` | (use a declared variable) |
 | Comments | `// line` and `/* block */` | `// line` |
@@ -31,23 +31,23 @@ consult the official docs for the full language.
 ```ink
 INCLUDE characters.ink              // split content across files (top of file)
 VAR gold = 60                       // global variables
-VAR met_guard = false
-CONST GATE_COST = 50
+VAR met_npc = false
+CONST PASS_COST = 50
 
--> tavern                           // content outside a knot runs first; divert in
+-> hub                           // content outside a knot runs first; divert in
 
-=== tavern ===
-The tavern is warm and loud.
-+ [Talk to the guard] -> guard      // sticky: still offered when you come back
+=== hub ===
+Text of the hub.
++ [Talk to the NPC] -> npc      // sticky: still offered when you come back
 * [Leave] -> END
 
-=== guard ===
-{ met_guard: "You again." | "Who are you?" }   // conditional text: read the flag first
-~ met_guard = true                  // '~' marks a logic line (assignment / call)
-+ {gold >= GATE_COST} [Pay {GATE_COST} gold]    // sticky choice, gated, interpolated
-    ~ gold = gold - GATE_COST
+=== npc ===
+{ met_npc: "Line for a second meeting." | "Line for a first meeting." }   // conditional text: read the flag first
+~ met_npc = true                  // '~' marks a logic line (assignment / call)
++ {gold >= PASS_COST} [Pay {PASS_COST} gold]    // sticky choice, gated, interpolated
+    ~ gold = gold - PASS_COST
     -> END
-+ [Never mind] -> tavern            // sticky so the menu can loop
++ [Never mind] -> hub            // sticky so the menu can loop
 ```
 
 Useful Ink behaviors:
@@ -65,30 +65,30 @@ Useful Ink behaviors:
 ## Yarn Spinner essentials
 
 ```yarn
-title: Tavern
+title: Hub
 ---
 <<declare $gold = 60>>
-<<declare $met_guard = false>>
-The tavern is warm and loud.
--> Talk to the guard
-    <<jump Guard>>
+<<declare $met_npc = false>>
+Text of the hub.
+-> Talk to the NPC
+    <<jump Npc>>
 -> Leave
-    Narrator: You step back into the night.
+    Narrator: Closing line.
 ===
 
-title: Guard
+title: Npc
 ---
-<<if $met_guard>>
-    Guard: You again.
+<<if $met_npc>>
+    NPC: Line for a second meeting.
 <<else>>
-    Guard: Who are you?
+    NPC: Line for a first meeting.
 <<endif>>
-<<set $met_guard to true>>
+<<set $met_npc to true>>
 -> Pay 50 gold <<if $gold >= 50>>
     <<set $gold = $gold - 50>>
-    Guard: ...go on through. You have {$gold} left.
+    NPC: Line after paying. You have {$gold} left.
 -> Never mind
-    <<jump Tavern>>
+    <<jump Hub>>
 ===
 ```
 
@@ -125,7 +125,7 @@ Useful Yarn behaviors:
   Unity one is a stable release (status per engine is in the skill's Version notes).
 - **Localization**: Yarn Spinner tags every line with a `#line:` ID and exports
   string tables per locale. Ink has no built-in line-ID localization: either
-  translate whole `.ink` files per locale, or tag lines (`#id:guard_01`) and look the
+  translate whole `.ink` files per locale, or tag lines (`#id:npc_01`) and look the
   text up in your own tables by tag. Either way, ship per-locale data rather than
   editing the script in place.
 - **Variable bridging**: expose game state to the script (gold, flags, quest

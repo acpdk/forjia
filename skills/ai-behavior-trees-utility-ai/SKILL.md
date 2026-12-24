@@ -32,7 +32,7 @@ belong to `unreal-behavior-trees`. The agent that physically moves (`NavMeshAgen
    extend it instead of adding a second runtime.
 2. **Pick the default shape: BT outside, utility inside.** The BT decides engage, flee or patrol;
    a utility node inside the engage branch picks how. Use utility at the top only when every
-   top-level behavior is a graded trade-off (needs-driven villagers), because it is harder to
+   top-level behavior is a graded trade-off (needs-driven NPCs), because it is harder to
    debug and prone to thrashing.
 3. **Design the Blackboard first.** Perception writes facts (`targetPos`, `health01`,
    `distToPlayer`); leaves read them. Nodes never hold references to each other.
@@ -156,8 +156,8 @@ aborts its action; a cooldown still blocks after its branch is aborted; utility 
   decorators, `BehaviorTree`).
 - `references/utility-ai-system.md`: read when building the scorer (curve library,
   compensation, `Consideration`, `UtilityAction`, argmax and softmax selection).
-- `references/practical-examples.md`: read when you need a full agent to adapt (guard
-  Patrol/Combat BT, needs-driven villager, hybrid `UtilitySelectorNode`).
+- `references/practical-examples.md`: read when you need a full agent to adapt (patrolling
+  enemy BT, needs-driven NPC, hybrid `UtilitySelectorNode`).
 - `references/best-practices-and-pitfalls.md`: read when scaling to many agents or debugging
   (time-slicing, AI LOD, event-driven aborts, debug overlays, reproducible randomness).
 
@@ -187,4 +187,4 @@ Last verified: 2026-11-11.
 ---
 
 Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
-(Apache-2.0). Changes: ForjIA companions added.
+(Apache-2.0). Changes: ForjIA companions added, sample names and lines made neutral.

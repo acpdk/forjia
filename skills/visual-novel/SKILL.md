@@ -49,7 +49,7 @@ widgets (`godot-ui-control`, `ui-hud-design`).
      then a breadth-first walk with inkjs: `Continue()` while `canContinue`, save
      `state.ToJson()` at each choice, `LoadJson()` and `ChooseChoiceIndex(i)` for each branch,
      and collect `currentTags` at each end. Tag ending lines (for example `# ending:
-     alice_good`) and assert every planned ending appears. Cap the depth and dedupe states
+     route_a_good`) and assert every planned ending appears. Cap the depth and dedupe states
      for big scripts;
    - any engine: save at a choice, quit, load, and confirm the same line and choices appear;
      enable skip on a fresh profile and confirm it stops at the first unseen line.
@@ -143,4 +143,4 @@ Last verified: 2026-11-30.
 ---
 
 Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
-(Apache-2.0). Changes: ForjIA companions added, renamed links.
+(Apache-2.0). Changes: ForjIA companions added, sample names and lines made neutral, renamed links.

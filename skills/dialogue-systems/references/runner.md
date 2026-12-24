@@ -16,10 +16,10 @@ not a language. The Python below is engine-neutral and runs as written.
 ```json
 {
   "start": "node_id",
-  "vars":  { "gold": 0, "met_guard": false },
+  "vars":  { "gold": 0, "met_npc": false },
   "nodes": {
     "<id>": {
-      "speaker": "Guard",              // optional
+      "speaker": "NPC",                // optional
       "line":    "DLG_KEY",            // localization key (or raw text in a pinch)
       "set":     { "var": "expr" },    // optional: assignments applied on entry/transition
       "choices": [                       // optional: branch point
