@@ -52,11 +52,11 @@ def test_a_profile_the_game_does_not_declare_is_refused(tmp_path):
 
 TOUCH_ROUTE = {
     "level": "level-01", "start": "index.html", "goal": {"placed": True}, "goal_at": "end",
-    "controls": {"play": "touch:play", "piece": "touch:piece", "square": "touch:square"},
+    "controls": {"play": "touch:play", "handle": "touch:handle", "slot": "touch:slot"},
     "timeout_s": 20,
     "steps": [{"expect": {"ui.screen": "title"}}, {"press": "touch:play"},
               {"expect": {"ui.screen": "gameplay", "placed": False}},
-              {"sequence": [[["touch:piece"], 0.1], [["touch:square"], 0.2]]},
+              {"sequence": [[["touch:handle"], 0.1], [["touch:slot"], 0.2]]},
               {"expect": {"placed": True}}]}
 
 
@@ -66,8 +66,8 @@ TOUCH_ROUTE = {
     ({"controls": {"tap": "touch:"}}, "must be touch:<target id>"),
     ({"controls": {"move": {"axis": "touch:stick"}}}, "axis cannot be a touch control"),
     ({"steps": [{"press": "touch:other"}]}, "not one of the route's controls"),
-    ({"steps": [{"sequence": [[["touch:piece", "touch:square"], 1]]}]}, "one finger"),
-    ({"steps": [{"hold": [["touch:piece", "touch:square"], 1]}]}, "one finger"),
+    ({"steps": [{"sequence": [[["touch:handle", "touch:slot"], 1]]}]}, "one finger"),
+    ({"steps": [{"hold": [["touch:handle", "touch:slot"], 1]}]}, "one finger"),
 ])
 def test_touch_route_problems(change, expected):
     assert routes.problems(TOUCH_ROUTE) == []
@@ -85,44 +85,44 @@ def test_only_a_browser_game_takes_a_screen_or_a_touch(tmp_path, forjia, change)
     assert code == 2 and "Only browser games take" in envelope["summary"]
 
 
-class Board(FakeGame):
-    """A touch game with no player to walk; the piece is on the screen, the square is not."""
+class TouchOnly(FakeGame):
+    """A touch game with no player to walk; the handle is on the screen, the slot is not."""
 
     seen: ClassVar[list[str]] = []
 
     def step(self, hold: dict) -> None:
         self.seen.append(next(iter(hold), ""))
-        self.missed = "touch:square" in hold
-        self.complete = self.complete or self.seen.count("touch:piece") > 60
+        self.missed = "touch:slot" in hold
+        self.complete = self.complete or self.seen.count("touch:handle") > 60
         self.frame += 1
 
     def extra(self) -> dict:
-        return {"untouched": {"control": "touch:square", "why": "it is not on the screen"}} \
+        return {"untouched": {"control": "touch:slot", "why": "it is not on the screen"}} \
             if self.missed else {}
 
 
 @pytest.mark.parametrize("policy", [{"policy": "random"},
-                                    {"policy": "single", "action": "touch:piece"}])
+                                    {"policy": "single", "action": "touch:handle"}])
 def test_random_and_single_play_a_game_that_is_only_touched(tmp_path, policy):
-    Board.seen = []
+    TouchOnly.seen = []
     route = {**TOUCH_ROUTE, "goal": {"level.complete": True}, "goal_at": "any",
-             "controls": {"piece": "touch:piece", "square": "touch:square"}, "steps": [], **policy}
+             "controls": {"handle": "touch:handle", "slot": "touch:slot"}, "steps": [], **policy}
     assert routes.problems(route) == []
-    result = play(tmp_path, route, Board)
+    result = play(tmp_path, route, TouchOnly)
     assert result["outcome"] == "win", result
-    assert "" in Board.seen, "the finger never lifted"
-    assert result["untouched"] == (["touch:square"] if policy["policy"] == "random" else [])
+    assert "" in TouchOnly.seen, "the finger never lifted"
+    assert result["untouched"] == (["touch:slot"] if policy["policy"] == "random" else [])
 
 
 def test_a_scripted_touch_with_no_place_fails_at_its_step(tmp_path):
-    route = {**TOUCH_ROUTE, "steps": [{"press": "touch:piece"}, {"press": "touch:square"}]}
-    result = play(tmp_path, route, Board)
+    route = {**TOUCH_ROUTE, "steps": [{"press": "touch:handle"}, {"press": "touch:slot"}]}
+    result = play(tmp_path, route, TouchOnly)
     assert result["outcome"] == "stuck" and result["failed_step"]["index"] == 2
-    assert "cannot press 'touch:square': it is not on the screen" in result["reason"]
+    assert "cannot press 'touch:slot': it is not on the screen" in result["reason"]
     assert any(e["event"] == "stuck" for e in events(result))
 
 
-# A title with an HTML button over a canvas with a piece and a square. The piece moves only when
+# A title with an HTML button over a canvas with a handle and a slot. The handle moves only when
 # trusted pointer moves carry it, and counts them; LOOP is the game's step hook or its own loop.
 TOUCH_GAME = """<!doctype html><meta name=viewport content="width=device-width">
 <style>body {margin: 0} canvas {touch-action: none; display: block}
@@ -130,18 +130,18 @@ TOUCH_GAME = """<!doctype html><meta name=viewport content="width=device-width">
 <canvas id=c></canvas><button id=play data-forjia=play>Play</button><script>
 const canvas = document.getElementById('c');
 canvas.width = innerWidth; canvas.height = innerHeight;
-const g = {screen: 'title', piece: [80, 200], square: [280, 500], carried: false, moves: 0,
+const g = {screen: 'title', handle: [80, 200], slot: [280, 500], carried: false, moves: 0,
   frames: 0, movedFrames: new Set(), placed: false, kind: '', trusted: true};
 const near = (a, x, y) => Math.hypot(a[0] - x, a[1] - y) < 24;
 document.getElementById('play').addEventListener('click', (e) => {
   g.trusted &&= e.isTrusted; g.screen = 'gameplay'; e.target.style.display = 'none'; });
 canvas.addEventListener('pointerdown', (e) => {
   g.kind = e.pointerType; g.trusted &&= e.isTrusted;
-  g.carried = near(g.piece, e.clientX, e.clientY); });
+  g.carried = near(g.handle, e.clientX, e.clientY); });
 canvas.addEventListener('pointermove', (e) => { if (g.carried) {
-  g.piece = [e.clientX, e.clientY]; g.moves += 1; g.movedFrames.add(g.frames); } });
+  g.handle = [e.clientX, e.clientY]; g.moves += 1; g.movedFrames.add(g.frames); } });
 canvas.addEventListener('pointerup', (e) => {
-  g.placed = g.carried && near(g.square, e.clientX, e.clientY); g.carried = false; });
+  g.placed = g.carried && near(g.slot, e.clientX, e.clientY); g.carried = false; });
 window.forjia_bot = {targets: () => ({}), events: () => [],
   touch: (id) => (g.screen === 'gameplay' ? g[id] ?? null : null),
   state: () => ({'ui.screen': g.screen, placed: g.placed && g.moves > 5 && g.movedFrames.size > 3,
@@ -194,7 +194,7 @@ def test_a_touch_control_is_the_mouse_on_a_pc(tmp_path, forjia):
 
 @needs_browser
 def test_a_target_that_is_not_on_the_screen_fails_with_its_reason(tmp_path, forjia):
-    # The piece exists but the title covers the game: the hook answers null.
-    result = _run(tmp_path, forjia, "clock", PHONE, steps=[{"press": "touch:piece"}])
+    # The handle exists but the title covers the game: the hook answers null.
+    result = _run(tmp_path, forjia, "clock", PHONE, steps=[{"press": "touch:handle"}])
     assert result["outcome"] == "stuck" and result["failed_step"]["index"] == 1
-    assert 'no visible element has data-forjia="piece"' in result["reason"]
+    assert 'no visible element has data-forjia="handle"' in result["reason"]
