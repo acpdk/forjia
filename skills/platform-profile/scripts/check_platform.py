@@ -20,6 +20,9 @@ Subcommands (each prints one JSON object with --json):
                                    PC, sizes, session, budgets), and a mobile profile is never
                                    the PC one with touch added; a game for phone browsers also
                                    names its 'browser_page', the size left between the bars
+                                   (--built: the game is being built, so the rules a design
+                                   made with an older ForjIA never met are listed in 'later'
+                                   and only warn; the delivery stage checks without it)
   ui DUMP... --plan PLAN           UI layout dumps from the engine: every planned screen at every
                                    resolution of its device, touch targets and text big enough,
                                    nothing outside the screen or the phone's safe area
@@ -238,7 +241,50 @@ def page_problems(prof: dict, orientation: str) -> list[str]:
             f"{phone[0]}x{phone[1]}); got {page!r}"]
 
 
-def plan_problems(plan, platform, targets=()) -> tuple[list[str], list[str]]:
+def reference_problems(prof: dict) -> list[str]:
+    """A test phone wider than the common ones, or with impossible pixels per inch."""
+    reference, found = part(prof, "reference_screen"), []
+    dpi = reference.get("dpi")
+    size = size_of(reference.get("resolution")) or size_of((res_list(prof) or [None])[0])
+    if number(dpi) and dpi >= 100 and size:
+        width_dp = min(size) * BASE_DPI / dpi
+        if width_dp > MAX_REFERENCE_DP:
+            found.append(f"reference_screen is {width_dp:.0f} dp wide, and controls sized on it "
+                         f"are too small on the common {MAX_REFERENCE_DP} dp phones: at "
+                         f"{min(size)} px wide give at least "
+                         f"{math.ceil(min(size) * BASE_DPI / MAX_REFERENCE_DP)} dpi")
+    if "ppi" in reference and not physical_ppi(reference):
+        found.append("reference_screen.ppi must be the test phone's real pixels per inch, at least "
+                     f"{MIN_PPI_OF_DPI:.0%} of its dpi")
+    return found
+
+
+def later_problems(plan: dict, wanted: dict, targets) -> tuple[list[str], list[str]]:
+    """The rules newer than some designs: `--built` turns them into warnings. A new rule for the
+    plan goes here, or the flow locks the code of every game that is already being built."""
+    found, warnings = [f"template placeholder left: {p[:60]}" for p in placeholders(plan)], []
+    for prof in plan["profiles"]:
+        if not isinstance(prof, dict) or prof.get("device") != "mobile" or "mobile" not in wanted:
+            continue
+        found += [f"mobile: {p}" for p in reference_problems(prof)]
+        if "web" in targets:
+            page = [f"mobile: {p}" for p in
+                    page_problems(prof, wanted["mobile"].get("orientation", "landscape"))]
+            # With an app target too, only the person knows if phones also open the web build.
+            if PHONE_TARGETS & {t for t in targets if isinstance(t, str)}:
+                warnings += [f"{p} (only if phones open the web build)" for p in page]
+            else:
+                found += page
+    return found, warnings
+
+
+def wanted_devices(platform) -> dict:
+    """The brief's profiles by device."""
+    return {p["device"]: p for p in planned_devices(platform) if isinstance(p, dict)
+            and p.get("device") in DEVICES}
+
+
+def plan_problems(plan, platform) -> tuple[list[str], list[str]]:
     if not isinstance(plan, dict) or not isinstance(plan.get("profiles"), list):
         raise InputError("the platform plan must be an object with a 'profiles' list")
     found, warnings = [], []
@@ -246,15 +292,12 @@ def plan_problems(plan, platform, targets=()) -> tuple[list[str], list[str]]:
             not all(isinstance(x, str) and x.strip() for x in plan["screens"]):
         found.append("'screens' must list every screen of the game (title, hud, pause...); "
                      "ui dumps and captures must show each at every resolution")
-    found += [f"template placeholder left: {p[:60]}" for p in placeholders(plan)]
     planned = {p["device"]: p for p in plan["profiles"] if isinstance(p, dict)
                and p.get("device") in DEVICES}
     for p in plan["profiles"]:
         if not isinstance(p, dict) or p.get("device") not in DEVICES:
             found.append(f"profile {str(p)[:40]}: device must be pc or mobile")
-    profiles = platform.get("profiles") if isinstance(platform, dict) else None
-    wanted = {p["device"]: p for p in profiles or [] if isinstance(p, dict)
-              and p.get("device") in DEVICES}
+    wanted = wanted_devices(platform)
     for device in wanted.keys() - planned.keys():
         found.append(f"{device}: in the brief but not planned")
     for device in planned.keys() - wanted.keys():
@@ -271,13 +314,6 @@ def plan_problems(plan, platform, targets=()) -> tuple[list[str], list[str]]:
         missing = [r for r in res_list(brief) if r not in res_list(prof)]
         if missing:
             found.append(f"{where}: brief resolutions not planned: {', '.join(missing)}")
-        if device == "mobile" and "web" in targets:
-            page = [f"{where}: {p}" for p in page_problems(prof, orientation)]
-            # With an app target too, only the person knows if phones also open the web build.
-            if PHONE_TARGETS & {t for t in targets if isinstance(t, str)}:
-                warnings += [f"{p} (only if phones open the web build)" for p in page]
-            else:
-                found += page
         for axis in AXES:
             if axis not in prof:
                 found.append(f"{where}: no '{axis}' section; every device decides it")
@@ -376,22 +412,11 @@ def mobile_rules(prof: dict) -> tuple[list[str], list[str]]:
     if not number(dpi) or dpi < 100:
         found.append("reference_screen.dpi must give the test phone's density (for example 480)")
         dpi = None
-    elif size := size_of(reference.get("resolution")) or size_of((res_list(prof) or [None])[0]):
-        width_dp = min(size) * BASE_DPI / dpi
-        if width_dp > MAX_REFERENCE_DP:
-            found.append(f"reference_screen is {width_dp:.0f} dp wide, and controls sized on it "
-                         f"are too small on the common {MAX_REFERENCE_DP} dp phones: at "
-                         f"{min(size)} px wide give at least "
-                         f"{math.ceil(min(size) * BASE_DPI / MAX_REFERENCE_DP)} dpi")
     if not number(ui.get("min_target_dp")) or ui["min_target_dp"] < MIN_TARGET_DP:
         found.append(f"ui.min_target_dp must be at least {MIN_TARGET_DP} (about 9 mm)")
     if not number(ui.get("min_spacing_dp")) or ui["min_spacing_dp"] < MIN_SPACING_DP:
         found.append(f"ui.min_spacing_dp must be at least {MIN_SPACING_DP}")
-    ppi = physical_ppi(reference) or dpi
-    if "ppi" in reference and not physical_ppi(reference):
-        found.append("reference_screen.ppi must be the test phone's real pixels per inch, at least "
-                     f"{MIN_PPI_OF_DPI:.0%} of its dpi")
-    if ppi:
+    if ppi := physical_ppi(reference) or dpi:
         need = MOBILE_TEXT_PX_PER_100_DPI * ppi / 100
         if not number(ui.get("min_text_px")) or ui["min_text_px"] < need:
             found.append(f"ui.min_text_px must be at least {need:g} at {ppi:g} pixels per inch "
@@ -672,6 +697,7 @@ def emit(args, ok: bool, summary: str, data: dict, warnings: list[str] | None = 
 
 def run(args) -> int:
     warnings: list[str] = []
+    later: list[str] = []
     if args.command == "brief":
         doc = read_json(Path(args.file), "brief")
         if not isinstance(doc, dict):
@@ -685,8 +711,10 @@ def run(args) -> int:
             raise InputError("the brief must be a JSON object")
         platform = platform_of(doc)
         problems = profile_problems(platform, targets_of(doc))
-        more, warnings = plan_problems(plan, platform, targets_of(doc))
-        problems += more
+        more, warnings = plan_problems(plan, platform)
+        later, warn = later_problems(plan, wanted_devices(platform), targets_of(doc))
+        problems += more + ([] if args.built else later)
+        warnings += warn + (later if args.built else [])
         what = f"{len(planned_devices(platform))} profile(s)"
     elif args.command == "ui":
         profiles, planned = plan_profiles(read_json(Path(args.plan), "platform plan"))
@@ -701,7 +729,8 @@ def run(args) -> int:
                                            args.screens is not None)
         what = f"{count} capture(s), {len(screens)} of {len(planned)} screens"
     summary = f"{what}: " + ("pass" if not problems else f"{len(problems)} problem(s)")
-    return emit(args, not problems, summary, {"problems": problems}, warnings)
+    return emit(args, not problems, summary, {"problems": problems,
+                **({"later": later} if later and args.built else {})}, warnings)
 
 
 def parser() -> argparse.ArgumentParser:
@@ -713,6 +742,8 @@ def parser() -> argparse.ArgumentParser:
     plan.add_argument("plan")
     plan.add_argument("--brief", required=True,
                       help=".forjia/brief.json, or .forjia/answers.json in a guided game")
+    plan.add_argument("--built", action="store_true",
+                      help="the game is already being built: newer rules only warn, in 'later'")
     ui = sub.add_parser("ui", help="check UI layout dumps (files or folders of .json)")
     ui.add_argument("dumps", nargs="+")
     ui.add_argument("--plan", required=True)

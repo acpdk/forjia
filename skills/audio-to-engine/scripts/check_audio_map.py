@@ -24,6 +24,9 @@ Subcommands (each prints one JSON object with --json):
                                       that docs/completion.json of --root names (start, lose,
                                       after each ending) is in the map; with --bible, every
                                       instrument is on the style bible's "Instruments:" line
+                                      (--built: the game is being built, so the rules an audio
+                                      map made with an older ForjIA never met are listed in
+                                      'later' and only warn; the delivery gate has no --built)
   files MAP [--root DIR] [--only K]   every music and sound file exists, is audio and is not
                                       silent, and music lasts long enough (K: music or sfx).
                                       OGG, MP3, FLAC and 24-bit WAV are measured with ffmpeg;
@@ -214,9 +217,24 @@ def unread_files(data: dict) -> list[str]:
     return found
 
 
+def later_problems(data: dict, root: Path) -> list[str]:
+    """The rules newer than some maps: `--built` turns them into warnings. A new rule for the plan
+    goes here, or the flow locks the code of every game that is already being built."""
+    problems = unread_files(data) + contract_problems(data, root)
+    for entry in data["events"]:
+        more = entry.get("variations")
+        if more is not None and not (isinstance(more, list) and more
+                                     and all(isinstance(f, str) and f for f in more)):
+            problems.append(f"event {entry['event']}: 'variations' must list the files of its "
+                            "other takes")
+        elif len(set(takes_of(entry))) < len(takes_of(entry)):
+            problems.append(f"event {entry['event']}: a take is listed twice")
+    return problems
+
+
 def plan_problems(data: dict, instruments: set[str] | None, levels: list[str],
                   without: frozenset[str] = frozenset()) -> list[str]:
-    problems = unread_files(data)
+    problems: list[str] = []
     states = data["states"]
     names = [s["state"] for s in states]
     for name in sorted({n for n in names if names.count(n) > 1}):
@@ -264,13 +282,6 @@ def plan_problems(data: dict, instruments: set[str] | None, levels: list[str],
     for entry in data["events"]:
         if not entry.get("sound"):
             problems.append(f"event {entry['event']}: needs a 'sound' file")
-        more = entry.get("variations")
-        if more is not None and not (isinstance(more, list) and more
-                                     and all(isinstance(f, str) and f for f in more)):
-            problems.append(f"event {entry['event']}: 'variations' must list the files of its "
-                            "other takes")
-        elif len(set(takes_of(entry))) < len(takes_of(entry)):
-            problems.append(f"event {entry['event']}: a take is listed twice")
     return problems
 
 
@@ -489,11 +500,14 @@ def emit(args, ok: bool, summary: str, data: dict, warnings: list[str]) -> int:
 
 def run(args) -> int:
     data, warnings = load_map(Path(args.map)), []
+    later: list[str] = []
     if args.command == "plan":
         instruments = bible_instruments(Path(args.bible)) if args.bible else None
         levels = level_ids(Path(args.levels)) if args.levels else []
         problems = plan_problems(data, instruments, levels, left_out(Path(args.root)))
-        problems += contract_problems(data, Path(args.root))
+        later = later_problems(data, Path(args.root))
+        problems += [] if args.built else later
+        warnings += later if args.built else []
         what = f"{len(data['states'])} state(s), {len(data['events'])} event(s)"
     elif args.command == "files":
         problems, unmeasured = file_problems(data, Path(args.root), args.only)
@@ -507,7 +521,8 @@ def run(args) -> int:
         problems = play_problems(data, runs, args.only, fast_runs)
         what = f"{len(runs)} bot run(s)"
     summary = f"{what}: " + ("pass" if not problems else f"{len(problems)} problem(s)")
-    return emit(args, not problems, summary, {"problems": problems}, warnings)
+    return emit(args, not problems, summary, {"problems": problems, **(
+        {"later": later} if later and args.built else {})}, warnings)
 
 
 def parser() -> argparse.ArgumentParser:
@@ -520,6 +535,8 @@ def parser() -> argparse.ArgumentParser:
     plan.add_argument("--root", default=".", help="project folder: its brief or game.yaml says "
                       "whether the person asked for no music or no sound effects, "
                       "and its docs/completion.json which states it must hold")
+    plan.add_argument("--built", action="store_true",
+                      help="the game is already being built: newer rules only warn, in 'later'")
     files = sub.add_parser("files", help="check every mapped file exists and is audio")
     files.add_argument("map")
     files.add_argument("--root", default=".", help="folder the map's paths are relative to")
