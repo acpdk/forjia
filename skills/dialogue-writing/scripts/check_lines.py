@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Check a dialogue line table for subtitle fit and localisation safety.
 
-Input: CSV (UTF-8) with columns id, speaker, text and optional context, duration_s.
-See assets/line-table.csv.
+Input: CSV (UTF-8) with columns id, speaker, text and optional duration_s; the others of
+assets/line-table.csv (meaning, context, ...) are read by narrative-review. Whether anybody
+understands the lines is not checked here: that is the cold read of narrative-review.
 
 Checks:
 - ids unique and made of lowercase letters, digits, dots and underscores (stable string keys);

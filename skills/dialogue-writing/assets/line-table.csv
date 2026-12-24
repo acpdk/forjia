@@ -1,6 +1,7 @@
-id,speaker,text,context,duration_s
-<scene>.<part>.001,<character id>,<the line in this character's voice>,<who hears it and where; the emotion under it>,
-<scene>.<part>.002,player,<the choice as the player says it>,<Player choice A; the flag it sets>,
-bark.<character id>.<trigger>.01,<character id>,<a short line that tells the player something>,<Combat bark; what triggers it>,
-bark.<character id>.<trigger>.02,<character id>,<the same news in other words>,<Variation>,
-bark.<character id>.<trigger>.03,<character id>,<another variation>,<Variation>,
+id,kind,speaker,name,text,after,meaning,context,keep,duration_s
+<scene>.<part>.001,line,<character id>,<name on screen when it is not the id>,<a whole sentence>,,<what the player must understand>,<who hears it; the tone; what a translator needs>,,
+<scene>.<part>.002,choice,player,,<what the player will say or do>,,<what picking it does>,<the flag it sets and who reads it later>,,
+<scene>.<part>.003,line,<character id>,,<the reply to that choice>,<scene>.<part>.002,<what the player must understand>,<tone>,,
+bark.<character id>.<situation>.01,bark,<character id>,,<a short phrase that says one thing>,,<what it tells the player>,<condition; priority; cooldown>,,
+bark.<character id>.<situation>.02,bark,<character id>,,<the same news in other words>,,<the same>,<variation>,,
+bark.<character id>.<situation>.03,bark,<character id>,,<another variation>,,<the same>,<variation>,,

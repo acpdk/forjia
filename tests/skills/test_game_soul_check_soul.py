@@ -206,6 +206,17 @@ def test_text_scan_finds_cliches_and_respects_the_bible(tmp_path):
     assert code == 0 and out["data"]["files"] == 0
 
 
+def test_the_notes_of_a_line_table_may_say_anything_plainly(tmp_path):
+    bible = write(tmp_path / "bible.md", BIBLE)
+    table = "id,speaker,text,meaning,context\na.1,x,{},It was all a dream,NPC 1\n"
+    path = write(tmp_path / "lines.csv", table.format("Fine."))
+    code, out = run("text", "--bible", bible, path)
+    assert code == 0, out["data"]["hits"]
+    write(path, table.format("It was all a dream"))
+    code, out = run("text", "--bible", bible, path)
+    assert code == 1 and [h["line"] for h in out["data"]["hits"]] == [2]
+
+
 def test_ordinary_text_is_not_a_cliche(tmp_path):
     path = write(tmp_path / "lines.json", json.dumps([
         "Hit them to attack the gate.", "Tap twice to continue.", "After the war we moved.",

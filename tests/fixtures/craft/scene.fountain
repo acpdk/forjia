@@ -1,33 +1,33 @@
-Title: Lantern Keeper - Act 1
+Title: Test script
 Credit: cutscene script
 
-EXT. HARBOUR DOCKS - DUSK
+EXT. FIRST TEST PLACE - DAY
 
-[[goal: The harbour master wants the keeper to cross tonight; the keeper wants to know why the ferry stopped.]]
+[[goal: Speaker A wants an answer; the player wants to know why.]]
 [[skip: yes]]
 [[control: walk]]
 
-Fog rolls over the empty moorings. The keeper walks the pier; the HARBOUR MASTER keeps pace, coiling a rope that needs no coiling.
+Speaker A walks beside the player.
 
-HARBOUR MASTER
-Three days and not one crossing. Boats don't sit still for no reason. [[line: ferry.intro.001]]
+SPEAKER A
+This is the first line of the test scene. [[line: scene.first.001]]
 
-[[interactive: the player picks a question or keeps walking]]
+[[interactive: the player picks an answer or keeps walking]]
 
 PLAYER
-What did the ferryman say last? [[line: ferry.intro.002]]
+This is the answer the player picks. [[line: scene.first.002]]
 
-HARBOUR MASTER
+SPEAKER A
 (not looking up)
-"Fog's got teeth this year." Then he went quiet. [[line: ferry.intro.003]]
+This line replies to the answer above. [[line: scene.first.003]]
 
-INT. FERRY CABIN - NIGHT
+INT. SECOND TEST PLACE - NIGHT
 
-[[goal: Show the cabin is abandoned in a hurry, without a word.]]
+[[goal: Show the second place without a word.]]
 [[skip: yes]]
 [[control: none]]
 
-The lantern swings on its hook. A half-eaten supper. A chair on its side.
+An action paragraph with nobody in it.
 
 [[hold: 4s]]
 

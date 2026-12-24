@@ -15,7 +15,8 @@ Subcommands (each prints one JSON object with --json):
                             reference that models repeat (assets/repeated-ideas.json) or that
                             another game of the person already used
   text PATH... [--bible F]  player-facing text with no vetoed cliché (assets/cliches.json) and
-                            none of the bible's own banned phrases
+                            none of the bible's own banned phrases. The working notes of a line
+                            table (meaning, context and the like) are not player-facing
   screenshots FILE          .forjia/soul/screenshot-test.json: every capture and text was described
                             blind, every track measured, and none is mistaken for a known game
   cohesion FILE --bible F   .forjia/soul/cohesion.json: every artifact of the finished game was
@@ -39,7 +40,9 @@ from __future__ import annotations
 
 import argparse
 import colorsys
+import csv
 import importlib.util
+import io
 import json
 import re
 import sys
@@ -74,6 +77,9 @@ MEDIA = ("film", "painting", "photography", "music", "literature", "poetry", "co
 GAME_MEDIA = ("game", "games", "juego", "juegos")  # board games are welcome; video games are not
 TEXT_SUFFIXES = {".md", ".txt", ".json", ".csv", ".tsv", ".po", ".pot", ".yaml", ".yml",
                  ".ink", ".yarn", ".dialogue", ".xliff", ".html"}
+# Columns of a line table and its scenes.csv that no player reads (dialogue-writing). They say in
+# plain words what a line means, and a list of banned words may not stand in the way of that.
+NOTES = {"meaning", "context", "keep", "known", "purpose"}
 HEX_RE = re.compile(r"#([0-9a-fA-F]{6})\b")
 LIST_RE = re.compile(r"^\s*(?:[-*]|\d+[.)])\s+(.*\S)\s*$")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
@@ -500,14 +506,25 @@ def text_files(paths: list[Path]) -> tuple[list[Path], list[str]]:
     return files, warnings
 
 
+def seen(path: Path) -> list[tuple[int, str]]:
+    """The numbered lines of a file that reach the player, without the notes of a line table."""
+    said = path.read_text(encoding="utf-8")
+    if path.suffix.lower() == ".csv":
+        rows = csv.reader(io.StringIO(said.lstrip("\ufeff")))
+        notes = [n for n, name in enumerate(next(rows, [])) if name.strip().lower() in NOTES]
+        if notes:
+            return [(rows.line_num, "\n".join(c for n, c in enumerate(row) if n not in notes))
+                    for row in rows]
+    return list(enumerate(said.splitlines(), 1))
+
+
 def text_hits(files: list[Path], allowed: dict, banned: list[str]) -> list[dict]:
     rules = [(c["id"], re.compile(c["pattern"], 0 if c.get("case_sensitive") else re.IGNORECASE))
              for c in read_json(CLICHES, "cliché list")["cliches"] if c["id"] not in allowed]
     rules += [("banned", re.compile(re.escape(b), re.IGNORECASE)) for b in banned]
     hits = []
     for path in files:
-        lines = path.read_text(encoding="utf-8").splitlines()
-        for number, line in enumerate(lines, 1):
+        for number, line in seen(path):
             for rule_id, pattern in rules:
                 match = pattern.search(line)
                 if match:

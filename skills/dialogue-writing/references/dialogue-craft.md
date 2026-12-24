@@ -5,13 +5,23 @@ during play · choices that are remembered · humour · localisation notes · vo
 
 ## Subtext techniques
 
-- **Deflection**: the character answers a different question.
-- **Action over statement**: they do something that shows the feeling (put the gun down, keep
-  polishing the glass).
-- **Understatement**: a small word for a big event (Ellie's last "Okay" in
-  *The Last of Us*).
-- **Repetition with a change**: a phrase from earlier returns with new meaning.
-- **Silence**: an empty choice or a pause the player controls.
+Subtext is two meanings at once: the literal conversation is complete and makes sense to somebody who
+knows nothing, and under it lies what the speaker does not say. Write the literal one first. A line
+whose only meaning is the hidden one is not subtext, it is a gap. Use one of these where a character
+has a reason not to speak, not in every line:
+
+- **Deflection**: the character answers a nearby question. The answer is a whole one, and the other
+  notices or insists, so the player knows it was dodged.
+- **Action over statement**: they do something that shows the feeling, and the player sees it on
+  screen; the line beside it can then be about something ordinary.
+- **Understatement**: a small word for a big event the player has just lived through. It works only when
+  the event itself was clear.
+- **Repetition with a change**: a phrase from earlier returns with new meaning, if the player heard it
+  the first time and it was memorable then.
+- **Silence**: a pause or an empty choice the player controls, after a question they understood.
+
+A feeling may be said aloud. People do it, and at a turning point the player often needs it. What reads
+as false is to announce it with its cause in each line.
 
 ## Scene shapes
 
@@ -23,8 +33,9 @@ during play · choices that are remembered · humour · localisation notes · vo
 | Argument (two values collide) | Faction choices, companion conflict |
 | Banter (relationship, no plot) | Travel, idle moments; keep interruptible |
 
-Start late, end early: enter the conversation at the first line that matters and leave as soon as
-the want is resolved (common screenwriting practice).
+Start late, end early (common screenwriting practice): enter at the first line that matters and leave
+when the want is resolved, but never before the player knows who is talking, about what and why now. When
+the scene before did not show it, the first two lines do.
 
 ## Bark sets
 
@@ -57,12 +68,12 @@ A bark set is a situation plus a condition. Write the condition in the context c
 
 - Prefer walk-and-talk: the conversation plays while the player keeps control.
 - Write every line to survive interruption: when combat or a pickup cuts in, the runtime stops
-  at the end of the line and resumes with a bridge line ("Where was I?" and the topic).
+  at the end of the line and resumes with a bridge line that names the topic again.
 - Write one or two bridge lines per conversation that can be interrupted.
 - Keep the information the player needs for the next action out of interruptible banter; put it
   in the objective or on screen too.
-- The player does not read: one idea per line, at most two subtitle lines, the key word near the
-  start of the line.
+- Many players skim: one idea per line, in one whole sentence, at most two subtitle lines, the word
+  they need near the start when the language allows that order.
 
 ## Choices that are remembered
 
@@ -74,8 +85,11 @@ A bark set is a situation plus a condition. Write the condition in the context c
 
 ## Humour
 
-- Humour comes from character (want against obstacle, a voice pushed to its edge) and situation,
-  not from jokes pasted on. Write the straight line first, then find the character's angle on it.
+- Humour comes from character (want against obstacle) and situation, not from jokes pasted on. Write the
+  plain line first; if the situation is not funny by itself, a joke will not make it so.
+- At most one line per scene is there to be funny, and none when most lines are waiting for a laugh. The
+  other lines set it up by being plain.
+- A joke that costs the sense of the line, or that needs a fact the player has not met, goes.
 - Rule of three, understatement and callbacks work across languages better than puns.
 - Never undercut a serious beat the bible marks as one; humour after it, as release, is fine.
 - Barks can be funny only when they still carry their gameplay information.
@@ -83,9 +97,8 @@ A bark set is a situation plus a condition. Write the condition in the context c
 
 ## Choice wording
 
-- Write what the protagonist says or does, not a category: the verb and
-  its object ("Lie about <what>", not "Deception").
-- Show tone: icons or short tags (`[Lie]`, `[Threaten]`) help when the line is ambiguous.
+- Write what the protagonist says or does, not a category: the verb and its object.
+- Show tone: icons or short tags help when the line is ambiguous.
 - Keep options parallel in length so none looks like the "right" one.
 - Mark choices that end the conversation or have lasting effects when the genre expects it.
 

@@ -25,16 +25,16 @@ def test_problems_are_found(tmp_path):
     long_line = " ".join(["word"] * 400)
     script = tmp_path / "act.fountain"
     script.write_text(
-        "INT. CABIN - NIGHT\n\n"
+        "INT. ROOM - NIGHT\n\n"
         "[[skip: no]]\n"
         "[[control: none]]\n\n"
-        "HARBOUR MASTER\n"
-        "Three days and no crossing. [[line: ferry.intro.001]]\n\n"
-        "KEEPER\n"
+        "SPEAKER A\n"
+        "This is another first line. [[line: scene.first.001]]\n\n"
+        "SPEAKER B\n"
         f"{long_line}\n\n"
-        "KEEPER\n"
+        "SPEAKER B\n"
         "Again. [[line: missing.one]]\n\n"
-        "KEEPER\n"
+        "SPEAKER B\n"
         "Twice. [[line: missing.one]]\n",
         encoding="utf-8")
     code, out = run(script, "--lines", LINES)
@@ -50,9 +50,9 @@ def test_interactive_beat_resets_the_stretch(tmp_path):
     words = " ".join(["word"] * 200)
     script = tmp_path / "act.fountain"
     script.write_text(
-        "EXT. PIER - DUSK\n\n[[goal: talk]]\n[[skip: yes]]\n[[control: none]]\n\n"
-        f"KEEPER\n{words} [[line: a.1]]\n\n[[interactive: the player answers]]\n\n"
-        f"KEEPER\n{words} [[line: a.2]]\n\n[[control: full]]\n", encoding="utf-8")
+        "EXT. YARD - DUSK\n\n[[goal: talk]]\n[[skip: yes]]\n[[control: none]]\n\n"
+        f"SPEAKER B\n{words} [[line: a.1]]\n\n[[interactive: the player answers]]\n\n"
+        f"SPEAKER B\n{words} [[line: a.2]]\n\n[[control: full]]\n", encoding="utf-8")
     code, out = run(script)
     assert code == 0, out
     assert out["data"]["longest_no_control_s"] == 80
@@ -67,9 +67,9 @@ def test_no_scene_is_bad_input(tmp_path):
 def test_wrapped_dialogue_is_one_line_and_block_notes_apply(tmp_path):
     script = tmp_path / "act.fountain"
     script.write_text(
-        "INT. CABIN - NIGHT\n\n[[goal: g]]\n[[skip: yes]]\n\n"
-        "HARBOUR MASTER\nThree days and not one crossing.\n"
-        "Boats don't sit still for no reason. [[line: ferry.intro.001]]\n[[control: none]]\n\n"
+        "INT. ROOM - NIGHT\n\n[[goal: g]]\n[[skip: yes]]\n\n"
+        "SPEAKER A\nThis is the first line\n"
+        "of the test scene. [[line: scene.first.001]]\n[[control: none]]\n\n"
         "[[hold: 3s]]\n[[control: full]]\n", encoding="utf-8")
     code, out = run(script, "--lines", LINES)
     assert code == 0, out

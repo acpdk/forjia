@@ -47,6 +47,9 @@ without its name; if the sentences could swap, merge them.
 4. Short, optional texts (notes, codex entries) for players who want more.
 5. Cutscenes: reserve for turning points; keep them skippable.
 
+The cheap ways are for what the player may miss. A fact the story cannot be followed without is also said
+once in plain words, by somebody with a reason to say it, before anything leans on it.
+
 ## Other structures
 
 | Structure | Use when |

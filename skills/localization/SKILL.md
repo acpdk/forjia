@@ -76,7 +76,9 @@ bot run stands in for the person.
    brief](assets/loc-kit-brief.md): the table, context, glossary, character names, screenshots per
    string group.
 10. **Import translations**, re-run the checker with `--require-complete`, capture every screen in
-    every language, and get a native speaker to review in context (linguistic QA).
+    every language, and get a native speaker to review in context (linguistic QA). A line is
+    translated from its `meaning` (`dialogue-writing`), as somebody who lives in that language would say
+    it, never word by word, and a fresh reader of the language reads it cold (`narrative-review`).
 
 ## Defaults
 

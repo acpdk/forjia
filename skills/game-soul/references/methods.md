@@ -69,7 +69,8 @@ Generic: a noun alone ("a sword", "an old man", "a forest"). Specific: the noun 
 or a person did to it, taken from the seed. Rules:
 
 - Every named thing has one concrete, slightly imperfect detail (a repair, a stain, a habit).
-- Every character has a habit, a want and one thing they avoid talking about.
+- Every character has a want the player can name, and something they notice that others do not.
+- Text is specific in what it says, not in how oddly it says it.
 - Leave optional corners: places, lines and objects nobody is forced to find.
 - Intentional imperfection: hand-made lines, uneven timing, a few objects that do nothing.
 
@@ -111,7 +112,9 @@ A task is a `fix` when any of these is true of something a player meets, even if
 checks passed; a detail only a close look finds is one of the verdict's `notes`:
 
 - `check_soul.py text` finds a cliché in its player-facing text.
-- A creative choice in it is on an obvious list, or is the first thing anyone would do.
+- A creative choice in it is on an obvious list, or is the first thing anyone would do. The wording of
+  a line is not such a choice: plain and correct is never a `fix`.
+- A player who has not read the bible would not understand a text in it.
 - It contradicts the bible's tone, palette, voice or sound.
 - It cannot be explained from the seed in one sentence.
 - A named thing in it has no specific detail.

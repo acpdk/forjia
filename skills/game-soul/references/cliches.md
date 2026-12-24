@@ -27,7 +27,8 @@ that comes from the seed; then it is a choice, not a default.
 - Sassy sidekick who comments on everything → a companion with their own errand.
 - Wise old mentor who dies at the end of act one → a mentor who is wrong about one thing.
 - Shopkeeper who sells everything everywhere → each trader has a trade and a stock that fits it.
-- Every character speaks with the same voice → each has one verbal habit and one topic they avoid.
+- Every character speaks with the same voice → each one notices and asks about other things
+  (`dialogue-writing`), in sentences as plain as before.
 
 ## Mechanics
 
@@ -81,6 +82,7 @@ game away at once.
 
 - Names like Elara, Kael, Lyra or Eldoria → names from the seed's real place, family or trade.
 - Prose with "tapestry", "whispers of", "echoes of", "testament to", "ethereal" → plain words.
+- Riddles, closing phrases and metaphors in every line → whole sentences that say something.
 - Moods named "mysterious", "ancient", "epic" → a concrete detail that makes the reader feel it.
-- Three-part lists and balanced sentences everywhere → uneven rhythm, like a person talking.
+- Three-part lists and balanced sentences everywhere → whole sentences of the length each thing needs.
 - Every option sounds equally good → choices with a real cost.

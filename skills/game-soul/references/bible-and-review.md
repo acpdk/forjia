@@ -33,7 +33,9 @@ bible does not need it. The decision cards are in `SKILL.md`.
    whether it is the same idea in other words, and the difference, signs `judge` and runs the same
    command with `--judged`. A choice you change later loses its `fresh`, `nearest` and `judge`.
 3. **Write the style bible.** Copy [the template](../assets/style-bible.md) to
-   `docs/style-bible.md` and fill it: tone, palette, writing voice with a sample line, sound,
+   `docs/style-bible.md` and fill it: tone, palette, writing voice with a sample line (clear first:
+   no rule of it may ask for a line a new player cannot follow, or a sentence with a language fault;
+   where one would, sense wins), sound,
    music (one score: 2 to 8 instruments, key and mode, tempo range, a motif every cue quotes),
    cohesion rules (one checkable rule per domain at least for art, scenery, ui, music and sfx,
    so every part looks and sounds like the same game; art rules build on the brief's
@@ -46,7 +48,8 @@ bible does not need it. The decision cards are in `SKILL.md`.
    specificity).
 5. **Guard each task.** As the guardian, judge every designer, artist, audio and ui task with
    the guardian's verdict list in [methods](methods.md), and its cohesion: the rules
-   of its domain, and whether it sits beside the finished work of the other domains as one game. Run
+   of its domain, and whether it sits beside the finished work of the other domains as one game. A
+   line is never a `fix` for being plain; one a player cannot follow is, however well it fits the bible. Run
    `python scripts/check_soul.py text --bible docs/style-bible.md <changed text files>` and read
    [clichés](cliches.md) against the changed design, art and sound.
 6. **Fix or allow.** A flagged cliché is replaced, or, when it serves the seed, listed under
