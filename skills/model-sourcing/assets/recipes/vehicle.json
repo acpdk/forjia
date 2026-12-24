@@ -1,0 +1,16 @@
+{"name": "Vehicle",
+ "about": "A body on wheels that turn, facing +Z; any joint named wheel... turns. The arches are cut into the outline of the body. The design is yours.",
+ "height": 1.2,
+ "rig": "vehicle",
+ "palette": {"main": "#8c8c94", "dark": "#4a4a52"},
+ "joints": {
+  "body": [0, 0.35, 0],
+  "wheel_front_L": {"at": [0.78, 0.33, 1.05], "parent": "body"},
+  "wheel_front_R": {"at": [-0.78, 0.33, 1.05], "parent": "body"},
+  "wheel_back_L": {"at": [0.78, 0.33, -1.05], "parent": "body"},
+  "wheel_back_R": {"at": [-0.78, 0.33, -1.05], "parent": "body"}},
+ "parts": [
+  {"note": "body", "shape": "extrude", "colour": "main", "depth": 1.5, "bevel": 0.06, "rot": [0, -90, 0], "points": [[-1.75, 0.3], [-1.5, 0.3], [-1.42, 0.55], [-1.25, 0.72], [-0.85, 0.72], [-0.68, 0.55], [-0.6, 0.3], [0.6, 0.3], [0.68, 0.55], [0.85, 0.72], [1.25, 0.72], [1.42, 0.55], [1.5, 0.3], [1.75, 0.3], [1.75, 0.9], [-1.75, 0.9]]},
+  {"note": "upper body", "shape": "box", "colour": "main+", "size": [1.2, 0.35, 1.6], "at": [0, 1.05, -0.2]},
+  {"note": "front wheels", "shape": "lathe", "colour": "dark", "joint": "wheel_front_L", "anchor": "wheel_front_L", "mirror": true, "sides": 12, "rot": [0, 0, 90], "at": [0.12, 0, 0], "profile": [[0, 0.27], [0.04, 0.33], [0.22, 0.33], [0.26, 0.27]]},
+  {"note": "back wheels", "shape": "lathe", "colour": "dark", "joint": "wheel_back_L", "anchor": "wheel_back_L", "mirror": true, "sides": 12, "rot": [0, 0, 90], "at": [0.12, 0, 0], "profile": [[0, 0.27], [0.04, 0.33], [0.22, 0.33], [0.26, 0.27]]}]}

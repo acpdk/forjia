@@ -1,17 +1,17 @@
-# Practical examples: guard AI, villager needs, hybrid agent
+# Practical examples: patrolling enemy, needs-driven NPC, hybrid agent
 
 Contents:
-1. Enemy guard: Patrol and Combat behavior tree (`Patrol`, `AttackTarget`, `GuardAgent`)
-2. Villager needs: Utility AI
+1. Patrolling enemy: Patrol and Combat behavior tree (`Patrol`, `AttackTarget`, `PatrolAgent`)
+2. NPC needs: Utility AI
 3. Hybrid: a BT leaf that delegates a choice to utility (`UtilitySelectorNode`)
 
 Three templates that assemble the BT runtime and the utility scorer from this skill into real
 agents. They assume those types are already in the project. Bind the movement and attack leaves
 to your engine's transform, navigation and combat.
 
-## 1. Enemy guard — Patrol → Combat behavior tree
+## 1. Patrolling enemy — Patrol → Combat behavior tree
 
-The classic guard: patrol waypoints until it sees the player, then close in and attack on a
+The classic patrolling enemy: patrol waypoints until it sees the player, then close in and attack on a
 cooldown, and fall back to patrol when the player escapes. Two extra leaves complete the set the
 core promised:
 
@@ -60,14 +60,14 @@ Assemble and drive it. Perception writes `targetPos`/`target` onto the blackboar
 *decides*:
 
 ```csharp
-public sealed class GuardAgent
+public sealed class PatrolAgent
 {
     private readonly BehaviorTree _tree;
     private readonly Blackboard _bb = new();
     private float _decisionTimer;
     private const float TickRate = 1f / 10f;             // decide at 10 Hz, not every frame
 
-    public GuardAgent(Vector2[] patrolRoute)
+    public PatrolAgent(Vector2[] patrolRoute)
     {
         _tree = new BehaviorTree(
             new ReactiveSelector()                       // reactive: seeing the player preempts patrol
@@ -94,14 +94,14 @@ public sealed class GuardAgent
 }
 ```
 
-## 2. Villager needs — Utility AI
+## 2. NPC needs — Utility AI
 
 When behavior is driven by competing *needs* rather than a fixed priority order, Utility AI is the
-better fit. A villager weighs hunger, fatigue, and social need against opportunity, and does the
+better fit. A needs-driven NPC weighs hunger, fatigue, and social need against opportunity, and does the
 most-wanted thing:
 
 ```csharp
-UtilityEvaluator BuildVillagerBrain()
+UtilityEvaluator BuildNeedsBrain()
 {
     // Each action: weight * combined considerations (all 0..1). Curves shape the "want".
     var eat = new UtilityAction("Eat") { Weight = 1.2f }
@@ -126,8 +126,8 @@ UtilityEvaluator BuildVillagerBrain()
     return new UtilityEvaluator().Add(eat).Add(sleep).Add(socialize).Add(work);
 }
 
-// Per decision step: pick and dispatch. Hysteresis stops the villager thrashing between near-ties.
-void UpdateVillager(UtilityEvaluator brain, Blackboard bb)
+// Per decision step: pick and dispatch. Hysteresis stops the NPC thrashing between near-ties.
+void UpdateNeeds(UtilityEvaluator brain, Blackboard bb)
 {
     var choice = brain.SelectBest(bb, inertiaBonus: 0.05f);
     if (choice == null) return; // no available action; preserve the game's idle behavior

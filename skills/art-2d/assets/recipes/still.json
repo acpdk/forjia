@@ -1,0 +1,9 @@
+{"name": "still",
+ "about": "A thing that does not move, such as an icon: a mass, an inner shape and a light, with no bones. The design is yours.",
+ "size": [32, 32],
+ "pivot": [16, 31],
+ "palette": {"main": "#8c8c94", "part": "#6e6e78", "mark": "#2a2a32"},
+ "parts": [
+  {"note": "mass", "shape": "poly", "colour": "main", "points": [[-9, 4], [9, 4], [9, 24], [-9, 24]], "bevel": 4},
+  {"note": "inner shape", "shape": "poly", "colour": "part", "flat": true, "points": [[-5, 8], [5, 8], [5, 18], [-5, 18]], "z": 1},
+  {"note": "light", "shape": "pixels", "at": [-6, 22], "rows": [["main:4", "main:4"], ["main:4", null]], "z": 2}]}

@@ -110,21 +110,21 @@ class DialogueExamplesTests(unittest.TestCase):
 
     def test_published_graph_starts_with_declared_variables(self):
         runner, ui = self.runner()
-        self.assertEqual(runner.vars, {"gold": 0, "gate_open": False})
+        self.assertEqual(runner.vars, {"gold": 0, "passage_open": False})
         self.assertEqual([choice["text"] for choice in ui.choices], ["DLG_OPT_LEAVE"])
         runner.choose(ui.choices[0])
         self.assertTrue(ui.closed)
 
-    def test_bribe_gate_cost_and_completion(self):
+    def test_payment_gate_cost_and_completion(self):
         for gold in (0, 49, 50, 100):
             with self.subTest(gold=gold):
                 runner, ui = self.runner(gold)
-                bribes = [choice for choice in ui.choices if choice["to"] == "bribe"]
-                self.assertEqual(bool(bribes), gold >= 50)
-                if bribes:
-                    runner.choose(bribes[0])
+                payments = [choice for choice in ui.choices if choice["to"] == "paid"]
+                self.assertEqual(bool(payments), gold >= 50)
+                if payments:
+                    runner.choose(payments[0])
                     self.assertEqual(runner.vars["gold"], gold - 50)
-                    self.assertTrue(runner.vars["gate_open"])
+                    self.assertTrue(runner.vars["passage_open"])
                     ui.advance()
                     self.assertTrue(ui.closed)
 

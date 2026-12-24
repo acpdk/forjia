@@ -43,7 +43,7 @@ bot run stands in for the person.
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | What should the game sound like? | Match the art style: retro synth for pixel and arcade, recorded sounds for realistic (consistent) / Retro arcade synth bleeps / Realistic recorded sounds / Soft, designed sounds | *Always*, before step 1; play two or three quick `sfx_synth.py` or library samples with the card |
-| How should pickups and menus sound? | Chunky arcade coin / Soft chime / Very quiet clicks | Before step 1, when UI or pickup sounds are on the list; play a sample of each |
+| How should pickups and menus sound? | What the style bible's Sound section names, tried in two versions / Played notes / Real touches of the object / Very quiet clicks | Before step 1, when UI or pickup sounds are on the list; play a sample of each |
 | Where do the sounds come from? | Free CC0 libraries and synthesis (no cost) / Recordings you give me at the start (unique, takes your time) / Paid sound libraries (wide choice, costs money) | Before step 1 |
 | How much variety for repeated sounds? | 4–8 footsteps per surface, 3–5 hits (natural, no machine-gun repeats) / 1–2 each (fastest, fine for a jam) | Before step 3 |
 
@@ -54,13 +54,13 @@ bot run stands in for the person.
    `docs/audio-direction.md`; details in [sources and tools](references/sources-and-tools.md):
    - chip: `python skills/audio-sfx/scripts/sfx_synth.py PRESET --out audio/source/<category>`;
    - retro, designed, and anything a recording does not give: the sound kit. `python
-     skills/audio-sfx/scripts/sfx_kit.py list`, copy the nearest recipe with `recipe NAME --out
+     skills/audio-sfx/scripts/sfx_kit.py list`, copy the recipe of the nearest physical event with `recipe NAME --out
      art-source/audio/sfx/<thing>.json`, change its layers to the game's own sound with [the kit
      spec](references/sfx-kit-spec.md), then `build <spec> --out audio/source/<category>
      --finish <finish> --variations 4`. Every area also gets its ambience loop from here;
    - realistic, at every scope: never tones or noise made by the game's code. `sfx_kit.py list`
-     names the recipes made from recordings (steps, doors, breath, metal, creatures, water, places,
-     frights) and `list --takes` the takes your own specs can use. Build with `--finish realistic
+     names the recipes made from recordings (steps, doors, breath, metal, creatures, water,
+     places) and `list --takes` the takes your own specs can use. Build with `--finish realistic
      --dry`, make the echo of each place once with `sfx_room.py make`, and play both with
      `audio-to-engine`'s placed sound. What the library lacks (guns, vehicles, crowds, birds) comes
      from CC0 libraries (`free-assets`; the CC0 clips of ESC-50 need no key) or supplied recordings: a spec takes any file as its `take`.

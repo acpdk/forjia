@@ -31,12 +31,12 @@ Last verified is upstream's own date in each skill's Version notes.
 
 | Skill | Layer | Last verified | Status | ForjIA changes |
 |---|---|---|---|---|
-| `ai-behavior-trees-utility-ai` | craft | 2026-11-11 | adopted | ForjIA companions added |
+| `ai-behavior-trees-utility-ai` | craft | 2026-11-11 | adopted | ForjIA companions added, sample names and lines made neutral |
 | `audio-design` | craft | 2026-11-30 | adopted | ForjIA companions added, renamed links |
 | `camera-systems` | craft | 2026-11-30 | adopted | ForjIA companions added |
 | `card-game` | genres | 2026-11-11 | adopted | ForjIA companions added, renamed links |
 | `create-game-assets` | craft | 2026-11-30 | adopted | ForjIA companions added, renamed links; Pillow floor raised to 13.0.0 for GHSA-8g5g-8vmr-9782 (requires-python kept at upstream's >=3.10; Pillow 13 itself needs 3.11) |
-| `dialogue-systems` | craft | 2026-11-30 | adopted | ForjIA companions added, renamed links |
+| `dialogue-systems` | craft | 2026-11-30 | adopted | ForjIA companions added, renamed links, sample names and lines made neutral |
 | `fps-shooter` | genres | 2026-11-11 | adopted | ForjIA companions added, renamed links |
 | `game-ai` | craft | 2026-11-11 | adopted | ForjIA companions added |
 | `game-docs` | production | — | adopted | ForjIA companions added; test helper `testing` marked `__test__ = False` so pytest does not collect it |
@@ -92,7 +92,7 @@ Last verified is upstream's own date in each skill's Version notes.
 | `unreal-enhanced-input` | engines | — | adopted | renamed links |
 | `unreal-niagara` | engines | — | adopted | ForjIA companions added |
 | `unreal-packaging` | engines | — | adopted | ForjIA companions added |
-| `visual-novel` | genres | 2026-11-30 | adopted | ForjIA companions added, renamed links |
+| `visual-novel` | genres | 2026-11-30 | adopted | ForjIA companions added, renamed links, sample names and lines made neutral |
 | `web-game-playtest` | engines | 2026-12-14 | adopted | ForjIA companions added, renamed links |
 ## Updating from upstream
 

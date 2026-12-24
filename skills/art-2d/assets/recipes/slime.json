@@ -1,8 +1,0 @@
-{"name": "slime", "about": "Jelly blob that squashes and hops; the simplest enemy.", "size": [40, 32], "pivot": [20, 29], "rig": "blob",
- "palette": {"jelly": "#4fb06a", "white": "#f4f1e4", "ink": "#22302a"},
- "bones": {"body": [0, 0]},
- "parts": [
-  {"note": "drop", "shape": "poly", "bone": "body", "colour": "jelly", "group": "body", "bevel": 7, "points": [[-9, 0], [9, 0], [10.5, 3], [10, 8], [7, 12.5], [3, 15], [1.5, 18], [-1, 15.4], [-6, 13], [-10, 8], [-10.5, 3]]},
-  {"note": "shine", "shape": "pixels", "bone": "body", "z": 2, "at": [-6, 11], "rows": [["white:4", "white:4"], ["white:4", null]]},
-  {"note": "eyes", "shape": "pixels", "bone": "body", "z": 3, "at": [0, 8.5], "rows": [["ink:0", "white:4", null, null, "ink:0", "white:4"], ["ink:0", "ink:0", null, null, "ink:0", "ink:0"], ["ink:0", "ink:0", null, null, "ink:0", "ink:0"]]},
-  {"note": "mouth", "shape": "pixels", "bone": "body", "z": 3, "at": [2, 4], "rows": [["ink:0", "ink:0"]]}]}

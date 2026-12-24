@@ -1,7 +1,0 @@
-{"name": "ghost", "about": "Hovering spirit that fades away; also right for a drone or a floating eye.", "size": [36, 36], "pivot": [17, 32], "rig": "float",
- "palette": {"veil": "#cfe0f2", "ink": "#2a3350", "glow": "#6fd0ff"},
- "bones": {"body": [0, 12]},
- "parts": [
-  {"note": "veil", "shape": "poly", "bone": "body", "colour": "veil", "group": "body", "bevel": 6, "points": [[-8, 16], [-6, 21], [0, 23.5], [6, 21], [8, 16], [9, 6], [7.5, 3], [5, 6], [2.5, 2], [0, 5.5], [-3, 2], [-5, 6], [-8, 3.4], [-9, 6]]},
-  {"note": "arms", "shape": "limb", "bone": "body", "colour": "veil", "z": 1, "group": "arm", "path": [[5.5, 11, 2.2], [9.5, 10, 1.7], [11, 7.5, 1.1]]},
-  {"note": "face", "shape": "pixels", "bone": "body", "z": 2, "at": [-1, 18], "rows": [["ink:0", "ink:0", null, null, "ink:0", "ink:0"], ["ink:0", "glow:4", null, null, "ink:0", "glow:4"], ["ink:0", "ink:0", null, null, "ink:0", "ink:0"], [null, null, null, null, null, null], [null, null, "ink:0", "ink:0", null, null], [null, null, "ink:0", "ink:0", null, null]]}]}

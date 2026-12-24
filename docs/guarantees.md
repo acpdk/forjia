@@ -515,11 +515,12 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_art_2d_scenes.py::test_a_long_stone_wall_does_not_repeat
 - Not tested: whether a scene looks good, the PNG files a browser makes from the SVG, and the import of the layers in an engine (D55)
 
-## G47. Low poly, toon, voxel, papercraft, watercolour, hand-painted and anime games have a worked scene and a kit without downloads to prove their style before the asset set is made
+## G47. Low poly, toon, voxel, papercraft, watercolour, hand-painted and anime games have a kit without downloads, and how to wire it, to prove their style before the asset set is made
 
 - Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_the_kit_parses
 - Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_every_import_exists
 - Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_the_skill_leads_to_the_kit
+- Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_the_wiring_uses_only_what_the_kit_exports
 - Not tested: the picture, its speed on a real graphics card, and any engine but three.js (D56)
 
 ## G48. A shot solved by `game-math` hits a target that moves at constant speed, with or without gravity, at any tick rate, and a shot that cannot reach says so
@@ -726,6 +727,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_docs.py::test_the_number_of_skills_is_the_real_one
 - Test: tests/test_docs.py::test_every_link_to_a_section_finds_it
 - Test: tests/skills/test_blank_templates.py::test_the_after_of_a_lesson_is_a_shipped_game_with_its_source
+- Test: tests/skills/test_blank_templates.py::test_a_base_of_the_art_skills_decides_no_design
 - Not tested: whether the page behind each example is right (D71)
 
 ## G69. A three.js game that changes level frees what the last level kept on the graphics card

@@ -9,13 +9,13 @@ left side is +X. Keep the spec in `art-source/`; it is the source of the model.
 ## A small example
 
 ```json
-{"name": "Signpost", "height": 1.6, "palette": {"iron": "#59606b"},
+{"name": "Thing", "height": 1.6, "palette": {"iron": "#6e6e78"},
  "parts": [
   {"note": "post", "shape": "tube", "colour": "hair", "sides": 6,
    "path": [[0, 0, 0, 0.06], [0.02, 1.5, 0, 0.045]]},
-  {"note": "board", "shape": "box", "colour": "hair+", "size": [0.7, 0.2, 0.05],
+  {"note": "plate", "shape": "box", "colour": "hair+", "size": [0.7, 0.2, 0.05],
    "at": [0.2, 1.2, 0.06], "rot": [0, 0, 4]},
-  {"note": "nails", "shape": "blob", "colour": "iron", "detail": 1, "radii": [0.02, 0.02, 0.02],
+  {"note": "bolts", "shape": "blob", "colour": "iron", "detail": 1, "radii": [0.02, 0.02, 0.02],
    "at": [0, 1.2, 0.09], "repeat": {"count": 2, "step": [0.3, 0.02, 0]}}]}
 ```
 
@@ -64,7 +64,7 @@ Order: `scale`, `rot`, `ring`, `repeat`, `at`, `anchor`, `mirror`.
 | `torus` | `radius`, `thickness`, `arc`, `sides`, `tube_sides` | Rings, tyres, handles, arches |
 | `leaves` | `radii`, `count`, `leaf` `[length, width]`, `hollow` 0 to 1, `seed` | Tree crowns, bushes, tufts of grass |
 | `blend` | `items`, `smooth` (metres of fusion), `detail` (cells along the longest side) | One skin over a whole creature |
-| `use` | `model` (a recipe, or a `.json` path next to this spec), `colours` such as `{"main": "accent"}` | A weapon in a hand, props on a building |
+| `use` | `model` (a `.json` path next to this spec, or a base), `colours` such as `{"main": "accent"}` | A weapon in a hand, props on a building |
 
 A `blend` item is one of `{"ball": radius or [rx, ry, rz], "at": ...}`, `{"limb": [[x, y, z, r],
 ...]}` or `{"block": [x, y, z], "at": ..., "round": 0.02}`, with its own `joint`, `colour` and
@@ -79,7 +79,7 @@ A role, a name of `palette` or `#rrggbb`, then any number of `+` (lighter) or `-
 
 ## Realistic finish
 
-`"finish": "realistic"` in the spec, or `--finish realistic` on any recipe. Shapes get more
+`"finish": "realistic"` in the spec, or `--finish realistic` on any spec. Shapes get more
 sides and rounded edges, every surface gets a PBR material (colour, normal and roughness textures
 computed by the script, seamless), and creases are darkened. `materials` names the surface of a
 palette colour; colours not named are guessed from their name (`skin`, `steel`, `bark`...).
@@ -103,10 +103,10 @@ palette colour; colours not named are guessed from their name (`skin`, `steel`, 
   ambientCG, CC0): the scan looks more real than a computed surface, so prefer it for whatever fills the
   screen. Files are found by name (`albedo` or `diff`, `nor_gl`, `arm`), PNG or JPG, best at 1k.
 - `--texture 128|256|512|1024` sets the computed size (512 by default); a file is 0.4 to 6 MB.
-- `--max-triangles` rises to 80,000. The recipes have 400 to 72,000 triangles and 1 to 6
+- `--max-triangles` rises to 80,000. Models made with it have 400 to 72,000 triangles and 1 to 6
   materials, over the default mesh budgets: write `triangles_asset` and `materials_per_mesh` in
   the `budgets` of `game.yaml` first, sized for the target device, and stay under them.
-- Realism comes from proportion first. Start from `person`, `wolf`, `oak` or `rocks`, work from
+- Realism comes from proportion first. Start from `human` (face, eyelids, hands), `quadruped`, `plant` or `stone`, work from
   photos and real measurements, build bodies with `blend` and `bump`, use asymmetry, muted
   colours, and light it in the engine with a sky and shadows.
 - What it reaches: believable props, plants, animals and people at gameplay distance. It does not
@@ -125,6 +125,11 @@ palette colour; colours not named are guessed from their name (`skin`, `steel`, 
 | `blob` | one joint on the floor | idle, walk (hops), attack, hit, death |
 | `float` | one joint in the middle | idle, fly, attack, hit, death |
 | `vehicle` | a body and joints whose names start with `wheel` | idle, drive |
+
+`model_kit.py recipe NAME` copies a base: `biped`, `quadruped`, `many-legs` (the `spider` rig), `flyer`,
+`chain`, `swimmer`, `blob`, `float` and `vehicle` have the joints and every clip; `human` adds realistic
+anatomy; `hinged` opens and closes; `held` has its grip at the origin; `plant` and `stone` show a natural
+surface. All are grey masses with no design: shapes, proportions and colours are the game's.
 
 `model_kit.py joints <spec>` prints every joint with its position, for `anchor`.
 
@@ -155,7 +160,7 @@ Look at `model_preview.py` sheets, not at the numbers:
 4. Three to five colours with their `+` and `-` shades; the lightest or most saturated one where
    the player should look.
 5. `--clips`: feet on the line, no part left behind by a joint, the attack readable at 40 to 60 %.
-6. It is not a recipe with other colours: the silhouette is the game's own.
+6. None of the base's grey masses is left: the silhouette is the game's own.
 
 ## Other tools that work without Blender
 

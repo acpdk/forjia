@@ -1,0 +1,9 @@
+{"name": "Blob",
+ "about": "One mass on the floor that squashes and hops. Plain masses on the right joints: the design is yours.",
+ "height": 0.7,
+ "rig": "blob",
+ "palette": {"main": "#8c8c94", "dark": "#4a4a52"},
+ "joints": {"root": [0, 0, 0]},
+ "parts": [
+  {"note": "body", "shape": "blend", "colour": "main", "smooth": 0.18, "detail": 16, "items": [{"ball": [0.46, 0.42, 0.44], "at": [0, 0.3, 0]}, {"ball": [0.3, 0.3, 0.3], "at": [0, 0.5, 0]}, {"note": "flat base", "block": [2, 0.4, 2], "at": [0, -0.2, 0], "cut": true}]},
+  {"note": "where it looks", "shape": "blob", "colour": "dark", "joint": "root", "radii": [0.05, 0.05, 0.05], "at": [0.13, 0.45, 0.39], "mirror": true}]}

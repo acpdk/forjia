@@ -28,7 +28,7 @@ def test_templates_pass():
                     "--json")
     assert code == 0, out
     ttk = {r["enemy"]: r for r in json.loads(out)["data"]["ttk"]}
-    assert ttk["grunt"]["hits_to_kill"] == 3
+    assert ttk["enemy_light"]["hits_to_kill"] == 3
 
 
 def test_unreadable_attacks_and_kill_targets(tmp_path):

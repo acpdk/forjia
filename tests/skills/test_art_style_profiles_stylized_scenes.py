@@ -44,7 +44,20 @@ def test_the_skill_leads_to_the_kit():
     guides = [f"references/{name}-scenes.md" for name in ("stylized", "material")]
     assert all(guide in skill for guide in guides)
     text = "".join((SKILL / guide).read_text(encoding="utf-8") for guide in guides)
-    assert len(FILES) == 14 and all(path.name in text for path in FILES)
+    assert len(FILES) == 7 and all(path.name in text for path in FILES)
+    assert "## Wiring a scene" in text and "## Wiring each kit" in text
+
+
+def test_the_wiring_uses_only_what_the_kit_exports():
+    known = set()
+    for path in FILES:
+        known |= set(re.findall(r"export (?:function|class|const) (\w+)",
+                                path.read_text(encoding="utf-8")))
+    for name in ("stylized", "material"):
+        guide = (SKILL / f"references/{name}-scenes.md").read_text(encoding="utf-8")
+        code = "".join(re.findall(r"```js\n(.*?)```", guide, re.S))
+        used = set(re.findall(r"(?<![.\w])([A-Z]\w+|[a-z]\w*(?:Renderer|Material))\(", code))
+        assert used and used <= known, used - known
 
 
 def test_every_effect_recipe_has_a_shape_and_the_guide_names_it():

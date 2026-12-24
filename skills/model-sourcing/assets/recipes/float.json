@@ -1,0 +1,9 @@
+{"name": "Float",
+ "about": "One mass that hangs in the air. Plain masses on the right joints: the design is yours.",
+ "height": 1.3,
+ "rig": "float",
+ "palette": {"main": "#8c8c94", "dark": "#4a4a52"},
+ "joints": {"root": [0, 0.8, 0]},
+ "parts": [
+  {"note": "body", "shape": "blend", "colour": "main", "smooth": 0.16, "detail": 22, "items": [{"ball": [0.3, 0.32, 0.3], "at": [0, 1, 0]}, {"limb": [[0, 0.95, 0, 0.27], [0, 0.4, 0, 0.16]]}]},
+  {"note": "where it looks", "shape": "blob", "colour": "dark", "joint": "root", "radii": [0.045, 0.045, 0.045], "at": [0.1, 1.05, 0.27], "mirror": true}]}

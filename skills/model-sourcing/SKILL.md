@@ -49,7 +49,7 @@ fresh reviewer and the soul guardian from captures, not by the person.
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Where may the characters come from? | A CC0 base reworked to the bible when one fits (fastest; recoloured and reshaped so it is not a stock look) / Made for this game (Blender script or a changed generator spec, more work) | Before step 2, when the kickoff did not settle it (`free-assets` card); made for the game when the person asked for it |
-| How stylised are the characters? | Chunky low-poly with a big head (reads at game distance, cheap) / Realistic (free scans, Blender, or the generator's realistic finish; more review) | Before step 3, when the art direction does not say |
+| How stylised are the characters? | What the style bible's family asks for / Simplified shapes and larger heads (reads at game distance, cheap) / Realistic (free scans, Blender, or the generator's realistic finish; more review) | Before step 3, when the art direction does not say |
 
 ## Workflow
 
@@ -74,8 +74,8 @@ fresh reviewer and the soul guardian from captures, not by the person.
       `forjia blender run`, exported with `forjia export`.
    3. **Generators** (`generated`), with nothing installed. A missing Blender or network is never a
       reason to keep a primitive.
-      - **A realistic person or a two-legged creature** (soldier, elf, orc, zombie, alien):
-        `python scripts/human_model.py recipe <nearest> --out art-source/<id>/<id>.json`, change
+      - **A realistic person or a two-legged creature** (two arms, a face):
+        `python scripts/human_model.py recipe adult --out art-source/<id>/<id>.json`, change
         it to the character sheet, `uv run --with pillow --with numpy python
         scripts/human_model.py build <spec> --out <path>.glb`. Real anatomy, skin with pores, worn
         clothes with folds, strands of hair, a face that blinks, hand-made clips. Never ship
@@ -93,7 +93,7 @@ fresh reviewer and the soul guardian from captures, not by the person.
         docs/style-bible.md` with `--height`, `--build`, `--head`, `--top` and `--seed` set from
         the character sheet.
       - Anything else (a weapon, vehicle, building, prop, or a body no pack has: a spider, a
-        snake, a dragon on four legs): `python scripts/model_kit.py list`, copy the nearest recipe with `model_kit.py
+        snake, wings on four legs): `python scripts/model_kit.py list`, copy the base of its rig (grey masses, no design) with `model_kit.py
         recipe <name> --out art-source/<id>/<id>.json`, change its parts to the game's own design
         with [the spec format](references/model-kit-spec.md), then `model_kit.py build <spec>
         --out <path>.glb --bible docs/style-bible.md`.
@@ -105,7 +105,7 @@ fresh reviewer and the soul guardian from captures, not by the person.
         and 72,000-triangle people instead of flat colours. Use downloaded CC0 PBR folders for the
         surfaces that fill the screen, and set the mesh budgets first ([realistic
         finish](references/model-kit-spec.md)). A free scan still beats it where one fits.
-      An unchanged recipe is a stock look, as an unchanged CC0 model is.
+      A base left as it is is a placeholder; an unchanged CC0 model is a stock look.
    4. **Primitive** (`primitive`): only in the prototype, with `"placeholder": true`, and only
       until step 2 gives the real model. No task that delivers art is done while one remains.
 3. **Shape it to the game.** Characters follow `character-design` (silhouette, proportions);
@@ -128,12 +128,12 @@ fresh reviewer and the soul guardian from captures, not by the person.
 | Model format | `.glb` (glTF 2.0), Y up, metres, front +Z, origin at the feet | Khronos glTF 2.0 specification |
 | Fewest triangles | player and characters 200, creatures 150, objects 12 | common practice |
 | Shape tolerance | 4 % of the extent, before a mesh counts as a box, sphere, cylinder, capsule or cone | common practice |
-| People from `human_model.py` | 32,000 to 51,000 triangles, 54 joints with fingers, 6 to 15 materials | measured on the 14 recipes |
+| People from `human_model.py` | 32,000 to 51,000 triangles, 54 joints with fingers, 6 to 15 materials | measured on 14 dressed characters |
 | Video memory of one person's textures | About 50 MB at `--detail 1024`, a quarter of that at 512, four times at 2048 | uncompressed RGBA with mipmaps, computed from the pixels of two built characters |
 | Animals from `creature_model.py` | stylised 600 to 12,000 triangles; realistic 16,000 to 80,000, most of it fur layers | measured on the library |
 | Characters | rig and at least one clip; the generators give idle, walk, run, jump, attack, hit and death on two or four legs, and fitting sets for spiders, flyers, snakes, fish, slimes and ghosts | common practice |
-| Generated triangles | props 150 to 1,200, characters 1,000 to 3,000, a blended hero creature up to 8,000 | measured on the recipes |
-| Realistic finish | props 400 to 5,000 triangles, creatures 6,000 to 38,000, a person 72,000; 1 to 6 materials; 512 px textures | measured on the recipes |
+| Generated triangles | props 150 to 1,200, characters 1,000 to 3,000, a blended hero creature up to 8,000 | measured on 32 models built with the kit |
+| Realistic finish | props 400 to 5,000 triangles, creatures 6,000 to 38,000, a person 72,000; 1 to 6 materials; 512 px textures | measured on the same models |
 | Generated colours | the bible's `## Palette`, in the order main, accent, skin, dark, hair, light | ForjIA convention |
 
 ## Depth by scope
@@ -168,8 +168,8 @@ fresh reviewer and the soul guardian from captures, not by the person.
 | The model exists but the game shows the old shape | The scene still builds the primitive | `scenes` lists the line; load the `.glb` there |
 | A CC0 character looks like a stock demo | Taken as it was downloaded | Recolour to the palette and change the proportions, or generate one from the sheet |
 | The character slides without moving its legs | Model loaded without its clips | Play `walk` while moving and `idle` while still |
-| `model_kit.py` says a part floats | It touches nothing connected to the biggest part | Move it, or set `"floats": true` for a halo or an orbiting stone |
-| A weapon points the wrong way in a hand | Weapon recipes stand up along Y with the grip at the origin | `"anchor": "hand_R", "rot": [82, 0, 0]`, as in the `knight` recipe |
+| `model_kit.py` says a part floats | It touches nothing connected to the biggest part | Move it, or set `"floats": true` for a part that hangs on purpose |
+| A weapon points the wrong way in a hand | The `held` base stands up along Y with the grip at the origin | `"anchor": "hand_R", "rot": [82, 0, 0]` |
 | A jump goes twice as high as designed | Height added by the clip and by the physics | Generated clips have no height; move only the body |
 | `forjia review mesh` refuses a realistic model | The default budget is for stylised assets | Set `triangles_asset` and `materials_per_mesh` in `game.yaml` for the device, or lower `detail` |
 | A realistic model looks like plastic | Wrong or missing surface; no sky or shadows in the scene | Name the surface in `materials`; light it with a sky, a sun and shadows |
@@ -180,7 +180,7 @@ fresh reviewer and the soul guardian from captures, not by the person.
 - `scripts/check_model_map.py`: `plan`, `files` and `scenes`; `--help` for the map format.
   Run at step 5 and in the review tasks.
 - `scripts/human_model.py`: realistic people and creatures with a human body, dressed, armed and
-  animated, from 13 recipes in `assets/people/`; `list`, `recipe`, `build`. Run at step 2.3.
+  animated, from a spec; `assets/people/adult.json` has every field at its middle value; `list`, `recipe`, `build`. Run at step 2.3.
 - `scripts/creature_model.py`: 80 rigged CC0 creatures, recoloured and resized, with an optional
   realistic finish; `list`, `info`, `build`. Run at step 2.3.
 - `scripts/model_packs.py`: shows, downloads or takes from a file the two packs those need. Run it
@@ -188,7 +188,7 @@ fresh reviewer and the soul guardian from captures, not by the person.
 - `scripts/make_model.py`: rigged characters and shaped props as `.glb` with the standard library
   only; `--list` shows kinds and options. Run at step 2.3.
 - `scripts/model_kit.py`: any other object, creature, vehicle or building from a JSON list of
-  parts, with 32 recipes in `assets/recipes/`; `list`, `recipe`, `joints`, `build`; `--finish realistic`
+  parts, with a neutral base per rig in `assets/recipes/`; `list`, `recipe`, `joints`, `build`; `--finish realistic`
   for PBR materials (`model_real.py`, `model_surface.py`). Run at step 2.3.
 - `scripts/model_preview.py`: a `.glb` as a PNG sheet (views, clips, silhouette) with no engine or
   browser. Run after every build at step 2.3, and on downloaded CC0 models.

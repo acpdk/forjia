@@ -1,20 +1,20 @@
 {
-  "name": "Your Game UI theme",
-  "mood": ["warm", "weathered", "hopeful"],
+  "name": "<game name> UI theme",
+  "mood": ["<word of the style bible>", "<word>", "<word>"],
   "reference_height": 1080,
   "languages": ["en", "es", "fr", "de", "ja"],
   "fonts": [
     {
       "role": "display",
-      "family": "Cinzel",
+      "family": "Noto Sans Display",
       "licence": "OFL-1.1",
-      "source": "https://fonts.google.com/specimen/Cinzel",
+      "source": "https://fonts.google.com/noto/specimen/Noto+Sans+Display",
       "languages": ["en", "es", "fr", "de"],
       "fallbacks": [
         {
-          "family": "Noto Serif JP",
+          "family": "Noto Sans JP",
           "licence": "OFL-1.1",
-          "source": "https://fonts.google.com/noto/specimen/Noto+Serif+JP",
+          "source": "https://fonts.google.com/noto/specimen/Noto+Sans+JP",
           "languages": ["ja"]
         }
       ]
@@ -43,19 +43,19 @@
     "title": 56
   },
   "colors": {
-    "background": "#0E1116",
-    "surface": "#1B2230",
-    "surface_hover": "#263044",
-    "border": "#6B7A93",
-    "text": "#F2EBDD",
-    "text_muted": "#B9B2A3",
-    "accent": "#F2A93B",
-    "accent_pressed": "#C9822A",
-    "on_accent": "#1A1206",
-    "error": "#FF6B6B",
-    "focus": "#FFD27A",
-    "disabled_bg": "#232833",
-    "disabled_fg": "#6F7682"
+    "background": "#111111",
+    "surface": "#222222",
+    "surface_hover": "#303030",
+    "border": "#797979",
+    "text": "#ECECEC",
+    "text_muted": "#B3B3B3",
+    "accent": "#B7B7B7",
+    "accent_pressed": "#929292",
+    "on_accent": "#131313",
+    "error": "#9B9B9B",
+    "focus": "#D8D8D8",
+    "disabled_bg": "#282828",
+    "disabled_fg": "#757575"
   },
   "pairs": [
     {"fg": "text", "bg": "background", "use": "body"},

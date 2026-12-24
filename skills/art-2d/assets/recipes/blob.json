@@ -1,0 +1,10 @@
+{"name": "blob",
+ "about": "One mass on the ground that squashes, stretches and hops. Plain masses on the right joints: the design is yours.",
+ "size": [40, 32],
+ "pivot": [20, 29],
+ "rig": "blob",
+ "palette": {"main": "#8c8c94", "part": "#6e6e78", "mark": "#2a2a32"},
+ "bones": {"body": [0, 0]},
+ "parts": [
+  {"note": "mass", "shape": "poly", "bone": "body", "colour": "main", "points": [[-9, 0], [9, 0], [10, 4], [8, 10], [4, 13], [-4, 13], [-8, 10], [-10, 4]], "bevel": 6},
+  {"note": "where it looks", "shape": "pixels", "bone": "body", "at": [3, 8], "rows": [["mark:0", null, "mark:0"]], "z": 2}]}

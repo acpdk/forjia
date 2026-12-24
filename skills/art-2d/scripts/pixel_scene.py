@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Compose a whole pixel-art scene in parallax layers from a JSON file.
 
-  python pixel_scene.py list                                   ready scenes and what can be drawn
-  python pixel_scene.py recipe sunset-keep --out art-source/level1.scene.json
+  python pixel_scene.py list                                   the depth plan and what can be drawn
+  python pixel_scene.py recipe layers --out art-source/level1.scene.json
   python pixel_scene.py build art-source/level1.scene.json --out art/scenes/level1 \
       --preview level1.png --zoom 4
 
@@ -138,12 +138,12 @@ def parser() -> argparse.ArgumentParser:
     make.add_argument("--zoom", type=int, default=4)
     make.add_argument("--max-colours", type=int, default=MAX_COLOURS)
     make.add_argument("--dry-run", action="store_true")
-    copy = sub.add_parser("recipe", help="copy a ready scene to start from")
+    copy = sub.add_parser("recipe", help="copy the grey depth plan: layers, no place")
     copy.add_argument("recipe")
     copy.add_argument("--out", required=True)
     copy.add_argument("--force", action="store_true", help="overwrite --out")
     copy.add_argument("--dry-run", action="store_true")
-    sub.add_parser("list", help="ready scenes, and every kind with what it does")
+    sub.add_parser("list", help="the depth plan, and every kind with what it does")
     return p
 
 
@@ -156,8 +156,8 @@ def main(argv: list[str] | None = None) -> int:
             summary = f"{len(data['scenes'])} scenes, {len(KINDS)} kinds."
         elif args.command == "recipe":
             data = copy_recipe(args)
-            summary = f"{'Would write' if args.dry_run else 'Wrote'} {args.out}; make it the " \
-                      "game's own place, then build it."
+            summary = f"{'Would write' if args.dry_run else 'Wrote'} {args.out}; draw " \
+                      "the game's own place on it, then build it."
         else:
             if not 1 <= args.zoom <= 16:
                 raise InputError("--zoom must be 1 to 16")

@@ -1,0 +1,24 @@
+{"name": "layers",
+ "about": "The depth plan of a stage in grey: five layers, a gap for the landmark and a place to stand. The place, its colours and its shape language are yours.",
+ "size": [1920, 1080],
+ "seed": 1,
+ "sun": [1350, 300],
+ "colours": {
+  "air": "#c4c4cc",
+  "far": "#a3a3ab",
+  "mid": "#7c7c85",
+  "play": "#4c4c55",
+  "near": "#26262d"},
+ "curves": {"ground": [[0, 880], [700, 890], [1300, 870], [1920, 880]]},
+ "layers": [
+  {"name": "back", "scroll": 0.0, "draw": [
+   {"kind": "sky", "stops": [[0, "$far"], [1, "$air"]]}]},
+  {"name": "far", "scroll": 0.2, "draw": [
+   {"kind": "ridge", "points": [[0, 720], [600, 640], [1300, 700], [1920, 650]], "colour": "$far", "to": "$air"}]},
+  {"name": "mid", "scroll": 0.5, "draw": [
+   {"note": "the landmark stands here, a third of the way in", "kind": "art", "at": [640, 880], "svg": ["<rect x='-90' y='-520' width='180' height='520' fill='$mid'/>"]}]},
+  {"name": "play", "scroll": 1.0, "draw": [
+   {"kind": "ridge", "points": "@ground", "colour": "$play", "to": "$near", "lip": "$mid"},
+   {"note": "the player's height", "kind": "art", "at": [1300, 870], "svg": ["<rect x='-45' y='-200' width='90' height='200' rx='40' fill='$near'/>"]}]},
+  {"name": "front", "scroll": 1.3, "draw": [
+   {"note": "a near frame in one corner", "kind": "art", "at": [0, 1080], "svg": ["<path d='M0 0 L0 -330 L150 -110 L220 0 Z' fill='$near'/>"]}]}]}

@@ -1,6 +1,6 @@
 # Stylised 3D scenes: the style proof
 
-Contents: what the proof is, files, what made the picture work, low poly, toon, the critique loop,
+Contents: what the proof is, files, wiring a scene, what makes the picture work, low poly, toon, the critique loop,
 other engines, limits.
 
 A row of good models on a flat green plane still looks like a prototype. The step from there to a
@@ -15,14 +15,46 @@ dressing. Prove it in one frame before making the asset set (step 5 of the skill
 |---|---|
 | `world-kit.js` | `Kit`: every shape goes into one mesh with vertex colours, so the scene is a few draw calls. `add`, `ground`, `pine`, `tree`, `rock`, `tuft`, `cloud`, `jitter`, `occlude`. `atmosphere`: sky and matching fog. `sunlight`: key, sky fill and shadows |
 | `ink-outline.js` | `toonMaterial`: light in bands. `inkRenderer`: an outline from depth and normals with a steady width in pixels |
-| `scene-low-poly.js`, `scene-toon.js` | The two proofs made with them. Read them for the method; a game builds its own place |
 
-Bundle a scene with the project's Vite or esbuild. `window.ready` turns true when the frame is drawn.
+The kit holds techniques, not a place: no finished scene ships with it, because a scene that exists is
+the one every game copies. The place, its landmark and its colours come from the style bible.
+
+## Wiring a scene
+
+```js
+import * as THREE from 'three';
+import { Kit, atmosphere, sunlight } from './world-kit.js';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true }); // GLSL kit: not the WebGPU renderer
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.NeutralToneMapping; // toon and anime: leave tone mapping off
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene(),
+    camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.5, 1500); // the sky dome is at 900
+
+export function build({ palette, sun, height, dress }) {
+    // palette and sun: the style bible. height(x, z): the land. dress(kit): the landmark and the props.
+    const direction = new THREE.Vector3(...sun),
+        air = atmosphere(scene, { sun: direction, ...palette.sky }); // top, middle, low, glow, near, density
+    sunlight(scene, { sun: direction, ...palette.light }); // colour, power, sky, ground, fill, reach
+    const kit = new Kit({ seed: 1, flat: true }); // false for round shapes
+    kit.ground({ width: 120, depth: 120, cells: 100, height, colour: palette.land }); // land(position, normal)
+    dress(kit); // kit.add(geometry, colour, { at, turn, size })
+    const material = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 });
+    scene.add(kit.mesh(air(material), { cell: 0.5, tint: palette.shade, strength: 0.7 })); // baked contact shade
+    renderer.render(scene, camera);
+}
+```
+
+Toon: `air(toonMaterial())` in place of the material, then `inkRenderer(renderer, scene, camera, { colour })`
+returns the function that draws a frame. Clouds and far shapes go in a second `Kit` with
+`mesh.userData.ink = false` and no shadows.
 Imported models (`model-sourcing`) stand in the same scene: give them `air(material)` too.
 
-## What made the picture work
+## What makes the picture work
 
-In the order in which each gave the most:
+In the order in which each gives the most:
 
 1. **Land with levels**: a shore, a cliff, a slope; never one plane. Write a height function with two or
    three masses and place everything on it.
@@ -83,9 +115,8 @@ The table comes from the engines' documentation; only three.js was run.
 
 ## Limits
 
-- The proofs are still pictures from one camera: no wind, waves or characters move, and a game needs
-  the same density along its whole path. Characters come from
-  `model-sourcing`.
-- `occlude` runs once at load (the low-poly proof, 119,000 triangles, was ready in under three seconds); for a phone export the mesh
+- The kit draws a still world: wind, waves and characters are the game's, and it needs the same density
+  along its whole path. Characters come from `model-sourcing`.
+- `occlude` runs once at load (119,000 triangles were ready in under three seconds); for a phone export the mesh
   with its colours already baked.
 - `inkRenderer` draws the scene twice at double size. On a phone lower `over` to 1 and use FXAA.

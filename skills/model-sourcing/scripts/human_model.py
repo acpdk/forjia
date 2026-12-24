@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build a realistic person, or a creature with a human body, as a rigged and animated .glb.
 
-  python human_model.py list                                 recipes, hair, clothes, skins, shapes
-  python human_model.py recipe soldier --out art-source/kane/kane.json
+  python human_model.py list                                 the base, hair, clothes, skins, shapes
+  python human_model.py recipe adult --out art-source/<id>/<id>.json
   python human_model.py build art-source/kane/kane.json --out characters/kane/kane.glb
   python model_preview.py characters/kane/kane.glb --out kane.png --clips
 
@@ -10,7 +10,7 @@ The body is MakeHuman's: real anatomy, hands and face, about 1,000 shape control
 skins, 23 hair models, 27 outfits and 6 pairs of shoes, all CC0, downloaded once (131 MB with the
 animations) and then used offline. The same body stretched past human limits gives orcs, goblins,
 zombies, elves, demons and aliens. The clips are hand-made CC0 animations moved to this skeleton.
-Copy the nearest recipe, change it to the game's character sheet, build, look at the preview,
+Copy the base, set every field from the game's character sheet, build, look at the preview,
 repeat. The spec format is in references/people-and-creatures.md.
 
 A character is always dressed: with no outfit it gets trousers, and a shirt unless it is a male

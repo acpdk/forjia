@@ -35,7 +35,7 @@ def test_example_passes_and_writes_mockup(tmp_path):
     data = json.loads(out)
     assert code == 0, out
     assert data["ok"] is True
-    assert data["data"]["font_families"] == ["Cinzel", "Noto Sans"]
+    assert data["data"]["font_families"] == ["Noto Sans", "Noto Sans Display"]
     assert svg.read_text(encoding="utf-8").startswith("<svg")
 
 
@@ -120,7 +120,7 @@ def test_font_without_licence(tmp_path):
     del spec["fonts"][0]["licence"]
     code, problems, _ = check(tmp_path, spec)
     assert code == 1
-    assert "'Cinzel' has no licence" in problems
+    assert "'Noto Sans Display' has no licence" in problems
 
 
 def test_language_not_covered(tmp_path):
