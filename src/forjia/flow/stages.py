@@ -133,6 +133,16 @@ def load_context(root: Path) -> Context:
     return Context(root, game, mode, scope, skills_dir(), tracked, deliverable, reach)
 
 
+def setup_owns(root: Path, rel: str) -> bool:
+    """Whether a running setup task owns this file, such as the page and the build settings that
+    `setup-project` makes while the design is still being written."""
+    tasks = _object(root / PLAN).get("tasks")
+    owned = [str(path) for t in (tasks if isinstance(tasks, list) else []) if isinstance(t, dict)
+             and t.get("phase") == "setup" and t.get("status") == "doing"
+             for path in t.get("owns") or []]
+    return any(rel == path or (path.endswith("/") and rel.startswith(path)) for path in owned)
+
+
 def _object(path: Path) -> dict:
     data = _json(path)
     return data if isinstance(data, dict) else {}

@@ -6,8 +6,9 @@ Two rules, for every model and every agent whose hooks call `forjia flow hook`:
    runs, the flow's own files and self-made pass files (`.forjia/qa.json`) are refused to file
    tools, and to shell commands that write them without running the tool that makes them.
 2. Design before code: while the kickoff, the plan (one shot and phased) or the design stage
-   fails, game code files (scripts, scenes, web pages, shaders) are refused. In a guided game
-   the person decides the order, so only rule 1 applies.
+   fails, game code files (scripts, scenes, web pages, shaders) are refused, except the owned
+   paths of a setup task that is running (the project's own files). In a guided game the person
+   decides the order, so only rule 1 applies.
 """
 
 from __future__ import annotations

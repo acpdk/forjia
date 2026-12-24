@@ -263,7 +263,7 @@ def _code_locked(root: Path, rel: str) -> str | None:
     if ctx.mode == "guided" and (root / GAME_FILE).is_file():
         return None
     unlocked, stage = design_state(ctx)
-    return None if unlocked else guard.code_reason(rel, stage)
+    return None if unlocked or stages.setup_owns(root, rel) else guard.code_reason(rel, stage)
 
 
 def design_state(ctx: stages.Context) -> tuple[bool, dict | None]:

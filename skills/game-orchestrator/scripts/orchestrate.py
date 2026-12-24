@@ -1200,7 +1200,7 @@ def worker_command(args, plan: dict, plan_path: Path) -> int:
         return emit(args, True, order.rstrip(), {"guide": guide, "why": why, "order": order})
     root = project_root(plan_path, args.root)
     if args.command == "verify":
-        _, found, warnings = task_gate.review_problems(task, root)
+        _, found, warnings = task_gate.review_problems(plan, task, root)
         found += code_gate.code_problems(task, root)
         return emit(args, not found, f"{task['id']} is ready for review." if not found else
                     f"{len(found)} problem(s) before review.", {"problems": found}, warnings)
@@ -1312,7 +1312,7 @@ def run(args) -> int:
         moves = (target.get("status"), args.status)
         report, notices = {}, []
         if checked and moves == ("doing", "review"):
-            report, found, notices = task_gate.review_problems(target, root)
+            report, found, notices = task_gate.review_problems(plan, target, root)
             if found:
                 return emit(args, False, f"{args.id} stays doing: it has not proved its work.",
                             {"problems": found}, notices, next_step="Send the list to the same "

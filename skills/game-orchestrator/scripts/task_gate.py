@@ -42,9 +42,10 @@ COMMAND = re.compile(r"(?:python (?P<script><skills>/[\w-]+/scripts/\w+\.py)|"
                      r"(?P<args>(?: [^\s:;]+)*?) exits 0(?P<after>.*)", re.DOTALL)
 # The words after "exits 0" that leave the command complete. "exits 0 on each file" does not.
 COMPLETE = re.compile(r"$|[:;.]|,? and\b| with (?!--)")
+INSTALLED_SKILL = re.compile(r"\.[\w-]+/skills/")  # .claude/skills/... from `forjia install`
 PROSE = re.compile(r"[<>*`'\"]|^(?:on|the|each|every|a)$")
-# Checks over scores that the reviewer writes: they can pass only after the review.
-JUDGED = ("verdict", "visual-verdict", "screenshots", "cohesion", "check_fun_gate.py")
+# Checks over what the reviewer or the guardian writes: they can pass only after the review.
+JUDGED = ("verdict", "visual-verdict", "screenshots", "cohesion", "check_fun_gate.py", "--judged")
 
 
 def enforced(plan: dict) -> bool:
@@ -235,26 +236,29 @@ def causes(report: dict) -> str:
     return "; ".join(f"cause: {row['cause']}" for row in rows if row.get("cause"))
 
 
-def review_problems(task: dict, root: Path) -> tuple[dict, list[str], list[str]]:
+def review_problems(plan: dict, task: dict, root: Path) -> tuple[dict, list[str], list[str]]:
     """(report, problems, warnings): why the task cannot go to review."""
     report, found = read_report(root, task["id"])
     if found:
         return report, found, []
     found = report_problems(task, report, root)
     failed, warnings = accept_problems(task, root, judged=False)
-    return report, found + failed, warnings + strangers(task, report, root)
+    return report, found + failed, warnings + strangers(plan, task, root)
 
 
-def strangers(task: dict, report: dict, root: Path) -> list[str]:
-    """Files Git sees as changed inside no owned path of this task, when the report hides them.
-    Only a warning: another worker, or the person, may have changed them."""
+def strangers(plan: dict, task: dict, root: Path) -> list[str]:
+    """Files Git sees as changed that no running task owns. Only a warning: the person may have
+    changed them. What another task in `doing` or `review` owns is that worker's own file."""
     if not task["owns"] or not (root / ".git").exists():
         return []
     done = subprocess.run(["git", "status", "--porcelain", "-z", "--no-renames",
                            "--untracked-files=all"], cwd=root, capture_output=True,
                           text=True, encoding="utf-8", errors="replace", check=False)
     paths = [row[3:] for row in done.stdout.split("\0") if len(row) > 3]
-    left = [p for p in paths if not _under(p, [*task["owns"], *LEDGERS, STATE])]
+    running = [path for t in plan["tasks"] if t["status"] in ("doing", "review")
+               for path in t["owns"]]
+    left = [p for p in paths if not _under(p, [*task["owns"], *running, *LEDGERS, STATE])
+            and not INSTALLED_SKILL.match(p)]
     return [f"changed outside this task's paths, so another task or person must own them: "
             f"{', '.join(left[:MAX_LINES])}"] if left else []
 

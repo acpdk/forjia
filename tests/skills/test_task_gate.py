@@ -144,6 +144,12 @@ def test_a_command_with_missing_parts_is_left_to_the_worker():
                                    ready.split(":")[0] + ", and no score is lower"]}) == [3, 4]
 
 
+def test_the_worker_of_the_bible_never_waits_for_its_judge(game):
+    accept = task(plan_of(game), "soul-bible")["accept"]
+    obvious = [c for line in accept for c in gate.commands(line) if "obvious" in c]
+    assert [gate.is_judged(c) for c in obvious] == [False, True]
+
+
 @pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
 def test_every_command_the_plan_runs_exists(brief):
     plan = orchestrate.build_plan(json.loads(brief.read_text(encoding="utf-8")),
@@ -356,5 +362,15 @@ def test_a_new_folder_of_the_task_is_not_a_strangers_file(game):
     subprocess.run(["git", "init", "-q"], cwd=game, check=True)
     write(game, "src/audio/loop.js")
     write(game, "src/other/x.js")
-    row = {"owns": ["src/audio/"]}
-    assert gate.strangers(row, {}, game)[0].endswith(": src/other/x.js")
+    row = {"owns": ["src/audio/"], "status": "doing"}
+    assert gate.strangers({"tasks": [row]}, row, game)[0].endswith(": src/other/x.js")
+
+
+def test_the_files_of_a_running_task_and_the_installed_skills_are_no_strangers(game):
+    subprocess.run(["git", "init", "-q"], cwd=game, check=True)
+    for path in ("src/audio/a.js", "src/ui/b.js", "src/vfx/c.js", ".claude/skills/verify/SKILL.md"):
+        write(game, path)
+    row, ui, vfx = ({"owns": [f"src/{name}/"], "status": status} for name, status in
+                    (("audio", "doing"), ("ui", "review"), ("vfx", "done")))
+    found = gate.strangers({"tasks": [row, ui, vfx]}, row, game)
+    assert found[0].endswith(": src/vfx/c.js")
