@@ -642,6 +642,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play_batch.py::test_only_the_title_to_ending_route_measures_sound_by_default
 - Test: tests/test_play_batch.py::test_a_minute_of_a_browser_game_is_played_in_seconds
 - Test: tests/test_play_batch.py::test_a_game_that_waits_for_a_css_transition_is_played_again_in_real_time
+- Test: tests/test_play_batch.py::test_a_game_route_says_which_clock_it_ran_on
+- Test: tests/test_play_batch.py::test_a_stuck_run_in_real_time_says_how_late_its_ticks_were
 - Not tested: how much shorter a whole run of a small model becomes (D68)
 
 ## G59. A game answers every known error its genre can have, the ones a bot can measure are measured, and it is not delivered with its plan undone or with an idea that repeats

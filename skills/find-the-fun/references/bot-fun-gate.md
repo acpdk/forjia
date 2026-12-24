@@ -52,7 +52,9 @@ One JSON object per line in `.forjia/bot-runs/<round>/*.jsonl`:
 | `audio` | `run`, `t`, `kind`, `file` | `kind` `music` (with `playing` false when it stops) or `sfx` (with the `trigger` event). `check_audio_map.py` (`audio-to-engine`) proves music and sound from these. |
 
 Other events (`step`, `calibrated`, `capture`, the game's own) may stand in the same file; the summary
-counts them in `other_events`. `t` is seconds since the run started. `run_start` also carries `policy`; `stuck` may carry
+counts them in `other_events`. `t` is seconds since the run started, at the moment the event happens: a harness that plays an action
+whole gives each of its events its own time, never the action's start, or `retry_time` and the quiet
+times of `fun-review` are wrong. `run_start` also carries `policy`; `stuck` may carry
 `room` like `fail`.
 
 ## A round

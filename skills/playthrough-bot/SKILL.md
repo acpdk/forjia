@@ -81,7 +81,8 @@ bot run stands in for the person.
    they play side by side and every failure comes back at once, grouped by cause. Fix all of
    them, build once, and repeat the command with `--pending`, which replays only what has not
    passed. A browser game plays many times faster than real time, except the `game` route and
-   any route with `"sound": true`, which measure the sound.
+   any route with `"sound": true`, which measure the sound (`data.clock`: which clock and
+   why). A route with exact holds or drags sets `"sound": false`.
 5. **Read the result, not the log.** Exit 0: finished. Exit 1: `data.outcome` (`stuck`,
    `lose`, `timeout`, `error`), `data.failed_step`, `data.reason`, `data.position` and the
    `_failure` capture say where and why; `data.log_errors` lists engine errors in one line each.

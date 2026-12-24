@@ -6,12 +6,14 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from forjia.envelope import failed, ok
 from forjia.play import batch
 from forjia.play import route as routes
+from forjia.play import run as runner
 from test_play import _global_playwright
 
 needs_browser = pytest.mark.skipif(_global_playwright() is None,
@@ -171,3 +173,28 @@ def test_a_game_that_waits_for_a_css_transition_is_played_again_in_real_time(tmp
                    steps=[{"press": "Enter"}, {"wait": {"level.complete": True}, "timeout_s": 3}])
     code, envelope = forjia(*command)
     assert code == 0, envelope
+    assert envelope["data"]["clock"]["pace"] == "real"
+    assert "CSS animation" in envelope["data"]["clock"]["why"]
+
+
+@needs_browser
+@pytest.mark.parametrize("change, pace", [({}, "real"), ({"sound": False}, "fast")])
+def test_a_game_route_says_which_clock_it_ran_on(tmp_path, forjia, change, pace):
+    command = _web(tmp_path, SLOW_GAME, level="game", timeout_s=2, **change,
+                   steps=[{"press": "Enter"}, {"wait": {"level.complete": True}, "timeout_s": 1}])
+    code, envelope = forjia(*command)
+    assert code == 1 and envelope["data"]["clock"]["pace"] == pace, envelope
+    assert ("level is 'game'" in envelope["summary"]) is (pace == "real")
+    assert ('"sound": false' in envelope["summary"]) is (pace == "real")
+
+
+def test_a_stuck_run_in_real_time_says_how_late_its_ticks_were():
+    session = SimpleNamespace(hello={"lockstep": False, "pace": "real"}, wall_s=12.0)
+    route = {"level": "game", "sound": True}
+    stuck = {"outcome": "stuck", "clock": runner._clock(session, route, 2.0)}
+    assert "each planned second took 6.0 s" in runner._real_time_hint(stuck)
+    assert not runner._real_time_hint({**stuck, "outcome": "lose"})
+    session.hello = {}  # Godot, Unity and Unreal always play exact frames
+    exact = runner._clock(session, route, 2.0)
+    assert exact["pace"] == "lockstep"
+    assert not runner._real_time_hint({"outcome": "stuck", "clock": exact})

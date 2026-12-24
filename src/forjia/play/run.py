@@ -174,7 +174,9 @@ def play_route(route: dict, engine: str | None = None, project: str | None = Non
         # The page waits for something only real time brings: the fast clock may be the fault.
         result, _ = _launch(name, root, {**route, "sound": True}, folder, render, recording,
                             build)
-        result["replayed"] = "in real time: the page waits for a CSS animation or a media file"
+        why = "the page waits for a CSS animation or a media file"
+        result["replayed"] = f"in real time: {why}"
+        result.setdefault("clock", {})["why"] = why
     if screen:
         result["screen"] = screen
     return _finish(result, folder, folder / "engine.log")
@@ -202,7 +204,37 @@ def _launch(name: str, root: Path, route: dict, folder: Path, render: bool,
                     process.wait()
     finally:
         session.close(quit_game=False)
+    if session.hello:
+        result["clock"] = _clock(session, route, result.get("seconds"))
     return result, session.real_waits
+
+
+def _clock(session: Session, route: dict, played_s: float | None) -> dict:
+    """Which clock the game ran on and why: real time only when something asks for it."""
+    pace = "lockstep" if session.hello.get("lockstep", True) else session.hello.get("pace")
+    if pace != "real":
+        return {"pace": pace, "why": "every tick has its exact length"}
+    clock = {"pace": pace, "why": "the run is recorded as video"}
+    if route["sound"]:
+        clock["why"] = "the route measures the sound"
+        if route["level"] == routes.GAME_LEVEL:
+            clock["why"] += ", the default of a route whose level is 'game'"
+    if played_s:
+        clock["real_s_per_game_s"] = round(session.wall_s / played_s, 2)
+    return clock
+
+
+def _real_time_hint(result: dict) -> str:
+    """Why a hold or a drag may have missed: in real time a slow machine makes each tick longer
+    than the route says."""
+    clock = result.get("clock") or {}
+    if clock.get("pace") != "real" or result.get("outcome") not in ("stuck", "timeout"):
+        return ""
+    hint = (f"; it played in real time ({clock['why']}) and each planned second took "
+            f"{clock.get('real_s_per_game_s', 1)} s, so a timed hold or drag is not exact")
+    return hint if "replayed" in result else \
+        hint + ': "sound": false in the route plays it on an exact clock, and another route can ' \
+               "measure the sound"
 
 
 def _play(session: Session, process, route: dict, folder: Path) -> dict:
@@ -235,14 +267,18 @@ def _finish(result: dict, folder: Path, log_path: Path) -> Envelope:
         digest_lines(handle, log_path.name, groups)
     errors = [g for g in groups.values() if g["severity"] == "error"]
     result["log"] = str(log_path)
+    if hint := _real_time_hint(result):
+        result["reason"] += hint
     result["log_errors"] = [f"{g['count']}x {g['sample']}" for g in errors[:5]]
     if errors and result.get("passed"):
         result["passed"] = False
         result["reason"] += f"; the engine logged {len(errors)} distinct errors"
     (folder / "result.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
     problems = [] if result.get("passed") else [_explain(result)]
+    clock = result.get("clock") or {}
+    slow = f" Played in real time: {clock['why']}." if clock.get("pace") == "real" else ""
     return checked(problems, f"The bot finished {result['level']} in {result.get('seconds')} s "
-                   "without cheats or errors.", _explain(result),
+                   f"without cheats or errors.{slow}", _explain(result),
                    {**result, "result": str(folder / "result.json")},
                    next=None if result.get("passed") else
                    "Open data.captures (the _failure capture) and data.events at the end.")

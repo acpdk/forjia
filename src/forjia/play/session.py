@@ -50,6 +50,7 @@ class Session:
         self.hello: dict = {}
         self.tick_number = 0
         self.real_waits = False  # a web page played fast waits for something in real time
+        self.wall_s = 0.0  # real seconds the game took to play the ticks
 
     def address(self) -> str:
         """host:port:token, the one argument every bridge takes."""
@@ -108,8 +109,10 @@ class Session:
                    "axes": axes or {}, "capture": capture}
         if frame_dt is not None:  # one drawn frame of this many seconds, not whole frames
             message["frame_dt"] = frame_dt
+        asked = time.monotonic()
         self._send(message)
         reply = self._read()
+        self.wall_s += time.monotonic() - asked
         if reply.get("tick") != self.tick_number:
             raise BridgeError(f"The bridge answered tick {reply.get('tick')} to tick "
                               f"{self.tick_number}.")
