@@ -1002,6 +1002,11 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_narrative_review_narrative_review.py::test_verdict_needs_a_judge_who_compared_the_meaning
 - Test: tests/skills/test_narrative_review_narrative_review.py::test_sense_and_language_pass_only_at_three_whatever_the_floor
 - Test: tests/skills/test_narrative_review_narrative_review.py::test_no_measure_reads_the_words_of_one_language
+- Test: tests/skills/test_narrative_review_narrative_review.py::test_lines_nobody_would_say_go_back_when_they_are_many_and_are_told_when_few
+- Test: tests/skills/test_narrative_review_narrative_review.py::test_a_reason_to_talk_like_a_book_is_left_to_the_judge
+- Test: tests/skills/test_narrative_review_narrative_review.py::test_a_reply_may_wait_for_a_choice_of_an_earlier_scene
+- Test: tests/skills/test_narrative_review_narrative_review.py::test_one_scene_is_read_with_the_names_hidden
+- Test: tests/skills/test_narrative_review_narrative_review.py::test_no_name_is_hidden_before_two_people_were_heard
 - Test: tests/test_agents.py::test_the_cold_reader_is_told_nothing_of_the_run_and_can_open_little
 - Not tested: whether a reader finds every fault that a person would, in every language (D79)
 
@@ -1012,6 +1017,11 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_sense_before_style.py::test_no_writing_skill_quotes_a_line_to_imitate
 - Test: tests/skills/test_sense_before_style.py::test_a_style_bible_always_leaves_room_for_a_plain_line
 - Test: tests/skills/test_sense_before_style.py::test_the_blank_tables_never_reach_a_reader
+- Test: tests/skills/test_sense_before_style.py::test_the_step_another_skill_names_is_the_proofreading
+- Test: tests/skills/test_sense_before_style.py::test_the_tone_is_asked_open_and_barks_belong_to_any_game
+- Test: tests/skills/test_sense_before_style.py::test_a_small_game_knows_which_rows_of_a_voice_sheet_it_owes
+- Test: tests/skills/test_game_soul_check_soul.py::test_a_voice_sheet_may_name_the_words_nobody_says
+- Test: tests/skills/test_dialogue_writing_check_lines.py::test_only_a_speaker_of_the_table_is_a_name_before_a_colon
 - Test: tests/skills/test_worldbuilding_and_story_check_bible.py::test_a_story_nobody_could_tell_a_friend_is_refused
 - Test: tests/skills/test_game_soul_check_soul.py::test_the_notes_of_a_line_table_may_say_anything_plainly
 - Test: tests/skills/test_cold_gate.py::test_the_model_that_writes_or_judges_text_is_never_a_weak_one
