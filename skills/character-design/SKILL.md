@@ -45,13 +45,16 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Do you have concept art or reference images? | no, generate references for you to pick from (`create-game-assets`) / yes, I will share mine / no references, design from the story bible alone | *Always*, before step 1 |
-| What style should the characters have? | the `game.yaml` art style first, plus two that fit the pitch, each with an example game (e.g. stylised like *Team Fortress 2*, cute and round like *Kirby*, realistic) | *Always*, before step 2, unless recorded |
-| How should this character feel at first sight? | friendly and soft (round shapes) / strong and steady (square shapes) / dangerous or fast (pointed shapes) | before step 2 |
-| How do players tell teams or factions apart? | by colour over large areas / by shape and outfit / they do not need to (one side only) | before step 7, when the game has teams or factions |
-| Which silhouette do you like best? | the 2–3 thumbnails that read best at play size, each with one line on what it says | at step 3, after the thumbnails |
+| What style should the characters have? | the `game.yaml` art style first, plus two that fit the pitch, each with an example game (e.g. stylised like *Team Fortress 2*, cute and round like *Kirby*, realistic) | *Taste.* *Always*, before step 2, unless recorded |
+| How should this character feel at first sight? | friendly and soft (round shapes) / strong and steady (square shapes) / dangerous or fast (pointed shapes) | *Taste.* before step 2 |
+| How do players tell teams or factions apart? | by colour over large areas / by shape and outfit / they do not need to (one side only) | *Taste.* before step 7, when the game has teams or factions |
+| Which silhouette do you like best? | the 2–3 thumbnails that read best at play size, each with one line on what it says | *Taste.* at step 3, after the thumbnails |
 
 ## Workflow
 

@@ -48,13 +48,16 @@ font specimen, or colour swatches. People choose looks by seeing them.
 One-shot or phased run: ask none; take the option the brief or pillars imply, else the recommended
 one, and record it with `"auto": true`. A reviewer agent or a bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What style should the menus have? | themed to the world: frames, textures and colours from the game, like *Hades* / clean minimal: flat panels, lots of space, like *Celeste* / in the world: on objects and screens in the game, like *Dead Space* | *Always*, before step 2 (skip if `ui-hud-design` recorded it); show the reference board |
-| Which font pair should the game use? | three open-licence pairs that fit the mood, each shown as a rendered sample of the real menu words in every target language | *Always*, at step 3, with the font sample |
-| Which accent colour marks the selected button and key actions? | three accents from the game palette, each shown on the mock-up with its contrast ratio | before step 4, with swatches |
-| How lively should menus feel? | subtle: short fades and slides / lively: bouncy, stylish, like *Persona 5* / none: instant changes | before step 7, with a short capture or GIF when one exists |
-| What style should icons have? | outline: clean lines, easy to read small / filled: solid shapes, best at TV distance / illustrated: painted mini-pictures, more work | before step 6, when the game has an inventory, abilities or a map |
+| What style should the menus have? | themed to the world: frames, textures and colours from the game, like *Hades* / clean minimal: flat panels, lots of space, like *Celeste* / in the world: on objects and screens in the game, like *Dead Space* | *Taste.* *Always*, before step 2 (skip if `ui-hud-design` recorded it); show the reference board |
+| Which font pair should the game use? | three open-licence pairs that fit the mood, each shown as a rendered sample of the real menu words in every target language | *Taste.* *Always*, at step 3, with the font sample |
+| Which accent colour marks the selected button and key actions? | three accents from the game palette, each shown on the mock-up with its contrast ratio | *Taste.* before step 4, with swatches |
+| How lively should menus feel? | subtle: short fades and slides / lively: bouncy, stylish, like *Persona 5* / none: instant changes | *Taste.* before step 7, with a short capture or GIF when one exists |
+| What style should icons have? | outline: clean lines, easy to read small / filled: solid shapes, best at TV distance / illustrated: painted mini-pictures, more work | *Taste.* before step 6, when the game has an inventory, abilities or a map |
 
 ## Workflow
 

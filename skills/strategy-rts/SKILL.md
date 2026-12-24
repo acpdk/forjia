@@ -43,10 +43,13 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 imply, else the recommended one, record it with `"auto": true`, and let AI versus AI matches stand
 in for the person's playtests in step 9.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What is the game mostly about? | Army control and battles, small economy (tactics) / Economy and expansion feeding armies (classic RTS) / Empire management over many turns (4X) | *Always*, at step 1 |
-| How long is a match? | 15 to 25 minutes / Under 10 minutes / Hours with saves | *Always*, at step 1 |
+| What is the game mostly about? | Army control and battles, small economy (tactics) / Economy and expansion feeding armies (classic RTS) / Empire management over many turns (4X) | *Taste.* *Always*, at step 1 |
+| How long is a match? | 15 to 25 minutes / Under 10 minutes / Hours with saves | *Taste.* *Always*, at step 1 |
 
 ## Workflow
 

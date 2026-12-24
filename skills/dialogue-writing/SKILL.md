@@ -40,12 +40,15 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What tone should the characters speak in? | the bible's tone if it has one, else: serious / playful / dry | *Always*, before step 1, when the bible does not set the tone |
+| What tone should the characters speak in? | the bible's tone if it has one, else: serious / playful / dry | *Taste.* *Always*, before step 1, when the bible does not set the tone |
 | Will characters have recorded voices? | text only (cheapest; any change is free) / voice for key scenes only / fully voiced (cost per line and per language) | *Always*, before step 1 |
-| How should the player pick what to say? | short options showing what the hero will say and its tone / short labels for intent ("Lie", "Comfort") / no choices, linear conversations | before step 4, when the scene has choices |
-| How much do enemies and NPCs talk during play? | a few short barks per situation / none, sounds only / lots of chatter that reacts to the player (more writing and recording) | before step 5 |
+| How should the player pick what to say? | short options showing what the hero will say and its tone / short labels for intent ("Lie", "Comfort") / no choices, linear conversations | *Taste.* before step 4, when the scene has choices |
+| How much do enemies and NPCs talk during play? | a few short barks per situation / none, sounds only / lots of chatter that reacts to the player (more writing and recording) | *Taste.* before step 5 |
 
 ## Workflow
 

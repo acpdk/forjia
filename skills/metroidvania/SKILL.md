@@ -43,9 +43,12 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the re
 record it with `"auto": true`, and let the script and a bot following the ability order stand in
 for the person's run in step 9.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How free is the order of exploration? | Guided order with a few optional branches and secret skips (clear, still exploratory) / Open after the first abilities, many orders work / Strict order, linear with backtracking | *Always*, at step 1 |
+| How free is the order of exploration? | Guided order with a few optional branches and secret skips (clear, still exploratory) / Open after the first abilities, many orders work / Strict order, linear with backtracking | *Taste.* *Always*, at step 1 |
 
 ## Workflow
 

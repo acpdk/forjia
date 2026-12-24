@@ -42,9 +42,12 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the re
 record it with `"auto": true`, and have a bot driver run the test track in step 8 instead of a
 person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How should driving feel? | Arcade: grips hard, easy drifts, forgiving (most players) / Sim-cade: real weight transfer, assists on / Simulation: real tyre and drivetrain behaviour, assists optional | *Always*, at step 1 |
+| How should driving feel? | Arcade: grips hard, easy drifts, forgiving (most players) / Sim-cade: real weight transfer, assists on / Simulation: real tyre and drivetrain behaviour, assists optional | *Taste.* *Always*, at step 1 |
 
 ## Workflow
 

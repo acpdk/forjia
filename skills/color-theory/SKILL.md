@@ -47,12 +47,15 @@ else the recommended one, and record it with `"auto": true`. Any step that waits
 look at swatches, a second opinion) goes to a fresh reviewer agent instead (autonomy contract in
 `game-orchestrator`).
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How should the colours feel overall? | Restrained: mostly muted, one strong accent / Rich and saturated, like an illustrated book / Near monochrome with a single colour that matters | *Always*, before step 2 |
-| Which colour scheme? | Analogous with one complementary accent / Complementary pair (warm against cool) / Triadic, playful and bright | Before step 3, when the feeling card does not imply one |
-| Should colour change as the story moves? | Yes: each act or area has its own palette and the shift carries the story / Mostly one palette with small changes per area | Before step 6 for games with more than one area |
-| What colour means "go here" or "danger"? | One reserved accent for goals, another for danger / One accent for both, shapes tell them apart | Before step 5 |
+| How should the colours feel overall? | Restrained: mostly muted, one strong accent / Rich and saturated, like an illustrated book / Near monochrome with a single colour that matters | *Taste.* *Always*, before step 2 |
+| Which colour scheme? | Analogous with one complementary accent / Complementary pair (warm against cool) / Triadic, playful and bright | *Taste.* Before step 3, when the feeling card does not imply one |
+| Should colour change as the story moves? | Yes: each act or area has its own palette and the shift carries the story / Mostly one palette with small changes per area | *Taste.* Before step 6 for games with more than one area |
+| What colour means "go here" or "danger"? | One reserved accent for goals, another for danger / One accent for both, shapes tell them apart | *Taste.* Before step 5 |
 
 ## Workflow
 

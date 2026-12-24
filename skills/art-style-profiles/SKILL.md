@@ -51,9 +51,12 @@ these after the kickoff: the family comes from the brief, any other choice takes
 option and is recorded with `"auto": true`, and a review that waits on the person goes to a fresh
 reviewer agent.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| Which style family is closest? | the family that matches their words, with one trait sentence / the next closest family / a mix: name the base family and the one trait taken from another | *Always*, at the kickoff look card (`gamedev-start`), when the person's words do not name a family |
+| Which style family is closest? | the family that matches their words, with one trait sentence / the next closest family / a mix: name the base family and the one trait taken from another | *Taste.* *Always*, at the kickoff look card (`gamedev-start`), when the person's words do not name a family |
 | Do you have captures of the look you want? | yes: put three to eight in `docs/style-references/` and the target follows them / no: aim at the family's default target, written from its typical traits | At the kickoff look card, after the family is picked; in a one-shot run, use the folder when it holds images |
 | Free pixel art or a real console's limits? | free pixel art (`pixel-art`) / faithful 8 or 16-bit (`retro-console`) with one machine profile | When the person says "retro", "8-bit", "16-bit" or "like the old consoles" in 2D |
 | Realistic at this size is more than the run can finish: how to spend the effort? | the full realistic look in one or a few small, dense spaces (recommended) / the whole size with baked light and simpler materials, still realistic / another style, only if you prefer it | At step 2, when the family is `realistic` and the scope is jam or indie, or the player's device is weak; never because of the engine |

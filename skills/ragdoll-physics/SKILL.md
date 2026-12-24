@@ -38,9 +38,12 @@ secondary motion (`procedural-animation`); props, vehicles and solver settings i
 Decision cards (`decision-cards`). One-shot or phased run: ask none; take the recommended option,
 record it with `"auto": true`, and have a reviewer agent judge the drop captures of step 8.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How physical should characters be? | Ragdoll on death and big knockdowns only (stable, cheap) / Hit reactions blend partial ragdoll into animation / Fully powered ragdoll that tries to stand (wobbly, comic, costly) | *Always*, at step 1 |
+| How physical should characters be? | Ragdoll on death and big knockdowns only (stable, cheap) / Hit reactions blend partial ragdoll into animation / Fully powered ragdoll that tries to stand (wobbly, comic, costly) | *Taste.* *Always*, at step 1 |
 
 ## Workflow
 

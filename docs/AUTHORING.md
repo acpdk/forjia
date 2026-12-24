@@ -63,6 +63,9 @@ Use these sections in this order. Omit a section only when it cannot apply.
    run: ask none; take the option the brief or pillars imply, else the recommended one, and record
    it with `"auto": true`. A reviewer agent or a bot run stands in for the person." Add only what
    is different in this skill. The validator checks that the section mentions one-shot runs.
+   Start "Ask when" with *Taste* on a row about what the game looks, sounds or plays like, mark no
+   option of it as recommended, and add the *Taste* sentence of the other skills above the table:
+   the model then decides from the game, not from the order (`decision-cards`, Taste).
 5. `## Workflow`: numbered steps. Each step is an action, not an essay. Give the `forjia` command or
    the script path wherever one exists.
 6. `## Defaults`: concrete numbers and choices a professional would start from (timings, budgets,

@@ -36,7 +36,8 @@ else in the skill still applies. Every "one-shot run" in a skill means both mode
 ## Decisions
 
 - At a decision point: take the option the brief or the pillars already imply; otherwise the
-  recommended option. Append it to `.forjia/decisions.json` with `"auto": true` and the reason.
+  recommended option. A row marked *Taste* has none: decide it from the seed and the style bible,
+  as `decision-cards` explains. Append it to `.forjia/decisions.json` with `"auto": true` and the reason.
 - Never ask about a decision already in the log.
 - The final report lists every automatic decision so the person can change any of them later.
 

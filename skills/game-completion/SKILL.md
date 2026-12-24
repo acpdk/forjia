@@ -43,11 +43,14 @@ owes a small ending, not a missing one.
 Decision cards (`decision-cards`). One-shot or phased run: ask none; the kickoff already settled
 the deliverable; take the recommended option for the rest and record it with `"auto": true`.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | What do you want to have at the end? | a full game: it starts, grows and ends, at the size you chose / a demo: one part, polished, that closes by inviting to the rest / a tech demo: one technical thing shown working, with no story or levels / a prototype: a rough test of whether an idea works | *Always*, at step 1, unless the person's words settle it |
-| How should the game end? | the player wins a last challenge and sees what changed / the story closes on the answer to its first question / it has no end: each run closes with a result and a record | At step 3 |
-| The genre usually has a piece your idea does not need. What do I do with it? | replace it with something of your game that does the same job / build the usual one / drop it, if it is not core to the genre | At step 4 |
+| How should the game end? | the player wins a last challenge and sees what changed / the story closes on the answer to its first question / it has no end: each run closes with a result and a record | *Taste.* At step 3 |
+| The genre usually has a piece your idea does not need. What do I do with it? | replace it with something of your game that does the same job / build the usual one / drop it, if it is not core to the genre | *Taste.* At step 4 |
 
 ## Workflow
 

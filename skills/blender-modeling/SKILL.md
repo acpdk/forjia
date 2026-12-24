@@ -50,9 +50,12 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What shape style should the models have? | Follow the game's art style and references (keeps the set consistent) / Rounded and toy-like / Sharp and realistic | *Always*, before step 3, when no reference or concept exists; show a quick blockout of each |
+| What shape style should the models have? | Follow the game's art style and references (keeps the set consistent) / Rounded and toy-like / Sharp and realistic | *Taste.* *Always*, before step 3, when no reference or concept exists; show a quick blockout of each |
 | How detailed should this model be? | Background prop, 100–2k triangles (cheap, many on screen) / Hero prop, 2k–10k triangles (seen up close) | Before step 2, when `game.yaml` budgets do not settle it |
 | How many variations do you want? | A few seeded variations from one setup (rocks, trees, fences; varied at little cost) / One hand-shaped model / Many variations for a large world (more review time) | Before step 5, for rocks, trees, fences or debris |
 | How far can the player see this model? | Near and middle distance: LOD1 and LOD2 (recommended, every game) / Far, in open views: LOD1 to LOD3 (`--ratios 0.5,0.25,0.1`) | Before step 8, for scenery and big props |

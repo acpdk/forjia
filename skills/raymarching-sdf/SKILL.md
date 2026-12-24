@@ -46,10 +46,13 @@ One-shot or phased run: ask none; take the option the art direction implies, els
 one, and record it with `"auto": true`. A look at captures that waits on the person goes to a fresh
 reviewer agent (autonomy contract in `game-orchestrator`).
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | The effect is costly on weaker devices: what gives? | Lower resolution there, upscaled, same look / A simpler stand-in (cards, textures) on weak devices / Only on strong devices, off elsewhere | *Always*, at step 6, when a device's worst case fails the check |
-| How soft and detailed is the volume? | Soft and smooth, few steps / Detailed and wispy, more noise and steps / Stylised, banded to match the art style | Before step 3 |
+| How soft and detailed is the volume? | Soft and smooth, few steps / Detailed and wispy, more noise and steps / Stylised, banded to match the art style | *Taste.* Before step 3 |
 
 ## Workflow
 

@@ -43,10 +43,13 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What should players feel when they stop playing? | the one or two MDA aesthetics closest to the pitch first, from: Challenge (overcome something hard, like *Celeste*) / Discovery (explore and find secrets, like *Outer Wilds*) / Narrative (a story that moves them) / Expression (build and leave their mark, like *The Sims*) | *Always*, before step 1 |
-| What must this game never become? | never unfair (failure always has a clear cause) / never grindy (no repetition without new choices) / never cluttered (one clear thing to do at a time) | before step 3 |
+| What should players feel when they stop playing? | the one or two MDA aesthetics closest to the pitch first, from: Challenge (overcome something hard, like *Celeste*) / Discovery (explore and find secrets, like *Outer Wilds*) / Narrative (a story that moves them) / Expression (build and leave their mark, like *The Sims*) | *Taste.* *Always*, before step 1 |
+| What must this game never become? | never unfair (failure always has a clear cause) / never grindy (no repetition without new choices) / never cluttered (one clear thing to do at a time) | *Taste.* before step 3 |
 | How long is a typical play session? | short bursts of a few minutes / an evening session / long sittings of hours | before step 4, indie scope and above |
 | This feature serves no pillar. What do we do? | cut it (keeps the game focused) / keep it as "could", only if time is left / add a pillar for it (changes what the game is about) | at step 6, when a feature maps to no pillar |
 | Do these pillars and this loop describe your game? | yes, build on them (recommended once the checker passes) / change one pillar / rethink the feeling first | *Always*, at step 8 |

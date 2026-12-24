@@ -40,12 +40,15 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How should story scenes be told? | while playing: the player keeps control, the camera guides the eye / walk-and-talk: the player can move or look while it plays / cutscenes for big moments only | *Always*, before step 1 |
-| What mood should this scene have? | the mood the story beat calls for, plus two contrasting ones (e.g. tense / tender / triumphant) | before step 3 |
+| How should story scenes be told? | while playing: the player keeps control, the camera guides the eye / walk-and-talk: the player can move or look while it plays / cutscenes for big moments only | *Taste.* *Always*, before step 1 |
+| What mood should this scene have? | the mood the story beat calls for, plus two contrasting ones (e.g. tense / tender / triumphant) | *Taste.* before step 3 |
 | How long may this scene take? | as short as the beat allows / longer, a showcase moment for a key story beat | before step 5 |
-| Should scenes have black cinema bars? | no, keep the full screen and HUD visible / yes, during cutscenes only | before step 9, when the scene has no player control |
+| Should scenes have black cinema bars? | no, keep the full screen and HUD visible / yes, during cutscenes only | *Taste.* before step 9, when the scene has no player control |
 
 ## Workflow
 

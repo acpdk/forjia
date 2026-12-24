@@ -47,9 +47,12 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What should the main menu look like? | a simple list over the game's world, cheap and fast to load / full-screen art behind the menu, needs key art / in the world itself, like a book or radio you use (immersive, costs more, harder to read) | *Always*, before step 2 |
+| What should the main menu look like? | a simple list over the game's world, cheap and fast to load / full-screen art behind the menu, needs key art / in the world itself, like a book or radio you use (immersive, costs more, harder to read) | *Taste.* *Always*, before step 2 |
 | What is on the first menu? | Continue (when a save exists), New Game, Load, Settings, Extras, Quit / just Play and Settings (jam size) / a "press any button" title screen first, then the menu (console feel, one more press) | *Always*, before step 2 |
 | How do saves work for the player? | one auto save plus 3 slots / a single auto save, no slot screen / save anywhere, unlimited saves | before step 2, when `save-systems` has not decided |
 | What happens when the player pauses? | the world stops and the menu opens (single-player) / the menu opens but the game keeps running (required online) / no pause, only a quick menu (arcade and jam games) | *Always* when `multiplayer` is online or mixed, otherwise before step 4 |

@@ -50,11 +50,14 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How should moving and attacking feel? | Snappy and arcade (short wind-ups, fast control return, like *Celeste*) / Weighty and deliberate (longer wind-ups and follow-through, like *Dark Souls*) / Floaty (slow arcs, gentle landings) | *Always*, before step 2; ask for one or two games whose feel they like |
-| How fair and readable should enemy attacks be? | Clear long warnings (easy to read and dodge) / Shorter warnings for skilled players (harder, still answerable) / Mixed: weak enemies warn long, bosses vary | Before step 4, when enemies attack |
-| How exaggerated should the motion be? | Moderate, one level for the whole cast (believable but lively) / Strong, cartoony squash and stretch (like *Cuphead*) / Subtle and realistic | Before step 5; show one key pose at each level when cheap |
+| How should moving and attacking feel? | Snappy and arcade (short wind-ups, fast control return, like *Celeste*) / Weighty and deliberate (longer wind-ups and follow-through, like *Dark Souls*) / Floaty (slow arcs, gentle landings) | *Taste.* *Always*, before step 2; ask for one or two games whose feel they like |
+| How fair and readable should enemy attacks be? | Clear long warnings (easy to read and dodge) / Shorter warnings for skilled players (harder, still answerable) / Mixed: weak enemies warn long, bosses vary | *Taste.* Before step 4, when enemies attack |
+| How exaggerated should the motion be? | Moderate, one level for the whole cast (believable but lively) / Strong, cartoony squash and stretch (like *Cuphead*) / Subtle and realistic | *Taste.* Before step 5; show one key pose at each level when cheap |
 | How many animations for the first version? | Only the core loop actions (fastest to playable) / Full move list for each character (more polish, more time) | Before step 1, when `scope` is indie or larger |
 
 ## Workflow

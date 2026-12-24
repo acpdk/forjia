@@ -46,10 +46,13 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. The look is judged by a
 fresh reviewer and the soul guardian from captures, not by the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Where may the characters come from? | A CC0 base reworked to the bible when one fits (fastest; recoloured and reshaped so it is not a stock look) / Made for this game (Blender script or a changed generator spec, more work) | Before step 2, when the kickoff did not settle it (`free-assets` card); made for the game when the person asked for it |
-| How stylised are the characters? | What the style bible's family asks for / Simplified shapes and larger heads (reads at game distance, cheap) / Realistic (free scans, Blender, or the generator's realistic finish; more review) | Before step 3, when the art direction does not say |
+| How stylised are the characters? | What the style bible's family asks for / Simplified shapes and larger heads (reads at game distance, cheap) / Realistic (free scans, Blender, or the generator's realistic finish; more review) | *Taste.* Before step 3, when the art direction does not say |
 
 ## Workflow
 

@@ -1128,11 +1128,12 @@ def report_markdown(plan: dict, brief: dict, decisions: list, tokens: list | Non
                      f"{item.get('evidence', 'see docs/final-review.md')}")
     auto = [d for d in decisions if isinstance(d, dict) and d.get("auto") is True]
     lines += ["", "## Decisions taken without asking", "",
-              f"{len(auto)} decision(s) took the recommended option during the run. Say any of "
+              f"{len(auto)} decision(s) were taken during the run. Say any of "
               "them in your own words to change it.", ""]
     for entry in auto:
         lines.append(f"- {entry.get('question')} **{entry.get('choice')}** "
-                     f"({entry.get('skill')})")
+                     f"({entry.get('skill')})"
+                     + (f". Why: {entry['reason']}" if entry.get("reason") else ""))
     handoffs = [t for t in tasks if t["status"] == "handoff"]
     stops = [t for t in tasks if t.get("role") == "orchestrator"]
     if stops:

@@ -43,9 +43,12 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How should story scenes play? | mostly playable: characters talk while you walk or act, short cutscenes only for big moments / mostly cutscenes, short and skippable (more camera and animation work) / almost no scenes: the story is told by the world and short lines | *Always*, before step 2 |
+| How should story scenes play? | mostly playable: characters talk while you walk or act, short cutscenes only for big moments / mostly cutscenes, short and skippable (more camera and animation work) / almost no scenes: the story is told by the world and short lines | *Taste.* *Always*, before step 2 |
 | Can players skip story scenes? | yes, every scene, with a short recap where needed / yes, except the first time the ending plays / no (only for a very short game) | before step 3 |
 | A scene needs more time without control than the limit. What do we do? | split it with a playable beat (a walk, a choice, an action) / cut lines / keep it (only for the opening or the ending) | at step 6, when the check reports it |
 
