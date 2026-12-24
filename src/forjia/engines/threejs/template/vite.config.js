@@ -14,7 +14,12 @@ export function named(src, release) {
     if (!file.endsWith('.json') || file.startsWith('assets/')) continue;
     if (release && file.split('/').slice(0, -1).includes('test')) continue;
     files.add(src + file);
-    const scene = JSON.parse(readFileSync(src + file, 'utf8'));
+    let scene;
+    try {
+      scene = JSON.parse(readFileSync(src + file, 'utf8'));
+    } catch (error) {
+      throw new Error(`src/${file} is not valid JSON: ${error.message}`, { cause: error });
+    }
     const nodes = Array.isArray(scene?.nodes) ? scene.nodes : [];
     const scripts = Array.isArray(scene?.scripts) ? scene.scripts : [];
     for (const name of [...nodes.map((node) => node?.script), ...scripts].filter(Boolean)) {

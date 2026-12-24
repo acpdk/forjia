@@ -495,6 +495,17 @@ console.log(JSON.stringify(kept));
 
 
 @needs_node
+def test_a_broken_json_of_the_game_is_named_by_the_build(game):
+    (game / "src/look").mkdir()
+    (game / "src/look/colours.json").write_text('{"sky": }', encoding="utf-8")
+    code = "const { named } = await import(process.argv[1]); named(process.argv[2], false);"
+    done = subprocess.run(["node", "--input-type=module", "-e", code,
+                           (game / "vite.config.js").as_uri(), f"{(game / 'src').as_posix()}/"],
+                          capture_output=True, text=True, check=False)
+    assert done.returncode and "src/look/colours.json is not valid JSON" in done.stderr
+
+
+@needs_node
 def test_a_script_that_never_loads_is_named_in_the_log(game):
     runtime = (game / "src/forjia/runtime.js").read_text(encoding="utf-8")
     start = runtime.index("async function attachScript")
