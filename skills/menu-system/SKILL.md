@@ -53,21 +53,21 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | What should the main menu look like? | a simple list over the game's world, cheap and fast to load / full-screen art behind the menu, needs key art / in the world itself, like a book or radio you use (immersive, costs more, harder to read) | *Taste.* *Always*, before step 2 |
-| What is on the first menu? | Continue (when a save exists), New Game, Load, Settings, Extras, Quit / just Play and Settings (jam size) / a "press any button" title screen first, then the menu (console feel, one more press) | *Always*, before step 2 |
+| What is on the first menu? | everything the player can do from there, with going on with a saved game first / only starting and the settings, the rest one level down / a "press any button" title screen first, then the menu (one more press) | *Always*, before step 2 |
 | How do saves work for the player? | one auto save plus 3 slots / a single auto save, no slot screen / save anywhere, unlimited saves | before step 2, when `save-systems` has not decided |
 | What happens when the player pauses? | the world stops and the menu opens (single-player) / the menu opens but the game keeps running (required online) / no pause, only a quick menu (arcade and jam games) | *Always* when `multiplayer` is online or mixed, otherwise before step 4 |
 
 ## Workflow
 
-1. **List the screens** for the scope from [screens and flows](references/screens-and-flows.md):
-   boot and logos, legal notice if required, title, main menu, settings, pause, confirm, load
-   and save, game over or results, credits, loading.
+1. **List the screens** this game needs and what the player can want on each, from its rules, saves
+   and platforms; [screens and flows](references/screens-and-flows.md) says when a kind is needed.
 2. **Fix the main menu.** Ask the style, first-menu and saves cards. Continue goes first and
    takes the default focus when a save exists. Decide Quit per platform with
    [platform rules](references/platform-rules.md).
-3. **Write the flow spec.** Copy [the example](assets/menu-flow.json) to `docs/menu-flow.json`;
+3. **Write the flow spec.** Copy [the blank spec](assets/menu-flow.json) to `docs/menu-flow.json`;
    the format is in [the format guide](assets/menu-flow-format.md). For every screen: kind,
-   items in focus order, default focus, back target (`previous` pops the stack). Point every
+   items in focus order, default focus, back target (`previous` pops the stack). An item shown only
+   in some states has `when`; the default focus may then be a list, and the first item shown gets it. Point every
    quit, overwrite, delete, reset or discard at a confirm screen whose default focus is Cancel.
 4. **Set the pause rules.** Ask the pause card. Single-player: pause the world on Start/Esc,
    window focus loss and controller loss. Online: open the menu over the running game and set
@@ -110,8 +110,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Scope | What changes |
 |---|---|
-| jam | Main menu (Play, Quit), pause (Resume, Restart, Quit to menu), quit confirm, game over; gamepad focus everywhere; checker passes. |
-| indie | Full set with Continue, slots, credits, loading screen; glyph switching; captures per device; times to menu and gameplay measured. |
+| jam | The fewest screens the game can be played, paused and left with; focus everywhere; checker passes. |
+| indie | Every screen the game's saves, endings and loads need; glyph switching; captures per device; times to menu and gameplay measured. |
 | aa | Title screen with player and controller identification on console; controller-loss flow; per-platform Quit; automated focus test per screen. |
 | aaa | Platform certification pass per console (non-public rules checked by the team); online menus over live play; telemetry on menu drop-off and load times. |
 
@@ -153,7 +153,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
   (CommonUI), O3DE (LyShine) and CRYENGINE.
 - [Platform rules](references/platform-rules.md): read at steps 2, 4 and 8 for Quit, Back,
   pause, controller loss, loading limits and sizes per platform.
-- [Example flow spec](assets/menu-flow.json) and [format guide](assets/menu-flow-format.md):
+- [Blank flow spec](assets/menu-flow.json) and [format guide](assets/menu-flow-format.md):
   copy and fill at step 3.
 - `scripts/check_menu_flow.py`: run at step 5 and after every menu change. `--help`, `--json`,
   `--max-presses N`; exit 0 pass, 1 problems, 2 bad input.

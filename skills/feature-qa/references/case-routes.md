@@ -15,6 +15,9 @@ A case route is a `playthrough-bot` route in `docs/qa/cases/<case id>.json`. Val
 - At least one key checked before the first input has a different value after the last input.
   A steady case (`undo.*`, `flow.rapid-input`) instead checks one key with the same value before
   and after.
+- A case with a `state` (an item shown only then, or the focus it changes) expects those keys before
+  its last input: `{"expect": {"save.exists": true}}`. No step sets state, so the route plays until
+  the game is in it, and the hooks report each key as true or false.
 - Leave `controls.move` out when the route never walks (`go`, `talk`, `explore`): the bot then
   skips calibration and needs no `player.position`, so menus can be tested.
 - On a phone (browser games) the controls are `touch:<item or target id>`: one `press` on the item
@@ -28,7 +31,7 @@ A case route is a `playthrough-bot` route in `docs/qa/cases/<case id>.json`. Val
 | Kind | Start | Steps |
 |---|---|---|
 | `screen` (menu) | the main scene | reach the screen from its parent; `wait` `ui.screen` and `ui.focus` (the default focus); `press` back; `wait` the back target |
-| `screen` (splash, legal, loading) | the main scene | `expect` the screen; `wait` its `auto_next` screen; a second route presses accept on it and expects the same next screen |
+| `screen` (splash, legal, loading) | the main scene | `expect` the screen; `wait` its `auto_next` screen; a second route presses accept on it and expects the same next screen. An item on it (try again after a load that failed) has its own cases |
 | `item` | the main scene | reach the screen; `press` down/up until `expect` `ui.focus` names the item; `press` accept; `wait` the opened screen (or the item's effect) |
 | `item` on `gameplay` | a level start | play until the event (pause button, death, level end); `wait` the screen it opens |
 | `undo` | the main scene | `expect` the state the action would change (a save slot, a setting); open the confirm; `press` cancel; `press` back; `expect` the same state |
@@ -82,4 +85,5 @@ stops.
 | `game.paused` | true while the simulation is stopped |
 | `settings.<name>` | each setting's current value, e.g. `settings.music_volume` |
 | `save.<slot>` | a short summary of each save slot (level and time), for `undo` and continue |
+| `<key of a when>` | true or false, for every key an item's `when` names in `docs/menu-flow.json`, on every screen |
 | `app.quit_requested` | true once quit was confirmed; in a bot run the game waits instead of closing |

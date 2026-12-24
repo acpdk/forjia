@@ -24,9 +24,9 @@ was used: the run cannot pass).
 Menu and flow keys for the test cases of `feature-qa`, read on every screen (put the hooks in
 an autoload or the main scene, not only in a level): `ui.screen` (the screen id of
 `docs/menu-flow.json`, `gameplay` while playing), `ui.focus` (the focused item id),
-`game.paused`, `settings.<name>` per setting, `save.<slot>` per save slot, and
-`app.quit_requested` (true once quit is confirmed; in a bot run the game waits instead of
-closing). A route that never walks leaves out `controls.move`; the bot then skips calibration
+`game.paused`, `settings.<name>` per setting, `save.<slot>` per save slot, every key an item's
+`when` names in `docs/menu-flow.json`, and `app.quit_requested` (true once quit is confirmed; in a
+bot run the game waits instead of closing). A route that never walks leaves out `controls.move`; the bot then skips calibration
 and needs no `player.position`.
 
 Events the game logs for the writing checks (`narrative-review play`), when the game has

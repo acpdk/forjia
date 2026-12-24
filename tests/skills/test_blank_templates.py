@@ -23,6 +23,7 @@ BLANKS = {
     "fun-review/assets/review.json": ("fun-review/scripts/fun_review.py", "verdict"),
     "game-completion/assets/completion.json": ("game-completion/scripts/check_completion.py",
                                                "contract"),
+    "menu-system/assets/menu-flow.json": ("menu-system/scripts/check_menu_flow.py",),
     "game-soul/assets/obvious.json": ("game-soul/scripts/check_soul.py", "obvious"),
     "game-soul/assets/ideas.json": ("game-soul/scripts/ideas.py", "check"),
 }

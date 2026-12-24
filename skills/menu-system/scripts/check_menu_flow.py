@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Check a menu flow spec: reachability, back targets, focus, confirms and presses to play.
 
-Reads the JSON spec described in assets/menu-flow-format.md (example: assets/menu-flow.json)
+Reads the JSON spec described in assets/menu-flow-format.md (blank: assets/menu-flow.json)
 and checks that:
 - a main menu and a gameplay screen exist, and every target names a real screen;
 - every screen is reachable from the boot screen;
 - every screen that is not a root (boot, splash, legal, loading, title, main_menu, gameplay)
   has a back target ("previous" pops the screen stack), and no screen is a dead end: the
   main menu can be reached from every screen;
-- every screen with items has a default focus that names one of its items;
+- every screen with items has a default focus that names one of its items, and an item of it is
+  shown in every state that shows any (items with `when`);
 - destructive actions (quit, overwrite or delete a save, discard changes, reset) open a
   confirm screen first, and a confirm screen never focuses its destructive item by default;
 - the gameplay screen is reachable within N button presses from boot (auto steps cost 0);
@@ -25,6 +26,7 @@ import json
 import sys
 import traceback
 from collections import deque
+from itertools import product
 from pathlib import Path
 
 # Windows consoles default to a legacy code page; screen labels may be in any language.
@@ -40,6 +42,7 @@ AUTO_KINDS = {"boot", "splash", "legal", "loading"}
 DESTRUCTIVE = {"quit", "quit_to_menu", "overwrite_save", "delete_save", "discard_changes",
                "reset_settings", "new_game_overwrite", "abandon_run"}
 DEFAULT_MAX_PRESSES = 3
+MAX_CONDITIONS = 10  # yes/no state keys on one screen: 1024 combinations are checked at once
 PREVIOUS = "previous"  # pop the screen stack: return to whichever screen opened this one
 
 
@@ -76,9 +79,43 @@ def load(path: Path) -> dict:
                 isinstance(i, dict) and isinstance(i.get("id"), str) for i in items):
             raise InputError(f"Screen '{screen['id']}': 'items' must be a list of objects "
                              "with a string 'id'.")
+        for item in items:
+            when = item.get("when", {"": True})
+            if not isinstance(when, dict) or not when or \
+                    not all(isinstance(v, bool) for v in when.values()):
+                raise InputError(f"Screen '{screen['id']}': item '{item['id']}': 'when' must be an "
+                                 "object of state keys with true or false.")
+        if len(conditions(items)) > MAX_CONDITIONS:
+            raise InputError(f"Screen '{screen['id']}': more than {MAX_CONDITIONS} state keys in "
+                             "'when'.")
+        if not all(isinstance(i, str) for i in focus_order(screen)):
+            raise InputError(f"Screen '{screen['id']}': 'default_focus' must be an item id or a "
+                             "list of item ids.")
     if not isinstance(spec.get("platforms", []), list):
         raise InputError("'platforms' must be a list of strings.")
     return spec
+
+
+def focus_order(screen: dict) -> list:
+    """The items that may get the default focus: the first one shown does."""
+    focus = screen.get("default_focus")
+    return focus if isinstance(focus, list) else [] if focus is None else [focus]
+
+
+def conditions(items: list[dict]) -> list[str]:
+    return sorted({key for item in items for key in item.get("when", {})})
+
+
+def without_focus(items: list[dict], order: list[str]) -> dict | None:
+    """A state that shows items and focuses none, or None when there is no such state."""
+    keys = conditions(items)
+    for values in product((True, False), repeat=len(keys)):
+        state = dict(zip(keys, values))
+        shown = {i["id"] for i in items
+                 if all(state[k] == v for k, v in i.get("when", {}).items())}
+        if shown and not shown & set(order):
+            return state
+    return None
 
 
 def raw_edges(screen: dict) -> list[tuple[str, int, str]]:
@@ -213,19 +250,23 @@ def check(spec: dict, max_presses: int | None) -> tuple[list[str], list[str], di
         if not edges(sid):
             problems.append(f"screen '{sid}' is a dead end: no item, back or auto_next leaves it")
         if items and kind != "gameplay":
-            focus = screen.get("default_focus")
-            if focus is None:
+            order = focus_order(screen)
+            unknown = [i for i in order if i not in item_ids]
+            if not order:
                 problems.append(f"screen '{sid}' has items but no default_focus: a gamepad "
                                 "player sees nothing selected")
-            elif focus not in item_ids:
-                problems.append(f"screen '{sid}': default_focus '{focus}' is not one of its "
+            elif unknown:
+                problems.append(f"screen '{sid}': default_focus '{unknown[0]}' is not one of its "
                                 f"items ({', '.join(item_ids)})")
+            elif (state := without_focus(items, order)) is not None:
+                problems.append(f"screen '{sid}': with {json.dumps(state)} no item of "
+                                "default_focus is shown; add one that is to the list")
         for item in items:
             action = item.get("action")
             if action not in DESTRUCTIVE:
                 continue
             if kind == "confirm":
-                if screen.get("default_focus") == item["id"]:
+                if item["id"] in focus_order(screen):
                     problems.append(f"confirm '{sid}' focuses its destructive item "
                                     f"'{item['id']}' by default; focus the safe choice")
                 continue
@@ -239,7 +280,7 @@ def check(spec: dict, max_presses: int | None) -> tuple[list[str], list[str], di
                             "keep playing, so open the menu over a running game")
         if kind == "main_menu":
             cont = next((i["id"] for i in items if i.get("action") == "continue"), None)
-            if cont and screen.get("default_focus") != cont:
+            if cont and focus_order(screen)[:1] != [cont]:
                 warnings.append(f"main menu '{sid}': focus '{cont}' by default when a save "
                                 "exists")
         for item in items:

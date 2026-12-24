@@ -10,7 +10,7 @@ DESIGN = Path(__file__).resolve().parents[1] / "fixtures/design"
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "skills/feature-qa/scripts/qa_cases.py"
 MECHANICS = DESIGN / "mechanics-sheet.json"
-MENUS = ROOT / "skills/menu-system/assets/menu-flow.json"
+MENUS = DESIGN / "menu-flow.json"
 EXAMPLE = json.loads((ROOT / "skills/feature-qa/assets/case-route.json").read_text("utf-8"))
 
 
@@ -61,7 +61,7 @@ def test_plan_has_a_case_for_every_mechanic_screen_item_and_flow(tmp_path):
         assert f"mech.{mech['id']}" in ids
         assert (f"limit.{mech['id']}" in ids) == bool(mech.get("core"))
     for screen in flow["screens"]:
-        if screen["kind"] != "gameplay":
+        if screen["kind"] != "gameplay" and screen["id"] != "main_menu":  # two focuses, two cases
             assert f"screen.{screen['id']}" in ids
         for item in screen.get("items", []):
             assert f"item.{screen['id']}.{item['id']}" in ids
@@ -190,3 +190,49 @@ def test_a_playable_delivery_leaves_only_the_finer_cases_for_later(tmp_path):
     code, out = run(tmp_path, "check", "docs/qa/test-plan.json")
     assert code == 1 and out["data"]["later"] == []
     assert len(out["data"]["problems"]) == len(plan["cases"])
+
+
+def test_items_shown_in_some_states_get_their_case_in_that_state(tmp_path):
+    flow = json.loads(MENUS.read_text("utf-8"))
+    loading = next(s for s in flow["screens"] if s["id"] == "loading")
+    loading.update(default_focus="retry", items=[
+        {"id": "retry", "label": "Try again", "to": "loading", "when": {"load.failed": True}}])
+    menus = tmp_path / "menu-flow.json"
+    menus.write_text(json.dumps(flow), encoding="utf-8")
+    cases = {c["id"]: c for c in make_plan(tmp_path, menus=menus)["cases"]}
+    menu = next(s for s in flow["screens"] if s["id"] == "main_menu")
+    menu["items"][3]["when"] = {"save.exists": True}
+    menus.write_text(json.dumps(flow), encoding="utf-8")
+    code, out = run(tmp_path, "plan", "--mechanics", MECHANICS, "--menus", menus, "--check")
+    assert code == 1 and out["data"]["changed"] == ["item.main_menu.settings"]
+    saved, failed = {"save.exists": True}, {"load.failed": True}
+    assert "screen.main_menu" not in cases
+    for cid, state, focus in (
+            ("screen.main_menu.continue", saved, "continue"),
+            ("screen.main_menu.new_game", {"save.exists": False}, "new_game"),
+            ("item.main_menu.continue", saved, None), ("item.main_menu.settings", None, None),
+            ("screen.loading.retry", failed, "retry"), ("item.loading.retry", failed, None)):
+        assert (cases[cid].get("state"), cases[cid].get("focus")) == (state, focus), cid
+    assert "by itself" in cases["screen.loading"]["check"]
+    assert cases["item.main_menu.continue"]["check"].startswith("With save.exists true: ")
+
+    case = cases["screen.main_menu.continue"]
+    plan = single_case_plan(tmp_path, case)
+    steps = [{"expect": {"ui.screen": "gameplay"}}, {"press": "back"},
+             {"wait": {"ui.screen": "main_menu", "ui.focus": "continue"}}]
+    route = {"level": "qa." + case["id"], "start": "main", "goal_at": "end",
+             "goal": {"ui.screen": "main_menu"}, "steps": steps}
+    write_route(tmp_path, case["id"], route)
+    code, out = run(tmp_path, "check", plan, "--routes-only")
+    assert code == 1 and '"save.exists": true' in out["data"]["problems"][0]
+    steps[2]["wait"]["save.exists"] = True
+    write_route(tmp_path, case["id"], route)
+    assert run(tmp_path, "check", plan, "--routes-only")[0] == 0
+
+
+def test_the_flow_cases_name_nothing_a_game_may_not_have(tmp_path):
+    told = " ".join(c["check"].split("At its limits")[-1] for c in make_plan(tmp_path)["cases"]
+                    if c["kind"] in ("flow", "limit")).lower()
+    for word in ("death", "dead", "enem", "health", "level", "inventory", "quest", "score",
+                 "dialogue", "pickup"):
+        assert word not in told, word

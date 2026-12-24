@@ -6,19 +6,23 @@ focus rules; input devices; menu style options; writing the flow spec.
 
 ## The screen set
 
-| Screen | Kind in the spec | Jam | Indie | AA/AAA |
-|---|---|---|---|---|
-| Boot / splash | `boot`, `splash` | engine splash only | studio logo, skippable | publisher and middleware logos, skippable after first run |
-| Legal / health notice | `legal` | none | if the platform or rating needs it | per platform and region |
-| Title ("press any button") | `title` | skip it | optional | common on console: it identifies the player and controller |
-| Main menu | `main_menu` | Play, Quit | Continue, New Game, Load, Settings, Extras, Quit | plus online, store, news |
-| Settings | `settings` | volume, fullscreen | full set (`settings-and-options`) | per platform |
-| Pause | `pause` | Resume, Restart, Quit to menu | plus Settings, Load | plus online status, help |
-| Confirm | `confirm` | quit only | every destructive action | same, with what is lost spelled out |
-| Load / save slots | `load`, `save` | none (auto save) | auto + manual slots | cloud sync state per slot |
-| Game over / results | `game_over`, `results` | Retry, Menu | stats, Retry, Menu | rewards, share, next |
-| Credits | `credits` | text list | scrolling, skippable | from the credits database, legal lines |
-| Loading | `loading` | none or a fade | tip, progress | background streaming, hidden loads |
+Which screens this game has and what each one holds come from its own rules, saves and platforms,
+never from a list: for each screen write what the player can want to do there, and give each
+want one item. The table says only when a kind is needed and what must be possible on it.
+
+| Screen | Kind in the spec | Needed when | What the player must be able to do there |
+|---|---|---|---|
+| Boot / splash | `boot`, `splash` | the engine or a licence shows one | wait, or skip what may be skipped |
+| Legal / health notice | `legal` | the platform or rating asks for it | read it |
+| Title ("press any button") | `title` | the platform must identify the player and controller | press the button that names the active device |
+| Main menu | `main_menu` | always | start playing, reach the settings, leave where the platform allows it |
+| Settings | `settings` | always | change what `settings-and-options` lists for the game |
+| Pause | `pause` | play can be interrupted | go on, reach the settings, leave the session |
+| Confirm | `confirm` | an action loses something | back out without losing it |
+| Load / save slots | `load`, `save` | the player manages saves | tell the slots apart, choose, delete |
+| Game over / results | `game_over`, `results` | an attempt or a level closes on a screen | see what happened, go on |
+| Credits | `credits` | always (`release-checklist` needs them) | speed them up, leave |
+| Loading | `loading` | a load is long enough to see | know that it advances; try again or leave when it can fail |
 
 ## Boot and legal
 
@@ -33,8 +37,8 @@ focus rules; input devices; menu style options; writing the flow spec.
 - **Continue first** when a save exists, focused by default; it loads the most recent save.
   The Game Accessibility Guidelines (basic) ask that the game can be started without several
   levels of menus.
-- Order the rest by frequency: Continue, New Game, Load, Settings, Extras (credits, gallery),
-  Quit. Apple's menu guidance also says to list frequent items first.
+- Order the rest by how often a player of this game needs each. Apple's menu guidance also says to
+  list frequent items first.
 - New Game when a save exists: ask which slot, or confirm the overwrite of the single save.
 - Quit: only where the platform allows it (see the platform rules reference); always confirm.
 - Settings must be reachable from the first menu (XAG 112: settings reachable from first launch).
@@ -45,9 +49,8 @@ focus rules; input devices; menu style options; writing the flow spec.
 ## Pause
 
 - Opens with Start/Options/Menu on gamepad and Escape on keyboard; the same button closes it.
-- Default focus: Resume. Back = Resume.
-- Items: Resume, Settings, (Load), Restart checkpoint (confirm), Quit to Main Menu (confirm,
-  saying what progress is lost).
+- Default focus: the item that goes on playing. Back does the same.
+- An item that throws progress away (restart, leave) opens a confirm that says what is lost.
 - Open pause automatically when the window loses focus or the controller disconnects in
   single-player. Microsoft's controller-loss guidance: pause and ask the player to reconnect.
 - **Online games cannot pause the world.** The menu opens over the running game, the
@@ -86,13 +89,13 @@ Use one confirm screen type for every destructive action:
 
 ## Game over and results
 
-- Default focus: Retry (or Continue from checkpoint).
-- Show why the run ended in one line, then stats.
+- Default focus: the item that goes on (a new attempt, the next part).
+- Show why it ended before anything else.
 - Back goes to the main menu only if nothing is lost; otherwise confirm.
 
 ## Credits
 
-- Reachable from Extras and after the ending.
+- Reachable from a menu and after the ending.
 - Auto-scroll; let the player speed up (hold) and leave (Back) at any time.
 - Credits text comes from the project's credits file, localised like any other string.
 
@@ -149,7 +152,8 @@ Diegetic menus still need a flat fallback for settings and accessibility.
 
 ## Writing the flow spec
 
-1. List screens from the table at the top for the chosen scope.
-2. For each screen: kind, items in focus order, default focus, back target.
+1. List the screens this game needs (table at the top) and what the player can want on each.
+2. For each screen: kind, items in focus order, default focus, back target. An item shown only in
+   some states says so in `when`, and `default_focus` is then a list.
 3. Point every destructive item at a confirm screen.
 4. Run the checker; fix until it passes; note presses to gameplay in the review.

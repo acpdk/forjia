@@ -67,7 +67,8 @@ fix task (autonomy contract in `game-orchestrator`).
    `level` is `qa.<case id>`, `goal_at` is `"end"`, `start` is the game's main scene for menu
    and flow cases and any scene that holds the mechanic for mechanic cases. The steps check the
    state, press the controls, then check the state again: read the case's `check` and turn each
-   number and screen in it into an `expect` or `wait`. `forjia play validate docs/qa/cases/*.json`,
+   number and screen in it into an `expect` or `wait`; a case with a `state` first plays until the
+   game is in it (no step sets state) and expects it. `forjia play validate docs/qa/cases/*.json`,
    then `python scripts/qa_cases.py check docs/qa/test-plan.json --routes-only`: it refuses a
    route that checks nothing before or after its input, or whose input changes nothing it checks.
 4. **Play every case once.** In a first, playable delivery (`delivery: playable` in
@@ -142,7 +143,7 @@ fix task (autonomy contract in `game-orchestrator`).
 | QA takes longer than building the game | One case played, read and fixed at a time, or the whole plan replayed after each fix | One command for all the cases, all the causes fixed together, then `--pending` |
 | The worker writes a second test script (Playwright, Node) beside the cases | It wants more proof | The bot already plays, captures and measures; nothing else counts in the delivery gate |
 | An old run passes a changed route | Runs were matched by name only | `check` compares the played `route.json` with the current route and asks for a new run |
-| Retry starts with the player dead or still moving | State and held input not reset on retry | `flow.game-over-retry` expects full health and a still player after Retry |
+| Retry starts with the player dead or still moving | State and held input not reset on retry | `flow.game-over-retry` expects the state an attempt begins with, and no input held |
 | QA "passed" in 1 s with goals like `scored` or `audioOK` | The worker wrote its own check and its own goals instead of this plan | Only the plan generated from the design files counts; the delivery gate ignores any other pass file |
 | The worker changed the expectation to make a case pass | Testing what the game does instead of what the design says | The expectation comes from the case's `check`; a reviewer returns any edit that weakens it |
 
