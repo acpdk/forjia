@@ -138,7 +138,9 @@ about 200 KB each even when idle.
 ## Gotchas
 
 - **3D sound does not pan or fade** → stereo file → mono (the plan flags it).
-- **Gap at the music loop** → MP3 encoder padding, or a render tail → OGG/WAV, `loop_check.py`.
+- **Gap at the music loop** → MP3 encoder padding, or a render tail → OGG/WAV; where only
+  MP3 plays, give the engine loop points inside the file and prove them with `loop_check.py
+  --loop-start S --loop-end S`.
 - **First play hitches** → long file decompressed on load, or not preloaded → stream long
   files, preload short frequent ones.
 - **Audio memory huge on mobile** → everything Decompress On Load → Compressed In Memory for

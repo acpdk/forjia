@@ -4,6 +4,9 @@
 Usage:
   python loop_check.py LOOP.wav [--bpm 120 --bars 8 --beats-per-bar 4] [--json]
   python loop_check.py LOOP.ogg ...      (non-WAV files are decoded with ffmpeg if installed)
+  python loop_check.py LOOP.mp3 --loop-start 0.05 --loop-end 16.05 ...
+                    (only what plays between the loop points the engine uses, in seconds: an MP3
+                    encoder adds silence at both ends, so the whole file never loops clean)
 
 Checks: the jump between the last and first sample (a click at the seam), the length against
 bars x beats x 60 / bpm (one sample of rounding allowed, then reported in ms), trailing
@@ -107,6 +110,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--bpm", type=float)
     parser.add_argument("--bars", type=float)
     parser.add_argument("--beats-per-bar", type=float, default=4.0)
+    parser.add_argument("--loop-start", type=float, default=0.0,
+                        help="where the engine starts the loop, in seconds")
+    parser.add_argument("--loop-end", type=float,
+                        help="where the engine jumps back, in seconds (default: the end)")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     source = Path(args.file)
@@ -124,6 +131,13 @@ def main(argv: list[str] | None = None) -> int:
     if not frames:
         print("The file has no audio.", file=sys.stderr)
         return 2
+    start = round(args.loop_start * rate)
+    end = len(frames) if args.loop_end is None else round(args.loop_end * rate)
+    if not 0 <= start < end <= len(frames):
+        print(f"The loop points must be inside the file ({len(frames) / rate:.3f} s), the start "
+              "before the end.", file=sys.stderr)
+        return 2
+    frames = frames[start:end]
     report = {"file": str(source), **analyse(frames, rate, args.bpm, args.bars,
                                              args.beats_per_bar)}
     if args.json:

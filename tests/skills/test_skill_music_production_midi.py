@@ -135,7 +135,8 @@ def test_a_wrong_instrument_or_room_is_refused(tmp_path):
 
 FAKE_FLUIDSYNTH = """#!/usr/bin/env python3
 # Writes 5 s of a loud stereo tone, longer than the song, as the real one does with its reverb.
-import array, sys, wave
+import array, pathlib, sys, wave
+pathlib.Path(sys.argv[0]).with_name("asked").write_text(" ".join(sys.argv))
 with wave.open(sys.argv[sys.argv.index("-F") + 1], "wb") as out:
     out.setnchannels(2); out.setsampwidth(2); out.setframerate(44100)
     out.writeframes(array.array("h", [20000, -20000] * (5 * 44100)).tobytes())
@@ -154,6 +155,10 @@ def test_a_fluidsynth_loop_wraps_its_tail_like_the_built_in_one(tmp_path):
                        "--stems", tmp_path / "stems", "--soundfont", tmp_path / "x.sf2",
                        "--synth", "fluidsynth", env=env)
     assert code == 0, report
+    assert " -R 0 " not in (tools / "asked").read_text(encoding="utf-8")
+    assert run(song(tmp_path, room="none"), "--out", tmp_path / "d.mid", "--render",
+               tmp_path / "d.wav", "--soundfont", tmp_path / "x.sf2", env=env)[0] == 0
+    assert " -R 0 -C 0 " in (tools / "asked").read_text(encoding="utf-8")
     for name in ("s.wav", "stems/lead.wav"):  # one scale, so the balance of the stems stays
         with wave.open(str(tmp_path / name), "rb") as audio:
             assert audio.getnframes() == 4 * 44100  # 2 bars at 120 BPM, exactly
@@ -187,3 +192,15 @@ def test_no_two_general_midi_programs_sound_the_same():
         for other, before in heard.setdefault(name, {}).items():
             assert math.dist(found, before) > 0.1, (name, other, program)
         heard[name][program] = found
+
+
+def test_an_instrument_nobody_can_hear_is_named(tmp_path):
+    notes = [[0, 2, "C4", 100], [2, 2, "E4", 100]]
+    path = song(tmp_path, bars=1, tracks=[
+        {"name": "lead", "program": 80, "channel": 0, "notes": notes},
+        {"name": "bass", "program": 33, "channel": 1, "gain": 0.02, "notes": notes}])
+    code, report = run(path, "--out", tmp_path / "s.mid", "--render", tmp_path / "s.wav",
+                       "--stems", tmp_path / "stems", "--synth", "builtin")
+    under = report["data"]["under_mix_db"]
+    assert code == 0 and under["lead"] < 3 and under["bass"] > 24, report
+    assert [w.split()[0] for w in report["warnings"]] == ["bass"], report

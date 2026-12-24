@@ -59,3 +59,13 @@ def test_seam_jump_detected(tmp_path):
 
 def test_missing_file(tmp_path):
     assert run(tmp_path / "none.wav")[0] == 2
+
+
+def test_a_padded_file_is_judged_between_the_loop_points_of_the_engine(tmp_path):
+    tone = [0.4 * math.sin(2 * math.pi * 100 * i / RATE) for i in range(2 * RATE)]
+    write(tmp_path / "a.wav", [0.0] * 800 + tone + [0.0] * 800)
+    asked = (tmp_path / "a.wav", "--bpm", "120", "--bars", "1")
+    assert run(*asked)[0] == 1
+    done = run(*asked, "--loop-start", "0.1", "--loop-end", "2.1")
+    assert done[0] == 0, done
+    assert run(*asked, "--loop-start", "2", "--loop-end", "9")[0] == 2

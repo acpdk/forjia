@@ -81,7 +81,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    `instrument` (`pad`, `strings`, `epiano`, `synthbass`...), `pan`, `echo` and `reverb`, and the
    song's `room`.
 5. **Render stems** when layering: add `--stems music/render/level1_stems/` (one WAV per track,
-   same length as the mix); LMMS: `lmms rendertracks ...` (the output folder must exist).
+   same length as the mix, and a warning for an instrument too low to be heard); LMMS:
+   `lmms rendertracks ...` (the output folder must exist).
 6. **Check every loop and stem.**
    `python skills/music-production/scripts/loop_check.py music/render/level1_loop.wav --bpm 120 --bars 16`.
    Fix seam jumps (crossfade end into start, cut on zero crossings) and length errors (song

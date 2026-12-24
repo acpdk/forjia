@@ -18,15 +18,17 @@ other off). For the built-in instruments a song may add "sound" (studio or chip)
 room, hall, cathedral), and a track "instrument" (a voice of synth_voices.py, such as pad,
 strings, epiano, synthbass), "pan" -1 to 1, "gain", "reverb" 0 to 1 and "echo" 0 to 0.9.
 --render runs `fluidsynth -ni -F WAV -r 44100 SOUNDFONT MIDI`; with `bars` set, both renders last
-exactly those bars and the tails that ring past them start the loop. Without
---soundfont it looks for FORJIA_SOUNDFONT and the usual system SoundFont paths. --synth builtin
-renders with the instruments of synth_voices.py: a stereo studio set, or with --sound chip (or
-"sound": "chip" in the song) the pulse, triangle and noise of an 8-bit console. A run never ends
-without music because FluidSynth or a SoundFont is missing: `auto` (the default) uses FluidSynth
-when both are found and the built-in instruments otherwise, and says so in `warnings`; chip music
-always uses the built-in ones, because no SoundFont sounds like the hardware. --stems also
-renders each track alone to DIR/<track>.wav; with `bars` set, every track ends on the loop end, so
-stems and the mix have the same length. Prints one JSON object.
+exactly those bars and the tails that ring past them start the loop. With "room": "none" in the
+song the FluidSynth render has no reverb and no chorus either. Without --soundfont it looks for
+FORJIA_SOUNDFONT and the usual system SoundFont paths. --synth builtin renders with the instruments
+of synth_voices.py: a stereo studio set, or with --sound chip (or "sound": "chip" in the song) the
+pulse, triangle and noise of an 8-bit console. A run never ends without music because FluidSynth or
+a SoundFont is missing: `auto` (the default) uses FluidSynth when both are found and the built-in
+instruments otherwise, and says so in `warnings`; chip music always uses the built-in ones, because
+no SoundFont sounds like the hardware. --stems also renders each track alone to DIR/<track>.wav;
+with `bars` set, every track ends on the loop end, so stems and the mix have the same length;
+`under_mix_db` says how far each track stays under the mix where it is loudest, with a warning for
+one that is too low to be heard. Prints one JSON object.
 Exit codes: 0 ok, 1 a check or the render failed, 2 bad input, 3 `--synth fluidsynth` and
 fluidsynth or the soundfont not found. Python 3.10+, standard library only.
 """
@@ -36,6 +38,7 @@ from __future__ import annotations
 import argparse
 import array
 import json
+import math
 import os
 import re
 import shutil
@@ -53,6 +56,8 @@ NAMES = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 NOTE_RE = re.compile(r"^([A-Ga-g])([#b]?)(-?\d)$")
 RENDER_TIMEOUT_S = 600
 RATE = 44100  # Hz, the same rate as the FluidSynth render
+WINDOW_S = 0.4  # the EBU R 128 momentary window
+UNHEARD_DB = 24  # a part this far under the mix at its loudest is masked; common practice
 PEAK = 0.89  # about -1 dBFS sample peak after the built-in render; common practice
 SOUNDFONTS = ("/usr/share/sounds/sf2/FluidR3_GM.sf2", "/usr/share/soundfonts/FluidR3_GM.sf2",
               "/usr/share/sounds/sf2/default-GM.sf2", "/usr/share/soundfonts/default.sf2",
@@ -137,9 +142,11 @@ def build(song: dict) -> tuple[bytes, list[str], dict]:
                                                  "channels": sorted(channels)}
 
 
-def render(synth: str, soundfont: str, midi: Path, wav: Path) -> str | None:
-    result = subprocess.run([synth, "-ni", "-F", str(wav), "-r", "44100", soundfont, str(midi)],
-                            capture_output=True, text=True, timeout=RENDER_TIMEOUT_S, check=False)
+def render(synth: str, soundfont: str, midi: Path, wav: Path, dry: bool) -> str | None:
+    effects = ["-R", "0", "-C", "0"] if dry else []  # FluidSynth has both on
+    result = subprocess.run([synth, "-ni", *effects, "-F", str(wav), "-r", "44100", soundfont,
+                             str(midi)], capture_output=True, text=True,
+                            timeout=RENDER_TIMEOUT_S, check=False)
     if result.returncode or not wav.is_file() or wav.stat().st_size <= 44:
         return f"fluidsynth did not write {wav.name}: " + (result.stderr or result.stdout)[-300:]
     return None
@@ -185,6 +192,26 @@ def write_wav(wav: Path, pcm: array.array, channels: int, rate: int) -> None:
         out.setsampwidth(2)
         out.setframerate(rate)
         out.writeframes(pcm.tobytes())
+
+
+def window_levels(wav: Path) -> list[float]:
+    """The mean square of each window of a 16-bit render, over all its channels."""
+    with wave.open(str(wav), "rb") as audio:
+        size = max(1, round(WINDOW_S * audio.getframerate())) * audio.getnchannels()
+        samples = array.array("h", audio.readframes(audio.getnframes()))
+    if sys.byteorder == "big":
+        samples.byteswap()
+    return [sum(v * v for v in part) / len(part)
+            for part in (samples[i:i + size] for i in range(0, len(samples), size))]
+
+
+def under_mix(mix: list[float], stem: Path) -> float | None:
+    """How many dB the stem is under the mix in its loudest window; None when it is silent."""
+    own = window_levels(stem)
+    loudest = max(range(min(len(own), len(mix))), key=own.__getitem__, default=None)
+    if loudest is None or not own[loudest] or not mix[loudest]:
+        return None
+    return round(10 * math.log10(mix[loudest] / own[loudest]), 1)
 
 
 def builtin_render(song: dict, wav: Path, scale: float | None = None,
@@ -273,7 +300,7 @@ def main(argv: list[str] | None = None) -> int:
             mix_scale.append(builtin_render(part, wav_path, mix_scale[0] if mix_scale else None,
                                             sound))
             return None
-        failed = render(synth, soundfont, midi_path, wav_path)
+        failed = render(synth, soundfont, midi_path, wav_path, part.get("room") == "none")
         if not failed and part.get("bars"):
             try:
                 mix_scale.append(wrap_tail(wav_path, part, mix_scale[0] if mix_scale else None))
@@ -283,7 +310,8 @@ def main(argv: list[str] | None = None) -> int:
 
     error = render_one(song, Path(args.out), Path(args.render))
     if not error and args.stems:
-        stems, data["stems"] = Path(args.stems), []
+        stems, data["stems"], data["under_mix_db"] = Path(args.stems), [], {}
+        mix = window_levels(Path(args.render))
         stems.mkdir(parents=True, exist_ok=True)
         for track in song["tracks"]:
             name = re.sub(r"[^A-Za-z0-9_-]+", "_", track.get("name", "track"))
@@ -294,6 +322,11 @@ def main(argv: list[str] | None = None) -> int:
             data["stems"].append(str(stems / f"{name}.wav"))
             if error:
                 break
+            data["under_mix_db"][name] = low = under_mix(mix, stems / f"{name}.wav")
+            if low is None or low > UNHEARD_DB:
+                warnings.append(f"{name} cannot be heard: " + ("it is silent" if low is None else
+                                f"{low:g} dB under the mix where it is loudest") +
+                                "; raise its velocity or gain, or take it out")
     if error:
         return emit(False, error, data, 1)
     return emit(True, f"Wrote {args.out} and rendered {args.render} ({data['synth']}).", data, 0)
