@@ -962,4 +962,21 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_settings_and_options_check_settings.py::test_a_menu_of_few_settings_has_one_reset_and_a_sound_toggle
 - Test: tests/skills/test_skill_music_production.py::test_a_padded_file_is_judged_between_the_loop_points_of_the_engine
 - Test: tests/skills/test_skill_music_production_midi.py::test_an_instrument_nobody_can_hear_is_named
+- Test: tests/skills/test_vfx_check_vfx_sheet.py::test_a_place_the_style_bible_keeps_still_is_declared_not_faked
+- Test: tests/skills/test_skill_audio_to_engine_audio_map.py::test_a_run_on_the_fast_clock_does_not_time_the_music
+- Test: tests/skills/test_audio_mix_check_mix.py::test_a_game_shorter_than_the_capture_is_measured_whole
 - Not tested: a strong repeated pattern still beats a face in the attention check (D77)
+
+## G101. The sound of a browser game can be recorded and measured as the player hears it, and a route with no build says how to make one
+
+- Test: tests/test_play_audio.py::test_a_recorded_web_run_leaves_the_sound_the_player_heard
+- Test: tests/test_play.py::test_a_web_route_without_a_build_says_how_to_make_one
+- Not tested: a capture of 30 minutes, and the sound inside Godot's video (D78)
+
+## G102. The plan never loses finished work, and joining work starts while its parts are judged but is done only after them
+
+- Test: tests/skills/test_task_gate.py::test_work_finished_before_anyone_said_it_started_is_never_lost
+- Test: tests/skills/test_task_gate.py::test_a_task_starts_early_only_on_work_that_is_with_its_judges
+- Test: tests/skills/test_task_gate.py::test_an_early_task_is_done_only_after_what_it_was_built_on
+- Test: tests/skills/test_task_gate.py::test_nothing_starts_early_past_the_fun_gate_or_for_a_phase_stop
+- Test: tests/skills/test_task_gate.py::test_paths_the_notes_name_are_asked_for_before_the_work_not_after_it
