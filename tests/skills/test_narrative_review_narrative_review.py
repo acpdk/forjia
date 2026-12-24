@@ -34,7 +34,7 @@ def answer(page, reader="reader", **lines):
     text = page.read_text(encoding="utf-8").split("```\n", 1)[1]
     labels = re.findall(r"^- `(\w+\.\d+)`", text, re.MULTILINE)
     told = {label: {"says": f"plain words for {label}", "refers_to": "nothing", "follows": True,
-                    "correction": ""} for label in labels}
+                    "correction": "", "aloud": ""} for label in labels}
     for key, change in lines.items():
         told[key.removeprefix("l").replace("_", ".")].update(change)
     return {"reader": reader, "language": "English",
@@ -174,6 +174,87 @@ def test_a_correction_the_writer_answers_is_left_to_the_judge(tmp_path):
     run("prepare", folder, "--out", tmp_path / "review.json")
     beside = (tmp_path / "comparison.md").read_text(encoding="utf-8")
     assert "One! (kept: the brief asks for this variety)" in beside
+
+
+def lines_of(count, speakers=("bo",), scene="a"):
+    return [f"{scene}.{n},{speakers[n % len(speakers)]},Line {n} of {scene}.,first"
+            for n in range(1, count + 1)]
+
+
+def test_lines_nobody_would_say_go_back_when_they_are_many_and_are_told_when_few(tmp_path):
+    folder = written(tmp_path, lines_of(20), ["a,,Bo alone.,nothing,Bo counts"])
+    page, _, _ = exported(tmp_path, folder)
+    silent = answer(page)
+    for given in silent["lines"].values():
+        del given["aloud"]
+    assert "no line has 'aloud'" in recorded(page, silent)[1]["data"]["problems"][0]
+    few = {f"l1_{n}": {"aloud": f"Said {n}."} for n in (1, 2)}
+    same = {"l1_9": {"aloud": "line 9 of a"}}  # its own words: nothing to say in another way
+    code, env = recorded(page, answer(page, **few, **same))
+    assert code == 0 and env["data"]["open"] == []
+    assert env["warnings"] == [f"a.{n}: nobody would say it so; aloud: Said {n}." for n in (1, 2)]
+    code, env = run("read", page)
+    assert code == 0 and len(env["warnings"]) == 2
+    run("prepare", folder, "--out", tmp_path / "review.json")
+    assert "| Said 1. |" in (tmp_path / "comparison.md").read_text(encoding="utf-8")
+    recorded(page, answer(page, **few, l1_3={"aloud": "Said 3."}))
+    code, env = run("read", page)
+    assert code == 1 and len(env["data"]["problems"]) == 3 and env["warnings"] == []
+
+
+def test_a_reason_to_talk_like_a_book_is_left_to_the_judge(tmp_path):
+    rows = [f"a.{n},bo,Line {n}.,first,Bo talks like this" for n in (1, 2, 3)]
+    folder = written(tmp_path, rows, ["a,,Bo alone.,nothing,Bo counts"],
+                     header="id,speaker,text,meaning,keep")
+    page, _, _ = exported(tmp_path, folder)
+    given = answer(page, **{f"l1_{n}": {"aloud": f"Said {n}."} for n in (1, 2, 3)})
+    assert recorded(page, given)[1]["data"]["open"] == []
+
+
+def test_a_reply_may_wait_for_a_choice_of_an_earlier_scene(tmp_path):
+    scenes = ["a,1,Bo.,nothing,Bo asks", "b,2,Bo again.,nothing,Bo remembers"]
+    rows = ["a.1,bo,line,One.,first,", "a.2,player,choice,Pick.,second,",
+            "b.1,bo,line,Back.,third,a.2", "b.2,bo,line,Two.,fourth,"]
+    header = "id,speaker,kind,text,meaning,after"
+    page, code, env = exported(tmp_path, written(tmp_path, rows, scenes, header))
+    assert code == 0, env
+    assert "`2.1` (only when the player picked 1.2) bo: Back." in page.read_text(encoding="utf-8")
+    rows[2], rows[3] = "b.1,bo,line,Back.,third,a.1", "b.2,bo,line,Two.,fourth,z.9"
+    rows[0] = "a.1,bo,line,One.,first,b.2"
+    code, env = exported(tmp_path, written(tmp_path, rows, scenes, header))[1:]
+    assert code == 1 and [p.split(",")[0] for p in env["data"]["problems"]] == [
+        "a.1: 'after' names b.2", "b.1: 'after' names a.1", "b.2: 'after' names z.9"]
+
+
+def test_one_scene_is_read_with_the_names_hidden(tmp_path):
+    folder = written(tmp_path, [*lines_of(2, ("bo", "di")), *lines_of(6, ("bo", "di", "new"), "b")],
+                     ["a,1,Bo and Di.,nothing,They meet", "b,2,Three people.,nothing,They talk"])
+    page, _, env = exported(tmp_path, folder)
+    text = page.read_text(encoding="utf-8")
+    assert env["data"]["names_hidden"] == "b"
+    assert "`1.1` di: " in text and "`2.1` [hidden]: " in text
+    assert "`2.2` new: " in text  # nobody has heard this one yet
+    assert text.count("Add `\"who\"`") == 1
+    out = tmp_path / "review.json"
+    assert "'who' not answered" in recorded(page, answer(page))[1]["data"]["problems"][0]
+    who = {"1": "di", "3": "Bo", "4": "di", "6": "bo"}
+    told = {f"l2_{n}": {"who": name} for n, name in who.items()}
+    env = recorded(page, answer(page, **told))[1]
+    assert env["warnings"] == ["names hidden: 4 of 4 lines given to who says them"]
+    assert run("prepare", folder, "--out", out)[1]["data"]["flags"] == {}
+    told["l2_1"], told["l2_3"] = {"who": "bo"}, {"who": "di"}
+    code, env = recorded(page, answer(page, **told))
+    assert code == 0 and env["data"]["open"] == []  # understood all the same
+    flags = run("prepare", folder, "--out", out)[1]["data"]["flags"]
+    assert "2 of 4 lines" in flags["voice"][0] and "b.1 (taken for bo)" in flags["voice"][0]
+    scored(out, score=3)
+    assert "voice: score 3 is above the cap 2" in run("verdict", out)[1]["data"]["problems"][0]
+    assert "2 of 4 lines" in (tmp_path / "comparison.md").read_text(encoding="utf-8")
+
+
+def test_no_name_is_hidden_before_two_people_were_heard(tmp_path):
+    page, _, env = exported(tmp_path)
+    assert env["data"]["names_hidden"] == "" and "hidden" not in page.read_text(encoding="utf-8")
 
 
 def test_verdict_refuses_without_a_complete_cold_read(tmp_path):

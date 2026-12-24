@@ -17,5 +17,6 @@ earlier answer, because a reader who knows what was meant cannot tell what is on
 
 Say what you understood, not what the writer probably wanted. A guess is `unclear`: being kind here
 sends a line nobody can follow into the game. Correct every language fault as somebody who grew up
-with that language would, and leave alone a line that is only not to your taste. Answer with the JSON
+with that language would, and leave alone a line that is only not to your taste. A correct line that
+nobody would say aloud is not a matter of taste: give the way they would say it. Answer with the JSON
 the page asks for, every number in it, and nothing else; `says` and the rest may be in English.

@@ -12,8 +12,9 @@ Subcommands (each prints one JSON object with --json):
                                scene has no row in scenes.csv or a line no `meaning`
   record PAGE [--file F]       keep the reader's JSON answer (stdin by default); refused while it is
                                incomplete, or when the reader is one of the writers
-  read PAGE                    nothing is left open: every line understood, following from the one
-                               before and free of language faults
+  read PAGE                    nothing is left open: every line understood, with a reason to be
+                               said now and free of language faults, and no more than one in ten
+                               that nobody would say aloud (the others are warnings)
   prepare TABLE... [--out F]   measure the tables; write review.json with the measures, the flags,
                                the score caps they imply and an empty score per rubric dimension,
                                and comparison.md: what each line means beside what the reader
@@ -198,15 +199,16 @@ def record(args) -> tuple[bool, str, dict, list[str]]:
         return False, "the answer was not kept", {"problems": problems}, []
     left = data["open"]
     return True, (f"cold read kept; {len(left)} item(s) go back to the writer" if left else
-                  "cold read kept; every line was understood"), data, left
+                  "cold read kept; every line was understood"), data, left + data["notes"]
 
 
 def read(args) -> tuple[bool, str, dict, list[str]]:
     found = cold_read.status(state_of(args.page))
     ok = found["state"] == "clean"
-    data = {k: found[k] for k in ("state", "reader", "readings", "problems")}
+    data = {k: found[k] for k in ("state", "reader", "readings", "problems", "notes")}
     return ok, (f"{found['reader']} understood every line" if ok else
-                f"the cold read is {found['state']}: {len(found['problems'])} item(s)"), data, []
+                f"the cold read is {found['state']}: {len(found['problems'])} item(s)"), data, \
+        found["notes"]
 
 
 def judged_text(names: list[str]) -> tuple[list[dict], list[str], str]:
@@ -235,17 +237,21 @@ def prepare(args) -> tuple[bool, str, dict, list[str]]:
     scores = {d: old_scores.get(d, dict(blank)) if isinstance(old_scores.get(d), dict)
               else dict(blank) for d in DIMENSIONS}
     out.parent.mkdir(parents=True, exist_ok=True)
-    warnings = [f"{d}: {msg}" for d, msgs in flags.items() for msg in msgs] + hints
-    beside, found = out.with_name(cold_read.COMPARISON), None
+    beside, found, warnings = out.with_name(cold_read.COMPARISON), None, []
     try:
         found = cold_read.status(out.with_name(cold_read.STATE))
     except InputError as exc:
         warnings.append(f"no cold read yet, so `verdict` will refuse: {exc}")
     if found and found["state"] in ("open", "clean"):
+        right, lines, mixed = cold_read.voices(found["answers"], found["scenes"])
+        if right < cold_read.VOICES_SHARE * lines:
+            flags["voice"] = [f"with the names hidden, the reader gave {right} of {lines} lines to "
+                              f"who says them; not {', '.join(mixed[:5])}"]
         beside.write_text(cold_read.comparison(found), encoding="utf-8")
     elif found:
         warnings.append(f"the cold read is {found['state']}, so `verdict` will refuse: "
                         + found["problems"][0])
+    warnings = [f"{d}: {msg}" for d, msgs in flags.items() for msg in msgs] + hints + warnings
     review = {"tables": tables, "text_sha256": judged,
               "measures": measures, "flags": flags, "caps": {d: CAP for d in flags},
               "hints": hints, "comparison": old.get("comparison") or {"judge": "", "different": {}},

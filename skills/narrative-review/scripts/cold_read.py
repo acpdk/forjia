@@ -13,6 +13,7 @@ import csv
 import hashlib
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 EXPORT, STATE, COMPARISON = "cold-read.md", "cold-read.json", "comparison.md"
@@ -20,7 +21,10 @@ SCENES = "scenes.csv"  # beside each line table: scene, order, on_screen, known,
 SCREEN_TEXT = "T"  # the label of the text no one speaks: prompts, objectives, menus
 MAX_ON_SCREEN = 160  # one neutral sentence; a longer one explains the scene (common practice)
 MAX_BYTES = 50_000_000
-BLANK_ANSWER = {"says": "", "refers_to": "", "follows": True, "correction": ""}
+STIFF_SHARE = 0.1  # more lines than this that nobody would say go back; common practice
+VOICES_SHARE = 0.75  # with the names hidden, lines given to who says them; common practice
+HIDDEN = "[hidden]"  # the speaker of a line whose name the page hides
+BLANK_ANSWER = {"says": "", "refers_to": "", "follows": True, "correction": "", "aloud": ""}
 UNCLEAR = re.compile(r"\W*unclear\b", re.IGNORECASE)
 PLACEHOLDER = re.compile(r"^<[^<>]+>$")
 
@@ -43,12 +47,18 @@ For each line:
   you have read so far; `nothing` when it points at nothing; `unclear: <the word>` when nothing
   before it told you. A line that asks something openly, or says that something is not known, is
   clear.
-- `follows`: `false` when it neither answers nor moves on what was just said or seen.
+- `follows`: `false` when you cannot tell why it is said now. People also interrupt, dodge,
+  misunderstand and change the subject: that follows when you can tell that it is happening.
 - `correction`: the whole line written correctly when it has a language fault: agreement, tense,
   preposition, pronoun, word order, a missing word the sentence needs, spelling, punctuation, a
   phrase nobody says in this language, two regional varieties mixed. A short answer is complete when
-  what was just said supplies the rest. Empty when nothing is wrong: a line you would have written
-  in another way is not a fault.
+  what was just said supplies the rest, and the spoken language of a region is not a fault. Empty
+  when nothing is wrong: a line you would have written in another way is not a fault.
+- `aloud`: say the line aloud, as this person to that one. When it is correct but nobody there would
+  say it so (a tense or a word of books, the full name of what both have just named, sentences with
+  nothing that joins them), the way they would say it, in the language of the line. Empty when
+  somebody would, when the scenes show a person who speaks so on purpose, and for a choice that
+  names an act or a text nobody speaks.
 
 `says` and `refers_to` may be in English or in the language of the game. Answer with this JSON,
 every number of the page in it, and nothing else:
@@ -57,7 +67,8 @@ every number of the page in it, and nothing else:
 {{"reader": "<your agent name and model>",
  "language": "<the language and regional variety you read>",
  "scenes": {{"1": "<what is going on>"}},
- "lines": {{"1.1": {{"says": "", "refers_to": "", "follows": true, "correction": ""}}}}}}
+ "lines": {{"1.1": {{"says": "", "refers_to": "", "follows": true, "correction": "",
+                    "aloud": ""}}}}}}
 ```
 """
 
@@ -164,6 +175,7 @@ def in_play(tables: list[Path]) -> tuple[list[dict], list[str]]:
     for number, scene in enumerate(ordered, 1):
         scene["label"] = str(number)
         problems += _scene_problems(scene)
+    problems += _reply_problems(ordered)
     ordered += [{**loose, "label": SCREEN_TEXT}] if loose["lines"] else []
     for scene in ordered:
         for number, row in enumerate(scene["lines"], 1):
@@ -182,16 +194,53 @@ def _scene_problems(scene: dict) -> list[str]:
     if len(scene.get("on_screen", "")) > MAX_ON_SCREEN:
         found.append(f"{where}: on_screen is over {MAX_ON_SCREEN} characters: say who is there and "
                      "what just happened, never what the lines mean")
-    ids = {row["id"] for row in scene["lines"]}
     for row in scene["lines"]:
         meaning = row.get("meaning", "")
         if not meaning or PLACEHOLDER.match(meaning):
             found.append(f"{row['id']}: no 'meaning': what the player must understand, plainly")
         elif _plain(meaning) == _plain(row["text"]) and len(meaning.split()) > 3:
             found.append(f"{row['id']}: 'meaning' repeats the line: say it in plain words")
-        if row.get("after") and row["after"] not in ids:
-            found.append(f"{row['id']}: 'after' names {row['after']}, no line of its scene")
     return found
+
+
+def _reply_problems(scenes: list[dict]) -> list[str]:
+    """`after` names a line of the same scene, or a choice the player has met in an earlier one."""
+    found, met = [], set()
+    for scene in scenes:
+        here = {row["id"] for row in scene["lines"]}
+        found += [f"{row['id']}: 'after' names {row['after']}, no line of its scene and no choice "
+                  "of an earlier one" for row in scene["lines"]
+                  if row.get("after") and row["after"] not in here | met]
+        met |= {row["id"] for row in scene["lines"] if _kind(row) == "choice"}
+    return found
+
+
+def _talk(scene: dict) -> list[dict]:
+    return [r for r in scene["lines"] if _kind(r) not in ("choice", "bark")]
+
+
+def unnamed_scene(scenes: list[dict]) -> str:
+    """The label of the scene to read with its names hidden: the last one where two people already
+    heard under their names say two lines or more each. Empty when there is none."""
+    heard, found = set(), ""
+    for scene in scenes:
+        if scene["label"] == SCREEN_TEXT:
+            continue
+        counts = Counter(_speaker(r) for r in _talk(scene))
+        if sum(n > 1 for who, n in counts.items() if who in heard) > 1:
+            found = scene["label"]
+        heard |= set(counts)
+    return found
+
+
+def unnamed_lines(scenes: list[dict], label: str) -> list[dict]:
+    """Its lines with a hidden name. Somebody who speaks there for the first time keeps the name."""
+    heard: set[str] = set()
+    for scene in scenes:
+        if scene["label"] == label:
+            return [r for r in _talk(scene) if _speaker(r) in heard]
+        heard |= {_speaker(r) for r in _talk(scene)}
+    return []
 
 
 def _plain(text: str) -> str:
@@ -215,15 +264,21 @@ def _kind(row: dict) -> str:
     return "bark" if row["id"].startswith("bark.") else kind
 
 
-def page(scenes: list[dict], language: str | None) -> str:
+def page(scenes: list[dict], language: str | None, unnamed: str = "") -> str:
     """What the reader gets, and all of it."""
     lines = [INSTRUCTIONS.format(language=f", in this language: {language}" if language else "")]
+    labels = {row["id"]: row["label"] for scene in scenes for row in scene["lines"]}
+    hidden = {row["label"] for row in unnamed_lines(scenes, unnamed)}
     for scene in scenes:
         spoken = scene["label"] != SCREEN_TEXT
         lines += [f"## Scene {scene['label']}", "", f"On the screen: {scene['on_screen']}", ""] \
             if spoken else ["## Scene T: text on the screen, spoken by nobody", "",
                             "Not a conversation: each text is read alone, where its kind says.", ""]
-        labels = {row["id"]: row["label"] for row in scene["lines"]}
+        if hidden and scene["label"] == unnamed:
+            lines += [f"The names of the lines marked `{HIDDEN}` are hidden from you, not from the "
+                      "player. Add `\"who\"` to each: the name, as this page writes it, of who you "
+                      "think says it, by how each one talks and treats the others. A hidden name "
+                      "is never a reason for `unclear` or for `false`.", ""]
         last = None
         for row in scene["lines"]:
             kind, after = _kind(row), labels.get(row.get("after", ""))
@@ -231,7 +286,7 @@ def page(scenes: list[dict], language: str | None) -> str:
                 lines.append("The player picks one of:" if kind == "choice" else
                              "Heard one at a time during play, never one after another:")
             last = kind
-            who = _speaker(row) or f"({kind or 'text'})"
+            who = HIDDEN if row["label"] in hidden else _speaker(row) or f"({kind or 'text'})"
             branch = f" (only when the player picked {after})" if after else ""
             lines.append(f"- `{row['label']}`{branch} {who}: {row['text']}")
         lines.append("")
@@ -248,18 +303,20 @@ def export(names: list[str], out: Path, writers: list[str], language: str | None
         raise InputError("--writer needs who wrote the text: the reader must be somebody else")
     count = sum(len(s["lines"]) for s in scenes)
     warnings = [f"{name} does not exist yet: its scenes are not in this export" for name in absent]
-    data = {"page": str(out), "scenes": len(scenes), "lines": count, "problems": problems}
+    unnamed = "" if problems else unnamed_scene(scenes)
+    data = {"page": str(out), "scenes": len(scenes), "lines": count, "problems": problems,
+            "names_hidden": next((s["scene"] for s in scenes if s["label"] == unnamed), "")}
     if problems:
         return problems, data, warnings
     path = out.with_name(STATE)
     seen, old = fingerprint(scenes), _load(path) if path.is_file() else {}
     kept = old if old.get("seen_sha256") == seen else {}
     state = {"tables": [t.as_posix() for t in tables], "writers": writers, "seen_sha256": seen,
-             "readings": old.get("readings", 0), "reader": kept.get("reader", ""),
-             "language": kept.get("language", ""), "scenes": kept.get("scenes", {}),
-             "lines": kept.get("lines", {})}
+             "unnamed": unnamed, "readings": old.get("readings", 0),
+             "reader": kept.get("reader", ""), "language": kept.get("language", ""),
+             "scenes": kept.get("scenes", {}), "lines": kept.get("lines", {})}
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page(scenes, language), encoding="utf-8")
+    out.write_text(page(scenes, language, unnamed), encoding="utf-8")
     _save(path, state)
     return [], data, warnings
 
@@ -303,6 +360,7 @@ def answer_problems(state: dict, scenes: list[dict], answer: dict) -> list[str]:
     told, lines = answer.get("scenes"), answer.get("lines")
     if not isinstance(told, dict) or not isinstance(lines, dict):
         return [*found, "'scenes' and 'lines' must be objects with every number of the page"]
+    hidden = {r["label"] for r in unnamed_lines(scenes, state.get("unnamed", ""))}
     for scene in scenes:
         if scene["label"] != SCREEN_TEXT and not str(told.get(scene["label"]) or "").strip():
             found.append(f"scene {scene['label']}: not answered")
@@ -316,6 +374,8 @@ def answer_problems(state: dict, scenes: list[dict], answer: dict) -> list[str]:
                 found.append(f"line {row['label']}: 'says' repeats the line: say it in other words")
             if not isinstance(given.get("follows"), bool):
                 found.append(f"line {row['label']}: 'follows' must be true or false")
+            if row["label"] in hidden and not str(given.get("who") or "").strip():
+                found.append(f"line {row['label']}: 'who' not answered: its name is hidden")
     return found
 
 
@@ -334,12 +394,17 @@ def record(path: Path, raw: str, root: Path = Path()) -> tuple[list[str], dict]:
     if not isinstance(answer, dict):
         raise InputError("the answer must be a JSON object")
     problems = answer_problems(state, scenes, answer)
+    if not problems and scenes and not any(
+            isinstance(given, dict) and "aloud" in given for given in answer["lines"].values()):
+        problems = ["no line has 'aloud': say each line aloud, and leave it empty where somebody "
+                    "would say it so"]
     if problems:
         return problems, {}
     state.update({k: answer[k] for k in ("reader", "scenes", "lines")},
                  language=str(answer.get("language") or ""), readings=state.get("readings", 0) + 1)
     _save(path, state)
-    return [], {"open": open_items(state, scenes), "readings": state["readings"]}
+    return [], {"open": open_items(state, scenes), "readings": state["readings"],
+                "notes": notes(state, scenes)}
 
 
 def open_items(state: dict, scenes: list[dict]) -> list[str]:
@@ -359,7 +424,46 @@ def open_items(state: dict, scenes: list[dict]) -> list[str]:
                 found.append(f"{row['id']}: does not follow from what was just said")
             if (right := correction(row, given)) and not row.get("keep"):
                 found.append(f"{row['id']}: language fault; correct: {right}")
-    return found
+    stiff = stiff_lines(state, scenes)
+    return found + stiff if _too_stiff(stiff, scenes) else found
+
+
+def stiff_lines(state: dict, scenes: list[dict]) -> list[str]:
+    """Lines that are correct and that nobody would say so, unless the writer gave a reason in
+    `keep`."""
+    return [f"{row['id']}: nobody would say it so; aloud: {said}"
+            for scene in scenes if scene["label"] != SCREEN_TEXT for row in scene["lines"]
+            if (said := aloud(row, state["lines"][row["label"]])) and not row.get("keep")]
+
+
+def _too_stiff(stiff: list[str], scenes: list[dict]) -> bool:
+    """A line or two may stay as they are; a way of writing goes back to the writer."""
+    spoken = sum(len(s["lines"]) for s in scenes if s["label"] != SCREEN_TEXT)
+    return len(stiff) > max(1, STIFF_SHARE * spoken)
+
+
+def aloud(row: dict, given: dict) -> str:
+    said = str(given.get("aloud") or "").strip()
+    return said if _plain(said) != _plain(row["text"]) else ""
+
+
+def notes(state: dict, scenes: list[dict]) -> list[str]:
+    """What the reader found that does not send the text back by itself."""
+    stiff = stiff_lines(state, scenes)
+    told = [] if _too_stiff(stiff, scenes) else stiff
+    right, lines, mixed = voices(state, scenes)
+    return told + ([f"names hidden: {right} of {lines} lines given to who says them"
+                    + (f"; not {', '.join(mixed)}" if mixed else "")] if lines else [])
+
+
+def voices(state: dict, scenes: list[dict]) -> tuple[int, int, list[str]]:
+    """With the names hidden: (lines given to who says them, lines, the others). (0, 0, []) when no
+    scene could be read so."""
+    rows = unnamed_lines(scenes, state.get("unnamed", ""))
+    said = {r["id"]: str(state["lines"][r["label"]].get("who") or "") for r in rows}
+    mixed = [f"{r['id']} (taken for {said[r['id']]})" for r in rows
+             if not same_person(said[r["id"]], [_speaker(r), r["speaker"]])]
+    return len(rows) - len(mixed), len(rows), mixed
 
 
 def correction(row: dict, given: dict) -> str:
@@ -372,7 +476,7 @@ def status(path: Path, root: Path = Path()) -> dict:
     state = _load(path)
     scenes, _ = in_play(_tables(state, root))
     data = {"reader": state.get("reader", ""), "readings": state.get("readings", 0),
-            "writers": state.get("writers", []), "scenes": scenes, "answers": state}
+            "writers": state.get("writers", []), "scenes": scenes, "answers": state, "notes": []}
     if fingerprint(scenes) != state.get("seen_sha256"):
         return {**data, "state": "stale", "problems": [
             "the text changed since the cold read: export it again and start a fresh reader"]}
@@ -386,7 +490,8 @@ def status(path: Path, root: Path = Path()) -> dict:
     if wrong:
         return {**data, "state": "unread", "problems": wrong}
     left = open_items(state, scenes)
-    return {**data, "state": "open" if left else "clean", "problems": left}
+    return {**data, "state": "open" if left else "clean", "problems": left,
+            "notes": notes(state, scenes)}
 
 
 def _cell(text) -> str:
@@ -400,6 +505,11 @@ def comparison(found: dict) -> str:
              f"Reader: {found['reader']}; language: {answers.get('language') or 'not said'}. Judge "
              "whether each pair says the same thing. Where it does not, put the id and the "
              "difference in `comparison.different` of review.json.", ""]
+    right, count, mixed = voices(answers, found["scenes"])
+    lines += [f"With the names hidden, the reader gave {right} of {count} lines to who says them"
+              + (f"; not {', '.join(mixed)}" if mixed else "") + "." if count else
+              "No scene could be read with the names hidden: judge `voice` with a sheet over them.",
+              ""]
     for scene in found["scenes"]:
         spoken = scene["label"] != SCREEN_TEXT
         lines += ([f"## {scene['label']}. {scene['scene']}", "",
@@ -407,14 +517,14 @@ def comparison(found: dict) -> str:
                    f"- Meant: {scene['purpose']}",
                    f"- Understood: {answers['scenes'][scene['label']]}", ""]
                   if spoken else ["## Text on the screen", ""])
-        lines += ["| Line | Text | Meant | Understood | Refers to | Corrected |",
-                  "|---|---|---|---|---|---|"]
+        lines += ["| Line | Text | Meant | Understood | Refers to | Corrected | Said aloud |",
+                  "|---|---|---|---|---|---|---|"]
         for row in scene["lines"]:
             given = answers["lines"][row["label"]]
             right = correction(row, given)
             kept = f"{right} (kept: {row['keep']})" if right and row.get("keep") else right
             lines.append("| " + " | ".join(map(_cell, (
                 row["id"], row["text"], row.get("meaning") or row.get("context", ""),
-                given["says"], given["refers_to"], kept))) + " |")
+                given["says"], given["refers_to"], kept, aloud(row, given)))) + " |")
         lines.append("")
     return "\n".join(lines)
