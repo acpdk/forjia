@@ -80,7 +80,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    story turns, not at random level boundaries.
 7. **Write the palette file** from `assets/palette.json`: every colour with a name, hex and role
    (background, base, gameplay, accent, ui-text). One file per area when the script changes
-   palette.
+   palette. Text printed with an ink that a gameplay or accent colour already uses (a palette of
+   few inks) declares it: `"shares": "<name of that colour>"`; the check then does not ask the two
+   to differ, and a player tells the text apart by its place and shape.
 8. **Check it**: `python scripts/palette_check.py palette.json`. It checks value range, value gap
    from backgrounds, hue difference between key colours, and the same under simulated
    protanopia, deuteranopia and tritanopia. Fix failures by moving value first, then hue.
