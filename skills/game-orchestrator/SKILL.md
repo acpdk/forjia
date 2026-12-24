@@ -164,7 +164,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
    workers are still writing theirs (a task with no `owns` ran alone: commit everything). When
    `milestone_reached` is past the milestone in `game.yaml`, run
    `python <skills>/scope-and-milestones/scripts/set_milestone.py --to NEXT` one step at a time
-   until `game.yaml` matches (the vertical slice is passed on the way to alpha), where
+   until `game.yaml` matches, where
    `<skills>` is the folder that holds this skill's folder. When `status` lists a phase in
    `finished_phases` for the first time, tag it: `git tag forjia/phase-<phase>`, and save
    `forjia tokens report > .forjia/checkpoints/<phase>-tokens.json`; a later session can go

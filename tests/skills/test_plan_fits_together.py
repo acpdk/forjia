@@ -148,7 +148,8 @@ def test_an_older_trial_grows_without_reopening_its_design():
 
 
 def test_every_project_file_a_skill_names_has_an_owner():
-    owned = {re.sub(r"\{n\}", "X", p) for t in TEMPLATE["tasks"] for p in t["owns"]}
+    owned = {re.sub(r"\{n\}", "X", p if isinstance(p, str) else p["text"])
+             for t in TEMPLATE["tasks"] for p in t["owns"]}
     lost = []
     for task in TEMPLATE["tasks"]:
         for skill in task["skills"] if task["owns"] else []:  # no `owns`: it may write anything
@@ -334,3 +335,66 @@ def test_the_routes_that_prove_the_whole_game_have_an_owner():
                                               for p in t["owns"])]
     assert [t["id"] for t in owner] == ["integration"]
     assert "docs/levels/routes/game.json" in " ".join(owner[0]["accept"])
+
+
+# ------------------------------------------------------------------ the milestones and the phases
+
+
+def test_a_milestone_closes_after_the_task_that_proves_it():
+    """Alpha is a game playable from start to end, and only `integration` plays it so."""
+    plan = orchestrate.build_plan(brief_of(), TEMPLATE)
+    closes = {milestone: phase for phase, milestone in orchestrate.PHASE_MILESTONE.items()}
+    text = " ".join((SKILLS / "scope-and-milestones/references/milestones.md")
+                    .read_text(encoding="utf-8").split())
+    for milestone, phase in closes.items():
+        assert f"{milestone.replace('-', ' ')} after `{phase}`" in text
+    order = orchestrate.PHASES
+    ends = order.index(closes["alpha"])
+    for task in plan["tasks"]:
+        task["status"] = "done" if order.index(task["phase"]) <= ends else "todo"
+    assert orchestrate.summary(plan)["milestone_reached"] == "alpha"
+    next(t for t in plan["tasks"] if t["id"] == "integration")["status"] = "todo"
+    assert orchestrate.summary(plan)["milestone_reached"] == "vertical-slice"
+
+
+# ------------------------------------------------------------------ the first round of each file
+
+
+@pytest.mark.parametrize("scope", orchestrate.SCOPES)
+def test_an_asset_list_with_no_asset_yet_passes_its_planning_task(tmp_path, scope):
+    header = (SKILLS / "asset-production-plan/assets/assets.csv").read_text(
+        encoding="utf-8").splitlines()[0]
+    row = {"id": "A-001", "name": "SM_Thing", "type": "mesh", "owner_tool": "blender",
+           "state": "brief", "milestone": "alpha", "source": "original"}
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs/assets.csv").write_text(
+        header + "\n" + ",".join(row.get(c, "") for c in header.split(",")) + "\n",
+        encoding="utf-8")
+    task = tasks_of({**brief_of(), "scope": scope})["production-plan"]
+    assert any(orchestrate.task_gate.commands(a) for a in task["accept"])
+    assert orchestrate.task_gate.accept_problems(task, tmp_path, judged=True) == ([], [])
+
+
+def test_the_core_loop_owns_an_aim_file_only_when_something_aims():
+    for technology, owns in ((["aiming-and-paths"], True), ([], False)):
+        task = tasks_of(rich(genre="puzzle", technology=technology))["core-loop"]
+        assert ("docs/aim.json" in task["owns"]) is owns
+        assert any("one row per such shot" in a for a in task["accept"]) is owns
+
+
+def test_the_input_map_needs_proof_that_the_running_game_reads_it():
+    task = tasks_of(brief_of("indie-2d-mobile"))["core-loop"]
+    line = next(n for n, a in enumerate(task["accept"], 1)
+                if "the running game reads those bindings" in a)
+    assert "touch:<target id>" in task["accept"][line - 1]
+    assert line in orchestrate.task_gate.manual(task)  # the worker owes an artifact for it
+
+
+def test_no_skill_of_the_production_plan_asks_for_less_than_the_brief():
+    """The plan orders the asset list in every scope, and what the brief asks for is never cut."""
+    assets = (SKILLS / "asset-production-plan/SKILL.md").read_text(encoding="utf-8")
+    jam = re.search(r"^\| jam \|(.*)$", assets, re.M)[1]
+    assert "the same list" in jam and "No list" not in jam
+    scope = (SKILLS / "scope-and-milestones/SKILL.md").read_text(encoding="utf-8")
+    first = re.search(r"^\| Which features must be in the first[^|]*\|([^/]*)", scope, re.M)[1]
+    assert "what you asked for" in first and "(recommended" in first

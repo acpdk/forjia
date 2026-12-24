@@ -850,3 +850,12 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 - Test: tests/test_play.py::test_a_route_leaves_the_title_before_the_bot_learns_to_walk
 - Test: tests/skills/test_find_the_fun_bot_mode.py::test_the_events_of_other_tools_are_counted_and_not_called_problems
+
+## G87. The plan, its phases and the skills it loads ask for the same things: a milestone closes after the task that proves it, a planning task can pass before any asset exists, and the brief's scope wins
+
+- Test: tests/skills/test_plan_fits_together.py::test_a_milestone_closes_after_the_task_that_proves_it
+- Test: tests/skills/test_plan_fits_together.py::test_an_asset_list_with_no_asset_yet_passes_its_planning_task
+- Test: tests/skills/test_plan_fits_together.py::test_no_skill_of_the_production_plan_asks_for_less_than_the_brief
+- Test: tests/skills/test_plan_fits_together.py::test_the_core_loop_owns_an_aim_file_only_when_something_aims
+- Test: tests/skills/test_plan_fits_together.py::test_the_input_map_needs_proof_that_the_running_game_reads_it
+- Test: tests/skills/test_skill_gamedev_method.py::test_no_debt_file_means_no_debt_recorded

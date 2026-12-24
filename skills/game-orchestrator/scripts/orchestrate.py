@@ -83,9 +83,10 @@ TEMPLATE = Path(__file__).resolve().parents[1] / "assets" / "plan-template.json"
 MAX_BYTES = 5_000_000  # a plan for a large game is a few hundred kilobytes
 PHASES = ("setup", "design", "prototype", "fun-gate", "production", "systems", "polish",
           "release")
-# Milestone reached when every task of the phase and of the phases before it is finished.
-PHASE_MILESTONE = {"design": "concept", "fun-gate": "prototype", "production": "alpha",
-                   "polish": "beta", "release": "release"}
+# Milestone reached when every task of the phase and of the phases before it is finished. Alpha is
+# playable from start to end (scope-and-milestones), which `integration` proves in systems.
+PHASE_MILESTONE = {"design": "concept", "fun-gate": "prototype", "production": "vertical-slice",
+                   "systems": "alpha", "polish": "beta", "release": "release"}
 # "orchestrator": a phase stop the orchestrator handles itself (it asks the person), no worker.
 ROLES = ("designer", "programmer", "artist", "audio", "ui", "qa", "reviewer", "guardian",
          "orchestrator")
@@ -536,9 +537,8 @@ def counts(brief: dict) -> dict[str, int]:
             "passes": PASSES[effort_of(brief)]}
 
 
-def accept_lines(items: list, brief: dict) -> list[str]:
-    """Template checks: a string always applies; {"text", "when"} only when the brief matches
-    (a 3D game's model checks, for example)."""
+def for_brief(items: list, brief: dict) -> list[str]:
+    """The `accept` or `owns` entries this brief needs: strings, and {"text", "when"} that match."""
     return [item if isinstance(item, str) else item["text"] for item in items
             if isinstance(item, str) or applies(item.get("when", {}), brief)]
 
@@ -551,12 +551,12 @@ def make_task(row: dict, task_id: str, number: str, depends: list[str], brief: d
         "id": task_id, "phase": row["phase"], "role": row["role"],
         "title": row["title"].replace("{n}", number),
         "skills": skills,
-        "owns": owned_paths(row, number, brief),
+        "owns": owned_paths({**row, "owns": for_brief(row["owns"], brief)}, number, brief),
         "depends": list(dict.fromkeys(depends)),
         "accept": [a.replace("{n}", number).replace("{content}", content_root(brief))
                    .replace("{delivery}", DELIVERIES[polish_of(brief)])
                    .replace("<scope from game.yaml>", brief["scope"])
-                   for a in accept_lines(row["accept"], brief)] + code,
+                   for a in for_brief(row["accept"], brief)] + code,
         "human": bool(row.get("human", False)),
         "essential": bool(row.get("essential", False)),
         "status": "todo", "attempts": 0, "notes": [],
