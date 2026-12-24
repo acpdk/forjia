@@ -70,18 +70,18 @@ bot run stands in for the person.
    `forjia play validate docs/levels/routes/*.json`. There is no step that sets state or
    teleports, so a passing route proves a player can finish. A browser game opens on the screen of
    its first `game.yaml` profile (`"profile": "mobile"` picks another), and a control may be
-   `touch:<target id>`: a finger that taps, holds and drags (routes, Touch controls).
+   `touch:<target id>`, a finger (routes, Touch controls).
 4. **Play.** `forjia play run docs/levels/routes/<id>.json`. It starts the game without
    rendering (fast, no GPU), learns which way each move control goes at the first step that walks (`go`,
    `talk`, `explore`), so earlier steps can leave a title screen, plays in lockstep and
    writes `.forjia/bot-runs/<id>-scripted-<time>/`. Captures (`capture` steps and a
-   `_failure.png` on every failure) need `--render`, except in a browser game, which always writes
-   them. `--record` makes a video (Godot Movie Maker, browser video) and records the sound (inside Godot's video; `sound-1.webm` beside the browser's). Unity and Unreal take `--build` with a development player build. A
-   browser game is played from `dist/`, so run `forjia engine build` after every change; when other workers
-   build at the same time, build to a folder of your own outside the project (`--out <folder>`) and give it to `--build`. **Give it
-   all the routes in one command** (`forjia play run docs/levels/routes/*.json --out <folder>`):
-   they play side by side and every failure comes back at once, grouped by cause. Fix all of
-   them, build once, and repeat the command with `--pending`, which replays only what has not
+   `_failure.png` on every failure) need `--render`, except in a browser game. `--record` keeps
+   video and sound (Godot, browser). Unity and Unreal take `--build` with a development player
+   build. A browser game is played from `dist/`: run `forjia engine build` after every change, or,
+   while other workers build, add `--out <folder>` (outside the project) and play that `--build`.
+   **Give it all the routes in one command**
+   (`forjia play run docs/levels/routes/*.json --out <folder>`): they play side by side and every
+   failure comes back at once, grouped by cause. Fix them all, build once, and repeat the command with `--pending`, which replays only what has not
    passed. A browser game plays many times faster than real time, except the `game` route and
    any route with `"sound": true`, which measure the sound (`data.clock`: which clock and
    why). A route with exact holds or drags sets `"sound": false`.
@@ -91,8 +91,7 @@ bot run stands in for the person.
    Look at the failure capture through `forjia shot reduce`. Fix the level (or the route when
    the reviewer agrees it was wrong), then replay into a new folder. Never write a player of
    your own (a Playwright script, a simulation in Node) to prove a level: it costs more than the
-   game's code and the delivery gate does not count it. The players of `find-the-fun`
-   (`greedy`, `rote`, `fail-first`) measure skill gap and exploits; they prove no level.
+   game's code and the delivery gate does not count it, nor the players of `find-the-fun`.
 6. **Prove the game.** Run an `explore` route per level too: it visits every target, talks to
    every `npc:*` and reports what it could not reach. Then
    `forjia play check .forjia/bot-runs --levels docs/levels/progression.json` (add `--first N`
@@ -140,12 +139,10 @@ bot run stands in for the person.
   expose `dialogue.open`; for choices, `press` the choice control in the route.
 - **Every run passes in seconds** → the goal is already true at the start → an `expect` of the
   opposite state as the first step catches it.
-- **A phone game is played with keys** → the bot proved a game no phone player has → write its
-  controls as `touch:<target id>` and give the `touch(id)` hook; check `screen.touch` in
-  `result.json`.
-- **Captures are missing** outside the browser → add `--render` (xvfb on a Linux server).
-- **A browser run takes many minutes** → `--render` draws every frame without a graphics card →
-  leave it out; the captures are written all the same.
+- **A phone game is played with keys** → no phone player has them → use `touch:<target id>`
+  controls and the `touch(id)` hook; check `screen.touch` in `result.json`.
+- **Captures are missing** outside the browser → add `--render` (xvfb on a Linux server). In the
+  browser leave it out: captures are written anyway, and drawing every frame takes minutes.
 - **The bot uses a debug key to skip** → a route may only name the input map's controls; and a
   game that reports `debug.cheats` never passes.
 
