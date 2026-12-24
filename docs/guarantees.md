@@ -923,3 +923,18 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_asset_gates.py::test_images_inside_the_runs_own_folder_are_judged_when_named
 - Test: tests/test_asset_gates.py::test_half_length_figures_are_told_apart_by_their_heads
 - Test: tests/test_play.py::test_a_portrait_capture_keeps_its_height_and_a_sheet_is_never_a_capture
+
+## G97. A small game gets a short plan that keeps every check, and only a blocker sends a task back
+
+- Test: tests/skills/test_plan_join.py::test_joining_keeps_every_check_path_and_skill_of_the_full_plan
+- Test: tests/skills/test_plan_join.py::test_a_small_game_gets_a_short_plan_with_something_playable_early
+- Test: tests/skills/test_plan_join.py::test_a_larger_game_and_a_small_request_keep_their_own_tasks
+- Test: tests/skills/test_plan_join.py::test_a_short_plan_is_extended_and_polished_in_its_own_form
+- Test: tests/skills/test_plan_join.py::test_a_plan_made_before_the_joins_grows_without_them
+- Test: tests/skills/test_plan_join.py::test_each_task_of_a_short_plan_has_one_judge_who_does_both_checks
+- Test: tests/skills/test_plan_join.py::test_the_sole_judge_is_named_and_owes_the_lines_left_to_the_reviewer
+- Test: tests/skills/test_plan_join.py::test_a_note_sends_nothing_back_and_is_kept_for_the_polish_round
+- Test: tests/skills/test_plan_join.py::test_a_second_round_is_judged_only_on_the_blockers
+- Test: tests/skills/test_plan_join.py::test_a_host_that_waits_for_the_batch_gets_tasks_of_one_length
+- Test: tests/skills/test_plan_join.py::test_a_search_for_numbers_has_a_budget_the_order_states
+- Not tested: how long a short plan takes with a real model, and whether a judge files a real blocker as a note (D76)

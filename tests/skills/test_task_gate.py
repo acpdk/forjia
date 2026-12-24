@@ -18,9 +18,19 @@ gate, models = orchestrate.task_gate, orchestrate.guide_of
 @pytest.fixture
 def game(tmp_path):
     """A project whose plan was made by `init`, so its checks are enforced."""
+    return project(tmp_path, {**brief_of(SCOPE), "scope": "indie"})
+
+
+@pytest.fixture
+def small(tmp_path):
+    """The same at jam scope: joined tasks and one judge."""
+    return project(tmp_path, brief_of(SCOPE))
+
+
+def project(tmp_path, brief):
     state = tmp_path / ".forjia"
     state.mkdir()
-    (state / "brief.json").write_text(json.dumps(brief_of(SCOPE)), encoding="utf-8")
+    (state / "brief.json").write_text(json.dumps(brief), encoding="utf-8")
     code, out = run("init", "--brief", state / "brief.json", "--out", state / "plan.json")
     assert code == 0, out
     return tmp_path
@@ -67,6 +77,10 @@ def verdict(root, judge, answer, tid="extra"):
                            tid, "--by", judge], input=json.dumps(answer), capture_output=True,
                           text=True, encoding="utf-8")
     return done.returncode, json.loads(done.stdout)
+
+
+def blocker(fix, kind="request", **more):
+    return {"blocker": kind, "fix": fix, **more}
 
 
 def accept(tid="extra"):
@@ -214,18 +228,19 @@ def test_done_needs_every_judge_of_this_round(game):
     assert code == 1 and [p.split(" has")[0] for p in out["data"]["problems"]] == [
         "the reviewer", "the guardian"]
     assert verdict(game, "reviewer", accept())[1]["data"]["missing"] == ["guardian"]
-    fix = {**accept(), "verdict": "fix", "fixes": ["use the motif of the bible"]}
+    fix = {**accept(), "verdict": "fix", "fixes": [blocker("use the motif of the bible")]}
     code, out = verdict(game, "guardian", fix)
     assert code == 0 and out["next"] == "set extra todo"
     assert run("set", plan_of(game), "extra", "done")[0] == 1
     assert run("set", plan_of(game), "extra", "todo")[0] == 0
-    assert "guardian: use the motif of the bible" in task(plan_of(game), "extra")["notes"][-1]
+    note = task(plan_of(game), "extra")["notes"][-1]
+    assert "guardian: [request] use the motif of the bible" in note
     assert run("set", plan_of(game), "extra", "doing")[0] == 0
     good_report(game)
     assert run("set", plan_of(game), "extra", "review")[0] == 0
     assert run("set", plan_of(game), "extra", "done")[0] == 1  # last round's accept is gone
-    for judge in ("reviewer", "guardian"):
-        assert verdict(game, judge, accept())[0] == 0
+    assert verdict(game, "reviewer", accept())[0] == 2  # it had no blocker
+    assert verdict(game, "guardian", accept())[0] == 0
     code, out = run("set", plan_of(game), "extra", "done")
     assert code == 0, out
     assert "opened the capture" in out["data"]["task"]["notes"][-1]
@@ -240,7 +255,12 @@ def test_a_check_that_broke_after_review_blocks_done(game):
 
 
 @pytest.mark.parametrize("change", [{"verdict": "ok"}, {"evidence": []}, {"task": "other"},
-                                    {"verdict": "fix"}, {"fixes": ["but change this"]}])
+                                    {"verdict": "fix"}, {"fixes": [blocker("but change this")]},
+                                    {"verdict": "fix", "fixes": ["a detail"]},
+                                    {"verdict": "fix", "fixes": [blocker("x", "style")]},
+                                    {"verdict": "fix", "fixes": [blocker("x", "accept")]},
+                                    {"verdict": "fix", "fixes": [blocker("x", "accept", accept=9)]},
+                                    {"notes": "one text"}])
 def test_a_verdict_without_proof_or_with_a_contradiction_is_refused(game, change):
     in_review(game)
     assert verdict(game, "reviewer", {**accept(), **change})[0] == 2

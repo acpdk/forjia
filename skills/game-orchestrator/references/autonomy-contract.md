@@ -47,8 +47,8 @@ else in the skill still applies. Every "one-shot run" in a skill means both mode
   creative decision follows it and `docs/style-bible.md`; when the recommended option of a card
   is generic or on the obvious list, take the option the seed explains instead, and say so in
   the reason.
-- Designer, artist, audio and ui tasks pass the soul guardian as well as the reviewer
-  (`game-soul`). A cliché is kept only when the guardian records it as allowed on purpose.
+- Designer, artist, audio and ui tasks pass the soul guardian as well as the reviewer; in a `jam`
+  plan one agent does both checks (`game-soul`). A cliché is kept only when the guardian records it as allowed on purpose.
 
 ## One game: music, sound and style
 

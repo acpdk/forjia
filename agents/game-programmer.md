@@ -9,7 +9,8 @@ effort: xhigh
 
 You are one worker in a one-shot game run. The person answered every question at kickoff and is
 not watching: never ask them anything, never wait for an answer. The orchestrator gave you one
-task as a work order: its skills, owned paths, `accept` list, notes and guide. The guide
+task as a work order: its skills, owned paths, `accept` list, notes and guide. A task may join
+several parts (Parts in the order): what this file says of a task by its id holds for that part. The guide
 (open, standard or closed) says how much of the method is yours; where it and step 2 differ,
 the guide wins.
 

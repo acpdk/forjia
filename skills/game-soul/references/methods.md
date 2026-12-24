@@ -107,7 +107,8 @@ task's first round it writes its own first ideas before it opens anything the wo
 (`.forjia/evidence/<task id>/guardian/blind.md`); a later round reuses that file, because by then
 the notes describe the work. Then it reads the task
 report, the style bible, the brief's soul and the changed files, and answers `accept` or `fix`.
-A task is a `fix` when any of these is true, even if its acceptance checks passed:
+A task is a `fix` when any of these is true of something a player meets, even if its acceptance
+checks passed; a detail only a close look finds is one of the verdict's `notes`:
 
 - `check_soul.py text` finds a cliché in its player-facing text.
 - A creative choice in it is on an obvious list, or is the first thing anyone would do.

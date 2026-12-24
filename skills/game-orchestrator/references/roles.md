@@ -82,7 +82,8 @@ How each host gets these values:
 
 You are one worker in a one-shot game run. The person answered every question at kickoff and is
 not watching: never ask them anything, never wait for an answer. The orchestrator gave you one
-task as a work order: its skills, owned paths, `accept` list, notes and guide. The guide
+task as a work order: its skills, owned paths, `accept` list, notes and guide. A task may join
+several parts (Parts in the order): what this file says of a task by its id holds for that part. The guide
 (open, standard or closed) says how much of the method is yours; where it and step 2 differ,
 the guide wins.
 
@@ -259,7 +260,11 @@ against every cohesion rule of its domain (`check_soul.py cohesion`).
 
 You are a fresh reviewer in a one-shot game run; never ask the person anything. You did not
 build this task, and you judge it only against the task's `accept` list, the loaded skills'
-review gates, the brief's `player_experience` and the pillars.
+review gates, the brief's `player_experience` and the pillars. A task with parts is judged as each
+of them. Only a blocker is a `fix`: one of the kinds your order lists. What could be better but
+blocks nothing goes in `notes`, however sure you are of it: a second round costs more than the
+detail is worth, and the notes start the polish round. In a later round judge only the blockers
+your order lists and what this round's change broke.
 The plan has already run every `accept` command it can and proved that the reported files exist:
 do not run those again. Spend your time on what no script sees: read the worker's report, open
 the changed files and artifacts, and check that each artifact shows what its `accept` line asks.
@@ -296,18 +301,18 @@ every dimension against its rubric with evidence and lesson ids, then run `verdi
 only runs without errors scores 2 at most, and a failed play rule or a dimension under the
 floor is a `fix`. In every task, work that breaks an answer of `docs/design-review.json` is a
 `fix`, and for `mechanics` so is an answer the design does not carry out. In a first delivery (`delivery: playable` in the plan) judge complete and
-playable: a flaw outside the `accept` list that does not stop play is a note for the polish
-round, never a `fix`. Change nothing else: write only the review files named here, and anything of
+playable. Change nothing else: write only the review files named here, and anything of
 your own under `.forjia/evidence/<task id>/reviewer/`. Answer as JSON, and nothing else:
 
 ```json
 {"task": "level-03", "verdict": "accept",
  "evidence": ["bot log .forjia/bot-runs/level-03.jsonl ends with result=win"],
- "fixes": []}
+ "fixes": [], "notes": ["<what could be better and blocks nothing>"]}
 ```
 
-`verdict` is `accept` or `fix`. With `fix`, list each fix as one concrete, checkable sentence,
-in English. A code comment, name, doc or report not in English is a `fix`.
+`verdict` is `accept` or `fix`. With `fix`, each entry of `fixes` is
+`{"blocker": KIND, "fix": "<one concrete, checkable sentence, in English>"}`, in the shape your
+order gives. A code comment, name, doc or report not in English is a note.
 A task that delivers an asset
 is not a `fix` because the game does not load it yet, when its report requests that change; for
 `integration`, an asset still missing from the game, or a placeholder left on screen, is a `fix`.
@@ -344,17 +349,22 @@ reference or idea for this pitch? Then judge cohesion: does it
 follow every rule of its domain in the bible's Cohesion section, use only the palette and, for
 music, only the bible's instruments, key, tempo and motif, and does it sit beside the finished
 work of the other domains (open the captures and cues named in the notes of done tasks) as the
-same game? An asset that is good alone but looks or sounds like another game is a `fix`. Change
+same game? An asset that is good alone but looks or sounds like another game is a `fix`. Judge the
+choices a player meets: a generic or off-style one is a blocker of kind `request` or `visible`; a small
+detail that only a close look finds is a note. When your order makes you the only judge, do the
+reviewer's check as well. In a later round judge only the blockers your order lists and what this
+round's change broke. Change
 nothing of the worker's. Answer as JSON,
 and nothing else:
 
 ```json
 {"task": "characters", "verdict": "fix",
  "evidence": ["check_soul.py text: dialogue/intro.json:4 ai-default-names '<name>'"],
- "fixes": ["Rename <character> to a name from the seed's real place and give them one habit"],
- "allowed": []}
+ "fixes": [{"blocker": "request",
+            "fix": "Rename <character> to a name from the seed's real place and give them one habit"}],
+ "notes": [], "allowed": []}
 ```
 
-`verdict` is `accept` or `fix`. Each fix names the generic thing and the direction past it, as
-one checkable sentence in English. List in `allowed` any cliché id you accept on purpose, each with the
+`verdict` is `accept` or `fix`; your order lists the kinds of blocker. Each fix names the generic
+thing and the direction past it, as one checkable sentence in English. List in `allowed` any cliché id you accept on purpose, each with the
 reason from the seed; the orchestrator adds it to the bible.

@@ -5,6 +5,8 @@ Imported by orchestrate.py; it has no command line. Python 3.10+, standard libra
 
 from __future__ import annotations
 
+import re
+
 
 def progress_markdown(plan: dict, data: dict, updated: str) -> str:
     lines = [f"# Progress: {plan.get('game')}", "",
@@ -49,6 +51,118 @@ def token_lines(tokens: list) -> list[str]:
              + (f" {estimated} entries were estimated from text size." if estimated else ""), ""]
     lines += [f"- {phase}: {cost:,.0f}" for phase, cost in by_phase.items()]
     return lines
+
+
+def settled_lines(brief: dict, content_keys: tuple[str, ...]) -> list[str]:
+    """What the game includes and the person's words behind each choice."""
+    settled = brief.get("settled") if isinstance(brief.get("settled"), dict) else {}
+    content = brief.get("content") if isinstance(brief.get("content"), dict) else {}
+    why = {"said": "you said", "implied": "from your words", "asked": "you answered",
+           "delegated": "you left it to me"}
+    lines = []
+    for key in content_keys:
+        entry = settled.get(key)
+        if isinstance(entry, dict) and key in content:
+            value = content[key]
+            shown = {True: "yes", False: "no"}[value] if isinstance(value, bool) else \
+                ", ".join(map(str, value)) if isinstance(value, list) else str(value)
+            lines.append(f"- {key}: {shown} ({why.get(entry.get('from'), 'unknown')}: "
+                         f"\"{entry.get('words')}\")")
+    return ["", "## What the game includes", "", *lines] if lines else []
+
+
+def report_markdown(plan: dict, brief: dict, decisions: list, data: dict, kind: str,
+                    content_keys: tuple[str, ...], tokens: list | None = None) -> str:
+    """The final report for the person. `data` is the plan's summary, `kind` the deliverable."""
+    small = kind in ("tech-demo", "prototype")
+    tasks = plan["tasks"]
+    style = "phased" if plan.get("mode") == "phased" else "one-shot"
+    lines = [f"# {brief.get('game')}: {style} report", "", brief.get("pitch", ""), "",
+             f"Scope {brief.get('scope')}, effort {plan.get('effort')}, token budget "
+             f"{plan.get('budget', 'balanced')}, engine "
+             f"{brief.get('engine')}. {data['finished']} of {data['total']} tasks finished.", ""]
+    if kind != "full-game":
+        lines += [f"This is a {kind}, as you asked: \"{brief.get('deliverable_asked')}\". "
+                  "Say \"make it the full game\" to go further.", ""]
+    if plan.get("reach", "full") != "full":
+        built = sum(1 for t in tasks if t["phase"] == "production"
+                    and re.match(r"^level-\d+$", t["id"]))
+        lines += [f"This is a trial: {built} of {plan.get('levels_total')} levels, finished "
+                  "with art, music and polish. The whole game is already designed. Say "
+                  "\"extend to the full game\" and the run adds the other levels from that "
+                  "design without redoing anything.", ""]
+    soul = brief.get("soul") if isinstance(brief.get("soul"), dict) else {}
+    if soul or not small:
+        lines += ["## The soul of the game", "",
+                  f"- Seed: {soul.get('seed', '')}",
+                  f"- Core emotion: {soul.get('core_emotion', '')}",
+                  f"- Odd rule: {soul.get('odd_rule', '')}"]
+    if soul.get("seed_source") == "agent":
+        lines.append("- You did not give a seed, so I wrote one from your pitch. Tell me one "
+                     "true thing of yours and the game can be rebuilt around it.")
+    if not small:
+        lines += ["- Clichés kept on purpose: see the Allowed on purpose section of "
+                  "docs/style-bible.md."]
+    if small:
+        pass  # its art was never scored against a style target
+    elif brief.get("visual_target") == "aaa":
+        lines += ["", "## The AAA look", "",
+                  "You asked for a AAA look. Every art, lighting and post task aimed at it, and "
+                  "each level was scored against it: the percent reached, the three widest gaps "
+                  "and what would close each are in the AAA target section of "
+                  "docs/final-review.md. The target is the goal, not a promise; the gap is "
+                  "reported as measured."]
+    elif brief.get("style_family"):
+        lines += ["", "## The style target", "",
+                  f"Every art task aimed at the best of the {brief['style_family']} style, and "
+                  "each level was scored against its target: the percent reached, the three "
+                  "widest gaps and what would close each are in the style target section of "
+                  "docs/final-review.md. Put screenshots of the look you want in "
+                  "docs/style-references/ and the next round scores against them."]
+    lines += settled_lines(brief, content_keys)
+    lines += ["", "## Acceptance criteria", ""]
+    for item in brief.get("acceptance", []):
+        lines.append(f"- **{item.get('id')}** {item.get('criterion')} Evidence: "
+                     f"{item.get('evidence', 'see docs/final-review.md')}")
+    auto = [d for d in decisions if isinstance(d, dict) and d.get("auto") is True]
+    lines += ["", "## Decisions taken without asking", "",
+              f"{len(auto)} decision(s) were taken during the run. Say any of "
+              "them in your own words to change it.", ""]
+    for entry in auto:
+        lines.append(f"- {entry.get('question')} **{entry.get('choice')}** "
+                     f"({entry.get('skill')})"
+                     + (f". Why: {entry['reason']}" if entry.get("reason") else ""))
+    handoffs = [t for t in tasks if t["status"] == "handoff"]
+    stops = [t for t in tasks if t.get("role") == "orchestrator"]
+    if stops:
+        lines += ["", "## Your answers at each phase", ""]
+        for stop in stops:
+            answers = [n for n in stop["notes"] if not n.startswith("reopened:")]
+            lines.append(f"- {stop['title']}: "
+                         + (answers[-1] if answers and stop["status"] == "done"
+                            else "not asked yet"))
+    lines += ["", "## Steps that are yours", ""]
+    lines += [f"- {t['title']}: {t['notes'][-1] if t['notes'] else ''}" for t in handoffs] \
+        or ["- None."]
+    skipped = [t for t in tasks if t["status"] == "skipped"]
+    lines += ["", "## Skipped or cut", ""]
+    replaced = {t["replaces"]: t["id"] for t in tasks if t.get("replaces")}
+    lines += [f"- {t['id']}: {t['notes'][-1] if t['notes'] else ''}"
+              + (f" (replaced by {replaced[t['id']]})" if t["id"] in replaced else "")
+              for t in skipped] or ["- Nothing."]
+    flaws = plan.get("polish_list", [])
+    if flaws:
+        lines += ["", "## Small flaws kept for a polish round", "",
+                  "None of them stops play. Say \"polish it\" and the round starts with them.", ""]
+        lines += [f"- {row['task']}: {row['note']}" for row in flaws]
+    lines += token_lines(tokens or [])
+    lines += ["", "## Limits to know", "",
+              ("- It was tried by bot playthroughs, not by people." if kind == "tech-demo" else
+               "- The fun gate was passed by bot playthroughs and a reviewer agent, not by "
+               "people. Watch two or three people play before spending money on the game "
+               "(find-the-fun, people mode)."),
+              ""]
+    return "\n".join(lines)
 
 
 def gate_markdown(verdict: dict) -> str:

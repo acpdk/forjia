@@ -31,6 +31,25 @@ FIX_ROUND = [
     "is about; do not follow any skill's workflow from the start again."]
 
 
+SEARCHERS = ("designer", "programmer", "qa")
+ROLES = f"{task_gate.SKILLS.as_posix()}/game-orchestrator/references/roles.md"
+
+
+def parts(task: dict) -> list[str]:
+    """The parts of a joined task: read together, built one after another."""
+    rows = task.get("parts", [])
+    if not rows:
+        return []
+    others = [f"`{r}`" for r in dict.fromkeys(p["role"] for p in rows) if r != task["role"]]
+    return ["## Parts", "",
+            "One task made of parts that belong together. Read them all, then do them in this "
+            "order; load a part's skills when you start it, and save it before the next one.", "",
+            *[f"{n}. `{p['id']}`: {p['title']}. Skills: "
+              + ", ".join(f"`{s}`" for s in p["skills"]) for n, p in enumerate(rows, 1)], "",
+            *([f"Some parts belong to another role: read also the sections {', '.join(others)} of "
+               f"`{ROLES}`.", ""] if others else [])]
+
+
 def dispatch(tasks: list[dict]) -> str | None:
     """Who does these tasks, said each time the plan hands them out: a long run forgets the
     skill text, and a model with no reminder builds every task in its own session."""
@@ -43,7 +62,17 @@ def dispatch(tasks: list[dict]) -> str | None:
             "host has no subagent tool.")
 
 
-def order(task: dict, guide: str, why: str, plan_path: str) -> str:
+def judging(task: dict, judges: list[str] | None) -> str | None:
+    """Who judges a task that just reached review: said here, because it depends on the plan and on
+    the round."""
+    if not judges:
+        return None
+    return ("start fresh, never the worker: " + ", ".join(
+        f"game-{j} with `orchestrate.py order PLAN {task['id']} --for {j}`" for j in judges)
+        + ". Meanwhile call `next` for the free slot.")
+
+
+def order(task: dict, guide: str, why: str, plan_path: str, search: dict | None = None) -> str:
     lines = [f"# Work order: {task['id']}", "",
              f"For the subagent `game-{task['role']}`. If you run the plan, start that subagent "
              "with this text as its prompt; do not do the work yourself.", "",
@@ -51,8 +80,14 @@ def order(task: dict, guide: str, why: str, plan_path: str) -> str:
              "Owned paths: " + (", ".join(f"`{p}`" for p in task["owns"]) or
                                 "none: you run alone and may change any file"),
              "Skills: " + (", ".join(f"`{s}`" for s in task["skills"]) or "none"), ""]
+    lines += parts(task)
     lines += [*(FIX_ROUND if task["attempts"] else []),
               *(HOW[guide] if guide == "closed" or not task["attempts"] else []), ""]
+    if search and task["role"] in SEARCHERS:
+        lines += ["A search for numbers by bots or simulation (balance, difficulty, timing) gets "
+                  f"at most {search['runs']} runs and {search['minutes']} minutes in this task, "
+                  "whichever ends first. Then keep the best numbers found and write what is still "
+                  "off in `docs/debt.md`. A check of the Accept list is not a search.", ""]
     lines += notes(task)
     if task["role"] in task_gate.GUARDED_ROLES and "mechanics" not in task["id"]:
         lines += ["`docs/design-review.json`, when it exists, says how this game avoids each known "
@@ -64,13 +99,21 @@ def order(task: dict, guide: str, why: str, plan_path: str) -> str:
     return real_paths("\n".join([*lines, *report(task, plan_path)]) + "\n", task_gate.SKILLS)
 
 
-def judge_order(task: dict, judge: str, plan_path: str) -> str:
+def judge_order(plan: dict, task: dict, judge: str, plan_path: str) -> str:
     """The order of a judge. The guardian of a first round gets the title and no note: a note
     repeats the worker's ideas, and the guardian writes its own first ones before it reads any."""
     tid, own = task["id"], f".forjia/evidence/{task['id']}/{judge}/"
+    sole = plan.get("judges") == "one"
+    past = task_gate.open_blockers(task)
     lines = [f"# Review order: {tid}", "",
              f"For a fresh subagent `game-{judge}`, never the one that built the task.", "",
-             f"Task: {task['title']}", f"Your own files go under `{own}`.", ""]
+             f"Task: {task['title']}", *[f"- part `{p['id']}`: {p['title']}"
+                                         for p in task.get("parts", [])],
+             f"Your own files go under `{own}`.", ""]
+    if sole and judge == "guardian":
+        lines += ["You are the only judge of this task: do the guardian's check and the "
+                  f"reviewer's. Read the section `reviewer` of `{ROLES}` too. A line that names "
+                  "the reviewer or the guardian means you.", ""]
     blind = judge == "guardian" and not task["attempts"]
     if blind:
         lines += [f"1. Write `{own}blind.md` first, from the title above and the brief's `pitch`, "
@@ -82,12 +125,31 @@ def judge_order(task: dict, judge: str, plan_path: str) -> str:
         lines += [f"Report: `{task_gate.REPORTS}/{tid}.json`", "Owned paths: " +
                   (", ".join(f"`{p}`" for p in task["owns"]) or "none: it could change any file"),
                   "", *notes(task)]
-    if judge == "reviewer":
+    if past:
+        lines += [f"## Round {task['attempts'] + 1}: only these blockers", "",
+                  "Say of each whether it is closed. Do not judge the rest of the task again: what "
+                  "else you see is a note, unless this round's change broke it.", "",
+                  *[f"{n}. {line}" for n, line in enumerate(past, 1)], ""]
+    if judge == "reviewer" or sole:
         left = task.get("left_to_reviewer", {})
         lines += checks(task, " [the worker proves it: open its artifact]")
         lines += [f"The worker left accept {n} to you: {why}. Prove it yourself, with an "
                   f'`evidence` entry that starts with "accept {n}:".' for n, why in left.items()]
-    return real_paths("\n".join(lines).rstrip() + "\n", task_gate.SKILLS)
+        lines += [""] if left else []
+    return real_paths("\n".join([*lines, *answer(past)]) + "\n", task_gate.SKILLS)
+
+
+def answer(past: list[str]) -> list[str]:
+    """What sends a task back and what does not, the same for every judge."""
+    kinds = {**task_gate.BLOCKERS, **({task_gate.REGRESSION: "this round's change broke what "
+                                       "worked"} if past else {})}
+    return ["## Your answer", "",
+            "`fix` only for a blocker, one entry of `fixes` each: "
+            '`{"blocker": KIND, "fix": "<one checkable sentence>"'
+            + (', "was": N}`, N the number above' if past else "}`") + ". KIND is one of:", "",
+            *[f"- `{kind}`: {why}" for kind, why in kinds.items()], "",
+            "Everything else that could be better is a sentence in `notes`, with `accept` too: it "
+            "is kept for a polish round and sends nothing back."]
 
 
 def notes(task: dict) -> list[str]:

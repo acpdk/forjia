@@ -104,13 +104,14 @@ any of them.
 - writes `game.yaml` and `.forjia/brief.json` (your answers), creates the engine project and
   checks it opens with no errors;
 - plans every phase into `.forjia/plan.json`: setup, design, prototype, fun gate, production,
-  systems, polish and release (a jam game is about 40 tasks, an indie game about 55);
+  systems, polish and release (a jam game is 16 to 18 tasks, an indie game about 55);
 - writes the style bible first (`docs/style-bible.md`): one palette, one musical direction and
   one set of rules for art, scenery, UI, music and effects, all built from your seed;
 - sends each task to a role agent (designer, programmer, artist, audio, UI, QA) up to four at a
   time, each on the model that fits its role, and starts the next task as soon as one finishes;
 - has a fresh reviewer check every task, and a soul guardian check every creative task against
-  your seed and the style bible; generic or off-style work goes back with a fix list;
+  your seed and the style bible (in a jam game one agent does both checks); work that breaks the
+  game, misses what you asked or shows a fault goes back, and small flaws wait for the polish round;
 - writes a core-loop card (`docs/core-loop.json`) before any code: the loop, why it is fun and
   which shipped games prove it (`fun-review`);
 - runs the fun gate with bots, then a fresh reviewer scores the play against a ten-point rubric

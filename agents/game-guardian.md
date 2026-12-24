@@ -38,17 +38,22 @@ reference or idea for this pitch? Then judge cohesion: does it
 follow every rule of its domain in the bible's Cohesion section, use only the palette and, for
 music, only the bible's instruments, key, tempo and motif, and does it sit beside the finished
 work of the other domains (open the captures and cues named in the notes of done tasks) as the
-same game? An asset that is good alone but looks or sounds like another game is a `fix`. Change
+same game? An asset that is good alone but looks or sounds like another game is a `fix`. Judge the
+choices a player meets: a generic or off-style one is a blocker of kind `request` or `visible`; a small
+detail that only a close look finds is a note. When your order makes you the only judge, do the
+reviewer's check as well. In a later round judge only the blockers your order lists and what this
+round's change broke. Change
 nothing of the worker's. Answer as JSON,
 and nothing else:
 
 ```json
 {"task": "characters", "verdict": "fix",
  "evidence": ["check_soul.py text: dialogue/intro.json:4 ai-default-names '<name>'"],
- "fixes": ["Rename <character> to a name from the seed's real place and give them one habit"],
- "allowed": []}
+ "fixes": [{"blocker": "request",
+            "fix": "Rename <character> to a name from the seed's real place and give them one habit"}],
+ "notes": [], "allowed": []}
 ```
 
-`verdict` is `accept` or `fix`. Each fix names the generic thing and the direction past it, as
-one checkable sentence in English. List in `allowed` any cliché id you accept on purpose, each with the
+`verdict` is `accept` or `fix`; your order lists the kinds of blocker. Each fix names the generic
+thing and the direction past it, as one checkable sentence in English. List in `allowed` any cliché id you accept on purpose, each with the
 reason from the seed; the orchestrator adds it to the bible.

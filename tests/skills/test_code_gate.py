@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from test_game_orchestrator import BRIEFS, brief_of, init, load, run
+from test_game_orchestrator import BRIEFS, brief_of, by_part, init, load, run
 
 RULES = "game-code-quality"
 
@@ -28,14 +28,14 @@ def write_lines(root, path, count):
 @pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
 def test_every_code_task_gets_the_rules_in_every_plan(tmp_path, brief):
     _, plan = init(tmp_path, json.loads(brief.read_text(encoding="utf-8")))
-    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    tasks = by_part(plan)
     writers = [tid for tid in ("core-loop", "enemies-ai", "multiplayer", "save", "audio-system",
                                "integration", "model-swap", "hud", "menus") if tid in tasks]
     assert {"core-loop", "integration", "hud"} <= set(writers)
     for tid in writers:
         assert RULES in tasks[tid]["skills"], tid
         assert any("check_code_size.py" in a for a in tasks[tid]["accept"]), tid
-    assert RULES not in tasks["music"]["skills"]
+    assert load(plan)["joined"] or RULES not in tasks["music"]["skills"]
 
 
 def test_a_huge_file_keeps_the_task_out_of_review(tmp_path):

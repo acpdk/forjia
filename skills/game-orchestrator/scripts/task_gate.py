@@ -24,6 +24,7 @@ import sys
 from pathlib import Path
 
 from code_gate import CODE_SKILL
+from plan_join import holds, parts_of
 from plan_schedule import FINISHED, InputError, bad_owned, covers, grant, overlaps
 
 SKILLS = Path(__file__).resolve().parents[2]
@@ -35,6 +36,16 @@ STATE = ".forjia"  # run state: evidence, logs and scores of any task
 GUARDED_ROLES = ("designer", "artist", "audio", "ui")
 GUARDED_TASKS = ("soul-review",)
 JUDGES = ("reviewer", "guardian")
+# What sends a task back. Anything else a judge sees is a note, kept for a polish round.
+BLOCKERS = {
+    "broken": "the game, or a part of it, does not work",
+    "unfinishable": "the game cannot be played from its title to its ending",
+    "request": "it breaks what the person asked: the brief, the seed or the style bible",
+    "visible": "a player would notice it as a fault",
+    "accept": "an `accept` line is not true, with its number in `accept`; a line that is true "
+              "but could be better is a note",
+}
+REGRESSION = "regression"  # later rounds only: this round's change broke something that worked
 TIMEOUT_S = 300  # a check reads files; one that takes longer is stuck (common practice)
 MAX_LINES = 8  # lines of a failed check shown to the worker
 COMMAND = re.compile(r"(?:python (?P<script><skills>/[\w-]+/scripts/\w+\.py)|"
@@ -318,7 +329,8 @@ def request_targets(plan: dict, task: dict, row) -> tuple[list[dict], list[str]]
     others = [t for t in plan["tasks"] if t is not task and t.get("role") != "orchestrator"]
     targets, lost = [], []
     for name in names_in(named):
-        found = [t for t in others if t["id"] == name]
+        found = [t for t in others if t["id"] == name] or \
+            [t for t in others if holds(t, name)]
         role = [] if found else [t for t in others if t["role"] == name.removeprefix("game-")]
         waiting = [t for t in found or role if t["status"] == "todo"]
         targets += [t for t in waiting if t not in targets]
@@ -389,17 +401,71 @@ def assign_requests(plan: dict, task: dict, report: dict, warnings: list[str],
 
 
 def judges_of(plan: dict, task: dict) -> tuple[str, ...]:
-    guarded = task["role"] in GUARDED_ROLES or task["id"] in GUARDED_TASKS
-    return JUDGES if guarded and plan.get("soul", True) else JUDGES[:1]
+    """Who judges this round. A creative task has a reviewer and a guardian; in a plan with one
+    judge per task (`judges: one`) the guardian does both checks, on the stronger model. A later
+    round has only the judges that sent the task back: the others have nothing left to judge."""
+    guarded = plan.get("soul", True) and any(
+        p["role"] in GUARDED_ROLES or p["id"] in GUARDED_TASKS for p in parts_of(task))
+    if plan.get("judges") == "one":
+        return JUDGES[1:] if guarded else JUDGES[:1]
+    judges = JUDGES if guarded else JUDGES[:1]
+    back = task.get("sent_back_by") if task.get("attempts") else None
+    return tuple(j for j in judges if j in back or (
+        j == JUDGES[0] and task.get("left_to_reviewer"))) if back else judges
+
+
+def open_blockers(task: dict) -> list[str]:
+    """What sent the task back last round; empty on a first round."""
+    return task.get("blockers", []) if task.get("attempts") else []
+
+
+def close_round(task: dict) -> None:
+    """The task starts over: the next review is a first round again."""
+    for key in ("blockers", "sent_back_by"):
+        task.pop(key, None)
+
+
+def send_back(task: dict, note: str | None) -> str:
+    """Record what the next round is judged on, and return it as the note for the worker."""
+    rows = task.get("verdicts", {})
+    task["sent_back_by"] = [] if note else [j for j, v in rows.items() if v["verdict"] == "fix"]
+    task["blockers"] = [line for line in (note or "").splitlines() if line.strip()] + [
+        f"{judge}: {fix}" for judge, row in rows.items() for fix in row["fixes"]]
+    return "\n".join(task["blockers"])
+
+
+def _fix(row, task: dict) -> str:
+    """One entry of `fixes` as a line, or InputError when it is not a blocker."""
+    past = open_blockers(task)
+    kinds = [*BLOCKERS, *([REGRESSION] if past else [])]
+    said = row.get("fix") if isinstance(row, dict) else None
+    if not (isinstance(said, str) and said.strip()) or row.get("blocker") not in kinds:
+        raise InputError('each entry of \'fixes\' is {"blocker": KIND, "fix": "..."}, with KIND '
+                         f"one of {', '.join(kinds)}; what is none of them goes in 'notes' and "
+                         "does not send the task back")
+    kind, line = row["blocker"], row.get("accept")
+    if kind == "accept" and (isinstance(line, bool) or not isinstance(line, int)
+                             or not 1 <= line <= len(task["accept"])):
+        raise InputError("a fix of kind accept needs 'accept', the number of the line")
+    was = row.get("was")
+    if past and kind != REGRESSION and (isinstance(was, bool) or not isinstance(was, int)
+                                        or not 1 <= was <= len(past)):
+        raise InputError("a later round is judged only on the blockers of the last one: give the "
+                         f"number of the one still open in 'was' (1 to {len(past)}), use the kind "
+                         f"{REGRESSION} for what this round's change broke, or make it a note")
+    return f"[{kind}{f' {line}' if kind == 'accept' else ''}] {said.strip()}"
 
 
 def record_verdict(plan: dict, task: dict, judge: str, raw: str) -> dict:
-    """Store a judge's JSON answer in the task; it counts for this review round only."""
+    """Store a judge's JSON answer in the task; it counts for this review round only. Its notes go
+    to the plan's `polish_list`."""
     if task["status"] != "review":
         raise InputError(f"task {task['id']} is {task['status']}: a verdict needs a task in "
                          "review")
-    if judge not in judges_of(plan, task):
-        raise InputError(f"task {task['id']} has no {judge}")
+    judges = judges_of(plan, task)
+    if judge not in judges:
+        raise InputError(f"task {task['id']} has no {judge} in this round; its judges: "
+                         f"{', '.join(judges)}")
     text = raw.strip()
     fence = re.fullmatch(r"```\w*\n(.*)\n```", text, re.DOTALL)  # models often wrap their JSON
     try:
@@ -408,17 +474,20 @@ def record_verdict(plan: dict, task: dict, judge: str, raw: str) -> dict:
         raise InputError(f"the verdict is not valid JSON: {exc}") from exc
     if not isinstance(data, dict) or data.get("task") != task["id"]:
         raise InputError(f"the verdict must be a JSON object with 'task' {task['id']!r}")
-    fixes, evidence = data.get("fixes", []), data.get("evidence")
+    fixes, evidence, notes = data.get("fixes", []), data.get("evidence"), data.get("notes", [])
     if data.get("verdict") not in ("accept", "fix"):
         raise InputError("'verdict' must be accept or fix")
     if not isinstance(evidence, list) or not evidence:
         raise InputError("'evidence' must list what the judge opened or ran")
     if not isinstance(fixes, list) or bool(fixes) != (data["verdict"] == "fix"):
-        raise InputError("'fixes' must list each fix with `fix`, and be empty with `accept`")
+        raise InputError("'fixes' must list each blocker with `fix`, and be empty with `accept`")
+    if not isinstance(notes, list):
+        raise InputError("'notes' must be a list: what could be better and blocks nothing")
+    fixes = [_fix(row, task) for row in fixes]
     evidence = [str(e) for e in evidence]
     unproved = [n for n in task.get("left_to_reviewer", {}) if not any(
         re.match(rf"accept {n}\b", e.strip()) for e in evidence)]
-    if judge == "reviewer" and data["verdict"] == "accept" and unproved:
+    if judge == judges[0] and data["verdict"] == "accept" and unproved:
         raise InputError("the worker left accept " + ", ".join(unproved) + " to you: prove each, "
                          f"with an 'evidence' entry that starts with \"accept {unproved[0]}:\"")
     copied = [t["id"] for t in plan["tasks"] if t is not task and any(
@@ -427,18 +496,17 @@ def record_verdict(plan: dict, task: dict, judge: str, raw: str) -> dict:
         raise InputError(f"'evidence' is the same as in {copied[0]}: each verdict lists what the "
                          "judge opened or ran for this task")
     task.setdefault("verdicts", {})[judge] = {
-        "verdict": data["verdict"], "evidence": evidence,
-        "fixes": [str(f) for f in fixes]}
+        "verdict": data["verdict"], "evidence": evidence, "fixes": fixes}
+    kept = plan.setdefault("polish_list", [])
+    for note in notes:
+        row = {"task": task["id"], "note": str(note).strip()}
+        if row["note"] and row not in kept:
+            kept.append(row)
     return task["verdicts"]
 
 
 def missing_judges(plan: dict, task: dict) -> list[str]:
     return [j for j in judges_of(plan, task) if j not in task.get("verdicts", {})]
-
-
-def fixes(task: dict) -> str:
-    return "\n".join(f"{judge}: {fix}" for judge, row in task.get("verdicts", {}).items()
-                     for fix in row["fixes"])
 
 
 def done_problems(plan: dict, task: dict, root: Path) -> tuple[list[str], list[str]]:

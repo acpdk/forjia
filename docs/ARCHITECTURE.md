@@ -92,7 +92,9 @@ send its work to a fresh reviewer.
 4. **Verify and review**: the orchestrator checks that each worker changed only its paths and
    runs its checks; a fresh `game-reviewer` accepts or returns a fix list, and for creative
    tasks a fresh `game-guardian` does the same against the person's seed and the style bible
-   (`game-soul`), so generic work is returned even when its checks pass. Three returns fail
+   (`game-soul`), so generic work is returned even when its checks pass. At `jam` scope the plan
+   joins tasks that overlap and one agent does both checks. Only a blocker sends a task back; the
+   judges' other notes wait for the polish round. Three returns fail
    the task, which is split or simplified, never left blocking.
 5. **Checkpoints**: after every batch the plan, `.forjia/progress.md` and a commit are saved;
    each finished phase gets a git tag and a token report; milestones in `game.yaml` move as

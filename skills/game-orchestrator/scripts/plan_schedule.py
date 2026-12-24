@@ -153,12 +153,13 @@ def ready(plan: dict) -> tuple[list[dict], list[str]]:
     return waiting, blocked
 
 
-def batch(plan: dict, limit: int) -> list[dict]:
+def batch(plan: dict, limit: int, together: bool = False) -> list[dict]:
     """Ready tasks to start now. Owned paths never overlap, with each other or with tasks
     already running, and an ownerless task runs alone. `limit` counts workers building
     (`doing`); a task in `review` keeps its paths, since a fix comes back to them, but not a
     worker slot, so the next task builds while the last one is reviewed. Ready tasks come
-    longest remaining chain first, so the critical path never waits for a free slot."""
+    longest remaining chain first, so the critical path never waits for a free slot. `together`:
+    the host waits for the whole batch, so a long task never shares it with short ones."""
     running = [t for t in plan["tasks"] if t["status"] in ("doing", "review")]
     building = sum(t["status"] == "doing" for t in running)
     taken = [p for t in running for p in t["owns"]]
@@ -173,6 +174,8 @@ def batch(plan: dict, limit: int) -> list[dict]:
                 return [task]
             continue
         if any(overlaps(a, b) for a in task["owns"] for b in taken):
+            continue
+        if together and chosen and bool(task.get("long")) != bool(chosen[0].get("long")):
             continue
         chosen.append(task)
         taken += task["owns"]

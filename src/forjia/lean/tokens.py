@@ -121,9 +121,13 @@ def report(budget: str | None = None, allowance: int | None = None,
     rows = entries(folder)
     plan = _read_json(folder / "plan.json")
     tasks_in_phase: dict[str, int] = {}
+    sizes: dict[str, int] = {}
     for task in plan.get("tasks", []):
         if task.get("status") != "skipped":
-            tasks_in_phase[task.get("phase")] = tasks_in_phase.get(task.get("phase"), 0) + 1
+            # a joined task does the work of its parts, so it gets their allowances
+            size = len(task.get("parts") or [task])
+            sizes[task.get("id")] = size
+            tasks_in_phase[task.get("phase")] = tasks_in_phase.get(task.get("phase"), 0) + size
     by_task: dict[str, float] = {}
     by_phase: dict[str, float] = {}
     by_role: dict[str, float] = {}
@@ -139,8 +143,9 @@ def report(budget: str | None = None, allowance: int | None = None,
         limit = tasks_in_phase.get(name, 0) * per_task
         phases.append({"phase": name, "spent": round(spent), "allowance": limit,
                        "state": _state(spent, limit)})
-    over_tasks = [{"task": t, "spent": round(s), "allowance": per_task}
-                  for t, s in sorted(by_task.items(), key=lambda kv: -kv[1]) if s >= per_task]
+    over_tasks = [{"task": t, "spent": round(s), "allowance": per_task * sizes.get(t, 1)}
+                  for t, s in sorted(by_task.items(), key=lambda kv: -kv[1])
+                  if s >= per_task * sizes.get(t, 1)]
     total = round(sum(by_task.values()))
     run_limit = sum(tasks_in_phase.values()) * per_task
     data = {"budget": budget, "task_allowance": per_task, "total": total,

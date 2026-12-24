@@ -7,7 +7,7 @@ import re
 import sys
 
 import pytest
-from test_game_orchestrator import ROOT, SKILL_NAMES, brief_of
+from test_game_orchestrator import ROOT, SKILL_NAMES, brief_of, by_part, init
 
 from forjia import cli
 from forjia.flow import guard
@@ -288,10 +288,10 @@ def test_every_script_a_skill_names_exists():
     assert not wrong, wrong
 
 
-def test_a_task_waits_for_the_plans_its_checks_read_and_names_only_its_own_engine():
+def test_a_task_waits_for_the_plans_its_checks_read_and_names_only_its_own_engine(tmp_path):
     brief = brief_of("jam-3d-web")
     for engine in ENGINES:
-        tasks = tasks_of({**brief, "engine": engine})
+        tasks = by_part(init(tmp_path / engine, {**brief, "engine": engine})[1])
         assert "platform-plan" in tasks["art-direction"]["depends"]
         harness = " ".join(tasks["playtest-harness"]["accept"])
         assert ("bridge files" in harness) is (engine in ("unity", "unreal")), engine
@@ -370,7 +370,8 @@ def test_an_asset_list_with_no_asset_yet_passes_its_planning_task(tmp_path, scop
     (tmp_path / "docs/assets.csv").write_text(
         header + "\n" + ",".join(row.get(c, "") for c in header.split(",")) + "\n",
         encoding="utf-8")
-    task = tasks_of({**brief_of(), "scope": scope})["production-plan"]
+    task = by_part(init(tmp_path / ".forjia", {**brief_of(), "scope": scope})[1])["production-plan"]
+    task["accept"] = [a for a in task["accept"] if "docs/assets.csv" in a]
     assert any(orchestrate.task_gate.commands(a) for a in task["accept"])
     assert orchestrate.task_gate.accept_problems(task, tmp_path, judged=True) == ([], [])
 
