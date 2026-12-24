@@ -35,7 +35,7 @@ Start from [the blank plan](../assets/platform.json).
 | `browser_page` | Mobile with a `web` target: which of `resolutions` is the page between the browser's own bars (as wide as a phone listed, at most 85 % of the height of the squarest one; 88 % in landscape) |
 | `scaling` | One sentence: how the view and the UI fill other sizes and aspect ratios |
 | `safe_area` | Mobile: `true`, controls stay inside the system's safe area |
-| `reference_screen` | Mobile: the test phone, `{"resolution": "1080x2400", "dpi": 480}`; at most 360 dp wide (width in px * 160 / dpi), so a control that fits it fits every common phone |
+| `reference_screen` | Mobile: the test phone, `{"resolution": "1080x2400", "dpi": 480}`; at most 360 dp wide (width in px * 160 / dpi), so a control that fits it fits every common phone. Optional `ppi`: its real pixels per inch from the maker's data sheet, when lower than `dpi`; the minimum text is judged on it |
 | `input.schemes` | `keyboard_mouse`, `gamepad` (PC); `touch` (mobile) |
 | `input.actions` | Every game action, one binding string per scheme; mobile adds `touches` (fingers at once) |
 | `ui` | `min_text_px` (at the base resolution, or at the reference dpi on mobile), `hover`, and on mobile `min_target_dp`, `min_spacing_dp` |

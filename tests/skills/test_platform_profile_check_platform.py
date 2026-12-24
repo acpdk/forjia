@@ -337,6 +337,20 @@ def test_sizes_are_judged_on_a_narrow_phone(tmp_path):
     assert any("dpi 400 differs" in p for p in out["data"]["problems"])
 
 
+def test_text_is_judged_on_the_real_pixels_per_inch(tmp_path):
+    def plan(**screen):
+        found = phone_plan(reference_screen={"resolution": "1080x2400", "dpi": 480, **screen})
+        found["profiles"][0]["ui"]["min_text_px"] = 72
+        return check_phone(tmp_path, found, ["web", "android"])
+
+    code, problems, _ = plan(ppi=400)
+    assert "min_text_px" not in problems
+    code, problems, _ = plan()
+    assert code == 1 and "at least 86.4" in problems
+    code, problems, _ = plan(ppi=160)
+    assert code == 1 and "real pixels per inch" in problems
+
+
 def test_a_grid_of_adjacent_cells_is_one_control(tmp_path):
     grid = {"id": "cells", "kind": "grid", "rect": [0, 600, 1080, 1080], "columns": 8, "rows": 8}
     below = {"id": "below", "kind": "button", "rect": [400, 1700, 180, 180]}

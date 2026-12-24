@@ -64,6 +64,9 @@ PHONE_SHAPE = 1.6  # long side over short side of a phone; a tablet is squarer
 PAGE_HEIGHT_MAX = {"portrait": 0.85, "landscape": 0.88}
 PC_TEXT_PX_1080 = 18  # Xbox Accessibility Guideline 101: PC text, 18 px at 1080p
 MOBILE_TEXT_PX_PER_100_DPI = 18  # XAG 101, mobile: 18 px at 100 dpi, scaled linearly
+# A phone's `dpi` is the density its system rounds to, which sizes controls in dp; its real pixels
+# per inch, `ppi`, are what a reader sees. Common phones stay above this share (common practice).
+MIN_PPI_OF_DPI = 0.8
 MAX_TOUCHES = 2  # one per thumb; common practice
 MOBILE_SESSION_MAX_MIN = 10  # a phone game is played in short breaks; common practice
 MOBILE_HEADROOM_PCT = 20  # engine-optimization, mobile-and-handheld: 20-30 % of the frame free
@@ -346,6 +349,11 @@ def pc_rules(prof: dict) -> tuple[list[str], list[str]]:
     return found, warnings
 
 
+def physical_ppi(reference: dict) -> float | None:
+    ppi, dpi = reference.get("ppi"), reference.get("dpi")
+    return ppi if number(ppi) and number(dpi) and ppi >= dpi * MIN_PPI_OF_DPI else None
+
+
 def mobile_rules(prof: dict) -> tuple[list[str], list[str]]:
     found, warnings = common_rules(prof, "touch"), []
     for act in actions_of(prof):
@@ -377,10 +385,14 @@ def mobile_rules(prof: dict) -> tuple[list[str], list[str]]:
         found.append(f"ui.min_target_dp must be at least {MIN_TARGET_DP} (about 9 mm)")
     if not number(ui.get("min_spacing_dp")) or ui["min_spacing_dp"] < MIN_SPACING_DP:
         found.append(f"ui.min_spacing_dp must be at least {MIN_SPACING_DP}")
-    if dpi:
-        need = MOBILE_TEXT_PX_PER_100_DPI * dpi / 100
+    ppi = physical_ppi(reference) or dpi
+    if "ppi" in reference and not physical_ppi(reference):
+        found.append("reference_screen.ppi must be the test phone's real pixels per inch, at least "
+                     f"{MIN_PPI_OF_DPI:.0%} of its dpi")
+    if ppi:
+        need = MOBILE_TEXT_PX_PER_100_DPI * ppi / 100
         if not number(ui.get("min_text_px")) or ui["min_text_px"] < need:
-            found.append(f"ui.min_text_px must be at least {need:g} at {dpi:g} dpi "
+            found.append(f"ui.min_text_px must be at least {need:g} at {ppi:g} pixels per inch "
                          "(XAG 101: 18 px at 100 dpi, scaled)")
     if ui.get("hover", False):
         found.append("ui.hover must be false: no tooltip or menu may need a pointer to hover")
@@ -517,7 +529,8 @@ def dump_problems(dump, profiles: dict, name: str) -> list[str]:
         cell_px = MIN_CELL_DP * dpi / BASE_DPI
         spacing_px = or_default(ui.get("min_spacing_dp"), MIN_SPACING_DP) * dpi / BASE_DPI
         ref_dpi = ref["dpi"] if number(ref.get("dpi")) else dpi
-        text_px = or_default(ui.get("min_text_px"), MOBILE_TEXT_PX_PER_100_DPI * ref_dpi / 100) \
+        ref_ppi = physical_ppi(ref) or ref_dpi
+        text_px = or_default(ui.get("min_text_px"), MOBILE_TEXT_PX_PER_100_DPI * ref_ppi / 100) \
             * dpi / ref_dpi
     else:
         base = size_of((res_list(prof) or ["1920x1080"])[0]) or (1920, 1080)
