@@ -1,5 +1,5 @@
 {
-  "_about": "ECS table for projectiles and enemy units in a horde game. Copy to docs/ecs.json; checked by scripts/ecs_layout_check.py.",
+  "_about": "ECS table for many moving units; replace with your own. Copy to docs/ecs.json; checked by scripts/ecs_layout_check.py.",
   "phases": ["input", "simulation", "presentation"],
   "components": {
     "Position": {"value": "vec3"},

@@ -20,7 +20,7 @@ Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
   "genre": "platformer",
   "art_style": "<the look, in the person's words>",
   "style_family": "low-poly",
-  "references": ["Return of the Obra Dinn (mood)", "A Short Hike (scale)"],
+  "references": ["<a game or work the person named> (<what to take from it>)"],
   "engine": "godot",
   "targets": ["windows", "linux"],
   "platform": {"profiles": [

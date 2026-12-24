@@ -1,56 +1,43 @@
 {
-  "game": "Your Game",
-  "budget": {"frame_ms": 33.3, "worst_1pct_ms": 33.3, "source": "game.yaml budgets"},
+  "game": "<game name>",
+  "budget": {
+    "frame_ms": "<ms>",
+    "worst_1pct_ms": "<ms>",
+    "source": "game.yaml budgets"
+  },
   "entries": [
     {
       "id": "opt-001",
-      "date": "2026-12-09",
-      "platform": "steam_deck",
-      "bottleneck": "gpu",
-      "tool": "Godot Visual Profiler",
-      "change": "Directional shadow max distance 200 m -> 80 m on the harbour route",
-      "before": {"route": "harbour-night", "build": "release", "runs": 10,
-                 "median_ms": 38.2, "worst_1pct_ms": 47.5},
-      "after": {"route": "harbour-night", "build": "release", "runs": 10,
-                "median_ms": 34.1, "worst_1pct_ms": 42.0},
-      "verdict": "keep",
-      "notes": "Shadow pop-in beyond 80 m checked in a capture; the person approved."
-    },
-    {
-      "id": "opt-002",
-      "date": "2026-12-10",
-      "platform": "steam_deck",
-      "bottleneck": "gpu",
-      "tool": "Godot Visual Profiler",
-      "change": "Fog volumes off on the Low preset",
-      "before": {"route": "harbour-night", "build": "release", "runs": 10,
-                 "median_ms": 34.1, "worst_1pct_ms": 42.0},
-      "after": {"route": "harbour-night", "build": "release", "runs": 10,
-                "median_ms": 32.6, "worst_1pct_ms": 40.3},
-      "verdict": "revert",
-      "notes": "Saved 1.5 ms but the harbour lost its mood; the person chose to keep fog."
-    },
-    {
-      "id": "opt-003",
-      "date": "2026-12-11",
-      "platform": "steam_deck",
-      "bottleneck": "cpu_game",
-      "tool": "Godot Profiler",
-      "changes": ["Gull flock AI ticks every 3rd physics frame instead of every frame"],
-      "before": {"route": "harbour-night", "build": "release", "runs": 12,
-                 "median_ms": 34.1, "worst_1pct_ms": 42.0},
-      "after": {"route": "harbour-night", "build": "release", "runs": 12,
-                "median_ms": 31.9, "worst_1pct_ms": 33.0},
-      "verdict": "keep"
+      "date": "<YYYY-MM-DD>",
+      "platform": "<device>",
+      "bottleneck": "<gpu, cpu_game, ...>",
+      "tool": "<profiler>",
+      "change": "<the one change, with its old and new value>",
+      "before": {
+        "route": "<route>",
+        "build": "release",
+        "runs": "<at least 10>",
+        "median_ms": "<ms>",
+        "worst_1pct_ms": "<ms>"
+      },
+      "after": {
+        "route": "<route>",
+        "build": "release",
+        "runs": "<at least 10>",
+        "median_ms": "<ms>",
+        "worst_1pct_ms": "<ms>"
+      },
+      "verdict": "<keep or revert>",
+      "notes": "<what it cost to the eye or the game, and who approved it>"
     }
   ],
   "soak": {
-    "platform": "steam_deck",
-    "route": "harbour-night loop with a level unload every 10 minutes",
+    "platform": "<device>",
+    "route": "<route>",
     "build": "release",
-    "duration_minutes": 60,
-    "memory_start_mb": 2150,
-    "memory_end_mb": 2190,
+    "duration_minutes": "<minutes>",
+    "memory_start_mb": "<MB>",
+    "memory_end_mb": "<MB>",
     "allowed_growth_pct": 5
   }
 }

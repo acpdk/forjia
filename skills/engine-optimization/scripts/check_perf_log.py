@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check an optimisation log: one measured change per entry, honest verdicts, memory soak.
 
-Reads the JSON log described in assets/perf-log-format.md (example: assets/perf-log.json)
+Reads the JSON log described in assets/perf-log-format.md (blank: assets/perf-log.json)
 and checks that every entry:
 - has an id (unique), a date (YYYY-MM-DD), a platform, a tool and one change description;
 - names its bottleneck from the fixed list (cpu_game, cpu_render, gpu, memory, io);

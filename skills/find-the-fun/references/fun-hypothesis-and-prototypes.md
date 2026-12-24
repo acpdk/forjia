@@ -18,10 +18,10 @@ Use one sentence per core loop:
 
 > Players enjoy **X** because **Y**.
 
-- **X** is an action the player repeats: a verb plus its object ("cleaning a surface strip
-  by strip", "chaining jumps between moving platforms", "trading cards with neighbours").
+- **X** is an action the player repeats: a verb plus its object (the shipped games under Examples
+  show how exact).
 - **Y** is the cause of the pleasure: a tension, a choice, a discovery, a mastery curve, a
-  social payoff ("each clean strip shows at once how much is left").
+  social payoff.
 
 Tests for a good sentence:
 
@@ -55,9 +55,9 @@ Table rows are common practice, read from the MDA aesthetics list; they are prom
 
 Before the test, write the visible moment that would show the hypothesis is true:
 
-- "Before the last hand, players stop and count aloud whether the risky play pays."
-- "After a fall, players restart within 5 seconds without being asked."
-- "Players point at the screen and tell the observer about a combo they found."
+- Before a choice: "Before <the risky action>, players <stop, count, ask aloud>."
+- After a failure: "After <the failure>, players restart within <n> seconds without being asked."
+- After a discovery: "Players tell the observer about <what they found>."
 
 This is what observers time ("minutes to first fun moment") and what the round decision is
 compared against.

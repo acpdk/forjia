@@ -58,7 +58,7 @@ bot run stands in for the person.
    [inciting event], [protagonist] must [goal] or else [stakes]." If the stakes are not personal,
    rewrite until they are.
 2. **Theme.** Ask the feeling card if no feeling is recorded. Turn each theme into a question the
-   game asks ("Is safety worth freedom?"). Keep one to three. A theme that no mechanic touches is
+   game asks ("Is <value> worth <its price>?"). Keep one to three. A theme that no mechanic touches is
    decoration; drop it or give it a mechanic.
 3. **Ludonarrative map.** For each theme and each major story claim, name the mechanic that
    expresses it, the way play could contradict it, and the fix. Typical fixes: change the

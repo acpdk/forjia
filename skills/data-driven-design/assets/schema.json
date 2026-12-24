@@ -1,25 +1,55 @@
 {
-  "_about": "Schema for two tables of an action RPG. Copy to data/schema.json; checked by scripts/data_lint.py.",
+  "_about": "Two tables that show every field type; replace them with your own. Copy to data/schema.json; checked by scripts/data_lint.py.",
   "tables": {
-    "ammo": {
-      "file": "ammo.json",
+    "groups": {
+      "file": "groups.json",
       "key": "id",
       "fields": {
-        "name_key": {"type": "string", "required": true},
-        "stack": {"type": "integer", "required": true, "min": 1, "max": 999}
+        "name_key": {
+          "type": "string",
+          "required": true
+        }
       }
     },
-    "weapons": {
-      "file": "weapons.json",
+    "items": {
+      "file": "items.json",
       "key": "id",
       "fields": {
-        "name_key": {"type": "string", "required": true},
-        "damage": {"type": "number", "required": true, "min": 0, "max": 500},
-        "rate_per_s": {"type": "number", "required": true, "min": 0.1, "max": 30},
-        "kind": {"type": "string", "required": true, "enum": ["melee", "bow", "gun"]},
-        "ammo": {"type": "ref", "table": "ammo"},
-        "upgrades_to": {"type": "list", "items": "ref", "table": "weapons"},
-        "two_handed": {"type": "bool"}
+        "name_key": {
+          "type": "string",
+          "required": true
+        },
+        "kind": {
+          "type": "string",
+          "required": true,
+          "enum": [
+            "<kind a>",
+            "<kind b>"
+          ]
+        },
+        "amount": {
+          "type": "number",
+          "required": true,
+          "min": 0,
+          "max": 500
+        },
+        "stack": {
+          "type": "integer",
+          "min": 1,
+          "max": 999
+        },
+        "belongs_to": {
+          "type": "ref",
+          "table": "groups"
+        },
+        "upgrades_to": {
+          "type": "list",
+          "items": "ref",
+          "table": "items"
+        },
+        "unique": {
+          "type": "bool"
+        }
       }
     }
   }

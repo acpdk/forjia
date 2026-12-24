@@ -102,7 +102,7 @@ bot run stands in for the person.
 
 ## Gotchas
 
-- "Collect 10 pelts" filler → no story reason or change → add a hook and a visible change, or
+- "Collect <n> <items>" filler → no story reason or change → add a hook and a visible change, or
   cut it.
 - Objective names a place the player has never seen → the player is lost → name a landmark they
   know or add a marker.

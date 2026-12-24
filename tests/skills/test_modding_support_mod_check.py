@@ -6,7 +6,7 @@ from pathlib import Path
 
 SCRIPT = (Path(__file__).resolve().parents[2] / "skills" / "modding-support" / "scripts"
           / "mod_check.py")
-MODS = SCRIPT.parents[1] / "assets" / "mods"
+MODS = Path(__file__).resolve().parents[1] / "fixtures" / "craft" / "mods"
 
 
 def run(*args):

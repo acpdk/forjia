@@ -112,7 +112,7 @@ record it with `"auto": true`, and let a bot run the stress test in step 7.
 
 ## Resources
 
-- `assets/destruction.json`: example table to copy to `docs/destruction.json`.
+- `assets/destruction.json`: starting table to copy to `docs/destruction.json`.
 - `scripts/destruction_budget.py`: worst-case bodies, triangles and physics time; run after
   adding or changing a destructible.
 - `references/destruction-recipes.md`: read when fracturing in Blender, setting up Chaos

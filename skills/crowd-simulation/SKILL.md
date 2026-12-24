@@ -108,7 +108,7 @@ person's playtest.
 
 ## Resources
 
-- `assets/crowd.json`: example crowd plan.
+- `assets/crowd.json`: crowd plan with starting values.
 - `scripts/crowd_budget.py`: density, fit and neighbour-query cost with LOD tiers; run after
   changing counts, areas or tiers.
 - `references/crowd-recipes.md`: read when writing boids, RVO or a spatial hash, or using

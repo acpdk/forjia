@@ -29,10 +29,10 @@ Contents: selection and orders, fog of war, AI build orders, economy numbers, tu
 ## AI build orders
 
 ```json
-{"strategy": "archer_rush", "steps": [
-  {"supply": 6, "build": "worker"}, {"supply": 8, "build": "barracks"},
-  {"supply": 10, "build": "archery_range"}, {"loop": ["archer", "worker"]}],
- "attack_when_army_value": 600, "counters": {"cavalry": "spearman_wall"}}
+{"strategy": "<strategy>", "steps": [
+  {"supply": 6, "build": "<worker>"}, {"supply": 8, "build": "<building>"},
+  {"supply": 10, "build": "<second building>"}, {"loop": ["<unit>", "<worker>"]}],
+ "attack_when_army_value": 600, "counters": {"<enemy unit>": "<strategy that beats it>"}}
 ```
 
 - The AI scouts at a set time, estimates the enemy's composition, switches to the counter

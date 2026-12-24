@@ -105,7 +105,7 @@ Record behaviour with a timestamp:
 
 Save in `docs/fun-tests/ROUND/`: the one-page plan, observer sheets, recordings or links,
 questionnaire answers, the engine envelopes. Summarise into the gate's `observations` as
-behaviour ("4 of 6 restarted within 5 s"), not fixes ("add more oil").
+behaviour ("4 of 6 restarted within 5 s"), not fixes ("add more <resource>").
 
 ## Remote tests
 

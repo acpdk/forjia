@@ -1,19 +1,41 @@
 {
-  "hours": 12,
+  "hours": "<hours of play>",
   "sources": [
-    {"name": "quest rewards", "currency": "gold", "per_hour": 100, "growth_per_hour": 0.1},
-    {"name": "loot sales", "currency": "gold", "per_hour": 40, "growth_per_hour": 0.1}
+    {
+      "name": "<what pays the player>",
+      "currency": "<currency>",
+      "per_hour": "<n>",
+      "growth_per_hour": "<share>"
+    }
   ],
   "sinks": [
-    {"name": "repairs", "currency": "gold", "per_hour": 20, "growth_per_hour": 0.1,
-     "mandatory": true},
-    {"name": "consumables", "currency": "gold", "per_hour": 30, "growth_per_hour": 0.1,
-     "from_hour": 2}
+    {
+      "name": "<cost nobody can avoid>",
+      "currency": "<currency>",
+      "per_hour": "<n>",
+      "growth_per_hour": "<share>",
+      "mandatory": true
+    },
+    {
+      "name": "<cost that starts later>",
+      "currency": "<currency>",
+      "per_hour": "<n>",
+      "growth_per_hour": "<share>",
+      "from_hour": "<hour>"
+    }
   ],
   "items": [
-    {"name": "iron sword", "currency": "gold", "price": 200, "target_hour": 2},
-    {"name": "chain armour", "currency": "gold", "price": 350, "target_hour": 4},
-    {"name": "steel sword", "currency": "gold", "price": 500, "target_hour": 7},
-    {"name": "mount", "currency": "gold", "price": 900, "target_hour": 11}
+    {
+      "name": "<first thing worth buying>",
+      "currency": "<currency>",
+      "price": "<n>",
+      "target_hour": "<hour>"
+    },
+    {
+      "name": "<last thing worth buying>",
+      "currency": "<currency>",
+      "price": "<n>",
+      "target_hour": "<hour>"
+    }
   ]
 }

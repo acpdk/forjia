@@ -113,7 +113,7 @@ record it with `"auto": true`, and use the bot routes of step 9 instead of a per
 
 ## Resources
 
-- `assets/stealth.json`: example perception numbers and fairness targets.
+- `assets/stealth.json`: starting perception numbers and fairness targets.
 - `scripts/detection_check.py`: time to detect per distance, light and stance, against the
   targets; run after changing any perception number.
 - `references/stealth-recipes.md`: read when writing perception code, the alert state machine,

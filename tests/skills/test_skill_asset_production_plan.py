@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[2] / "skills/asset-production-plan"
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "craft"
 SCRIPT = SKILL / "scripts/check_asset_list.py"
 HEADER = "id,name,type,owner_tool,state,milestone,budget,source,licence,author,url,ai_tool\n"
 
@@ -17,8 +18,8 @@ def run(*args):
 
 
 def test_template_is_valid_and_credits_match():
-    code, report = run(SKILL / "assets/assets.csv", "--commercial",
-                       "--notices", SKILL / "assets/third-party-notices.md")
+    code, report = run(FIXTURES / "assets.csv", "--commercial",
+                       "--notices", FIXTURES / "third-party-notices.md")
     assert code == 0, report
     assert report["assets"] == 5
     assert any("AI-generated" in w for w in report["warnings"])

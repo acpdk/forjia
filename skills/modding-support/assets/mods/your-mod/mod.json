@@ -1,0 +1,12 @@
+{
+  "id": "your-mod",
+  "name": "<name players see>",
+  "version": "<x.y.z>",
+  "game_version": "<range, like ^1.2>",
+  "dependencies": {
+    "<other mod id>": "<range>"
+  },
+  "files": [
+    "data/<table>.json"
+  ]
+}

@@ -7,8 +7,8 @@ questions after play; surveys; metrics; severity scale; remote sessions.
 
 Each round answers one or two questions tied to a design goal, written before recruiting:
 
-- "Do new players find the rope in the warehouse without help?" (level guidance)
-- "Do players describe the night defence as tense?" (target aesthetic: Challenge)
+- "Do new players find <the thing they need> without help?" (level guidance)
+- "Do players describe <this part> with a word of the target aesthetic?"
 - "Can players finish the first 15 minutes without opening the controls menu?" (onboarding)
 
 A question decides the tasks, what to record and who to recruit.
@@ -27,7 +27,7 @@ A question decides the tasks, what to record and who to recruit.
 1. Welcome: "We're testing the game, not you. There are no wrong answers. Please say what you're
    thinking as you play, even small things."
 2. Practice think-aloud for 30 seconds on something unrelated (a menu, a picture).
-3. Give the task in one sentence without game terms: "Find a way to reach the tower."
+3. Give the task in one sentence without game terms: "Find a way to reach <the place in sight>."
 4. Observe in silence. If asked "what do I do?", answer "What would you try?".
 5. Intervene only for crashes or after several minutes truly stuck; log the time.
 6. Stop at the planned time, then questions.
@@ -35,7 +35,7 @@ A question decides the tasks, what to record and who to recruit.
 ## Think-aloud
 
 Participants say what they see, think and try. If they go silent, prompt neutrally: "What are you
-thinking?" Never: "Did you see the rope?" (a leading question). Think-aloud slows players slightly;
+thinking?" Never: "Did you see <the thing they missed>?" (a leading question). Think-aloud slows players slightly;
 do not use it when measuring times.
 
 ## What to observe
@@ -53,7 +53,7 @@ Timestamp each:
 
 Open, about moments, not opinions of the whole:
 
-- "Tell me about the moment at the bridge. What were you trying to do?"
+- "Tell me about the moment at <the place you noted>. What were you trying to do?"
 - "What was the most frustrating moment? The best one?"
 - "How would you describe this game to a friend?" (compare with the target aesthetics)
 - "Was there anything you wanted to do but couldn't?"
@@ -61,7 +61,7 @@ Open, about moments, not opinions of the whole:
 ## Surveys
 
 Short, after the interview, a 1–5 or 1–7 scale on statements tied to the target aesthetics
-("I felt tense during the night"), plus "Would you keep playing?" Numbers from five people show
+("I felt <aesthetic> during <this part>"), plus "Would you keep playing?" Numbers from five people show
 direction, not significance.
 
 ## Metrics

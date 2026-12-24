@@ -52,7 +52,7 @@ bot run stands in for the person.
 ## Workflow
 
 1. **Write the plan** from [the session plan](assets/session-plan.md): ask the devices and find-out
-   cards, then set the goal (one or two research questions, e.g. "do players find the rope?"),
+   cards, then set the goal (one or two research questions, "do players <do or feel this> without help?"),
    build, participants, tasks, what to record.
 2. **AI smoke pass first** on the same build, so humans never hit a crash:
    - `forjia engine run --scene SCENE --seconds 60` for each scene in the test; any exception fails.

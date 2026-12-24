@@ -46,6 +46,20 @@ CRAFT = {
     "cinematics-and-camera/assets/shot-list.csv": (
         "cinematics-and-camera/scripts/check_shot_list.py",),
     "store-listing/assets/listing.json": ("store-listing/scripts/check_listing.py",),
+    "playtesting/assets/issue-log.csv": ("playtesting/scripts/check_report.py",),
+    "asset-production-plan/assets/assets.csv": (
+        "asset-production-plan/scripts/check_asset_list.py",),
+    "engine-optimization/assets/perf-log.json": (
+        "engine-optimization/scripts/check_perf_log.py",),
+    "loading-and-streaming/assets/load-report.json": (
+        "loading-and-streaming/scripts/check_load_report.py",),
+    "economy-and-balancing/assets/economy.json": (
+        "economy-and-balancing/scripts/simulate_economy.py",),
+    "strategy-rts/assets/units.json": ("strategy-rts/scripts/counter_check.py",),
+    "fighting-game/assets/moves.json": ("fighting-game/scripts/frame_advantage.py",),
+    "metroidvania/assets/world-graph.json": ("metroidvania/scripts/gate_check.py",),
+    "modding-support/assets/mods": (
+        "modding-support/scripts/mod_check.py", "--game-version", "1.0.0"),
 }
 OLD_WORLD = re.compile(r"lantern|lighthouse|logbook|lamp oil|\bkeeper\b", re.IGNORECASE)
 
