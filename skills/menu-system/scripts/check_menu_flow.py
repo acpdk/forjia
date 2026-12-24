@@ -9,7 +9,8 @@ and checks that:
   has a back target ("previous" pops the screen stack), and no screen is a dead end: the
   main menu can be reached from every screen;
 - every screen with items has a default focus that names one of its items, and an item of it is
-  shown in every state that shows any (items with `when`);
+  shown in every state that shows any (items with `when`); states listed in `never` are left out,
+  and an item that only they would show is a problem;
 - destructive actions (quit, overwrite or delete a save, discard changes, reset) open a
   confirm screen first, and a confirm screen never focuses its destructive item by default;
 - the gameplay screen is reachable within N button presses from boot (auto steps cost 0);
@@ -64,6 +65,11 @@ def load(path: Path) -> dict:
     screens = spec.get("screens")
     if not isinstance(screens, list) or not screens:
         raise InputError("'screens' must be a non-empty list.")
+    never = spec.get("never", [])
+    if not isinstance(never, list) or not all(
+            isinstance(n, dict) and n and all(isinstance(v, bool) for v in n.values())
+            for n in never):
+        raise InputError("'never' must be a list of objects of state keys with true or false.")
     seen = set()
     for index, screen in enumerate(screens):
         if not isinstance(screen, dict) or not isinstance(screen.get("id"), str) \
@@ -106,11 +112,18 @@ def conditions(items: list[dict]) -> list[str]:
     return sorted({key for item in items for key in item.get("when", {})})
 
 
-def without_focus(items: list[dict], order: list[str]) -> dict | None:
-    """A state that shows items and focuses none, or None when there is no such state."""
+def impossible(state: dict, never: list[dict]) -> bool:
+    """The state holds every value of an entry of `never`."""
+    return any(entry.items() <= state.items() for entry in never)
+
+
+def without_focus(items: list[dict], order: list[str], never: list[dict]) -> dict | None:
+    """A possible state that shows items and focuses none, or None when there is no such state."""
     keys = conditions(items)
     for values in product((True, False), repeat=len(keys)):
         state = dict(zip(keys, values))
+        if impossible(state, never):
+            continue
         shown = {i["id"] for i in items
                  if all(state[k] == v for k, v in i.get("when", {}).items())}
         if shown and not shown & set(order):
@@ -215,6 +228,7 @@ def check(spec: dict, max_presses: int | None) -> tuple[list[str], list[str], di
     by_id = {s["id"]: s for s in screens}
     kinds = {s["id"]: s.get("kind", "other") for s in screens}
     platforms = {str(p).lower() for p in spec.get("platforms", [])}
+    never = spec.get("never", [])
     edges = make_edges(by_id)
 
     for sid, kind in kinds.items():
@@ -258,10 +272,13 @@ def check(spec: dict, max_presses: int | None) -> tuple[list[str], list[str], di
             elif unknown:
                 problems.append(f"screen '{sid}': default_focus '{unknown[0]}' is not one of its "
                                 f"items ({', '.join(item_ids)})")
-            elif (state := without_focus(items, order)) is not None:
+            elif (state := without_focus(items, order, never)) is not None:
                 problems.append(f"screen '{sid}': with {json.dumps(state)} no item of "
                                 "default_focus is shown; add one that is to the list")
         for item in items:
+            if impossible(item.get("when", {}), never):
+                problems.append(f"screen '{sid}': item '{item['id']}' is never shown: 'never' "
+                                "rules out its 'when'")
             action = item.get("action")
             if action not in DESTRUCTIVE:
                 continue

@@ -288,3 +288,29 @@ def test_a_case_about_a_failure_passes_with_its_own_error_and_says_so(tmp_path):
     write_run(tmp_path, "b", named)
     code, out = run(tmp_path, "check", plan)
     assert code == 0 and "levels/missing.json" in out["warnings"][0]
+
+
+def test_no_case_asks_for_a_state_that_never_happens(tmp_path):
+    flow = {"screens": [{"id": "menu", "kind": "main_menu", "default_focus": ["one", "two"],
+                         "items": [{"id": "one", "when": {"state.a": True}},
+                                   {"id": "two", "when": {"state.b": True}}]}]}
+    menus = tmp_path / "menu-flow.json"
+
+    def plan():
+        menus.write_text(json.dumps(flow), encoding="utf-8")
+        return run(tmp_path, "plan", "--menus", menus)
+
+    def states():
+        assert plan()[0] == 0
+        cases = json.loads((tmp_path / "docs/qa/test-plan.json").read_text("utf-8"))["cases"]
+        return [c["state"] for c in cases if c["kind"] == "screen"]
+
+    neither = {"state.a": False, "state.b": False}
+    assert neither in states()
+    flow["never"] = [neither]
+    assert states() == [{"state.a": True}, {"state.a": False, "state.b": True}]
+    flow["never"] = [{"state.b": True}]
+    code, out = plan()
+    assert code == 2 and "item two is never shown" in out["summary"]
+    flow["never"] = [{}]
+    assert plan()[0] == 2

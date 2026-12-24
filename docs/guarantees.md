@@ -325,6 +325,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_feature_qa_qa_cases.py::test_items_shown_in_some_states_get_their_case_in_that_state
 - Test: tests/skills/test_feature_qa_qa_cases.py::test_the_flow_cases_name_nothing_a_game_may_not_have
 - Test: tests/skills/test_menu_system_check_menu_flow.py::test_an_item_shown_only_in_some_states_never_leaves_the_screen_without_focus
+- Test: tests/skills/test_menu_system_check_menu_flow.py::test_a_state_that_never_happens_owes_no_focus_and_shows_no_item
+- Test: tests/skills/test_feature_qa_qa_cases.py::test_no_case_asks_for_a_state_that_never_happens
 - Not tested: a bot playing the menu cases against a real Godot or browser build (D39)
 
 ## G32. No game is finished, reported or packaged without feature-qa coverage all green, music the bot heard on every screen that needs it, and CREDITS; a pass the agent wrote for itself never counts

@@ -6,7 +6,8 @@ into docs/qa/test-plan.json: one case per mechanic (and its limits when core), p
 interaction, per menu screen, per menu item, per destructive item (cancel changes nothing) and
 per game flow the menus imply (pause, game over and retry, results, settings that persist,
 save and continue, new game, rapid input). An item shown only in some states (`when` in the menu
-flow) and a default focus that depends on it give cases with that `state`. A case is proven only
+flow) and a default focus that depends on it give cases with that `state`, except the states the
+flow lists in `never`. A case is proven only
 by a bot route that presses the game's own controls (playthrough-bot) and a passing run of that
 exact route.
 
@@ -198,7 +199,22 @@ def condition(scr: dict, item: dict) -> dict:
     return when
 
 
-def focus_cases(scr: dict, items: list[dict]) -> list[tuple[str | None, dict]]:
+def impossible_states(flow: dict) -> list[dict]:
+    never = flow.get("never", [])
+    if not isinstance(never, list) or not all(
+            isinstance(n, dict) and n and all(isinstance(v, bool) for v in n.values())
+            for n in never):
+        raise InputError("menu-flow.json: 'never' must be a list of objects of state keys with "
+                         "true or false")
+    return never
+
+
+def impossible(state: dict, never: list[dict]) -> bool:
+    """The state holds every value of an entry of `never`."""
+    return any(entry.items() <= state.items() for entry in never)
+
+
+def focus_cases(scr: dict, items: list[dict], never: list[dict]) -> list[tuple[str | None, dict]]:
     """Each item that may get the default focus, with the state that gives it: the first one shown
     of `default_focus`. None is the focus when no item of it is shown."""
     order = scr.get("default_focus")
@@ -210,6 +226,8 @@ def focus_cases(scr: dict, items: list[dict]) -> list[tuple[str | None, dict]]:
     found: dict[str | None, dict] = {}
     for values in product((True, False), repeat=len(keys)):
         state, asked = dict(zip(keys, values)), {}
+        if impossible(state, never):
+            continue
         for name in order:
             wrong = [k for k, v in needs.get(name, {}).items() if state[k] != v]
             if not wrong:
@@ -226,11 +244,11 @@ def in_state(state: dict) -> str:
         if state else ""
 
 
-def screen_cases(scr: dict, kind: str, opened: list[str]) -> list[dict]:
+def screen_cases(scr: dict, kind: str, opened: list[str], never: list[dict]) -> list[dict]:
     sid, items = scr["id"], as_list(scr.get("items"), f"screen {scr['id']}: items")
     base = {"id": f"screen.{safe(sid)}", "kind": "screen", "source": f"docs/menu-flow.json#{sid}",
             "screen": sid}
-    focuses, cases = focus_cases(scr, items), []
+    focuses, cases = focus_cases(scr, items, never), []
     if kind in AUTO_KINDS:
         cases.append({**base, "check": f"{sid} goes to {scr.get('auto_next')} by itself, and "
                                        "accept on it does not skip into a broken state."})
@@ -256,17 +274,20 @@ def menu_cases(flow: dict) -> list[dict]:
                if isinstance(s.get("id"), str)]
     kinds = {s["id"]: s.get("kind", "other") for s in screens}
     auto = {s["id"]: s.get("auto_next") for s in screens if kinds[s["id"]] in AUTO_KINDS}
-    parents = opened_by(screens)
+    parents, never = opened_by(screens), impossible_states(flow)
     cases = []
     for scr in screens:
         sid, kind = scr["id"], kinds[scr["id"]]
         source = f"docs/menu-flow.json#{sid}"
         if kind != "gameplay":
-            cases += screen_cases(scr, kind, parents.get(sid, []))
+            cases += screen_cases(scr, kind, parents.get(sid, []), never)
         for item in as_list(scr.get("items"), f"screen {sid}: items"):
             iid = item.get("id")
             to = item.get("to")
             state = condition(scr, item)
+            if impossible(state, never):
+                raise InputError(f"screen {sid}: item {iid} is never shown: 'never' rules out its "
+                                 "'when'")
             asked = {"state": state} if state else {}
             case = {"id": f"item.{safe(sid)}.{safe(iid)}", "kind": "item",
                     "source": f"{source}.{iid}", "screen": sid, **asked,

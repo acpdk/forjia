@@ -67,7 +67,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 3. **Write the flow spec.** Copy [the blank spec](assets/menu-flow.json) to `docs/menu-flow.json`;
    the format is in [the format guide](assets/menu-flow-format.md). For every screen: kind,
    items in focus order, default focus, back target (`previous` pops the stack). An item shown only
-   in some states has `when`; the default focus may then be a list, and the first item shown gets it. Point every
+   in some states has `when`; the default focus may then be a list, and the first item shown gets
+   it; list states that cannot happen in `never`. Point every
    quit, overwrite, delete, reset or discard at a confirm screen whose default focus is Cancel.
 4. **Set the pause rules.** Ask the pause card. Single-player: pause the world on Start/Esc,
    window focus loss and controller loss. Online: open the menu over the running game and set

@@ -13,6 +13,7 @@ run `python scripts/check_menu_flow.py docs/menu-flow.json`. One JSON object, UT
 | `boot` | string | yes | id of the first screen after launch |
 | `gameplay` | string | no | id of the gameplay screen; default: the first screen of kind `gameplay` |
 | `max_presses_to_gameplay` | integer | no | presses allowed from boot to gameplay; default 3; `--max-presses` overrides |
+| `never` | list of objects | no | states that cannot happen, for `when` keys that depend on each other: `[{"save.exists": false, "save.finished": true}]` says that no save is finished when none exists. Without it every combination counts as possible |
 | `screens` | list | yes | the screens below |
 
 ## Screen
@@ -46,8 +47,8 @@ run `python scripts/check_menu_flow.py docs/menu-flow.json`. One JSON object, UT
 - `boot`, `splash`, `legal` and `loading` need `auto_next`.
 - A destructive item outside a confirm screen must have `to` pointing at a `confirm` screen.
   Inside the confirm screen, the item with the action performs it.
-- In every combination of the `when` keys of a screen (ten at most) that shows an item, an item of
-  `default_focus` is shown. `qa_cases.py` (`feature-qa`) makes a case per focus and gives each case
+- In every combination of the `when` keys of a screen (ten at most) that shows an item and that
+  `never` does not rule out, an item of `default_focus` is shown. No item needs a state in `never`. `qa_cases.py` (`feature-qa`) makes a case per focus and gives each case
   the state it needs.
 - A confirm screen's `default_focus` is never its destructive item.
 - Presses: an item or Back costs 1, `auto_next` costs 0. Gameplay events (death, level end) are
