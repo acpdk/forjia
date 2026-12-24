@@ -23,7 +23,7 @@ def page(skill, name="SKILL.md"):
 
 def test_a_line_is_understood_before_it_has_a_voice_and_corrected_after():
     steps = page("dialogue-writing").split("## Workflow", 1)[1].split("## Defaults", 1)[0]
-    order = ["Know what the player knows", "Say who wants what", "Write the plain draft",
+    order = ["Know what the player knows", "Say why each one talks", "Write the plain draft",
              "Read it as somebody who knows nothing", "Say it aloud", "Add voice, last",
              "Proofread", "Cold read"]
     places = [steps.index(f"**{name}") for name in order]

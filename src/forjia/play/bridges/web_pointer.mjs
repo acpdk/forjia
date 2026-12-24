@@ -85,8 +85,12 @@ function backInPage() {
   }
   const dialog = [...document.querySelectorAll('dialog:modal')].pop();
   if (dialog) {
+    // The game hears `close` a moment after the dialog shuts: the next step must not come first.
+    const heard = new Promise((done) => {
+      dialog.addEventListener('close', () => done(true), { once: true });
+    });
     if (dialog.requestClose) dialog.requestClose(); else dialog.close();
-    return true;
+    return dialog.open || heard;
   }
   return window.navigation?.canGoBack ? 'history' : leaves;
 }
