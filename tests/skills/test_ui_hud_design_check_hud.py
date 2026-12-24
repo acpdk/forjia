@@ -42,3 +42,13 @@ def test_bad_colour(tmp_path):
     path = tmp_path / "hud.csv"
     path.write_text("element,priority,kind,fg,bg\nx,critical,text,red,#000000\n")
     assert run(path)[0] == 2
+
+
+def test_text_scaling_follows_the_scope(tmp_path):
+    path = tmp_path / "hud.csv"
+    path.write_text(
+        "element,priority,kind,fg,bg,size_px_1080p,colour_only,safe_area,scales_to_200\n"
+        "timer,critical,text,#ffffff,#000000,40,no,yes,no\n", encoding="utf-8")
+    code, out = run(path, "--scope", "jam", "--json")
+    assert code == 0 and "does not scale to 200" in " ".join(json.loads(out)["warnings"])
+    assert run(path, "--scope", "indie", "--json")[0] == run(path, "--json")[0] == 1

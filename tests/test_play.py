@@ -624,6 +624,22 @@ def test_visual_review_measures_against_concept_and_keeps_verdicts(tmp_path, for
     assert (out / "sheet-level-01-start.jpg").is_file()
 
 
+def test_a_portrait_capture_keeps_its_height_and_a_sheet_is_never_a_capture(tmp_path, forjia):
+    image_module = pytest.importorskip("PIL.Image")
+    out = tmp_path / ".forjia/visual/screens"
+    out.mkdir(parents=True)
+    image_module.new("RGB", (1080, 2400), (90, 70, 50)).save(out / "phone.png")
+    image_module.new("RGB", (1920, 1080), (90, 70, 50)).save(out / "wide.png")
+    for _ in range(2):  # the second time, the folder holds the sheets of the first
+        envelope = forjia("review", "visual", out, "--out", out)[1]
+        review = json.loads((out / "review.json").read_text(encoding="utf-8"))
+        assert len(review["captures"]) == 2, envelope
+    with image_module.open(out / "sheet-phone.jpg") as sheet:
+        assert sheet.height >= 960
+    with image_module.open(out / "sheet-wide.jpg") as sheet:
+        assert sheet.size == (640, 380)
+
+
 def test_a_visual_review_is_committed_without_paths_of_the_computer(tmp_path, forjia, monkeypatch):
     pytest.importorskip("PIL.Image")
     (tmp_path / "game.yaml").write_text("game: {}\n", encoding="utf-8")

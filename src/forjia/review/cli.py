@@ -20,6 +20,9 @@ def register(sub) -> None:
     parser.add_argument("--max-px", type=int, default=asset_gates.DEFAULT_MAX_TEXTURE_PX)
     parser.add_argument("--threshold", type=float, default=silhouettes.SIMILAR_IOU,
                         help="silhouettes: IoU at which two shapes count as the same")
+    parser.add_argument("--top", type=float, default=1.0, metavar="SHARE",
+                        help="silhouettes: compare only this upper share of each figure (0.5 for "
+                             "half-length portraits, whose filled torsos are alike)")
     parser.add_argument("--bible", help="palette, visual: style bible (default "
                         "docs/style-bible.md)")
     parser.add_argument("--concept", help="visual: concept art image or folder")
@@ -41,7 +44,7 @@ def register(sub) -> None:
 
 def _review(args):
     options = {"platform": args.platform, "budget": args.budget, "collection": args.collection,
-               "max_px": args.max_px, "threshold": args.threshold,
+               "max_px": args.max_px, "threshold": args.threshold, "top": args.top,
                "bible": args.bible, "near": args.near, "concept": args.concept,
                "out": args.out, "target": args.target, "references": args.references}
     return run_gate(args.gate, args.paths, options)

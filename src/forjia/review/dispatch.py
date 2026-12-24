@@ -28,7 +28,8 @@ def run_gate(gate: str, paths: list[str], options: dict) -> Envelope:
         return narrative.gate(_single(gate, paths))
     if gate == "silhouettes":
         return silhouettes.gate(_single(gate, paths), options.get("collection"),
-                                options.get("threshold") or silhouettes.SIMILAR_IOU)
+                                options.get("threshold") or silhouettes.SIMILAR_IOU,
+                                options.get("top", 1.0))
     if gate == "palette":
         return palette.gate(paths, options.get("bible"),
                             options.get("near") or palette.NEAR_DELTA_E)

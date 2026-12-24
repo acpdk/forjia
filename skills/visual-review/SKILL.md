@@ -59,7 +59,7 @@ bot run stands in for the person.
 2. **Prepare.** `forjia review visual CAPTURES --concept art-source/concept/` (add `--bible` if
    the bible is elsewhere). It pairs each capture with its concept (by name, else by the
    closest exposure and colour), measures exposure, contrast, colour temperature and the bible
-   palette, writes `sheet-<name>.jpg` (capture left, concept right, about 900 visual tokens) and
+   palette, writes `sheet-<name>.jpg` (capture left, concept right, about 900 visual tokens; a portrait capture is kept 960 px high so its text reads) and
    `review.json`. Verdicts of captures that did not change are kept. Add `--target T`, where T
    is the brief's `visual_target` when set, else its `style_family`: each capture also gets
    the measures the target caps (detail, value spread, saturation, colours, pixel grid) and an

@@ -23,9 +23,11 @@ Subcommands (each prints one JSON object with --json):
   ui DUMP... --plan PLAN           UI layout dumps from the engine: every planned screen at every
                                    resolution of its device, touch targets and text big enough,
                                    nothing outside the screen or the phone's safe area
+                                   (--screens a,b judges and asks for only those screens, so a
+                                   task proves the ones it owns while others are not built)
   captures DIR --plan PLAN         DIR holds <device>-<W>x<H>-<screen>.png for every resolution
                                    of every profile for every planned screen, each PNG at its
-                                   stated size
+                                   stated size (also takes --screens)
 
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """
@@ -466,6 +468,17 @@ def plan_profiles(plan) -> tuple[dict, set[str]]:
              and p.get("device") in DEVICES}, {str(x) for x in screens})
 
 
+def owned_screens(asked: str | None, planned: set[str]) -> set[str]:
+    """The screens --screens names; every planned one without it."""
+    if asked is None:
+        return planned
+    names = {name.strip() for name in asked.split(",") if name.strip()}
+    if not names or names - planned:
+        raise InputError(f"--screens must name screens of the plan ({', '.join(sorted(planned))}); "
+                         f"got {asked!r}")
+    return names
+
+
 def rect_of(element) -> tuple[float, float, float, float] | None:
     rect = element.get("rect") if isinstance(element, dict) else None
     if isinstance(rect, list) and len(rect) == 4 and all(number(v) for v in rect) \
@@ -588,13 +601,16 @@ def coverage_problems(seen: dict[tuple[str, str], set[str]], profiles: dict,
     return found
 
 
-def ui_problems(paths: list[Path], profiles: dict, screens: set[str]) -> tuple[list[str], int]:
+def ui_problems(paths: list[Path], profiles: dict, screens: set[str],
+                partial: bool = False) -> tuple[list[str], int]:
     files = [f for p in paths for f in (sorted(p.glob("*.json")) if p.is_dir() else [p])]
     if not files:
         raise InputError("no UI dump (.json) found")
     found, seen = [], {}
     for file in files:
         dump = read_json(file, "UI dump")
+        if partial and isinstance(dump, dict) and dump.get("screen") not in screens:
+            continue
         found += dump_problems(dump, profiles, file.name)
         if isinstance(dump, dict) and dump.get("screen"):
             seen.setdefault((str(dump.get("device")), str(dump.get("resolution"))),
@@ -613,7 +629,8 @@ def png_size(path: Path) -> tuple[int, int] | None:
     return struct.unpack(">II", head[16:24])
 
 
-def capture_problems(folder: Path, profiles: dict, screens: set[str]) -> tuple[list[str], int]:
+def capture_problems(folder: Path, profiles: dict, screens: set[str],
+                     partial: bool = False) -> tuple[list[str], int]:
     if not folder.is_dir():
         raise InputError(f"capture folder not found: {folder}")
     found, seen, count = [], {}, 0
@@ -622,8 +639,10 @@ def capture_problems(folder: Path, profiles: dict, screens: set[str]) -> tuple[l
         if not match:
             found.append(f"{file.name}: name it <device>-<W>x<H>-<screen>.png")
             continue
-        count += 1
         device, res, screen = match.groups()
+        if partial and screen not in screens:
+            continue
+        count += 1
         size = png_size(file)
         if size is None:
             found.append(f"{file.name}: not a PNG")
@@ -670,13 +689,17 @@ def run(args) -> int:
         problems += more
         what = f"{len(planned_devices(platform))} profile(s)"
     elif args.command == "ui":
-        problems, count = ui_problems([Path(p) for p in args.dumps],
-                                      *plan_profiles(read_json(Path(args.plan), "platform plan")))
-        what = f"{count} UI dump(s)"
+        profiles, planned = plan_profiles(read_json(Path(args.plan), "platform plan"))
+        screens = owned_screens(args.screens, planned)
+        problems, count = ui_problems([Path(p) for p in args.dumps], profiles, screens,
+                                      args.screens is not None)
+        what = f"{count} UI dump(s), {len(screens)} of {len(planned)} screens"
     else:
-        problems, count = capture_problems(
-            Path(args.folder), *plan_profiles(read_json(Path(args.plan), "platform plan")))
-        what = f"{count} capture(s)"
+        profiles, planned = plan_profiles(read_json(Path(args.plan), "platform plan"))
+        screens = owned_screens(args.screens, planned)
+        problems, count = capture_problems(Path(args.folder), profiles, screens,
+                                           args.screens is not None)
+        what = f"{count} capture(s), {len(screens)} of {len(planned)} screens"
     summary = f"{what}: " + ("pass" if not problems else f"{len(problems)} problem(s)")
     return emit(args, not problems, summary, {"problems": problems}, warnings)
 
@@ -696,6 +719,9 @@ def parser() -> argparse.ArgumentParser:
     captures = sub.add_parser("captures", help="check a folder of captures per resolution")
     captures.add_argument("folder")
     captures.add_argument("--plan", required=True)
+    for cmd in (ui, captures):
+        cmd.add_argument("--screens", metavar="A,B", help="judge and ask for only these screens of "
+                         "the plan: the ones a task owns (default: all)")
     for cmd in (brief, plan, ui, captures):
         cmd.add_argument("--json", action="store_true")
     return root

@@ -49,6 +49,8 @@ to a finished plan does not need it. The decision cards are in `SKILL.md`.
    screen at every resolution of every profile ([formats](profiles.md)), then run
    `check_platform.py ui .forjia/platform/ui/ --plan docs/platform.json` and
    `check_platform.py captures .forjia/platform/captures/ --plan docs/platform.json`.
+   A task that builds only some screens adds `--screens <its screens, joined by commas>` and proves
+   those; the platform review runs both without it.
 
 ## Defaults
 

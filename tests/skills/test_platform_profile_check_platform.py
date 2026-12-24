@@ -364,3 +364,22 @@ def test_a_grid_of_adjacent_cells_is_one_control(tmp_path):
     assert "cells and below are closer" in said(grid, below)
     assert "has cells of 54 px; a cell needs 84 px" in said({**grid, "columns": 20})
     assert "needs 'columns' and 'rows'" in said({**grid, "columns": None})
+
+
+def test_a_task_proves_the_screens_it_owns_while_others_are_not_built(tmp_path):
+    folder, shots = tmp_path / "ui", tmp_path / "captures"
+    all_dumps(folder)
+    write(folder / "pc-1920x1080-title.json", dump("pc", "1920x1080", "title", elements=[
+        {"id": "another task's", "kind": "text", "rect": [40, 40, 300, 40], "text_px": 5}]))
+    for prof in example()["profiles"]:
+        for res in prof["resolutions"]:
+            png(shots / f"{prof['device']}-{res}-hud.png", *map(int, res.split("x")))
+    for mode, given in (("ui", folder), ("captures", shots)):
+        assert run(mode, given, "--plan", EXAMPLE)[0] == 1
+        code, out = run(mode, given, "--plan", EXAMPLE, "--screens", "hud")
+        assert code == 0, out
+        assert "1 of 5 screens" in out["summary"]
+        code, out = run(mode, given, "--plan", EXAMPLE, "--screens", "hud,title")
+        assert code == 1 and any("title" in p for p in out["data"]["problems"])
+        code, out = run(mode, given, "--plan", EXAMPLE, "--screens", "hudd")
+        assert code == 2 and "must name screens of the plan" in json.dumps(out)

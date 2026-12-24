@@ -107,7 +107,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 - **Silhouettes distinct** (always): `forjia review silhouettes PATH [--collection NAME]
   [--threshold 0.85]`, where PATH is a folder of silhouette PNGs (transparent background) or a
   `.blend`. Pass: `"ok": true`, no pair at or above the threshold; show the sheet image in
-  `data.sheet` to the user.
+  `data.sheet` to the user. A cast shown only as half-length portraits adds `--top 0.5`: their filled
+  torsos are alike, and the face and head are what tells them apart.
 - **Value read** (indie and up): a grayscale render of the roster at gameplay distance; the user
   or a reviewer names each role from it. Record the result on the character sheet.
 

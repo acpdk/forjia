@@ -103,12 +103,14 @@ def _dominant(path: Path) -> list[tuple[int, tuple[int, int, int]]]:
 
 
 def images(paths: list[str]) -> list[Path]:
+    """The images of files and folders. The run's own `.forjia` inside a folder is left out,
+    unless the caller names it or a folder in it."""
     found: list[Path] = []
     for raw in paths:
         path = Path(raw)
         if path.is_dir():
             found += sorted(p for p in path.rglob("*") if p.suffix.lower() in IMAGE_SUFFIXES
-                            and ".forjia" not in p.parts)
+                            and ".forjia" not in p.relative_to(path).parts)
         elif path.is_file():
             found.append(path)
         else:

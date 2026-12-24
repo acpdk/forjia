@@ -54,7 +54,8 @@ NAMED = {"world": "name three or more things in it that are not ground, rocks or
          "effects": "name the effect on screen and the action or thing that made it"}
 RESULTS = ("pass", "fail", "n/a")
 SAMPLE_PX = 256
-PANEL = (640, 360)
+# Landscape and portrait: a phone capture needs the height, or its text cannot be read.
+PANEL, TALL_PANEL = (640, 360), (432, 960)
 # Common practice thresholds on 0..1 luminance; tune per game in the bible if a look needs it.
 CLIPPED_MAX = 0.03       # share of pixels at the top of the range
 CRUSHED_MAX = 0.10       # share of pixels at the bottom
@@ -62,6 +63,7 @@ MEAN_DIFF_MAX = 0.20
 CONTRAST_DIFF_MAX = 0.12
 WARMTH_DIFF_MAX = 0.15
 REVIEW_FILE = "review.json"
+SHEET = "sheet-"
 
 
 def _pil():
@@ -128,18 +130,19 @@ def flags(measured: dict, concept: dict | None) -> list[str]:
 
 def sheet(capture: Path, concept: Path | None, out: Path) -> tuple[int, int]:
     Image, ImageDraw = _pil()
-    width = PANEL[0] * (2 if concept else 1)
-    canvas = Image.new("RGB", (width, PANEL[1] + 20), (24, 24, 24))
+    with Image.open(capture) as image:
+        wide, high = TALL_PANEL if image.height > image.width else PANEL
+    canvas = Image.new("RGB", (wide * (2 if concept else 1), high + 20), (24, 24, 24))
     draw = ImageDraw.Draw(canvas)
     for index, (path, label) in enumerate([(capture, "capture"), (concept, "concept")]):
         if path is None:
             continue
         with Image.open(path) as image:
             panel = image.convert("RGB")
-            panel.thumbnail(PANEL)
-        x = index * PANEL[0] + (PANEL[0] - panel.width) // 2
-        canvas.paste(panel, (x, 20 + (PANEL[1] - panel.height) // 2))
-        draw.text((index * PANEL[0] + 6, 4), f"{label}: {path.name}", fill=(230, 230, 230))
+            panel.thumbnail((wide, high))
+        x = index * wide + (wide - panel.width) // 2
+        canvas.paste(panel, (x, 20 + (high - panel.height) // 2))
+        draw.text((index * wide + 6, 4), f"{label}: {path.name}", fill=(230, 230, 230))
     canvas.save(out, quality=85)
     return canvas.size
 
@@ -164,7 +167,10 @@ def prepare(paths: list[str], concept: str | None, bible: str | None, out: str |
     reference_files = images([references]) if references else []
     if references and not reference_files:
         raise BadInput(f"No reference captures (png, jpg, webp) in {references}.")
-    captures = images(paths)
+    root = (find_project() or Path.cwd()).resolve()
+    folder = Path(out) if out else root / STATE_DIR_NAME / "visual"
+    captures = [c for c in images(paths)  # never a sheet this command wrote
+                if not (c.name.startswith(SHEET) and c.resolve().parent == folder.resolve())]
     if not captures:
         raise BadInput("No captures (png, jpg, webp) in the given paths.")
     concept_files = images([concept]) if concept else []
@@ -174,8 +180,6 @@ def prepare(paths: list[str], concept: str | None, bible: str | None, out: str |
     bible_path = Path(bible) if bible else (find_project() or Path.cwd()) / DEFAULT_BIBLE
     if bible_path.is_file():
         palette = bible_palette(bible_path.read_text(encoding="utf-8"))
-    root = (find_project() or Path.cwd()).resolve()
-    folder = Path(out) if out else root / STATE_DIR_NAME / "visual"
     folder.mkdir(parents=True, exist_ok=True)
     review_path = folder / REVIEW_FILE
     old, signed = {}, {}
@@ -198,7 +202,7 @@ def prepare(paths: list[str], concept: str | None, bible: str | None, out: str |
             measured["on_palette"] = round(share, 3)
             if share < MIN_SHARE:
                 found.append(f"{share:.0%} on the bible palette; off-palette {', '.join(off)}")
-        target_sheet = folder / f"sheet-{capture.stem}.jpg"
+        target_sheet = folder / f"{SHEET}{capture.stem}.jpg"
         size = sheet(capture, match, target_sheet)
         tokens += image_tokens(*size)
         digest = _sha(capture)
