@@ -1,6 +1,7 @@
 """Tests for the work order and the task gate of game-orchestrator, through orchestrate.py."""
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -418,3 +419,130 @@ def test_the_files_of_a_running_task_and_the_installed_skills_are_no_strangers(g
                     (("audio", "doing"), ("ui", "review"), ("vfx", "done")))
     found = gate.strangers({"tasks": [row, ui, vfx]}, row, game)
     assert found[0].endswith(": src/vfx/c.js")
+
+
+# ---------------------------------------------------------------- work outside the owned paths
+
+
+def test_a_granted_path_passes_the_report_and_its_reason_is_kept(game):
+    add(game)
+    write(game, "shared/helper.js")
+    good_report(game, changed=["shared/helper.js"])
+    code, out = run("verify", plan_of(game), "extra")
+    assert code == 1 and "`grant PLAN extra shared/helper.js" in " ".join(out["data"]["problems"])
+    code, out = run("grant", plan_of(game), "extra", "shared/helper.js", "--note", "one caller")
+    assert code == 0, out
+    row = task(plan_of(game), "extra")
+    assert row["owns"] == ["extra/", "shared/helper.js"]
+    assert row["granted"] == [{"path": "shared/helper.js", "why": "one caller"}]
+    assert row["notes"] == ["granted shared/helper.js: one caller"]
+    assert run("verify", plan_of(game), "extra")[0] == 0
+    before = plan_of(game).read_text(encoding="utf-8")
+    assert run("grant", plan_of(game), "extra", "extra/a.js", "--note", "again")[0] == 0
+    assert plan_of(game).read_text(encoding="utf-8") == before  # it owned that already
+
+
+@pytest.mark.parametrize("path, note, said", [
+    ("../out.js", "why", "relative path inside"),
+    ("shared/helper.js", " ", "needs its reason"),
+    ("rival/a.js", "why", "rival is in doing and owns"),
+])
+def test_a_grant_is_refused_without_reason_or_over_running_work(game, path, note, said):
+    add(game)
+    add(game, id="rival", owns=["rival/"])
+    code, out = run("grant", plan_of(game), "extra", path, "--note", note)
+    assert code == 2 and said in json.dumps(out), out
+    assert task(plan_of(game), "extra")["owns"] == ["extra/"]
+
+
+def test_a_finished_task_is_never_granted_more(game):
+    add(game)
+    put(plan_of(game), "extra", "done")
+    code, out = run("grant", plan_of(game), "extra", "shared/a.js", "--note", "why")
+    assert code == 2 and "add a task" in json.dumps(out)
+
+
+def test_a_request_about_finished_work_goes_to_the_task_that_joins_the_game(game):
+    """A finished asset asks for a line in a file whose owner is done: nobody else would do it."""
+    add(game)
+    add(game, id="owner", owns=["owner/"])
+    put(plan_of(game), "owner", "done")
+    write(game, "owner/loader.js")
+    good_report(game, requests=[{"path": "owner/loader.js", "change": "load the new files"},
+                                {"path": "owner/ghost.js", "change": "a file nobody made"}])
+    code, out = run("set", plan_of(game), "extra", "review")
+    assert code == 0 and out["data"]["requests_given"] == {"integration": 1}, out
+    joins = task(plan_of(game), "integration")
+    assert "owner/loader.js" in joins["owns"] and "owner/ghost.js" not in joins["owns"]
+    assert any("owner/ghost.js" in w for w in out["warnings"])
+
+
+def test_the_integration_shows_every_finished_asset(game):
+    lines = " ".join(task(plan_of(game), "integration")["accept"])
+    assert "docs/assets.csv" in lines and "placeholder" in lines
+
+
+# ---------------------------------------------------------------- what each judge reads
+
+
+def test_a_line_left_to_the_reviewer_is_accepted_only_when_the_reviewer_proves_it(game):
+    add(game)
+    good_report(game, evidence=[{"accept": 2, "for": "reviewer", "why": "only fresh eyes can"}])
+    assert run("set", plan_of(game), "extra", "review")[0] == 0
+    order = run("order", plan_of(game), "extra", "--for", "reviewer")[1]["data"]["order"]
+    assert "left accept 2 to you: only fresh eyes can" in order
+    code, out = verdict(game, "reviewer", accept())
+    assert code == 2 and "left accept 2 to you" in json.dumps(out)
+    assert verdict(game, "guardian", accept())[0] == 0  # it is not the guardian's line
+    answer = {**accept(), "evidence": ["accept 2: opened the capture, it shows the part"]}
+    assert verdict(game, "reviewer", answer)[0] == 0
+
+
+@pytest.mark.parametrize("row, said", [
+    ({"accept": 2, "for": "reviewer"}, "say 'why'"),
+    ({"accept": 1, "for": "reviewer", "why": "x"}, "not a line the worker proves"),
+])
+def test_a_line_is_left_open_only_with_a_reason_and_never_a_command(game, row, said):
+    add(game)
+    good_report(game, evidence=[row])
+    code, out = run("verify", plan_of(game), "extra")
+    assert code == 1 and said in " ".join(out["data"]["problems"])
+
+
+def test_the_first_order_of_the_guardian_carries_no_note_of_the_worker(game):
+    add(game, notes=["the idea of the worker"])
+    good_report(game)
+
+    def order(judge):
+        return run("order", plan_of(game), "extra", "--for", judge)[1]["data"]["order"]
+
+    first = order("guardian")
+    assert "the idea of the worker" not in first and "blind.md" in first
+    assert "the idea of the worker" in order("reviewer")
+    plan = load(plan_of(game))
+    next(t for t in plan["tasks"] if t["id"] == "extra")["attempts"] = 1
+    plan_of(game).write_text(json.dumps(plan), encoding="utf-8")
+    assert "the idea of the worker" in order("guardian")
+
+
+# ---------------------------------------------------------------- the lines of the plan
+
+
+def test_every_review_gate_the_plan_asks_for_exists():
+    template = json.loads(orchestrate.TEMPLATE.read_text(encoding="utf-8"))
+    skills = SCRIPT.parents[2]
+    for row in template["tasks"]:
+        for line in row["accept"]:
+            text = line if isinstance(line, str) else line["text"]
+            named = re.match(r"([a-z0-9-]+) review gate passes", text)
+            if named:
+                page = (skills / named[1] / "SKILL.md").read_text(encoding="utf-8")
+                assert "\n## Review gate" in page, (row["id"], named[1])
+
+
+def test_a_screen_task_is_judged_on_its_own_screens_and_dialogue_before_the_wiring(game):
+    template = json.loads(orchestrate.TEMPLATE.read_text(encoding="utf-8"))
+    rows = {t["id"]: json.dumps(t["accept"]) for t in template["tasks"]}
+    for tid in ("hud", "menus", "touch-controls"):
+        assert "check_platform.py" in rows[tid] and "--screens" in rows[tid], tid
+    assert "test scene of its own" in rows["dialogue"]

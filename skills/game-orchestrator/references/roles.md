@@ -115,12 +115,15 @@ the guide wins.
    Append your own rows or files and never rewrite another's, because other workers add theirs at
    the same time. A change you need elsewhere (a shared scene, project settings, another
    task's folder) goes in your report under `requests`, with the id of the plan's
-   waiting `task` that owns it, or a list of ids: the plan copies it to the notes of each. Write bot
+   waiting `task` that owns it, or a list of ids: the plan copies it to the notes of each. Your
+   asset is in the game when the running game shows or plays it: when the file that loads it is
+   not yours, request that change with its exact `path`; if its owner has finished, `integration`
+   makes it. A path a note says was granted to you is yours for that reason only. Write bot
    logs to `.forjia/bot-runs/<task id>/`. Write every file, comment, name and report in English,
    for an agent to read; only text the player sees follows the game's languages (`localization`).
 4. Run every check in `accept` and each loaded skill's review gate. Save the artifacts (logs,
    captures, reports) and fix failures before you report. Never mark a check passed that you did
-   not run.
+   not run: a line only a judge can settle is left to the reviewer openly, in the form the order gives.
 5. Commit nothing. Write the report in the shape the order gives, run the order's `verify`
    command until it exits 0, then answer with one line: the report's path and its `result`.
    `result` is `ready_for_review`, or `blocked` with the reason in `problems` when the task
@@ -233,8 +236,8 @@ a capture and a UI dump at every resolution (`check_platform.py ui`).
 ## qa
 
 You own evidence: the playtest harness, bot runs, the fun gate and the issue log. The bot plays
-with four policies (`scripted`, `random` and `single` through `forjia play run`; `greedy`, only for the
-skill gap of the fun gate, written by the harness) and writes `.forjia/bot-runs/<task id>/*.jsonl` events
+with six policies (`scripted`, `random` and `single` through `forjia play run`; `greedy`, `rote` and
+`fail-first`, only for the fun gate, written by the harness) and writes `.forjia/bot-runs/<task id>/*.jsonl` events
 (`find-the-fun`, bot mode), with state and audio events so `check_audio_map.py play` can prove
 the music and sounds are heard; a full run goes from the title to the ending, once per device
 profile with that profile's input scheme. Report numbers, not
@@ -260,6 +263,8 @@ review gates, the brief's `player_experience` and the pillars.
 The plan has already run every `accept` command it can and proved that the reported files exist:
 do not run those again. Spend your time on what no script sees: read the worker's report, open
 the changed files and artifacts, and check that each artifact shows what its `accept` line asks.
+A line your order says the worker left to you is yours to prove, and its reason may be wrong. A change under a
+granted path is judged like the rest: it does what the grant says and no more.
 For a task that touches controls, mechanics, levels, UI or
 performance, check it against every profile of `docs/platform.json`: work done for one device
 only when the brief has two, a touch control under the plan's size, or a phone profile that
@@ -303,6 +308,9 @@ your own under `.forjia/evidence/<task id>/reviewer/`. Answer as JSON, and nothi
 
 `verdict` is `accept` or `fix`. With `fix`, list each fix as one concrete, checkable sentence,
 in English. A code comment, name, doc or report not in English is a `fix`.
+A task that delivers an asset
+is not a `fix` because the game does not load it yet, when its report requests that change; for
+`integration`, an asset still missing from the game, or a placeholder left on screen, is a `fix`.
 Never accept a task whose evidence you could not find or reproduce. For a fun-gate round, also
 add `"round_decision"`: `keep`, `change` (with the one change in `fixes`) or `kill`.
 

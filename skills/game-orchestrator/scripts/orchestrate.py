@@ -26,9 +26,12 @@ Subcommands (each prints one JSON object with --json):
                                the full QA, reopen the reviews and builds; repeatable
   models PLAN [--host H]       model tier and effort of each role for the run's token budget
                                (Models table of references/roles.md), with the host's models
-  order PLAN ID [--host H | --tier T]
+  order PLAN ID [--host H | --tier T] [--for JUDGE]
                                the task written for its worker: open, standard or closed steps
-                               by the tier it runs on (run_models.py); unknown tier: standard
+                               by the tier it runs on (run_models.py); unknown tier: standard;
+                               or for its reviewer or its guardian (--for)
+  grant PLAN ID PATH --note WHY
+                               let an unfinished task change a path outside its own, on the record
   verify PLAN ID [--root DIR]  what still keeps the task out of review (task_gate.py)
   verdict PLAN ID --by JUDGE [--file F]
                                record a judge's JSON answer (stdin by default); every judge the
@@ -63,7 +66,17 @@ import game_tech
 import task_gate
 import work_order
 from engine_skills import content_root, owned_paths
-from plan_schedule import FINISHED, InputError, bad_owned, batch, critical_path, cycle, ready, waits
+from plan_schedule import (
+    FINISHED,
+    InputError,
+    bad_owned,
+    batch,
+    critical_path,
+    cycle,
+    grant,
+    ready,
+    waits,
+)
 from run_models import (
     BUDGETS,
     GUIDES,
@@ -73,6 +86,7 @@ from run_models import (
     guide_of,
     role_models,
 )
+from run_report import gate_markdown, progress_markdown, token_lines
 
 # Windows consoles default to a legacy code page; plans and notes may be in any language.
 for stream in (sys.stdout, sys.stderr):
@@ -988,77 +1002,6 @@ def summary(plan: dict) -> dict:
             "critical_path": critical_path(plan), "phases": phases}
 
 
-def progress_markdown(plan: dict, data: dict) -> str:
-    lines = [f"# Progress: {plan.get('game')}", "",
-             f"- Updated: {now()}",
-             f"- Phase: {data['current_phase'] or 'finished'}",
-             f"- Tasks finished: {data['finished']} of {data['total']}",
-             f"- Milestone reached: {data['milestone_reached'] or 'none yet'}",
-             f"- Running: {', '.join(data['running']) or 'none'}",
-             f"- Ready next: {', '.join(data['ready'][:8]) or 'none'}",
-             f"- Critical path ({len(data['critical_path'])} tasks): "
-             f"{' -> '.join(data['critical_path'][:12]) or 'none'}",
-             f"- Failed, to replan: {', '.join(data['failed']) or 'none'}", "",
-             "## Resume", "",
-             "Run `orchestrate.py status .forjia/plan.json`, set every `doing` task back to "
-             "`todo` (its worker stopped with the session), send every `review` task to a fresh "
-             "reviewer again (never set it to `todo`, which would count a review round), then "
-             "continue the loop in game-orchestrator. Never ask the person anything to resume"
-             + (" except the cards of a phase stop that is not done yet." if
-                plan.get("mode") == "phased" else "."),
-             "",
-             "## Last events", ""]
-    for event in plan.get("log", [])[-10:]:
-        lines.append(f"- {event['at']} {event['task']}: {event['from']} -> {event['to']}"
-                     + (f" ({event['note']})" if event.get("note") else ""))
-    return "\n".join(lines) + "\n"
-
-
-def token_lines(tokens: list) -> list[str]:
-    """The Tokens section: weighted spend per phase from .forjia/tokens.jsonl (forjia tokens)."""
-    if not tokens:
-        return []
-    by_phase: dict[str, float] = {}
-    for row in tokens:
-        cost = (row.get("input", 0) + row.get("output", 0) + row.get("cache_write", 0)
-                + 0.1 * row.get("cache_read", 0))
-        by_phase[row.get("phase") or "unknown"] = by_phase.get(row.get("phase") or "unknown",
-                                                               0) + cost
-    estimated = sum(1 for r in tokens if r.get("estimated"))
-    lines = ["", "## Tokens", "",
-             f"About {sum(by_phase.values()):,.0f} weighted tokens (cache reads count a tenth). "
-             "`forjia tokens report` compares each phase with the budget's allowance."
-             + (f" {estimated} entries were estimated from text size." if estimated else ""), ""]
-    lines += [f"- {phase}: {cost:,.0f}" for phase, cost in by_phase.items()]
-    return lines
-
-
-def gate_markdown(verdict: dict) -> str:
-    if verdict["ok"]:
-        lines = ["", "## Delivery gate", "",
-                 ("Passed: every feature-qa case this delivery asks for is proven by a bot run "
-                  "(docs/qa/coverage.md), "
-                  + ("" if verdict["checks"].get("music", {}).get("left_out") else
-                     "the bot heard the music play, ")
-                  + "it played from the title to the ending, and "
-                  "CREDITS lists every author.") if "feature_qa" in verdict["checks"] else
-                 ("Passed: everything it promised to show worked in a bot run, and CREDITS "
-                  "lists every author.")]
-    else:
-        lines = ["", "## Delivery gate: blocked", "",
-                 "The game is not finished and must not be shipped until these are fixed:", ""]
-        lines += [f"- {p}" for p in verdict["problems"]]
-    lines += [f"- Warning: {w}" for w in verdict.get("warnings", [])]
-    later = verdict["checks"].get("feature_qa", {}).get("later", [])
-    if later:
-        lines += ["", "## Left for a polish round", "",
-                  "The game is complete and playable. These finer cases (mechanics at their "
-                  "limits, combinations, rapid input) are not proven yet. Say \"polish it\" and a "
-                  "short round of improvements covers them:", ""]
-        lines += [f"- {case}" for case in later]
-    return "\n" + "\n".join(lines) + "\n"
-
-
 def settled_lines(brief: dict) -> list[str]:
     """What the game includes and the person's words behind each choice."""
     settled = brief.get("settled") if isinstance(brief.get("settled"), dict) else {}
@@ -1194,10 +1137,22 @@ def load_plan(path: Path) -> dict:
 
 
 def worker_command(args, plan: dict, plan_path: Path) -> int:
-    """order, verify and verdict: the commands around one worker and its judges."""
+    """order, grant, verify and verdict: the commands around one worker and its judges."""
     task = next((t for t in plan["tasks"] if t["id"] == args.id), None)
     if task is None:
         raise InputError(f"no task {args.id!r} in the plan")
+    if args.command == "order" and args.judge:
+        order = work_order.judge_order(task, args.judge, args.plan)
+        return emit(args, True, order.rstrip(), {"order": order})
+    if args.command == "grant":
+        new = grant(plan, task, args.path, args.note)
+        if new:
+            plan.setdefault("log", []).append({
+                "at": now(), "task": task["id"], "from": task["status"], "to": task["status"],
+                "note": task["notes"][-1]})
+            save_plan(plan_path, plan)
+        return emit(args, True, f"{task['id']} may change {args.path}." if new else
+                    f"{task['id']} already owned {args.path}.", {"task": task})
     if args.command == "order":
         guide, why = guide_of(plan, task, args.host, args.tier)
         order = work_order.order(task, guide, why, args.plan)
@@ -1358,14 +1313,15 @@ def run(args) -> int:
             task.pop("verdicts", None)  # a verdict counts for one round
             data["decisions_recorded"] = task_gate.record_decisions(root, report)
             data["requests"] = report.get("requests", [])
-            data["requests_given"] = task_gate.assign_requests(plan, task, report, notices)
+            data["requests_given"] = task_gate.assign_requests(plan, task, report, notices, root)
+            task["left_to_reviewer"] = task_gate.left_to_reviewer(report)
         save_plan(plan_path, plan)
         if checked and args.status == "doing":
             task_gate.drop_report(root, args.id)
         return emit(args, True, f"{task['id']} is now {task['status']}.", data, notices,
                     next_step="replan" if task["status"] == "failed" else
                     work_order.dispatch([task]) if task["status"] == "doing" else None)
-    if args.command in ("order", "verify", "verdict"):
+    if args.command in ("order", "grant", "verify", "verdict"):
         return worker_command(args, plan, plan_path)
     if args.command == "add":
         task = add_task(plan, args.task, args.replaces, args.feeds)
@@ -1374,7 +1330,7 @@ def run(args) -> int:
     if args.command == "status":
         data = summary(plan)
         if args.progress:
-            write_atomic(Path(args.progress), progress_markdown(plan, data))
+            write_atomic(Path(args.progress), progress_markdown(plan, data, now()))
         return emit(args, True, f"{data['finished']} of {data['total']} tasks finished; "
                     f"phase {data['current_phase'] or 'none left'}.", data)
     # report
@@ -1423,7 +1379,7 @@ def parser() -> argparse.ArgumentParser:
     init.add_argument("--force", action="store_true", help="replace an existing plan")
     init.add_argument("--dry-run", action="store_true", help="build and check, write nothing")
     for name in ("check", "next", "set", "add", "extend", "polish", "models", "order",
-                 "verify", "verdict", "status", "report"):
+                 "grant", "verify", "verdict", "status", "report"):
         cmd = sub.add_parser(name)
         cmd.add_argument("plan")
         if name == "next":
@@ -1457,13 +1413,19 @@ def parser() -> argparse.ArgumentParser:
         elif name == "models":
             cmd.add_argument("--host", choices=sorted(HOST_COLUMNS),
                              help="also name the host's model for each tier")
-        elif name in ("order", "verify", "verdict"):
+        elif name in ("order", "grant", "verify", "verdict"):
             cmd.add_argument("id")
+            if name == "grant":
+                cmd.add_argument("path", help="file or folder, from the project root")
+                cmd.add_argument("--note", required=True, help="why; the judges read it")
+                continue
             if name == "order":
                 cmd.add_argument("--host", choices=sorted(HOST_COLUMNS),
                                  help="the agent that runs the worker with the Models table")
                 cmd.add_argument("--tier", choices=list(TIER_GUIDE),
                                  help="the tier the worker really runs on, when you chose it")
+                cmd.add_argument("--for", dest="judge", choices=task_gate.JUDGES,
+                                 help="the order of a judge instead of the worker's")
                 continue
             cmd.add_argument("--root", help="project folder for the gates")
             if name == "verdict":

@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 from code_gate import CODE_SKILL
-from plan_schedule import FINISHED, InputError, normal
+from plan_schedule import FINISHED, InputError, bad_owned, covers, grant, overlaps
 
 SKILLS = Path(__file__).resolve().parents[2]
 REPORTS = ".forjia/reports"
@@ -141,11 +141,6 @@ def drop_report(root: Path, tid: str) -> None:
     report_path(root, tid).unlink(missing_ok=True)
 
 
-def _under(path: str, folders) -> bool:
-    child = normal(path)
-    return any(child == normal(f) or child.startswith(normal(f) + "/") for f in folders)
-
-
 def _inside(root: Path, raw) -> Path | None:
     """raw as a path in the project, or None when it is empty or leaves it."""
     if not isinstance(raw, str) or not raw.strip():
@@ -187,9 +182,10 @@ def changed_problems(task: dict, report: dict, root: Path) -> list[str]:
         if raw in changed and not path.exists():
             found.append(f"report: {raw} is listed as changed but does not exist")
         relative = path.relative_to(root.resolve()).as_posix()
-        if task["owns"] and not _under(relative, [*task["owns"], *LEDGERS, STATE]):
+        if task["owns"] and not covers([*task["owns"], *LEDGERS, STATE], relative):
             found.append(f"report: {raw} is not under the task's owned paths; undo it and ask "
-                         "for it in 'requests'")
+                         "for it in 'requests', unless the orchestrator approves it with "
+                         f"`grant PLAN {task['id']} {raw} --note WHY`")
     return found
 
 
@@ -202,7 +198,16 @@ def evidence_problems(task: dict, report: dict, root: Path) -> list[str]:
             found.append(f"report: evidence 'accept' must be the number of one check; got "
                          f"{number!r}")
             continue
-        if row.get("passed") is not True:
+        if row.get("for") == "reviewer":
+            if number not in manual(task):
+                found.append(f"report: accept {number} is not a line the worker proves, so there "
+                             "is nothing to leave to the reviewer")
+            elif not (isinstance(row.get("why"), str) and row["why"].strip()):
+                found.append(f"report: accept {number} is left to the reviewer: say 'why' no "
+                             "worker can prove it")
+            else:
+                proved.add(number)
+        elif row.get("passed") is not True:
             found.append(f"report: evidence for accept {number} did not pass")
         else:
             path = _inside(root, row.get("artifact"))
@@ -234,6 +239,12 @@ def report_problems(task: dict, report: dict, root: Path) -> list[str]:
     return found + changed_problems(task, report, root) + evidence_problems(task, report, root)
 
 
+def left_to_reviewer(report: dict) -> dict[str, str]:
+    """The `accept` lines the worker openly could not prove, each with its reason."""
+    return {str(row["accept"]): row["why"].strip() for row in _objects(report, "evidence")[0]
+            if row.get("for") == "reviewer"}
+
+
 def causes(report: dict) -> str:
     rows = _objects(report, "fixed")[0]
     return "; ".join(f"cause: {row['cause']}" for row in rows if row.get("cause"))
@@ -260,7 +271,7 @@ def strangers(plan: dict, task: dict, root: Path) -> list[str]:
     paths = [row[3:] for row in done.stdout.split("\0") if len(row) > 3]
     running = [path for t in plan["tasks"] if t["status"] in ("doing", "review")
                for path in t["owns"]]
-    left = [p for p in paths if not _under(p, [*task["owns"], *running, *LEDGERS, STATE])
+    left = [p for p in paths if not covers([*task["owns"], *running, *LEDGERS, STATE], p)
             and not INSTALLED_SKILL.match(p)]
     return [f"changed outside this task's paths, so another task or person must own them: "
             f"{', '.join(left[:MAX_LINES])}"] if left else []
@@ -318,7 +329,7 @@ def request_targets(plan: dict, task: dict, row) -> tuple[list[dict], list[str]]
         return targets, lost
     if not (isinstance(path, str) and path.strip()):
         return [], ["it names no task and no path"]
-    owners = [t for t in others if _under(path, t["owns"])]
+    owners = [t for t in others if covers(t["owns"], path)]
     first = [t for t in owners if t["status"] == "todo"][:1]
     return first, [] if first else [_why_lost(owners) if owners else f"no other task owns {path}"]
 
@@ -328,14 +339,39 @@ def _why_lost(found: list[dict]) -> str:
     return f"{busy['id']} is {busy['status']}"
 
 
-def assign_requests(plan: dict, task: dict, report: dict, warnings: list[str]) -> dict[str, int]:
+def _path_of(row) -> str | None:
+    path = row.get("path") if isinstance(row, dict) else None
+    return path.strip() if isinstance(path, str) and path.strip() else None
+
+
+def _free(plan: dict, path: str, target: dict, root: Path) -> bool:
+    """A real path that no other unfinished task owns: its owner has finished, or it had none."""
+    return not bad_owned(path) and (root / path).exists() and not any(
+        overlaps(path, own) for t in plan["tasks"]
+        if t is not target and t["status"] not in FINISHED for own in t["owns"])
+
+
+def _heir(plan: dict, task: dict, path: str | None, root: Path) -> dict | None:
+    """Who takes a change to a file whose owner has finished: the waiting task that joins the
+    game (`"gate": "code"`, integration), so a finished asset is never left out of it."""
+    heir = next((t for t in plan["tasks"] if t is not task and t.get("gate") == "code"
+                 and t["status"] == "todo"), None)
+    return heir if heir and path and _free(plan, path, heir, root) else None
+
+
+def assign_requests(plan: dict, task: dict, report: dict, warnings: list[str],
+                    root: Path) -> dict[str, int]:
     """Copy each request to the notes of every task that waits for it and return how many each task
-    got. A name that reached nobody is added to `warnings`: the orchestrator makes its task."""
+    got. The path it names is granted to a task that does not own it, when no unfinished task does.
+    A name that reached nobody is added to `warnings`: the orchestrator makes its task."""
     rows = report.get("requests", [])
     given: dict[str, int] = {}
     for row in rows if isinstance(rows, list) else [rows]:
         said = row if isinstance(row, str) else json.dumps(row, ensure_ascii=False)
         targets, lost = request_targets(plan, task, row)
+        path = _path_of(row)
+        if not targets and (heir := _heir(plan, task, path, root)):
+            targets, lost = [heir], []
         warnings += [f"request reached no task ({why}): {said}" for why in lost]
         note = f"request from {task['id']}: " + ": ".join(
             str(row[k]) for k in ("path", "change") if row.get(k)) \
@@ -343,6 +379,8 @@ def assign_requests(plan: dict, task: dict, report: dict, warnings: list[str]) -
         for target in targets:
             if note not in target["notes"]:
                 target["notes"].append(note)
+            if path and target["owns"] and _free(plan, path, target, root):
+                grant(plan, target, path, f"asked for by {task['id']}")
             given[target["id"]] = given.get(target["id"], 0) + 1
     return given
 
@@ -378,6 +416,11 @@ def record_verdict(plan: dict, task: dict, judge: str, raw: str) -> dict:
     if not isinstance(fixes, list) or bool(fixes) != (data["verdict"] == "fix"):
         raise InputError("'fixes' must list each fix with `fix`, and be empty with `accept`")
     evidence = [str(e) for e in evidence]
+    unproved = [n for n in task.get("left_to_reviewer", {}) if not any(
+        re.match(rf"accept {n}\b", e.strip()) for e in evidence)]
+    if judge == "reviewer" and data["verdict"] == "accept" and unproved:
+        raise InputError("the worker left accept " + ", ".join(unproved) + " to you: prove each, "
+                         f"with an 'evidence' entry that starts with \"accept {unproved[0]}:\"")
     copied = [t["id"] for t in plan["tasks"] if t is not task and any(
         v["evidence"] == evidence for v in t.get("verdicts", {}).values())]
     if copied:

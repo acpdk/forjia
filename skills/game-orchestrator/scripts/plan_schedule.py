@@ -32,6 +32,39 @@ def overlaps(first: str, second: str) -> bool:
     return a == b or a.startswith(b + "/") or b.startswith(a + "/")
 
 
+def covers(owned: list[str], path: str) -> bool:
+    """path is one of the owned paths or lies inside one."""
+    child = normal(path)
+    return any(child == normal(own) or child.startswith(normal(own) + "/") for own in owned)
+
+
+def grant(plan: dict, task: dict, path: str, why: str) -> bool:
+    """Let a task change a path outside its own, on the record: the path joins `owns`, so every
+    check that reads owned paths (parallel slots, the report, the code size) knows it, and the
+    reason goes to `granted` and to the notes of the worker and its judges. False when the task
+    owned the path already."""
+    if bad_owned(path):
+        raise InputError(f"{path!r} must be a relative path inside the project")
+    if not why.strip():
+        raise InputError("a grant needs its reason (--note): the judges read it")
+    if not task["owns"]:
+        raise InputError(f"task {task['id']} owns no paths, so it may change any file already")
+    if task["status"] not in ("todo", "doing", "review"):
+        raise InputError(f"task {task['id']} is {task['status']}: add a task for the change")
+    if covers(task["owns"], path):
+        return False
+    if task["status"] != "todo":
+        for other in plan["tasks"]:
+            if other is not task and other["status"] in ("doing", "review") and (
+                    not other["owns"] or any(overlaps(path, own) for own in other["owns"])):
+                raise InputError(f"{other['id']} is in {other['status']} and owns {path}: ask it "
+                                 "in `requests`, or grant the path when that task ends")
+    task["owns"].append(path)
+    task.setdefault("granted", []).append({"path": path, "why": why.strip()})
+    task["notes"].append(f"granted {path}: {why.strip()}")
+    return True
+
+
 def cycle(tasks: dict[str, dict]) -> list[str] | None:
     state: dict[str, int] = {}
     for start in tasks:

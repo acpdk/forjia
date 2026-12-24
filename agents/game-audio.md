@@ -42,12 +42,15 @@ the guide wins.
    Append your own rows or files and never rewrite another's, because other workers add theirs at
    the same time. A change you need elsewhere (a shared scene, project settings, another
    task's folder) goes in your report under `requests`, with the id of the plan's
-   waiting `task` that owns it, or a list of ids: the plan copies it to the notes of each. Write bot
+   waiting `task` that owns it, or a list of ids: the plan copies it to the notes of each. Your
+   asset is in the game when the running game shows or plays it: when the file that loads it is
+   not yours, request that change with its exact `path`; if its owner has finished, `integration`
+   makes it. A path a note says was granted to you is yours for that reason only. Write bot
    logs to `.forjia/bot-runs/<task id>/`. Write every file, comment, name and report in English,
    for an agent to read; only text the player sees follows the game's languages (`localization`).
 4. Run every check in `accept` and each loaded skill's review gate. Save the artifacts (logs,
    captures, reports) and fix failures before you report. Never mark a check passed that you did
-   not run.
+   not run: a line only a judge can settle is left to the reviewer openly, in the form the order gives.
 5. Commit nothing. Write the report in the shape the order gives, run the order's `verify`
    command until it exits 0, then answer with one line: the report's path and its `result`.
    `result` is `ready_for_review`, or `blocked` with the reason in `problems` when the task

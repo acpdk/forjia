@@ -53,9 +53,7 @@ def order(task: dict, guide: str, why: str, plan_path: str) -> str:
              "Skills: " + (", ".join(f"`{s}`" for s in task["skills"]) or "none"), ""]
     lines += [*(FIX_ROUND if task["attempts"] else []),
               *(HOW[guide] if guide == "closed" or not task["attempts"] else []), ""]
-    if task["notes"]:
-        lines += ["## Notes, oldest first", "",
-                  *[f"- {line}" for note in task["notes"] for line in note.splitlines()], ""]
+    lines += notes(task)
     if task["role"] in task_gate.GUARDED_ROLES and "mechanics" not in task["id"]:
         lines += ["`docs/design-review.json`, when it exists, says how this game avoids each known "
                   "error; keep the answers that touch this task.", ""]
@@ -66,6 +64,38 @@ def order(task: dict, guide: str, why: str, plan_path: str) -> str:
     return real_paths("\n".join([*lines, *report(task, plan_path)]) + "\n", task_gate.SKILLS)
 
 
+def judge_order(task: dict, judge: str, plan_path: str) -> str:
+    """The order of a judge. The guardian of a first round gets the title and no note: a note
+    repeats the worker's ideas, and the guardian writes its own first ones before it reads any."""
+    tid, own = task["id"], f".forjia/evidence/{task['id']}/{judge}/"
+    lines = [f"# Review order: {tid}", "",
+             f"For a fresh subagent `game-{judge}`, never the one that built the task.", "",
+             f"Task: {task['title']}", f"Your own files go under `{own}`.", ""]
+    blind = judge == "guardian" and not task["attempts"]
+    if blind:
+        lines += [f"1. Write `{own}blind.md` first, from the title above and the brief's `pitch`, "
+                  "`genre`, `art_style` and `soul.seed`, with nothing else open.",
+                  f"2. Then open `{task_gate.REPORTS}/{tid}.json`, the files it lists and the "
+                  f"task's `notes` in `{plan_path}` ({len(task['notes'])} left out of this order).",
+                  ""]
+    else:
+        lines += [f"Report: `{task_gate.REPORTS}/{tid}.json`", "Owned paths: " +
+                  (", ".join(f"`{p}`" for p in task["owns"]) or "none: it could change any file"),
+                  "", *notes(task)]
+    if judge == "reviewer":
+        left = task.get("left_to_reviewer", {})
+        lines += checks(task, " [the worker proves it: open its artifact]")
+        lines += [f"The worker left accept {n} to you: {why}. Prove it yourself, with an "
+                  f'`evidence` entry that starts with "accept {n}:".' for n, why in left.items()]
+    return real_paths("\n".join(lines).rstrip() + "\n", task_gate.SKILLS)
+
+
+def notes(task: dict) -> list[str]:
+    return ["## Notes, oldest first", "",
+            *[f"- {line}" for note in task["notes"] for line in note.splitlines()], ""] \
+        if task["notes"] else []
+
+
 def real_paths(text: str, skills: Path) -> str:
     """Every `<skills>/...` as a path that can be pasted, quoted when it holds a space."""
     def full(match: re.Match) -> str:
@@ -74,13 +104,12 @@ def real_paths(text: str, skills: Path) -> str:
     return re.sub(r"<skills>/([\w./-]*[\w-])", full, text)
 
 
-def checks(task: dict) -> list[str]:
+def checks(task: dict, by_hand: str = " [you prove it: save an artifact]") -> list[str]:
     """Every `accept` line with who proves it, so nobody has to guess."""
     mine = task_gate.manual(task)
     return ["## Accept", "", f"Artifacts go under `.forjia/evidence/{task['id']}/`, bot logs under "
             f"`.forjia/bot-runs/{task['id']}/`.", "",
-            *[f"{n}. {line}" + (" [you prove it: save an artifact]" if n in mine else
-                                " [the plan runs it]")
+            *[f"{n}. {line}" + (by_hand if n in mine else " [the plan runs it]")
               for n, line in enumerate(task["accept"], 1)], ""]
 
 
@@ -123,4 +152,7 @@ def report(task: dict, plan_path: str) -> list[str]:
             "task has to make. `task` is the id of a task of the plan that has not started "
             "(`orchestrate.py status`), or a list of ids when several must do it; the plan copies "
             "the row to the notes of each. A role reaches every waiting task of that role. Leave "
-            "it empty when none fits: the owner of `path` gets it."]
+            "it empty when none fits: the owner of `path` gets it, or the task that joins the game "
+            "when that owner has finished.", "",
+            "A line of `accept` that only a judge can settle is left open, never marked passed: "
+            '`{"accept": N, "for": "reviewer", "why": "<why no worker can prove it>"}`.']

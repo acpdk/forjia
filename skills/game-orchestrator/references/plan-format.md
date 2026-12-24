@@ -75,8 +75,16 @@ todo ──► doing ──► review ──► done
   `verify ID` prints what is left.
 - **Requests.** `review` copies each row of the report's `requests` (`{"task", "path", "change"}`)
   to the notes of every `todo` task it names (`task` is an id, a list of ids, or a role, which is
-  every waiting task of it), else of the first one that owns its path (`data.requests_given`). Each
+  every waiting task of it), else of the first one that owns its path, else, when that owner has
+  finished, of `integration` (`data.requests_given`). The `path` is granted to a task that does not
+  own it, when it exists and no unfinished task owns it. Each
   name that is a finished or running task, or nothing, is a warning: it needs its own task (`add`).
+- **Grants.** `grant ID PATH --note WHY` adds a path to an unfinished task's `owns` and records it
+  in `granted`, in its notes and in the log, so the parallel slots, the report check and the judges
+  know it. It is refused while a running task owns the path. Only the orchestrator runs it.
+- **Lines left open.** An evidence row `{"accept": N, "for": "reviewer", "why": "..."}` passes the
+  worker's gate, and the reviewer cannot accept without an `evidence` entry that starts with
+  `accept N:`.
 - `done` takes its note from the verdicts, and `todo` from their fixes, when you give none.
 - A task that loads `game-code-quality` goes from `doing` to `review` only when
   `check_code_size.py` passes on its owned files, or on the whole project when it owns none or

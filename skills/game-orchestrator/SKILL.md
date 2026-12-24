@@ -129,15 +129,20 @@ recommended option and records with `"auto": true` (`decision-cards`).
    last round in [roles](references/roles.md), Models).
 5. **Verify.** `set ID review`. The plan checks the worker's report, the owned paths, the
    evidence, the code size and every `accept` command it can run; it records the decisions and
-   copies each request to the notes of every waiting task it names. A warning lists every name
-   that reached no task: `orchestrate.py add` one for it, or drop it with your reason. When it
+   copies each request to the notes of every waiting task it names. A request about a file whose
+   owner has finished goes to `integration` with the right to change it: that task puts every
+   finished asset into the game. A warning lists every name
+   that reached no task: `orchestrate.py add` one for it, or drop it with your reason. When a
+   worker cannot finish without one file outside its paths and no running task owns it, let it on the record:
+   `orchestrate.py grant PLAN ID PATH --note "<why>"`. When it
    refuses, the task stays `doing`: send the printed problems to the same worker. Read its
    warnings: a file changed outside the task's paths belongs to another running task or to the
    person, or goes back.
-6. **Review.** Start a fresh `game-reviewer` subagent (never the worker that built it) with the task, the
-   report and the changed paths. For a designer, artist, audio or ui task, and for
+6. **Review.** Start a fresh `game-reviewer` subagent (never the worker that built it) with the text of
+   `orchestrate.py order PLAN ID --for reviewer`. For a designer, artist, audio or ui task, and for
    `soul-review`, also start a fresh `game-guardian` in the same message, so both judge at
-   once; give it only the task id, because on a first round it opens the report and the files after its own list. Go back to step 3 while they judge. Record each answer as it came:
+   once, with the text of `order PLAN ID --for guardian` and nothing else: on a first round it leaves out the
+   notes, because the guardian writes its own list before it reads anyone's. Go back to step 3 while they judge. Record each answer as it came:
    `orchestrate.py verdict PLAN ID --by reviewer` (or `guardian`) with its JSON on stdin. Never
    write a verdict yourself. Add each cliché id in the guardian's `allowed` to the bible's
    "Allowed on purpose" section with its reason. The command names the next step: `set ID done`,
@@ -301,7 +306,7 @@ people play before you spend money on it."
 - [engine table](assets/engine-skills.json): the skills each `{placeholder}` of the plan template
   stands for per engine, look and store, and where each engine keeps content, code and settings.
 - `scripts/orchestrate.py`: `check-brief`, `init`, `check`, `next`, `set`, `add`, `extend`,
-  `polish`, `models`, `order`, `verify`, `verdict`, `status`, `report`. `--help` on each; `--json`; exit 0 ok, 1 problems or unfinished, 2 bad input.
+  `polish`, `models`, `order`, `grant`, `verify`, `verdict`, `status`, `report`. `--help` on each; `--json`; exit 0 ok, 1 problems or unfinished, 2 bad input.
 - `<skills>/audio-to-engine/scripts/check_audio_map.py`: the audio map, its files and bot
   proof that music and sounds are heard.
 - `forjia supervise`, `forjia tokens`, `forjia map`: unattended resumption, the token meter and

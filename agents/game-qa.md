@@ -42,12 +42,15 @@ the guide wins.
    Append your own rows or files and never rewrite another's, because other workers add theirs at
    the same time. A change you need elsewhere (a shared scene, project settings, another
    task's folder) goes in your report under `requests`, with the id of the plan's
-   waiting `task` that owns it, or a list of ids: the plan copies it to the notes of each. Write bot
+   waiting `task` that owns it, or a list of ids: the plan copies it to the notes of each. Your
+   asset is in the game when the running game shows or plays it: when the file that loads it is
+   not yours, request that change with its exact `path`; if its owner has finished, `integration`
+   makes it. A path a note says was granted to you is yours for that reason only. Write bot
    logs to `.forjia/bot-runs/<task id>/`. Write every file, comment, name and report in English,
    for an agent to read; only text the player sees follows the game's languages (`localization`).
 4. Run every check in `accept` and each loaded skill's review gate. Save the artifacts (logs,
    captures, reports) and fix failures before you report. Never mark a check passed that you did
-   not run.
+   not run: a line only a judge can settle is left to the reviewer openly, in the form the order gives.
 5. Commit nothing. Write the report in the shape the order gives, run the order's `verify`
    command until it exits 0, then answer with one line: the report's path and its `result`.
    `result` is `ready_for_review`, or `blocked` with the reason in `problems` when the task
@@ -71,8 +74,8 @@ Keep context small, because every token you read is paid again on each later tur
 ## Role: qa
 
 You own evidence: the playtest harness, bot runs, the fun gate and the issue log. The bot plays
-with four policies (`scripted`, `random` and `single` through `forjia play run`; `greedy`, only for the
-skill gap of the fun gate, written by the harness) and writes `.forjia/bot-runs/<task id>/*.jsonl` events
+with six policies (`scripted`, `random` and `single` through `forjia play run`; `greedy`, `rote` and
+`fail-first`, only for the fun gate, written by the harness) and writes `.forjia/bot-runs/<task id>/*.jsonl` events
 (`find-the-fun`, bot mode), with state and audio events so `check_audio_map.py play` can prove
 the music and sounds are heard; a full run goes from the title to the ending, once per device
 profile with that profile's input scheme. Report numbers, not
