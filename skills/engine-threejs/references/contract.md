@@ -30,7 +30,7 @@ Manual steps are only for installing Node and Chromium.
 | capture | `capture [--scene N] [--resolution 1280x720] [--out F]` | as run, waits 30 frames, screenshots the viewport | PNG exists, `blank` false |
 | logs | `logs [--since 30m]` | latest `.forjia/logs/threejs-*.log` in the project | — |
 | test | `test [--suite tests/x.test.js]` | `vitest run --reporter=json` | `failed` = 0, `passed` > 0 |
-| build | `build [--out dist] [--platform web/windows/linux/macos/android/ios]` | `vite build`; then Electron for desktop or Capacitor for phones ([packaging](packaging.md)) | `dist/index.html` exists; `data.artifact`, `data.bytes` |
+| build | `build [--out dist] [--platform web/windows/linux/macos/android/ios] [--configuration release]` | `vite build`, with `VITE_RELEASE=1` for a release; then Electron for desktop or Capacitor for phones ([packaging](packaging.md)) | `dist/index.html` exists; `data.artifact`, `data.bytes` |
 
 `--platform` refuses consoles: three.js cannot ship there.
 
@@ -190,7 +190,10 @@ on purpose.
 
 `vite build` writes `dist/` with hashed file names and `base: './'`, so `dist/index.html` works
 from any folder. Zip the folder for itch.io or similar portals. Source maps are only in the
-preview build.
+preview build. `vite.config.js` puts every script of `src/` in one `game` file, so the top level of
+each runs when the first one loads: start work in the default function. `--configuration release`
+leaves out what the game imports only when `import.meta.env.VITE_RELEASE` is not set, such as the
+bot's hooks; the bot plays a build made without it.
 
 ## Raw commands
 
@@ -201,5 +204,5 @@ npm install
 npx vite build --outDir .forjia/preview --sourcemap
 npx vite preview                       # open http://127.0.0.1:4173/?scene=main
 npx vitest run
-npx vite build                         # release build in dist/
+VITE_RELEASE=1 npx vite build          # release build in dist/
 ```

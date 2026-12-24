@@ -1,6 +1,8 @@
-// What the forjia bot may read from a browser game. Import it in a debug build and fill the
-// functions from your game; the bridge only calls them. step(frames) is optional: with it
-// the game advances exactly that many frames per bot tick. Delete it when the game keeps its own
+// What the forjia bot may read from a browser game. Fill the functions from your game; the bridge
+// only calls them. Keep this file out of src/ and out of release builds: with Vite, import it as
+//   if (!import.meta.env.VITE_RELEASE) (await import('../tools/bot/forjia_bot.js')).installForjiaBot(game);
+// (`forjia engine build --configuration release` sets VITE_RELEASE).
+// step(frames) is optional: with it the game advances exactly that many frames per bot tick. Delete it when the game keeps its own
 // loop (the three.js template does): the bridge then moves the page's clock, just as fast.
 // frame(dt) is one frame as the game's own loop makes it, dt seconds after the last; it returns
 // where the player's model was drawn, so the `smooth` step of a route can tell a steady run from

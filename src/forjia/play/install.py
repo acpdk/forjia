@@ -22,7 +22,8 @@ NEXT = {
     "unreal": "Add \"Sockets\", \"Networking\", \"Json\" and \"EnhancedInput\" to the module's "
               "Build.cs, implement IForjiaBotHooks on one actor of each level, and build a "
               "Development target.",
-    "web": "Call installForjiaBot(game) from tools/bot/forjia_bot.js in the debug build.",
+    "web": "Call installForjiaBot(game) from tools/bot/forjia_bot.js, imported only when "
+           "import.meta.env.VITE_RELEASE is not set: a release build then leaves it out.",
 }
 
 

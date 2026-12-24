@@ -866,3 +866,9 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 - Test: tests/skills/test_game_feel_check_feel.py::test_an_option_is_asked_for_only_when_an_event_needs_it
 - Test: tests/skills/test_blank_templates.py::test_an_unfilled_template_never_passes
+
+## G89. A three.js build keeps the game's code in one file, and a release build leaves out the bot's hooks or says that it still holds them
+
+- Test: tests/test_threejs.py::test_the_code_of_the_game_is_built_into_one_file
+- Test: tests/test_threejs.py::test_a_release_build_says_when_it_still_holds_the_bot
+- Not tested: a real Vite build with this grouping, checked by hand only (D74)

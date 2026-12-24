@@ -16,7 +16,7 @@ import pytest
 
 from forjia import play as bridges
 from forjia.engines.godot.runtime import blank_check
-from forjia.engines.threejs import packaging
+from forjia.engines.threejs import backend, packaging
 from forjia.engines.threejs.backend import canonical_binding, write_template
 from forjia.envelope import EXIT_BAD_INPUT, EXIT_TOOL_MISSING, BadInput
 from forjia.proc import ProcResult
@@ -432,3 +432,50 @@ process.stdout.write(' ' + await launchChromium(playwright, {{}}, '/other'));
     done = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True,
                           text=True, check=False, env=env)
     assert done.stdout == "/other Executable doesn't exist at /own /named", done.stderr
+
+
+@needs_node
+def test_the_code_of_the_game_is_built_into_one_file(game):
+    """The runtime can load every script by name: ungrouped, each was a file and a request."""
+    inside = ["src/scripts/hero.js", "src/core/player.js", "src/forjia-tools/x.js"]
+    outside = ["src/main.js", "src/forjia/runtime.js", "tools/bot/forjia_bot.js",
+               "node_modules/three/src/Three.js", "src/scenes/main.json"]
+    code = """
+const { default: config } = await import(process.argv[1]);
+const { groups } = config.build.rolldownOptions.output.codeSplitting;
+const names = process.argv.slice(2).map((id) => groups.find((g) => g.test(id))?.name ?? null);
+console.log(JSON.stringify(names));
+"""
+    result = subprocess.run(
+        ["node", "--input-type=module", "-e", code, (game / "vite.config.js").as_uri(),
+         *[(game.resolve() / f).as_posix() for f in inside + outside]],
+        capture_output=True, text=True, check=False)
+    assert result.returncode == 0, result.stderr
+    names = json.loads(result.stdout)
+    assert len(set(names[:3])) == 1 and names[0]
+    assert names[3:] == [None] * len(outside)
+
+
+@pytest.mark.parametrize("configuration, bot_kept, warns", [
+    ("release", True, True), ("release", False, False), ("debug", True, False)])
+def test_a_release_build_says_when_it_still_holds_the_bot(game, forjia, monkeypatch,
+                                                         configuration, bot_kept, warns):
+    vite = game.joinpath(*backend.VITE)
+    vite.parent.mkdir(parents=True)
+    vite.touch()
+    asked = {}
+
+    def fake_vite(args, timeout=0, cwd=None, env=None):
+        asked.update(env or {})
+        out = Path(args[args.index("--outDir") + 1])
+        (out / "assets").mkdir(parents=True)
+        (out / "index.html").touch()
+        (out / "assets/hooks.js").write_text(
+            "window.forjia_bot={}" if bot_kept else "", encoding="utf-8")
+        return ProcResult(args, 0, "", "")
+
+    monkeypatch.setattr(backend, "run", fake_vite)
+    code, envelope = engine(forjia, game, "build", "--configuration", configuration)
+    assert code == 0, envelope
+    assert (asked.get("VITE_RELEASE") == "1") is (configuration == "release")
+    assert any("hooks.js" in w for w in envelope["warnings"]) is warns

@@ -304,8 +304,11 @@ class ThreejsBackend(EngineBackend):
         out = self._build_folder(project, p.get("out"))
         if p.get("dry_run"):
             return ok(f"Would build the web game into {out}.")
-        envelope = self._vite_build(out, "build")
+        release = _is_release(p)
+        envelope = self._vite_build(out, "build", release=release)
         if envelope.ok:
+            if release:
+                envelope.warnings += _bot_left_in(out)
             size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
             envelope.data.update(artifact=str(out / "index.html"), bytes=size)
             envelope.summary = f"Built {out.name}/ ({size / 1024**2:.1f} MB); upload the folder."
@@ -339,10 +342,13 @@ class ThreejsBackend(EngineBackend):
         npm = which("npm")
         if not npm:
             raise ToolMissing("npm", self.install_hint, f"build for {platform}")
-        built = self._vite_build(project / "dist", "build")
+        built = self._vite_build(project / "dist", "build", release=_is_release(p))
         if not built.ok:
             return built
-        return packaging.package(project, platform, npm, self._log)
+        left = _bot_left_in(project / "dist") if _is_release(p) else []
+        packaged = packaging.package(project, platform, npm, self._log)
+        packaged.warnings += left
+        return packaged
 
     # ------------------------------------------------------------------ helpers
 
@@ -413,11 +419,13 @@ class ThreejsBackend(EngineBackend):
             node["position"] = p["position"]
         return node
 
-    def _vite_build(self, out: Path, label: str, sourcemap: bool = False) -> Envelope:
+    def _vite_build(self, out: Path, label: str, sourcemap: bool = False,
+                    release: bool = False) -> Envelope:
         project = self._require_installed(VITE, "vite")
         args = [self._node(), str(project.joinpath(*VITE)), "build", "--outDir", str(out),
                 "--emptyOutDir", "--logLevel", "warn", *(["--sourcemap"] if sourcemap else [])]
-        result = run(args, timeout=BUILD_TIMEOUT_S, cwd=project)
+        result = run(args, timeout=BUILD_TIMEOUT_S, cwd=project,
+                     env={"VITE_RELEASE": "1"} if release else None)
         log = self._log(label, result.output)
         problems = _error_lines(result.output) if not result.ok else []
         if not result.ok:
@@ -496,6 +504,19 @@ def write_template(target: Path, name: str, three: str, kind: str = "3d") -> Non
         gitignore.write_text(compose(templates("gitignore", "threejs")), encoding="utf-8")
     (target / "src" / "scripts").mkdir(exist_ok=True)
     (target / "src" / "scripts" / ".gitkeep").touch(exist_ok=True)
+
+
+def _is_release(p: dict) -> bool:
+    return p.get("configuration") in ("release", "shipping")
+
+
+def _bot_left_in(out: Path) -> list[str]:
+    """A release build carries nothing of the bot (playthrough-bot, The bridge)."""
+    held = sorted(f.name for f in out.rglob("*.js")
+                  if "forjia_bot" in f.read_text(encoding="utf-8", errors="replace"))
+    return [f"The release build still holds the bot's hooks ({', '.join(held)}): keep them in "
+            "tools/bot/ and import them only when import.meta.env.VITE_RELEASE is not set."] \
+        if held else []
 
 
 def new_scene(name: str, kind: str) -> dict:

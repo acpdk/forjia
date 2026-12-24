@@ -18,7 +18,7 @@ import inputMap from '../input-map.json';
 // name is a path from src/scenes/ or src/scripts/ (`test/greybox`), else from src/
 // (`levels/level-01/main`).
 const SCENES = import.meta.glob(['../**/*.json', '!../assets/**', '!../input-map.json'], { eager: true, import: 'default' });
-const SCRIPTS = import.meta.glob(['../**/*.js', '!../forjia/**', '!../assets/**', '!../main.js', '!../**/*.test.js']);
+const SCRIPTS = import.meta.glob(['../**/*.js', '!../forjia/**', '!../assets/**', '!../main.js', '!../**/*.test.js', '!../**/forjia_bot*.js']);
 const ASSETS = import.meta.glob(['../assets/**/*', '../**/*.{glb,gltf,bin,png,jpg,jpeg,webp,ktx2,hdr,ogg,mp3,wav,woff2}'], { eager: true, query: '?url', import: 'default' });
 const MAX_DT = 0.1;
 const FIXED_DT = 1 / 60;

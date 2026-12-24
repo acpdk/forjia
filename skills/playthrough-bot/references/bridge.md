@@ -4,7 +4,9 @@ Contents: hooks per engine, touch, the protocol, recording, limits.
 
 The bot (one brain, in `forjia`) talks to a small bridge inside the running game over a local
 TCP connection. The bridge only presses input and reads three hook functions; the game decides
-what they return. The bridge is never part of a release build.
+what they return. The bridge is never part of a release build. In a three.js game keep the hooks in
+`tools/bot/`, outside `src/`, and import them only when `import.meta.env.VITE_RELEASE` is not set:
+`forjia engine build --configuration release` sets it, and warns when the build still holds them.
 
 ## Hooks per engine
 

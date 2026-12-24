@@ -180,7 +180,7 @@ page.on('console', (msg) => {
 });
 await page.goto(url);
 await page.waitForFunction(() => typeof window.forjia_bot?.state === 'function', null,
-  { timeout: READY_TIMEOUT_MS }).catch(() => fail('the page has no window.forjia_bot.state()'));
+  { timeout: READY_TIMEOUT_MS }).catch(() => fail('the page has no window.forjia_bot.state() (a release build leaves it out: build without --configuration release)'));
 const lockstep = await page.evaluate(() => typeof window.forjia_bot.step === 'function');
 const clocked = fast && !lockstep;
 // The clock still runs while the order to stop it travels, so on a busy machine the stop time may

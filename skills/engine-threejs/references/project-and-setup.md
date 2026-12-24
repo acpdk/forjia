@@ -14,7 +14,7 @@ Check: `forjia engine project.info` shows `installed: true`, then `forjia engine
 ```text
 game/
 ├── index.html              # canvas page; loads src/main.js
-├── vite.config.js          # base './', 127.0.0.1 dev server
+├── vite.config.js          # base './', 127.0.0.1 dev server, the game's code in one file
 ├── package.json            # three pinned with ~, dev: vite, vitest, playwright
 ├── src/
 │   ├── main.js             # entry; calls startGame({ renderer })
@@ -46,7 +46,7 @@ checked by its `check_names.py --engine threejs`.
 
 ## Publishing
 
-1. `forjia engine build`.
+1. `forjia engine build --configuration release`, which leaves the bot's hooks out.
 2. Zip the contents of `dist/` (the zip's top level holds `index.html`).
 3. On itch.io: kind of project HTML, upload the zip, tick "This file will be played in the
    browser", set the viewport size to the game's design resolution.
