@@ -151,6 +151,11 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_music_production_midi.py::test_missing_fluidsynth_still_renders_music_that_loops
 - Test: tests/skills/test_game_soul_check_soul.py::test_bible_needs_one_score_and_cohesion_rules
 - Test: tests/skills/test_game_soul_check_soul.py::test_cohesion_review_finds_outliers_gaps_and_unjudged_levels
+- Test: tests/skills/test_skill_audio_to_engine_audio_map.py::test_compressed_files_are_measured_too_and_named_when_nothing_can
+- Test: tests/skills/test_skill_audio_to_engine_audio_map.py::test_the_takes_of_one_event_are_declared_checked_and_heard
+- Test: tests/skills/test_skill_audio_to_engine_audio_map.py::test_every_state_the_completion_contract_names_is_in_the_map
+- Test: tests/skills/test_skill_music_production_midi.py::test_a_fluidsynth_loop_wraps_its_tail_like_the_built_in_one
+- Test: tests/skills/test_skill_music_production_midi.py::test_no_two_general_midi_programs_sound_the_same
 - Not tested: whether the music is good or the cohesion verdicts match what people hear and see (D21)
 
 ## G17. Every 3D asset is game-ready and drawn from the bible
@@ -253,6 +258,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 - Test: tests/test_play.py::test_visual_review_measures_against_concept_and_keeps_verdicts
 - Test: tests/test_play.py::test_an_empty_place_or_a_game_without_effects_cannot_pass_in_silence
+- Test: tests/test_play.py::test_the_author_of_the_art_never_scores_it
+- Test: tests/skills/test_plan_fits_together.py::test_a_visual_review_waits_for_a_judge_who_is_not_the_author
 - Not tested: whether the reviewer's eye is right; the measures are proxies and the verdict is an agent's (D32)
 
 ## G25. An unattended run resumes from its plan after any interruption, and computer use only replaces steps that have no command line
@@ -315,6 +322,9 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play.py::test_a_menu_route_presses_every_button_and_catches_a_dead_one
 - Test: tests/test_play.py::test_goal_at_end_never_wins_before_the_steps_ran
 - Test: tests/skills/test_game_orchestrator.py::test_every_plan_tests_every_mechanic_and_menu_before_release
+- Test: tests/skills/test_feature_qa_qa_cases.py::test_items_shown_in_some_states_get_their_case_in_that_state
+- Test: tests/skills/test_feature_qa_qa_cases.py::test_the_flow_cases_name_nothing_a_game_may_not_have
+- Test: tests/skills/test_menu_system_check_menu_flow.py::test_an_item_shown_only_in_some_states_never_leaves_the_screen_without_focus
 - Not tested: a bot playing the menu cases against a real Godot or browser build (D39)
 
 ## G32. No game is finished, reported or packaged without feature-qa coverage all green, music the bot heard on every screen that needs it, and CREDITS; a pass the agent wrote for itself never counts
@@ -379,6 +389,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_flow_real_checks.py::test_a_tech_demo_owes_only_what_it_shows
 - Test: tests/skills/test_game_orchestrator.py::test_the_brief_says_what_was_asked_for
 - Test: tests/skills/test_game_orchestrator.py::test_a_small_request_gets_a_small_plan_that_finishes
+- Test: tests/skills/test_plan_fits_together.py::test_the_routes_that_prove_the_whole_game_have_an_owner
 - Not tested: whether the ending satisfies a player, and a real run with a model (D43)
 
 ## G36. A game gets its own stylised 3D models and 2D art with nothing installed: every recipe, terrain and effect is a valid, bounded file, the same spec gives the same file, and a broken spec is refused
@@ -475,6 +486,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_music_production_midi.py::test_every_built_in_instrument_is_in_tune
 - Test: tests/skills/test_skill_music_production_midi.py::test_chip_music_is_mono_and_a_studio_loop_carries_its_tail
 - Test: tests/skills/test_voice_babble.py::test_each_line_gets_a_wav_the_checker_accepts
+- Test: tests/skills/test_skill_audio_sourcing.py::test_the_route_picks_tools_and_never_a_character_of_the_sound
 - Not tested: whether it sounds good to a person, and the models with their real weights (D52)
 
 ## G44. A game that needs physics, vehicles, pathfinding, a large world or netcode gets those skills in its plan, with their checks, and a game that needs none stays light
@@ -831,7 +843,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 ## G85. A request of one task reaches the task that waits for it or is named as lost, and a fix round asks only for the fixes
 
-- Test: tests/skills/test_task_gate.py::test_a_request_reaches_the_notes_of_the_task_that_waits_for_it
+- Test: tests/skills/test_task_gate.py::test_a_request_reaches_the_notes_of_every_task_it_names
 - Test: tests/skills/test_task_gate.py::test_a_fix_round_loads_only_the_skills_its_fixes_need
 
 ## G86. A route may start on a title screen, and its log is read by the fun gate without false problems

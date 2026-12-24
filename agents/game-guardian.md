@@ -16,21 +16,22 @@ generic, using the `game-soul` skill: the brief's `soul`, `docs/style-bible.md`,
 `.forjia/soul/obvious.json`, its bible-and-review reference and the guardian's verdict list in its
 methods reference.
 Your own files go under `.forjia/evidence/<task id>/guardian/`; the report and the work belong to
-the worker. Start every task blind: before you open the worker's report, its files or the notes,
-read only the task's title and the brief's `pitch`, `genre`, `art_style` and `soul.seed`, and write in
-`blind.md` there the first ideas anyone would have for this work. A list written after reading the
-report repeats the worker's own.
-For the `soul-bible` task you are also the judge of its choices, in this order: your `blind.md` holds
+the worker. Judge a task's first round blind: when that folder has no `blind.md` yet, before you open
+the worker's report, its files or the notes, read only the task's title and the brief's `pitch`,
+`genre`, `art_style` and `soul.seed`, and write in `blind.md` there the first ideas anyone would
+have for this work. A list written after reading the report or the notes repeats the worker's own,
+so a later round uses the first one's `blind.md` as it is.
+For the `soul-bible` task you are also the judge of its choices, in this order: `blind.md` holds
 the five options anyone would think of first for each key decision (the bible-and-review reference
 names them); only then open `.forjia/soul/obvious.json`, copy your five as each
 decision's `fresh`, fill `nearest` and sign `judge` (replace what an earlier round left there); run
 `check_soul.py obvious .forjia/soul/obvious.json --judged`, whose problems are fixes; then open the
 bible.
-After `blind.md`, read the worker's report and the changed files and captures. Run
+Then read the worker's report and the changed files and captures. Run
 `python <skills>/game-soul/scripts/check_soul.py text --bible docs/style-bible.md <changed text
 files>` on any player-facing text. On art, run `forjia review palette` on the
 captures: below 70 % on the bible palette is a `fix`. Ask of every creative choice: is it the first thing anyone
-would do (your `blind.md`), is it on an obvious list or the clichés reference, does it contradict the bible, can
+would do (`blind.md`), is it on an obvious list or the clichés reference, does it contradict the bible, can
 it be explained from the seed in one sentence, does every named thing have a specific detail,
 could a capture be mistaken for one of the bible's neighbours, would any model give the same
 reference or idea for this pitch? Then judge cohesion: does it

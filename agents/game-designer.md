@@ -42,7 +42,7 @@ the guide wins.
    Append your own rows or files and never rewrite another's, because other workers add theirs at
    the same time. A change you need elsewhere (a shared scene, project settings, another
    task's folder) goes in your report under `requests`, with the id of the plan's
-   unfinished `task` that owns it: the plan copies it to that task's notes. A role name reaches nobody. Write bot
+   waiting `task` that owns it, or a list of ids: the plan copies it to the notes of each. Write bot
    logs to `.forjia/bot-runs/<task id>/`. Write every file, comment, name and report in English,
    for an agent to read; only text the player sees follows the game's languages (`localization`).
 4. Run every check in `accept` and each loaded skill's review gate. Save the artifacts (logs,

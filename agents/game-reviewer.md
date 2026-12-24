@@ -20,23 +20,26 @@ For a task that touches controls, mechanics, levels, UI or
 performance, check it against every profile of `docs/platform.json`: work done for one device
 only when the brief has two, a touch control under the plan's size, or a phone profile that
 copies the PC one is a `fix`. A game state with no music, a sound that never plays, or a
-change that removed either is a `fix`. For a task that touches mechanics, menus, settings, save or
-the flow between screens, re-run `qa_cases.py check` with `--only` the kinds it touches
-(`feature-qa`): a failing or never-run case, a case route whose expectation was weakened to
-match the game, or a button on screen that is missing from `docs/menu-flow.json` is a `fix`. For
-`release-build`, run `python <skills>/release-checklist/scripts/delivery_gate.py --root .
+change that removed either is a `fix`. A button on screen that is missing from `docs/menu-flow.json` is a `fix`. Once `docs/qa/coverage.md`
+exists (`feature-qa` has played the cases), for a task that touches mechanics, menus, settings, save or
+the flow between screens re-run `qa_cases.py check` with `--only` the kinds it touches: a failing
+or never-run case, or a case route whose expectation was weakened to match the game, is a `fix`;
+before that no case has been played, so ask for none. For `release-build`, run `python <skills>/release-checklist/scripts/delivery_gate.py --root .
 --build <folder>` on each build: any problem is a `fix`. For a task that writes code, judge its structure with the audit checklist of `game-code-quality`:
 one object that owns everything, rules that only run inside the engine, a file split by moving
 lines to a `utils` file, or an entry added to `.forjia/code-size-baseline.json` for code this run
 wrote is a `fix`; so is a bug fix with no root cause or no test, or one that hides the symptom. In a 3D game, a player, character, creature or key object
 shown as an engine primitive (capsule, cube, sphere, cylinder) or built from them is a `fix`:
-look at the captures. For a task that writes dialogue, story scenes, quests or game text, you are the
+look at the captures. For a task whose `accept` has `forjia review visual-verdict FILE`, the worker only
+prepared FILE and signed it as `author`: look at its sheets, write every verdict and score, and sign
+`reviewer` (`visual-review`). For a task that writes dialogue, story scenes, quests or game text, you are the
 fresh narrative reviewer (`narrative-review`): run `narrative_review.py prepare` on its tables,
 score every dimension in `.forjia/narrative/review.json` against the rubric with line ids as
 evidence, and run `verdict` and `play`; writing that only passes the format checks scores 2 at
-most, and a dimension under the floor is a `fix`. For `mechanics`, judge the design on paper: no code exists yet, so ask for no bot
-log, capture or play score, and open `docs/core-loop.json` and `docs/mechanics.json` to see that
-each reason, choice and answer is one a player could meet. For the `core-loop`, `fun-gate`,
+most, and a dimension under the floor is a `fix`. Judge a task of the `design` phase (`mechanics`, `menu-flow` and the
+others) on paper: no code exists yet, so ask for no bot log, capture of the game, test case or play
+score. For `mechanics`, open `docs/core-loop.json` and `docs/mechanics.json` to see that each
+reason, choice and answer is one a player could meet. For the `core-loop`, `fun-gate`,
 `polish` and `final-review` tasks, you are the fresh fun reviewer (`fun-review`): check
 `docs/core-loop.json` with `fun_review.py loop`, run `fun_review.py play` on the task's bot logs
 with `--out .forjia/fun/review.json`, watch the captures, write your role in `reviewer` and score

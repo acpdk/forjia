@@ -305,5 +305,32 @@ def test_the_judges_of_a_design_ask_for_nothing_that_cannot_exist():
     reviewer = roles.split("## reviewer")[1].split("## guardian")[0]
     played = re.search(r"For the ([^.]*?) tasks, you are the fresh fun reviewer", reviewer)[1]
     assert "mechanics" not in played
+    reviewer = " ".join(reviewer.split())
+    cases = reviewer.index("re-run `qa_cases.py check`")
+    assert "Once `docs/qa/coverage.md` exists" in reviewer[cases - 250:cases]
+    assert "`menu-flow` and the others) on paper" in reviewer
     guardian = " ".join(roles.split("## guardian")[1].split())
     assert guardian.index("blind.md") < guardian.index("read the worker's report")
+    assert "first round blind: when that folder has no `blind.md` yet" in guardian
+
+
+def test_a_visual_review_waits_for_a_judge_who_is_not_the_author():
+    """A verdict line without its file, or one the plan cannot run, would ask the worker for it."""
+    seen = 0
+    for deliverable in ("full-game", "tech-demo"):
+        for task in tasks_of(rich(deliverable=deliverable)).values():
+            for line in task["accept"]:
+                if "visual-verdict" in line and task["id"] != "final-review":
+                    seen += 1
+                    found = orchestrate.task_gate.commands(line)
+                    assert found and orchestrate.task_gate.is_judged(found[0]), line
+    assert seen >= 6
+
+
+def test_the_routes_that_prove_the_whole_game_have_an_owner():
+    """check_completion.py play needs a run of the route with level `game`."""
+    tasks = tasks_of(rich())
+    owner = [t for t in tasks.values() if any(covers(p, "docs/levels/routes/game.json")
+                                              for p in t["owns"])]
+    assert [t["id"] for t in owner] == ["integration"]
+    assert "docs/levels/routes/game.json" in " ".join(owner[0]["accept"])

@@ -293,44 +293,57 @@ def record_decisions(root: Path, report: dict) -> int:
     return len(new)
 
 
-def request_target(plan: dict, task: dict, row) -> tuple[dict | None, str]:
-    """The waiting task a request goes to, or None and why it reaches nobody: the task it names,
-    else the one that owns the path it names."""
+def names_in(value) -> list[str]:
+    """The names of a request's `task`: one, a list, or several in one text ("a, b and c")."""
+    parts = value if isinstance(value, list) else [value]
+    return list(dict.fromkeys(name.strip() for part in parts if isinstance(part, str)
+                              for name in re.split(r"[,;/+&]|\sand\s", part) if name.strip()))
+
+
+def request_targets(plan: dict, task: dict, row) -> tuple[list[dict], list[str]]:
+    """The waiting tasks a request goes to, and why each name reaches nobody. A name is a task, or
+    a role (every waiting task of it); with no name, it goes to the owner of the path it names."""
     named, path = (row.get("task"), row.get("path")) if isinstance(row, dict) else (None, None)
     others = [t for t in plan["tasks"] if t is not task and t.get("role") != "orchestrator"]
-    if isinstance(named, str) and named.strip():
-        found = [t for t in others if t["id"] == named.strip()]
-        why = f"no task {named.strip()!r} in the plan"
-    elif isinstance(path, str) and path.strip():
-        found = [t for t in others if _under(path, t["owns"])]
-        why = f"no other task owns {path}"
-    else:
-        return None, "it names no task and no path"
-    waiting = [t for t in found if t["status"] == "todo"]
-    if waiting:
-        return waiting[0], ""
-    busy = [t for t in found if t["status"] not in FINISHED] or found[-1:]
-    return None, f"{busy[0]['id']} is {busy[0]['status']}" if busy else why
+    targets, lost = [], []
+    for name in names_in(named):
+        found = [t for t in others if t["id"] == name]
+        role = [] if found else [t for t in others if t["role"] == name.removeprefix("game-")]
+        waiting = [t for t in found or role if t["status"] == "todo"]
+        targets += [t for t in waiting if t not in targets]
+        if not waiting:
+            lost.append(_why_lost(found) if found else f"no waiting task has the role {name!r}"
+                        if role else f"no task {name!r} in the plan")
+    if targets or lost:
+        return targets, lost
+    if not (isinstance(path, str) and path.strip()):
+        return [], ["it names no task and no path"]
+    owners = [t for t in others if _under(path, t["owns"])]
+    first = [t for t in owners if t["status"] == "todo"][:1]
+    return first, [] if first else [_why_lost(owners) if owners else f"no other task owns {path}"]
+
+
+def _why_lost(found: list[dict]) -> str:
+    busy = next((t for t in found if t["status"] not in FINISHED), found[-1])
+    return f"{busy['id']} is {busy['status']}"
 
 
 def assign_requests(plan: dict, task: dict, report: dict, warnings: list[str]) -> dict[str, int]:
-    """Copy each request to the notes of the task that waits for it and return how many each task
-    got. One that reached nobody is added to `warnings`: the orchestrator makes its task."""
+    """Copy each request to the notes of every task that waits for it and return how many each task
+    got. A name that reached nobody is added to `warnings`: the orchestrator makes its task."""
     rows = report.get("requests", [])
     given: dict[str, int] = {}
     for row in rows if isinstance(rows, list) else [rows]:
         said = row if isinstance(row, str) else json.dumps(row, ensure_ascii=False)
-        target, why = request_target(plan, task, row)
-        if target is None:
-            warnings.append(f"request reached no task ({why}): {said}")
-            continue
+        targets, lost = request_targets(plan, task, row)
+        warnings += [f"request reached no task ({why}): {said}" for why in lost]
         note = f"request from {task['id']}: " + ": ".join(
-            str(row[k]) for k in ("path", "change") if row.get(k))
-        if not row.get("change"):
-            note = f"request from {task['id']}: {said}"
-        if note not in target["notes"]:
-            target["notes"].append(note)
-        given[target["id"]] = given.get(target["id"], 0) + 1
+            str(row[k]) for k in ("path", "change") if row.get(k)) \
+            if isinstance(row, dict) and row.get("change") else f"request from {task['id']}: {said}"
+        for target in targets:
+            if note not in target["notes"]:
+                target["notes"].append(note)
+            given[target["id"]] = given.get(target["id"], 0) + 1
     return given
 
 

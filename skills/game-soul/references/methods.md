@@ -102,9 +102,10 @@ first level, a busy moment, the ending), one text excerpt and one music clip:
 
 ## The guardian's verdict
 
-The guardian is a fresh agent that did not build the task and changes nothing of it. It writes its
-own first ideas for the task before it opens anything the worker wrote
-(`.forjia/evidence/<task id>/guardian/blind.md`). Then it reads the task
+The guardian is a fresh agent that did not build the task and changes nothing of it. On the
+task's first round it writes its own first ideas before it opens anything the worker wrote
+(`.forjia/evidence/<task id>/guardian/blind.md`); a later round reuses that file, because by then
+the notes describe the work. Then it reads the task
 report, the style bible, the brief's soul and the changed files, and answers `accept` or `fix`.
 A task is a `fix` when any of these is true, even if its acceptance checks passed:
 

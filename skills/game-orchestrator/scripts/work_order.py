@@ -120,6 +120,7 @@ def report(task: dict, plan_path: str) -> list[str]:
             f"`{verify(task, plan_path)}` until it exits 0:", "",
             "```json", json.dumps(shape, indent=1), "```", "",
             'Each `requests` row is `{"task": "", "path": "", "change": ""}`: a change another '
-            "task has to make. `task` is the id of a task of the plan that is not finished "
-            "(`orchestrate.py status`), and the plan copies the row to its notes; leave it empty "
-            "when none fits. A role is not a task."]
+            "task has to make. `task` is the id of a task of the plan that has not started "
+            "(`orchestrate.py status`), or a list of ids when several must do it; the plan copies "
+            "the row to the notes of each. A role reaches every waiting task of that role. Leave "
+            "it empty when none fits: the owner of `path` gets it."]

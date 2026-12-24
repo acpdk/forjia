@@ -121,30 +121,36 @@ def test_the_plan_runs_the_accept_commands_itself(game):
                              for p in out["data"]["problems"]), out
 
 
-def test_a_request_reaches_the_notes_of_the_task_that_waits_for_it(game):
+def test_a_request_reaches_the_notes_of_every_task_it_names(game):
     add(game)
-    run("add", plan_of(game), "--task", json.dumps({
-        "id": "owner", "phase": "design", "role": "ui", "title": "Owner", "owns": ["screens/"],
-        "accept": ["a capture"]}))
+    for tid, role in (("owner", "ui"), ("menu", "ui"), ("score", "audio")):
+        run("add", plan_of(game), "--task", json.dumps({
+            "id": tid, "phase": "design", "role": role, "title": tid, "owns": [f"{tid}/"],
+            "accept": ["a capture"]}))
     good_report(game, requests=[
-        {"task": "owner", "path": "screens/a.js", "change": "move the button"},
-        {"path": "screens/b.js", "change": "wider"},
-        {"task": "ui", "change": "a role is not a task"}, "just words"])
+        {"task": "owner", "path": "owner/a.js", "change": "move the button"},
+        {"path": "owner/b.js", "change": "wider"},
+        {"task": "owner, score and nobody", "change": "one name each"},
+        {"task": ["menu", "score"], "change": "a list"},
+        {"task": "ui", "change": "a role is all its tasks"}, "just words"])
     code, out = run("set", plan_of(game), "extra", "review")
-    assert code == 0 and out["data"]["requests_given"] == {"owner": 2}
+    given = out["data"]["requests_given"]
+    assert code == 0 and (given["owner"], given["score"], given["menu"]) == (4, 2, 2)
+    assert given["hud"] == given["menus"] == 1 and "sfx" not in given  # every ui task that waits
     assert task(plan_of(game), "owner")["notes"] == [
-        "request from extra: screens/a.js: move the button",
-        "request from extra: screens/b.js: wider"]
+        "request from extra: owner/a.js: move the button",
+        "request from extra: owner/b.js: wider", "request from extra: one name each",
+        "request from extra: a role is all its tasks"]
     lost = [w for w in out["warnings"] if w.startswith("request reached no task")]
-    assert "no task 'ui'" in lost[0] and "just words" in lost[1] and len(lost) == 2
+    assert "no task 'nobody'" in lost[0] and "just words" in lost[1] and len(lost) == 2
     order = run("order", plan_of(game), "owner", "--tier", "fast")[1]["data"]["order"]
-    assert "request from extra: screens/a.js" in order
+    assert "request from extra: owner/a.js" in order
     # The second round asks the same: nothing is copied twice, and a running task is named.
     for status in ("todo", "doing"):
         put(plan_of(game), "extra", "doing")
         put(plan_of(game), "owner", status)
         out = run("set", plan_of(game), "extra", "review")[1]
-        assert len(task(plan_of(game), "owner")["notes"]) == 2
+        assert len(task(plan_of(game), "owner")["notes"]) == 4
     assert "(owner is doing)" in " ".join(out["warnings"])
 
 

@@ -115,7 +115,7 @@ the guide wins.
    Append your own rows or files and never rewrite another's, because other workers add theirs at
    the same time. A change you need elsewhere (a shared scene, project settings, another
    task's folder) goes in your report under `requests`, with the id of the plan's
-   unfinished `task` that owns it: the plan copies it to that task's notes. A role name reaches nobody. Write bot
+   waiting `task` that owns it, or a list of ids: the plan copies it to the notes of each. Write bot
    logs to `.forjia/bot-runs/<task id>/`. Write every file, comment, name and report in English,
    for an agent to read; only text the player sees follows the game's languages (`localization`).
 4. Run every check in `accept` and each loaded skill's review gate. Save the artifacts (logs,
@@ -264,23 +264,26 @@ For a task that touches controls, mechanics, levels, UI or
 performance, check it against every profile of `docs/platform.json`: work done for one device
 only when the brief has two, a touch control under the plan's size, or a phone profile that
 copies the PC one is a `fix`. A game state with no music, a sound that never plays, or a
-change that removed either is a `fix`. For a task that touches mechanics, menus, settings, save or
-the flow between screens, re-run `qa_cases.py check` with `--only` the kinds it touches
-(`feature-qa`): a failing or never-run case, a case route whose expectation was weakened to
-match the game, or a button on screen that is missing from `docs/menu-flow.json` is a `fix`. For
-`release-build`, run `python <skills>/release-checklist/scripts/delivery_gate.py --root .
+change that removed either is a `fix`. A button on screen that is missing from `docs/menu-flow.json` is a `fix`. Once `docs/qa/coverage.md`
+exists (`feature-qa` has played the cases), for a task that touches mechanics, menus, settings, save or
+the flow between screens re-run `qa_cases.py check` with `--only` the kinds it touches: a failing
+or never-run case, or a case route whose expectation was weakened to match the game, is a `fix`;
+before that no case has been played, so ask for none. For `release-build`, run `python <skills>/release-checklist/scripts/delivery_gate.py --root .
 --build <folder>` on each build: any problem is a `fix`. For a task that writes code, judge its structure with the audit checklist of `game-code-quality`:
 one object that owns everything, rules that only run inside the engine, a file split by moving
 lines to a `utils` file, or an entry added to `.forjia/code-size-baseline.json` for code this run
 wrote is a `fix`; so is a bug fix with no root cause or no test, or one that hides the symptom. In a 3D game, a player, character, creature or key object
 shown as an engine primitive (capsule, cube, sphere, cylinder) or built from them is a `fix`:
-look at the captures. For a task that writes dialogue, story scenes, quests or game text, you are the
+look at the captures. For a task whose `accept` has `forjia review visual-verdict FILE`, the worker only
+prepared FILE and signed it as `author`: look at its sheets, write every verdict and score, and sign
+`reviewer` (`visual-review`). For a task that writes dialogue, story scenes, quests or game text, you are the
 fresh narrative reviewer (`narrative-review`): run `narrative_review.py prepare` on its tables,
 score every dimension in `.forjia/narrative/review.json` against the rubric with line ids as
 evidence, and run `verdict` and `play`; writing that only passes the format checks scores 2 at
-most, and a dimension under the floor is a `fix`. For `mechanics`, judge the design on paper: no code exists yet, so ask for no bot
-log, capture or play score, and open `docs/core-loop.json` and `docs/mechanics.json` to see that
-each reason, choice and answer is one a player could meet. For the `core-loop`, `fun-gate`,
+most, and a dimension under the floor is a `fix`. Judge a task of the `design` phase (`mechanics`, `menu-flow` and the
+others) on paper: no code exists yet, so ask for no bot log, capture of the game, test case or play
+score. For `mechanics`, open `docs/core-loop.json` and `docs/mechanics.json` to see that each
+reason, choice and answer is one a player could meet. For the `core-loop`, `fun-gate`,
 `polish` and `final-review` tasks, you are the fresh fun reviewer (`fun-review`): check
 `docs/core-loop.json` with `fun_review.py loop`, run `fun_review.py play` on the task's bot logs
 with `--out .forjia/fun/review.json`, watch the captures, write your role in `reviewer` and score
@@ -311,21 +314,22 @@ generic, using the `game-soul` skill: the brief's `soul`, `docs/style-bible.md`,
 `.forjia/soul/obvious.json`, its bible-and-review reference and the guardian's verdict list in its
 methods reference.
 Your own files go under `.forjia/evidence/<task id>/guardian/`; the report and the work belong to
-the worker. Start every task blind: before you open the worker's report, its files or the notes,
-read only the task's title and the brief's `pitch`, `genre`, `art_style` and `soul.seed`, and write in
-`blind.md` there the first ideas anyone would have for this work. A list written after reading the
-report repeats the worker's own.
-For the `soul-bible` task you are also the judge of its choices, in this order: your `blind.md` holds
+the worker. Judge a task's first round blind: when that folder has no `blind.md` yet, before you open
+the worker's report, its files or the notes, read only the task's title and the brief's `pitch`,
+`genre`, `art_style` and `soul.seed`, and write in `blind.md` there the first ideas anyone would
+have for this work. A list written after reading the report or the notes repeats the worker's own,
+so a later round uses the first one's `blind.md` as it is.
+For the `soul-bible` task you are also the judge of its choices, in this order: `blind.md` holds
 the five options anyone would think of first for each key decision (the bible-and-review reference
 names them); only then open `.forjia/soul/obvious.json`, copy your five as each
 decision's `fresh`, fill `nearest` and sign `judge` (replace what an earlier round left there); run
 `check_soul.py obvious .forjia/soul/obvious.json --judged`, whose problems are fixes; then open the
 bible.
-After `blind.md`, read the worker's report and the changed files and captures. Run
+Then read the worker's report and the changed files and captures. Run
 `python <skills>/game-soul/scripts/check_soul.py text --bible docs/style-bible.md <changed text
 files>` on any player-facing text. On art, run `forjia review palette` on the
 captures: below 70 % on the bible palette is a `fix`. Ask of every creative choice: is it the first thing anyone
-would do (your `blind.md`), is it on an obvious list or the clichés reference, does it contradict the bible, can
+would do (`blind.md`), is it on an obvious list or the clichés reference, does it contradict the bible, can
 it be explained from the seed in one sentence, does every named thing have a specific detail,
 could a capture be mistaken for one of the bible's neighbours, would any model give the same
 reference or idea for this pitch? Then judge cohesion: does it
