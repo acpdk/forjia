@@ -66,6 +66,9 @@ In one-shot and phased mode all of them are asked in the kickoff round, before a
 and none is asked again later; a phased run only adds the key cards of its phase stops
 (`game-orchestrator`). Every "*Always* in one shot" row below holds for phased mode too.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | How do you want to build it? | one shot: you answer everything now and I build the whole game without stopping / by phases: I build each phase alone and at its end ask you only the key choices, as cards / step by step: I ask at each creative choice | *Always*, first; store in `game.yaml` `collaboration.mode` (`oneshot`, `phased` or `guided`) and the brief's `mode` |
@@ -75,8 +78,8 @@ and none is asked again later; a phased run only adds the key cards of its phase
 | Which moment of this game would you tell a friend about? | open answer; if nothing comes: something you lived / something you are obsessed with / a real place you know well | *Always*, before showing any idea or option; store as the brief's `soul.seed` in their words |
 | Which of these would you play? | three ideas found as `game-soul` says (finding the idea reference), each with its rule and its feeling, in the order `ideas.py card` gives and none recommended / Other: mix them or tell me yours | *Always*, after the seed, unless their words already hold the idea and its rule; store the line as the pitch, `soul.core_emotion` and `soul.odd_rule` |
 | 2D, 3D or 2.5D? | 2D (cheapest for a first game) / 3D / 2.5D (3D seen from a fixed angle) | *Always* |
-| Genre | 3 genres closest to their pitch, each with an example game | *Always* |
-| Look | 3 styles that fit the pitch, the seed and 2D/3D, each a style family from `art-style-profiles` (pixel art, faithful 8 or 16-bit, HD-2D, vector and flat, illustrated 2D, silhouette, low poly, colourful cartoon, toon, anime 3D, hand-painted, painterly 3D, papercraft, noir, voxel, retro 3D, stylised realism, realistic) with one trait sentence and a reference from outside games (a film, a painter, a craft), and none the genre's default look | *Always*; store the person's words as `art_style` and the family as `style_family` |
+| Genre | 3 genres closest to their pitch, each with an example game | *Taste.* *Always* |
+| Look | 3 styles that fit the pitch, the seed and 2D/3D, each a style family from `art-style-profiles` (pixel art, faithful 8 or 16-bit, HD-2D, vector and flat, illustrated 2D, silhouette, low poly, colourful cartoon, toon, anime 3D, hand-painted, painterly 3D, papercraft, noir, voxel, retro 3D, stylised realism, realistic) with one trait sentence and a reference from outside games (a film, a painter, a craft), and none the genre's default look | *Taste.* *Always*; store the person's words as `art_style` and the family as `style_family` |
 | Do you have captures of the look you want? | yes: three to eight in `docs/style-references/`, and the style's target follows them / no: aim at the style's typical best (its six pillars in `art-style-profiles`) / Other | *Always*, after the look card; say in one line that every level is scored against the style's target |
 | Size of the project | indie / jam / aa / aaa, using the size table | *Always* |
 | You asked for a AAA look: aim at it? | aim at the full AAA target (realistic 3D: dense dressing, worn materials, volumetric light and fog, layered plants, a lit sky, depth, wet surfaces and particles, film framing) and report honestly how far each level gets / realistic without the AAA target: lighter scenes, faster / Other | *Always* when the person's words say AAA, triple A or "like a big-studio game", or they pick realistic at aaa size; the first option sets the brief's `visual_target: aaa` with `dims: 3d` and `style_family: realistic` |

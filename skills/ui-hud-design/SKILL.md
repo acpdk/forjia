@@ -46,11 +46,14 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What should the menus and HUD look like? | minimal: clean, out of the way / ornate: framed and decorated to match the world / in-world: shown on objects in the game, like *Dead Space* | *Always*, before step 2 |
-| How much should stay on screen during play? | only what matters right now, the rest appears when it changes / everything always visible (busier screen) / almost nothing, the world tells you (fits in-world style) | *Always*, before step 3 |
-| How should the player see danger or low health? | a bar or number plus an edge-of-screen effect / only on-screen bars and numbers / only in the world (character limps, ammo on the gun) | before step 2 |
+| What should the menus and HUD look like? | minimal: clean, out of the way / ornate: framed and decorated to match the world / in-world: shown on objects in the game, like *Dead Space* | *Taste.* *Always*, before step 2 |
+| How much should stay on screen during play? | only what matters right now, the rest appears when it changes / everything always visible (busier screen) / almost nothing, the world tells you (fits in-world style) | *Taste.* *Always*, before step 3 |
+| How should the player see danger or low health? | a bar or number plus an edge-of-screen effect / only on-screen bars and numbers / only in the world (character limps, ammo on the gun) | *Taste.* before step 2 |
 | Where is the map or objective shown? | a corner of the screen / on demand from a button / nowhere, landmarks guide the player | before step 3, when the game has a map or objectives |
 
 ## Workflow

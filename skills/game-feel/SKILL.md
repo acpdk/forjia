@@ -45,10 +45,13 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How should controls feel? | snappy and arcade, like *Celeste* / heavy and grounded, like *Dark Souls* / floaty and calm, for exploration | *Always*, before step 1 |
-| How strong should hits and impacts feel? | clear but light: a short freeze and small shake on big hits only / big and juicy: freezes, shake and flashes on every hit / subtle: sound and small effects, almost no shake | before step 4 |
+| How should controls feel? | snappy and arcade, like *Celeste* / heavy and grounded, like *Dark Souls* / floaty and calm, for exploration | *Taste.* *Always*, before step 1 |
+| How strong should hits and impacts feel? | clear but light: a short freeze and small shake on big hits only / big and juicy: freezes, shake and flashes on every hit / subtle: sound and small effects, almost no shake | *Taste.* before step 4 |
 | How forgiving should timing be? | forgiving: presses just before landing or just after a ledge still count / strict: only exact presses count (for experts) | before step 2 |
 | How much screen shake by default? | moderate, with a slider in options / none by default, players can turn it on / full | before step 6 |
 

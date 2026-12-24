@@ -2,7 +2,7 @@
   "group": {"max_attackers": 2, "max_group_size": 5, "roles": ["melee", "ranged", "support"]},
   "archetypes": [
     {
-      "name": "guard",
+      "name": "melee_enemy",
       "role": "melee",
       "states": [
         {"name": "patrol", "cues": ["anim", "footsteps"]},
@@ -14,7 +14,7 @@
       "attacks": [{"name": "swing", "telegraph_ms": 500, "cues": ["anim", "sfx"]}]
     },
     {
-      "name": "archer",
+      "name": "ranged_enemy",
       "role": "ranged",
       "states": [
         {"name": "patrol", "cues": ["anim"]},

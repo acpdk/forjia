@@ -1,0 +1,8 @@
+{"name": "Stone",
+ "about": "How a realistic natural surface is built: lumps of two sizes and a second colour on what faces up. Shape and material are yours.",
+ "height": 0.8,
+ "finish": "realistic",
+ "palette": {"stone": "#85858a", "top": "#77776f"},
+ "materials": {"top": "ground"},
+ "parts": [
+  {"note": "mass", "shape": "blob", "colour": "stone", "radii": [0.6, 0.42, 0.5], "detail": 4, "at": [0, 0.3, 0], "bump": [0.15, 0.45], "paint": [{"facing": [0, 1, 0], "above": 0.5, "colour": "top"}]}]}

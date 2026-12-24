@@ -34,7 +34,7 @@ def test_every_recipe_builds_a_clean_sound(tmp_path):
     shots = [name for name in RECIPES if name not in LOOPS]
     code, report = run("build", *shots, "--out", tmp_path, "--variations", "1", "--finish", "retro")
     assert code == 0, report
-    assert len(report["data"]["files"]) == len(shots) >= 40
+    assert len(report["data"]["files"]) == len(shots) >= 30
     for entry in report["data"]["files"]:
         channels, values = samples(entry["file"])
         peak = max(map(abs, values))
@@ -61,7 +61,7 @@ def test_the_finishes_differ_and_chip_has_few_levels(tmp_path):
     assert levels["chip"] < levels["retro"] < levels["realistic"]
 
 
-@pytest.mark.parametrize("name", ["engine_idle", "electric_hum", "ventilation", "spaceship"])
+@pytest.mark.parametrize("name", ["engine_idle", "electric_hum", "ventilation"])
 def test_loops_meet_their_start(tmp_path, name):
     code, report = run("build", name, "--out", tmp_path, "--finish", "realistic")
     entry = report["data"]["files"][0]

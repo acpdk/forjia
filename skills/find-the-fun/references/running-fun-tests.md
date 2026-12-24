@@ -94,7 +94,8 @@ Record behaviour with a timestamp:
 
 ## After play
 
-1. Open questions first: "What was going through your mind when the oil ran low?" "What would
+1. Open questions first: "What was going through your mind when <the moment you saw them
+   hesitate>?" "What would
    you do differently next time?"
 2. Then the short questionnaire (3–5 Likert items; see the measures reference).
 3. Never ask "Is it fun?" or "Did you like it?": people answer politely. Watch behaviour
@@ -104,7 +105,7 @@ Record behaviour with a timestamp:
 
 Save in `docs/fun-tests/ROUND/`: the one-page plan, observer sheets, recordings or links,
 questionnaire answers, the engine envelopes. Summarise into the gate's `observations` as
-behaviour ("4 of 6 restarted within 5 s"), not fixes ("add more oil").
+behaviour ("4 of 6 restarted within 5 s"), not fixes ("add more <resource>").
 
 ## Remote tests
 

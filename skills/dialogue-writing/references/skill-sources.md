@@ -9,4 +9,5 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
   https://gameaccessibilityguidelines.com/if-any-subtitles-captions-are-used-present-them-in-a-clear-easy-to-read-way/
 - BBC Subtitle Guidelines (reading rate 160–180 words per minute),
   https://www.bbc.co.uk/accessibility/forproducts/guides/subtitles/
+- The shipped games in `before-after.md` are linked beside each pair (read 2026-12-24).
 - Last verified: 2026-12-17.

@@ -7,13 +7,13 @@
   "events": [
     {"event": "footstep", "tier": "small", "hitstop_ms": 0, "trauma": 0.0,
      "channels": ["sfx"]},
-    {"event": "coin_pickup", "tier": "small", "hitstop_ms": 0, "trauma": 0.1,
+    {"event": "pickup", "tier": "small", "hitstop_ms": 0, "trauma": 0.1,
      "channels": ["sfx", "particles"]},
     {"event": "land_heavy", "tier": "medium", "hitstop_ms": 0, "trauma": 0.3,
      "channels": ["sfx", "particles", "squash"]},
-    {"event": "sword_hit", "tier": "medium", "hitstop_ms": 50, "trauma": 0.4,
+    {"event": "hit", "tier": "medium", "hitstop_ms": 50, "trauma": 0.4,
      "channels": ["sfx", "flash", "particles", "rumble"]},
-    {"event": "boss_hit", "tier": "large", "hitstop_ms": 100, "trauma": 0.8,
+    {"event": "big_hit", "tier": "large", "hitstop_ms": 100, "trauma": 0.8,
      "channels": ["sfx", "flash", "particles", "rumble", "zoom"]}
   ]
 }

@@ -106,7 +106,7 @@ the guide wins.
    `game-orchestrator` skill. The skills of engines other than three.js are never listed; when
    they are not in that folder, `forjia skills path NAME` prints where they are. Where a skill has a
    decision point, do not ask: take the option the brief already implies, else the recommended
-   one, and list it in your report under `decisions`; the plan copies them to
+   one (a *Taste* row has none: decide it from the seed and the style bible), and list it in your report under `decisions`; the plan copies them to
    `.forjia/decisions.json`, so never write that file (`decision-cards`).
 3. Change only files under the owned paths. Every task may also add rows to the shared ledgers: `docs/assets.csv`,
    `docs/licences/`, `art-source/free/` (downloads), `THIRD_PARTY_NOTICES.md` and `docs/debt.md`.
@@ -326,8 +326,8 @@ and nothing else:
 
 ```json
 {"task": "characters", "verdict": "fix",
- "evidence": ["check_soul.py text: dialogue/intro.json:4 ai-default-names 'Elara'"],
- "fixes": ["Rename Elara to a name from the seed's fishing village and give her one habit"],
+ "evidence": ["check_soul.py text: dialogue/intro.json:4 ai-default-names '<name>'"],
+ "fixes": ["Rename <character> to a name from the seed's real place and give them one habit"],
  "allowed": []}
 ```
 

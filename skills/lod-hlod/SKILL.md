@@ -108,7 +108,7 @@ record it with `"auto": true`, and let a reviewer agent judge the pop captures o
 
 ## Resources
 
-- `assets/lods.json`: example LOD table.
+- `assets/lods.json`: LOD table with starting values.
 - `scripts/lod_check.py`: reductions, switch order and pixels per triangle at each switch; run
   after adding meshes or changing switch sizes.
 - `references/lod-recipes.md`: read when setting LODs in Unreal, Unity, Godot or three.js,

@@ -63,8 +63,8 @@ prop): name the first idea, then use the second or third.
 
 ## Specificity
 
-Generic: "a sword", "an old man", "a forest". Specific: "a bread knife with a taped handle", "a
-retired bus driver who still punches tickets", "a pine plantation in rows, with one oak". Rules:
+Generic: a noun alone ("a sword", "an old man", "a forest"). Specific: the noun plus what use, time
+or a person did to it, taken from the seed. Rules:
 
 - Every named thing has one concrete, slightly imperfect detail (a repair, a stain, a habit).
 - Every character has a habit, a want and one thing they avoid talking about.

@@ -45,12 +45,12 @@ def published_source():
     fragments.append(csharp_block(practical, "public sealed class UtilitySelectorNode"))
     fragments.append("namespace EntryExample {\n" +
                      csharp_block(SKILL / "SKILL.md", "public sealed class Selector") + "\n}")
-    fragments.append("public sealed class VillagerExample {\n" +
-                     csharp_block(practical, "UtilityEvaluator BuildVillagerBrain()") + r'''
+    fragments.append("public sealed class NeedsExample {\n" +
+                     csharp_block(practical, "UtilityEvaluator BuildNeedsBrain()") + r'''
     public readonly List<string> Dispatched = new();
     void Dispatch(string action) => Dispatched.Add(action);
-    public UtilityEvaluator Build() => BuildVillagerBrain();
-    public void Run(UtilityEvaluator brain, Blackboard bb) => UpdateVillager(brain, bb);
+    public UtilityEvaluator Build() => BuildNeedsBrain();
+    public void Run(UtilityEvaluator brain, Blackboard bb) => UpdateNeeds(brain, bb);
 }
 ''')
     return "\n".join(fragments) + HARNESS
@@ -280,13 +280,13 @@ public static class Program
     public static void UtilityCallersHandleNoActionAndSubtreeLifecycle()
     {
         var bb = new Blackboard();
-        var villager = new VillagerExample();
-        var brain = villager.Build();
-        villager.Run(brain, bb);
-        Check(villager.Dispatched.Count == 0, "villager must tolerate no available action");
+        var npc = new NeedsExample();
+        var brain = npc.Build();
+        npc.Run(brain, bb);
+        Check(npc.Dispatched.Count == 0, "npc must tolerate no available action");
         bb.Set("food01", 1f); bb.Set("hunger01", 1f);
-        villager.Run(brain, bb);
-        Check(villager.Dispatched.Count == 1 && villager.Dispatched[0] == "Eat", "villager should dispatch winner");
+        npc.Run(brain, bb);
+        Check(npc.Dispatched.Count == 1 && npc.Dispatched[0] == "Eat", "npc should dispatch winner");
 
         var action = new Probe(2);
         var hybrid = new UtilitySelectorNode(new UtilityEvaluator().Add(Scored("A", "a", action)));

@@ -8,7 +8,8 @@ during play · choices that are remembered · humour · localisation notes · vo
 - **Deflection**: the character answers a different question.
 - **Action over statement**: they do something that shows the feeling (put the gun down, keep
   polishing the glass).
-- **Understatement**: a small word for a big event ("Bit of a mess.").
+- **Understatement**: a small word for a big event (Ellie's last "Okay" in
+  *The Last of Us*).
 - **Repetition with a change**: a phrase from earlier returns with new meaning.
 - **Silence**: an empty choice or a pause the player controls.
 
@@ -29,7 +30,7 @@ the want is resolved (common screenwriting practice).
 
 Per enemy or NPC type, write sets for: idle, notice (suspicious), spotted, lost target, search,
 hurt, ally down, reloading or recovering, victory, flee. At least three variations each (common
-practice), from mild to intense. Barks double as gameplay information: "Reloading!" tells the
+practice), from mild to intense. Barks double as gameplay information: a reloading bark tells the
 player there is an opening, so write them to be heard, not read.
 
 ## Barks in context
@@ -82,7 +83,8 @@ A bark set is a situation plus a condition. Write the condition in the context c
 
 ## Choice wording
 
-- Write what the protagonist says or does, not a summary ("Lie about the map", not "Deception").
+- Write what the protagonist says or does, not a category: the verb and
+  its object ("Lie about <what>", not "Deception").
 - Show tone: icons or short tags (`[Lie]`, `[Threaten]`) help when the line is ambiguous.
 - Keep options parallel in length so none looks like the "right" one.
 - Mark choices that end the conversation or have lasting effects when the genre expects it.

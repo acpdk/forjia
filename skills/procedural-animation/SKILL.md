@@ -46,9 +46,12 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 profile implies, else the recommended one, record it with `"auto": true`, and have a reviewer agent
 judge the captures of step 7.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How should secondary motion feel? | Snappy, slight overshoot (lively, cartoon) / Heavy and damped (realistic weight) / Loose and bouncy (comic, jelly) | At step 1, unless the style profile decides it |
+| How should secondary motion feel? | Snappy, slight overshoot (lively, cartoon) / Heavy and damped (realistic weight) / Loose and bouncy (comic, jelly) | *Taste.* At step 1, unless the style profile decides it |
 
 ## Workflow
 

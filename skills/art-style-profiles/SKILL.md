@@ -51,9 +51,12 @@ these after the kickoff: the family comes from the brief, any other choice takes
 option and is recorded with `"auto": true`, and a review that waits on the person goes to a fresh
 reviewer agent.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| Which style family is closest? | the family that matches their words, with one trait sentence / the next closest family / a mix: name the base family and the one trait taken from another | *Always*, at the kickoff look card (`gamedev-start`), when the person's words do not name a family |
+| Which style family is closest? | the family that matches their words, with one trait sentence / the next closest family / a mix: name the base family and the one trait taken from another | *Taste.* *Always*, at the kickoff look card (`gamedev-start`), when the person's words do not name a family |
 | Do you have captures of the look you want? | yes: put three to eight in `docs/style-references/` and the target follows them / no: aim at the family's default target, written from its typical traits | At the kickoff look card, after the family is picked; in a one-shot run, use the folder when it holds images |
 | Free pixel art or a real console's limits? | free pixel art (`pixel-art`) / faithful 8 or 16-bit (`retro-console`) with one machine profile | When the person says "retro", "8-bit", "16-bit" or "like the old consoles" in 2D |
 | Realistic at this size is more than the run can finish: how to spend the effort? | the full realistic look in one or a few small, dense spaces (recommended) / the whole size with baked light and simpler materials, still realistic / another style, only if you prefer it | At step 2, when the family is `realistic` and the scope is jam or indie, or the player's device is weak; never because of the engine |
@@ -110,7 +113,7 @@ reviewer agent.
 
 | Decision | Default | Source |
 |---|---|---|
-| Family when the person says "you decide" | 2D: illustrated 2D or pixel art; 3D: low poly or cartoon; whichever the bible's references suggest | common practice: cheapest families to make well |
+| Family when the person says "you decide" | the one that carries the bible's feeling and references best: compare three families from `list` and write the reason; cost only breaks a tie | this skill: a fixed default makes every game look the same |
 | Budgets per family and device | `assets/profiles.json`, shown by `style_profile.py show` | common practice |
 | Pixel art grid | every colour edge on one whole-number grid, scale 2 to 12, 90 % of edges | this skill's check, common practice |
 | Pixel art colours in a capture | 64 or fewer | common practice; palettes are 16 to 32 colours |
@@ -190,9 +193,9 @@ reviewer agent.
 - `references/stylized-3d.md`: read for low poly, cartoon, toon, hand-painted, anime 3D and
   painterly 3D.
 - `references/stylized-scenes.md`: read at step 5 for low poly, cartoon and toon: what turns models
-  into a finished frame, with the three.js kit and two worked scenes in `assets/threejs/`.
+  into a finished frame, with the three.js kit in `assets/threejs/` and how to wire it.
 - `references/material-scenes.md`: read at step 5 for voxel, papercraft, watercolour, hand-painted and
-  anime: what makes each material believable, with a kit and a worked scene for each.
+  anime: what makes each material believable, with a kit for each and how to wire it.
 - `references/graphic-and-hybrid.md`: read for HD-2D, silhouette, papercraft and noir.
 - `references/voxel-and-retro.md`: read for voxel and retro 3D.
 - `references/realistic.md`: read for realistic and stylised realism, including what a run can

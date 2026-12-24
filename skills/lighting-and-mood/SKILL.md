@@ -52,12 +52,15 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What mood should this place have? | Calm and friendly: soft shadows, gentle contrast / Dramatic: strong light and shadow / Dark noir or horror: deep shadows, small pools of light | *Always*, before step 1; ask for one reference image or game, and show a grayscale test capture when cheap |
-| What colour feeling? | Warm light with cool shadows (cosy, nostalgic) / Cool light (cold, night, clinical) / Neutral daylight | Before step 5 |
+| What mood should this place have? | Calm and friendly: soft shadows, gentle contrast / Dramatic: strong light and shadow / Dark noir or horror: deep shadows, small pools of light | *Taste.* *Always*, before step 1; ask for one reference image or game, and show a grayscale test capture when cheap |
+| What colour feeling? | Warm light with cool shadows (cosy, nostalgic) / Cool light (cold, night, clinical) / Neutral daylight | *Taste.* Before step 5 |
 | Should the light change while playing? | Fixed light, mostly baked (best performance) / Day and night or moving lights (more alive, costs performance and testing) | *Always*, before step 2, when the design does not say |
-| How should the light lead the player? | Brightest light on the goal / A colour accent used only for goals / Pools of light along the path | Before step 6 |
+| How should the light lead the player? | Brightest light on the goal / A colour accent used only for goals / Pools of light along the path | *Taste.* Before step 6 |
 
 ## Workflow
 

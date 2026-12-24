@@ -8,8 +8,7 @@ Assets and code made by others, with the credit their licence requires. Generate
 
 | Asset | Author | Licence | Source | Changes |
 |---|---|---|---|---|
-| MUS_Harbour_Night | Example Composer | CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/) | https://example.org/music/harbour-night | Looped and normalised |
-| SFX_Wave_Crash_01 | (CC0, credit optional) | CC0-1.0 | https://example.org/sounds/wave-crash | Trimmed |
+| <asset name> | <author, or "CC0, credit optional"> | <licence and its URL> | <page it was downloaded from> | <what you changed> |
 
 ## Code and engine
 

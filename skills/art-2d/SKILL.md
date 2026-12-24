@@ -47,13 +47,16 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | Which picture should the pixel art start from? | A reference you give me (keeps your idea exact) / One I find or generate for you to approve / Draw straight away without one (fastest, least control) | *Always*, before step 4, for pixel art |
-| How big should the pixels look? | 320×180 screen with 16 px tiles (big, chunky pixels) / 640×360 screen with 32 px tiles (finer detail, more drawing work) / HD painted sprites, no visible pixels (like *Hollow Knight*) | *Always*, before step 1, when not set in `game.yaml`; show a small mock-up of each |
-| Which colours? | One small fixed palette for the whole game (most consistent) / A palette per area or world / Free colours per asset (most freedom, harder to keep consistent) | Before step 1; show the palettes as swatches |
+| How big should the pixels look? | 320×180 screen with 16 px tiles (big, chunky pixels) / 640×360 screen with 32 px tiles (finer detail, more drawing work) / HD painted sprites, no visible pixels (like *Hollow Knight*) | *Taste.* *Always*, before step 1, when not set in `game.yaml`; show a small mock-up of each |
+| Which colours? | One small fixed palette for the whole game (most consistent) / A palette per area or world / Free colours per asset (most freedom, harder to keep consistent) | *Taste.* Before step 1; show the palettes as swatches |
 | Who makes the art? | Drawn by the agent as pixel grids or SVG (original, consistent, no cost) / Free CC0 packs plus a few custom sprites (fastest, less unique) / Generated through an image API from an approved reference (needs a key and a budget, asked at kickoff) | Before step 3 |
-| How smooth should animations be? | Fewer frames: idle 4, walk 6, attack 4 (snappy, quicker to make) / More frames: idle 8, run 8, attack 6 (smoother, more drawing work) | Before step 5, when sprites animate; show a test loop when cheap |
+| How smooth should animations be? | Fewer frames: idle 4, walk 6, attack 4 (snappy, quicker to make) / More frames: idle 8, run 8, attack 6 (smoother, more drawing work) | *Taste.* Before step 5, when sprites animate; show a test loop when cheap |
 
 ## Workflow
 
@@ -83,8 +86,8 @@ bot run stands in for the person.
    on a fixed canvas with the pivot at the same pixel in every frame (feet at the bottom centre).
    Set frame counts from the animation-smoothness card.
 6. **Export by command, never by hand**:
-   - Characters, creatures, icons: `python skills/art-2d/scripts/sprite_kit.py recipe hero --out
-     art-source/hero.kit.json`, change the parts to the game's own design with [the spec
+   - Characters, creatures, icons: `python skills/art-2d/scripts/sprite_kit.py recipe biped --out
+     art-source/hero.kit.json` (a grey base with the right joints, no design), draw the game's own shapes on it with [the spec
      format](references/sprite-kit-spec.md), then `sprite_kit.py build art-source/hero.kit.json
      --out art/sprites/hero --palette docs/style-bible.md --preview hero.png`. Look at the
      preview, fix the spec, repeat two or three rounds. `--grid` gives text grids to retouch.
@@ -150,8 +153,8 @@ bot run stands in for the person.
 
 ## Gotchas
 
-- **Every game has the same little hero** → a recipe was built unchanged → change silhouette,
-  proportions, palette and gear from the character sheet before the first build.
+- **A grey doll in the game** → a base was built with its placeholder masses → draw every part from the
+  character sheet: silhouette, proportions, palette and gear.
 - **Every style looks like the same drawing with a filter** → one spec built with several `--style`
   → draw new shapes and proportions for the style; `--style` only sets line, tones and texture.
 - **Good sprites, poor screen** → assets made one by one on a flat colour → step 2: one composed
@@ -188,14 +191,14 @@ bot run stands in for the person.
   to fetch it, palette and scale rules).
 - [pixel scenes](references/pixel-scenes.md) and [vector scenes](references/vector-scenes.md): read
   at step 2, the one that matches the style. Formats, composition, the critique loop.
-- `scripts/pixel_scene.py`, `scripts/vector_scene.py`: `list`, `recipe`, `build`; two ready scenes
-  each in `assets/scenes/` and `assets/vector-scenes/`. The vector PNG files need a browser.
+- `scripts/pixel_scene.py`, `scripts/vector_scene.py`: `list`, `recipe`, `build`; a grey depth
+  plan each, with no place in it. The vector PNG files need a browser.
 - `scripts/pixel_canvas.py`, `scene_back.py`, `scene_front.py`, `vector_shapes.py`: their drawing
   code; not run alone.
 - `scripts/sprite_check.py`: frames, sheets and tilesets; header-only, instant.
 - `scripts/export_icons.py`: SVG to PNG at several sizes through Inkscape, with size check.
-- `scripts/sprite_kit.py`: animated characters, creatures and icons from parts and bones, with 16
-  recipes in `assets/recipes/`; `list`, `recipe`, `build`.
+- `scripts/sprite_kit.py`: animated characters, creatures and icons from parts and bones, with a
+  neutral base per rig in `assets/recipes/`; `list`, `recipe`, `build`.
 - [sprite kit spec](references/sprite-kit-spec.md): shapes, shading, bones, clips and the look
   checklist. Read before writing or changing a kit spec.
 - `scripts/sprite_styles.py`: the art styles behind `--style`; not run alone.

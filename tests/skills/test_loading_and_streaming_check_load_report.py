@@ -9,8 +9,9 @@ from pathlib import Path
 import pytest
 
 SKILL = Path(__file__).resolve().parents[2] / "skills/loading-and-streaming"
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "craft"
 SCRIPT = SKILL / "scripts/check_load_report.py"
-EXAMPLE = json.loads((SKILL / "assets/load-report.json").read_text(encoding="utf-8"))
+EXAMPLE = json.loads((FIXTURES / "load-report.json").read_text(encoding="utf-8"))
 
 
 def run(*args):

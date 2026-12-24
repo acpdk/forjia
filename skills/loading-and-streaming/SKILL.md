@@ -60,7 +60,7 @@ one, and record it with `"auto": true`. A reviewer agent or a bot run stands in 
 ## Workflow
 
 1. **Set targets.** Ask the wait card (and the seamless card). Copy
-   [the example](assets/load-report.json) to `docs/load-report.json` and set `budgets`:
+   [the blank report](assets/load-report.json) to `docs/load-report.json` and set `budgets`:
    `time_to_menu_s`, `time_to_gameplay_s`, and `max_hitch_ms` from the frame budget in
    `performance-budgets` (twice the frame budget is common practice: 67 ms at 30 fps). Format:
    [load report format](assets/load-report-format.md).
@@ -175,7 +175,7 @@ one, and record it with `"auto": true`. A reviewer agent or a bot run stands in 
 - [World and texture streaming](references/world-and-texture-streaming.md): read at step 6 for
   streaming causes and the seamless card: chunks, load distance, memory headroom, World
   Partition, additive scenes, texture and mesh streaming, the traversal test.
-- [Example report](assets/load-report.json) and [format guide](assets/load-report-format.md):
+- [Blank report](assets/load-report.json) and [format guide](assets/load-report-format.md):
   copy at step 1, fill at steps 3–8.
 - `scripts/check_load_report.py`: run at steps 4 and 9. `--frames FILE`, `--frames-platform ID`,
   `--column NAME`, `--json`; exit 0 pass, 1 problems, 2 bad input. `--frames` needs

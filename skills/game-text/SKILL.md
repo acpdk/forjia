@@ -43,10 +43,13 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How much personality should menus and items have? | plain instructions, voice in item flavour, tips and codex only / voice everywhere except errors and settings (more writing; risk of unclear instructions) / plain everywhere (cheapest; the game sounds generic) | *Always*, before step 2 |
-| Should item and codex text tell the world's story? | yes, short pieces of lore in flavour text the player can skip / no, items say only what they do | before step 4 |
+| How much personality should menus and items have? | plain instructions, voice in item flavour, tips and codex only / voice everywhere except errors and settings (more writing; risk of unclear instructions) / plain everywhere (cheapest; the game sounds generic) | *Taste.* *Always*, before step 2 |
+| Should item and codex text tell the world's story? | yes, short pieces of lore in flavour text the player can skip / no, items say only what they do | *Taste.* before step 4 |
 
 ## Workflow
 

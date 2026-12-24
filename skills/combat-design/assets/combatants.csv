@@ -1,5 +1,5 @@
 name,hp,role,threat,target_hits
 player,100,player,0,
-grunt,30,fodder,1,2-3
-archer,20,ranged,2,1-2
-brute,120,tank,4,6-10
+enemy_light,30,fodder,1,2-3
+enemy_ranged,20,ranged,2,1-2
+enemy_heavy,120,tank,4,6-10

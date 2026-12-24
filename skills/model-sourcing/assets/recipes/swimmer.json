@@ -1,0 +1,15 @@
+{"name": "Swimmer",
+ "about": "A body that swims: the wave grows from head to tail. Plain masses on the right joints: the design is yours.",
+ "height": 0.5,
+ "rig": "swimmer",
+ "palette": {"main": "#8c8c94", "dark": "#4a4a52"},
+ "joints": {
+  "seg0": [0, 0.25, 0.2],
+  "seg1": {"at": [0, 0.25, 0], "parent": "seg0"},
+  "seg2": {"at": [0, 0.25, -0.2], "parent": "seg1"},
+  "seg3": {"at": [0, 0.25, -0.38], "parent": "seg2"}},
+ "parts": [
+  {"note": "body", "shape": "tube", "colour": "main", "sides": 8, "shading": "smooth", "joints": ["seg0", "seg0", "seg0", "seg1", "seg2", "seg3"], "path": [[0, 0.24, 0.5, 0.04, 0.045], [0, 0.25, 0.4, 0.085, 0.11], [0, 0.26, 0.2, 0.115, 0.17], [0, 0.26, -0.02, 0.1, 0.155], [0, 0.25, -0.24, 0.055, 0.085], [0, 0.25, -0.42, 0.022, 0.045]]},
+  {"note": "tail fin", "shape": "extrude", "colour": "main-", "joint": "seg3", "depth": 0.02, "bevel": 0.008, "rot": [0, -90, 0], "points": [[-0.38, 0.29], [-0.38, 0.21], [-0.6, 0.06], [-0.6, 0.44]]},
+  {"note": "side fins", "shape": "extrude", "colour": "main-", "joint": "seg0", "depth": 0.018, "rot": [60, 0, 20], "at": [0.09, 0.2, 0.18], "mirror": true, "points": [[0, 0.05], [0.14, -0.06], [0.14, -0.13], [0, -0.05]]},
+  {"note": "where it looks", "shape": "blob", "colour": "dark", "joint": "seg0", "radii": [0.022, 0.022, 0.022], "at": [0.085, 0.29, 0.36], "mirror": true}]}

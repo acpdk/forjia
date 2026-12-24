@@ -100,6 +100,7 @@ def test_a_task_reaches_review_only_with_a_true_report(game):
     ({"evidence": [{"accept": 2, "artifact": "ghost.png", "passed": True}]}, "is not a file"),
     ({"evidence": [{"accept": 2, "artifact": "extra/debt.md", "passed": False}]}, "did not pass"),
     ({"decisions": ["quiet"]}, "list of objects"),
+    ({"decisions": [{"skill": "vfx", "question": "Glow?", "choice": "x"}]}, "needs its 'reason'"),
 ])
 def test_a_false_or_incomplete_report_is_refused(game, changes, said):
     add(game)

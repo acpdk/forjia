@@ -8,10 +8,10 @@ groups and attack tokens; companions and neutral NPCs; debugging what the AI see
 | State | What the AI does | What the player must perceive |
 |---|---|---|
 | Unaware (idle, patrol, work) | routine on a readable route | the route repeats; ambient animation |
-| Suspicious / investigate | stops, looks, walks to the last noise or glimpse | a bark ("Who's there?"), a head turn, a "?" icon or rising meter |
+| Suspicious / investigate | stops, looks, walks to the last noise or glimpse | a bark that doubts, a head turn, a "?" icon or rising meter |
 | Combat | attacks, takes cover, calls allies | a sting or bark, combat music, weapon drawn |
-| Search | checks last known position, sweeps nearby | bark ("He's around here"), flashlight, slower pace |
-| Return | goes back to routine, maybe more alert | bark ("Must've been the wind"), route resumes |
+| Search | checks last known position, sweeps nearby | bark that says it is still looking, flashlight, slower pace |
+| Return | goes back to routine, maybe more alert | bark that gives up, route resumes |
 
 A player who hides during "suspicious" should be able to stay hidden; that tension is the point of
 the middle step.
@@ -31,8 +31,8 @@ the middle step.
 ## Cues and barks
 
 - Every state has a cue on at least one channel; combat entry always has a sound.
-- Barks are short, distinct lines tied to states and group actions: "I heard something", "There
-  he is!", "Reloading!", "Flanking left!", "Lost him". They tell the player what the AI is about to
+- Barks are short, distinct lines tied to states and group actions: noise heard,
+  player spotted, reloading, flanking, player lost. They tell the player what the AI is about to
   do, which makes the AI look smarter than it is.
 - Barks need subtitles with speaker names (accessibility) and priority in the mix (`audio-mix`).
 - Rate-limit barks so the same line does not repeat within a short window.
@@ -68,4 +68,4 @@ show their line (laser, glint, aim pose) before firing a heavy shot.
 
 Ask the implementation to draw, behind a debug flag: the vision cone, the notice meter, the last
 known position, the current state and who holds attack tokens. Captures with the overlay on make
-playtest reports ("it saw me through the crate") easy to confirm or refute.
+playtest reports of unfair detection easy to confirm or refute.

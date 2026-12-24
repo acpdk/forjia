@@ -131,11 +131,6 @@
       {"type": "strike", "material": "stone", "gain": 1, "size": 0.8, "hardness": 0.9},
       {"type": "noise", "band": [800, 12000], "env": [0, 0.003, 0.075], "gain": 1},
       {"type": "grains", "rate": 170, "grain_ms": [2, 9], "band": [1500, 8000], "env": [0.01, 0.03, 0.6], "gain": 0.7, "at": 0.02, "thin_out": true}]},
-  "energy_shot": {"group": "combat", "about": "science-fiction energy weapon", "drive": 0.3, "space": "street", "space_mix": 0.25,
-    "layers": [
-      {"type": "tone", "wave": "saw", "freq": [1700, 170], "env": [0, 0.02, 0.3], "gain": 0.8, "voices": 3, "detune": 0.012},
-      {"type": "tone", "wave": "sine", "freq": [900, 60], "env": [0, 0.02, 0.33], "gain": 1, "fm": [1.41, 5]},
-      {"type": "noise", "band": [600, 9000], "env": [0, 0.006, 0.135], "gain": 0.5, "band_end": [300, 1800]}]},
   "explosion": {"group": "combat", "about": "near explosion with debris", "drive": 0.7, "space": "street", "space_mix": 0.45, "length": 2.6,
     "layers": [
       {"type": "noise", "band": [25, 14000], "env": [0, 0.02, 0.18], "gain": 1.6},
@@ -151,19 +146,6 @@
       {"type": "strike", "material": "metal", "gain": 0.35, "size": 0.6, "hardness": 0.7, "damp": 0.85},
       {"type": "pulses", "freq": [26, 64], "rough": 0.7, "band": [350, 2600], "env": [0.05, 0.4, 0.375], "gain": 0.4, "at": 0.12},
       {"type": "strike", "material": "hollow", "gain": 0.8, "size": 1.6, "hardness": 0.3, "at": 0.84}]},
-  "door_scifi": {"group": "objects", "about": "sliding automatic door", "space": "corridor", "space_mix": 0.25,
-    "layers": [
-      {"type": "noise", "band": [400, 2500], "env": [0.02, 0.16, 0.3], "gain": 0.8, "color": "pink", "band_end": [1200, 7000]},
-      {"type": "tone", "wave": "saw", "freq": [70, 150], "env": [0.03, 0.25, 0.18], "gain": 0.35, "voices": 2, "detune": 0.01},
-      {"type": "strike", "material": "metal", "gain": 0.6, "size": 1.4, "hardness": 0.4, "damp": 0.7, "at": 0.46},
-      {"type": "tone", "wave": "sine", "freq": [1200, 1200], "env": [0.002, 0.02, 0.15], "gain": 0.12, "at": 0.0}]},
-  "chest_open": {"group": "objects", "about": "lid with hinges, then a small shine", "space": "room", "space_mix": 0.25,
-    "layers": [
-      {"type": "strike", "material": "metal", "gain": 0.4, "size": 0.7, "hardness": 0.6, "damp": 0.7},
-      {"type": "pulses", "freq": [18, 46], "rough": 0.6, "band": [400, 2400], "env": [0.04, 0.2, 0.27], "gain": 0.35, "at": 0.08},
-      {"type": "strike", "material": "hollow", "gain": 0.7, "size": 1.2, "hardness": 0.4, "at": 0.4},
-      {"type": "strike", "material": "bell", "gain": 0.22, "size": 0.35, "hardness": 0.3, "at": 0.5},
-      {"type": "strike", "material": "bell", "gain": 0.2, "size": 0.28, "hardness": 0.3, "at": 0.6}]},
   "lever": {"group": "objects", "about": "heavy lever or switch", "space": "room", "space_mix": 0.2,
     "layers": [
       {"type": "noise", "band": [500, 3000], "env": [0.04, 0.05, 0.09], "gain": 0.35, "color": "pink"},
@@ -198,34 +180,12 @@
       {"type": "noise", "band": [250, 6500], "env": [0.004, 0.05, 0.525], "gain": 1, "color": "pink", "band_end": [500, 2200]},
       {"type": "bubbles", "rate": 230, "band": [300, 2200], "env": [0.02, 0.25, 0.9], "gain": 1, "at": 0.05},
       {"type": "strike", "material": "earth", "gain": 0.6, "size": 1.2, "hardness": 0.1}]},
-  "coin": {"group": "objects", "about": "coin picked up", "space": "room", "space_mix": 0.15,
-    "layers": [
-      {"type": "strike", "material": "coin", "gain": 1, "size": 1, "hardness": 0.9},
-      {"type": "strike", "material": "coin", "gain": 0.9, "size": 0.75, "hardness": 0.9, "at": 0.07}]},
-  "pickup": {"group": "objects", "about": "item collected: short and satisfying", "space": "room", "space_mix": 0.2,
+  "pickup": {"group": "objects", "about": "item collected: a touch, then two rising notes", "space": "room", "space_mix": 0.2,
     "layers": [
       {"type": "strike", "material": "wood", "gain": 0.4, "size": 0.6, "hardness": 0.5},
       {"type": "tone", "wave": "sine", "freq": [587, 587], "env": [0.002, 0.01, 0.24], "gain": 0.6, "fm": [3, 1]},
       {"type": "tone", "wave": "sine", "freq": [880, 880], "env": [0.002, 0.02, 0.42], "gain": 0.6, "fm": [3, 1], "at": 0.06}]},
-  "magic_cast": {"group": "magic", "about": "spell gathering and leaving the hands", "space": "hall", "space_mix": 0.35,
-    "layers": [
-      {"type": "tone", "wave": "sine", "freq": [320, 1250], "env": [0.12, 0.05, 0.525], "gain": 0.6, "fm": [1.5, 3], "vibrato": [0.03, 9]},
-      {"type": "noise", "band": [700, 2500], "env": [0.12, 0.05, 0.525], "gain": 0.6, "color": "pink", "band_end": [2500, 10000]},
-      {"type": "strike", "material": "bell", "gain": 0.35, "size": 0.5, "hardness": 0.4, "at": 0.14},
-      {"type": "strike", "material": "bell", "gain": 0.3, "size": 0.38, "hardness": 0.4, "at": 0.22}]},
-  "heal": {"group": "magic", "about": "warm rising chord", "space": "hall", "space_mix": 0.4,
-    "layers": [
-      {"type": "tone", "wave": "sine", "freq": [392, 392], "env": [0.05, 0.1, 1.2], "gain": 0.5, "fm": [2, 0.7]},
-      {"type": "tone", "wave": "sine", "freq": [494, 494], "env": [0.05, 0.1, 1.2], "gain": 0.5, "fm": [2, 0.7], "at": 0.09},
-      {"type": "tone", "wave": "sine", "freq": [587, 587], "env": [0.05, 0.1, 1.35], "gain": 0.5, "fm": [2, 0.7], "at": 0.18},
-      {"type": "tone", "wave": "sine", "freq": [784, 784], "env": [0.05, 0.1, 1.5], "gain": 0.45, "fm": [2, 0.7], "at": 0.27},
-      {"type": "noise", "band": [3000, 11000], "env": [0.15, 0.2, 0.9], "gain": 0.12}]},
-  "powerup": {"group": "magic", "about": "rising sweep: stronger now", "space": "room", "space_mix": 0.3,
-    "layers": [
-      {"type": "tone", "wave": "saw", "freq": [180, 720], "env": [0.02, 0.25, 0.375], "gain": 0.5, "voices": 4, "detune": 0.012},
-      {"type": "tone", "wave": "sine", "freq": [360, 1440], "env": [0.02, 0.25, 0.525], "gain": 0.6, "fm": [1, 1.5]},
-      {"type": "noise", "band": [800, 2500], "env": [0.1, 0.15, 0.375], "gain": 0.35, "color": "pink", "band_end": [2500, 9000]}]},
-  "slime": {"group": "magic", "about": "soft wet body moving",
+  "wet_body": {"group": "movement", "about": "soft wet body moving",
     "layers": [
       {"type": "bubbles", "rate": 75, "band": [140, 620], "env": [0.01, 0.12, 0.3], "gain": 1.1},
       {"type": "noise", "band": [150, 900], "env": [0.02, 0.05, 0.21], "gain": 0.6, "color": "pink", "band_end": [250, 1700], "q": 1.6}]},
@@ -234,12 +194,6 @@
       {"type": "pulses", "freq": [27, 27], "rough": 0.35, "band": [35, 900], "env": [0, 99, 1], "gain": 1.2},
       {"type": "pulses", "freq": [54, 54], "rough": 0.5, "band": [200, 2600], "env": [0, 99, 1], "gain": 0.7},
       {"type": "noise", "band": [60, 1400], "env": [0, 99, 1], "gain": 0.18, "color": "pink"}]},
-  "hover_engine": {"group": "machines", "about": "science-fiction hovering vehicle", "length": 6, "stereo": true, "loop": true,
-    "layers": [
-      {"type": "tone", "wave": "saw", "freq": [55, 55], "env": [0, 99, 1], "gain": 0.7, "voices": 5, "detune": 0.011},
-      {"type": "tone", "wave": "sine", "freq": [110, 110], "env": [0, 99, 1], "gain": 0.6, "fm": [0.5, 1.5]},
-      {"type": "tone", "wave": "sine", "freq": [438, 438], "env": [0, 99, 1], "gain": 0.12, "vibrato": [0.004, 3]},
-      {"type": "noise", "band": [300, 2600], "env": [0, 99, 1], "gain": 0.28, "color": "pink", "swell": [0.35, 2]}]},
   "electric_hum": {"group": "machines", "about": "transformer or neon sign", "length": 5, "loop": true,
     "layers": [
       {"type": "tone", "wave": "saw", "freq": [50, 50], "env": [0, 99, 1], "gain": 0.25, "voices": 2, "detune": 0.0008},
@@ -289,11 +243,5 @@
       {"type": "noise", "band": [200, 1300], "env": [0, 99, 1], "gain": 0.22, "color": "pink", "swell": [0.6, 4]},
       {"type": "noise", "band": [1500, 5000], "env": [0, 99, 1], "gain": 0.035, "color": "pink"},
       {"type": "tone", "wave": "sine", "freq": [100, 100], "env": [0, 99, 1], "gain": 0.05},
-      {"type": "tone", "wave": "saw", "freq": [49, 49], "env": [0, 99, 1], "gain": 0.05, "voices": 3, "detune": 0.006}]},
-  "spaceship": {"group": "ambience", "about": "inside a running ship", "length": 8, "stereo": true, "loop": true,
-    "layers": [
-      {"type": "noise", "band": [22, 190], "env": [0, 99, 1], "gain": 0.9, "color": "brown"},
-      {"type": "tone", "wave": "sine", "freq": [62, 62], "env": [0, 99, 1], "gain": 0.35, "vibrato": [0.003, 0.5]},
-      {"type": "tone", "wave": "sine", "freq": [93, 93], "env": [0, 99, 1], "gain": 0.16},
-      {"type": "noise", "band": [700, 3800], "env": [0, 99, 1], "gain": 0.07, "color": "pink", "swell": [0.4, 3]}]}
+      {"type": "tone", "wave": "saw", "freq": [49, 49], "env": [0, 99, 1], "gain": 0.05, "voices": 3, "detune": 0.006}]}
 }

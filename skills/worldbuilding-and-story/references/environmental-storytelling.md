@@ -12,7 +12,7 @@ techniques) and the one players remember as their own discovery.
 
 | Tool | Example | Note |
 |---|---|---|
-| Staged scene (vignette) | two skeletons in a bed, a third at the door with a key | the strongest; one idea per scene |
+| Staged scene (vignette) | *Half-Life 2*: a kettle still on the hob, a worn mattress upstairs, a headcrab nest in the next room ([GamesRadar](https://www.gamesradar.com/shattered-union/)) | the strongest; one idea per scene |
 | Traces | scorch marks leading to a sealed door, footprints that stop at a cliff | the player follows them; doubles as guidance |
 | Change over time | the same street before and after the flood; a camp that grows as the player helps | shows consequence of play |
 | Written fragments | a note, a poster, a ledger, graffiti | short, optional, in a character's voice; never the only carrier of a fact the player needs |
@@ -46,4 +46,5 @@ The answer should match the "what happened" sentence.
 Before: a text says that the main character moved in with someone who made no room for them.
 
 After, as *Unpacking* (2021) does it: the player has a framed diploma in their hands and finds no
-free wall in the flat. It ends up under the bed. No text says anything.
+free wall in the flat. It ends up under the bed. No text says anything
+([Kotaku](https://kotaku.com/unpacking-might-have-the-worst-video-game-boyfriend-of-1848006376)).

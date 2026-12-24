@@ -16,9 +16,9 @@ SKILL = Path(__file__).resolve().parents[2] / "skills/model-sourcing"
 KIT, PREVIEW = SKILL / "scripts/model_kit.py", SKILL / "scripts/model_preview.py"
 CHECK = SKILL / "scripts/check_model_map.py"
 RECIPES = sorted(p.stem for p in (SKILL / "assets/recipes").glob("*.json"))
-ALIVE = {"bird", "dragon", "fish", "ghost", "knight", "person", "robot", "slime", "snake",
-         "spider", "wolf"}
-REAL = {"oak", "person", "rocks", "wolf"}  # their finish needs the budgets the skill asks for
+ALIVE = {"biped", "blob", "chain", "float", "flyer", "human", "many-legs",
+         "quadruped", "swimmer"}
+REAL = {"human", "plant", "stone"}  # their finish needs the budgets the skill asks for
 BLOCK = {"shape": "box", "size": [1, 1, 1], "at": [0, 0.5, 0]}
 
 
@@ -109,8 +109,8 @@ def test_the_triangle_limit_and_dry_run_write_nothing(tmp_path):
 
 
 def test_the_preview_draws_views_and_clips(tmp_path):
-    spec, model = tmp_path / "slime.json", tmp_path / "slime.glb"
-    run(KIT, "recipe", "slime", "--out", spec)
+    spec, model = tmp_path / "blob.json", tmp_path / "blob.glb"
+    run(KIT, "recipe", "blob", "--out", spec)
     run(KIT, "build", spec, "--out", model)
     code, data = run(PREVIEW, model, "--out", tmp_path / "views.png", "--size", 48)
     assert code == 0, data

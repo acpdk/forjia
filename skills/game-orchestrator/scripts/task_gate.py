@@ -225,6 +225,9 @@ def report_problems(task: dict, report: dict, root: Path) -> list[str]:
                 "(add --replaces), do not review it"]
     for key in ("decisions", "fixed"):
         found += _objects(report, key)[1]
+    found += [f"report: the decision '{row.get('question')}' needs its 'reason'"
+              for row in _objects(report, "decisions")[0]
+              if not (isinstance(row.get("reason"), str) and row["reason"].strip())]
     if CODE_SKILL in task["skills"] and task["attempts"] and not causes(report):
         found.append("report: a review sent this code back, so 'fixed' needs each bug with its "
                      "'cause'")

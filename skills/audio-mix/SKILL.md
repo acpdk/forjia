@@ -43,11 +43,14 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What overall sound do you want? | Punchy and clear (action and arcade games) / Cinematic and wide: quiet moments, big hits / Calm and soft (cosy or puzzle games) | *Always*, before step 1 |
+| What overall sound do you want? | Punchy and clear (action and arcade games) / Cinematic and wide: quiet moments, big hits / Calm and soft (cosy or puzzle games) | *Taste.* *Always*, before step 1 |
 | Where will people mostly listen? | TV or PC at home (-24 LUFS, the console and PC target) / Phones and handhelds (-18 LUFS, the mobile target, louder) | *Always*, before step 8, when `game.yaml` `targets` does not say |
-| When everything plays at once, what must stay clear? | Dialogue first, then threats and player feedback / Threats and player feedback first (little or no dialogue) / Music first (music-driven or rhythm games) | Before step 2 |
+| When everything plays at once, what must stay clear? | Dialogue first, then threats and player feedback / Threats and player feedback first (little or no dialogue) / Music first (music-driven or rhythm games) | *Taste.* Before step 2 |
 | How much should music drop when someone speaks? | Gently, about -6 dB (speech clear, music still there) / Strongly (clearest speech, music nearly gone) / Not at all (music stays constant) | Before step 4, when the game has dialogue |
 
 ## Workflow

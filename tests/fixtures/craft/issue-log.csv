@@ -1,0 +1,4 @@
+id,issue,area,evidence,affected,participants,severity,status
+1,Walked past the rope in the warehouse and looked for another exit for 3 minutes,warehouse,p2 recording 12:40; p4 recording 09:10,3,5,3,open
+2,Pressed jump repeatedly at the first gap; jump fired late after landing,dock,p1 recording 01:15,2,5,2,open
+3,"Said ""where do I go?"" after the market",market,p3 quote; captures/market-fork.png,4,5,3,open

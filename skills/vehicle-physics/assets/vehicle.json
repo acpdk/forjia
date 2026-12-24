@@ -1,5 +1,5 @@
 {
-  "_about": "Sim-cade hatchback for a rally game. Copy to docs/vehicles/<name>.json; checked by scripts/vehicle_check.py.",
+  "_about": "One vehicle; starting values. Copy to docs/vehicles/<name>.json; checked by scripts/vehicle_check.py.",
   "feel": "simcade",
   "mass_kg": 1300,
   "wheelbase_m": 2.6,

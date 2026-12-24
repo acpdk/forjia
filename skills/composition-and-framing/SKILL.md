@@ -46,11 +46,14 @@ implies, else the recommended one, and record it with `"auto": true`. Any look a
 waits on the person goes to a fresh reviewer agent instead (autonomy contract in
 `game-orchestrator`).
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How should the big moments feel framed? | Dynamic: off-centre subject, diagonals, depth / Formal and calm: centred, symmetric / Intimate: tight, close, little background | *Always*, before step 2 |
-| How busy should the screen be? | Clear: large quiet areas around the action / Rich: detailed but layered so the action reads / Minimal: almost empty, shapes only | Before step 4 |
-| Which shots sell the game in screenshots and key art? | The core action at its best moment / The most striking place / The main character in a pose that tells the story | Before step 8, for key art and store images |
+| How should the big moments feel framed? | Dynamic: off-centre subject, diagonals, depth / Formal and calm: centred, symmetric / Intimate: tight, close, little background | *Taste.* *Always*, before step 2 |
+| How busy should the screen be? | Clear: large quiet areas around the action / Rich: detailed but layered so the action reads / Minimal: almost empty, shapes only | *Taste.* Before step 4 |
+| Which shots sell the game in screenshots and key art? | The core action at its best moment / The most striking place / The main character in a pose that tells the story | *Taste.* Before step 8, for key art and store images |
 
 ## Workflow
 

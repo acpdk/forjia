@@ -80,7 +80,7 @@ def test_the_documented_example_builds_the_same_files_twice(tmp_path):
 def test_a_palette_is_the_only_source_of_colour(tmp_path):
     palette = "#1a1c2c,#5d275d,#b13e53,#ef7d57,#ffcd75,#38b764,#257179,#3b5dc9,#f4f4f4,#94b0c2"
     spec = tmp_path / "spec.json"
-    run(KIT, "recipe", "slime", "--out", spec)
+    run(KIT, "recipe", "blob", "--out", spec)
     code, report = run(KIT, "build", spec, "--out", tmp_path / "s", "--palette", palette)
     assert code == 0 and set(report["data"]["colours"]) <= set(palette.split(","))
     code, _ = run(TILES, "grass", "--out", tmp_path / "t", "--palette", palette)
@@ -91,7 +91,7 @@ def test_a_palette_is_the_only_source_of_colour(tmp_path):
 
 def test_frames_can_be_retouched_as_text_grids(tmp_path):
     spec, grid = tmp_path / "spec.json", tmp_path / "grid.json"
-    run(KIT, "recipe", "coin", "--out", spec)
+    run(KIT, "recipe", "spin", "--out", spec)
     code, report = run(KIT, "build", spec, "--out", tmp_path / "a", "--grid", grid)
     assert code == 0, report
     code, report = run(SPRITE, grid, "--out", tmp_path / "b")
@@ -159,7 +159,7 @@ def test_every_effect_moves_and_stays_inside_its_canvas(tmp_path, kind):
 
 def test_dry_run_and_bad_input_write_nothing(tmp_path):
     out, spec = tmp_path / "out", tmp_path / "spec.json"
-    run(KIT, "recipe", "gem", "--out", spec)
+    run(KIT, "recipe", "still", "--out", spec)
     for script, args in ((KIT, ("build", spec)), (TILES, ("grass",)), (FX, ("fire",))):
         assert run(script, *args, "--out", out, "--dry-run")[0] == 0 and not out.exists()
         assert run(script, *args, "--out", out, "--palette", "red")[0] == 2 and not out.exists()

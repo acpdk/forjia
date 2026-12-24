@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Compose a whole vector scene in parallax layers from a JSON file, as SVG and PNG.
 
-  python vector_scene.py list                                  ready scenes and what can be drawn
-  python vector_scene.py recipe misty-grove --out art-source/level1.vector.json
+  python vector_scene.py list                                  the depth plan and what can be drawn
+  python vector_scene.py recipe layers --out art-source/level1.vector.json
   python vector_scene.py build art-source/level1.vector.json --out art/scenes/level1 \
       --preview level1.png
 
@@ -210,12 +210,12 @@ def parser() -> argparse.ArgumentParser:
     make.add_argument("--preview", help="also write the composed scene as this PNG")
     make.add_argument("--scale", type=int, default=1, choices=(1, 2, 3))
     make.add_argument("--dry-run", action="store_true")
-    copy = sub.add_parser("recipe", help="copy a ready scene to start from")
+    copy = sub.add_parser("recipe", help="copy the grey depth plan: layers, no place")
     copy.add_argument("recipe")
     copy.add_argument("--out", required=True)
     copy.add_argument("--force", action="store_true", help="overwrite --out")
     copy.add_argument("--dry-run", action="store_true")
-    sub.add_parser("list", help="ready scenes, and every kind with its keys")
+    sub.add_parser("list", help="the depth plan, and every kind with its keys")
     return p
 
 
@@ -227,8 +227,8 @@ def main(argv: list[str] | None = None) -> int:
             summary = f"{len(data['scenes'])} scenes, {len(vector_shapes.KINDS)} kinds."
         elif args.command == "recipe":
             data = copy_recipe(args)
-            summary = f"{'Would write' if args.dry_run else 'Wrote'} {args.out}; make it the " \
-                      "game's own place, then build it."
+            summary = f"{'Would write' if args.dry_run else 'Wrote'} {args.out}; draw " \
+                      "the game's own place on it, then build it."
         else:
             data = build(args)
             summary = "; ".join(data["problems"]) or \

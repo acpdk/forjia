@@ -9,8 +9,9 @@ from pathlib import Path
 import pytest
 
 SKILL = Path(__file__).resolve().parents[2] / "skills/engine-optimization"
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "craft"
 SCRIPT = SKILL / "scripts/check_perf_log.py"
-EXAMPLE = json.loads((SKILL / "assets/perf-log.json").read_text(encoding="utf-8"))
+EXAMPLE = json.loads((FIXTURES / "perf-log.json").read_text(encoding="utf-8"))
 
 
 def run(*args):

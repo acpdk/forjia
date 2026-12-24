@@ -22,7 +22,7 @@ The realistic finish starts from real recordings: `list` names the recipes that 
 "recorded", and `list --takes` shows the library (CC0, assets/recordings/), which any spec can use
 with a "recording" layer. They need ffmpeg; without it the kit synthesises and says so.
 
-  python sfx_kit.py build horror_scare door_creak --finish realistic --dry --out public/audio
+  python sfx_kit.py build scream door_creak --finish realistic --dry --out public/audio
 
 --dry leaves the echo out, for a game that adds it to every sound at once (sfx_room.py).
 

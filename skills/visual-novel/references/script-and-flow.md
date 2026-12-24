@@ -43,7 +43,7 @@ distinct routes. Reserve full routes for the moments that matter (e.g. character
 ## 3. Flags and variables
 
 - **Booleans** for one-off decisions (`helped_npc`).
-- **Counters** for accumulated state (`affection_alice`, `corruption`), compared with thresholds
+- **Counters** for accumulated state (`affection_a`, `corruption`), compared with thresholds
   to pick lines or endings.
 - Evaluate conditions when presenting a choice (to gate/hide options) and when branching (to pick
   a target). Keep all of this in the dialogue runtime's variable store so it saves cleanly.
@@ -51,8 +51,8 @@ distinct routes. Reserve full routes for the moments that matter (e.g. character
 ```python
 # Pseudocode. Ending selection from accumulated state.
 def pick_ending(flags):
-    if flags["affection_alice"] >= 5 and flags["helped_npc"]: return "alice_good"
-    if flags["affection_alice"] >= 5:                          return "alice_neutral"
+    if flags["affection_a"] >= 5 and flags["helped_npc"]: return "route_a_good"
+    if flags["affection_a"] >= 5:                          return "route_a_neutral"
     return "solo"
 ```
 

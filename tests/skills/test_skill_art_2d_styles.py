@@ -11,7 +11,7 @@ from test_skill_art_2d_generators import FX, KIT, SKILL, TILES, colours, pixels,
 sys.path.insert(0, str(SKILL / "scripts"))
 import sprite_styles
 
-HERO = SKILL / "assets/recipes/slime.json"
+HERO = SKILL / "assets/recipes/blob.json"
 STYLES = [s for s in sprite_styles.STYLES if s != "pixel"]
 
 
@@ -51,12 +51,12 @@ def test_every_style_draws_terrain_and_effects(tmp_path, style):
 
 
 def test_the_consoles_keep_their_colour_limits(tmp_path):
-    hero = SKILL / "assets/recipes/hero.json"
+    hero = SKILL / "assets/recipes/biped.json"
     for style, most in (("handheld", 3), ("16-bit", 15), ("8-bit", 13)):
         code, report = run(KIT, "build", hero, "--style", style, "--out", tmp_path / style)
         assert code == 0, report
         assert len(report["data"]["colours"]) <= most
-    for path in (tmp_path / "8-bit").glob("hero_*.png"):
+    for path in (tmp_path / "8-bit").glob("biped_*.png"):
         rows = pixels(path)
         for y in range(0, len(rows), 8):
             for x in range(0, len(rows[0]), 8):

@@ -45,7 +45,7 @@ across sessions (`save-systems`).
 7. **Validate before handing back:**
    - Ink: `inklecate -o story.json story.ink` exits 1 on compile errors.
    - Yarn: `ysc compile story.yarn` exits 1 on errors (warnings, such as an undeclared variable,
-     still exit 0). `ysc run --auto-advance --start-node GuardIntro story.yarn` plays it and reads
+     still exit 0). `ysc run --auto-advance --start-node NpcIntro story.yarn` plays it and reads
      each choice from stdin (with no input it waits forever); without `--start-node` it looks for
      a node titled `Start` and exits 0 if there is none, so `run` is not a CI gate (see Version
      notes for `ysc` versions).
@@ -59,20 +59,20 @@ across sessions (`save-systems`).
 
 ```json
 {
-  "start": "guard_intro",
-  "vars": { "gold": 0, "gate_open": false },
+  "start": "npc_intro",
+  "vars": { "gold": 0, "passage_open": false },
   "nodes": {
-    "guard_intro": {
-      "speaker": "Guard", "line": "DLG_GUARD_001",
+    "npc_intro": {
+      "speaker": "NPC", "line": "DLG_NPC_001",
       "choices": [
-        { "text": "DLG_OPT_BRIBE", "to": "bribe", "if": "gold >= 50",
+        { "text": "DLG_OPT_PAY", "to": "paid", "if": "gold >= 50",
           "set": { "gold": "gold - 50" } },
         { "text": "DLG_OPT_LEAVE", "to": "end" }
       ]
     },
-    "bribe": {
-      "speaker": "Guard", "line": "DLG_GUARD_BRIBED",
-      "set": { "gate_open": true },
+    "paid": {
+      "speaker": "NPC", "line": "DLG_NPC_PAID",
+      "set": { "passage_open": true },
       "next": "end"
     },
     "end": { "end": true }
@@ -82,8 +82,8 @@ across sessions (`save-systems`).
 
 `line`/`text` are **string-table IDs** (localization), not literal text. `if`
 gates a choice; `set` mutates the variable store. The gold cost sits on the
-*choice*, so it is paid once per pick even if the `bribe` node is revisited; the
-idempotent `gate_open` write can live on the node. A string `set` value is an
+*choice*, so it is paid once per pick even if the `paid` node is revisited; the
+idempotent `passage_open` write can live on the node. A string `set` value is an
 expression, so a literal string needs inner quotes: `"mood": "'angry'"`. The full
 interpreter that walks this graph is in `references/runner.md`. Its variable store
 starts from `vars`; replace those defaults with the player's saved narrative state
@@ -121,14 +121,14 @@ func choose(choice: Dictionary) -> void:   # called when the player picks a choi
 // Ink: '*' = once-only choice, '+' = sticky. [bracketed] text shows only in the
 // choice, not the printed result. '->' diverts; '-> END' stops the flow.
 VAR gold = 60
--> guard_intro                    // the story starts at the top: divert into a knot
+-> npc_intro                    // the story starts at the top: divert into a knot
 
-=== guard_intro ===
-The guard blocks the gate.
-* {gold >= 50} [Offer 50 gold]   "Here, take it."
+=== npc_intro ===
+Text of the first beat.
+* {gold >= 50} [Offer 50 gold]   Text after paying.
     ~ gold = gold - 50
-    The guard pockets it and steps aside. -> END
-* [Leave]   You turn back. -> END
+    Text of the result. -> END
+* [Leave]   Text after leaving. -> END
 ```
 
 Ink tracks how often each knot was seen, so `{visited_knot}` is a built-in
@@ -137,17 +137,17 @@ condition. Variables are global (`VAR`) or temporary (`~ temp`).
 ### 4. Yarn Spinner — nodes, options, and commands (Yarn Spinner 3.x)
 
 ```yarn
-title: GuardIntro
+title: NpcIntro
 ---
 <<declare $gold = 60>>
-<<declare $gate_open = false>>
-Guard: You can't pass.
+<<declare $passage_open = false>>
+NPC: First line.
 -> Offer 50 gold <<if $gold >= 50>>
     <<set $gold = $gold - 50>>
-    Guard: ...fine. Go on through.
-    <<set $gate_open to true>>
+    NPC: Line after paying.
+    <<set $passage_open to true>>
 -> Leave
-    Guard: Good choice.
+    NPC: Line after leaving.
 ===
 ```
 
@@ -162,8 +162,8 @@ Yarn Spinner 2.x.
 
 - **Display strings in the script** instead of line IDs turn localization into a rewrite.
   Yarn tags lines with `#line:` IDs (`ysc tag` adds them); Ink has no line IDs, so tag lines
-  yourself (`#id:guard_01`) or translate whole files.
-- **A cost on a revisitable node** (`gold - 50` on `bribe`) is paid again on every visit. Put it
+  yourself (`#id:npc_01`) or translate whole files.
+- **A cost on a revisitable node** (`gold - 50` on `paid`) is paid again on every visit. Put it
   on the choice, or guard it with a seen-flag.
 - **Ink `*` versus `+`.** `*` choices vanish after one use, so a looping hub menu built from `*`
   empties itself. Hub menus use sticky `+`.
@@ -222,4 +222,4 @@ Last verified: 2026-11-30.
 ---
 
 Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
-(Apache-2.0). Changes: ForjIA companions added, renamed links.
+(Apache-2.0). Changes: ForjIA companions added, sample names and lines made neutral, renamed links.

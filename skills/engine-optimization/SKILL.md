@@ -80,7 +80,7 @@ one, and record it with `"auto": true`. A reviewer agent or a bot run stands in 
    device, then `python ../performance-budgets/scripts/frame_stats.py runs/<route-date>/*.csv
    --json`. Capture before and after images when the look may change.
 8. **Log it.** Add an entry to `docs/perf-log.json`
-   ([log format](assets/perf-log-format.md), [example](assets/perf-log.json)). Keep only if
+   ([log format](assets/perf-log-format.md), [blank log](assets/perf-log.json)). Keep only if
    median and worst 1 % both did not get worse; otherwise revert the change and log `revert`.
 9. **Soak memory and heat** once the route passes, per the soak card, with
    [memory and soak](references/memory-and-soak.md); handhelds and phones also follow
@@ -178,7 +178,7 @@ rate; fixing the other side changes nothing (upstream `performance-optimization`
   Steam Deck and other handhelds: heat, battery, frame caps.
 - [External tools](references/external-tools.md): read at step 4 when the engine's tool cannot
   show the cost: RenderDoc, PIX, Tracy, vendor GPU profilers, Instruments, Android GPU Inspector.
-- [Log format](assets/perf-log-format.md) and [example log](assets/perf-log.json): copy at
+- [Log format](assets/perf-log-format.md) and [blank log](assets/perf-log.json): copy at
   step 8.
 - `scripts/check_perf_log.py`: run at step 10 and after every entry. `--help`, `--json`; exit 0
   pass, 1 problems, 2 bad input.

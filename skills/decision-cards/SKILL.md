@@ -56,7 +56,8 @@ This skill (`decision-cards`) is the format. Its own choice is how many cards to
    a phased run also shows the key cards of each phase stop, asked by `game-orchestrator` alone,
    and their entries carry `"phase_stop": true`. After `.forjia/brief.json` exists, never show a card:
    take the option the brief or the pillars imply, else the recommended one, record it with
-   `"auto": true` and a `reason` (step 7), and keep working. In a parallel run, workers put the
+   `"auto": true` and a `reason` (step 7), and keep working. A row marked *Taste* never falls back
+   on a recommended option: see [Taste](#taste). In a parallel run, workers put the
    decision in their report and the orchestrator records it (`game-orchestrator`).
 2. **Decide whether to ask (guided).** Ask when the choice is on the skill's decision list or changes what
    the player experiences, scope, time or money. With `collaboration.questions: few`, ask only the
@@ -68,7 +69,8 @@ This skill (`decision-cards`) is the format. Its own choice is how many cards to
    on what it means for the game, and a known example when it helps ("like *Hades*"). Put the
    recommended option first, marked "(recommended)", with a one-line reason tied to their game.
    Options must really differ; never pad to reach four.
-   Only the idea card of the kickoff (`game-soul`) recommends none: the taste is the person's.
+   On a *Taste* row the recommendation is worked out for this game ([Taste](#taste)). The idea
+   card of the kickoff (`game-soul`) recommends none.
 4. **Always offer the free option last:** "Other: describe what you want in your own words."
    In a text card it is the last numbered line. In a built-in choice prompt that already shows its
    own free-text field (Claude Code's `AskUserQuestion` does), that field is the free option; if
@@ -88,6 +90,24 @@ This skill (`decision-cards`) is the format. Its own choice is how many cards to
    skill keeps it too (`game.yaml`, `docs/game-sheet.md`, the design doc).
 8. **Keep going.** Continue the work with the choice; do not wait on decisions that are not needed
    yet. Group later decisions into the next card when their turn comes.
+
+## Taste
+
+A row whose "Ask when" starts with *Taste* is about what the game looks, sounds or plays like: no
+option is better before you know the game, and the order of the table means nothing. The option
+that fits most games is the one that makes this game look like them.
+
+1. Read the seed, the feeling, the odd rule and the pitch (`game.yaml`, the brief), the pillars
+   and `docs/style-bible.md`, with the decisions already taken.
+2. Say in one sentence what they ask of this choice, before you look at the options.
+3. Take the option that does it. When none does, write your own: the options are examples of the
+   range, not a list to pick from.
+4. Write the `reason` with the words of the game it comes from. "It is the default", "it is
+   consistent" or "it is common in the genre" is not a reason. When the game says nothing about
+   it, go back to the seed; do not take the first option.
+
+When the card is shown to the person, build its options from step 2 and recommend the one the game
+asks for, with that reason. "You decide" gets the same answer.
 
 ## Defaults
 
@@ -125,6 +145,7 @@ This skill (`decision-cards`) is the format. Its own choice is how many cards to
 | Cards about engine versions or formats | Asking what the skill should decide | Decide, say what you chose in one line |
 | The same question asked twice | Decision not recorded | Read `.forjia/decisions.json` before every card |
 | A card appears in the middle of a one-shot run | Guided habit | After the kickoff, decide, record with `"auto": true`, continue |
+| Every game ends up with the same look or sound | A *Taste* row was answered with its first option | Follow [Taste](#taste): the reason quotes the game |
 | Four options that barely differ | Padding | Drop to two or three real choices |
 | Work stops while waiting for an answer | Card asked too early | Ask only when the choice is needed; continue other work meanwhile |
 | No free option because "the tool adds one" | The tool did not | Add the "Other" line yourself unless it is visible |

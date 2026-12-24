@@ -46,10 +46,13 @@ One-shot or phased run: ask none; take the option the art direction or the style
 else the recommended one, and record it with `"auto": true`. Any look at captures that waits on the
 person goes to a fresh reviewer agent (autonomy contract in `game-orchestrator`).
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What should the water look like? | Matching the art style: toon bands and drawn foam, or realistic with reflections / Simple and clean: flat colour with a soft gradient and shoreline foam / Detailed and realistic everywhere | *Always*, before step 2 |
-| How rough is it? | Calm with gentle swell / Choppy, changing with weather or story / Still, like a pond or puddle | Before step 3 |
+| What should the water look like? | Matching the art style: toon bands and drawn foam, or realistic with reflections / Simple and clean: flat colour with a soft gradient and shoreline foam / Detailed and realistic everywhere | *Taste.* *Always*, before step 2 |
+| How rough is it? | Calm with gentle swell / Choppy, changing with weather or story / Still, like a pond or puddle | *Taste.* Before step 3 |
 | Can the player go in? | No, it is scenery / Yes, swimming or boats, so waves move objects / Yes, and underwater areas | Before step 3 |
 
 ## Workflow
@@ -129,7 +132,7 @@ person goes to a fresh reviewer agent (autonomy contract in `game-orchestrator`)
 
 ## Resources
 
-- `assets/waves.json`: a calm harbour wave set to start from.
+- `assets/waves.json`: a calm wave set to start from.
 - `scripts/gerstner_check.py`: run after any change to the waves; prints speeds and periods.
 - `references/water-recipes.md`: read when writing the shader: Gerstner vertex code with
   normals, the surface fragment with depth, fresnel and foam, a Godot version and toon water.

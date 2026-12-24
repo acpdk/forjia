@@ -27,7 +27,7 @@ player give up?") instead of a general "is this fun?".
 
 | Trade-off | Example |
 |---|---|
-| now vs. later | spend oil now or save it for the next room |
+| now vs. later | spend the potion now or save it for the next room |
 | safe vs. risky | take the lit path or the shortcut through the dark |
 | power vs. speed | heavy attack with a long windup or a fast jab |
 | breadth vs. depth | upgrade three towers a little or one a lot |

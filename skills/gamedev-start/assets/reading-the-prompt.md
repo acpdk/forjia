@@ -1,7 +1,7 @@
 # Reading the opening prompt
 
 Contents: why, the six readings, the card plan, how to ask, when the person's ask
-works against their goal, worked examples, the record.
+works against their goal, four kinds of message, the record.
 
 Most people do not write a good first prompt. They write three words ("make me a zombie
 game"), they leave out what matters most to them, and they ask for things that work against
@@ -126,31 +126,14 @@ and give the trade-off in one sentence.
 Never turn this into a refusal: the person may keep their ask after reading the trade-off, and
 then you build it as well as it can be built and report the gap honestly.
 
-## Worked examples
+## Four kinds of message
 
-**"hazme un juego"** (make me a game). Said: a game, so a full game. Implied: nothing else. First
-prompt: the seed, alone. Then the idea card, with
-PC or mobile with the weakest machine, "you decide the rest". Next prompt, built from the idea
-they picked: size, look, the content card, engine and tools. If they pick "you decide the rest",
-the rest is `delegated`.
-
-**"a cozy game about my grandmother's bakery, for my phone"**. Said: device mobile, seed
-"my grandmother's bakery". Implied (high): cozy tone, no harsh fail state, no combat, portrait one
-hand, short sessions, their phone as the weakest machine. Ask: which moment of
-the bakery they would tell a friend about, then the idea card, then what the idea leaves open
-(story with a short intro and ending, or none; languages), engine and tools.
-
-**"Quiero un shooter 3D tipo Doom para jugar con mis amigos online, AAA"** on a laptop with
-integrated graphics. Said: 3D, shooter, online multiplayer, AAA. Implied (high): fast arena
-FPS feel, PC, combat and enemies. Conflict: AAA on this computer; online raises the size. Ask: the
-seed, the AAA look card with "a stylised look that runs well here" recommended, online or local
-co-op with the cost of online in one sentence, the weakest machine among those friends; then
-whether it has a story, engine and tools.
-
-**"a jam game about a lost dog, with a story, no music"**. Said: jam size, a story, no music.
-Record "no music" as said and build it silent. Ask what is open: how the story is told (a short
-intro and ending is recommended at any size, longer cinematics, or none), device, the look, engine
-and tools.
+| The message | Said | Implied (high) | Ask |
+|---|---|---|---|
+| Only "make me a game", in any language | a game, so a full game | nothing else | First prompt: the seed, alone. Then the idea card, with PC or mobile, the weakest machine and "you decide the rest". Next, built from the idea they picked: size, look, the content card, engine and tools. After "you decide the rest", the rest is `delegated` |
+| A tone, a subject of their own and a device | the device; the subject is the seed | what the tone excludes (a cozy game has no harsh fail state and no combat); on a phone: portrait, one hand, short sessions, their phone as the weakest machine | Which moment of that subject they would tell a friend about, then the idea card, then what the idea leaves open (story or none, languages), engine and tools |
+| A named game, friends online and "AAA", on a computer with integrated graphics | dimensions, genre, online, AAA | the feel of the named game, PC, combat and enemies | Conflict: AAA on this computer, and online raises the size. The seed; the AAA look card with a stylised look that runs well here recommended; online or local co-op with the cost of online in one sentence; the weakest machine among the friends; then story, engine and tools |
+| A size, a subject, a story and "no music" | all four; record "no music" as said and build it silent | nothing else | How the story is told (a short intro and ending is recommended at any size, longer cinematics, or none), device, look, engine and tools |
 
 ## The record
 

@@ -44,10 +44,13 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What should the surfaces look like? | Follow the game's art style (keeps everything consistent) / Realistic, from free CC0 scans (Poly Haven, ambientCG) / Stylised, made in Material Maker | *Always*, before step 2, when the art style does not decide it |
-| New or weathered? | Lightly weathered (lived-in) / Clean and new / Heavily aged, with rust, cracks and dirt | Before step 3; show a tiled preview of each when cheap |
+| What should the surfaces look like? | Follow the game's art style (keeps everything consistent) / Realistic, from free CC0 scans (Poly Haven, ambientCG) / Stylised, made in Material Maker | *Taste.* *Always*, before step 2, when the art style does not decide it |
+| New or weathered? | Lightly weathered (lived-in) / Clean and new / Heavily aged, with rust, cracks and dirt | *Taste.* Before step 3; show a tiled preview of each when cheap |
 | How sharp should surface textures be? | 2048 px for hero surfaces, 1024 common, 512 small or distant (balanced) / 1024 px for everything (smaller download, softer up close) / 2048 px for everything (sharpest, more memory) | Before step 5, when the asset plan gives no size |
 | How many versions of each material? | One per material, plus variants only where repeats show / Several variants per material (hides repetition, more files to review) | Before step 4 |
 

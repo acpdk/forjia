@@ -1,0 +1,19 @@
+{
+  "_about": "World graph for a small metroidvania. Copy to docs/world-graph.json; checked by scripts/gate_check.py.",
+  "start": "hub",
+  "end": "throne",
+  "rooms": ["hub", "caves-1", "caves-2", "pit", "tower-1", "tower-2", "garden", "vault", "throne"],
+  "connections": [
+    {"from": "hub", "to": "caves-1"},
+    {"from": "caves-1", "to": "caves-2"},
+    {"from": "caves-2", "to": "pit", "one_way": true},
+    {"from": "pit", "to": "hub", "requires": [], "note": "elevator shortcut back to the hub"},
+    {"from": "hub", "to": "tower-1", "requires": ["double-jump"]},
+    {"from": "tower-1", "to": "tower-2"},
+    {"from": "hub", "to": "garden", "requires": ["dash"]},
+    {"from": "garden", "to": "vault", "requires": ["bomb"]},
+    {"from": "vault", "to": "throne"}
+  ],
+  "pickups": {"caves-2": "double-jump", "tower-2": "dash", "garden": "bomb"},
+  "saves": ["hub", "tower-2"]
+}

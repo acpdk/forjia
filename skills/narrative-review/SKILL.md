@@ -122,7 +122,7 @@ bot run stands in for the person.
 - **`play` finds no line events** → the harness does not log lines → add the `line` event to the
   bridge (`playthrough-bot`).
 - **Open-world idle fails the objective check** → free roaming has no objective → give it one
-  ("Explore the valley") so the player always knows a next step.
+  ("Explore <the area>") so the player always knows a next step.
 - **Flags in a language other than English are missed** → the patterns are English → the
   reviewer reads for the same faults in that language.
 

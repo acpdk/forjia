@@ -39,12 +39,15 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How much should the player's choices change the story? | the route: paths split and meet again at key moments (branch and bottleneck; affordable for a first game) / flavour: one story, choices colour lines and the hero's character (gauntlet; cheapest) / the world and the ending: big lasting changes (quest or open map; needs a lot of content) | *Always*, before step 2 |
-| Should players replay to see other branches? | no, one playthrough shows most of the story / yes, replaying to find what they missed is part of the fun (more scenes go unseen per run) | *Always*, before step 2 |
-| In what order does the player meet the story? | in order, chapter by chapter / one big early choice sets their route, like *Katawa Shoujo* (sorting hat) / in repeating loops that open new options each lap (loop and grow) / in any order as they explore (floating modules; highest writing cost) | before step 2, when the genre is roguelike, open world, sandbox or route-based |
-| How often should the player choose? | at most scenes, 2–3 options each / only at a few key moments (cheaper to write) / almost every line (costly; most must be flavour) | before step 3 |
+| How much should the player's choices change the story? | the route: paths split and meet again at key moments (branch and bottleneck; affordable for a first game) / flavour: one story, choices colour lines and the hero's character (gauntlet; cheapest) / the world and the ending: big lasting changes (quest or open map; needs a lot of content) | *Taste.* *Always*, before step 2 |
+| Should players replay to see other branches? | no, one playthrough shows most of the story / yes, replaying to find what they missed is part of the fun (more scenes go unseen per run) | *Taste.* *Always*, before step 2 |
+| In what order does the player meet the story? | in order, chapter by chapter / one big early choice sets their route, like *Katawa Shoujo* (sorting hat) / in repeating loops that open new options each lap (loop and grow) / in any order as they explore (floating modules; highest writing cost) | *Taste.* before step 2, when the genre is roguelike, open world, sandbox or route-based |
+| How often should the player choose? | at most scenes, 2–3 options each / only at a few key moments (cheaper to write) / almost every line (costly; most must be flavour) | *Taste.* before step 3 |
 | The story needs more scenes than the budget. What do we do? | make branches meet sooner (keeps every choice, fewer scenes) / cut one branch / give the story more time or budget | at step 4, when the node count is over the budget |
 
 ## Workflow

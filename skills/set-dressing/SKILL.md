@@ -43,16 +43,19 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 style bible or the style family implies, else the recommended one, and record it with `"auto":
 true`.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How full should the places be? | Lived in: groups of things with quiet space between / Sparse: a few telling objects / Packed: crowded and rich | *Always*, before step 2 |
-| How worn should this world look? | Used: marks where hands, feet and rain reach / New and clean / Ruined | Before step 4 |
+| How full should the places be? | Lived in: groups of things with quiet space between / Sparse: a few telling objects / Packed: crowded and rich | *Taste.* *Always*, before step 2 |
+| How worn should this world look? | Used: marks where hands, feet and rain reach / New and clean / Ruined | *Taste.* Before step 4 |
 
 ## Workflow
 
 1. **Write the place's story** in three facts: `who` uses it and for what, what `happened` lately,
-   what is true `now`. Facts, not moods: "she covered half the delivery and ran inside", not "a
-   mysterious alley". Every object below must come from one of them.
+   what is true `now`. Facts, not moods: "<who> did <what> and left <this> behind", not "a
+   mysterious <place>". Every object below must come from one of them.
    Trees, grass, flowers, rocks, road and markers are the land, not the dressing: a place that
    has only those is still empty.
 2. **List groups, not objects.** A group is what one person left in one spot for one reason (`why`).

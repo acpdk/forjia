@@ -1,7 +1,0 @@
-{"name": "icon_key", "about": "Old key icon.", "size": [24, 24], "pivot": [12, 23],
- "palette": {"gold": "#e0a93a"},
- "parts": [
-  {"note": "ring", "shape": "limb", "colour": "gold", "group": "key", "path": [[-3, 20, 1.5], [-6.5, 19, 1.5], [-8, 15.6, 1.5], [-6.4, 12.4, 1.5], [-3, 11.4, 1.5], [0, 13.2, 1.5], [0.8, 16.4, 1.5], [-0.6, 19, 1.5], [-3, 20, 1.5]]},
-  {"note": "shaft", "shape": "limb", "colour": "gold", "group": "key", "path": [[-0.5, 13, 1.4], [8.5, 4, 1.4]]},
-  {"note": "teeth", "shape": "limb", "colour": "gold", "group": "key", "path": [[7.6, 4.6, 1.2], [4.6, 1.9, 1.2]]},
-  {"note": "tooth", "shape": "limb", "colour": "gold", "group": "key", "path": [[4.6, 7.8, 1.2], [2.2, 5.4, 1.2]]}]}

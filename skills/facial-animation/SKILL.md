@@ -45,9 +45,12 @@ style or the scope implies, else the recommended one, and record it with `"auto"
 watch-through of a scene that waits on the person goes to a fresh reviewer agent, which checks the
 captures and the lip-sync report (autonomy contract in `game-orchestrator`).
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How expressive should faces be? | Readable and stylised: clear, slightly exaggerated / Subtle and realistic / Iconic: few shapes, like a mascot | *Always*, before step 1 |
+| How expressive should faces be? | Readable and stylised: clear, slightly exaggerated / Subtle and realistic / Iconic: few shapes, like a mascot | *Taste.* *Always*, before step 1 |
 | How detailed should lip sync be? | Automatic lip sync for all lines, hand polish for key scenes / Simple open-close mouth / Full hand animation for every line (costly) | *Always*, before step 3 |
 | Which lines get close-up acting? | Story-critical scenes only / All cutscenes / Every line, including in-game barks | Before step 6, at indie and up |
 

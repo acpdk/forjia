@@ -515,11 +515,12 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_art_2d_scenes.py::test_a_long_stone_wall_does_not_repeat
 - Not tested: whether a scene looks good, the PNG files a browser makes from the SVG, and the import of the layers in an engine (D55)
 
-## G47. Low poly, toon, voxel, papercraft, watercolour, hand-painted and anime games have a worked scene and a kit without downloads to prove their style before the asset set is made
+## G47. Low poly, toon, voxel, papercraft, watercolour, hand-painted and anime games have a kit without downloads, and how to wire it, to prove their style before the asset set is made
 
 - Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_the_kit_parses
 - Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_every_import_exists
 - Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_the_skill_leads_to_the_kit
+- Test: tests/skills/test_art_style_profiles_stylized_scenes.py::test_the_wiring_uses_only_what_the_kit_exports
 - Not tested: the picture, its speed on a real graphics card, and any engine but three.js (D56)
 
 ## G48. A shot solved by `game-math` hits a target that moves at constant speed, with or without gravity, at any tick rate, and a shot that cannot reach says so
@@ -725,7 +726,9 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_blank_templates.py::test_an_unfilled_template_never_passes
 - Test: tests/test_docs.py::test_the_number_of_skills_is_the_real_one
 - Test: tests/test_docs.py::test_every_link_to_a_section_finds_it
-- Not tested: the before-and-after lines written for a lesson (D71)
+- Test: tests/skills/test_blank_templates.py::test_the_after_of_a_lesson_is_a_shipped_game_with_its_source
+- Test: tests/skills/test_blank_templates.py::test_a_base_of_the_art_skills_decides_no_design
+- Not tested: whether the page behind each example is right (D71)
 
 ## G69. A three.js game that changes level frees what the last level kept on the graphics card
 
@@ -737,7 +740,14 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_engines.py::test_a_godot_build_is_judged_by_its_own_artifact
 - Not tested: Unity and Unreal against a real editor (D2)
 
-## G71. A browser game is played on the screen of its device profile, and a phone game with a finger: taps and drags are real input at the place where the target is drawn, and a target that is not on the screen fails the run with its reason
+## G71. A decision of taste has no recommended option in our skills, and a worker's decision needs its reason
+
+- Test: tests/skills/test_taste_rows.py::test_a_row_of_taste_recommends_nothing
+- Test: tests/skills/test_taste_rows.py::test_a_question_of_style_is_marked_as_taste
+- Test: tests/skills/test_task_gate.py::test_a_false_or_incomplete_report_is_refused
+- Not tested: whether the reason really comes from the game (D71)
+
+## G72. A browser game is played on the screen of its device profile, and a phone game with a finger: taps and drags are real input at the place where the target is drawn, and a target that is not on the screen fails the run with its reason
 
 - Test: tests/test_play_touch.py::test_a_browser_game_opens_on_the_screen_of_its_profile
 - Test: tests/test_play_touch.py::test_a_profile_the_game_does_not_declare_is_refused
@@ -750,48 +760,48 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play_touch.py::test_random_and_single_play_a_game_that_is_only_touched
 - Not tested: two fingers at once, the other engines and a real phone (D73)
 
-## G72. Whoever makes a key choice never judges it: the check refuses a judge who is the author, and the plan closes `soul-bible` only after another agent compared each choice with obvious options it wrote itself
+## G73. Whoever makes a key choice never judges it: the check refuses a judge who is the author, and the plan closes `soul-bible` only after another agent compared each choice with obvious options it wrote itself
 
 - Test: tests/skills/test_game_soul_check_soul.py::test_the_author_of_a_choice_never_judges_it
 - Test: tests/skills/test_game_soul_check_soul.py::test_the_worker_passes_its_own_check_before_the_judge
 - Test: tests/skills/test_task_gate.py::test_the_worker_of_the_bible_never_waits_for_its_judge
 - Not tested: that the two names are two agents, and that the judge wrote its options before it read the choices (D67)
 
-## G73. The flow and the task gate do not refuse or blame a running worker for what the plan gives it or another running worker
+## G74. The flow and the task gate do not refuse or blame a running worker for what the plan gives it or another running worker
 
 - Test: tests/test_flow.py::test_the_setup_task_writes_its_project_files_during_the_design
 - Test: tests/skills/test_task_gate.py::test_the_files_of_a_running_task_and_the_installed_skills_are_no_strangers
 
-## G74. game.yaml accepts every style family that has a profile, and no other
+## G75. game.yaml accepts every style family that has a profile, and no other
 
 - Test: tests/test_project.py::test_the_style_families_are_the_ones_with_a_profile
 
-## G75. The folders a plan gives each task are read by the three.js runtime: a feature keeps its scenes, scripts and media in its own folder of src/, and the files that join the features have an owner that is not the setup task
+## G76. The folders a plan gives each task are read by the three.js runtime: a feature keeps its scenes, scripts and media in its own folder of src/, and the files that join the features have an owner that is not the setup task
 
 - Test: tests/test_threejs.py::test_every_feature_folder_keeps_its_own_scenes_scripts_and_media
 - Test: tests/test_threejs.py::test_a_script_of_a_feature_folder_is_attached_by_its_path
 - Test: tests/skills/test_plan_fits_together.py::test_code_and_settings_live_where_each_engine_keeps_them
 - Not tested: in CI, the Vite build and the browser that read those folders, run by hand (D16)
 
-## G76. A portrait three.js scene keeps its width on every phone
+## G77. A portrait three.js scene keeps its width on every phone
 
 - Test: tests/test_threejs.py::test_a_portrait_scene_keeps_its_width_on_any_phone
 
-## G77. Git keeps the plan, the decisions and the reports of a game, and never what a command makes again; a binary file of any engine is never converted as text
+## G78. Git keeps the plan, the decisions and the reports of a game, and never what a command makes again; a binary file of any engine is never converted as text
 
 - Test: tests/test_threejs.py::test_a_new_project_commits_its_plan_and_not_what_a_command_makes_again
 - Test: tests/test_env_setup.py::test_a_binary_file_is_never_text_whatever_the_order_of_the_rules
 
-## G78. `forjia setup plan` asks for nothing that is already there or that the game does not use, and a browser of another version of Playwright opens the game
+## G79. `forjia setup plan` asks for nothing that is already there or that the game does not use, and a browser of another version of Playwright opens the game
 
 - Test: tests/test_env_setup.py::test_the_plan_lists_nothing_already_done_or_not_needed
 - Test: tests/test_env_setup.py::test_a_chromium_of_another_playwright_is_found
 - Test: tests/test_threejs.py::test_another_chromium_is_used_when_playwright_misses_its_own
 
-## G79. A capture that was not checked for being blank says so
+## G80. A capture that was not checked for being blank says so
 
 - Test: tests/test_threejs.py::test_a_capture_nobody_could_check_says_so
 
-## G80. The three.js skill teaches only asset names that the naming check accepts
+## G81. The three.js skill teaches only asset names that the naming check accepts
 
 - Test: tests/skills/test_skill_asset_conventions.py::test_the_default_engine_teaches_names_the_checker_accepts

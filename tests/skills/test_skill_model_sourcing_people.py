@@ -264,7 +264,13 @@ def test_bad_person_specs_are_refused(tmp_path, spec, words):
 @needs_close
 def test_a_close_person_is_painted_shaded_and_blinks(tmp_path):
     out = tmp_path / "a.glb"
-    code, data = run("human_model.py", "build", SKILL / "assets/people/patient.json", "--out", out,
+    spec = tmp_path / "a.json"  # an outfit with cloth, long hair, marks and an expression
+    spec.write_text(json.dumps({
+        "male": 0, "age": 34, "hair": "long01", "outfit": "wdg_mycenaean_tunic", "brows": False,
+        "skin_marks": {"sockets": 1, "blood": 0.8}, "cloth": {"torn": 0.8, "loose": 1},
+        "hair_style": {"veil": 0.4, "count": 750}, "faces": {"shout": {"mouth-open": 1}}}),
+        encoding="utf-8")
+    code, data = run("human_model.py", "build", spec, "--out", out,
                      "--clips", "idle", "--detail", 512)
     assert code == 0, data
     assert gltf_problems(gltf.analyse(out), LIMITS) == []
@@ -273,7 +279,7 @@ def test_a_close_person_is_painted_shaded_and_blinks(tmp_path):
     for name in ("face", "skin", "hair", "wdg_mycenaean_tunic"):
         assert "normalTexture" in looks[name] and "occlusionTexture" in looks[name], name
     body, face = doc["meshes"]
-    assert face["extras"]["targetNames"] == ["blink", "talk", "scream"]
+    assert face["extras"]["targetNames"] == ["blink", "talk", "shout"]
     assert all(len(p["targets"]) == 3 for p in face["primitives"])
     lids = doc["accessors"][face["primitives"][-1]["targets"][0]["POSITION"]]
     assert 0.002 < max(abs(v) for v in lids["min"] + lids["max"]) < 0.03  # metres a lid moves

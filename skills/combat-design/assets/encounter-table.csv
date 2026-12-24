@@ -1,6 +1,6 @@
 encounter,order,enemies,max_attackers,intensity
-gate,1,grunt*2,2,2
-yard,2,grunt*2;archer*1,2,4
-bridge,3,grunt*3;archer*2,2,6
-rest_camp,4,,,1
-keep,5,brute*1;grunt*2;archer*1,2,8
+encounter_1,1,enemy_light*2,2,2
+encounter_2,2,enemy_light*2;enemy_ranged*1,2,4
+encounter_3,3,enemy_light*3;enemy_ranged*2,2,6
+rest,4,,,1
+encounter_4,5,enemy_heavy*1;enemy_light*2;enemy_ranged*1,2,8

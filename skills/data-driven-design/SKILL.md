@@ -50,7 +50,7 @@ record it with `"auto": true`, and run the lint in CI instead of a person's revi
 
 1. **Inventory**: list tables (units, weapons, items, abilities, loot, levels, dialogue lines)
    and which code reads them; one table per kind of thing.
-2. **Ids**: every row gets a stable string id (`weapon.longbow`), never an index; renames keep
+2. **Ids**: every row gets a stable string id (`<table>.<name>`), never an index; renames keep
    the id.
 3. **Schema**: write `data/schema.json` from `assets/schema.json`: per table the file, key,
    fields with type (string, number, integer, bool, list, ref), required, min, max, enum,
@@ -108,8 +108,8 @@ record it with `"auto": true`, and run the lint in CI instead of a person's revi
 
 ## Resources
 
-- `assets/schema.json`: example schema for two tables.
-- `assets/data/`: example tables that pass the lint.
+- `assets/schema.json`: blank schema for two tables.
+- `assets/data/`: blank tables in the shape of the schema.
 - `scripts/data_lint.py`: types, required fields, ranges, enums, unique ids and references;
   run in CI and on hot reload.
 - `references/data-pipelines.md`: read when building spreadsheet exports, engine importers or

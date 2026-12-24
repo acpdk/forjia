@@ -24,7 +24,7 @@ compression · garbage and unloading after loads · storage and DirectStorage.
 Threaded loading with `ResourceLoader`:
 
 ```gdscript
-const LEVEL := "res://levels/harbor.tscn"
+const LEVEL := "res://levels/level_01.tscn"
 
 func start_loading() -> void:
     ResourceLoader.load_threaded_request(LEVEL)

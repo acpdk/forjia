@@ -51,11 +51,14 @@ implies, else the recommended one, and record it with `"auto": true`. Any look a
 that waits on the person goes to a fresh reviewer agent instead (autonomy contract in
 `game-orchestrator`).
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What final look? | Natural: true to the palette, gentle contrast / Filmic: richer contrast, tinted shadows and highlights / Stylised: strong tint or a reduced palette that defines the game | *Always*, before step 2 |
-| How much lens character? | Subtle: light bloom and vignette only / Cinematic: plus grain and lens effects, all switchable / Clean: no lens effects | Before step 6 |
-| Should the grade change with the story? | Yes, per act or area as in the colour script / One grade for the whole game | Before step 4, when the colour script has several rows |
+| What final look? | Natural: true to the palette, gentle contrast / Filmic: richer contrast, tinted shadows and highlights / Stylised: strong tint or a reduced palette that defines the game | *Taste.* *Always*, before step 2 |
+| How much lens character? | Subtle: light bloom and vignette only / Cinematic: plus grain and lens effects, all switchable / Clean: no lens effects | *Taste.* Before step 6 |
+| Should the grade change with the story? | Yes, per act or area as in the colour script / One grade for the whole game | *Taste.* Before step 4, when the colour script has several rows |
 
 ## Workflow
 

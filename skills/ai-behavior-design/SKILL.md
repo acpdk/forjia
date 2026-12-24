@@ -42,12 +42,15 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How should enemies feel to the player? | fair duellists: readable, they announce what they do / overwhelming: many and relentless, survival is the win / prey: the player is the hunter | *Always*, before step 1 |
-| Can the player sneak past enemies? | yes, enemies notice gradually and the player sees it coming / no, enemies always know where the player is (pure action) / sneaking is the main way to play, like *Mark of the Ninja* | before step 2 |
-| How do enemies fight as a group? | a few attack at a time while others flank or wait / each fights alone (simplest) / coordinated squads that call out plans ("flanking left!") | before step 6 |
-| How much should a companion help? | supports: helps a little, never steals the win or blocks the way / fights alongside as an equal / no companions | before step 1, when the game has companions |
+| How should enemies feel to the player? | fair duellists: readable, they announce what they do / overwhelming: many and relentless, survival is the win / prey: the player is the hunter | *Taste.* *Always*, before step 1 |
+| Can the player sneak past enemies? | yes, enemies notice gradually and the player sees it coming / no, enemies always know where the player is (pure action) / sneaking is the main way to play, like *Mark of the Ninja* | *Taste.* before step 2 |
+| How do enemies fight as a group? | a few attack at a time while others flank or wait / each fights alone (simplest) / coordinated squads that call out plans | *Taste.* before step 6 |
+| How much should a companion help? | supports: helps a little, never steals the win or blocks the way / fights alongside as an equal / no companions | *Taste.* before step 1, when the game has companions |
 
 ## Workflow
 
@@ -66,7 +69,7 @@ bot run stands in for the person.
    checker can enforce them for AI-driven attacks.
 6. **Design the group** from the group card: roles (melee, ranged, support, leader), attack tokens
    (how many may attack at once), what the others do while waiting (flank, reposition, taunt,
-   cover), and barks that announce group intent ("flanking left!").
+   cover), and barks that announce group intent.
 7. **Write the spec** from [the template](assets/ai-spec.json) to `docs/ai/ai-spec.json` (all
    archetypes of the game, plus the group rules) and run
    `python scripts/check_ai_spec.py docs/ai/ai-spec.json`.

@@ -43,9 +43,12 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the re
 record it with `"auto": true`, and let scripted bot matches in training mode stand in for the
 person's play tests in step 9.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How are special moves entered? | Simple buttons plus a direction, motion inputs optional for a small bonus (easy to start) / Classic motion inputs (quarter circles, charge) / One-button specials, auto combos (party) | *Always*, at step 5 |
+| How are special moves entered? | Simple buttons plus a direction, motion inputs optional for a small bonus (easy to start) / Classic motion inputs (quarter circles, charge) / One-button specials, auto combos (party) | *Taste.* *Always*, at step 5 |
 
 ## Workflow
 
@@ -117,7 +120,7 @@ person's play tests in step 9.
 
 ## Resources
 
-- `assets/moves.json`: example move list for one character.
+- `assets/moves.json`: blank move list for one character.
 - `scripts/frame_advantage.py`: advantage on hit and block, punishable moves, true
   blockstrings and infinite loops; run after every frame data change.
 - `references/fighting-recipes.md`: read when writing the input parser, hitbox data, combo

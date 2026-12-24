@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Make animated pixel-art characters, creatures and icons from a JSON list of parts and bones.
 
-  python sprite_kit.py list                                   ready recipes, shapes and rigs
-  python sprite_kit.py recipe hero --out art-source/hero.kit.json
+  python sprite_kit.py list                                   neutral bases, shapes and rigs
+  python sprite_kit.py recipe biped --out art-source/hero.kit.json
   python sprite_kit.py build art-source/hero.kit.json --out art/sprites/hero \
       --palette docs/style-bible.md --preview hero-preview.png
   python sprite_kit.py build art-source/hero.kit.json --out art/sprites/hero --grid hero.json
@@ -13,7 +13,7 @@ keeps the same colours, size and pivot. build writes one PNG per frame, a sheet 
 (frame rectangles, clips with frame numbers, speed and loop, the pivot) and, with --grid, the
 frames as a pixel_sprite.py spec: text grids to retouch by hand, pixel by pixel.
 
-Start from the nearest recipe, change its parts and colours to the game's own design, build,
+Start from the base of the rig, draw the game's own design in place of its grey masses, build,
 look at --preview, repeat. The spec format is in references/sprite-kit-spec.md.
 Prints one JSON object. --dry-run writes nothing. Exit codes: 0 ok, 1 a check failed (nothing
 written), 2 bad input. Python 3.10+, standard library only.
@@ -536,11 +536,11 @@ def parser() -> argparse.ArgumentParser:
     make.add_argument("--preview", help="also write the sheet enlarged, to look at")
     make.add_argument("--zoom", type=int, default=4)
     make.add_argument("--dry-run", action="store_true")
-    copy = sub.add_parser("recipe", help="copy a ready spec to start from")
+    copy = sub.add_parser("recipe", help="copy the neutral base of a rig, with no design")
     copy.add_argument("recipe")
     copy.add_argument("--out", required=True)
     copy.add_argument("--force", action="store_true", help="overwrite --out")
-    sub.add_parser("list", help="recipes, shapes and rigs")
+    sub.add_parser("list", help="bases, shapes and rigs")
     return p
 
 
@@ -554,7 +554,7 @@ def main(argv: list[str] | None = None) -> int:
             summary = f"{len(data['recipes'])} recipes."
         elif args.command == "recipe":
             data = copy_recipe(args)
-            summary = f"Wrote {args.out}; change it to the game's design, then build it."
+            summary = f"Wrote {args.out}; draw the game's own design on it, then build it."
         else:
             if not 1 <= args.zoom <= 16:
                 raise InputError("--zoom must be 1 to 16")

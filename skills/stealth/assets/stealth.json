@@ -1,5 +1,5 @@
 {
-  "_about": "Perception numbers for museum guards in a stealth level. Copy to docs/stealth.json; checked by scripts/detection_check.py.",
+  "_about": "Perception numbers of one enemy type; starting values. Copy to docs/stealth.json; checked by scripts/detection_check.py.",
   "vision": {"range_m": 20, "fov_deg": 100, "peripheral_fov_deg": 170, "peripheral_factor": 0.25},
   "light": {"lit": 1.0, "dim": 0.45, "dark": 0.1},
   "stance": {"standing": 1.0, "crouching": 0.5, "prone": 0.25},

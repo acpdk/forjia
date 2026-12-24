@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[2] / "skills/economy-and-balancing"
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "craft"
 SCRIPT = SKILL / "scripts/simulate_economy.py"
 
 
@@ -16,7 +17,7 @@ def run(*args):
 
 
 def test_template_passes_and_slow_player_is_late():
-    path = SKILL / "assets/economy.json"
+    path = FIXTURES / "economy.json"
     code, out = run(path, "--json")
     assert code == 0, out
     assert json.loads(out)["data"]["bought_at_hour"]["iron sword"] == 2

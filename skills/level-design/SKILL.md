@@ -49,13 +49,16 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| What is this level for? | teach the new mechanic safely, then test it / a story moment the player remembers / a hard test of what they already know | *Always*, before step 1 |
-| What mood should this level have? | the mood that fits the game's pillars and story here, plus two contrasting ones (e.g. calm and wondrous / tense and dark / frantic) | *Always*, before step 1 |
-| How free is the player to roam? | one main path with optional side branches and shortcuts / a straight path (fastest to build and test) / an open area with several ways to the goal (more building and testing) | before step 3 |
-| How much should the level guide the player? | subtle hints (light, landmarks, leading lines), more only where testers get lost / clear signs and markers everywhere / almost none, finding the way is the challenge | before step 8 |
-| How intense should the level get? | rising in waves with rests before each peak / calm all the way (exploration or story) / constant pressure (short challenge levels) | before step 5 |
+| What is this level for? | teach the new mechanic safely, then test it / a story moment the player remembers / a hard test of what they already know | *Taste.* *Always*, before step 1 |
+| What mood should this level have? | the mood that fits the game's pillars and story here, plus two contrasting ones (e.g. calm and wondrous / tense and dark / frantic) | *Taste.* *Always*, before step 1 |
+| How free is the player to roam? | one main path with optional side branches and shortcuts / a straight path (fastest to build and test) / an open area with several ways to the goal (more building and testing) | *Taste.* before step 3 |
+| How much should the level guide the player? | subtle hints (light, landmarks, leading lines), more only where testers get lost / clear signs and markers everywhere / almost none, finding the way is the challenge | *Taste.* before step 8 |
+| How intense should the level get? | rising in waves with rests before each peak / calm all the way (exploration or story) / constant pressure (short challenge levels) | *Taste.* before step 5 |
 
 ## Workflow
 

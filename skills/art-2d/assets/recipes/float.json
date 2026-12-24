@@ -1,0 +1,10 @@
+{"name": "float",
+ "about": "One mass that hangs in the air. Plain masses on the right joints: the design is yours.",
+ "size": [36, 36],
+ "pivot": [17, 32],
+ "rig": "float",
+ "palette": {"main": "#8c8c94", "part": "#6e6e78", "mark": "#2a2a32"},
+ "bones": {"body": [0, 12]},
+ "parts": [
+  {"note": "mass", "shape": "ellipse", "bone": "body", "colour": "main", "at": [0, 12], "r": [8, 9]},
+  {"note": "where it looks", "shape": "pixels", "bone": "body", "at": [2, 14], "rows": [["mark:0", null, "mark:0"]], "z": 2}]}
