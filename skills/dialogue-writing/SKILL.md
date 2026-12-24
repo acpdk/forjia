@@ -58,15 +58,17 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 Keep this order. Style on an unfinished draft hides that the draft makes no sense.
 
 1. **Know what the player knows.** Settle the tone and recording cards; what the request, the bible or
-   a one-shot run answers is not asked. In `dialogue/`, fill a row of `assets/scenes.csv` per scene, in
-   order of play: `on_screen`, one neutral sentence for who is there and what just happened in play;
+   a one-shot run answers is not asked. In `dialogue/`, copy `assets/scenes.csv` and fill a row per scene
+   and per bark set, in order of play: `on_screen`, one neutral sentence of 160 characters at most for who
+   is there and what just happened in play (an ending shown without words is a row too);
    `known`, each person, place, thing and fact the lines use that the player has already seen, heard or
    done; `purpose`, what happens in the scene, said as you would to a friend. What the lines need and
    `known` lacks is introduced in the scene before anybody leans on it: a fact that is only in the story
    bible does not exist for the player. These notes, `meaning` and the answers of the voice sheets are in
    the game's language, because notes in English leave English in the lines; `context` is in English.
-2. **Say who wants what**, at the end of `purpose`: one plain sentence per speaker, what they want by the
-   end of this scene, and from whom. When you cannot say it, the scene is not ready to be written.
+2. **Say why each one talks**, at the end of `purpose`: one plain sentence per speaker. People who get on
+   and only keep each other company count: a scene needs no conflict, secret or deal. When you cannot say
+   it, the scene is not ready to be written.
 3. **Write the plain draft**, straight in the game's language. Never write or plan a line in English
    and translate it: its word order and its idioms come along. Write the whole exchange, every subject,
    verb and object in place, so that you see what each line says. Each line is there because of what was
@@ -108,8 +110,8 @@ Keep this order. Style on an unfinished draft hides that the draft makes no sens
     placeholders (`{player_name}`); gender and plural variants as separate lines when needed.
 11. **Fill and check the table** (`assets/line-table.csv`; ids `scene.part.number`, in order of play,
     `kind` `line`, `choice` or `bark`, `speaker` a character's id and always `player` for the
-    protagonist, `name` the name on screen when it is not the id, `after` the line it replies to or, for
-    a callback, the choice of an earlier scene): `python scripts/check_lines.py lines.csv`.
+    protagonist, `name` the name on screen when it is not the id, `after` only for a line heard when one
+    choice was picked: that choice, of this scene or an earlier one): `python scripts/check_lines.py lines.csv`.
 12. **Cold read.** `python <skills>/narrative-review/scripts/narrative_review.py export dialogue/
     --writer <you>`, then a fresh agent that gets only that page says what it understood and what nobody
     would say aloud (`narrative-review`, steps 1 to 3). You never answer for it, and you rewrite what it
@@ -162,7 +164,7 @@ Faults models make by default, described so you can find them in your own lines:
   not the lines.
 - Correct lines nobody would say → the plain draft was left as it was written → step 6.
 - A polite deal of question and answer, everyone helpful in the same way → the want of one of them is
-  missing → let the one who does not want this talk show it in what they do with the questions.
+  missing → let each one's reason to talk show in what they do with the lines of the others.
 - A line leans on a person, a deal or an event nobody has shown → the writer read the bible → `known`
   is the only source; introduce it or drop it.
 - A closing phrase on every line → each line tries to be quoted → keep the one that costs the speaker
