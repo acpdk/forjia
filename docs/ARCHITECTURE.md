@@ -15,7 +15,7 @@ from a game-jam prototype to a AAA production run by milestones. How to use it, 
 user request
    │
    ▼
-gamedev-start (detect host, one kickoff round of questions, three.js unless another is asked for, write game.yaml)
+gamedev-start (detect host, one kickoff round of questions, recommend an engine: three.js only for prototypes, write game.yaml)
    │
    ├─► one shot (default) ──► .forjia/brief.json ──► game-orchestrator ──► role agents
    │                                                    (plan, batches,      (designer, programmer,

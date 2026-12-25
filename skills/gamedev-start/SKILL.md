@@ -4,7 +4,8 @@ description: >
   Starts a new game from nothing for a person who knows no game tools: detects the computer,
   reads the opening prompt however short, infers what the words settle and asks every
   doubt left, in one kickoff round (mode, reach, a personal seed, the idea,
-  2D or 3D, genre, style, size, device, content, what "done" means), recommends an engine, writes game.yaml and the brief, creates the project and hands
+  2D or 3D, genre, style, size, device, content, what "done" means), recommends an engine
+  (three.js for prototypes), writes game.yaml and the brief, creates the project and hands
   the run to game-orchestrator (one shot, or phased with key cards after each phase), or works
   step by step. Use for
   "I want to make a game", "make me a game", "which engine". Not for an existing project (use
@@ -90,7 +91,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | Where will people get it? | PC: their own OS + Windows / also a web browser / also Steam Deck; mobile: Android and iPhone / Android only; consoles later | *Always*, after the screens; store as `targets` |
 | Playing together | single-player / local co-op / online | *Always* |
 | Paid tools | only free and open / free to start, pay if it earns | When the engine choice depends on it |
-| Engine | the first two unblocked engines of `recommend_engine.py`, each with one reason and whether it is installed | Only when three.js is blocked (a console target) and the person named no engine; joined with the tools card. Otherwise it is three.js, read back on the start card |
+| Engine | the first two unblocked engines of `recommend_engine.py`, each with one reason, whether it is installed and the account it needs / Other: any engine they prefer, three.js included | For a full game, a demo or a tech demo when the person named no engine; joined with the tools card. A prototype uses three.js, read back on the start card |
 | Tools to install | install all now / only the essentials now / show me each one | *Always*, before any install; in one shot the answer is `allowed.install_tools` for the whole run |
 | Online asset services? | free sources with no account only (Poly Haven, ambientCG, Kenney) / also services that need your free key, set now as environment variables (Freesound: `FREESOUND_API_KEY`) / also paid generators for images, voices or music, within a budget you give | *Always* in one shot; `allowed.asset_keys` and `allowed.paid_tools`; keys are never written to any file |
 | AI-made sound? | no: free recordings and ForjIA's own generators, nothing to declare / yes: free AI models on this computer for realistic music, places and voices; several GB to download, and the store page must say it | Only when `audio_route.py` (`audio-sourcing`) returns an `offer` for the look, scope and computer; never for pixel or retro games; store as `allowed.ai_audio` |
@@ -130,18 +131,21 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    recommended option. Explain scope tiers with the table in the script, then confirm the tier.
    Record each answer in `.forjia/decisions.json` (`decision-cards`).
 4. **Recommend the engine.** Run
-   `python scripts/recommend_engine.py --env .forjia/env.json --dims 3d --scope indie --targets windows,linux --paid-ok yes --style low-poly`
-   (fill in their answers; add `--prefer ENGINE` when they named one). `--style` takes the look
-   card's family. three.js comes first in every new game unless the person named another engine or
-   a target blocks it, so with no engine named take it without a card and say so on the start card;
-   never offer the others unasked. A style never counts against an engine: the look
+   `python scripts/recommend_engine.py --env .forjia/env.json --dims 3d --scope indie --targets windows,linux --paid-ok yes --style low-poly --deliverable full-game`
+   (fill in their answers, the brief's `deliverable` included; add `--prefer ENGINE` when they
+   named one and `--knows ENGINE` when their words say they or their team already work in one).
+   `--style` takes the look card's family. three.js comes first only for a prototype: take it without
+   a card and say on the start card that the finished game would move to an engine. For every other
+   delivery the engines with an editor come first. A style never counts against an engine: the look
    asked for is the goal in all of them (`art-style-profiles`, engine-fidelity reference). It applies the criteria in
    [the engine matrix](assets/engine-matrix.md), reads the engines `env detect` found installed, and
-   returns a ranked list with reasons and blockers. When three.js is blocked and the person named no
+   returns a ranked list with reasons and blockers. When the person named no
    engine, ask the engine card: the first choice (recommended) and one alternative, one
    sentence each, saying "already installed" or "I would install it", plus "Other". Use the installed
-   version when the engine's skill supports it. Their named engine wins unless it is blocked on their OS; then
-   say why and offer the best alternative.
+   version when the engine's skill supports it. Their named engine wins unless it is blocked on their OS or by a target; then
+   say why and offer the best alternative. three.js named for a finished game is respected: say the
+   trade-off once, in one sentence, and build it there. When a prototype becomes the full game,
+   follow [from prototype to engine](references/prototype-to-engine.md).
 5. **Propose the tool chain.** Pick only the tools the game needs (see Defaults), and first the ones
    `env detect` found that do the job. Write a draft
    `game.yaml` with them, then run `forjia setup plan` to list missing tools with the exact
@@ -189,8 +193,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Decision | Default | Why |
 |---|---|---|
-| Engine for every new game, any scope, dims or look | three.js (r187 in 2026-12) through `engine-threejs`: web, desktop inside Electron, phones inside Capacitor | The project owner's rule. No editor or account; forjia drives, captures and checks every step itself |
-| Another engine | Only when the person names it, the project already uses it, or a console is a target; then the ranking orders Godot, Unity, Unreal and O3DE ([engine matrix](assets/engine-matrix.md)) | Their skills stay unloaded until then: read them with `skill_read` or `forjia skills path NAME` |
+| Engine of a prototype | three.js (r187 in 2026-12) through `engine-threejs` | The project owner's rule. No editor or account, so it is playable soonest |
+| Engine of a finished game (full game, demo, tech demo) | The first of `recommend_engine.py`: Godot for 2D and for 3D up to aa; Unreal for aaa 3D, or realistic 3D from aa, on a computer that runs it; the engine the team already works in on a close call ([engine matrix](assets/engine-matrix.md)) | The project owner's rule: finished games use an engine. The skills of these engines are not listed: read them with `skill_read` or `forjia skills path NAME` |
 | Device and screen when the person says "you decide" | PC, landscape, 1920x1080; mobile only when the pitch names phones or touch | 1920x1080 is the most common primary display in the Steam Hardware Survey |
 | Unreal or CryEngine on a machine without dedicated GPU or under 16 GB RAM | Deprioritised, with the reason given | common practice |
 | CryEngine | Only when the person asks for it; Windows only | Editor runs on Windows only |
@@ -211,7 +215,7 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
 
 | Scope | What changes |
 |---|---|
-| jam | Short interview: the pitch and the *Always* cards; skip references, paid tools and team. Engine: three.js unless they named another. Guided: hand to `game-jam` (it owns the deadline) after step 7. One shot: continue to step 11 like any scope. |
+| jam | Short interview: the pitch and the *Always* cards; skip references, paid tools and team. Engine: as any finished game, the ranking favours light engines. Guided: hand to `game-jam` (it owns the deadline) after step 7. One shot: continue to step 11 like any scope. |
 | indie | Full interview. Game sheet and asset list. Tests set up with the project. |
 | aa | Full interview plus team size and roles. Reference hardware written down. CI planned at start. Engine version pinned in its own commit. |
 | aaa | As aa, plus platform holders' developer programs named early and a reviewer agent checking the engine choice. In one shot the milestones are checkpoints of the same run, not pauses. |
@@ -282,13 +286,16 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
   confirm it explicitly and raise the scope tier by one if the team is small.
 - **Overwriting an existing `game.yaml`** → `project init` refuses without `--force` → read it,
   ask before replacing.
+- **A finished game started in three.js because it is quick to set up** → later it lacks the
+  editor, exporters and tools it needs → three.js is for prototypes; run the script with the real
+  `--deliverable`, and keep three.js only when the person chooses it.
 - **Engine choice from popularity alone** → use the criteria table; every reason must point to an
   answer, the OS or the hardware.
 
 ## Explain to the user
 
-"I will build it with three.js: it is free, needs no account, and I can open, play and fix the
-game myself while I make it. It runs in a browser and as a PC program. I wrote down your game's
+"I will build it with Godot: it is free, needs no account, and has the tools a finished game needs.
+I can open, play and fix the game myself while I make it. I wrote down your game's
 description and settings in a file called game.yaml so every later step follows the same plan.
 The empty project opens without errors; next we make the first playable piece."
 
@@ -299,6 +306,8 @@ The empty project opens without errors; next we make the first playable piece."
   message into a card plan, how to ask, and asks that work against the goal. Read at step 2.
 - [engine matrix](assets/engine-matrix.md): OS, hardware, target and cost criteria. Read at step 4
   and when the person asks why.
+- [from prototype to engine](references/prototype-to-engine.md): what a three.js prototype hands to
+  the finished game and what is rebuilt. Read when a prototype becomes the full game.
 - [answers format](references/answers-format.md): example answers file for `forjia project init`. Read at step 6.
 - `scripts/recommend_engine.py`: ranks engines from `env detect` plus answers. `--help`, `--json`; exit 0 ok, 1 no engine fits, 2 bad input.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.

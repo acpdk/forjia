@@ -1,8 +1,8 @@
 """Which skills belong to one engine, so the ones of an engine nobody asked for stay unloaded.
 
-three.js is the default engine, so its skills are always listed. The skills of the other engines
-stay in the source folder: `forjia skills path NAME` and the MCP tool `skill_read` reach them
-when the person asks for that engine or the project already uses it.
+three.js makes the quick prototypes, before a game has an engine, so its skills are always listed.
+The skills of the other engines stay in the source folder: `forjia skills path NAME` and the MCP
+tool `skill_read` reach them when a game uses that engine or the person asks for it.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ from collections.abc import Iterable
 
 from forjia.envelope import BadInput
 
-DEFAULT_ENGINE = "threejs"
+ALWAYS_LISTED = "threejs"
 ON_DEMAND = ("godot", "unity", "unreal", "o3de", "cryengine")
 
 
@@ -30,7 +30,7 @@ def parse(value: str | None) -> set[str] | None:
         return set(ON_DEMAND)
     if names == {"none"}:
         return set()
-    names.discard(DEFAULT_ENGINE)
+    names.discard(ALWAYS_LISTED)
     unknown = names - set(ON_DEMAND)
     if unknown:
         raise BadInput(f"Unknown engine {', '.join(sorted(unknown))}; use all, none or a comma "
