@@ -122,13 +122,13 @@ Next: [how to write your first message](docs/PROMPTS.md) and
 
 ## Engines and tools
 
-To try out an idea, ForjIA builds a quick **three.js** prototype that opens in your browser, with no
-editor or account. For the finished game it recommends an engine based on your game and your
+**three.js is the fastest way to try out an idea**: ForjIA builds a prototype that opens in your browser,
+with no editor or account. For the finished game it recommends an engine based on your game and your
 computer, and you choose.
 
 | Engine | Good for | Account | Tested so far |
 |---|---|---|---|
-| three.js | Prototypes | No | Run and capture tested by hand, not yet in CI |
+| three.js | Prototypes: the fastest option | No | Run and capture tested by hand, not yet in CI |
 | Godot 4 | 2D, and 3D up to a mid-size team's game | No | With the real engine, in CI on every change |
 | Unity 6 | You or your team already use it | Yes | In real use by the maintainer, on a par with Godot; not in CI |
 | Unreal Engine 5 | Very large or realistic 3D | Yes | In real use by the maintainer, on a par with Godot; not in CI |

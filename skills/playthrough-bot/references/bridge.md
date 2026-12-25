@@ -123,5 +123,5 @@ on a page that waits for one is repeated in real time before it is reported (`re
   scripted steps.
 - The Unity bridge presses keyboard keys through the Input System; games on the old Input
   Manager cannot be driven. The Unreal bridge injects Enhanced Input actions.
-- The Unity and Unreal bridges follow the vendors' documentation and have not been run against an
-  editor in CI (debt D31); Godot and browser runs are tested.
+- The Unity and Unreal bridges work in the maintainer's own use but no automatic test runs them (debt
+  D31); Godot and browser runs are tested in CI.
