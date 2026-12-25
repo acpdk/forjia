@@ -65,7 +65,7 @@ Last verified is upstream's own date in each skill's Version notes.
 | `physics-tuning` | craft | 2026-11-11 | adopted | renamed links |
 | `platformer` | genres | 2026-11-30 | adopted | ForjIA companions added, renamed links |
 | `procedural-gen` | craft | 2026-11-11 | adopted | ForjIA companions added |
-| `prototype-fast` | production | — | adopted | ForjIA companions added, renamed links |
+| `prototype-fast` | production | — | adopted | ForjIA companions added, renamed links; workflow step 2 says which engine to use |
 | `puzzle` | genres | 2026-11-11 | adopted | ForjIA companions added |
 | `roguelike` | genres | 2026-11-30 | adopted | ForjIA companions added; workflow step 2 decides first what wins a run |
 | `rpg` | genres | 2026-11-11 | adopted | ForjIA companions added, renamed links |

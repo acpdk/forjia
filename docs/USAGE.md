@@ -47,16 +47,22 @@ You can always name another one.
 
 | Your game | First choice | Why |
 |---|---|---|
-| Any new game | three.js | No editor or account; the agent opens, plays, captures and fixes the game itself. It ships to the web, to PC inside Electron and to phones inside Capacitor |
-| You name an engine, or the project already uses one | That engine | Unless it cannot run on your system; then you get the reason and the best alternative |
-| Consoles are a target | Godot, Unity or Unreal, whichever fits best | three.js cannot ship there; you choose on the engine card |
+| A prototype, to see if an idea works | three.js | No editor or account; it opens in a browser, so you try the idea soonest |
+| A finished game in 2D, or in 3D up to a mid-size team's | Godot | Free, light, no account, and ForjIA has run every operation with the real program |
+| A very large 3D game, or a realistic one from mid size up | Unreal | High-end light, geometry and world tools; it needs a dedicated graphics card and an Epic Games account |
+| You or your team already work in Unity or Unreal | Usually that engine | What you know is worth more than a small advantage of another engine |
+| You name an engine, or the project already uses one | That engine, three.js included | Unless it cannot run on your system or ship to your target; then you get the reason and the best alternative |
 
-To use another engine, say so in your first message: "make it in Godot". The skills of the other
-engines stay unloaded until then, so they take no room in the agent's memory
-([how](INSTALL.md#skills-of-other-engines)).
+For a finished game you choose on the engine card, between the two that fit best or any other. To skip
+the card, say it in your first message: "make it in Godot". The skills of an engine stay unloaded until
+a game uses it, so they take no room in the agent's memory ([how](INSTALL.md#skills-of-other-engines)).
 
-A very large open world is the weak spot of three.js: a browser limits how much memory a game can
-use. ForjIA loads such a world in pieces, or you can ask for Unreal.
+When a three.js prototype convinces you, ask for the full game. Its rules, numbers and art move to the
+engine you choose, and its code is written again there
+([how](../skills/gamedev-start/references/prototype-to-engine.md)).
+
+You can still choose three.js for a finished game: it ships to the web, to PC inside Electron and to
+phones inside Capacitor, not to consoles. A browser limits the memory of a very large world.
 
 The engine never lowers the look you ask for. Realistic, toon, pixel art or any other style is the
 same goal in all of them; ForjIA uses the best technique each engine has
