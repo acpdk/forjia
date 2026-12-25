@@ -1,0 +1,306 @@
+<!doctype html>
+<!-- The page of `forjia watch`. It asks /state for what the game's files say and draws it. All text
+     goes in through textContent. The words the person reads are in WORDS, per language. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ForjIA</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: dark;
+  --ground: #080b14; --plate: #111726; --line: #283044; --cold: #2b3448;
+  --text: #f4f2ed; --soft: #a9b3c7; --fire: #ff893f; --glow: #ffd08a; --steel: #8fa6c9;
+  --bad: #ff7a7a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--text);
+  font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1560px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 44px) 56px; }
+[hidden] { display: none !important; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+button, .play { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
+
+header { display: flex; gap: 16px 40px; align-items: flex-start; justify-content: space-between;
+  flex-wrap: wrap; }
+header > div { flex: 1 1 420px; }
+h1 { font-size: clamp(30px, 3.4vw, 46px); line-height: 1.08; font-weight: 750;
+  letter-spacing: -.025em; overflow-wrap: anywhere; }
+.pitch { color: var(--soft); max-width: 72ch; margin-top: 8px; }
+.live { margin-top: 10px; font-weight: 600; }
+.live.busy { color: var(--glow); }
+.live.lost { color: var(--bad); }
+.play { flex: none; background: var(--fire); color: #170a02; font-weight: 700; padding: 12px 26px;
+  border-radius: 8px; text-decoration: none; }
+.play:hover { background: #ffa365; }
+.command { flex: 0 1 460px; color: var(--soft); }
+code { display: block; margin-top: 6px; padding: 10px 12px; background: var(--plate);
+  color: var(--text); border-radius: 6px; font: 14px/1.45 ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere; user-select: all; }
+
+/* The bar: one ingot per task. Cold, then hot in the forge, then steel. */
+.bar { display: flex; gap: 14px; margin: 30px 0 34px; }
+.phase { min-width: 0; }
+.phase ul { display: flex; gap: 3px; }
+.phase li { flex: 1; height: 26px; min-width: 3px; background: var(--cold); border-radius: 3px; }
+.phase li.doing { background: var(--fire); animation: heat 2.4s ease-in-out infinite; }
+.phase li.review { background: var(--glow); }
+.phase li.done, .phase li.handoff { background: var(--steel); }
+.phase li.skipped { background: none; border: 1px solid var(--cold); }
+.phase li.failed { background: var(--bad); }
+.phase p { margin-top: 8px; font-size: 14px; color: var(--soft); line-height: 1.3;
+  overflow-wrap: anywhere; }
+.phase.now p { color: var(--text); font-weight: 650; }
+@keyframes heat { 50% { background: #c4541a; } }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: 44px; }
+h2 { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+section + section { margin-top: 36px; }
+.screen { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; display: grid;
+  place-items: center; overflow: hidden; }
+.screen img { width: 100%; height: 100%; object-fit: contain; }
+.screen p { color: var(--soft); max-width: 44ch; padding: 24px; text-align: center; }
+.caption { color: var(--soft); font-size: 14px; margin: 8px 0 14px; min-height: 21px;
+  overflow-wrap: anywhere; }
+.strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+.strip button { display: block; width: 100%; padding: 0; border: 2px solid transparent;
+  border-radius: 5px; background: #000; aspect-ratio: 16 / 10; overflow: hidden; }
+.strip button:hover { border-color: var(--line); }
+.strip button[aria-pressed=true] { border-color: var(--fire); }
+.strip img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+.rows li { padding: 11px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.rows li:first-child { border-top: 0; padding-top: 0; }
+.rows small { display: block; font-size: 14px; color: var(--soft); }
+.rows .doing small { color: var(--fire); }
+.rows .review small { color: var(--glow); }
+.rows b { display: block; font-weight: 400; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; }
+.problems h2 { color: var(--bad); }
+.empty { color: var(--soft); }
+@media (max-width: 900px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .bar { flex-wrap: wrap; }
+  .phase { flex: 1 1 28% !important; }
+}
+@media (prefers-reduced-motion: reduce) { .phase li.doing { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="name"></h1>
+      <p class="pitch" id="pitch"></p>
+      <p class="live" id="live" role="status"></p>
+    </div>
+    <a class="play" id="play" href="/play/" target="_blank" rel="noopener" hidden></a>
+    <p class="command" id="command" hidden><span></span><code></code></p>
+  </header>
+  <div class="bar" id="bar"></div>
+  <main>
+    <div>
+      <section>
+        <div class="screen" id="screen"></div>
+        <p class="caption" id="caption"></p>
+        <div class="strip" id="captures"></div>
+      </section>
+      <section id="art-section"><h2 data-word="art"></h2><div class="strip" id="art"></div></section>
+    </div>
+    <div>
+      <section><h2 data-word="now"></h2><ul class="rows" id="now"></ul></section>
+      <section class="problems" id="problem-section">
+        <h2 data-word="problems"></h2><ul class="rows" id="problems"></ul></section>
+      <section id="step-section"><h2 data-word="steps"></h2><ul class="rows" id="steps"></ul></section>
+      <section id="file-section"><h2 data-word="files"></h2><ul class="rows" id="files"></ul></section>
+    </div>
+  </main>
+</div>
+<script>
+"use strict";
+const WORDS = {
+  en: {
+    art: "Newest art", now: "Being made now", problems: "To fix", steps: "Latest steps",
+    files: "Files just changed", play: "Play", command: "To play it now, run this in a terminal:",
+    working: "Working. Last change {t}", quiet: "Quiet. Last change {t}",
+    finished: "Finished: all {n} tasks are closed", progress: "{d} of {n} tasks closed",
+    lost: "The connection is gone. Run forjia watch again to go on.",
+    noPicture: "The first captures of the game will appear here.",
+    noPlan: "The task plan is not written yet.", noneNow: "No task is open right now.",
+    failed: "Could not be finished", returned: "Sent back by its reviewer",
+    qa: "Fails in the final test", bot: "The test bot did not finish it",
+    status: { todo: "Waiting", doing: "In progress", review: "In review", done: "Done",
+      skipped: "Left out", handoff: "Waits for you", failed: "Failed" },
+    phase: { setup: "Setup", design: "Design", prototype: "Prototype", "fun-gate": "Fun test",
+      production: "Production", systems: "Systems", polish: "Polish", release: "Release" },
+    role: { designer: "design", programmer: "code", artist: "art", audio: "sound", ui: "screens",
+      qa: "testing", reviewer: "review", orchestrator: "your answer" },
+  },
+  es: {
+    art: "Arte más reciente", now: "Ahora se está haciendo", problems: "Por arreglar",
+    steps: "Últimos pasos", files: "Archivos recién cambiados", play: "Jugar",
+    command: "Para jugarlo ya, ejecuta esto en un terminal:",
+    working: "Trabajando. Último cambio {t}", quiet: "En pausa. Último cambio {t}",
+    finished: "Terminado: las {n} tareas están cerradas", progress: "{d} de {n} tareas cerradas",
+    lost: "Se ha perdido la conexión. Ejecuta otra vez forjia watch para seguir.",
+    noPicture: "Aquí aparecerán las primeras capturas del juego.",
+    noPlan: "El plan de tareas aún no está escrito.", noneNow: "Ahora mismo no hay tareas abiertas.",
+    failed: "No se pudo terminar", returned: "Devuelta por su revisor",
+    qa: "Falla en la prueba final", bot: "El bot de pruebas no lo terminó",
+    status: { todo: "En espera", doing: "En marcha", review: "En revisión", done: "Hecha",
+      skipped: "Descartada", handoff: "Te espera a ti", failed: "Fallida" },
+    phase: { setup: "Preparación", design: "Diseño", prototype: "Prototipo",
+      "fun-gate": "Prueba de diversión", production: "Producción", systems: "Sistemas",
+      polish: "Pulido", release: "Entrega" },
+    role: { designer: "diseño", programmer: "código", artist: "arte", audio: "sonido",
+      ui: "pantallas", qa: "pruebas", reviewer: "revisión", orchestrator: "tu respuesta" },
+  },
+};
+const EVERY_MS = 2000, QUIET_S = 300;
+const CLOSED = ["done", "skipped", "handoff"];
+const lang = (navigator.languages || [navigator.language]).map((l) => l.slice(0, 2))
+  .find((l) => WORDS[l]) || "en";
+const words = WORDS[lang];
+const relative = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
+const $ = (id) => document.getElementById(id);
+let state = null, drawn = "", pictured = "", chosen = "", lost = false;
+
+document.documentElement.lang = lang;
+for (const el of document.querySelectorAll("[data-word]")) el.textContent = words[el.dataset.word];
+$("play").textContent = words.play;
+$("command").firstElementChild.textContent = words.command;
+
+const fill = (text, values) => text.replace(/\{(\w)\}/g, (_, key) => values[key]);
+const named = (table, key) => words[table][key] || key;
+function ago(at) {
+  const s = Math.max(0, Date.now() / 1000 - at);
+  if (s < 60) return relative.format(-Math.round(s), "second");
+  if (s < 3600) return relative.format(-Math.round(s / 60), "minute");
+  if (s < 86400) return relative.format(-Math.round(s / 3600), "hour");
+  return relative.format(-Math.round(s / 86400), "day");
+}
+function make(tag, props = {}, ...children) {
+  const el = Object.assign(document.createElement(tag), props);
+  el.append(...children);
+  return el;
+}
+/* A time that keeps counting between two answers of the server. */
+function time(at) {
+  const el = make("span", { textContent: at ? ago(at) : "" });
+  if (at) el.dataset.at = at;
+  return el;
+}
+const source = (picture) => "/picture/" + picture.path.split("/").map(encodeURIComponent).join("/")
+  + "?" + picture.at;
+function row(title, detail, at, kind = "") {
+  const small = make("small", {}, detail);
+  if (at) small.append(detail ? ", " : "", time(at));
+  return make("li", { className: kind }, title, small);
+}
+/* One line, whole in its tooltip: these lists are read at a glance. */
+const line = (text) => make("b", { textContent: text, title: text });
+function list(id, rows, section) {
+  $(id).replaceChildren(...rows);
+  if (section) $(section).hidden = !rows.length;
+}
+
+function drawBar() {
+  const closed = (t) => CLOSED.includes(t.status);
+  const running = state.tasks.filter((t) => ["doing", "review"].includes(t.status));
+  const open = (running.length ? running : state.tasks.filter((t) => !closed(t)).slice(0, 1))
+    .map((t) => t.phase);
+  $("bar").replaceChildren(...state.phases.map((phase) => {
+    const tasks = state.tasks.filter((t) => t.phase === phase);
+    const cells = tasks.map((t) => make("li", { className: t.status,
+      title: t.title + "\n" + named("status", t.status) }));
+    const el = make("div", { className: "phase" + (open.includes(phase) ? " now" : "") },
+      make("ul", {}, ...cells),
+      make("p", { textContent: named("phase", phase), title: named("phase", phase) }));
+    el.style.flex = Math.max(tasks.length, 1.6) + " 1 0";
+    return el;
+  }));
+}
+function drawPictures() {
+  const all = [...state.captures, ...state.art];
+  const shown = all.find((p) => p.path === chosen) || all[0];
+  if (!all.some((p) => p.path === chosen)) chosen = "";
+  const button = (picture) => {
+    const el = make("button", { type: "button", title: picture.path,
+      onclick: () => {
+        chosen = picture.path;
+        drawPictures();
+        document.querySelector(".strip [aria-pressed=true]").focus();
+      } },
+      make("img", { src: source(picture), alt: picture.path, loading: "lazy" }));
+    el.setAttribute("aria-pressed", picture === shown);
+    return el;
+  };
+  $("screen").replaceChildren(shown ? make("img", { src: source(shown), alt: shown.path })
+    : make("p", { textContent: words.noPicture }));
+  $("caption").replaceChildren(...(shown ? [shown.path + ", ", time(shown.at)] : []));
+  $("captures").replaceChildren(...(all.length > 1 ? state.captures.map(button) : []));
+  list("art", state.art.map(button), "art-section");
+}
+function draw() {
+  const title = Object.fromEntries(state.tasks.map((t) => [t.id, t.title]));
+  document.title = state.game.name + " | ForjIA";
+  $("name").textContent = state.game.name;
+  $("pitch").textContent = state.game.pitch;
+  $("play").hidden = !state.play.web;
+  $("command").hidden = !state.play.command;
+  $("command").lastElementChild.textContent = state.play.command;
+  drawBar();
+  const pictures = JSON.stringify([state.captures, state.art]);
+  if (pictures !== pictured) { pictured = pictures; drawPictures(); }
+  const now = state.tasks.filter((t) => ["doing", "review"].includes(t.status));
+  list("now", now.length
+    ? now.map((t) => row(t.title, named("status", t.status) + ", " + named("role", t.role),
+      t.since, t.status))
+    : [make("li", { className: "empty",
+      textContent: state.tasks.length ? words.noneNow : words.noPlan })]);
+  list("problems", state.failures.map((f) => row(f.what,
+    words[f.kind] + (f.why ? ": " + f.why : ""))), "problem-section");
+  list("steps", state.steps.map((s) => row(line(title[s.task] || s.task), named("status", s.to), s.at)),
+    "step-section");
+  list("files", state.files.map((f) => row(line(f.path), "", f.at)), "file-section");
+}
+function drawLive() {
+  for (const el of document.querySelectorAll("[data-at]")) el.textContent = ago(el.dataset.at);
+  const el = $("live");
+  if (lost) { el.className = "live lost"; el.textContent = words.lost; return; }
+  if (!state) return;
+  const n = state.tasks.length, d = state.tasks.filter((t) => CLOSED.includes(t.status)).length;
+  const busy = state.changed_at && Date.now() / 1000 - state.changed_at < QUIET_S;
+  const parts = [];
+  if (n && d === n) parts.push(fill(words.finished, { n }));
+  else {
+    if (state.changed_at) parts.push(fill(busy ? words.working : words.quiet,
+      { t: ago(state.changed_at) }));
+    if (n) parts.push(fill(words.progress, { d, n }));
+  }
+  el.className = "live" + (busy && d !== n ? " busy" : "");
+  el.textContent = parts.map((p) => p + ".").join(" ");
+}
+async function ask() {
+  if (!document.hidden) {
+    try {
+      const answer = await fetch("/state");
+      if (!answer.ok) throw new Error(answer.status);
+      const text = await answer.text();
+      lost = false;
+      state = JSON.parse(text);
+      /* The time of the last change moves all the time; only the rest is worth a new drawing. */
+      const rest = JSON.stringify({ ...state, changed_at: 0 });
+      if (rest !== drawn) { drawn = rest; draw(); }
+    } catch { lost = true; }
+    drawLive();
+  }
+  setTimeout(ask, EVERY_MS);
+}
+ask();
+</script>
+</body>
+</html>

@@ -9,7 +9,7 @@ This guide follows a game from the first message to the store. If you are new, r
 | Understand which engine I will get | [2. Which engine you get](#2-which-engine-you-get) |
 | Make my first game | [3. Your first game](#3-your-first-game) |
 | Give answers that make a better game | [4. Good kickoff answers](#4-good-kickoff-answers) |
-| See how it is going, or carry on after a stop | [5. Following and resuming a run](#5-following-and-resuming-a-run) |
+| Watch the game being made, or carry on after a stop | [5. Following and resuming a run](#5-following-and-resuming-a-run) |
 | Find the game and its files | [6. What you get at the end](#6-what-you-get-at-the-end) |
 | Publish it | [7. Publishing your game](#7-publishing-your-game) |
 | Change one thing at a time | [8. Asking for changes](#8-asking-for-changes) |
@@ -124,7 +124,7 @@ It does not call the game finished until the delivery check passes: every test c
 is really heard, the ending reached by playing and every author credited. How each step works inside:
 [ARCHITECTURE.md](ARCHITECTURE.md#one-shot-runs).
 
-**4. Wait.** A jam game takes hours; an indie game longer; aa and aaa take days. A bigger game
+**4. Wait, or [watch it live](#5-following-and-resuming-a-run).** A jam game takes hours; an indie game longer; aa and aaa take days. A bigger game
 only takes longer, it never adds stops.
 
 **5. Play it, then ask for polish if you want it.** The first delivery is a complete game you can
@@ -185,6 +185,18 @@ To ban something you are tired of seeing, say so when the round asks what you ar
 seeing. The soul guardian, the agent that watches for clichés and copies, rejects it for the whole run.
 
 ## 5. Following and resuming a run
+
+To watch the game being made, open a terminal in the game's folder and run:
+
+```sh
+forjia watch
+```
+
+It opens a page in your browser that updates by itself: every task of every phase, what is being made
+now, the newest captures and art, what has to be fixed and, for a browser game, a Play button as soon
+as there is a build (for Godot, the command that opens the game once its prototype is accepted). It only
+reads files ForjIA already writes, so it spends no tokens, it can be opened or closed at any time, and
+nothing leaves your computer. Stop it with Ctrl+C. The page is in English or Spanish, as your browser.
 
 Read `.forjia/progress.md` at any time to see the phase, what is done and what is running. For
 the full picture:

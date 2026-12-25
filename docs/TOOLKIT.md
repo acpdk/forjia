@@ -6,7 +6,8 @@ by `forjia mcp`.
 
 ## Rules every command follows
 
-- **Output**: one JSON object on stdout, the *envelope*. Human-readable progress goes to
+- **Output**: one JSON object on stdout, the *envelope* (`watch` prints it when its page is ready
+  and keeps running until Ctrl+C). Human-readable progress goes to
   stderr only when `--verbose` is set. Long logs go to a file whose path is in `data.log`.
 - **Envelope**: `{"ok": bool, "summary": str, "data": object, "warnings": [str], "next": str|null}`.
   `summary` is one sentence a model can repeat to the user. `next` suggests the next command.
@@ -57,6 +58,7 @@ by `forjia mcp`.
 | `forjia flow status [--all]` / `forjia flow next` | The game's stages (kickoff, plan, design, fun gate, played, depth, ending, delivery, finished; a tech demo or a prototype has fewer), each checked from its files with the skills' own check scripts; the first that fails is the current one, and `next` says what to do in plain words |
 | `forjia flow hook --agent A --event E` | The agent hooks: reads the event JSON on stdin and answers in the agent's format; refuses game code before the design and hand-written evidence, holds a one-shot run until every stage passes, adds the current stage to the context; outside a game it allows everything, and it fails open |
 | `forjia flow on` / `forjia flow off` | Enforce the flow in a folder before `game.yaml` exists / stop enforcing it (the person only; the hooks refuse it to the agent) |
+| `forjia watch [FOLDER] [--port N] [--no-open]` | For the person: opens a fixed local page that shows the game being made, live: the tasks of each phase, what is being made now, the newest captures and art, what has to be fixed and the game when it can be played. It reads the files ForjIA already writes, so it costs the agent nothing; it writes nothing and listens on 127.0.0.1 only |
 | `forjia skills list [--engines LIST]\|path NAME\|validate\|catalog` | Lists skills (other engines' only when asked or in `game.yaml`), says where one is on disk, validates them against the authoring standard, regenerates `catalog.yaml` |
 | `forjia mcp` | Starts the MCP server on stdio |
 
@@ -100,7 +102,8 @@ never reaches the model.
 `budget`, `review`, `log_digest`, `test_digest`, `shot_reduce`, `project_map`,
 `tokens_report`, `play_run` and `play_check`. Each skill is also a resource at `skill://<name>`. Commands that change
 the computer (`install`, `setup apply`), `cache run`, which runs a command, and `supervise`,
-which runs an agent, are CLI only, so an agent asks before running them, and
+which runs an agent, are CLI only, so an agent asks before running them, `watch`, which is a page for
+the person, is CLI only too, and
 `blender_run` over MCP runs only bundled scripts and scripts inside a skill's `scripts/` folder;
 any other Blender script goes through `forjia blender run` in a terminal.
 

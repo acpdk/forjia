@@ -100,6 +100,9 @@ You choose how much it asks:
 | **By phases** | It stops after the design, the first playable version, the whole game and the polish, and asks you only the key choices |
 | **Step by step** | You choose each task |
 
+To watch your game being made, run `forjia watch` in a terminal in its folder. It opens a page with the
+tasks, the newest captures and what is being fixed. It updates by itself and spends no tokens.
+
 If the session ends halfway, open the agent in the same folder and say "continue the run".
 
 Next: [how to write your first message](docs/PROMPTS.md) and
