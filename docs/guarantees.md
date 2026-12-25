@@ -670,16 +670,21 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_soul_check_soul.py::test_a_track_is_measured_never_described_as_heard
 - Not tested: whether an answer is true, and whether a model stops repeating itself (D69)
 
-## G60. The browser bot plays recorded input without letting go between parts, fails a game whose player trembles while moving on a real screen, and counts the sound of a slow page in real time
+## G60. The browser bot plays recorded input without letting go between parts, fails a game whose player trembles while moving on a real screen or a control that answers late, and counts the sound of a slow page in real time
 
 - Test: tests/test_play.py::test_a_sequence_never_lets_go_of_a_control_it_keeps
 - Test: tests/test_play.py::test_a_sequence_is_a_list_of_known_controls_and_seconds
 - Test: tests/test_play.py::test_the_web_bot_sees_a_player_that_trembles
 - Test: tests/test_play.py::test_a_smooth_step_needs_the_frame_hook
+- Test: tests/test_play.py::test_the_bot_counts_the_frames_a_control_takes_to_answer
+- Test: tests/test_play.py::test_a_key_that_proves_no_control_measures_no_response
+- Test: tests/test_play.py::test_the_web_bot_finds_a_game_that_answers_late
+- Test: tests/test_threejs.py::test_a_gamepad_press_is_seen_in_the_frame_that_reads_it
+- Test: tests/skills/test_plan_fits_together.py::test_every_plan_with_a_core_loop_measures_how_fast_it_answers
 - Test: tests/test_play_audio.py::test_the_web_probe_tells_music_from_beeps
 - Test: tests/test_play_audio.py::test_sound_measured_now_and_then_is_not_lost_between_ticks
 - Test: tests/test_play_audio.py::test_music_that_starts_with_a_state_is_logged_after_it
-- Not tested: a trembling camera or enemy, and the other engines (D70)
+- Not tested: a trembling camera or enemy, the other engines, and the delay of the driver, the screen and the speakers (D70)
 
 ## G61. The gates judge a game of skill by the runs that read the screen, let a first level use the basics of its genre, and let a pause keep the music of its level
 
@@ -1060,3 +1065,23 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play_touch.py::test_an_expected_error_never_hides_the_others
 - Test: tests/skills/test_find_the_fun_bot_mode.py::test_one_lucky_win_is_too_few_runs_and_not_a_strategy
 - Test: tests/test_threejs.py::test_a_broken_json_of_the_game_is_named_by_the_build
+
+## G108. The path of a first release names every step of its store, never loses the person's place, and takes no step of the person as done without a proof
+
+- Test: tests/skills/test_skill_publish_guide.py::test_every_store_gets_a_path_with_all_its_stages
+- Test: tests/skills/test_skill_publish_guide.py::test_a_path_that_exists_is_never_written_over
+- Test: tests/skills/test_skill_publish_guide.py::test_next_names_the_first_open_step_and_what_to_do_in_a_wait
+- Test: tests/skills/test_skill_publish_guide.py::test_a_step_of_the_person_needs_its_proof_and_its_turn
+- Test: tests/skills/test_skill_publish_guide.py::test_the_costs_and_waits_are_those_of_each_store_skill
+- Test: tests/skills/test_skill_publish_guide.py::test_no_step_comes_before_what_it_needs
+- Not tested: that a person who never published reaches the end with it (D81)
+
+## G109. A privacy policy passes only when it says what the project does: no signal left unexplained, no fact missing from the text, no blank
+
+- Test: tests/skills/test_skill_privacy_policy.py::test_the_scan_names_each_kind_of_signal
+- Test: tests/skills/test_skill_privacy_policy.py::test_a_signal_without_an_explanation_fails
+- Test: tests/skills/test_skill_privacy_policy.py::test_the_policy_says_every_fact_and_holds_no_blank
+- Test: tests/skills/test_skill_privacy_policy.py::test_the_published_address_is_a_public_page
+- Test: tests/skills/test_skill_privacy_policy.py::test_the_blank_facts_file_never_passes
+- Test: tests/skills/test_skill_privacy_policy.py::test_a_draft_leaves_blank_only_what_the_person_must_say
+- Not tested: data collected by compiled plugins or engine modules (D82)

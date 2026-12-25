@@ -400,3 +400,20 @@ def test_no_skill_of_the_production_plan_asks_for_less_than_the_brief():
     scope = (SKILLS / "scope-and-milestones/SKILL.md").read_text(encoding="utf-8")
     first = re.search(r"^\| Which features must be in the first[^|]*\|([^/]*)", scope, re.M)[1]
     assert "what you asked for" in first and "(recommended" in first
+
+
+def test_a_phone_game_is_built_with_its_privacy_policy_in_it():
+    def asked(targets):
+        return any("check_privacy.py" in line
+                   for line in tasks_of(rich(targets=targets))["release-build"]["accept"])
+    assert asked(["android"]) and asked(["ios"]) and not asked(["windows"])
+
+
+@pytest.mark.parametrize("path", EVALS, ids=lambda p: p.stem)
+def test_every_plan_with_a_core_loop_measures_how_fast_it_answers(path):
+    # Speed of answer was advice in one skill: a run could deliver a heavy game and pass.
+    tasks = tasks_of(json.loads(path.read_text(encoding="utf-8")))
+    asked = [t for t in tasks.values() if any("one response step per action" in line
+                                              for line in t["accept"])]
+    assert len(asked) == 1  # once, in the task that builds the controls, and never a task more
+    assert "docs/levels/routes/response.json" in asked[0]["owns"]

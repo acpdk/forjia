@@ -494,6 +494,9 @@ def applies(when: dict, brief: dict) -> bool:
         elif key == "device":
             if not devices(brief) & set(value):
                 return False
+        elif key == "targets":  # any of these systems is a target
+            if not set(brief.get("targets", [])) & set(value):
+                return False
         elif key == "languages_over_one":
             if (len(set(content.get("languages", ["en"]))) > 1) != value:
                 return False

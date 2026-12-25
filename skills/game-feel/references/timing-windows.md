@@ -64,6 +64,10 @@ not trigger it.
 
 ## Measuring latency
 
+First the part that is the game's own, which the bot counts in any engine: a `response` step per action in
+a route (`playthrough-bot`, routes). Fix that before the settings. The rules and the settings of each
+engine are in `gamedev-method`, `references/responsiveness.md`. Then the whole chain, with a person:
+
 The chain from button press to visible change (controller polling, the game's input step, the
 simulation step, rendering, display) can exceed 60 ms. To measure it:
 

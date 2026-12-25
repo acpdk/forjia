@@ -14,6 +14,7 @@ want one item. The table says only when a kind is needed and what must be possib
 |---|---|---|---|
 | Boot / splash | `boot`, `splash` | the engine or a licence shows one | wait, or skip what may be skipped |
 | Legal / health notice | `legal` | the platform or rating asks for it | read it |
+| Privacy policy | `legal` | the game ships on Android or iPhone, or sends player data (`privacy-policy`) | open it from the title or the settings, read the text or follow its link, go back |
 | Title ("press any button") | `title` | the platform must identify the player and controller | press the button that names the active device |
 | Main menu | `main_menu` | always | start playing, reach the settings, leave where the platform allows it |
 | Settings | `settings` | always | change what `settings-and-options` lists for the game |

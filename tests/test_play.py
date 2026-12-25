@@ -271,6 +271,55 @@ def test_a_smooth_step_needs_the_frame_hook(tmp_path):
     assert result["outcome"] == "stuck" and "no frame(dt) hook" in result["reason"]
 
 
+class SlowGame(FakeGame):
+    """The player's step comes `lag` frames after the control; `clock` changes by itself."""
+
+    def __init__(self, address: str, lag: int = 0, **game):
+        super().__init__(address, **game)
+        self.queue = [{}] * lag
+
+    def step(self, hold: dict) -> None:
+        self.queue.append(hold)
+        super().step(self.queue.pop(0))
+
+    def state(self) -> dict:
+        return {**super().state(), "clock": self.frame}
+
+
+def response(tmp_path, arg, lag=0):
+    route = {**ROUTE, "goal": {"dialogue.open": False}, "goal_at": "end",
+             "steps": [{"response": arg}]}
+    return play(tmp_path, route, SlowGame, lag=lag)
+
+
+@pytest.mark.parametrize(("lag", "limit", "frames"), [(0, 1, 1), (2, 3, 3), (3, 3, None),
+                                                      (3, 4, 4)])
+def test_the_bot_counts_the_frames_a_control_takes_to_answer(tmp_path, lag, limit, frames):
+    result = response(tmp_path, ["move_right", "player.position", limit], lag)
+    assert result["passed"] is (frames is not None), result
+    assert result["responses"] == [{"control": ["move_right"], "key": "player.position",
+                                    "frames": frames, "limit": limit}]
+    if frames is None:
+        assert "did not change within 3 frames" in result["reason"]
+
+
+@pytest.mark.parametrize(("key", "said"), [("clock", "changes with nothing pressed"),
+                                           ("gone", "has no key 'gone'")])
+def test_a_key_that_proves_no_control_measures_no_response(tmp_path, key, said):
+    result = response(tmp_path, ["move_right", key])
+    assert result["outcome"] == "stuck" and said in result["reason"]
+    assert result["responses"] == []
+
+
+@pytest.mark.parametrize("arg", ["move_right", ["move_right"], ["fly", "player.position"],
+                                 ["move_right", ""], ["move_right", "clock", 0],
+                                 ["move_right", "clock", 1.5], ["move_right", "clock", 61],
+                                 ["move_right", "clock", True], [[], "clock"]])
+def test_a_response_names_a_control_a_key_and_whole_frames(arg):
+    assert any("response takes" in p
+               for p in routes.problems({**ROUTE, "steps": [{"response": arg}]}))
+
+
 def test_a_wall_makes_the_bot_stuck_with_the_failed_step(tmp_path):
     result = play(tmp_path, {**ROUTE, "steps": [{"go": "item:beyond-wall"}]})
     assert result["outcome"] == "stuck" and not result["passed"]
@@ -463,6 +512,13 @@ def test_godot_bot_finishes_the_fixture_level(tmp_path, forjia):
     assert code == 1 and envelope["data"]["outcome"] == "stuck"
     code, envelope = forjia("play", "check", tmp_path / "run")
     assert code == 0, envelope
+    answer = project / "answer.json"
+    answer.write_text(json.dumps({**route, "goal": {"level.complete": False}, "goal_at": "end",
+                                  "steps": [{"response": ["move_right", "player.position"]}]}),
+                      encoding="utf-8")
+    code, envelope = forjia("play", "run", answer, "--engine", "godot", "--project", project,
+                            "--out", tmp_path / "answer")
+    assert code == 0, envelope
 
 
 def _global_playwright() -> Path | None:
@@ -505,6 +561,40 @@ def test_web_bot_finishes_a_browser_level(tmp_path, forjia):
     code, envelope = forjia("play", "run", route, "--engine", "web", "--project", project,
                             "--out", tmp_path / "run")
     assert code == 0, envelope
+
+
+# A game with its own loop. LAG is how many frames it keeps an input before it uses it.
+LOOP_GAME = """<!doctype html><script>
+let x = 0, right = false;
+const late = Array(LAG).fill(false);
+addEventListener('keydown', () => { right = true; });
+addEventListener('keyup', () => { right = false; });
+requestAnimationFrame(function loop() {
+  late.push(right);
+  if (late.shift()) x += 1;
+  requestAnimationFrame(loop);
+});
+window.forjia_bot = {state: () => ({x, ok: true}), targets: () => ({}), events: () => []};
+</script>"""
+
+
+@pytest.mark.skipif(_global_playwright() is None, reason="node and Playwright not installed")
+@pytest.mark.parametrize(("lag", "passes"), [(0, True), (5, False)])
+def test_the_web_bot_finds_a_game_that_answers_late(tmp_path, forjia, lag, passes):
+    project = tmp_path / "web"
+    (project / "dist").mkdir(parents=True)
+    (project / "dist" / "index.html").write_text(LOOP_GAME.replace("LAG", str(lag)),
+                                                 encoding="utf-8")
+    (project / "node_modules").mkdir()
+    (project / "node_modules" / "playwright").symlink_to(_global_playwright())
+    route = project / "route.json"
+    route.write_text(json.dumps({
+        "level": "level-01", "start": "index.html", "goal": {"ok": True}, "goal_at": "end",
+        "controls": {"right": "ArrowRight"},
+        "steps": [{"response": ["ArrowRight", "x"]}]}), encoding="utf-8")
+    code, envelope = forjia("play", "run", route, "--engine", "web", "--project", project,
+                            "--out", tmp_path / "run")
+    assert (code == 0) is passes, envelope
 
 
 @pytest.mark.skipif(_global_playwright() is None, reason="node and Playwright not installed")

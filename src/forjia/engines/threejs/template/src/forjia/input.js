@@ -34,6 +34,8 @@ export function createInput(map, element) {
     justPressed: (action) => any(pressed, action),
     justReleased: (action) => any(released, action),
     axis: (negative, positive) => (any(down, positive) ? 1 : 0) - (any(down, negative) ? 1 : 0),
-    endFrame: () => { pressed.clear(); released.clear(); pollPads(); },
+    // A pad has no events: read it right before the rules run, or its presses arrive a frame late.
+    startFrame: pollPads,
+    endFrame: () => { pressed.clear(); released.clear(); },
   };
 }

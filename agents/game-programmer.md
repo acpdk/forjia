@@ -82,7 +82,11 @@ and keep `forjia engine logs` free of errors. Expose game state to the playtest 
 and sound play through the audio system from `docs/audio-map.json`, and the harness logs each
 state entered and each cue and sound played (`check_audio_map.py`). Bind every action of
 `docs/platform.json` for every profile's input scheme, set the base resolution, scaling and
-orientation in project settings, and keep each profile inside its performance budget. Never mute, remove or
+orientation in project settings, and keep each profile inside its performance budget. Every game, whatever
+its size, is stable first, then even inside its frame budget, then immediate: read input, run the rules,
+move the camera and draw in the same frame, start each sound with its event, and load or compile nothing
+on first use. Read `references/responsiveness.md` of `gamedev-method` before you write the main loop,
+input, camera, audio playback or loading. Never mute, remove or
 bypass music or a sound to fix a bug or a performance problem: fix the cause. In a 3D game a greybox
 shape is a placeholder only: the visible mesh of the player, every character and every key
 object is the model from `docs/model-map.json` (a simple collider stays), and
