@@ -359,7 +359,7 @@ OpenCode and say "continue the run".
 |---|---|---|
 | Answering the seed card with something generic | The game drifts to the genre's default look and story | Give one specific memory, place or obsession |
 | Pasting an API key into the chat | It ends up in the conversation history | Set it as an environment variable before opening the agent |
-| Choosing Unreal or Unity without the account step | The run cannot create the project and switches engine | Do the one-time account step first, or keep three.js |
+| Choosing Unreal or Unity without the account step | The run cannot create the project and switches engine | Do the one-time account step first, or choose Godot, which needs no account |
 | Asking "aaa" and expecting it in an hour | The run takes days | Start with jam or indie to learn the flow |
 | Editing files while a one-shot run is working | Workers own their files; your edit may be overwritten | Wait for the report, then use guided mode for changes |
 | Starting a new kickoff in a folder that already has a game | `forjia project init` refuses to overwrite `game.yaml` | Say "continue the run", or start in a new folder |
