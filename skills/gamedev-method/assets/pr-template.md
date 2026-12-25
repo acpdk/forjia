@@ -9,6 +9,7 @@ One goal. What changes for the player or the team, and why now.
 - [ ] Tests added for the change and its limits (bug fixes: the test failed before)
 - [ ] Visual change: before/after captures attached (same seed, camera, resolution)
 - [ ] Performance change: `perf_summary.py` before/after, worst case not worse
+- [ ] Input, main loop, camera or audio changed: a `response` route passes and frames stay even
 - [ ] Saves, files, threads or netcode touched: attacker review done, reproducers kept as tests
 - [ ] Debt added is recorded in `docs/debt.md`
 - [ ] Engine version unchanged (or this PR is only the upgrade)
