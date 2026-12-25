@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 
 import cold_gate
+import judge_proof
 import run_models
 import task_gate
 
@@ -153,7 +154,12 @@ def judge_order(plan: dict, task: dict, judge: str, plan_path: str) -> str:
                   + f'. Prove it yourself, with an `evidence` entry that starts with "accept {n}:".'
                   for n, why in left.items()]
         lines += [""] if left else []
-    return real_paths("\n".join([*lines, *answer(past)]) + "\n", task_gate.SKILLS)
+    lines += answer(past)
+    if judge_proof.owes_fun(task) and (judge == "reviewer" or sole):
+        lines += ["", "With `accept`, add `fun`: the score you gave each dimension in "
+                  f"`{judge_proof.REVIEW}`, as `{{\"<dimension>\": <score>}}`. Only you write "
+                  "those scores; an `accept` whose scores are not the file's is refused."]
+    return real_paths("\n".join(lines) + "\n", task_gate.SKILLS)
 
 
 def answer(past: list[str]) -> list[str]:

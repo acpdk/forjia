@@ -8,11 +8,18 @@ from __future__ import annotations
 import re
 
 
+def tally(data: dict) -> str:
+    """How much is done, with the skipped tasks apart: nobody made those."""
+    cut = len(data["skipped"])
+    return (f"{data['finished'] - cut} of {data['total']} tasks finished"
+            + (f", {cut} skipped" if cut else ""))
+
+
 def progress_markdown(plan: dict, data: dict, updated: str) -> str:
     lines = [f"# Progress: {plan.get('game')}", "",
              f"- Updated: {updated}",
              f"- Phase: {data['current_phase'] or 'finished'}",
-             f"- Tasks finished: {data['finished']} of {data['total']}",
+             f"- Tasks: {tally(data)}",
              f"- Milestone reached: {data['milestone_reached'] or 'none yet'}",
              f"- Running: {', '.join(data['running']) or 'none'}",
              f"- Ready next: {', '.join(data['ready'][:8]) or 'none'}",
@@ -80,7 +87,7 @@ def report_markdown(plan: dict, brief: dict, decisions: list, data: dict, kind: 
     lines = [f"# {brief.get('game')}: {style} report", "", brief.get("pitch", ""), "",
              f"Scope {brief.get('scope')}, effort {plan.get('effort')}, token budget "
              f"{plan.get('budget', 'balanced')}, engine "
-             f"{brief.get('engine')}. {data['finished']} of {data['total']} tasks finished.", ""]
+             f"{brief.get('engine')}. {tally(data)}.", ""]
     if kind != "full-game":
         lines += [f"This is a {kind}, as you asked: \"{brief.get('deliverable_asked')}\". "
                   "Say \"make it the full game\" to go further.", ""]

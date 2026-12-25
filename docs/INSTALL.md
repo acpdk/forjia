@@ -211,8 +211,8 @@ agent runs `forjia flow hook` on its own events, and the hook checks the game's 
 
 | Agent | File (user scope) | Project scope | Events |
 |---|---|---|---|
-| Claude Code | `~/.claude/settings.json` | `.claude/settings.json` | Stop, PreToolUse, UserPromptSubmit, SessionStart |
-| Codex CLI | `~/.codex/hooks.json` | `.codex/hooks.json` | Stop, PreToolUse, UserPromptSubmit, SessionStart |
+| Claude Code | `~/.claude/settings.json` | `.claude/settings.json` | Stop, PreToolUse, UserPromptSubmit, SessionStart, SubagentStop |
+| Codex CLI | `~/.codex/hooks.json` | `.codex/hooks.json` | Stop, PreToolUse, UserPromptSubmit, SessionStart, SubagentStop |
 | Gemini CLI | `~/.gemini/settings.json` | `.gemini/settings.json` | AfterAgent, BeforeTool, BeforeAgent, SessionStart |
 | Cursor | `~/.cursor/hooks.json` | `.cursor/hooks.json` | stop, preToolUse, beforeShellExecution |
 
@@ -228,6 +228,10 @@ to make a game):
 - **Real evidence only.** `docs/qa/coverage.md`, `.forjia/bot-runs/` and the flow's own files
   are refused to the agent's file tools and to shell commands that write them by hand; only
   ForjIA's tools write them.
+- **Verdicts from real judges.** In Claude Code and Codex, the answer of each review subagent is
+  kept as it gave it, and a review nobody made is refused. Gemini CLI, Cursor, OpenCode, Antigravity
+  and Copilot do not show ForjIA those answers: there the delivery gate warns that nobody can
+  prove who judged.
 
 In a folder that holds several games, only the session that asked for a game there, or that has
 written in one of them, is given that game's stage and held to it. A session about something else
@@ -235,7 +239,7 @@ is left alone; the evidence stays protected from every session.
 
 Your own hooks in those files are kept; `forjia uninstall` removes only the `forjia flow hook`
 lines. Codex runs hooks only after you trust them once: type `/hooks` in Codex and approve the
-forjia ones. To stop the flow in one folder, run `forjia flow off` there yourself (the agent
+forjia ones, also after an update that adds one. To stop the flow in one folder, run `forjia flow off` there yourself (the agent
 cannot); `forjia flow on` turns it back on. `--no-hooks` installs without them. OpenCode,
 Antigravity and Copilot get no hooks yet: there, the gates in `orchestrate.py`,
 `ship_check.py` and `delivery_gate.py` still refuse an unfinished game.

@@ -78,7 +78,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| A task failed review at the plan's `max_attempts` (4, 3 or 2 by budget): what now? | split it into smaller tasks / simplify it to the smallest version that meets the brief / cut it and record the cut (never an essential task: music, sound, art, integration) | Never asked: decided at step 6 and listed in the report |
+| A task failed review at the plan's `max_attempts` (4, 3 or 2 by budget): what now? | split it into smaller tasks / simplify it to the smallest version that meets the brief / cut it and record the cut (never an essential task: the fun gate, a level, music, sound, art, integration) | Never asked: decided at step 6 and listed in the report |
 | A phase spent its token allowance (`forjia tokens report` says `over`): what now? | keep going with the Tokens rule of the autonomy contract (digests only, one tier lower for the roles it allows) / keep going unchanged and report it | Never asked: decided at step 7 and listed in the report |
 | Keep adding improvement passes in an ultra run? | add one more pass while the last two found real gains / stop when two passes in a row found nothing worth changing | Never asked: decided at step 8 |
 | A phase stop's key questions (the `ask` list of an `ask-*` task: direction after design, the prototype's feel, the whole game playable, the polished build) | keep going as it is / change one thing, in their words / Other | Only in a phased run, at step 3 when `next` returns the stop; one to three cards, never a detail |
@@ -165,7 +165,10 @@ recommended option and records with `"auto": true` (`decision-cards`).
    host leaves you one agent for both judges, give it the guardian's order first and the reviewer's
    only after its `blind.md` exists. Go back to step 3 while they judge. Record each answer as it came:
    `orchestrate.py verdict PLAN ID --by reviewer` (or `guardian`) with its JSON on stdin. Never
-   write a verdict yourself. Add each cliché id in the guardian's `allowed` to the bible's
+   write a verdict yourself, nor a score in `.forjia/fun/review.json`. In Claude Code and Codex the
+   flow hook keeps what each `game-reviewer` and `game-guardian` answers: `verdict` records that
+   answer, not your text, and refuses one nobody gave. Elsewhere it is recorded as unproven, and the
+   delivery gate and the report say so. Add each cliché id in the guardian's `allowed` to the bible's
    "Allowed on purpose" section with its reason. The command names the next step: `set ID done`,
    which is refused until every judge accepted this round and every `accept` command passes, or
    `set ID todo`, which hands their blockers to the next worker; the next round is judged only on
@@ -178,7 +181,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
    `orchestrate.py add .forjia/plan.json --task '<json>' --replaces ID` (everything that waited
    for ID now also waits for the new task), then `set ID skipped --note "<replaced by ...>"`.
    A worker result `blocked` is handled the same way. `set ID todo` on a `failed` task resets its
-   review rounds. An essential task (music, sound, art, integration...) is never cut: `set ID
+   review rounds. An essential task (the fun gate, a level, music, sound, art, integration...) is never cut: `set ID
    skipped` is refused until a smaller version replaces it, and that version is essential too.
 7. **Checkpoint.** Run `forjia flow next` before the first dispatch and at every checkpoint:
    it checks the game's files and names the stage the run is really at; a stage the plan marks

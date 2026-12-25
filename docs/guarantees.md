@@ -1120,3 +1120,24 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play_batch.py::test_the_first_drawing_godot_run_ends_before_the_others_start
 - Test: tests/skills/test_feature_qa_qa_cases.py::test_a_steady_case_may_first_play_until_its_state_exists
 - Not tested: the capture size in Unity and Unreal (D31), and Godot where it is not installed; mechanics and flows are still written by hand (D39)
+
+## G112. A game with a needed step skipped is not delivered: the fun gate has to pass, a skipped fun gate, level or essential task blocks unless another task replaced it, and every other skipped task is named
+
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_nothing_is_delivered_with_the_plan_undone
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_game_whose_fun_nobody_judged_is_blocked
+- Test: tests/skills/test_game_orchestrator.py::test_essential_tasks_are_replaced_never_cut
+- Not tested: whether the reason given for another skipped task is a good one; the gate only shows it (D86)
+
+## G113. In Claude Code and Codex a verdict is the answer a review subagent gave: one nobody gave is refused, one changed later blocks the delivery, and in any other program each verdict is marked as unproven
+
+- Test: tests/skills/test_task_gate.py::test_a_verdict_nobody_gave_is_refused_where_the_program_shows_the_judges
+- Test: tests/skills/test_task_gate.py::test_the_judges_own_answer_is_recorded_whatever_text_is_given
+- Test: tests/skills/test_task_gate.py::test_where_no_program_shows_the_judges_the_verdict_says_it_is_unproven
+- Test: tests/skills/test_task_gate.py::test_a_judge_whose_answer_could_not_be_read_leaves_the_verdict_unproven
+- Test: tests/skills/test_task_gate.py::test_a_verdict_changed_after_the_judge_gave_it_blocks_the_delivery
+- Test: tests/skills/test_task_gate.py::test_the_fun_scores_are_the_ones_the_judge_gave
+- Test: tests/test_flow.py::test_the_answer_of_a_judge_is_kept_as_it_gave_it
+- Test: tests/test_flow.py::test_an_answer_handed_back_by_tool_is_kept_too
+- Test: tests/test_flow.py::test_a_program_is_said_to_show_its_judges_only_when_it_does
+- Test: tests/test_flow.py::test_the_agent_cannot_write_a_judges_answer
+- Not tested: a real Claude Code or Codex session, whether the judge got an impartial order, and the programs with no such hook (D85)

@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 PROTECTED = ("docs/qa/coverage.md", ".forjia/bot-runs/", ".forjia/flow.json",
-             ".forjia/flow-hook.json")
+             ".forjia/flow-hook.json", ".forjia/judge-answers.jsonl")
 SELF_MADE = (".forjia/qa.json", ".forjia/qa-result.json", "qa.json")
 # Commands that write evidence the right way.
 EVIDENCE_TOOLS = re.compile(r"qa_cases\.py|delivery_gate\.py|\bforjia(\.exe)?\s+play\b|"
@@ -127,7 +127,8 @@ def evidence_reason(rel: str) -> str:
                 "feature-qa's test plan, the bot runs and the delivery gate count. Fix the "
                 "game instead, then run the real checks.")
     return (f"{rel} is evidence that ForjIA's tools write (qa_cases.py --report, forjia play "
-            "run, forjia flow). Writing it by hand is refused. Run the tool that makes it.")
+            "run, forjia flow and its hooks). Writing it by hand is refused. Run the tool that "
+            "makes it, or start the judge whose answer it keeps.")
 
 
 def shell_reason(command: str) -> str | None:

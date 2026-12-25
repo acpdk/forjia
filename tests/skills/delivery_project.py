@@ -140,6 +140,8 @@ def make_project(root: Path, longest_s: float = 14.0, engine: str = "web",
     write(root / "docs/completion.json", CONTRACT)
     write(root / "game.yaml", "game:\n  name: Lantern Keeper\n  scope: indie\n"
           "  genre: roguelike\n")
+    write(root / ".forjia/fun-gate.json",
+          (DESIGN / "fun-gate-bot.json").read_text(encoding="utf-8"))
     design_review(root)
     code, out = qa(root, "plan", "--mechanics", "docs/mechanics.json",
                    "--menus", "docs/menu-flow.json")

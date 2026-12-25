@@ -1,7 +1,7 @@
 """`forjia flow hook --agent A --event E`: the agent hooks that hold any model to the flow.
 
 The agent runs this command on its own lifecycle events and passes the event as JSON on stdin.
-Four decisions, the same for every agent; only the JSON shape differs per agent:
+Five decisions, the same for every agent; only the JSON shape differs per agent:
 
 - stop (Claude Code and Codex `Stop`, Gemini CLI `AfterAgent`, Cursor `stop`): in a one-shot
   or phased game, the turn may not end while a stage fails. The agent gets the current stage
@@ -13,6 +13,8 @@ Four decisions, the same for every agent; only the JSON shape differs per agent:
 - prompt (`UserPromptSubmit`, `BeforeAgent`): the current stage is added to the context; in a
   folder with no code yet, a request to make a game marks the folder (.forjia/flow.json) so
   the rules apply from the first file; in a folder that already has code it only adds a hint.
+- judge (`SubagentStop`, Claude Code and Codex): the answer of a reviewer or a guardian is kept as
+  the judge gave it (judges.py), so that a verdict nobody gave is never recorded.
 - session (`SessionStart`): the current stage is added to the context.
 
 A folder that holds several games is marked once, for the game asked for there. In that folder,
@@ -34,15 +36,15 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from forjia.flow import guard, stages
+from forjia.flow import guard, judges, stages
 from forjia.locations import GAME_FILE, forjia_home
 
 AGENTS = ("claude-code", "codex", "gemini-cli", "cursor")
 EVENTS = {
     "claude-code": {"Stop": "stop", "PreToolUse": "tool", "UserPromptSubmit": "prompt",
-                    "SessionStart": "session"},
+                    "SessionStart": "session", "SubagentStop": "judge"},
     "codex": {"Stop": "stop", "PreToolUse": "tool", "UserPromptSubmit": "prompt",
-              "SessionStart": "session"},
+              "SessionStart": "session", "SubagentStop": "judge"},
     "gemini-cli": {"AfterAgent": "stop", "BeforeTool": "tool", "BeforeAgent": "prompt",
                    "SessionStart": "session"},
     "cursor": {"stop": "stop", "preToolUse": "tool", "beforeShellExecution": "tool"},
@@ -92,22 +94,47 @@ def run(agent: str, event: str, raw: str) -> tuple[str, int]:
         payload = json.loads(raw) if raw.strip() else {}
         payload = payload if isinstance(payload, dict) else {}
         kind = EVENTS.get(agent, {}).get(event)
-        reply = decide(kind, payload) if kind else Reply()
+        reply = decide(kind, payload, agent) if kind else Reply()
         return render(agent, event, reply), 0
     except Exception as exc:  # a hook must fail open
         _log(f"{agent} {event}: {type(exc).__name__}: {exc}")
         return render(agent, event, Reply()), 0
 
 
-def decide(kind: str, payload: dict) -> Reply:
+def decide(kind: str, payload: dict, agent: str = "") -> Reply:
     cwd = _cwd(payload)
+    if kind == "judge":
+        return on_judge(payload, cwd, agent, judges.said(payload))
     if kind == "tool":
-        return on_tool(payload, cwd)
+        if payload.get("tool_name") == judges.HANDBACK:
+            return on_judge(payload, cwd, agent, judges.handed_back(payload))
+        reply = on_tool(payload, cwd)
+        if reply.kind == "allow":
+            _note_verdict(payload, cwd, agent)
+        return reply
     if kind == "prompt":
         return on_prompt(payload, cwd)
     if kind == "session":
         return on_session(cwd, _session(payload))
     return on_stop(payload, cwd)
+
+
+def on_judge(payload: dict, cwd: Path, agent: str, text: str) -> Reply:
+    root = tracked_root(cwd, _session(payload))
+    if root is not None and stages.load_context(root).tracked:
+        judges.record(root, agent, payload, text, _now())
+    return Reply()
+
+
+def _note_verdict(payload: dict, cwd: Path, agent: str) -> None:
+    """The agent is about to record a verdict: say that this program shows its judges."""
+    tool_input = payload.get("tool_input")
+    command = tool_input.get("command") if isinstance(tool_input, dict) else None
+    if not judges.records_verdict(command):
+        return
+    root = tracked_root(cwd)
+    if root is not None and stages.load_context(root).tracked and judges.seen(root, agent):
+        judges.asked(root, agent, _now())
 
 
 def _cwd(payload: dict) -> Path:

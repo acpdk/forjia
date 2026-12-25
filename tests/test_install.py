@@ -53,7 +53,7 @@ def test_install_and_uninstall_restore_state(agents_home, forjia):
     assert stop["command"].endswith("flow hook --agent gemini-cli --event AfterAgent")
     codex_hooks = json.loads((home / ".codex" / "hooks.json").read_text())
     assert set(codex_hooks["hooks"]) == {"Stop", "PreToolUse", "UserPromptSubmit",
-                                         "SessionStart"}
+                                         "SessionStart", "SubagentStop"}
     assert "trust" in " ".join(envelope["warnings"])
 
     code, envelope = forjia("install", "--agents", "codex,gemini-cli", "--source", source)

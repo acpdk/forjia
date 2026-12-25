@@ -25,15 +25,17 @@ from forjia.install.registry import Agent, expand
 KIND = "flow-hooks"
 MARK = " flow hook --agent "
 TIMEOUT_S = 300  # the stop check may run the delivery gate over every bot run
-CLAUDE_TOOLS = "Write|Edit|MultiEdit|NotebookEdit|Bash"
+CLAUDE_TOOLS = "Write|Edit|MultiEdit|NotebookEdit|Bash|SubagentHandback"
 GEMINI_TOOLS = "write_file|replace|edit.*|run_shell_command"
+
+JUDGE_EVENT = "SubagentStop"  # tells who judged a task (judges.py)
 
 # event -> matcher (None: every tool or no matcher) for each format
 EVENTS = {
     "claude-code": {"Stop": None, "PreToolUse": CLAUDE_TOOLS, "UserPromptSubmit": None,
-                    "SessionStart": None},
+                    "SessionStart": None, JUDGE_EVENT: None},
     "codex": {"Stop": None, "PreToolUse": None, "UserPromptSubmit": None,
-              "SessionStart": None},
+              "SessionStart": None, JUDGE_EVENT: None},
     "gemini-cli": {"AfterAgent": None, "BeforeTool": GEMINI_TOOLS, "BeforeAgent": None,
                    "SessionStart": None},
     "cursor": {"stop": None, "preToolUse": None, "beforeShellExecution": None},
@@ -70,6 +72,21 @@ def entries(fmt: str, forjia: str) -> dict[str, list[dict]]:
             group["matcher"] = matcher
         out[event] = [group]
     return out
+
+
+def sees_judges(agent: Agent, project: Path) -> bool:
+    """Whether this agent has the hook that records the judges' answers: an install from before
+    it existed has only the others."""
+    for raw in (agent.hooks.get("user"), agent.hooks.get("project")):
+        try:
+            data = config_files.read_json(expand(raw, project)) if raw else {}
+        except (OSError, ValueError):
+            continue
+        hooks = data.get("hooks") if isinstance(data, dict) else None
+        groups = hooks.get(JUDGE_EVENT) if isinstance(hooks, dict) else None
+        if isinstance(groups, list) and any(ours(group) for group in groups):
+            return True
+    return False
 
 
 def merged(data: dict, fmt: str, forjia: str) -> dict:
