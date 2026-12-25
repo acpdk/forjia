@@ -182,7 +182,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
     (`<skills>` is the folder that holds this skill's folder) and
     `python <skills>/game-soul/scripts/ideas.py check .forjia/soul/ideas.json`, and fix every problem. Commit, say
     in one sentence that the build starts now and what will be asked (nothing more in one shot;
-    a few key cards at the end of each phase when phased), and continue with
+    a few key cards at the end of each phase when phased), add in one line that `forjia watch` in a
+    terminal in the game's folder shows the work live (never start it yourself: it keeps
+    running, and it needs nothing from you), and continue with
     `game-orchestrator` in the same session.
 12. **Follow the flow.** `forjia flow next` must now name the stage after the kickoff (the plan,
     or the design in guided mode). From here it names the one step to do after every step; the

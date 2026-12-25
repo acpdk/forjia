@@ -34,6 +34,9 @@ the engines and content tools.
   errors with counts, captures as small copies sent only when they change, the project as a
   searchable map, unchanged checks are skipped, and a meter compares each phase's spend with
   the token budget you chose. Every summary keeps a `--full` view.
+- **Watch it being made**: `forjia watch` opens a local page with the tasks, the newest captures,
+  what has to be fixed and the game as soon as it can be played. It reads files ForjIA already
+  writes, so it spends no tokens.
 - **Steps any model must follow**: a skill is text a model may skip, so ForjIA also enforces
   its steps. `forjia flow next` checks the game's files and names the one step to do now, and
   hooks in Claude Code, Codex, Gemini CLI and Cursor refuse game code before the design, keep

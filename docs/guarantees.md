@@ -1085,3 +1085,16 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_privacy_policy.py::test_the_blank_facts_file_never_passes
 - Test: tests/skills/test_skill_privacy_policy.py::test_a_draft_leaves_blank_only_what_the_person_must_say
 - Not tested: data collected by compiled plugins or engine modules (D82)
+
+## G110. `forjia watch` shows the run from the files that exist, changes none of them, and serves this game to this computer only
+
+- Test: tests/test_watch.py::test_the_state_follows_the_plan
+- Test: tests/test_watch.py::test_a_half_written_plan_keeps_the_last_good_one
+- Test: tests/test_watch.py::test_a_plan_of_another_shape_never_breaks_the_page
+- Test: tests/test_watch.py::test_failures_name_tasks_qa_cases_and_the_newest_bot_run
+- Test: tests/test_watch.py::test_watching_writes_nothing
+- Test: tests/test_watch.py::test_nothing_outside_the_pictures_and_the_build_is_served
+- Test: tests/test_watch.py::test_a_link_to_a_file_outside_the_game_is_not_served
+- Test: tests/test_watch.py::test_another_name_for_this_computer_is_refused
+- Test: tests/test_watch.py::test_the_page_asks_for_nothing_from_outside
+- Not tested: how the page draws the state in a browser (D84)
