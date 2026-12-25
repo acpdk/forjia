@@ -38,9 +38,8 @@ prototype is fun and the keep/change/kill gate (`find-the-fun`); lessons from pa
 - `docs/design.md` from `design-pillars`: pillar ids, target aesthetics, core loop.
 - `game.yaml`: `scope`, `genre`, `targets`, `multiplayer`. The genre skill (`platformer`,
   `rpg`, `roguelike`, `puzzle`, `fps-shooter`, `tower-defense`, `card-game`) for its verbs.
-- `docs/platform.json` from `platform-profile`: the devices the game is designed for; give a rule
-  per-device values where the plan changes it (aim help, timing windows, simultaneous actions on
-  mobile).
+- `docs/platform.json` from `platform-profile`: the devices the game is designed for; give the
+  values of every rule its `mechanics` changes on a device in `per_device`.
 - `.forjia/decisions.json`: read first; ask only the cards below not recorded there.
 - Any prototype brief from `prototype-fast` and playtest logs from `playtesting`.
 - Decide yourself and say what you chose: sheet ids, stat names, the order of mechanics,
@@ -79,7 +78,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    happens when they meet. Keep emergent tricks you want; cap the ones that break pillars.
 5. **Check choices and dominant strategies.** Ask the luck card. Put every numbered choice in an
    option table with a trade-off per option. Mark each random element input or output and give
-   output randomness a mitigation. Read
+   output randomness a mitigation. Ask of the whole set two more questions and write the answers in
+   `notes`: does one opening, repeated without looking, do as well as reading the game, and does
+   losing or wasting something on purpose leave the player better off? A yes is a rule to change. Read
    [choices, randomness and dominance](references/choices-randomness-and-dominance.md).
 6. **Define difficulty and progression.** Ask the difficulty and growth cards. List modes and
    assists; name the difficulty curve and how failure is made fair (telegraph, quick restart).
@@ -91,7 +92,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    spreadsheet turn), then a greybox with `prototype-fast`: one room, boxes, the verb only.
    Update `test` to `paper`, `greybox` or `playtested`. Hand the build to `find-the-fun` for
    the keep, change or kill gate; on kill, remove the mechanic from the sheet.
-8. **Run the checkers**: `python scripts/check_mechanics.py docs/mechanics.json`, then the
+8. **Run the checkers**: `python scripts/check_mechanics.py docs/mechanics.json --platform
+   docs/platform.json` (without `--platform` when there is no plan), then the
    `design-lessons` review (`python <skills>/design-lessons/scripts/lessons.py review
    docs/design-review.json`): each known error of this kind of game gets the answer this design
    gives it. Fix every problem; read every
@@ -132,13 +134,17 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
+The design is reviewed before any code: a row marked *Once a build plays* is not asked of the
+`mechanics` task; the tasks that build and test the game (`fun-gate`, `feature-qa`) prove it.
+
 | Check | Artifact | Pass |
 |---|---|---|
-| Sheet complete | `python scripts/check_mechanics.py docs/mechanics.json --json` | exit 0; warnings read and answered in `notes` |
-| Core mechanic tested | the paper test notes or a greybox capture (`forjia engine capture`) | every core mechanic at `paper` or beyond; `find-the-fun` verdict recorded |
-| Choices are real | playtest log from `playtesting` with pick counts per option | no option almost never or almost always picked without a reason recorded |
-| Difficulty is fair | playtest log of deaths, retries and quits per section | no unexplained spike; every failure cause was visible |
-| Every rule works in the game | `python <skills>/feature-qa/scripts/qa_cases.py check docs/qa/test-plan.json --only mechanic,limit,interaction` on the bot runs of each case (`feature-qa`) | exit 0 once the mechanics are built: each rule's numbers seen in the state before and after the verb |
+| Sheet complete | `python scripts/check_mechanics.py docs/mechanics.json --platform docs/platform.json --json` | exit 0; warnings read and answered in `notes` |
+| Core mechanic tested | the paper test notes or a greybox capture (`forjia engine capture`) | every core mechanic at `paper` or beyond |
+| *Once a build plays:* the core is fun | `.forjia/fun-gate.json` | the `find-the-fun` verdict |
+| *Once a build plays:* choices are real | playtest log from `playtesting` with pick counts per option | no option almost never or almost always picked without a reason recorded |
+| *Once a build plays:* difficulty is fair | playtest log of deaths, retries and quits per section | no unexplained spike; every failure cause was visible |
+| *Once a build plays:* every rule works | `python <skills>/feature-qa/scripts/qa_cases.py check docs/qa/test-plan.json --only mechanic,limit,interaction` on the bot runs of each case (`feature-qa`) | exit 0 once the mechanics are built: each rule's numbers seen in the state before and after the verb |
 | No known anti-pattern | `python <skills>/design-lessons/scripts/lessons.py review docs/design-review.json --json` | exit 0; every known error answered |
 | Decisions recorded | `python <skills>/decision-cards/scripts/check_decisions.py .forjia/decisions.json` | exit 0; the *Always* cards are present |
 

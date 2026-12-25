@@ -1,11 +1,11 @@
 """The bot: plays a route through the game's own controls and reports what happened.
 
-One brain for every engine. It learns which way each move control goes (calibration: press
-each for a moment and watch the player), steers toward targets by holding the controls that
-point that way, notices when it stops getting closer (stuck), talks to NPCs by pressing the
-interact control until the dialogue closes, and stops on the goal, a death, a stuck place or
-the time limit. Every tick is logged in the bot-run JSONL format of `find-the-fun`, and the
-outcome goes to result.json.
+One brain for every engine. At the first step that walks it learns which way each move control
+goes (calibration: press each for a moment and watch the player), then steers toward targets by
+holding the controls that point that way, notices when it stops getting closer (stuck), talks to
+NPCs by pressing the interact control until the dialogue closes, and stops on the goal, a death, a
+stuck place or the time limit. Every tick is logged in the bot-run JSONL format of
+`find-the-fun`, and the outcome goes to result.json.
 
 Sound heard: a bridge that measures the game's real audio output (web, Godot, Unity) sends
 `audio` on each tick: {"measured": true, "peak", "max_peak", "audible_s", "longest_s", "wall"},
@@ -29,7 +29,7 @@ import random
 import statistics
 from pathlib import Path
 
-from forjia.play.route import held_controls
+from forjia.play.route import WALK_OPS, held_controls, touch_controls
 from forjia.play.session import BridgeError
 
 CALIBRATE_S = 0.3
@@ -94,6 +94,12 @@ def dot(a: list[float], b: list[float]) -> float:
     return sum(x * y for x, y in zip(a, b))
 
 
+def one_finger(hold: dict[str, float]) -> dict[str, float]:
+    """The same controls with only the first touch one: the bot has one finger."""
+    extra = touch_controls(hold)[1:]
+    return {name: value for name, value in hold.items() if name not in extra}
+
+
 class Bot:
     def __init__(self, session, route: dict, out: Path, run_id: str = "run-1"):
         self.session = session
@@ -118,6 +124,7 @@ class Bot:
         self.movable: list[bool] = []
         self.captures: list[str] = []
         self.unreachable: list[str] = []
+        self.untouched: list[str] = []
         self.step_index: int | None = None
         self.step_op: str | None = None
         self.log_handle = None
@@ -153,7 +160,22 @@ class Bot:
                     and event["event"] not in BRIDGE_ONLY_EVENTS:
                 self.log(**{k: v for k, v in event.items() if k not in ("run", "t")})
         self._watch()
+        self._note_untouched(reply.get("untouched"))
         return reply
+
+    def _note_untouched(self, missed) -> None:
+        """A touch control whose target has no place on the screen now. A route that names it
+        fails there; a random or single run goes on, as a player who sees no such button."""
+        if not isinstance(missed, dict):
+            return
+        control, reason = str(missed.get("control")), str(missed.get("why"))
+        fails = self.route["policy"] in ("scripted", "explore")
+        if fails or control not in self.untouched:
+            self.log("stuck" if fails else "untouched", where=control, reason=reason)
+        if fails:
+            raise Outcome("stuck", f"cannot press '{control}': {reason}", where=control)
+        if control not in self.untouched:
+            self.untouched.append(control)
 
     def _hear(self, audio) -> None:
         """Keep the bridge's latest measure of the sound the game really played."""
@@ -227,13 +249,15 @@ class Bot:
     # -- movement -------------------------------------------------------------------------
 
     def calibrate(self) -> None:
-        """Press each move control and record where the player went."""
+        """Press each move control and record where the player went. Once per run, and not
+        before the bot has to walk: a route may start on a title screen."""
+        if self.directions:
+            return
         move = self.route["controls"]["move"]
         if isinstance(move, dict):
             options = [(f"axis:{v}", v) for v in ([1, 0], [-1, 0], [0, 1], [0, -1])]
         else:
             options = [(name, None) for name in move]
-        self.directions = []
         for name, axis_value in options:
             start = self.position()
             if start is None:
@@ -250,7 +274,8 @@ class Bot:
                 self.directions.append((name, unit(delta)))
         if not self.directions:
             raise Outcome("error", "no move control moved the player during calibration; "
-                          "check controls.move and that the player can move at the start")
+                          "check controls.move and that the player can move when "
+                          "the first step that walks begins")
         size = len(self.directions[0][1])
         self.movable = [any(abs(d[i]) > MOVE_SHARE for _, d in self.directions)
                         for i in range(size)]
@@ -274,7 +299,7 @@ class Bot:
                 axes[move["axis"]] = [current[0] + value[0], current[1] + value[1]]
             else:
                 hold[name] = 1.0
-        return hold, axes
+        return one_finger(hold), axes
 
     def target_position(self, target) -> list[float]:
         if isinstance(target, list):
@@ -322,7 +347,7 @@ class Bot:
         side = [d for _, d in self.directions if abs(dot(d, unit(offset))) < MOVE_SHARE]
         if jump:
             hold, axes = self.steer(unit(offset))
-            self.tick(hold={**hold, jump: 1.0}, axes=axes)
+            self.tick(hold=one_finger({jump: 1.0, **hold}), axes=axes)
             for _ in range(self.ticks(0.4)):
                 self.tick(hold=hold, axes=axes)
         if side:
@@ -431,7 +456,7 @@ class Bot:
     def random_play(self) -> None:
         names = sorted(self._control_names())
         while True:
-            if self.targets and (self.rng.random() < 0.5 or not names):
+            if self.directions and self.targets and (self.rng.random() < 0.5 or not names):
                 target = self.rng.choice(sorted(self.targets))
                 hold, axes = self.steer(unit(self.planar(sub(self.target_position(target),
                                                              self.position() or [0, 0]))))
@@ -439,6 +464,8 @@ class Bot:
                 hold, axes = {self.rng.choice(names): 1.0}, {}
             else:  # only an axis moves the player: push it any way that works
                 hold, axes = self.steer(self.rng.choice(self.directions)[1])
+            if touch_controls(hold) and touch_controls(self.held) and self.rng.random() < 0.5:
+                self.tick()  # half the time a new tap, half the time a drag
             for _ in range(self.ticks(0.5)):
                 self.tick(hold=hold, axes=axes)
 
@@ -462,6 +489,8 @@ class Bot:
             reach = float(step.get("reach", self.route["reach"]))
             limit = float(step.get("timeout_s", self.route["timeout_s"]))
             self.log("step", index=index + 1, op=op, arg=arg)
+            if op in WALK_OPS:
+                self.calibrate()
             if op == "go":
                 self.go(arg, reach, limit)
             elif op == "talk":
@@ -494,8 +523,8 @@ class Bot:
     def play(self) -> None:
         policy = self.route["policy"]
         self.tick()
-        # A menu or test route that never walks has no move controls and nothing to learn.
-        if "move" in self.route["controls"]:
+        # A game that is only touched has no move controls and nothing to learn.
+        if policy != "scripted" and "move" in self.route["controls"]:
             self.calibrate()
         if policy == "scripted":
             self.run_steps()
@@ -546,7 +575,7 @@ class Bot:
             "reason": outcome.reason, "seconds": round(self.t, 2), "deaths": self.deaths,
             "cheats": self.cheats, "failed_step": failed_step,
             "position": [round(v, 2) for v in position] if position else None,
-            "unreachable": self.unreachable, "captures": self.captures,
+            "unreachable": self.unreachable, "untouched": self.untouched, "captures": self.captures,
             "events": str(events), "audio_out": self.audio, **outcome.detail,
         }
         if self.cheats:

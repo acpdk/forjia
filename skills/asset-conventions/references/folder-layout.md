@@ -24,6 +24,7 @@ my-game/
 | Unity | `Assets/_Game/` (one top folder keeps store packages apart) | `Assets/_Game/Props/Lantern/SM_Lantern_01.glb` |
 | Unreal | `Content/<GameName>/` | `Content/YourGame/Props/Lantern/SM_Lantern_01` |
 | O3DE | project `Assets/` | `Assets/Props/Lantern/SM_Lantern_01.fbx` |
+| three.js | `src/` | `src/props/crate/SM_Crate_01.glb`, `src/audio/sfx/SFX_Crate_Open_01.ogg` |
 
 Third-party packs keep their own folder (`ThirdParty/<pack>/` or the store's default) with their
 licence file next to them, and are recorded in the asset list.

@@ -49,8 +49,8 @@ the engines and content tools.
 - **Fun by design**: before any code, a core-loop card says what the player does again and
   again, why it is fun and which shipped games prove it; after each bot round a fresh reviewer
   scores the play against a ten-point rubric and sends weak loops back (`fun-review`).
-- **One shot or by phases**: you answer one round of questions, then an orchestrator and eight
-  role agents (design, code, art, audio, UI, QA, a reviewer and a soul guardian) build the whole
+- **One shot or by phases**: you answer one round of questions, then an orchestrator and nine
+  role agents (design, code, art, audio, UI, QA, a reviewer, a soul guardian and a cold reader) build the whole
   game, start to finish, without stopping to ask; or by phases, stopping only to ask a few key
   choices as cards at the end of each phase. You can also build one finished test level (or a
   few) first and say "extend to the full game" later.
@@ -262,7 +262,7 @@ uv run python scripts/ci.py fast   # lint, sizes, guarantees, skills, catalog, t
 | `skills/<name>/` | One folder per skill ([AUTHORING.md](docs/AUTHORING.md)) |
 | `src/forjia/` | The toolkit: CLI and MCP server |
 | `schemas/`, `env/` | `game.yaml` schema; tool install recipes and engine git settings |
-| `agents/` | The eight role agents of a one-shot run (Claude Code plugin; `forjia install` writes them for Claude Code, OpenCode, Codex and Gemini CLI) |
+| `agents/` | The nine role agents of a one-shot run (Claude Code plugin; `forjia install` writes them for Claude Code, OpenCode, Codex and Gemini CLI) |
 | `evals/one-shot/` | Example briefs, from a jam web game to an AAA online game |
 | `tests/` | Toolkit, skill scripts and vendored upstream tests |
 | `scripts/` | CI checks and the repository settings script |

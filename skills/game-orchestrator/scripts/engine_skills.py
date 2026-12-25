@@ -18,7 +18,9 @@ TABLE = Path(__file__).resolve().parents[1] / "assets" / "engine-skills.json"
 PROJECT_LEVEL = ("docs/", "art-source/", "tests/", "tools/", ".github/", "build/", "store/",
                  ".forjia/", ".gitignore", ".gitattributes", "CREDITS.md",
                  "THIRD_PARTY_NOTICES.md")
-SETTINGS = "{settings}"  # in `owns`: the engine's project files (input map, scenes, export)
+# In `owns`: the engine's project files, and the files that join the features into one game (entry
+# point, input map, first scene). The second are game code, so the setup task does not own them.
+ENGINE_FILES = {"{settings}": "settings", "{wiring}": "wiring"}
 CODERS = ("programmer", "ui")  # roles whose code may live outside the content folder
 
 
@@ -75,8 +77,8 @@ def owned_paths(row: dict, number: str, brief: dict) -> list[str]:
         roots.append(named(data["code"][engine], brief))
     result = []
     for path in (p.replace("{n}", number) for p in row["owns"]):
-        if path == SETTINGS:
-            result += [named(p, brief) for p in data["settings"].get(engine, [])]
+        if path in ENGINE_FILES:
+            result += [named(p, brief) for p in data[ENGINE_FILES[path]].get(engine, [])]
         elif path.startswith(PROJECT_LEVEL):
             result.append(path)
         else:

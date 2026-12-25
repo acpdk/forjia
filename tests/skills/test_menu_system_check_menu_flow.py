@@ -8,7 +8,8 @@ from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[2] / "skills/menu-system"
 SCRIPT = SKILL / "scripts/check_menu_flow.py"
-EXAMPLE = json.loads((SKILL / "assets/menu-flow.json").read_text(encoding="utf-8"))
+EXAMPLE = json.loads((Path(__file__).resolve().parents[1] / "fixtures/design/menu-flow.json")
+                     .read_text(encoding="utf-8"))
 
 
 def run(*args):
@@ -86,6 +87,49 @@ def test_default_focus_missing_and_unknown(tmp_path):
     assert code == 1
     assert "'pause' has items but no default_focus" in text
     assert "default_focus 'gallery' is not one of its items" in text
+
+
+def test_an_item_shown_only_in_some_states_never_leaves_the_screen_without_focus(tmp_path):
+    spec = spec_copy()
+    menu = screen(spec, "main_menu")
+    assert menu["items"][0]["when"] == {"save.exists": True}
+    menu["default_focus"] = "continue"
+    code, result = check(tmp_path, spec)
+    assert code == 1 and 'with {"save.exists": false} no item' in problems_of(result)
+    menu["items"][1]["when"] = {"save.exists": False}  # one or the other: always one is shown
+    menu["default_focus"] = ["continue", "new_game"]
+    assert check(tmp_path, spec)[0] == 0
+    # A loading screen shows its button only when the load failed: no focus is owed before.
+    screen(spec, "loading").update(default_focus="retry", items=[
+        {"id": "retry", "label": "Try again", "to": "loading", "when": {"load.failed": True}}])
+    assert check(tmp_path, spec)[0] == 0
+    for wrong in ("a save", {}, {"save.exists": "yes"}, None):
+        menu["items"][0]["when"] = wrong
+        path = tmp_path / "bad.json"
+        path.write_text(json.dumps(spec), encoding="utf-8")
+        assert run(path)[0] == 2, wrong
+
+
+def test_a_state_that_never_happens_owes_no_focus_and_shows_no_item(tmp_path):
+    spec = spec_copy()
+    menu = screen(spec, "main_menu")
+    for item in menu["items"]:
+        item["when"] = {"state.c": True}
+    menu["items"][0]["when"] = {"state.a": True}
+    menu["items"][1]["when"] = {"state.b": True}
+    menu["default_focus"] = [i["id"] for i in menu["items"][:2]]
+    code, result = check(tmp_path, spec)
+    assert code == 1 and "no item of default_focus is shown" in problems_of(result)
+    spec["never"] = [{"state.a": False, "state.b": False}]
+    assert check(tmp_path, spec)[0] == 0
+    menu["items"][1]["when"] = {"state.a": False, "state.b": False}
+    code, result = check(tmp_path, spec)
+    assert code == 1 and "is never shown" in problems_of(result)
+    for wrong in ({"state.a": True}, [{}], [{"state.a": "yes"}], None):
+        spec["never"] = wrong
+        path = tmp_path / "bad.json"
+        path.write_text(json.dumps(spec), encoding="utf-8")
+        assert run(path)[0] == 2, wrong
 
 
 def test_destructive_action_without_confirm(tmp_path):

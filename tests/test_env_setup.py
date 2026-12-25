@@ -1,6 +1,12 @@
+import subprocess
 from pathlib import Path
 
+import pytest
+
+from forjia.env import browser
+from forjia.locations import data_path
 from forjia.setup import plan as plan_module
+from forjia.setup import repo_files
 
 
 def test_env_detect_and_doctor_return_envelopes(forjia):
@@ -69,3 +75,54 @@ def test_setup_plan_for_a_godot_project(tmp_path, forjia, monkeypatch):
     code, envelope = forjia("setup", "apply")
     assert code == 0
     assert not (tmp_path / ".gitattributes").exists()  # nothing changes without --yes
+
+
+def plan_of(tmp_path, monkeypatch, forjia, game):
+    (tmp_path / "game.yaml").write_text(game, encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    code, envelope = forjia("setup", "plan")
+    assert code == 0
+    return [c for a in envelope["data"]["actions"] for c in a.get("commands", [])]
+
+
+def test_the_plan_lists_nothing_already_done_or_not_needed(tmp_path, forjia, monkeypatch):
+    monkeypatch.delenv("FORJIA_CHROMIUM", raising=False)
+    monkeypatch.setenv("PLAYWRIGHT_BROWSERS_PATH", str(tmp_path / "browsers"))
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(tmp_path / "gitconfig"))
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    chromium, lfs, gltf = ("npx playwright install chromium", "git lfs install",
+                           "npm install -D @gltf-transform/cli@4")
+    flat, solid = (f"engine: {{name: threejs}}\ngame: {{dims: {d}}}\n" for d in ("2d", "3d"))
+    assert {chromium, lfs, gltf} <= set(plan_of(tmp_path, monkeypatch, forjia, solid))
+    assert gltf not in plan_of(tmp_path, monkeypatch, forjia, flat)
+    (tmp_path / "gitconfig").write_text('[filter "lfs"]\n\tprocess = git-lfs filter-process\n')
+    monkeypatch.setenv("FORJIA_CHROMIUM", "/any/chrome")
+    assert not {chromium, lfs} & set(plan_of(tmp_path, monkeypatch, forjia, solid))
+
+
+def test_a_chromium_of_another_playwright_is_found(tmp_path, monkeypatch):
+    monkeypatch.setenv("PLAYWRIGHT_BROWSERS_PATH", str(tmp_path))
+    assert browser.downloaded_chromium() is None
+    for build, name in (("chromium_headless_shell-1300/chrome-headless-shell-linux64",
+                         "chrome-headless-shell"), ("chromium-900/chrome-linux", "chrome"),
+                        ("chromium-1200/chrome-mac-arm64/Google Chrome for Testing.app/Contents/"
+                         "MacOS", "Google Chrome for Testing"),
+                        ("firefox-2000/firefox", "firefox")):
+        (tmp_path / build).mkdir(parents=True)
+        (tmp_path / build / name).write_text("", encoding="utf-8")
+    assert Path(browser.downloaded_chromium()).name == "Google Chrome for Testing"
+
+
+@pytest.mark.parametrize("engine", plan_module.TEMPLATE_ENGINES)
+def test_a_binary_file_is_never_text_whatever_the_order_of_the_rules(tmp_path, engine):
+    # `* text=auto` came after the engine's rules and gave *.gltf its text conversion back
+    (tmp_path / ".gitattributes").write_text(repo_files.compose(
+        repo_files.templates("gitattributes", engine)), encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    engine_file = Path(data_path(f"env/gitattributes/{engine}.gitattributes"))
+    binary = [line.split()[0].replace("*", "a") for line in
+              engine_file.read_text(encoding="utf-8").splitlines() if " -text" in line]
+    done = subprocess.run(["git", "check-attr", "text", *binary, "a.woff", "a.woff2", "a.js"],
+                          cwd=tmp_path, capture_output=True, text=True, check=True)
+    values = [line.rsplit(": ", 1)[1] for line in done.stdout.splitlines()]
+    assert set(values[:-1]) == {"unset"} and values[-1] != "unset", done.stdout

@@ -1,0 +1,3 @@
+scene,order,on_screen,known,purpose
+bark.speaker_b,2,Speaker B sees the player in a test room.,Nothing yet,Show that a set of barks is read alone
+scene.first,1,Speaker A stands in front of the player in a test room.,Nothing yet,Show one line and an answer and its reply

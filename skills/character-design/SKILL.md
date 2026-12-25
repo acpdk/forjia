@@ -2,9 +2,8 @@
 name: character-design
 description: >
   Designs game characters that read at a glance: silhouette first, a read hierarchy (team, role,
-  current action), shape language, value gradient, colour for team and shape for role, interior
-  shapes that echo the silhouette, cool shadows and rim light, following Valve's Team Fortress 2
-  "Stylization with a Purpose". Checks that silhouettes are distinct with a side-by-side render.
+  current action), a carrier for each read (shape, value, colour, motion) chosen for this game's
+  style and camera, shape language, and interior shapes that echo the silhouette. Checks that silhouettes are distinct with a side-by-side render.
   Use for character concepts, enemy designs, classes, heroes, NPC looks. Not for building the 3D
   mesh (use character-modeling) or drawing sprites (use art-2d).
 ---
@@ -13,8 +12,9 @@ description: >
 
 Delivers a character sheet per character (`assets/character-sheet.md`), a set of silhouettes the
 team agrees on, and a review sheet image from `forjia review silhouettes` proving no two
-characters share a shape. The method follows Valve's TF2 talk: solve the design with silhouette
-alone, then carry the read hierarchy with value and colour.
+characters share a shape. The method: solve the design with silhouette alone, then carry the read
+hierarchy with whatever the game's own style offers. How it looks comes from the style bible and
+the art direction, never from this skill.
 
 ## When to use
 
@@ -59,9 +59,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 ## Workflow
 
 1. **Write the read hierarchy** for the character: 1) team or allegiance, 2) role or class,
-   3) current action or weapon. Assign carriers: TF2 used colour for team, silhouette and
-   proportions for class, and highest contrast at chest level, where the weapon is held, for the
-   weapon read.
+   3) current action or weapon; drop a level the game does not have. Give each level its own
+   carrier (silhouette, proportions, value, colour, pattern, motion), one the game's style and
+   camera keep visible. Two levels on one carrier hide each other.
 2. **Pick shape language** from the style and first-sight cards: a dominant shape and a secondary
    one. Common practice: circles read friendly or soft, squares stable or strong, triangles
    dangerous or dynamic. Push proportions (head size, shoulder width, leg length) to separate
@@ -72,15 +72,15 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    character into a folder, or keep them as objects in one `.blend` collection, then run
    `forjia review silhouettes FOLDER_OR_BLEND [--collection NAME]`. Change shapes until it passes.
 5. **Interior shapes** echo the silhouette: clothing folds, armour plates and patterns repeat the
-   dominant shape (TF2 followed Leyendecker, whose folds echo silhouette shapes). Keep the design
-   iconic; work it out in a three-quarter pose.
-6. **Value gradient**: dark feet to light chest and head is TF2's default, which pulls the eye to
-   the upper body and the weapon. Squint at a grayscale version; the read hierarchy must survive.
-7. **Colour**: ask the teams card if the game has sides. Team or faction colour over large areas;
-   one accent at the action area. Shadows go cool, not black, and saturation rises at the
-   light-shadow edge (TF2, after Leyendecker).
-8. **Rim light**: plan a rim highlight instead of dark outlines to separate the character from
-   the background (TF2). Note it for `lighting-and-mood` and the shader.
+   dominant shape. Work it out in a three-quarter pose.
+6. **Value**: name the place where the eye must land (from the read hierarchy) and put the
+   strongest value contrast of the character there. Squint at a grayscale version; the read
+   hierarchy must survive.
+7. **Colour**: ask the teams card if the game has sides. Every colour, shadow tints included, comes
+   from the bible's palette; each one carries a read of step 1 or stays quiet.
+8. **Separation from the background**: choose from the art direction what does it in every scene of
+   this game (value gap, outline, edge light, a calmer background) and write it for
+   `lighting-and-mood` and the shader.
 9. **Fill the character sheet** and attach the silhouette sheet image from the review.
 10. **Hand off**: 3D to `character-modeling`, 2D to `art-2d`, motion needs to `animation`.
 
@@ -88,13 +88,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Decision | Default | Source |
 |---|---|---|
-| Design order | Silhouette, then value, then colour, then detail | Valve, TF2 GDC 2008 |
-| Team read | Colour | Valve, TF2 |
-| Role read | Silhouette and proportions | Valve, TF2 |
-| Action read | Highest contrast at chest/hands where the weapon is held | Valve, TF2 |
-| Value gradient | Dark feet → light chest/head | Valve, TF2 |
-| Shadows | Cool hue, never pure black | Valve, TF2 (after Leyendecker) |
-| Edge separation | Rim light, not black outlines | Valve, TF2 |
+| Design order | Silhouette, then value, then colour, then detail | Valve, GDC 2008 |
+| Carriers | One read level per carrier; which one is a choice of this game | common practice |
 | Silhouette distinctness | Pairwise IoU below 0.85 | `forjia review silhouettes` default (common practice) |
 | Thumbnails before choosing | 10 or more | Common practice |
 
@@ -112,7 +107,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 - **Silhouettes distinct** (always): `forjia review silhouettes PATH [--collection NAME]
   [--threshold 0.85]`, where PATH is a folder of silhouette PNGs (transparent background) or a
   `.blend`. Pass: `"ok": true`, no pair at or above the threshold; show the sheet image in
-  `data.sheet` to the user.
+  `data.sheet` to the user. A cast shown only as half-length portraits adds `--top 0.5`: their filled
+  torsos are alike, and the face and head are what tells them apart.
 - **Value read** (indie and up): a grayscale render of the roster at gameplay distance; the user
   or a reviewer names each role from it. Record the result on the character sheet.
 
@@ -120,21 +116,24 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 - Detail first, silhouette never → characters blur together at distance → start from black
   shapes and run the gate before detailing.
-- Team told apart only by shape → shape is busy carrying role → use colour for team.
-- Pure black shadows and outlines → muddy, flat read → cool shadow tint and rim light.
+- Two reads on one carrier (team and role both by shape) → players learn neither → give one of them
+  another carrier.
+- The character melts into one level's background → separation was chosen for another scene →
+  test step 8 on the lightest and the darkest scene.
 - Enemy types differ by texture only → indistinguishable at speed → change proportions or add a
   silhouette-breaking element (weapon, hat, hump).
 - Silhouette test from the front only → side view collapses → render front and three-quarter
   silhouettes; at the gameplay camera angle if it is fixed.
 - "What should your character look like?" asked as an open question → a non-expert stalls →
   ask a card with concrete styles and example games, plus "Other".
-- Detail at the feet steals focus → the eye goes down → push contrast to the chest and head.
+- Detail far from the read point steals focus → the eye goes there first → calm it, and move the
+  contrast to the place step 6 names.
 
 ## Resources
 
 - `assets/character-sheet.md`: one per character; links the read hierarchy, shapes and colour.
-- `references/readability.md`: read for shape-language tables, value and colour recipes and the
-  TF2 details (lighting terms, art references).
+- `references/readability.md`: read for the read-hierarchy worksheet, shape language, value and
+  colour tests and the silhouette recipe.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills

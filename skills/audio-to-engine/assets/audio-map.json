@@ -1,5 +1,5 @@
 {
- "_comment": "docs/audio-map.json: the music of every game state and the sound of every event. Paths are relative to the repository root (game content under the engine's content folder). kind: title, play, menu, cutscene, ending or other; title and play states always have music; 'silence' needs the reason from the bible. instruments come from the bible's Music section. Check: python <skills>/audio-to-engine/scripts/check_audio_map.py plan|files|play",
+ "_comment": "docs/audio-map.json: the music of every game state and the sound of every event. Paths are relative to the repository root (game content under the engine's content folder). kind: title, play, menu, cutscene, ending or other; title and play states always have music; 'silence' needs the reason from the bible. instruments come from the bible's Music section. An event whose sound varies lists its other takes in 'variations': [files]. Check: python <skills>/audio-to-engine/scripts/check_audio_map.py plan|files|play",
  "states": [
   {
    "state": "title",

@@ -4,9 +4,11 @@
 Reads an 8-bit, non-interlaced PNG (grayscale, RGB, gray+alpha or RGBA), the format
 `forjia engine capture` writes. It shrinks the image to a coarse grid and scores every cell for
 attention with three cues that published saliency work and painting practice agree on: local
-value contrast, contrast against the whole frame, and colour saturation (chroma). This is a crude
-model, not an eye tracker: use it to catch a frame whose strongest spot is in the wrong place,
-not to prove a frame is good.
+value contrast, contrast against the whole frame, and colour saturation (chroma). A cell counts for
+what it has above its surroundings, so a wide area of one strong colour pulls no more than its
+edges. This is a crude model, not an eye tracker: it sees contrast and not meaning, so it does not
+know that a face or a figure is there. Use it to find a frame whose strongest spot is in the wrong
+place, not to prove a frame is good.
 
 Reports:
 - peak: the strongest attention spot (x, y as fractions of the frame);
@@ -175,7 +177,9 @@ def saliency(gw: int, gh: int, light: list[float], chroma: list[float]) -> list[
     mean = sum(light) / len(light)
     raw = [abs(light[i] - local[i]) + 0.5 * abs(light[i] - mean) + 0.5 * chroma[i]
            for i in range(len(light))]
-    return blur(raw, gw, gh, 1)
+    raw = blur(raw, gw, gh, 1)
+    around = blur(raw, gw, gh, max(3, gw // 8))
+    return [max(0.0, cell - wide) for cell, wide in zip(raw, around, strict=True)]
 
 
 def parse_focus(text: str) -> tuple[float, float, float, float]:
@@ -232,7 +236,7 @@ def analyse(width: int, height: int, pixels: list[tuple[int, int, int]], focus: 
                 rivals.append(spot)
         report.update({
             "peak_in_focus": inside(peak_index),
-            "focus_ratio": round(density_in / density_out, 2) if density_out else None,
+            "focus_ratio": round(density_in / density_out, 2) if density_out > 1e-6 else None,
             "competing": rivals[:5],
         })
     report["_grid"] = (gw, gh, peak_index)

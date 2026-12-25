@@ -124,14 +124,15 @@ def banded(signal: list[float], band, band_end=None, q: float = 0.707) -> list[f
 
 
 def strike(count: int, material: str, size: float, hardness: float, damp: float,
-           rng: random.Random) -> list[float]:
-    """An object hit once: decaying modes, plus the short noise of the contact."""
+           rng: random.Random, modes: list[float] | None = None) -> list[float]:
+    """An object hit once: decaying modes, plus the short noise of the contact. `modes` moves each
+    mode: the same list for two hits is the same object, and none leaves it as the table says."""
     base, ring, high_damp, ratios = MATERIALS[material]
     base, ring = base / size, ring * size ** 0.5 * (1 - damp)
     out = [0.0] * count
     contact = 1500 + 14000 * hardness ** 2  # a hard, short contact excites higher modes
-    for ratio in ratios:
-        freq = base * ratio * rng.uniform(0.985, 1.015)
+    for ratio, moved in zip(ratios, modes or [1.0] * len(ratios)):
+        freq = base * ratio * moved
         if freq > RATE * 0.45:
             continue
         gain = rng.uniform(0.55, 1.0) / (1 + (freq / contact) ** 2) / ratio ** 0.35

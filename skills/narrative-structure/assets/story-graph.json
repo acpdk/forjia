@@ -1,13 +1,13 @@
 {
   "start": "intro",
   "nodes": [
-    {"id": "intro"},
-    {"id": "choice_a", "sets": ["chose_a"]},
-    {"id": "choice_b"},
-    {"id": "bottleneck"},
-    {"id": "climax"},
-    {"id": "ending_a", "ending": true, "requires": ["chose_a"]},
-    {"id": "ending_b", "ending": true, "requires": ["!chose_a"]}
+    {"id": "intro", "purpose": "<what happens here, in one plain sentence>"},
+    {"id": "choice_a", "purpose": "<what happens here, in one plain sentence>", "sets": ["chose_a"]},
+    {"id": "choice_b", "purpose": "<what happens here, in one plain sentence>"},
+    {"id": "bottleneck", "purpose": "<what happens here, in one plain sentence>"},
+    {"id": "climax", "purpose": "<what happens here, in one plain sentence>"},
+    {"id": "ending_a", "purpose": "<what happens here, in one plain sentence>", "ending": true, "requires": ["chose_a"]},
+    {"id": "ending_b", "purpose": "<what happens here, in one plain sentence>", "ending": true, "requires": ["!chose_a"]}
   ],
   "edges": [
     ["intro", "choice_a"],

@@ -45,6 +45,18 @@ def load(plan):
     return json.loads(plan.read_text(encoding="utf-8"))
 
 
+def by_part(plan):
+    """Every task by its id and by the ids of the parts it joins; `depends` names the parts of what
+    it waits for, and its own, which it does in order."""
+    tasks = load(plan)["tasks"]
+    names = {t["id"]: {t["id"], *(p["id"] for p in t.get("parts", []))} for t in tasks}
+    found = {}
+    for task in tasks:
+        wide = set().union(*(names[d] for d in task["depends"]), names[task["id"]])
+        found |= {name: {**task, "depends": sorted(wide)} for name in names[task["id"]]}
+    return found
+
+
 def finish(plan, task):
     """Drive one task through the whole state machine, as the orchestrator does."""
     root = plan.parent.parent if plan.parent.name == ".forjia" else plan.parent
@@ -174,18 +186,20 @@ def test_review_rounds_end_in_failed_and_block_dependents(tmp_path):
     assert out["next"] == "replan"
     code, out = run("status", plan)
     assert "setup-project" in out["data"]["failed"]
-    assert "playtest-harness" in out["data"]["blocked_by_failed"]
+    assert "core-loop" in out["data"]["blocked_by_failed"]
 
 
 def test_transitions_and_notes_are_enforced(tmp_path):
     _, plan = init(tmp_path, brief_of("jam-2d-web"))
-    assert run("set", plan, "pillars", "done")[0] == 2  # todo cannot jump to done
-    assert run("set", plan, "pillars", "skipped")[0] == 2  # needs a note
-    assert run("set", plan, "pillars", "handoff", "--note", "x")[0] == 2  # not a human task
-    assert run("set", plan, "pillars", "doing")[0] == 0
-    assert run("set", plan, "pillars", "review")[0] == 0
-    assert run("set", plan, "pillars", "done")[0] == 2  # done needs evidence
+    assert run("set", plan, "direction", "done")[0] == 2  # todo cannot jump to done
+    assert run("set", plan, "direction", "skipped")[0] == 2  # needs a note
+    assert run("set", plan, "direction", "handoff", "--note", "x")[0] == 2  # not a human task
+    assert run("set", plan, "direction", "doing")[0] == 0
+    assert run("set", plan, "direction", "review")[0] == 0
+    assert run("set", plan, "direction", "done")[0] == 2  # done needs evidence
     assert run("set", plan, "missing", "doing")[0] == 2
+    code, out = run("set", plan, "pillars", "doing")
+    assert code == 2 and "one part of 'direction'" in out["summary"]
 
 
 def test_add_checks_the_whole_plan(tmp_path):
@@ -279,11 +293,11 @@ def test_human_task_is_handed_off_after_preparation(tmp_path):
 def test_replanned_failed_task_gets_its_review_rounds_back(tmp_path):
     _, plan = init(tmp_path, brief_of("jam-2d-web"))
     for _ in range(3):
-        run("set", plan, "pillars", "doing")
-        run("set", plan, "pillars", "review")
-        run("set", plan, "pillars", "todo", "--note", "fix")
-    assert run("set", plan, "pillars", "todo", "--note", "simplified")[0] == 0
-    task = next(t for t in load(plan)["tasks"] if t["id"] == "pillars")
+        run("set", plan, "direction", "doing")
+        run("set", plan, "direction", "review")
+        run("set", plan, "direction", "todo", "--note", "fix")
+    assert run("set", plan, "direction", "todo", "--note", "simplified")[0] == 0
+    task = next(t for t in load(plan)["tasks"] if t["id"] == "direction")
     assert (task["status"], task["attempts"]) == ("todo", 0)
 
 
@@ -291,15 +305,15 @@ def test_replacement_tasks_hold_back_the_dependents(tmp_path):
     _, plan = init(tmp_path, dict(brief_of("jam-2d-web"), polish="now"))
     split = {"id": "mechanics-core-only", "phase": "design", "role": "designer",
              "title": "Mechanics for the core verb only", "owns": ["docs/mechanics-core.md"],
-             "depends": ["pillars"], "accept": ["mechanics-design review gate passes"]}
-    code, out = run("add", plan, "--task", json.dumps(split), "--replaces", "mechanics")
+             "depends": ["direction"], "accept": ["mechanics-design review gate passes"]}
+    code, out = run("add", plan, "--task", json.dumps(split), "--replaces", "game-design")
     assert code == 0, out
     waiting = [t["id"] for t in load(plan)["tasks"] if "mechanics-core-only" in t["depends"]]
     assert "core-loop" in waiting
     extra = {"id": "polish-extra", "phase": "polish", "role": "programmer", "title": "One more",
              "depends": ["polish-08"], "accept": ["reviewer accepts"]}
     assert run("add", plan, "--task", json.dumps(extra), "--feeds", "full-playtest")[0] == 0
-    playtest = next(t for t in load(plan)["tasks"] if t["id"] == "full-playtest")
+    playtest = by_part(plan)["full-playtest"]  # --feeds names a part of game-review
     assert "polish-extra" in playtest["depends"]
     assert run("add", plan, "--task", json.dumps(dict(extra, id="x-1")), "--feeds", "nope")[0] == 2
     assert run("add", plan, "--task", json.dumps(dict(extra, id="x-2")),
@@ -404,7 +418,7 @@ def test_brief_without_a_device_design_is_refused(tmp_path, change, expected):
 def test_every_plan_designs_for_each_device_and_proves_every_screen(tmp_path, brief):
     data = json.loads(brief.read_text(encoding="utf-8"))
     _, plan_path = init(tmp_path, data)
-    tasks = {t["id"]: t for t in load(plan_path)["tasks"]}
+    tasks = by_part(plan_path)
     mobile = any(p["device"] == "mobile" for p in data["platform"]["profiles"])
     assert tasks["platform-plan"]["phase"] == "design" and tasks["platform-plan"]["essential"]
     assert "platform-plan" in tasks["mechanics"]["depends"]
@@ -427,7 +441,7 @@ def test_every_plan_designs_for_each_device_and_proves_every_screen(tmp_path, br
 def test_every_plan_guards_the_soul(tmp_path, brief):
     data = json.loads(brief.read_text(encoding="utf-8"))
     _, plan_path = init(tmp_path, data)
-    tasks = {t["id"]: t for t in load(plan_path)["tasks"]}
+    tasks = by_part(plan_path)
     assert tasks["soul-bible"]["phase"] == "design"
     assert "soul-bible" in tasks["pillars"]["depends"]
     assert tasks["soul-review"]["phase"] == "polish"
@@ -513,11 +527,11 @@ def test_longest_chain_starts_first(tmp_path):
     _, plan = init(tmp_path, brief_of("jam-2d-web"))
     code, out = run("next", plan, "--max", "1")
     assert code == 0
-    # soul-bible -> pillars -> mechanics -> core-loop is longer than setup-project's chain.
-    assert [t["id"] for t in out["data"]["batch"]] == ["soul-bible"]
+    # direction -> game-design -> core-loop is longer than setup-project's chain.
+    assert [t["id"] for t in out["data"]["batch"]] == ["direction"]
     code, out = run("status", plan)
     path = out["data"]["critical_path"]
-    assert path[0] == "soul-bible" and path[-1] in ("final-review", "store-page")
+    assert path[0] == "direction" and path[-1] in ("final-review", "store-page")
     depends = {t["id"]: t["depends"] for t in load(plan)["tasks"]}
     assert all(path[i] in depends[path[i + 1]] for i in range(len(path) - 1))
 
@@ -555,27 +569,28 @@ def test_systems_build_alongside_production(tmp_path):
 @pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
 def test_every_plan_tests_every_mechanic_and_menu_before_release(tmp_path, brief):
     _, plan = init(tmp_path, json.loads(brief.read_text(encoding="utf-8")))
-    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    tasks = by_part(plan)
     for task_id in ("test-plan", "feature-qa"):
         assert tasks[task_id]["essential"] and tasks[task_id]["role"] == "qa", task_id
         assert "feature-qa" in tasks[task_id]["skills"]
     assert {"menus", "fun-gate"} <= set(tasks["test-plan"]["depends"])
-    assert "test-plan" in tasks["integration"]["depends"]
+    joined = load(plan)["joined"]  # then the cases are written and played by one task
+    assert joined or "test-plan" in tasks["integration"]["depends"]
     assert "feature-qa" in tasks["release-build"]["depends"]
     assert "feature-qa" in tasks["final-review"]["depends"]
     for task_id in ("test-plan", "feature-qa"):
         assert any("qa_cases.py check" in a for a in tasks[task_id]["accept"]), task_id
     # the whole plan is played once per delivery, not again in every task
-    played = [t for t in tasks if any("qa_cases.py check" in a and "--routes-only" not in a
-                                      for a in tasks[t]["accept"])]
-    assert played == ["feature-qa"]
+    played = [t["id"] for t in load(plan)["tasks"] if any(
+        "qa_cases.py check" in a and "--routes-only" not in a for a in t["accept"])]
+    assert played == [tasks["feature-qa"]["id"]]
     assert any("--check" in a for a in tasks["feature-qa"]["accept"])
 
 
 @pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
 def test_every_plan_makes_music_and_sound_and_proves_them_in_game(tmp_path, brief):
     _, plan = init(tmp_path, json.loads(brief.read_text(encoding="utf-8")))
-    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    tasks = by_part(plan)
     for task_id in ("soul-bible", "art-direction", "audio-direction", "music", "sfx",
                     "audio-system", "integration", "soul-review", "final-review"):
         assert tasks[task_id]["essential"], task_id
@@ -593,18 +608,18 @@ def test_every_plan_makes_music_and_sound_and_proves_them_in_game(tmp_path, brie
 
 def test_essential_tasks_are_replaced_never_cut(tmp_path):
     brief, plan = init(tmp_path, brief_of("jam-2d-web"))
-    code, out = run("set", plan, "music", "skipped", "--note", "fluidsynth missing")
+    code, out = run("set", plan, "audio", "skipped", "--note", "fluidsynth missing")
     assert code == 2
-    assert "essential" in out["summary"] and "--replaces music" in out["summary"]
+    assert "essential" in out["summary"] and "--replaces audio" in out["summary"]
     smaller = {"id": "music-one-loop", "phase": "production", "role": "audio",
                "title": "One looping cue for every state, built-in synth",
-               "owns": ["audio/music/"], "depends": ["audio-direction"],
+               "owns": ["audio/music/"], "depends": ["game-design"],
                "accept": ["check_audio_map.py files docs/audio-map.json --only music exits 0"]}
-    code, out = run("add", plan, "--task", json.dumps(smaller), "--replaces", "music")
+    code, out = run("add", plan, "--task", json.dumps(smaller), "--replaces", "audio")
     assert code == 0, out
     added = next(t for t in load(plan)["tasks"] if t["id"] == "music-one-loop")
-    assert added["essential"] and added["replaces"] == "music"
-    assert run("set", plan, "music", "skipped", "--note", "replaced by music-one-loop")[0] == 0
+    assert added["essential"] and added["replaces"] == "audio"
+    assert run("set", plan, "audio", "skipped", "--note", "replaced by music-one-loop")[0] == 0
     code, out = run("set", plan, "music-one-loop", "skipped", "--note", "no time")
     assert code == 2
     assert run("set", plan, "store-page", "skipped", "--note", "not essential")[0] == 0
@@ -810,7 +825,7 @@ def test_brief_without_a_fitting_style_family_is_refused(tmp_path, change, expec
 @pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
 def test_every_art_task_follows_the_style_profile(tmp_path, brief):
     _, plan = init(tmp_path, json.loads(brief.read_text(encoding="utf-8")))
-    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    tasks = by_part(plan)
     for tid in ("art-direction", "characters", "environment-art", "vfx", "hud"):
         assert "art-style-profiles" in tasks[tid]["skills"], tid
     accepts = " ".join(tasks["art-direction"]["accept"])
@@ -865,13 +880,13 @@ def test_genre_names_reach_their_genre_skill(tmp_path, genre, skill):
 def test_3d_plans_refuse_engine_primitives_for_models(tmp_path, brief):
     data = json.loads(brief.read_text(encoding="utf-8"))
     _, plan = init(tmp_path, data)
-    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    tasks = by_part(plan)
     if data["dims"] == "2d":
         assert "model-map" not in tasks and "model-swap" not in tasks
         assert not any("check_model_map.py" in a for t in tasks.values() for a in t["accept"])
         return
     assert tasks["model-map"]["essential"] and tasks["model-swap"]["essential"]
-    assert tasks["model-map"]["owns"] == ["docs/model-map.json"]
+    assert "docs/model-map.json" in tasks["model-map"]["owns"]
     assert "model-map" in tasks["characters"]["depends"]
     assert "model-sourcing" in tasks["characters"]["skills"]
     for task_id, wanted in (("characters", "--roles player,character,creature --final"),
@@ -923,7 +938,7 @@ def test_every_run_is_scored_against_its_style_target(tmp_path):
 def test_every_plan_dresses_its_places_and_films_the_whole_game(tmp_path, brief):
     data = json.loads(brief.read_text(encoding="utf-8"))
     _, plan = init(tmp_path, data)
-    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    tasks = by_part(plan)
     scenery = tasks["environment-art"]
     assert "set-dressing" in scenery["skills"] and "docs/dressing/" in scenery["owns"]
     assert "cinematography" in tasks["art-direction"]["skills"]
@@ -1004,7 +1019,7 @@ def test_the_brief_says_what_was_asked_for(tmp_path, change, expected):
 @pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
 def test_every_plan_writes_the_contract_before_code_and_proves_the_ending(tmp_path, brief):
     _, plan = init(tmp_path, json.loads(brief.read_text(encoding="utf-8")))
-    tasks = {t["id"]: t for t in load(plan)["tasks"]}
+    tasks = by_part(plan)
     assert tasks["completion-contract"]["essential"]
     assert "completion-contract" in tasks["core-loop"]["depends"]
     assert any("check_completion.py play" in a for a in tasks["integration"]["accept"])

@@ -361,3 +361,27 @@ def test_missing_file_exits_2(tmp_path):
     code, out = run(tmp_path / "missing.json")
     assert code == 2
     assert "File not found" in out
+
+
+def test_every_change_of_the_platform_plan_has_its_values(tmp_path):
+    plan = tmp_path / "platform.json"
+    plan.write_text((DESIGN / "platform.json").read_text(encoding="utf-8"), encoding="utf-8")
+    sheet = sheet_copy()
+    path = tmp_path / "mechanics.json"
+
+    def problems(**row):
+        sheet["per_device"] = [
+            {"device": "mobile", "change": "aim is automatic", "values": "within 4 m, 60 degrees"},
+            {"device": "mobile", "values": "rooms of 2 to 4 min",
+             "change": "each level is split into rooms with a save between them", **row}]
+        path.write_text(json.dumps(sheet), encoding="utf-8")
+        code, out = run(path, "--platform", plan, "--json")
+        found = json.loads(out)["data"]["problems"]
+        assert code == (1 if found else 0)
+        return " ".join(found)
+    assert problems() == ""
+    assert "no entry gives the values of the mobile change 'each level" in problems(change="other")
+    assert "needs 'values'" in problems(values="")
+    assert "is not a mechanic id" in problems(mechanic="nothing")
+    assert "must be pc or mobile" in problems(device="watch")
+    assert run(path, "--platform", path)[0] == 2

@@ -121,3 +121,14 @@ def test_genre_metrics_check_named_traversals(tmp_path):
     assert code == 1
     assert "required dash of 5 in 'market' exceeds 0.7 x measured 6" in problems
     assert "no metric for kind 'swim'" in problems
+
+
+def test_a_mechanic_may_be_developed_in_a_later_level(tmp_path):
+    beats = [{"room": "dock", "type": "teach", "intensity": 0.2, "mechanic": "climb"}]
+    first = spec(tmp_path, beats=beats)
+    assert any("'climb' is taught" in w for w in json.loads(run(first, "--json")[1])["warnings"])
+    (tmp_path / "later.json").write_text(json.dumps({"beats": [
+        {"type": "twist", "mechanic": "climb"}]}), encoding="utf-8")
+    code, out = run(first, "--levels", tmp_path, "--json")
+    assert code == 0 and json.loads(out)["warnings"] == [], out
+    assert run(first, "--levels", tmp_path / "none", "--json")[0] == 2

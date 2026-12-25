@@ -37,7 +37,7 @@ a visible material and a steady hand.
 | Art | Draw at 2x the display size, or as vectors exported per resolution (`art-2d`: Inkscape, or its generators with `--style illustrated`, `cartoon`, `papercraft` or `noir`). One line weight per depth layer, written in the art direction. |
 | Palette | 4 to 8 key colours from the style bible plus their tints; the material (paper grain, ink bleed) is a shared texture overlay, not repainted per asset. |
 | Import | Linear filtering with mipmaps for scaled art; premultiplied alpha on soft edges to avoid dark halos. |
-| Shaders | Paper grain or brush overlay in screen space, a wobble ("boil") on lines at 8 to 12 changes a second for a hand-drawn feel (common practice). |
+| Shaders | Only what the art direction asks for. A paper or brush overlay sits in screen space; when lines are meant to wobble, 8 to 12 changes a second (common practice). Neither is part of the family by default. |
 | Lighting | Mostly drawn. A multiply layer for shadow areas and one additive layer for highlights keep it consistent. |
 | Animation | Cut-out rigs (bones on drawn parts) or frame-by-frame on twos (12 drawings a second); squash and stretch on soft shapes. |
 | UI | Drawn in the same material and line weight as the world, so menus look like part of the game. |

@@ -263,12 +263,13 @@ def _code_locked(root: Path, rel: str) -> str | None:
     if ctx.mode == "guided" and (root / GAME_FILE).is_file():
         return None
     unlocked, stage = design_state(ctx)
-    return None if unlocked else guard.code_reason(rel, stage)
+    return None if unlocked or stages.setup_owns(root, rel) else guard.code_reason(rel, stage)
 
 
 def design_state(ctx: stages.Context) -> tuple[bool, dict | None]:
-    """Whether game code is unlocked, cached on the design files' sizes and times."""
-    key = _design_key(ctx.root)
+    """Whether game code is unlocked, cached on the design files' sizes and times and on whether
+    the game is already being built, which decides how newer design rules count."""
+    key = f"{_design_key(ctx.root)}-{'built' if stages.past_design(ctx.root) else 'design'}"
     state = read_state(ctx.root)
     cached = state.get("design") if isinstance(state.get("design"), dict) else {}
     if cached.get("key") == key:

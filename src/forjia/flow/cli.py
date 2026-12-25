@@ -72,6 +72,8 @@ def status(root: str | None = None, every: bool = False) -> Envelope:
     ctx, result = _evaluate(root, every)
     warnings = [] if ctx.tracked else ["The flow is off in this folder (forjia flow off): the "
                                        "agent hooks do not enforce it."]
+    warnings += [f"A rule newer than this game's design, owed at delivery: {p}"
+                 for p in result["later"]]
     current = result["current"]
     if current is None:
         return ok(f"Every stage of {stages.project_name(ctx)} passed ({ctx.mode}).", result,

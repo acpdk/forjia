@@ -1,7 +1,8 @@
 // ForjIA runtime: builds a three.js scene from src/scenes/*.json, runs the scripts attached
 // to its nodes and reports its state on window.__forjia for `forjia engine run|capture`.
 // Owned by forjia: put the game's own code in src/scripts/, so that this file can be replaced by a
-// newer version (copy it from a project made with `forjia engine project.create` elsewhere).
+// newer version (copy it, with vite.config.js, from a project made with `forjia engine
+// project.create` elsewhere). vite.config.js builds only the scripts a scene names.
 //
 // Renderer: 'webgpu' (default) is WebGPURenderer, which falls back to WebGL 2 by itself and draws
 // node materials (TSL) only. 'webgl' is WebGLRenderer, for GLSL ShaderMaterial, onBeforeCompile
@@ -14,10 +15,14 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createInput } from './input.js';
 import inputMap from '../input-map.json';
 
-const SCENES = import.meta.glob('../scenes/*.json', { eager: true, import: 'default' });
-const SCRIPTS = import.meta.glob('../scripts/**/*.js');
-const ASSETS = import.meta.glob('../assets/**/*', { eager: true, query: '?url', import: 'default' });
+// Every feature may keep its scenes, scripts and media in its own folder of src/. A scene or script
+// name is a path from src/scenes/ or src/scripts/ (`test/greybox`), else from src/
+// (`levels/level-01/main`).
+const SCENES = import.meta.glob(['../**/*.json', '!../assets/**', '!../input-map.json'], { eager: true, import: 'default' });
+const SCRIPTS = import.meta.glob(['../**/*.js', '!../forjia/**', '!../assets/**', '!../main.js', '!../**/*.test.js', '!../**/forjia_bot*.js']);
+const ASSETS = import.meta.glob(['../assets/**/*', '../**/*.{glb,gltf,bin,png,jpg,jpeg,webp,ktx2,hdr,ogg,mp3,wav,woff2}'], { eager: true, query: '?url', import: 'default' });
 const MAX_DT = 0.1;
+const SLOW_MS = 10000; // a large first load on a slow connection may pass it: it is only a message
 const FIXED_DT = 1 / 60;
 const DEG = Math.PI / 180;
 let THREE; // the three.js build of the chosen renderer, set once by startGame
@@ -33,8 +38,8 @@ export function assetUrl(path) {
 }
 
 function sceneData(name) {
-  const data = SCENES[`../scenes/${name}.json`];
-  if (!data) throw new Error(`Scene not found: src/scenes/${name}.json`);
+  const data = SCENES[`../scenes/${name}.json`] || SCENES[`../${name}.json`];
+  if (!data) throw new Error(`Scene not found: src/scenes/${name}.json or src/${name}.json`);
   return data;
 }
 
@@ -61,7 +66,9 @@ async function buildNode(node, game) {
   if (type === 'camera') {
     if (game.kind === '2d') {
       const half = (node.size || 10) / 2;
-      return new THREE.OrthographicCamera(-half, half, half, -half, 0.1, 1000);
+      const camera = new THREE.OrthographicCamera(-half, half, half, -half, 0.1, 1000);
+      if (node.width) camera.userData.view = { width: node.width, height: node.size || 0 };
+      return camera;
     }
     return new THREE.PerspectiveCamera(node.fov || 60, 1, node.near || 0.1, node.far || 500);
   }
@@ -100,9 +107,12 @@ function place(object, node) {
 }
 
 async function attachScript(name, object, game) {
-  const load = SCRIPTS[`../scripts/${name}.js`];
-  if (!load) throw new Error(`Script not found: src/scripts/${name}.js`);
-  const module = await load();
+  const load = SCRIPTS[`../scripts/${name}.js`] || SCRIPTS[`../${name}.js`];
+  if (!load) throw new Error(`Script not found: src/scripts/${name}.js or src/${name}.js`);
+  // A top-level await that never ends leaves a black page and no error, so say where to look.
+  const slow = setTimeout(() => console.error(`Script ${name} has not loaded after ${SLOW_MS / 1000} s: a top-level `
+    + 'await, in it or in a script built with it, may never end'), SLOW_MS);
+  const module = await load().finally(() => clearTimeout(slow));
   const instance = (await module.default(object, game)) || {}; // a script may be async
   game.scripts.push(instance);
 }
@@ -186,7 +196,10 @@ function resize(game) {
   if (camera.isPerspectiveCamera) {
     camera.aspect = width / height;
   } else if (camera.isOrthographicCamera) {
-    const half = (camera.top - camera.bottom) / 2;
+    const { view } = camera.userData; // the area a scene with a camera `width` always shows whole
+    const half = view ? Math.max(view.width * (height / width), view.height) / 2 : (camera.top - camera.bottom) / 2;
+    camera.top = half;
+    camera.bottom = -half;
     camera.left = -half * (width / height);
     camera.right = half * (width / height);
   }

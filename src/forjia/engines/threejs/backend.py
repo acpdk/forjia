@@ -16,8 +16,10 @@ from pathlib import Path
 
 from forjia.engines.base import EngineBackend, log_issues
 from forjia.engines.threejs import packaging
+from forjia.env.browser import downloaded_chromium
 from forjia.envelope import BadInput, Envelope, ToolMissing, checked, failed, ok
 from forjia.proc import run, which
+from forjia.setup.repo_files import compose, templates
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE / "template"
@@ -40,7 +42,8 @@ SOURCE_FOLDERS = {"src", "public", "tests", "docs", "tools", "art-source", "node
                   ".forjia", ".git", ".github"}
 PRIMITIVES = ("box", "sphere", "capsule", "cylinder", "plane", "camera", "light", "group")
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
-SCRIPT_RE = re.compile(r"^[a-z0-9][a-z0-9_/-]*$")
+# A scene or script name may hold folders: `test/greybox`.
+NAMED_FILE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*(/[A-Za-z0-9][A-Za-z0-9_-]*)*$")
 # input.map bindings: friendly names to the canonical ids the runtime reads.
 KEY_ALIASES = {"space": "Space", "enter": "Enter", "escape": "Escape", "esc": "Escape",
                "tab": "Tab", "backspace": "Backspace", "shift": "ShiftLeft",
@@ -95,9 +98,9 @@ class ThreejsBackend(EngineBackend):
         package = _read_json(project / "package.json")
         installed = project / "node_modules" / "three" / "package.json"
         version = _read_json(installed).get("version") if installed.is_file() else None
-        scenes = sorted(f.stem for f in (project / "src" / "scenes").glob("*.json"))
-        scripts = sorted(f.relative_to(project / "src" / "scripts").with_suffix("").as_posix()
-                         for f in (project / "src" / "scripts").rglob("*.js"))
+        scenes = sorted(_file_name(project, f, "scenes") for f in _scene_files(project))
+        scripts = sorted(_file_name(project, f, "scripts") for f in
+                         (project / "src" / "scripts").rglob("*.js"))
         input_map = project / "src" / "input-map.json"
         data = {"engine": "threejs", "project": str(project), "name": package.get("name"),
                 "version": version, "three_range": (package.get("dependencies") or {}).get("three"),
@@ -119,8 +122,9 @@ class ThreejsBackend(EngineBackend):
             raise BadInput(f"three.js projects take {sorted(ASSET_FOLDERS)}; convert "
                            f"{source.name} first (FBX and OBJ: export glTF from Blender).")
         dest = _inside(project, p.get("dest") or f"src/assets/{ASSET_FOLDERS[suffix]}")
-        if not dest.is_relative_to(project / "src" / "assets"):
-            raise BadInput("--dest must be inside src/assets so the runtime can find it.")
+        if not _game_folder(project, dest):
+            raise BadInput("--dest must be inside src/ (src/assets, or the feature's own folder) "
+                           "so the runtime can find it.")
         extra = _gltf_resources(source) if suffix == ".gltf" else []
         problems = _check_asset(source)
         if problems:
@@ -141,18 +145,17 @@ class ThreejsBackend(EngineBackend):
 
     def op_scene_create(self, p: dict) -> Envelope:
         project = self._require_runtime()
-        name = _checked_name(p.get("name") or "main", "--name")
-        path = project / "src" / "scenes" / f"{name}.json"
+        path = _named_file(project, p.get("name") or "main", "scenes", ".json", "--name")
+        name, rel = _file_name(project, path, "scenes"), path.relative_to(project).as_posix()
         if path.exists():
-            raise BadInput(f"src/scenes/{name}.json already exists.")
+            raise BadInput(f"{rel} already exists.")
         kind = p.get("kind") or "3d"
         if kind not in ("3d", "2d", "ui"):
             raise BadInput("--kind must be 3d, 2d or ui.")
         if p.get("dry_run"):
-            return ok(f"Would write src/scenes/{name}.json.")
+            return ok(f"Would write {rel}.")
         write_json(path, new_scene(name, kind))
-        return ok(f"Created src/scenes/{name}.json; open it with ?scene={name}.",
-                  {"scene": f"src/scenes/{name}.json", "name": name})
+        return ok(f"Created {rel}; open it with ?scene={name}.", {"scene": rel, "name": name})
 
     def op_scene_add(self, p: dict) -> Envelope:
         project = self._require_runtime()
@@ -175,11 +178,13 @@ class ThreejsBackend(EngineBackend):
                                  if p.get("code_file") else None)
         if not code:
             raise BadInput("Pass --code or --code-file.")
-        name = _script_name(p.get("path") or p.get("name") or "")
-        target = project / "src" / "scripts" / f"{name}.js"
+        target = _named_file(project, p.get("path") or p.get("name") or "", "scripts", ".js",
+                             "--name")
+        name = _file_name(project, target, "scripts")
+        rel = target.relative_to(project).as_posix()
         scene_path = self._scene_path(project, p["scene"]) if p.get("scene") else None
         if p.get("dry_run"):
-            return ok(f"Would write src/scripts/{name}.js and check its syntax.")
+            return ok(f"Would write {rel} and check its syntax.")
         node_bin = which("node")
         if not node_bin:
             raise ToolMissing("node", self.install_hint, "check a script")
@@ -199,10 +204,10 @@ class ThreejsBackend(EngineBackend):
         attached = None
         if scene_path and not problems:
             attached = _attach(scene_path, name, p.get("parent"))
-        return checked(problems, f"src/scripts/{name}.js parses"
+        return checked(problems, f"{rel} parses"
                        + (f" and runs on {attached}." if attached else "."),
-                       f"src/scripts/{name}.js has errors; the file was not changed.",
-                       {"script": f"src/scripts/{name}.js", "compiles": not problems,
+                       f"{rel} has errors; the file was not changed.",
+                       {"script": rel, "compiles": not problems,
                         "attached_to": attached})
 
     def op_input_map(self, p: dict) -> Envelope:
@@ -231,6 +236,8 @@ class ThreejsBackend(EngineBackend):
 
     def op_capture(self, p: dict) -> Envelope:
         project = self._require_runtime()
+        from forjia.engines.godot.runtime import blank_check
+
         width, height = _resolution(p.get("resolution") or "1280x720")
         out = Path(p.get("out") or project / ".forjia" / "captures" / "capture.png").resolve()
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -239,7 +246,8 @@ class ThreejsBackend(EngineBackend):
         envelope = self._browser("capture", p, ["--out", str(out), "--width", str(width),
                                                 "--height", str(height)], 0,
                                  f"Captured {p.get('scene') or 'main'} to {out.name}.")
-        blank = _is_blank(out) if out.exists() else None
+        blank, unchecked = blank_check(out) if out.exists() else (None, [])
+        envelope.warnings += unchecked
         envelope.data.update(png=str(out), blank=blank)
         if envelope.ok and (blank or not out.exists()):
             envelope.ok = False
@@ -271,7 +279,8 @@ class ThreejsBackend(EngineBackend):
         if report.exists():
             report.unlink()
         args = [self._node(), str(project.joinpath(*VITEST)), "run", "--reporter=json",
-                f"--outputFile={report}", *([p["suite"]] if p.get("suite") else [])]
+                f"--outputFile={report}", "--exclude", ".forjia/**",
+                *([p["suite"]] if p.get("suite") else [])]
         result = run(args, timeout=TEST_TIMEOUT_S, cwd=project)
         log = self._log("test", result.output)
         summary = _read_json(report) if report.is_file() else {}
@@ -296,8 +305,11 @@ class ThreejsBackend(EngineBackend):
         out = self._build_folder(project, p.get("out"))
         if p.get("dry_run"):
             return ok(f"Would build the web game into {out}.")
-        envelope = self._vite_build(out, "build")
+        release = _is_release(p)
+        envelope = self._vite_build(out, "build", release=release)
         if envelope.ok:
+            if release:
+                envelope.warnings += _bot_left_in(out)
             size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
             envelope.data.update(artifact=str(out / "index.html"), bytes=size)
             envelope.summary = f"Built {out.name}/ ({size / 1024**2:.1f} MB); upload the folder."
@@ -331,10 +343,13 @@ class ThreejsBackend(EngineBackend):
         npm = which("npm")
         if not npm:
             raise ToolMissing("npm", self.install_hint, f"build for {platform}")
-        built = self._vite_build(project / "dist", "build")
+        built = self._vite_build(project / "dist", "build", release=_is_release(p))
         if not built.ok:
             return built
-        return packaging.package(project, platform, npm, self._log)
+        left = _bot_left_in(project / "dist") if _is_release(p) else []
+        packaged = packaging.package(project, platform, npm, self._log)
+        packaged.warnings += left
+        return packaged
 
     # ------------------------------------------------------------------ helpers
 
@@ -369,10 +384,10 @@ class ThreejsBackend(EngineBackend):
         return self.require_binary("run Node.js")
 
     def _scene_path(self, project: Path, scene: str | None) -> Path:
-        name = Path(scene or "main").stem
-        path = project / "src" / "scenes" / f"{_checked_name(name, '--scene')}.json"
+        path = _named_file(project, scene or "main", "scenes", ".json", "--scene")
         if not path.is_file():
-            raise BadInput(f"src/scenes/{name}.json does not exist; run scene.create.")
+            raise BadInput(f"{path.relative_to(project).as_posix()} does not exist; run "
+                           "scene.create.")
         return path
 
     def _new_node(self, project: Path, p: dict, taken: set[str]) -> dict:
@@ -388,8 +403,8 @@ class ThreejsBackend(EngineBackend):
             if not asset.is_file():
                 raise BadInput(f"{p['asset']} not found; run asset.import first.")
             rel = asset.relative_to(project).as_posix()
-            if not rel.startswith("src/assets/"):
-                raise BadInput("--asset must be under src/assets (use asset.import).")
+            if not _game_folder(project, asset):
+                raise BadInput("--asset must be under src/ (use asset.import).")
             image = asset.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")
             node = {"type": "sprite" if image else "asset", "asset": rel}
         base = p.get("name") or (Path(p["asset"]).stem if p.get("asset") else p["primitive"])
@@ -405,11 +420,13 @@ class ThreejsBackend(EngineBackend):
             node["position"] = p["position"]
         return node
 
-    def _vite_build(self, out: Path, label: str, sourcemap: bool = False) -> Envelope:
+    def _vite_build(self, out: Path, label: str, sourcemap: bool = False,
+                    release: bool = False) -> Envelope:
         project = self._require_installed(VITE, "vite")
         args = [self._node(), str(project.joinpath(*VITE)), "build", "--outDir", str(out),
                 "--emptyOutDir", "--logLevel", "warn", *(["--sourcemap"] if sourcemap else [])]
-        result = run(args, timeout=BUILD_TIMEOUT_S, cwd=project)
+        result = run(args, timeout=BUILD_TIMEOUT_S, cwd=project,
+                     env={"VITE_RELEASE": "1"} if release else None)
         log = self._log(label, result.output)
         problems = _error_lines(result.output) if not result.ok else []
         if not result.ok:
@@ -423,14 +440,15 @@ class ThreejsBackend(EngineBackend):
                  done: str) -> Envelope:
         project = self._require_installed(VITE, "vite")
         preview = project / ".forjia" / "preview"
+        scene = _file_name(project, self._scene_path(project, p["scene"]), "scenes") \
+            if p.get("scene") else None
         built = self._vite_build(preview, "preview", sourcemap=True)
         if not built.ok:
             return built
-        scene = Path(p["scene"]).stem if p.get("scene") else None
-        if scene:
-            self._scene_path(project, scene)
+        other = downloaded_chromium()
         args = [self._node(), str(RUNNER), "--project", str(project), "--dist", str(preview),
-                "--mode", mode, *(["--scene", scene] if scene else []), *extra]
+                "--mode", mode, *(["--scene", scene] if scene else []), *extra,
+                *(["--chromium", other] if other else [])]
         started = time.time()
         result = run(args, timeout=seconds + RUN_GRACE_S, cwd=project)
         log = self._log(mode, result.output)
@@ -484,9 +502,22 @@ def write_template(target: Path, name: str, three: str, kind: str = "3d") -> Non
         (target / "src" / "assets" / folder / ".gitkeep").touch(exist_ok=True)
     gitignore = target / ".gitignore"
     if not gitignore.exists():
-        gitignore.write_text("node_modules/\ndist/\nrelease/\n.forjia/\n", encoding="utf-8")
+        gitignore.write_text(compose(templates("gitignore", "threejs")), encoding="utf-8")
     (target / "src" / "scripts").mkdir(exist_ok=True)
     (target / "src" / "scripts" / ".gitkeep").touch(exist_ok=True)
+
+
+def _is_release(p: dict) -> bool:
+    return p.get("configuration") in ("release", "shipping")
+
+
+def _bot_left_in(out: Path) -> list[str]:
+    """A release build carries nothing of the bot (playthrough-bot, The bridge)."""
+    held = sorted(f.name for f in out.rglob("*.js")
+                  if "forjia_bot" in f.read_text(encoding="utf-8", errors="replace"))
+    return [f"The release build still holds the bot's hooks ({', '.join(held)}): keep them in "
+            "tools/bot/ and import them only when import.meta.env.VITE_RELEASE is not set."] \
+        if held else []
 
 
 def new_scene(name: str, kind: str) -> dict:
@@ -578,15 +609,42 @@ def _checked_name(name: str, flag: str) -> str:
     return name
 
 
-def _script_name(raw: str) -> str:
-    name = raw.replace("\\", "/")
-    for prefix in ("src/scripts/", "scripts/"):
-        name = name.removeprefix(prefix)
-    name = name.removesuffix(".js")
-    if not SCRIPT_RE.match(name) or ".." in name:
-        raise BadInput("Pass --name player or --path src/scripts/player.js "
-                       "(lowercase, digits, -, _ and /).")
-    return name
+def _named_file(project: Path, raw: str, folder: str, suffix: str, flag: str) -> Path:
+    """The file of a scene or a script. `level-01` and `test/greybox` are in src/<folder>/; a path
+    from src/ (`src/levels/level-01/main.json`) or the name the runtime gives such a file
+    (`levels/level-01/main`) is in the folder of its feature."""
+    name = raw.replace("\\", "/").removesuffix(suffix)
+    if not NAMED_FILE_RE.match(name):
+        raise BadInput(f"{flag} {raw!r}: use letters, digits, - and _, with / between folders.")
+    src, home = project / "src", project / "src" / folder
+    if name.startswith("src/"):
+        path = project / f"{name}{suffix}"
+        if not _game_folder(project, path):
+            raise BadInput("src/forjia/ belongs to forjia; use another folder of src/.")
+        return path
+    name = name.removeprefix(f"{folder}/")
+    in_feature = src / f"{name}{suffix}"
+    wanted = home / f"{name}{suffix}"
+    return in_feature if "/" in name and in_feature.is_file() and not wanted.exists() else wanted
+
+
+def _file_name(project: Path, path: Path, folder: str) -> str:
+    """The name the runtime opens it by: from src/<folder>/, else from src/."""
+    src = project / "src"
+    base = src / folder if path.is_relative_to(src / folder) else src
+    return path.relative_to(base).with_suffix("").as_posix()
+
+
+def _scene_files(project: Path) -> list[Path]:
+    """The scenes of src/scenes/ and of every feature folder, as the runtime finds them."""
+    src = project / "src"
+    found = [f for f in src.rglob("*.json") if not f.is_relative_to(src / "assets")]
+    return [f for f in found if f.is_relative_to(src / "scenes") or "nodes" in _read_json(f)]
+
+
+def _game_folder(project: Path, path: Path) -> bool:
+    src = project / "src"
+    return path.is_relative_to(src) and not path.is_relative_to(src / "forjia")
 
 
 def _inside(project: Path, raw: str) -> Path:
@@ -657,12 +715,6 @@ def _resolution(text: str) -> tuple[int, int]:
     if not match:
         raise BadInput("--resolution must look like 1280x720.")
     return int(match.group(1)), int(match.group(2))
-
-
-def _is_blank(png: Path) -> bool | None:
-    from forjia.engines.godot.runtime import _is_blank as is_blank
-
-    return is_blank(png)
 
 
 def _parse_result(stdout: str) -> dict:

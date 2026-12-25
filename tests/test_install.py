@@ -173,8 +173,9 @@ def test_opencode_gets_the_role_agents_as_subagents(isolated_home, forjia, tmp_p
         assert fields["mode"] == "subagent"
         assert fields["permission"]["task"] == "deny"  # workers never start subagents
         assert "name" not in fields and "effort" not in fields  # Claude Code only
-    # Design, code and the guardian run on the strong model; the rest on the faster one.
-    for role in ("designer", "programmer", "guardian"):
+    # Design, code, the guardian and the cold reader run on the strong model; the rest on the
+    # faster one.
+    for role in ("designer", "programmer", "guardian", "reader"):
         assert frontmatter(folder / f"game-{role}.md")["model"] == "anthropic/claude-opus-5-5"
     assert frontmatter(folder / "game-reviewer.md")["model"] == "anthropic/claude-sonnet-5-5"
     assert frontmatter(folder / "game-reviewer.md")["permission"]["edit"] == "deny"
@@ -182,13 +183,13 @@ def test_opencode_gets_the_role_agents_as_subagents(isolated_home, forjia, tmp_p
     assert envelope["data"]["agents"]["opencode"]["role_agents"]["models"] == {
         "strongest": "anthropic/claude-opus-5-5", "strong": "anthropic/claude-opus-5-5",
         "fast": "anthropic/claude-sonnet-5-5", "cheap": "anthropic/claude-sonnet-5-5"}
-    assert envelope["data"]["agents"]["opencode"]["role_agents"]["agents"] == {"written": 8}
+    assert envelope["data"]["agents"]["opencode"]["role_agents"]["agents"] == {"written": 9}
 
     code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp",
                             "--strong-model", "anthropic/claude-opus-5-5")
-    # Only the five roles that lose --fast-model change; the strong three are already current.
+    # Only the five roles that lose --fast-model change; the strong four are already current.
     counts = envelope["data"]["agents"]["opencode"]["role_agents"]["agents"]
-    assert counts == {"refreshed": 5, "present": 3}
+    assert counts == {"refreshed": 5, "present": 4}
     assert "model" not in frontmatter(folder / "game-reviewer.md")  # inherit without the flag
     forjia("uninstall")
     assert not any(folder.iterdir())
@@ -223,7 +224,7 @@ def test_role_agents_dry_run_writes_nothing(isolated_home, forjia, tmp_path):
     code, envelope = forjia("install", "--agents", "opencode", "--source", source, "--no-mcp",
                             "--dry-run")
     assert code == 0
-    assert envelope["data"]["agents"]["opencode"]["role_agents"]["agents"] == {"written": 8}
+    assert envelope["data"]["agents"]["opencode"]["role_agents"]["agents"] == {"written": 9}
     assert not (isolated_home / ".config" / "opencode" / "agents").exists()
 
 

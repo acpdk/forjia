@@ -5,6 +5,9 @@ the files the stage produces (game.yaml, the brief, the plan, the design files, 
 bot runs) with the same check scripts the skills name, and the first stage that fails is the
 current one. A model that skips a step finds it is still the current stage.
 
+A game that is already being built (`past_design`) is held to the design rules it passed: a rule
+that ForjIA added later is a warning, never a lock on the code, until the delivery stage.
+
 Stages, in order (mode: which collaboration modes include it):
 
 | Stage | Modes | Proven by |
@@ -30,10 +33,11 @@ import json
 import subprocess
 import sys
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from forjia import yamlio
+from forjia.flow import guard
 from forjia.locations import GAME_FILE, STATE_DIR_NAME, forjia_home, skills_dir
 
 MARKER = f"{STATE_DIR_NAME}/flow.json"
@@ -45,9 +49,13 @@ CORE_LOOP = "docs/core-loop.json"
 LEVELS = "docs/levels/progression.json"
 REPORT = "docs/one-shot-report.md"
 COMPLETION = "docs/completion.json"
+PLATFORM_CHECK = ["plan", "docs/platform.json", "--brief", BRIEF, "--json"]
 MODES = ("oneshot", "phased", "guided")
 DELIVERABLES = ("full-game", "demo", "tech-demo", "prototype")
 SMALL = ("tech-demo", "prototype")  # owe what they show, not a whole game (game-completion)
+FINISHED = ("done", "skipped", "handoff")  # as plan_schedule.py
+# Files under src/ that the three.js template writes before any design (engines/threejs/template)
+TEMPLATE_CODE = ("src/main.js", "src/forjia/")
 TRIAL_LEVELS = {"one-level": 1, "few-levels": 3}  # as orchestrate.py: the levels a trial builds
 DEFAULT_MODE = "oneshot"  # game-orchestrator: the mode when the brief names none
 CHECK_TIMEOUT_S = 180
@@ -64,6 +72,7 @@ class Context:
     tracked: bool  # game.yaml or .forjia/flow.json is here: the flow applies
     deliverable: str = "full-game"  # what the person asked for; missing means a full game
     reach: str = "full"
+    warnings: list[str] = field(default_factory=list)  # what the stage being checked let pass
 
     def has(self, relative: str) -> bool:
         return (self.root / relative).exists()
@@ -133,6 +142,31 @@ def load_context(root: Path) -> Context:
     return Context(root, game, mode, scope, skills_dir(), tracked, deliverable, reach)
 
 
+def setup_owns(root: Path, rel: str) -> bool:
+    """Whether a running setup task owns this file, such as the page and the build settings that
+    `setup-project` makes while the design is still being written."""
+    tasks = _object(root / PLAN).get("tasks")
+    owned = [str(path) for t in (tasks if isinstance(tasks, list) else []) if isinstance(t, dict)
+             and t.get("phase") == "setup" and t.get("status") == "doing"
+             for path in t.get("owns") or []]
+    return any(rel == path or (path.endswith("/") and rel.startswith(path)) for path in owned)
+
+
+def past_design(root: Path) -> bool:
+    """The game is already being built: its design tasks are finished, a later task has started
+    (a design task may be open again), or src/ holds code that the template did not write."""
+    tasks = _object(root / PLAN).get("tasks")
+    tasks = [t for t in tasks if isinstance(t, dict)] if isinstance(tasks, list) else []
+    design = [t.get("status") for t in tasks if t.get("phase") == "design"]
+    if design and all(status in FINISHED for status in design):
+        return True
+    if any(t.get("phase") not in ("setup", "design") and t.get("status") not in ("todo", None)
+           for t in tasks):
+        return True
+    code = (p.relative_to(root).as_posix() for p in (root / "src").rglob("*") if p.is_file())
+    return any(guard.is_game_code(rel) and not rel.startswith(TEMPLATE_CODE) for rel in code)
+
+
 def _object(path: Path) -> dict:
     data = _json(path)
     return data if isinstance(data, dict) else {}
@@ -149,7 +183,8 @@ def _json(path: Path):
 
 
 def run_script(ctx: Context, skill: str, name: str, args: list[str]) -> list[str]:
-    """Problems from a skill's check script (exit 0: none)."""
+    """Problems from a skill's check script (exit 0: none). What it lists in `later`, the rules
+    newer than this game's design, goes to the stage's warnings."""
     script = ctx.skill_script(skill, name)
     if script is None:
         return [f"the {skill} skill is not installed ({name} missing): run `forjia doctor`"]
@@ -159,6 +194,10 @@ def run_script(ctx: Context, skill: str, name: str, args: list[str]) -> list[str
                               errors="replace", timeout=CHECK_TIMEOUT_S, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return [f"{skill}/{name} did not finish: {exc}"]
+    data = _problems_json(done.stdout)
+    data = data.get("data") if isinstance(data, dict) else None
+    if isinstance(data, dict) and isinstance(data.get("later"), list):
+        ctx.warnings += [str(p) for p in data["later"]]
     if done.returncode == 0:
         return []
     return _problems_from(done.stdout, done.stderr) or [
@@ -219,9 +258,12 @@ def check_design(ctx: Context) -> list[str]:
         problems += _whole_game_design(ctx)
     if ctx.has(BRIEF):
         problems += needs(ctx, "docs/platform.json") or run_script(
-            ctx, "platform-profile", "check_platform.py",
-            ["plan", "docs/platform.json", "--brief", BRIEF, "--json"])
+            ctx, "platform-profile", "check_platform.py", [*PLATFORM_CHECK, *_built(ctx)])
     return problems
+
+
+def _built(ctx: Context) -> list[str]:
+    return ["--built"] if past_design(ctx.root) else []
 
 
 def _whole_game_design(ctx: Context) -> list[str]:
@@ -235,7 +277,8 @@ def _whole_game_design(ctx: Context) -> list[str]:
             problems.append(f"{path} has no '{key}' list: feature-qa builds its test cases "
                             "from it")
     problems += needs(ctx, "docs/audio-map.json") or run_script(
-        ctx, "audio-to-engine", "check_audio_map.py", ["plan", "docs/audio-map.json", "--json"])
+        ctx, "audio-to-engine", "check_audio_map.py", ["plan", "docs/audio-map.json", "--json",
+                                                        *_built(ctx)])
     return problems
 
 
@@ -275,7 +318,11 @@ def check_ending(ctx: Context) -> list[str]:
 
 
 def check_delivery(ctx: Context) -> list[str]:
-    return run_script(ctx, "release-checklist", "delivery_gate.py", ["--root", ".", "--json"])
+    problems = run_script(ctx, "release-checklist", "delivery_gate.py",
+                          ["--root", ".", "--json"])
+    if ctx.has(BRIEF) and ctx.has(PLATFORM_CHECK[1]):  # design may have let newer rules pass
+        problems += run_script(ctx, "platform-profile", "check_platform.py", PLATFORM_CHECK)
+    return problems
 
 
 def check_finished(ctx: Context) -> list[str]:
@@ -390,17 +437,20 @@ def evaluate(ctx: Context, every: bool = False) -> dict:
         if current is not None and not every:
             rows.append({"id": stage.id, "title": stage.title, "state": "pending"})
             continue
+        ctx.warnings = []
         problems = stage.check(ctx)
         state = "passed" if not problems else ("current" if current is None else "failing")
         if problems and current is None:
             current = stage
         rows.append({"id": stage.id, "title": stage.title, "state": state,
                      "problems": problems[:MAX_PROBLEMS],
-                     "more_problems": max(len(problems) - MAX_PROBLEMS, 0)})
+                     "more_problems": max(len(problems) - MAX_PROBLEMS, 0),
+                     "warnings": ctx.warnings})
     return {"root": str(ctx.root), "mode": ctx.mode, "scope": ctx.scope,
             "deliverable": ctx.deliverable,
             "complete": current is None, "current": _current(current, rows, ctx.mode),
-            "code_unlocked": code_unlocked(rows), "stages": rows}
+            "code_unlocked": code_unlocked(rows), "stages": rows,
+            "later": [w for row in rows for w in row.get("warnings", [])]}
 
 
 def _current(stage: Stage | None, rows: list[dict], mode: str) -> dict | None:
@@ -452,6 +502,11 @@ def brief_text(result: dict, limit: int = MAX_PROBLEMS, one_step: bool = False) 
     elif current["problems"]:
         lines.append("Still failing:")
         lines += [f"- {p}" for p in current["problems"][:limit]]
+    later = result.get("later", [])
+    if later and not one_step:
+        lines.append("Rules newer than this game's design. They lock nothing now, and the delivery "
+                     "asks for them:")
+        lines += [f"- {p}" for p in later[:limit]]
     lines.append("Run `forjia flow next` after each step to see what is left. The stages "
                  "are checked from the files, so skipping one does not move past it.")
     return "\n".join(lines)

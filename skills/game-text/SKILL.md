@@ -12,7 +12,8 @@ description: >
 # Game text
 
 Delivers `text/game-text.csv`: every piece of system text the player reads, with a stable id, a
-kind, the text and context. Each kind has a length limit and a place on the voice ladder (plain
+kind, the text and context. Every text is understood the first time, in correct language; voice comes
+after that and never instead of it. Each kind has a length limit and a place on the voice ladder (plain
 for function, full voice for flavour), so instructions stay clear and the game still sounds like
 itself in every menu. `check_game_text.py` proves the lengths, that no prompt hard-codes a key
 ("Press E") and that placeholders are safe to translate; `--strings` hands the table to
@@ -58,11 +59,16 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 2. **Set the voice** with the personality card and the voice ladder in
    [voice in system text](references/voice-in-systems.md): which kinds carry voice and which stay
    plain. Copy the game's names for things from the glossary.
-3. **Write prompts and objectives first**: action token, verb, one instruction (`{jump} to
-   jump.`); objectives as a verb and a findable target. These are read under pressure.
+3. **Write each text plainly first**, straight in the game's language, in whole sentences (a button or
+   a name may be one word), using only names the player has already met. Prompts and objectives come
+   first: action token, verb, one instruction; objectives as a verb and a findable target. These are
+   read under pressure.
 4. **Write the balanced and flavour rungs**: quest log, items, achievements, tips, codex. Ask the
-   lore card. Information first, then voice; jokes only in flavour rungs.
-5. **Check**: `python scripts/check_game_text.py text/game-text.csv`. Fix and rerun.
+   lore card. Information first, then voice; jokes only in flavour rungs. Keep a change of voice only
+   when the plain text still says the same.
+5. **Check**: `python scripts/check_game_text.py text/game-text.csv`. Then proofread every text in the
+   game's language (`dialogue-writing`, step 9). A text over its limit loses an idea, never its
+   grammar. Fix and rerun.
 6. **Hand off**: `python scripts/check_game_text.py text/game-text.csv --strings >
    text/game-text.strings.csv` for `localization`; the table to `narrative-review` (dimension
    `systems_text`) and to the UI tasks that show it.
@@ -96,12 +102,13 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Gotchas
 
-- "Press E to open" → wrong on gamepad, touch and after remapping → `{interact} to open.`; the
-  script reports hard-coded keys.
+- A key named in the text → wrong on gamepad, touch and after remapping → an action token; the script
+  reports hard-coded keys.
+- An item or a tip that hints instead of saying → the player learns nothing → its first sentence is
+  the fact, whole.
 - An objective written as a riddle → players do not know where to go → objective plain, mystery
   in the quest log.
-- Menus say "Resume", the pause screen says "Continue" → players hesitate → one verb per action
-  everywhere.
+- Two screens use two verbs for one action → players hesitate → one verb per action everywhere.
 - Item descriptions all lore and no numbers → players cannot choose → what it does first, flavour
   second.
 - A joke in a tutorial prompt → the instruction is misread → jokes only in flavour rungs.
@@ -111,7 +118,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 ## Resources
 
 - `assets/game-text.csv`: blank table with one row of most kinds.
-- `references/voice-in-systems.md`: the voice ladder, rules per kind, before and after examples,
+- `references/voice-in-systems.md`: the voice ladder, rules per kind, faults and fixes,
   humour in system text. Read at step 2.
 - `scripts/check_game_text.py`: run after every edit; `--strings` for localization.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.

@@ -16,6 +16,10 @@ proves a player can.
   "steps": [{"go": "npc:keeper"}, {"talk": "npc:keeper"}, {"capture": "after-keeper"},
             {"wait": {"quest.lamp": "lit"}, "timeout_s": 30}, {"go": "exit:door"}]
 }
+
+In a browser game a control may also be `touch:<target id>`: a finger (the mouse on a PC) held
+at that target's place on the screen. Two of them in a row in a `sequence` are a drag.
+`phone:back` is the Back of the phone itself.
 """
 
 from __future__ import annotations
@@ -31,7 +35,7 @@ STEP_OPS = ("go", "talk", "press", "hold", "sequence", "smooth",
             "wait", "expect", "capture", "explore")
 TOP_KEYS = {"level", "start", "policy", "controls", "goal", "goal_at", "timeout_s", "stuck_s",
             "reach", "steps", "seed", "action", "frames_per_tick", "fps", "notes", "allow_deaths",
-            "sound"}
+            "sound", "profile", "resolution", "expected_errors"}
 # "any": the run wins the first tick the goal holds (levels). "end": the goal is checked only
 # after every step passed, so a test case cannot win before its checks ran (feature-qa).
 GOAL_AT = ("any", "end")
@@ -40,6 +44,35 @@ WALK_OPS = ("go", "talk", "explore")
 FORBIDDEN = {"set", "teleport", "warp", "cheat", "command", "console", "eval", "exec", "call",
              "spawn", "give", "god", "noclip", "kill", "load_checkpoint"}
 TARGET_RE = re.compile(r"^[A-Za-z0-9_.:-]+\*?$")
+TOUCH = "touch:"
+TOUCH_RE = re.compile(r"^touch:[A-Za-z0-9_.:-]+$")
+PHONE = "phone:"
+BACK = "phone:back"  # the phone's Back button or gesture
+CASE = "qa."  # level of a feature-qa test case
+MAX_EXPECTED = 5
+MIN_EXPECTED = 8
+# An expected error hides every line that holds it, so its text must be this failure's alone. These
+# start any error: severities, the source that logged it, the class of the exception, the server.
+ERROR_START = re.compile(
+    r"^[\W_]*(?:(?:(?:script|user|shader|parse|fatal|uncaught|unhandled|in promise|promise|"
+    r"rejection|critical|assertion failed|warning|page|console|https?://[^/\s]*|log\w*:|[\w.]*(?:error|"
+    r"exception))(?![\w.]))[\W_]*)*", re.IGNORECASE)
+# What a browser or an engine says of any fault of a kind; a part of one of these names no failure.
+ANY_ERROR = (
+    "error: console: page: uncaught (in promise) typeerror: failed to fetch",
+    "failed to load resource: the server responded with a status of 404 (not found) http",
+    "failed to load resource: the server responded with a status of 500 (internal server error)",
+    "failed to load resource: net::err_file_not_found", "failed to load resource: net::err_failed",
+    "failed to load resource: net::err_connection_refused",
+    "networkerror when attempting to fetch resource",
+    "cannot read properties of undefined (reading '", "cannot read properties of null (reading '",
+    "cannot set properties of undefined (setting '", "cannot set properties of null (setting '",
+    "undefined is not an object", "undefined is not a function", "assignment to constant variable",
+    "object reference not set to an instance of an object",
+    "invalid call. nonexistent function '", "invalid access to property or key '",
+    "maximum call stack size exceeded")
+PROFILES = ("pc", "mobile")
+RESOLUTION_RE = r"[1-9][0-9]{2,4}x[1-9][0-9]{2,4}"  # as in game.schema.json
 NAME_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 DEFAULTS = {"policy": "scripted", "timeout_s": 300.0, "stuck_s": 8.0, "reach": 1.5, "seed": 1,
             "frames_per_tick": 6, "fps": 60, "allow_deaths": 0, "goal_at": "any"}
@@ -83,6 +116,17 @@ def held_controls(value) -> list[str]:
     return names if all(isinstance(n, str) for n in names) else []
 
 
+def touch_controls(names) -> list[str]:
+    return [n for n in names if isinstance(n, str) and n.startswith(TOUCH)]
+
+
+def _two_touches(op: str, arg) -> bool:
+    parts = arg if op == "sequence" else [arg]
+    return isinstance(parts, list) and any(
+        isinstance(p, list) and p and len(set(touch_controls(held_controls(p[0])))) > 1
+        for p in parts)
+
+
 def _hold_ok(value, names: set[str], *, empty: bool = False) -> bool:
     """[controls, seconds]: the controls are the route's; `empty` lets go of everything."""
     if not (isinstance(value, list) and len(value) == 2 and _number(value[1], 0.01, 600)):
@@ -110,6 +154,15 @@ def _controls_problems(controls, walks: bool) -> list[str]:
             continue
         if not isinstance(value, str) or not value:
             problems.append(f"controls.{key}: one action name")
+    for name in sorted(touch_controls(control_names(controls))):
+        if not TOUCH_RE.match(name):
+            problems.append(f"controls: '{name}' must be touch:<target id>, an id of letters, "
+                            "digits and _ . : -")
+    problems += [f"controls: '{name}' is not known; the phone has {BACK}"
+                 for name in sorted(control_names(controls)) if name.startswith(PHONE)
+                 and name != BACK]
+    if isinstance(move, dict) and touch_controls([move.get("axis")]):
+        problems.append("controls.move: an axis cannot be a touch control; give a list")
     return problems
 
 
@@ -131,6 +184,9 @@ def _step_problems(index: int, step, controls: dict) -> list[str]:
     if "reach" in step and not _number(step["reach"], 0.01, 1e6):
         return [f"{where}: reach must be a positive distance"]
     names = control_names(controls)
+    if op in ("hold", "smooth", "sequence") and _two_touches(op, arg):
+        return [f"{where}: {op} holds two touch controls at once and the bot has one finger; "
+                "hold one, or one after another in a sequence to drag"]
     if op in ("go", "talk"):
         if not _target(arg):
             return [f"{where}: {op} takes a target id like 'npc:keeper' or a position [x, y(, z)]"]
@@ -160,6 +216,25 @@ def _step_problems(index: int, step, controls: dict) -> list[str]:
     return []
 
 
+def _expected_problems(route: dict) -> list[str]:
+    """`expected_errors`: the errors that the failure a test case is about must log."""
+    texts = route.get("expected_errors", [])
+    if not isinstance(texts, list) or len(texts) > MAX_EXPECTED or \
+            not all(isinstance(t, str) and MIN_EXPECTED <= len(t) <= 200 for t in texts):
+        return [f"expected_errors: up to {MAX_EXPECTED} texts of {MIN_EXPECTED} to 200 characters"]
+    if texts and not str(route.get("level")).startswith(CASE):
+        return [f"expected_errors is only for a test case ({CASE}<case id>): a level that can be "
+                "finished logs no error"]
+    return [f"expected_errors: '{t}' fits any error; name the file or the message of this failure"
+            for t in texts if _fits_any(t.strip().lower())]
+
+
+def _fits_any(text: str) -> bool:
+    """Nothing is left of the text without its prefixes, or what is left names no one failure."""
+    left = ERROR_START.sub("", text).strip()
+    return len(left) < MIN_EXPECTED or any(t in known for t in (text, left) for known in ANY_ERROR)
+
+
 def problems(route) -> list[str]:
     if not isinstance(route, dict):
         return ["the route must be a JSON object"]
@@ -172,7 +247,10 @@ def problems(route) -> list[str]:
         found.append(f"policy must be one of {', '.join(POLICIES)}")
     controls = route.get("controls")
     raw_steps = route.get("steps", [])
-    walks = policy != "scripted" or not isinstance(raw_steps, list) or any(
+    # A game played by touch may have nothing to walk with, whatever the policy presses.
+    touches = isinstance(controls, dict) and bool(touch_controls(control_names(controls)))
+    presses = policy == "scripted" or (policy in ("random", "single") and touches)
+    walks = not presses or not isinstance(raw_steps, list) or any(
         isinstance(step, dict) and any(op in step for op in WALK_OPS) for step in raw_steps)
     found += _controls_problems(controls, walks)
     if not _flat(route.get("goal")):
@@ -191,6 +269,11 @@ def problems(route) -> list[str]:
             found.append(f"{key} must be a number from {low} to {high}")
     if not isinstance(route.get("sound", False), bool):
         found.append("sound must be true (play in real time and measure the sound) or false")
+    if route.get("profile", "pc") not in PROFILES:
+        found.append(f"profile must be one of {', '.join(PROFILES)}: a device of game.yaml")
+    if not re.fullmatch(RESOLUTION_RE, str(route.get("resolution", "1280x720"))):
+        found.append("resolution must be WIDTHxHEIGHT in the device's pixels, e.g. 1080x2400")
+    found += _expected_problems(route)
     steps = route.get("steps", [])
     if not isinstance(steps, list):
         found.append("steps must be a list")

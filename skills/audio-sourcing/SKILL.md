@@ -53,8 +53,9 @@ record it with `"auto": true`.
    a recorded orchestra), add `--world`.
 2. **Offer the models** once if `offer` is not empty, then run step 1 again with the answer
    (`--ai yes|no`, or `allowed.ai_audio` in the brief).
-3. **Write it down** in `docs/audio-direction.md`: the world, its finish, the ambience layers and
-   the source order per part. Every audio task reads it, so the whole game uses one finish.
+3. **Write it down** in `docs/audio-direction.md`: the world, its finish and the source order per
+   part. The world names tools, not a character: how the sounds feel, and how many layers each
+   place has, come from the bible. Every audio task reads it, so the whole game uses one finish.
 4. **Make each sound from the first source that works**, and note why the earlier ones did not:
    - `library` (ForjIA's own recordings), `chip-synth` and `kit`: `audio-sfx`. `cc0`:
      `free-assets`. `composed`: `music-production`.
@@ -69,12 +70,12 @@ record it with `"auto": true`.
 
 ## Defaults
 
-| World | Looks | Effects | Ambience | Music | Voice |
-|---|---|---|---|---|---|
-| chip | pixel art, 8 and 16-bit console | `sfx_synth.py`, then the kit's `chip` finish | none or one quiet loop | composed, `--sound chip` | babble |
-| retro | early 3D | kit `retro`, then CC0 | one loop per area | composed | babble, Piper |
-| designed | low poly, cartoon, toon, voxel, illustrated, HD-2D and similar | kit `designed`, then CC0 | one or two loops | composed, `--sound studio`; an AI bed from aa | babble at small scope, speech from aa |
-| realistic | realistic, stylised realism, noir | recordings: ForjIA's library, CC0, AI; the kit alone only without ffmpeg | a bed, a middle layer and random one-shots | AI from indie, else composed | actors from aa, AI speech, Piper |
+| World | Looks | Effects and ambience | Music | Voice |
+|---|---|---|---|---|
+| chip | pixel art, 8 and 16-bit console | `sfx_synth.py`, then the kit's `chip` finish | composed, `--sound chip` | babble |
+| retro | early 3D | kit `retro`, then CC0 | composed | babble, Piper |
+| designed | low poly, cartoon, toon, voxel, illustrated, HD-2D and similar | kit `designed`, then CC0 | composed, `--sound studio`; an AI bed from aa | babble at small scope, speech from aa |
+| realistic | realistic, stylised realism, noir | recordings: ForjIA's library, CC0, AI; the kit alone only without ffmpeg | AI from indie, else composed | actors from aa, AI speech, Piper |
 
 The map is common practice (`assets/sound-worlds.json`). A model is used only where
 `assets/ai-models.json` says this computer can run it.

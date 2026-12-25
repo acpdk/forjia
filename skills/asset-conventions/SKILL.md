@@ -92,6 +92,7 @@ importers convert meters to centimeters.
 | Pack command | `forjia texture pack --r AO --g ROUGH --b METAL --out T_Name_ORM.png` | this repo |
 | Texel density | One value per project, kept within ±25% across assets in the same view: 512 px/m (5.12 px/cm) third-person PC, 1024 px/m first-person close-ups, 128–256 px/m mobile or stylised | common practice |
 | Pixel art | One pixels-per-unit value for the whole game (16 or 32 px per tile), nearest filtering, no mipmaps | common practice |
+| Illustrated 2D | One world unit is one design pixel of the base resolution (`docs/platform.json`); draw each image at the size it has on screen times the largest device pixel ratio you support (2 for phones and laptops), so one factor fits every image; linear filtering | common practice |
 | Pivot | At the base centre for props and characters, at the hinge for doors | common practice |
 
 ## Depth by scope

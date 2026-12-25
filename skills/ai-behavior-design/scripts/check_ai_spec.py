@@ -12,6 +12,8 @@ Checks:
 - every attack has a cue and a telegraph at or above reaction + latency;
 - a group attacker limit (attack tokens) exists when enemies fight together;
 - a lose-target state (search, return) exists, warned when missing.
+An archetype with no combat state and no attack (it only takes turns, races or talks) is
+checked only for the cue of each state.
 
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """
@@ -94,7 +96,10 @@ def check(spec: dict, floor_ms: float) -> tuple[list[str], list[str], dict]:
             warnings.append(f"{name}: role '{arch.get('role')}' is not in the group roles")
         summary.append({"archetype": name, "states": sorted(states),
                         "attacks": len(arch.get("attacks", []))})
-    fights_together = len(spec["archetypes"]) > 1 or group.get("max_group_size", 1) > 1
+    fights = any(a.get("attacks") or {s.get("name", "").lower() for s in a.get("states", [])}
+                 & COMBAT for a in spec["archetypes"])
+    fights_together = fights and (len(spec["archetypes"]) > 1
+                                  or group.get("max_group_size", 1) > 1)
     if fights_together and not group.get("max_attackers"):
         problems.append("group: no max_attackers; everyone attacks at once and fights become "
                         "unreadable")
@@ -116,7 +121,7 @@ def main(argv: list[str] | None = None) -> int:
               if args.json else f"error: {exc}")
         return 2
     ok = not problems
-    summary = ("AI spec passes: states readable, perception fair, attacks telegraphed."
+    summary = ("AI spec passes: every state has a cue, and what sees or attacks is fair."
                if ok else f"{len(problems)} AI readability problem(s).")
     data["problems"] = problems
     if args.json:

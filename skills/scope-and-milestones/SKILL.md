@@ -54,13 +54,16 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+What the brief asks for (its words, `content`, `acceptance`) is decided: no card and no pillar cuts it
+unless the person says so. The cards settle the rest.
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | How big should this game be? | The tier that fits your time and team from the table (recommended) / one tier smaller: finish sooner, fewer features / one tier larger: more content, months longer | *Always*, at step 1 |
 | Is there a date the game must be ready by? | No fixed date: move on when each milestone's checks pass (recommended for a first game) / a fixed date: we cut features to fit / an event date, like a festival or a store sale | At step 1 |
-| Which features must be in the first release? | The core action and features of your top pillar only (recommended: finishable) / those plus one or two favourites / everything on the list (longer, more risk) | At step 5 |
+| Which features must be in the first release, besides those you asked for? | None: what you asked for and the core action (recommended: finishable) / those plus one or two favourites / everything on the list (longer, more risk) | At step 5, when the list holds features nobody asked for |
 | A milestone check failed: what now? | Fix it before moving on (recommended) / move on and record the gap as debt with the milestone that fixes it / drop the check if it no longer matters to the game | At step 8 when a criterion fails |
-| We are behind: what gives? | Cut the features that serve no top pillar (recommended: quality stays) / move the date / drop to a smaller tier | *Always*, at step 9 |
+| We are behind: what gives? | Cut features you did not ask for, then those that serve no top pillar (recommended: quality stays) / move the date / drop to a smaller tier | *Always*, at step 9 |
 
 ## Workflow
 
@@ -74,8 +77,9 @@ bot run stands in for the person.
    The prototype answers the biggest design risk; the vertical slice the biggest production risk.
 4. **Budgets.** Set starting `budgets` in `game.yaml` (see Defaults), then refine with
    `performance-budgets` once the vertical slice is measured.
-5. **Feature list by pillar.** Ask the first-release features card. Every feature names the pillar it serves. Features that serve no
-   pillar are cut first. See [cutting](references/cutting.md).
+5. **Feature list by pillar.** Ask the first-release features card. Every feature names the pillar it serves, and
+   whether the brief asks for it. Features the brief does not ask for and that serve no pillar are cut
+   first. See [cutting](references/cutting.md).
 6. **Run the milestone.** Work proceeds through `gamedev-method`. Keep `docs/status.md` current.
 7. **Review at the end.** Check each exit criterion with its artifact; run
    `python <skills>/gamedev-method/scripts/check_debt.py docs/debt.md --closing CURRENT`;
@@ -107,7 +111,7 @@ bot run stands in for the person.
 
 | Scope | What changes |
 |---|---|
-| jam | No milestones beyond prototype → release; the jam's deadline is the plan (`game-jam`). |
+| jam | No milestones beyond prototype → release; the jam's deadline is the plan (`game-jam`). A one-shot run still passes the six as checkpoints, one short criteria list each. |
 | indie | All six milestones, short criteria lists, a playtest at each milestone from prototype on. |
 | aa | Criteria per discipline, risk list reviewed every two weeks, budgets enforced from vertical slice, external playtests. |
 | aaa | Milestones split into sub-milestones per discipline, formal milestone reviews with external reviewers, certification passes planned from alpha, publisher or platform-holder milestones mapped onto these. |

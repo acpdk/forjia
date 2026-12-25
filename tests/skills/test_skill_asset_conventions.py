@@ -1,11 +1,13 @@
 """Tests for skills/asset-conventions/scripts/check_names.py."""
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[2] / "skills/asset-conventions/scripts/check_names.py"
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "skills/asset-conventions/scripts/check_names.py"
 
 
 def run(*args):
@@ -49,3 +51,14 @@ def test_bad_names(tmp_path):
 
 def test_missing_path_exit_2(tmp_path):
     assert run(tmp_path / "nope", "--engine", "unity")[0] == 2
+
+
+def test_the_default_engine_teaches_names_the_checker_accepts(tmp_path):
+    text = "\n".join(page.read_text(encoding="utf-8")
+                     for page in (ROOT / "skills/engine-threejs").rglob("*.md"))
+    named = set(re.findall(r"\b(\w[\w-]*\.(?:glb|png|jpg|ogg|mp3|wav))\b", text)) - {"x.glb"}
+    assert named
+    for name in named:
+        (tmp_path / name).touch()
+    code, out = run(tmp_path, "--engine", "threejs")
+    assert code == 0, out

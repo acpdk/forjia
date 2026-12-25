@@ -34,8 +34,8 @@ and export game-ready FBX/glTF into `Assets/`.
 1. `git init`, `git lfs install`.
 2. `.gitattributes` = `env/gitattributes/common.gitattributes` + `env/gitattributes/o3de.gitattributes`
    (`.prefab`, `.json`, `.setreg`, `.material`, `.azsl` as LF text; `.dds`, `.pak`, `.dll` in LFS).
-3. `.gitignore` = `env/gitignore/o3de.gitignore` (ignores `build/`, `Cache/`, `user/`, `bin/`,
-   `__pycache__/`, IDE folders, `.forjia/`).
+3. `.gitignore` = `env/gitignore/common.gitignore` + `o3de.gitignore` (ignores `build/`, `Cache/`, `user/`, `bin/`,
+   `__pycache__/`, IDE folders, what forjia makes again in `.forjia/`).
 4. Commit `project.json`, `CMakeLists.txt`, `Gem/`, `Assets/` (sources, LFS), `Levels/`,
    `Prefabs/`, `Scripts/`, `Registry/`, `.assetinfo` sidecars.
 5. Prefabs are JSON and merge as text, but conflicts inside entity or patch blocks should be

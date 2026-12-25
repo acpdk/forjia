@@ -1,19 +1,12 @@
 {
-  "tick_hz": 60,
-  "input_buffer_steps": 6,
-  "coyote_steps": 5,
+  "_comment": "Blank spec: copy to docs/feel-spec.json and fill every <...> and null; the numbers to start from are in the skill's Defaults. One row per event of this game that the player causes or suffers. Leave out coyote_steps when nobody can fall off a ledge, and hitstop_ms and trauma where nothing freezes or shakes. Set an option to true once the settings menu has it: shake_slider is needed when an event shakes the view, reduce_flash when one flashes, reduce_motion when one moves the camera.",
+  "tick_hz": null,
+  "input_buffer_steps": null,
+  "coyote_steps": null,
   "effects_time": "simulation",
-  "options": {"shake_slider": true, "reduce_flash": true, "reduce_motion": true},
+  "options": {"shake_slider": false, "reduce_flash": false, "reduce_motion": false},
   "events": [
-    {"event": "footstep", "tier": "small", "hitstop_ms": 0, "trauma": 0.0,
-     "channels": ["sfx"]},
-    {"event": "pickup", "tier": "small", "hitstop_ms": 0, "trauma": 0.1,
-     "channels": ["sfx", "particles"]},
-    {"event": "land_heavy", "tier": "medium", "hitstop_ms": 0, "trauma": 0.3,
-     "channels": ["sfx", "particles", "squash"]},
-    {"event": "hit", "tier": "medium", "hitstop_ms": 50, "trauma": 0.4,
-     "channels": ["sfx", "flash", "particles", "rumble"]},
-    {"event": "big_hit", "tier": "large", "hitstop_ms": 100, "trauma": 0.8,
-     "channels": ["sfx", "flash", "particles", "rumble", "zoom"]}
+    {"event": "<event>", "tier": "<small, medium or large>", "hitstop_ms": null, "trauma": null,
+     "channels": ["<what the player sees, hears or feels>"]}
   ]
 }

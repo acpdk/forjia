@@ -2,17 +2,21 @@
 """Check that a game keeps its soul: no obvious choices, a style bible, no clichés, no look-alikes.
 
 Subcommands (each prints one JSON object with --json):
-  obvious FILE              .forjia/soul/obvious.json: every key decision discarded the five most
-                            obvious options, a judge compared its choice with the nearest of
-                            them and found another idea, not other words for the same one, and
-                            it explains itself from the seed and does not repeat the choice of
-                            another game of the person
+  obvious FILE [--judged]   .forjia/soul/obvious.json: every key decision discarded the five most
+                            obvious options, explains its choice from the seed and does not
+                            repeat the choice of another game of the person. With --judged, or
+                            once 'judge' is filled: an agent that did not write the choices
+                            listed the obvious options again without seeing them, compared each
+                            choice with the nearest of all, and found another idea, not other
+                            words for the same one. A game with a story (content.narrative in
+                            the brief) also decides its ending
   bible FILE                docs/style-bible.md: every section filled, references from outside
                             video games, a palette that is not all grey, a seed trace, and no
                             reference that models repeat (assets/repeated-ideas.json) or that
                             another game of the person already used
   text PATH... [--bible F]  player-facing text with no vetoed cliché (assets/cliches.json) and
-                            none of the bible's own banned phrases
+                            none of the bible's own banned phrases. The working notes of a line
+                            table (meaning, context and the like) are not player-facing
   screenshots FILE          .forjia/soul/screenshot-test.json: every capture and text was described
                             blind, every track measured, and none is mistaken for a known game
   cohesion FILE --bible F   .forjia/soul/cohesion.json: every artifact of the finished game was
@@ -28,6 +32,7 @@ When the person asked for a game with no music or no sound effects (check_audio_
 `left_out`, read from the current folder's brief or game.yaml), the checks that need them are
 dropped.
 
+--json goes before or after the subcommand.
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """
 
@@ -35,7 +40,9 @@ from __future__ import annotations
 
 import argparse
 import colorsys
+import csv
 import importlib.util
+import io
 import json
 import re
 import sys
@@ -70,6 +77,9 @@ MEDIA = ("film", "painting", "photography", "music", "literature", "poetry", "co
 GAME_MEDIA = ("game", "games", "juego", "juegos")  # board games are welcome; video games are not
 TEXT_SUFFIXES = {".md", ".txt", ".json", ".csv", ".tsv", ".po", ".pot", ".yaml", ".yml",
                  ".ink", ".yarn", ".dialogue", ".xliff", ".html"}
+# Columns of a line table and its scenes.csv that no player reads (dialogue-writing). They say in
+# plain words what a line means, and a list of banned words may not stand in the way of that.
+NOTES = {"meaning", "context", "keep", "known", "purpose"}
 HEX_RE = re.compile(r"#([0-9a-fA-F]{6})\b")
 LIST_RE = re.compile(r"^\s*(?:[-*]|\d+[.)])\s+(.*\S)\s*$")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
@@ -95,6 +105,14 @@ def left_out() -> frozenset[str]:
         return module.left_out(Path("."))
     except module.InputError as error:
         raise InputError(str(error)) from None
+
+
+def has_story() -> bool:
+    """The brief of this folder asks for a story."""
+    brief = Path(".forjia/brief.json")
+    data = read_json(brief, "brief") if brief.is_file() else {}
+    content = data.get("content") if isinstance(data, dict) else None
+    return isinstance(content, dict) and content.get("narrative") is True
 
 
 def text(value) -> str | None:
@@ -251,27 +269,45 @@ def nearest_problems(name: str, nearest, obvious: list[str]) -> list[str]:
     return []
 
 
-def obvious_problems(data) -> list[str]:
+def options_problems(name: str, key: str, options) -> list[str]:
+    if not isinstance(options, list) or not all(text(o) for o in options):
+        return [f"{name}: '{key}' must list the options anyone would think of first"]
+    distinct = len({o.strip().lower() for o in options})
+    return [] if distinct >= OBVIOUS_MIN else [
+        f"{name}: '{key}': list at least {OBVIOUS_MIN} different obvious options; got {distinct}"]
+
+
+def signature_problems(data: dict, judged: bool) -> list[str]:
+    """The author of a choice always finds it new, so another agent judges it."""
+    author, judge = text(data.get("author")), text(data.get("judge"))
+    if author is None:
+        return ["'author' must name who made and wrote the choices"]
+    if judged and judge is None:
+        return ["'judge' must name who compared the choices with the obvious options: a fresh "
+                "agent that did not choose"]
+    if judge and judge.casefold() == author.casefold():
+        return ["'author' and 'judge' must name two different agents: whoever made a choice does "
+                "not judge it"]
+    return []
+
+
+def obvious_problems(data, judged: bool) -> list[str]:
     if not isinstance(data, dict) or not isinstance(data.get("decisions"), list):
         return ["the file must be an object with a 'decisions' list"]
-    found, seen = [], set()
-    if text(data.get("judge")) is None:
-        found.append("'judge' must name who compared the choices with the obvious options: a "
-                     "fresh agent that did not choose")
+    judged = judged or text(data.get("judge")) is not None
+    found, seen = signature_problems(data, judged), set()
+    if PLACEHOLDER_RE.search(json.dumps([data.get("author"), data["decisions"]])):
+        found.append("a template placeholder <...> is left")
     for index, item in enumerate(data["decisions"]):
         if not isinstance(item, dict) or text(item.get("decision")) is None:
             found.append(f"decisions[{index}]: needs a 'decision' name")
             continue
         name = item["decision"].strip().lower()
         seen.add(name)
-        obvious = item.get("obvious")
-        if not isinstance(obvious, list) or not all(text(o) for o in obvious):
-            found.append(f"{name}: 'obvious' must list the options anyone would think of first")
-            continue
-        distinct = {o.strip().lower() for o in obvious}
-        if len(distinct) < OBVIOUS_MIN:
-            found.append(f"{name}: list at least {OBVIOUS_MIN} different obvious options before "
-                         f"choosing; got {len(distinct)}")
+        lists = ("obvious", "fresh") if judged else ("obvious",)
+        found += [p for key in lists for p in options_problems(name, key, item.get(key))]
+        obvious = [o for key in lists if isinstance(item.get(key), list)
+                   for o in item[key] if text(o)]
         choice = text(item.get("choice"))
         if choice is None:
             found.append(f"{name}: 'choice' is empty")
@@ -280,12 +316,13 @@ def obvious_problems(data) -> list[str]:
             if close:
                 found.append(f"{name}: the choice '{choice}' is one of the discarded obvious "
                              f"options ('{close[0]}'); push past it")
-            found += nearest_problems(name, item.get("nearest"), obvious)
+            found += nearest_problems(name, item.get("nearest"), obvious) if judged else []
         link = text(item.get("seed_link"))
         if link is None or len(words(link)) < 6:
             found.append(f"{name}: 'seed_link' must say in a full sentence how the choice "
                          "comes from the seed")
-    missing = [d for d in KEY_DECISIONS if d not in seen and d not in left_out()]
+    keys = (*KEY_DECISIONS, *(("ending",) if has_story() else ()))
+    missing = [d for d in keys if d not in seen and d not in left_out()]
     if missing:
         found.append(f"missing key decisions: {', '.join(missing)}")
     return found
@@ -469,14 +506,28 @@ def text_files(paths: list[Path]) -> tuple[list[Path], list[str]]:
     return files, warnings
 
 
+def seen(path: Path) -> list[tuple[int, str]]:
+    """The numbered lines of a file that reach the player, without the notes of a line table and
+    the voice sheets beside it, which name the words a character never says."""
+    said = path.read_text(encoding="utf-8")
+    if path.suffix.lower() == ".md" and said.startswith("# Voice sheet:"):
+        return []
+    if path.suffix.lower() == ".csv":
+        rows = csv.reader(io.StringIO(said.lstrip("\ufeff")))
+        notes = [n for n, name in enumerate(next(rows, [])) if name.strip().lower() in NOTES]
+        if notes:
+            return [(rows.line_num, "\n".join(c for n, c in enumerate(row) if n not in notes))
+                    for row in rows]
+    return list(enumerate(said.splitlines(), 1))
+
+
 def text_hits(files: list[Path], allowed: dict, banned: list[str]) -> list[dict]:
     rules = [(c["id"], re.compile(c["pattern"], 0 if c.get("case_sensitive") else re.IGNORECASE))
              for c in read_json(CLICHES, "cliché list")["cliches"] if c["id"] not in allowed]
     rules += [("banned", re.compile(re.escape(b), re.IGNORECASE)) for b in banned]
     hits = []
     for path in files:
-        lines = path.read_text(encoding="utf-8").splitlines()
-        for number, line in enumerate(lines, 1):
+        for number, line in seen(path):
             for rule_id, pattern in rules:
                 match = pattern.search(line)
                 if match:
@@ -624,10 +675,12 @@ def read_bible(path: Path) -> str:
 def run(args) -> int:
     if args.command == "obvious":
         data = read_json(Path(args.file), "obvious-options")
-        found = obvious_problems(data) + repeated_choices(Path(args.file), data)
+        found = obvious_problems(data, args.judged) + repeated_choices(Path(args.file), data)
+        waiting = [] if found or text(data.get("judge")) else [
+            "not judged yet: a fresh agent fills 'fresh', 'nearest' and 'judge', then --judged"]
         return emit(args, not found, "Every key decision pushed past the obvious." if not found
                     else f"{len(found)} problem(s) with the obvious options.",
-                    {"problems": found})
+                    {"problems": found}, waiting)
     if args.command == "bible":
         markdown = read_bible(Path(args.file))
         found, info = bible_problems(markdown)
@@ -671,7 +724,10 @@ def parser() -> argparse.ArgumentParser:
     main = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     main.add_argument("--json", action="store_true", help="print one JSON object")
     sub = main.add_subparsers(dest="command", required=True)
-    sub.add_parser("obvious", help="check .forjia/soul/obvious.json").add_argument("file")
+    options = sub.add_parser("obvious", help="check .forjia/soul/obvious.json")
+    options.add_argument("file")
+    options.add_argument("--judged", action="store_true",
+                         help="fail until another agent judged the choices")
     sub.add_parser("bible", help="check docs/style-bible.md").add_argument("file")
     scan = sub.add_parser("text", help="scan player-facing text for clichés")
     scan.add_argument("paths", nargs="+")
@@ -684,6 +740,9 @@ def parser() -> argparse.ArgumentParser:
     together.add_argument("--bible", required=True, help="docs/style-bible.md: its cohesion rules")
     together.add_argument("--levels", help="docs/levels/progression.json: every level judged")
     together.add_argument("--root", default=".", help="folder the file paths are relative to")
+    for command in sub.choices.values():  # SUPPRESS keeps a --json given before the subcommand
+        command.add_argument("--json", action="store_true", default=argparse.SUPPRESS,
+                             help="print one JSON object")
     return main
 
 

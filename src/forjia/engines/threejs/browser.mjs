@@ -3,11 +3,12 @@
 // "ERROR: ..." / "WARNING: ..." lines, then one "FORJIA_RESULT {json}" line.
 //
 // node browser.mjs --project DIR --dist DIR --mode run|capture [--scene NAME] [--seconds N]
-//                  [--out PNG] [--width W] [--height H] [--frames N]
+//                  [--out PNG] [--width W] [--height H] [--frames N] [--chromium PATH]
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { isMissing, launchChromium } from '../../play/bridges/chromium.mjs';
 
 const READY_TIMEOUT_MS = 30000;
 const MIME = {
@@ -68,15 +69,13 @@ const note = (level, text) => {
 
 let browser;
 try {
-  browser = await playwright.chromium.launch({
+  browser = await launchChromium(playwright, {
     headless: true,
-    executablePath: process.env.FORJIA_CHROMIUM || undefined,
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  });
+  }, opts.chromium);
 } catch (error) {
   server.close();
-  const missing = /Executable doesn't exist|install/i.test(String(error));
-  finish({ ok: false, missing: missing ? 'chromium' : undefined, message: String(error).split('\n')[0] });
+  finish({ ok: false, missing: isMissing(error) ? 'chromium' : undefined, message: String(error).split('\n')[0] });
 }
 
 const page = await browser.newPage({ viewport: { width, height } });

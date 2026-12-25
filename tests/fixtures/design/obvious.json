@@ -1,5 +1,6 @@
 {
   "_comment": "Test data for check_soul.py; not an example for a game.",
+  "author": "worker",
   "judge": "fresh agent, comparison only",
   "decisions": [
     {
@@ -13,6 +14,13 @@
       ],
       "choice": "The keeper copies the names of missing boats into a logbook, and each name written keeps one boat's light on at sea.",
       "seed_link": "The seed is a grandfather's logbook with the names of boats that never came back written in the margins.",
+      "fresh": [
+        "fresh premise option 1",
+        "fresh premise option 2",
+        "fresh premise option 3",
+        "fresh premise option 4",
+        "fresh premise option 5"
+      ],
       "nearest": {
         "option": "a keeper fights a storm monster",
         "same": false,
@@ -30,6 +38,13 @@
       ],
       "choice": "A retired school secretary with bad knees who keeps attendance lists out of habit.",
       "seed_link": "The person's grandmother kept the attendance books at a village school and never threw one away.",
+      "fresh": [
+        "fresh protagonist option 1",
+        "fresh protagonist option 2",
+        "fresh protagonist option 3",
+        "fresh protagonist option 4",
+        "fresh protagonist option 5"
+      ],
       "nearest": {
         "option": "a grizzled old sailor",
         "same": false,
@@ -47,6 +62,13 @@
       ],
       "choice": "Handwriting: the player traces each name, and a shaky trace makes the light flicker for that boat.",
       "seed_link": "The logbook margins are in shaky pencil, and the person remembers trying to read them by lamplight.",
+      "fresh": [
+        "fresh mechanic option 1",
+        "fresh mechanic option 2",
+        "fresh mechanic option 3",
+        "fresh mechanic option 4",
+        "fresh mechanic option 5"
+      ],
       "nearest": {
         "option": "collect oil to keep the lamp lit",
         "same": false,
@@ -64,6 +86,13 @@
       ],
       "choice": "Pencil graphite, school-ink violet and the green of an old desk lamp shade.",
       "seed_link": "These are the colours of the logbook, the school ink and the lamp the person read it under.",
+      "fresh": [
+        "fresh palette option 1",
+        "fresh palette option 2",
+        "fresh palette option 3",
+        "fresh palette option 4",
+        "fresh palette option 5"
+      ],
       "nearest": {
         "option": "sepia vintage",
         "same": false,
@@ -81,6 +110,13 @@
       ],
       "choice": "A harmonium recorded in an empty room, with pencil scratching and the lamp's electric hum as rhythm.",
       "seed_link": "The village school had a harmonium, and the person remembers the hum of the reading lamp more than any song.",
+      "fresh": [
+        "fresh music option 1",
+        "fresh music option 2",
+        "fresh music option 3",
+        "fresh music option 4",
+        "fresh music option 5"
+      ],
       "nearest": {
         "option": "sad solo piano",
         "same": false,
@@ -98,6 +134,13 @@
       ],
       "choice": "Attendance",
       "seed_link": "Writing down who is present and who is missing is what both grandparents did every day of their lives.",
+      "fresh": [
+        "fresh title option 1",
+        "fresh title option 2",
+        "fresh title option 3",
+        "fresh title option 4",
+        "fresh title option 5"
+      ],
       "nearest": {
         "option": "The Keeper",
         "same": false,

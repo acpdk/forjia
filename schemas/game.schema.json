@@ -17,7 +17,9 @@
         "style_family": {
           "type": "string",
           "description": "Art style family whose profile every art task follows (art-style-profiles).",
-          "enum": ["pixel-art", "illustrated-2d", "low-poly", "cartoon", "toon", "hand-painted", "voxel", "retro-3d", "realistic"]
+          "enum": ["pixel-art", "illustrated-2d", "low-poly", "cartoon", "toon", "hand-painted",
+                   "voxel", "retro-3d", "stylized-realism", "anime-3d", "hd-2d", "vector-flat",
+                   "silhouette", "painterly-3d", "papercraft", "noir", "retro-console", "realistic"]
         },
         "deliverable": {
           "type": "string",

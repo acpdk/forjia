@@ -3,5 +3,3 @@ node_modules/
 dist/
 release/
 *.local
-# forjia caches, logs, captures and the preview build
-.forjia/

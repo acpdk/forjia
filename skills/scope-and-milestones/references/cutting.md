@@ -1,7 +1,8 @@
 # Cutting scope by pillar
 
-1. List every feature not yet done with: the pillar it serves (or none), its estimated cost
-   (from measured slice costs), and the risk it carries.
+1. List every feature not yet done with: whether the brief or the person asked for it, the pillar it
+   serves (or none), its estimated cost (from measured slice costs), and the risk it carries. A
+   one-shot run never cuts a feature that was asked for; a guided one only when the person says so.
 2. Order: features serving no pillar first, then those serving the lowest pillar, then the most
    expensive per unit of player value.
 3. Cut whole features, not quality across the board. A smaller game that meets its pillars is

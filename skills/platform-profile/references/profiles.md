@@ -14,7 +14,7 @@ dump format; capture names; resolutions and aspect ratios; per-engine scaling se
 | Levels | Long levels with optional depth | Levels or rooms of a few minutes, each ending at a save; the level's length never exceeds the session |
 | Performance | 60 fps at the base resolution on the reference machine | 30 or 60 fps cap the phone holds through a 10 min soak with 20–30 % of the frame free (engine-optimization, mobile-and-handheld); memory and download budgets set; mid-range phone first |
 | Orientation | Landscape | Portrait or landscape, chosen once at kickoff and locked |
-| Resolutions | The base plus the ones the person asked (1440p, 4K, 720p, ultrawide) | At least two screen shapes 15 % apart: a tall phone (about 20:9) and a tablet or 16:9 phone |
+| Resolutions | The base plus the ones the person asked (1440p, 4K, 720p, ultrawide) | At least two screen shapes 15 % apart: a tall phone (about 20:9) and a tablet or 16:9 phone; in a phone browser also the page left between its bars |
 | Audio | Headphones or speakers | Often muted: every sound cue also has a visual cue; haptics on hits and presses |
 | Onboarding | Show the key or button glyph of the active device | Show the gesture, on the spot, the first time it is needed |
 
@@ -24,7 +24,7 @@ check refuses it (same session, levels, UI or performance on both).
 ## Platform plan format
 
 `docs/platform.json`, one profile per device in the brief, written by the `platform-plan` task.
-Example: [platform-pc-and-mobile.json](../assets/platform-pc-and-mobile.json).
+Start from [the blank plan](../assets/platform.json).
 
 | Field | Meaning |
 |---|---|
@@ -32,9 +32,10 @@ Example: [platform-pc-and-mobile.json](../assets/platform-pc-and-mobile.json).
 | `device` | `pc` or `mobile` |
 | `orientation` | `landscape` or `portrait`, as in the brief |
 | `resolutions` | Every resolution the brief asked, plus any the plan adds; the first is the base the UI is laid out at |
+| `browser_page` | Mobile with a `web` target: which of `resolutions` is the page between the browser's own bars (as wide as a phone listed, at most 85 % of the height of the squarest one; 88 % in landscape) |
 | `scaling` | One sentence: how the view and the UI fill other sizes and aspect ratios |
 | `safe_area` | Mobile: `true`, controls stay inside the system's safe area |
-| `reference_screen` | Mobile: the test phone, `{"resolution": "1080x2400", "dpi": 400}` |
+| `reference_screen` | Mobile: the test phone, `{"resolution": "1080x2400", "dpi": 480}`; at most 360 dp wide (width in px * 160 / dpi), so a control that fits it fits every common phone. Optional `ppi`: its real pixels per inch from the maker's data sheet, when lower than `dpi`; the minimum text is judged on it |
 | `input.schemes` | `keyboard_mouse`, `gamepad` (PC); `touch` (mobile) |
 | `input.actions` | Every game action, one binding string per scheme; mobile adds `touches` (fingers at once) |
 | `ui` | `min_text_px` (at the base resolution, or at the reference dpi on mobile), `hover`, and on mobile `min_target_dp`, `min_spacing_dp` |
@@ -49,17 +50,21 @@ The engine writes one JSON per screen and resolution (a small debug script walks
 and prints each visible control's global rectangle), to `.forjia/platform/ui/`:
 
 ```json
-{"screen": "hud", "device": "mobile", "resolution": "1080x2400", "dpi": 400,
+{"screen": "hud", "device": "mobile", "resolution": "1080x2400", "dpi": 480,
  "safe_area": [0, 132, 0, 102],
  "elements": [
    {"id": "main-button", "kind": "button", "rect": [820, 2050, 180, 180]},
-   {"id": "oil-label", "kind": "text", "rect": [60, 160, 400, 90], "text_px": 76}]}
+   {"id": "cells", "kind": "grid", "rect": [0, 700, 1080, 900], "columns": 6, "rows": 5},
+   {"id": "score", "kind": "text", "rect": [60, 160, 400, 90], "text_px": 88}]}
 ```
 
-`kind` is `button` (anything the player presses or clicks), `text` or `icon`. `rect` is
+`kind` is `button` (anything the player presses or clicks), `grid`, `text` or `icon`. A `grid` is one control made of equal adjacent cells the player
+presses: give its `columns` and `rows`, never a button per cell. Its cells
+need 28 dp and no space between them; the 8 dp apply around the whole grid. A cell under 48 dp
+shows which one is pressed before the finger lifts. `rect` is
 `[x, y, width, height]` in screen pixels. `safe_area` is `[left, top, right, bottom]` insets in
 pixels (Godot `DisplayServer.get_display_safe_area()`, Unity `Screen.safeArea`); mobile only.
-`dpi` is the density of the device the resolution stands for: at the reference resolution it
+`dpi` is the density of the device the resolution stands for: at the width of the reference resolution it
 must equal the plan's `reference_screen.dpi`, and it is never below 160, since a low dpi shrinks
 every required size. Mark on-screen touch controls `button`, so their size and spacing are
 checked.

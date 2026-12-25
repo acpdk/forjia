@@ -58,3 +58,11 @@ def test_bad_report_exits_2(tmp_path):
     bad = tmp_path / "r.json"
     bad.write_text('{"data": {}}', encoding="utf-8")
     assert run(bad)[0] == 2
+
+
+def test_a_game_shorter_than_the_capture_is_measured_whole(tmp_path):
+    path = report(tmp_path, tmp_path / "sound-1.webm")
+    code, out = run(path, "--minutes", "9")
+    assert code == 1 and "--whole-game" in out["data"]["problems"][0]
+    assert run(path, "--minutes", "9", "--whole-game")[0] == 0
+    assert run(path, "--whole-game")[0] == 1  # its length is still said

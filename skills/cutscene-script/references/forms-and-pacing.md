@@ -53,8 +53,9 @@ wall as newspaper clippings, for whoever looks
 The same three moves in a script, whatever the scene:
 
 - `[[control: walk]]` or `[[control: full]]` before the first line, unless a reveal needs the camera.
-- `[[goal: ...]]` says what each speaker wants now. They argue about that, not about the past.
-- The past goes in an action line, as an object the player can look at or ignore.
+- `[[goal: ...]]` says what each speaker wants now, and the lines are about that.
+- The past goes in an action line, as an object the player can look at or ignore. What the scene needs
+  of it to be understood is said in a line as well.
 
 ## Notes
 

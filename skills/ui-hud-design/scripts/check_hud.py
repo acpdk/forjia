@@ -11,7 +11,9 @@ element,priority,kind,fg,bg,size_px_1080p,colour_only,safe_area,scales_to_200
 
 Checks (Xbox Accessibility Guidelines 101 and 102):
 - text contrast >= 4.5:1, icons and bars >= 3:1 (WCAG relative-luminance formula);
-- text >= 26 px at 1080p on console/TV, >= 18 px on PC; text scales to 200 %;
+- text >= 26 px at 1080p on console/TV, >= 18 px on PC;
+- text scales to 200 % from indie scope up (--scope); at jam scope a text that does not is a
+  warning, because a jam game has no text-size setting yet (SKILL.md, Depth by scope);
 - no critical or secondary element relies on colour alone;
 - critical elements sit inside the safe area.
 
@@ -73,7 +75,7 @@ def read(path: Path) -> list[dict]:
     return rows
 
 
-def check(rows: list[dict], platform: str) -> tuple[list[str], list[str], dict]:
+def check(rows: list[dict], platform: str, scope: str) -> tuple[list[str], list[str], dict]:
     problems, warnings, report = [], [], []
     for row in rows:
         name, kind, priority = row["element"], row["kind"].lower(), row["priority"].lower()
@@ -97,7 +99,8 @@ def check(rows: list[dict], platform: str) -> tuple[list[str], list[str], dict]:
             elif float(size) < floor:
                 problems.append(f"{name}: {size} px at 1080p is under {floor} px for {platform}")
             if not yes(row.get("scales_to_200", "")):
-                problems.append(f"{name}: text does not scale to 200 %")
+                (warnings if scope == "jam" else problems).append(
+                    f"{name}: text does not scale to 200 %")
         if priority in {"critical", "secondary"} and yes(row.get("colour_only", "")):
             problems.append(f"{name}: meaning carried by colour alone; add a shape, icon or label")
         if priority == "critical" and not yes(row.get("safe_area", "yes")):
@@ -111,10 +114,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("path", help="HUD spec CSV")
     parser.add_argument("--platform", choices=("pc", "console", "mobile"), default="pc",
                         help="console also covers TV-distance play such as Steam Deck docked")
+    parser.add_argument("--scope", choices=("jam", "indie", "aa", "aaa"), default="indie",
+                        help="scope of game.yaml: at jam, text scaling is only a warning")
     parser.add_argument("--json", action="store_true", help="print one JSON object")
     args = parser.parse_args(argv)
     try:
-        problems, warnings, data = check(read(Path(args.path)), args.platform)
+        problems, warnings, data = check(read(Path(args.path)), args.platform, args.scope)
     except (InputError, ValueError) as exc:
         print(json.dumps({"ok": False, "summary": str(exc), "data": {}, "warnings": []})
               if args.json else f"error: {exc}")

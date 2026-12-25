@@ -18,8 +18,10 @@ from typing import ClassVar
 import pytest
 
 from forjia.env.tools import locate
+from forjia.envelope import BadInput
 from forjia.play import route as routes
 from forjia.play.brain import Bot
+from forjia.play.run import web_command
 from forjia.play.session import BridgeError, Session
 from forjia.review.visual import RUBRIC
 
@@ -206,6 +208,26 @@ def test_scripted_route_wins_and_logs_the_bot_run_format(tmp_path):
     assert log[0]["event"] == "run_start" and "interact" in log[0]["actions_available"]
     assert log[-1] == {**log[-1], "event": "run_end", "result": "win"}
     assert any(e["event"] == "calibrated" for e in log)
+
+
+class TitleFirst(FakeGame):
+    """The same level behind a title screen: nothing walks until `interact` closes it."""
+
+    title = True
+
+    def step(self, hold: dict) -> None:
+        if self.title:
+            self.title = "interact" not in hold
+            hold = {}
+        super().step(hold)
+
+
+def test_a_route_leaves_the_title_before_the_bot_learns_to_walk(tmp_path):
+    steps = [{"press": "interact"}, *ROUTE["steps"]]
+    result = play(tmp_path, {**ROUTE, "steps": steps}, TitleFirst)
+    assert result["outcome"] == "win", result
+    kinds = [e["event"] for e in events(result)]
+    assert kinds.count("calibrated") == 1 and kinds.index("step") < kinds.index("calibrated")
 
 
 def test_rotated_controls_are_learned_by_calibration(tmp_path):
@@ -485,6 +507,26 @@ def test_web_bot_finishes_a_browser_level(tmp_path, forjia):
     assert code == 0, envelope
 
 
+@pytest.mark.skipif(_global_playwright() is None, reason="node and Playwright not installed")
+def test_a_page_that_breaks_before_its_hooks_says_what_broke(tmp_path, forjia):
+    project = tmp_path / "web"
+    (project / "dist").mkdir(parents=True)
+    (project / "dist" / "index.html").write_text(
+        "<!doctype html><script type=module>import './gone.js'; window.forjia_bot = {};</script>",
+        encoding="utf-8")
+    (project / "node_modules").mkdir()
+    (project / "node_modules" / "playwright").symlink_to(_global_playwright())
+    route = project / "route.json"
+    route.write_text(json.dumps({
+        "level": "level-01", "start": "index.html", "goal": {"done": True},
+        "controls": {"right": "ArrowRight"}, "timeout_s": 5, "steps": [{"wait": {"done": True}}]}),
+        encoding="utf-8")
+    code, envelope = forjia("play", "run", route, "--engine", "web", "--project", project,
+                            "--out", tmp_path / "run")
+    said = json.dumps(envelope)
+    assert code == 1 and "the game did not start" in said and "gone.js" in said, envelope
+
+
 # A game with a fixed step of 1/120 s. DRAW says what the player sees: the last step as it is, or
 # the place between the last two.
 FIXED_STEP_GAME = """<!doctype html><script>
@@ -561,6 +603,9 @@ def _image(path: Path, colour, size=(320, 180), band=None):
     return path
 
 
+SIGNED = {"author": "game-artist", "reviewer": "game-reviewer"}
+
+
 def test_visual_review_measures_against_concept_and_keeps_verdicts(tmp_path, forjia):
     pytest.importorskip("PIL.Image")
     shots, concept = tmp_path / "shots", tmp_path / "concept"
@@ -575,8 +620,10 @@ def test_visual_review_measures_against_concept_and_keeps_verdicts(tmp_path, for
     assert any("brighter than the concept" in f for f in flags)
     review = out / "review.json"
     code, envelope = forjia("review", "visual-verdict", review)
-    assert code == 1 and "no pose verdict" in envelope["data"]["problems"][0]
-    document = json.loads(review.read_text(encoding="utf-8"))
+    problems = envelope["data"]["problems"]
+    assert code == 1 and "'author' must name" in problems[0]
+    assert "'reviewer' must name" in problems[1] and "no pose verdict" in problems[2]
+    document = {**json.loads(review.read_text(encoding="utf-8")), **SIGNED}
     document["captures"][0]["verdicts"] = {
         "pose": {"result": "n/a", "note": "no character in the shot"},
         "proportions": {"result": "n/a", "note": "no character in the shot"},
@@ -597,6 +644,53 @@ def test_visual_review_measures_against_concept_and_keeps_verdicts(tmp_path, for
     code, envelope = forjia("review", "visual", shots, "--concept", concept, "--out", out)
     assert envelope["data"]["kept_verdicts"] == 1
     assert (out / "sheet-level-01-start.jpg").is_file()
+    # A new picture is judged again, with the last round's verdicts at hand but never counted.
+    for shade in (250, 245):
+        _image(shots / "level-01-start.png", (shade, 255, 255))
+        envelope = forjia("review", "visual", shots, "--concept", concept, "--out", out)[1]
+        entry = json.loads(review.read_text(encoding="utf-8"))["captures"][0]
+        assert not any(entry["verdicts"].values()) and "level-01-start.png" in str(
+            envelope["warnings"])
+        assert entry["before"]["verdicts"]["world"]["result"] == "pass"
+    assert forjia("review", "visual-verdict", review)[0] == 1
+
+
+def test_a_portrait_capture_keeps_its_height_and_a_sheet_is_never_a_capture(tmp_path, forjia):
+    image_module = pytest.importorskip("PIL.Image")
+    out = tmp_path / ".forjia/visual/screens"
+    out.mkdir(parents=True)
+    image_module.new("RGB", (1080, 2400), (90, 70, 50)).save(out / "phone.png")
+    image_module.new("RGB", (1920, 1080), (90, 70, 50)).save(out / "wide.png")
+    for _ in range(2):  # the second time, the folder holds the sheets of the first
+        envelope = forjia("review", "visual", out, "--out", out)[1]
+        review = json.loads((out / "review.json").read_text(encoding="utf-8"))
+        assert len(review["captures"]) == 2, envelope
+    with image_module.open(out / "sheet-phone.jpg") as sheet:
+        assert sheet.height >= 960
+    with image_module.open(out / "sheet-wide.jpg") as sheet:
+        assert sheet.size == (640, 380)
+
+
+def test_a_visual_review_is_committed_without_paths_of_the_computer(tmp_path, forjia, monkeypatch):
+    pytest.importorskip("PIL.Image")
+    (tmp_path / "game.yaml").write_text("game: {}\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    for folder in ("shots", "concept"):
+        (tmp_path / folder).mkdir()
+        _image(tmp_path / folder / "view.png", (90, 70, 50), band=(150, 120, 90))
+    asked = ("review", "visual", tmp_path / "shots", "--concept", tmp_path / "concept",
+             "--target", "low-poly", "--references", tmp_path / "concept")
+    forjia(*asked)
+    review = tmp_path / ".forjia/visual/review.json"
+    text = review.read_text(encoding="utf-8")
+    assert str(tmp_path) not in text and "/shots" not in text
+    entry = json.loads(text)["captures"][0]
+    assert (entry["capture"], entry["concept"], entry["sheet"]) == (
+        "shots/view.png", "concept/view.png", ".forjia/visual/sheet-view.jpg")
+    # A review of an older version named the capture by its whole path: its verdicts are kept.
+    review.write_text(text.replace('"shots/', f'"{(tmp_path / "shots").as_posix()}/').replace(
+        '"pose": null', '"pose": {"result": "pass"}'), encoding="utf-8")
+    assert forjia(*asked)[1]["data"]["kept_verdicts"] == 1
 
 
 def test_an_empty_place_or_a_game_without_effects_cannot_pass_in_silence(tmp_path, forjia):
@@ -605,8 +699,8 @@ def test_an_empty_place_or_a_game_without_effects_cannot_pass_in_silence(tmp_pat
     def verdict(world, effects):
         verdicts = {item: {"result": "pass"} for item in RUBRIC}
         verdicts |= {"world": world, "effects": effects}
-        review.write_text(json.dumps({"captures": [{"capture": "lap.png", "verdicts": verdicts}]}),
-                          encoding="utf-8")
+        review.write_text(json.dumps({**SIGNED, "captures": [
+            {"capture": "lap.png", "verdicts": verdicts}]}), encoding="utf-8")
         return forjia("review", "visual-verdict", review)
 
     seen = {"result": "pass", "note": "stand, hay bales and a tractor"}
@@ -631,7 +725,7 @@ def test_visual_target_scores_need_gaps_and_respect_measured_caps(tmp_path, forj
     out = tmp_path / "visual"
     code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "aaa")
     review = out / "review.json"
-    document = json.loads(review.read_text(encoding="utf-8"))
+    document = {**json.loads(review.read_text(encoding="utf-8")), **SIGNED}
     entry = document["captures"][0]
     assert set(entry["target"]["scores"]) == set(document["target"]["dimensions"])
     assert entry["target"]["measured"]["edge_share"] < 0.18
@@ -674,7 +768,7 @@ def test_every_style_family_is_a_target_with_its_own_caps(tmp_path, forjia):
     out = tmp_path / "visual"
     code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "pixel-art")
     review = out / "review.json"
-    document = json.loads(review.read_text(encoding="utf-8"))
+    document = {**json.loads(review.read_text(encoding="utf-8")), **SIGNED}
     entry = document["captures"][0]
     assert set(entry["target"]["scores"]) == {"grid", "palette", "clusters", "readability",
                                               "animation", "depth"}
@@ -690,7 +784,7 @@ def test_every_style_family_is_a_target_with_its_own_caps(tmp_path, forjia):
     assert code == 0, envelope["data"]
     assert envelope["data"]["target"]["percent"] == 75
     code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "noir")
-    document = json.loads(review.read_text(encoding="utf-8"))
+    document = {**json.loads(review.read_text(encoding="utf-8")), **SIGNED}
     entry = document["captures"][0]
     entry["verdicts"] = {item: {"result": "n/a", "note": "test frame"}
                          for item in RUBRIC}
@@ -715,7 +809,7 @@ def test_the_persons_references_replace_the_default_caps(tmp_path, forjia):
     code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "silhouette",
                             "--references", refs)
     review = out / "review.json"
-    document = json.loads(review.read_text(encoding="utf-8"))
+    document = {**json.loads(review.read_text(encoding="utf-8")), **SIGNED}
     assert document["target"]["references"]["images"] == 1
     entry = document["captures"][0]
     assert entry["target"]["measured"]["value_spread"] < 0.59
@@ -729,6 +823,31 @@ def test_the_persons_references_replace_the_default_caps(tmp_path, forjia):
     assert code == 0, envelope["data"]
     code, envelope = forjia("review", "visual", shots, "--out", out, "--references", refs)
     assert code == 2
+
+
+def test_the_author_of_the_art_never_scores_it(tmp_path, forjia):
+    pytest.importorskip("PIL.Image")
+    shot, out = _image(tmp_path / "a.png", (90, 90, 90)), tmp_path / "visual"
+    review = out / "review.json"
+    forjia("review", "visual", shot, "--out", out)
+    document = json.loads(review.read_text(encoding="utf-8"))
+    document["captures"][0]["verdicts"] = {item: {"result": "n/a", "note": "test frame"}
+                                           for item in RUBRIC}
+
+    def signed(author, reviewer):
+        review.write_text(json.dumps({**document, "author": author, "reviewer": reviewer}),
+                          encoding="utf-8")
+        return forjia("review", "visual-verdict", review)
+
+    code, envelope = signed("Game-Artist", "game-artist ")
+    assert code == 1 and "two different agents" in envelope["data"]["problems"][0]
+    assert signed("game-artist", "game-reviewer")[0] == 0
+    # Unchanged captures keep their signature; a new one needs the reviewer to sign again.
+    forjia("review", "visual", shot, "--out", out)
+    assert forjia("review", "visual-verdict", review)[0] == 0
+    forjia("review", "visual", shot, _image(tmp_path / "b.png", (80, 90, 90)), "--out", out)
+    again = json.loads(review.read_text(encoding="utf-8"))
+    assert (again["author"], again["reviewer"]) == ("game-artist", "")
 
 
 def test_only_the_newest_run_of_a_level_counts(tmp_path, forjia):
@@ -768,3 +887,11 @@ def test_random_play_moves_a_game_that_only_has_a_stick(tmp_path):
     route = {**ROUTE, "policy": "random", "steps": [], "timeout_s": 5,
              "controls": {"move": {"axis": "stick"}}}
     assert play(tmp_path, route, FakeStick)["outcome"] == "timeout"
+
+
+def test_a_web_route_without_a_build_says_how_to_make_one(tmp_path, monkeypatch):
+    monkeypatch.setattr("forjia.play.run.which", lambda name: name)
+    route = {**ROUTE, "start": "index.html?level=1", "fps": 60}
+    with pytest.raises(BadInput) as refused:
+        web_command(tmp_path, route, "address", False, None, None)
+    assert "forjia engine build" in refused.value.summary

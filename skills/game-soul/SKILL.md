@@ -26,7 +26,7 @@ and `.forjia/soul/screenshot-test.json`, all passing `scripts/check_soul.py`.
   bible does not (`soul-bible` task of a one-shot plan).
 - Reviewing any creative task in a one-shot run as the soul guardian (`game-guardian` agent).
 - Before release, the `soul-review` task: text scan and screenshot test on the whole game.
-- A guided project where the person says the game feels generic, soulless or "like every other".
+- A guided project where the person says the game feels generic.
 
 **Not this skill:** pillars, aesthetics and the core loop (`design-pillars`), the full art
 direction (`game-visuals`), dialogue craft (`dialogue-writing`), story structure
@@ -62,11 +62,12 @@ For a task that builds to a finished bible:
 
 1. **Read** `docs/style-bible.md` and the brief's `soul` before any creative choice. The bible's
    Palette, Sound, Music and Cohesion sections bind every domain.
-2. **Pass the first idea.** For each name, line, shape, colour, sound or level idea, write the
-   first idea down, then use a later one that the seed explains in one sentence and that is not
-   on the list in `.forjia/soul/obvious.json`.
+2. **Pass the first idea.** For each name, shape, colour, sound or level idea, write the first idea
+   down, then use a later one that the seed explains in one sentence and that is not on the list in
+   `.forjia/soul/obvious.json`. This is about ideas, never wording: a plain sentence is not a cliché,
+   and no rule of a bible excuses an unclear line (`dialogue-writing`).
 3. **Be specific.** Every named thing has one concrete, slightly imperfect detail (a repair, a
-   stain, a habit); every character has a habit, a want and one thing they avoid talking about.
+   stain); every character has a want.
 4. **Sit beside the rest.** Follow every cohesion rule of your domain, and compare your work with
    the finished work of the other domains: it must look and sound like the same game.
 5. **Scan** any player-facing text you wrote (Review gate). A flagged cliché is replaced; when it
@@ -86,7 +87,7 @@ The gates of the bible and of the whole game are in the reference.
 | Symptom | Cause | Fix |
 |---|---|---|
 | Every AI game is named Elara, Kael or Eldoria | Model default names | Names from the seed's place or family |
-| Quirks everywhere and the game stops making sense | Oddness for its own sake | One odd rule; specificity serves the core emotion |
+| Quirks everywhere, nothing makes sense | Oddness for its own sake | One odd rule |
 | The text scan finds nothing to check | Lines are hard-coded in scripts | Keep player-facing text in data files (`localization`); the scan reads data, not code |
 | Your part looks or sounds like a different game | You followed a skill's defaults or a free pack as it came | The bible wins over every skill's defaults; recolour and rework free assets to it |
 

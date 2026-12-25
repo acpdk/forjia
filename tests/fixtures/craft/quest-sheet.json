@@ -1,32 +1,32 @@
 {
-  "themes": ["trust", "the cost of progress"],
+  "themes": ["first theme", "second theme"],
   "quests": [
     {
       "id": "q_main_01",
       "kind": "main",
-      "title": "The Silent Ferry",
-      "giver": "Harbour master",
+      "title": "Main test quest",
+      "giver": "Speaker A",
       "requires": [],
-      "theme": "trust",
-      "reward": "Ferry access to the north shore",
-      "journal": "The ferryman has not crossed in three days. The harbour master wants to know why.",
+      "theme": "first theme",
+      "reward": "The second test room opens",
+      "journal": "Speaker A asked for the test door to be opened. The door is in the first room.",
       "objectives": [
-        {"text": "Find the ferryman at the docks", "marker": true},
-        {"text": "Ask the fishers what they saw", "marker": false}
+        {"text": "Open the test door in the first room", "marker": true},
+        {"text": "Ask speaker B about the door", "marker": false}
       ]
     },
     {
-      "id": "q_side_mill",
+      "id": "q_side_one",
       "kind": "side",
-      "title": "Grinding Stones",
-      "giver": "Miller",
+      "title": "Side test quest",
+      "giver": "Speaker B",
       "requires": ["q_main_01"],
-      "theme": "the cost of progress",
-      "reward": "Cheaper bread at the mill; the miller's view of the new dam",
-      "journal": "The new dam starves the mill wheel. The miller asks me to see the dam for myself.",
+      "theme": "second theme",
+      "reward": "Speaker B stays in the second room",
+      "journal": "Speaker B asked for the switch to be checked. It is in the second room.",
       "objectives": [
-        {"text": "Inspect the dam sluice", "marker": true},
-        {"text": "Choose: open the sluice or leave it shut", "marker": false}
+        {"text": "Check the switch in the second room", "marker": true},
+        {"text": "Choose: leave the switch on or off", "marker": false}
       ]
     }
   ]

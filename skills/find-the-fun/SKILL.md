@@ -159,7 +159,7 @@ with `"auto": true` ([bot fun gate](references/bot-fun-gate.md)).
 | Verdict written by the AI | Skipped the card | Ask the verdict card; `owner_confirmed` stays false until they choose |
 | Bot gate passes, people find it dull | Bots measure learnability, not fun | Report says so; watch people play after the run |
 | Bot always wins | Bot reads state a player cannot see, or the loop is trivial | Random-with-goal policy; completion band tops at 0.95 |
-| Bot bands pass, the loop is shallow | Only learnability was measured | Skill gap (greedy vs random), single-action wins and choice balance are required too |
+| Bot bands pass, the loop is shallow | Only learnability was measured | Skill gap (greedy vs random), single-action wins and choice balance are required too; `rote` and `fail-first` runs show an opening or a failure that beats playing |
 
 ## Resources
 

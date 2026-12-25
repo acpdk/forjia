@@ -7,10 +7,15 @@ HTML comments and may stay. Check with: python scripts/check_bible.py story-bibl
 
 TODO: one sentence. "When [inciting event], [protagonist] must [goal] or else [stakes]."
 
+## Story in plain words
+
+<!-- Three to ten plain sentences, as you would tell a friend: who the hero is, what happened before,
+what they want, who is in the way and why, what changes, how it ends. -->
+TODO
+
 ## Theme
 
-<!-- One to three themes, each a bullet. A theme is a question the game asks, not a topic:
-"What do we owe the people who raised us?" rather than "family". -->
+<!-- One to three themes, each a bullet. A theme is a question the game asks, not a topic. -->
 - TODO
 
 ## Ludonarrative map
@@ -37,13 +42,15 @@ TODO
 
 ## Structure
 
-<!-- Acts with their turning points and the gameplay beat that carries each one. -->
+<!-- Acts with their turning points and the gameplay beat that carries each one. Per scene, one plain
+sentence: who wants what from whom, and what is different at its end. Per fact the player needs, the
+scene that tells it. -->
 TODO
 
 ## Characters
 
-<!-- One line per character: role, want, what they think of the protagonist, voice in three
-words. Full sheets go in the character-design and dialogue-writing outputs. -->
+<!-- One line per character: role, want, what they think of the protagonist, what they notice and
+ask about. Full sheets go in the character-design and dialogue-writing outputs. -->
 TODO
 
 ## Factions

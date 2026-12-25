@@ -10,17 +10,21 @@ FILLED = """# Story bible
 
 ## Premise
 
-When the storms return, a keeper must relight the lighthouse or lose the town.
+When the event happens, the hero must act or lose the thing they want.
+
+## Story in plain words
+
+The hero wants one thing. Somebody else wants it too. In the end the hero decides who keeps it.
 
 ## Theme
 
-- Is safety worth isolation?
+- Is the first value worth its price?
 
 ## Ludonarrative map
 
 | Story says | Mechanic shows | Risk | Resolution |
 |---|---|---|---|
-| Isolation costs | Lamp fuel runs low when you stay inside | none | |
+| The first value costs | The first resource runs low | none | |
 """
 
 
@@ -45,8 +49,8 @@ def test_filled_jam_bible_passes(tmp_path):
 
 def test_scope_from_game_yaml_and_ludonarrative_rules(tmp_path):
     (tmp_path / "game.yaml").write_text("game:\n  scope: indie\n", encoding="utf-8")
-    text = FILLED.replace("| none | |", "| breaks if fuel is infinite | |")
-    text = text.replace("Lamp fuel runs low when you stay inside", "")
+    text = FILLED.replace("| none | |", "| breaks if it is infinite | |")
+    text = text.replace("The first resource runs low", "")
     path = tmp_path / "bible.md"
     path.write_text(text, encoding="utf-8")
     code, out = run(path)
@@ -60,3 +64,14 @@ def test_scope_from_game_yaml_and_ludonarrative_rules(tmp_path):
 
 def test_missing_file_exits_2(tmp_path):
     assert run(tmp_path / "none.md")[0] == 2
+
+
+def test_a_story_nobody_could_tell_a_friend_is_refused(tmp_path):
+    path = tmp_path / "bible.md"
+    told = FILLED.split("## Story in plain words\n\n")[1].split("\n")[0]
+    for text, said in ((FILLED.replace(told, "The hero wants one thing."), "has 1 sentence(s)"),
+                       (FILLED.replace(told, f"{told} " * 4), "has 12 sentence(s)"),
+                       (FILLED.replace("## Story in plain words", "## Other"), "missing section")):
+        path.write_text(text, encoding="utf-8")
+        code, out = run(path, "--scope", "jam")
+        assert code == 1 and said in "\n".join(out["data"]["problems"]), out

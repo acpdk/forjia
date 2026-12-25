@@ -64,7 +64,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    - time loops, roguelikes, daily routines → **loop and grow**;
    - short, replayable, surreal → **time cave**.
 3. **Sketch the graph** from `assets/story-graph.json`, with as many choices as the
-   how-often card says: nodes with `id`, `ending: true` on
+   how-often card says: nodes with `id`, `purpose` (what happens there and what changes, in one plain
+   sentence; a node without one is not a scene yet), `ending: true` on
    endings, `sets` for flags a node records and `requires` for flags needed to enter it. Edges
    are `[from, to]`. Name nodes `act_scene_purpose` (common practice) so the graph reads as an
    outline.
@@ -74,8 +75,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 5. **Run the gate**: `forjia review narrative-graph story-graph.json`. Fix every unreachable node,
    dead end and loop with no way out.
 6. **Track state deliberately.** Every flag that a later node reads must be set by an earlier
-   node; prefer a few meaningful flags over many. Hand flag logic to `dialogue-systems` for
-   implementation.
+   node; prefer a few meaningful flags over many. A scene that several routes reach may lean only on
+   what every one of them has shown; what one route skips is told again there, or the line waits for
+   its flag. Hand flag logic to `dialogue-systems` for implementation.
 7. **Hand off** endings to `endings` (run its flag check on the same file), lines to
    `dialogue-writing`, and the runtime to `dialogue-systems` or `visual-novel`.
 

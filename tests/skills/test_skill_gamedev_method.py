@@ -88,6 +88,14 @@ def test_debt_no_table(tmp_path):
     assert run("check_debt.py", path)[0] == 2
 
 
+def test_no_debt_file_means_no_debt_recorded(tmp_path):
+    code, report = run("check_debt.py", tmp_path / "debt.md", "--closing", "alpha")
+    assert code == 0 and report["recorded"] is False and report["rows"] == 0
+    said = subprocess.run([sys.executable, str(SKILL / "scripts/check_debt.py"), "docs/debt.md"],
+                          cwd=tmp_path, capture_output=True, text=True, check=False)
+    assert "no debt recorded" in said.stdout and "docs/debt.md" in said.stdout.replace("\\", "/")
+
+
 def test_perf_reads_runs_with_performance_budgets_reader(tmp_path):
     folder = tmp_path / "runs"
     folder.mkdir()

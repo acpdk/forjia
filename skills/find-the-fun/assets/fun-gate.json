@@ -29,12 +29,12 @@
         "explained_goal": null,
         "asked_to_play_again": null
       },
-      "decision": "<keep, change or kill>",
+      "decision": "<pending until the judge decides, then keep, change or kill>",
       "change": "<the one change, only when the decision is change>",
       "reason": "<the observation or measure behind it>"
     }
   ],
-  "verdict": "<passed, killed or pending>",
+  "verdict": "<open, passed or killed>",
   "verdict_reason": "<why, from the last round>",
   "owner_confirmed": false
 }

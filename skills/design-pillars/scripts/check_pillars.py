@@ -3,8 +3,9 @@
 
 Reads the Markdown written from assets/gdd-design-section.md and checks that:
 - target aesthetics use the eight MDA kinds and there are at most three primary ones;
-- there are three pillars (two or four is a warning, fewer or more is a problem);
-- the core loop has at least three steps;
+- there are three pillars (two or four is a warning, fewer or more is a problem), each with an id
+  that the mechanics sheet and the core-loop card name;
+- the core loop has three to five steps (the list before any ### subsection);
 - every feature in the traceability table serves at least one declared pillar, has a priority
   (must, should, could, cut), and every pillar is served by at least one must/should feature;
 - no template placeholder (<...> or TODO) is left.
@@ -34,6 +35,10 @@ COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 NUMBERED_RE = re.compile(r"^\s*\d+[.)]\s+(.*\S)\s*$")
 
 
+ID_RE = re.compile(r"^[a-z0-9]+(?:[_-][a-z0-9]+)*$")
+LOOP_STEPS = (3, 5)  # the same limit as fun-review's core-loop card
+
+
 class InputError(Exception):
     pass
 
@@ -51,16 +56,17 @@ def sections(text: str) -> dict[str, list[str]]:
     return found
 
 
-def pillar_names(lines: list[str]) -> list[tuple[str, str]]:
+def pillar_rows(lines: list[str]) -> list[tuple[str, str, str]]:
+    """(name, claim, id) of each `1. **Name** (`id`) — claim` line; '' when a part is missing."""
     pillars = []
     for line in lines:
         match = NUMBERED_RE.match(line)
         if not match:
             continue
         body = match.group(1)
-        bold = re.match(r"\*\*(.+?)\*\*\s*[—:-]?\s*(.*)", body)
-        name, claim = (bold.group(1), bold.group(2)) if bold else (body, "")
-        pillars.append((name.strip().rstrip(".:"), claim.strip()))
+        bold = re.match(r"\*\*(.+?)\*\*\s*(?:\(`([^`]*)`\))?\s*[—:-]?\s*(.*)", body)
+        name, pid, claim = bold.groups() if bold else (body, "", "")
+        pillars.append((name.strip().rstrip(".:"), claim.strip(), (pid or "").strip()))
     return pillars
 
 
@@ -76,9 +82,21 @@ def table_rows(lines: list[str]) -> list[list[str]]:
     return rows[1:] if rows else []
 
 
-def resolve_pillars(cell: str, pillars: list[tuple[str, str]]) -> tuple[set[int], list[str]]:
+def loop_steps(lines: list[str]) -> list[str]:
+    """The steps of the loop itself: no nested list, and nothing under a ### subsection."""
+    steps = []
+    for line in lines:
+        if line.startswith("###"):
+            break
+        if re.match(r"(?:[-*]|\d+[.)])\s+\S", line):
+            steps.append(line)
+    return steps
+
+
+def resolve_pillars(cell: str, pillars: list[tuple[str, str, str]]) -> tuple[set[int], list[str]]:
     found, unknown = set(), []
     names = [p[0].lower() for p in pillars]
+    ids = [p[2] for p in pillars]
     for token in re.split(r"[;,/]", cell):
         token = token.strip()
         if not token or token in ("-", "—"):
@@ -87,6 +105,8 @@ def resolve_pillars(cell: str, pillars: list[tuple[str, str]]) -> tuple[set[int]
             found.add(int(token))
         elif token.lower() in names:
             found.add(names.index(token.lower()) + 1)
+        elif token.strip("`") in ids:
+            found.add(ids.index(token.strip("`")) + 1)
         else:
             unknown.append(token)
     return found, unknown
@@ -118,20 +138,28 @@ def check(text: str) -> tuple[list[str], list[str], dict]:
     if len(aesthetics) > 3:
         warnings.append(f"{len(aesthetics)} target aesthetics; keep at most three primary ones")
 
-    pillars = pillar_names(parts.get("pillars", []))
+    pillars = pillar_rows(parts.get("pillars", []))
     if "pillars" in parts:
         if len(pillars) < 2 or len(pillars) > 4:
             problems.append(f"{len(pillars)} pillars; use three (two or four at most)")
         elif len(pillars) != 3:
             warnings.append(f"{len(pillars)} pillars; three is the default")
-        for name, claim in pillars:
+        ids = [pid for _, _, pid in pillars]
+        for name, claim, pid in pillars:
+            if not ID_RE.match(pid):
+                problems.append(f"pillar '{name}' needs an id in lowercase, as **{name}** "
+                                "(`<pillar_id>`): docs/mechanics.json and docs/core-loop.json "
+                                "name it")
+            elif ids.count(pid) > 1:
+                problems.append(f"pillar '{name}': id '{pid}' is used twice")
             if not claim:
                 warnings.append(f"pillar '{name}' has no sentence saying what it demands")
 
-    loop = [ln for ln in parts.get("core loop", []) if LIST_RE.match(ln)]
-    if "core loop" in parts and len(loop) < 3:
-        problems.append(f"core loop has {len(loop)} steps; write at least three actions "
-                        "that lead back to the first")
+    loop = loop_steps(parts.get("core loop", []))
+    low, high = LOOP_STEPS
+    if "core loop" in parts and not low <= len(loop) <= high:
+        problems.append(f"core loop has {len(loop)} steps; write {low} to {high} actions, the last "
+                        "leading back to the first")
 
     rows = table_rows(parts.get("traceability", []))
     served = {i: 0 for i in range(1, len(pillars) + 1)}
@@ -160,6 +188,7 @@ def check(text: str) -> tuple[list[str], list[str], dict]:
             problems.append(f"pillar '{pillars[ref - 1][0]}' has no must/should feature; "
                             "the game does not deliver it")
     data = {"aesthetics": aesthetics, "pillars": [p[0] for p in pillars],
+            "pillar_ids": [p[2] for p in pillars],
             "core_loop_steps": len(loop), "features": features}
     return problems, warnings, data
 

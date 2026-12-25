@@ -55,8 +55,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 2. **Pick a structure** per quest (ask the quest-kinds and optional-content cards first) from
    `references/quest-structures.md` (fetch, kill, escort, investigate, defend, deliver, choice,
    chain). Vary structures between consecutive quests.
-3. **Write the hook in one line**: who asks, what they want, why now. If the "why" is missing,
-   the quest is a chore.
+3. **Write the hook in one plain sentence**: who asks, what they want, why now, with names the player
+   has already met. If the "why" is missing, the quest is a chore. The giver says all three aloud when
+   the quest starts; a hint is not a request.
 4. **Write objectives** as verb + target + place ("<verb> <who or what> at <a place the player can find>"), at most 80
    characters so they fit one HUD line (common practice). Give each objective a map marker or
    not, as the markers card chose.
@@ -67,8 +68,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    angle, ideally a mirror of the main story at a smaller scale.
 7. **Set prerequisites** so chains unlock in order; never make a main quest require an optional
    one.
-8. **Write the journal entry** in the protagonist's voice: where things stand and what to do next,
-   readable in a few seconds.
+8. **Write the journal entry**: who asked for what, where things stand and what to do next, in whole
+   sentences of the game's language, readable in a few seconds by somebody who comes back after a
+   month. The protagonist's voice comes after that. Proofread it (`dialogue-writing`, step 9).
 9. **Fill and check** the sheet: `python scripts/check_quests.py quest-sheet.json`.
 10. Hand dialogue to `dialogue-writing`, spaces to `level-design`, implementation to the engine
     skill and `save-systems` for quest state.
@@ -118,8 +120,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
   side (the villain's view, a small-scale version).
 - "How many side quests do you want?" asked as an open question → a non-expert stalls → ask a
   card with concrete amounts and what each costs, plus "Other".
-- Journal written as a designer note ("Trigger flag quest_03") → unreadable → write it as the
-  protagonist.
+- Journal written as a designer note, or as a riddle → nobody knows what to do → the facts first, as
+  the protagonist would write them for themselves.
 
 ## Resources
 

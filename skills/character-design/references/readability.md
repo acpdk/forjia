@@ -1,17 +1,19 @@
 # Readability toolkit
 
-Contents: read hierarchy worksheet · shape language · proportions · value · colour · TF2 details ·
-silhouette capture recipe
+Contents: read hierarchy worksheet · shape language · proportions · value · colour · silhouette
+capture recipe
 
 ## Read hierarchy worksheet
 
-| Level | Question the player asks | Time to answer | Carrier |
-|---|---|---|---|
-| 1 | Friend or foe? | Instant, at any distance | Colour (team), sometimes a glow or marker |
-| 2 | What does it do? | Under a second, at mid distance | Silhouette, proportions, signature prop |
-| 3 | What is it doing now? | During the action | Contrast at chest/hands, pose, telegraph VFX |
+| Level | Question the player asks | Time to answer |
+|---|---|---|
+| 1 | Friend or foe? | Instant, at any distance |
+| 2 | What does it do? | Under a second, at mid distance |
+| 3 | What is it doing now? | During the action |
 
-Times are qualitative (common practice). Write the carrier for each level before drawing.
+Times are qualitative (common practice). Write one carrier per level before drawing: colour,
+pattern, a marker, silhouette, proportions, a signature prop, value contrast, pose or an effect.
+Take the ones this game's style, camera and palette keep visible in its darkest and busiest scene.
 
 ## Shape language (common practice)
 
@@ -33,26 +35,15 @@ Times are qualitative (common practice). Write the carrier for each level before
 ## Value
 
 - Squint test: blur or shrink the image; the read hierarchy must survive.
-- TF2 gradient: dark feet to light chest; contrast peaks where the weapon is held.
+- The strongest contrast sits where the player must look (step 6), and nowhere else as strong.
 - Separate the character's value range from the environment's dominant values (coordinate with
   `lighting-and-mood`).
 
 ## Colour
 
-- Large areas: team or faction colour, moderate saturation.
-- Accent: one high-saturation colour at the action area.
-- Shadows: shift the hue cool; increase saturation at the light-shadow edge (TF2 after
-  Leyendecker).
+- A colour that carries a read covers enough of the character to be seen at play size.
+- Lights and shadows take their hues from the bible's palette and the lighting brief.
 - Test for colour blindness: team colours must also differ in value or pattern.
-
-## TF2 details
-
-- Illustration references: J. C. Leyendecker, Dean Cornwell, Norman Rockwell.
-- Class read through silhouette, proportions and clothing (shoes, hats, folds); team through
-  colour; weapon through high contrast at chest level.
-- Rendering terms in the talk: half Lambert diffuse (scale by ½, bias by ½, then square), a warm
-  to cool diffuse ramp, and rim highlights with a Fresnel term (1 − n·v)^4 that tend to come from
-  above. Hand shader work to `shader-programming` or the engine skill.
 
 ## Silhouette capture recipe
 

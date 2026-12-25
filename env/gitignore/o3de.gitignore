@@ -8,5 +8,3 @@ __pycache__/
 .vs/
 .vscode/
 .idea/
-# forjia caches and logs
-.forjia/

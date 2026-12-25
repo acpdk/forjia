@@ -8,9 +8,9 @@ the file that host reads:
 
 - claude-code: Markdown with `name`, `description`, `model` (alias), `effort`, and read-only
   `tools` for the judges. https://code.claude.com/docs/en/sub-agents
-- opencode: Markdown with `description`, `mode: subagent`, `permission` (judges cannot edit; no
-  worker starts its own subagents) and `model` only when a provider/model id is given for the
-  tier. V1 frontmatter, which V2 still reads: https://opencode.ai/docs/migrate-v1/
+- opencode: Markdown with `description`, `mode: subagent`, `permission` (judges cannot edit, the
+  reader opens nothing; no worker starts its own subagents) and `model` only when a provider/model
+  id is given for the tier. V1 frontmatter, which V2 still reads: https://opencode.ai/docs/migrate-v1/
 - codex: TOML with `name`, `description`, `model`, `model_reasoning_effort` and
   `developer_instructions`. https://developers.openai.com/codex/subagents
 - gemini: Markdown with `name`, `description`, `kind: local`, `model`, `max_turns` and
@@ -56,14 +56,20 @@ DESCRIPTIONS = {
     "guardian": "Soul guardian for one creative task of a ForjIA one-shot game run: rejects "
                 "clichés, obvious choices and look-alikes against the seed and the style bible, "
                 "changes nothing, answers accept or fix.",
+    "reader": "Cold reader for the conversations of a ForjIA one-shot game run: gets only the text "
+              "as its player meets it, says what each line means and corrects its language.",
 }
 # Claude Code and OpenCode both tell the model to start an agent unasked when its description says
 # to use it proactively; without it the main session keeps the work.
 PROACTIVE = " Use proactively for every {role} task of .forjia/plan.json."
 PROACTIVE_JUDGE = " Use proactively when a task it judges in .forjia/plan.json reaches review."
+PROACTIVE_READER = (" Use proactively when a task of .forjia/plan.json that writes dialogue is "
+                    "written, before its review.")
 # Judges only: they read and run checks but never edit, and do not get the worker brief.
-JUDGES = ("reviewer", "guardian")
+JUDGES = ("reviewer", "guardian", "reader")
 CLAUDE_JUDGE_TOOLS = "Read, Grep, Glob, Bash"
+# The reader's prompt holds all it may see; a host's list of tools cannot be empty.
+CLAUDE_READER_TOOLS = "Read"
 
 
 @lru_cache(maxsize=1)
@@ -97,8 +103,9 @@ def host_effort(host: str, effort: str) -> str | None:
 
 def describe(role: str) -> str:
     """The description the host shows its model when it chooses a subagent."""
-    return DESCRIPTIONS[role] + (PROACTIVE_JUDGE if role in JUDGES
-                                 else PROACTIVE.format(role=role))
+    when = PROACTIVE_READER if role == "reader" else PROACTIVE_JUDGE if role in JUDGES \
+        else PROACTIVE.format(role=role)
+    return DESCRIPTIONS[role] + when
 
 
 def sections(text: str) -> dict[str, str]:
@@ -180,12 +187,14 @@ def render(role: str, found: dict[str, str], models: dict[str, tuple[str, str]],
     if fmt == "claude-code":
         front = [f"name: game-{role}", f"description: {description}",
                  f"model: {_yaml_text(model)}", f"effort: {level}"]
-        front += [f"tools: {CLAUDE_JUDGE_TOOLS}"] if role in JUDGES else []
+        tools = CLAUDE_READER_TOOLS if role == "reader" else CLAUDE_JUDGE_TOOLS
+        front += [f"tools: {tools}"] if role in JUDGES else []
         return _markdown(front, note, body)
     if fmt == "opencode":
         front = [f"description: {description}", "mode: subagent"]
         front += [f"model: {_yaml_text(model)}"] if model else []
         front += ["permission:", "  task: deny"] + (["  edit: deny"] if role in JUDGES else [])
+        front += ["  read: deny", "  bash: deny"] if role == "reader" else []
         return _markdown(front, note, body)
     if fmt == "gemini":
         turns, minutes = GEMINI_LIMITS["judge" if role in JUDGES else "worker"]

@@ -74,6 +74,13 @@ def test_every_style_family_has_a_sound_world_that_needs_nothing(family):
         assert NEEDS_NOTHING & {s["source"] for s in sources}, (family, part)
 
 
+def test_the_route_picks_tools_and_never_a_character_of_the_sound():
+    data = json.loads((SCRIPTS.parent / "assets/sound-worlds.json").read_text(encoding="utf-8"))
+    assert all(set(world) == {"ai_from"} for world in data["worlds"].values())
+    report = run("audio_route.py", "--style-family", "toon")[1]["data"]
+    assert "style-bible" in report["character"] and "traits" not in report
+
+
 def test_a_pixel_game_never_gets_ai_models():
     report = run("audio_route.py", "--style-family", "pixel-art", "--scope", "aaa", *STRONG)[1]
     assert report["data"]["world"] == "chip" and report["data"]["offer"] is None

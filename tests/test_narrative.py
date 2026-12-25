@@ -41,6 +41,7 @@ def test_gate_reads_yaml_file(tmp_path, forjia):
                     "edges:\n  - [a, b]\n", encoding="utf-8")
     code, envelope = forjia("review", "narrative-graph", path)
     assert code == 0, envelope
+    assert forjia("review", "narrative-graph", path, "--json") == (code, envelope)
 
 
 def test_simple_ink_json(tmp_path):

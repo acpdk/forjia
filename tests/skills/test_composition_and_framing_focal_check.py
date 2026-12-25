@@ -34,6 +34,20 @@ def blob(cx, cy, r=10):
     return lambda x, y: (x - cx) ** 2 + (y - cy) ** 2 < r * r
 
 
+def test_a_wide_flat_colour_pulls_less_than_a_figure_in_front_of_a_plain_wall(tmp_path):
+    figure, inside = blob(128, 30, 12), blob(128, 30, 9)
+
+    def pixel(x, y):
+        if inside(x, y):
+            return 225, 180, 150
+        if figure(x, y):
+            return 60, 40, 35
+        return (200, 60, 40) if y > 60 else (150, 150, 160)
+
+    code, out = run(png(tmp_path / "f.png", 192, 108, pixel), "--focus", "0.58,0.1,0.18,0.35")
+    assert code == 0, out
+
+
 def test_subject_on_a_third_passes_and_writes_overlay(tmp_path):
     on_third = blob(128, 36)
     frame = png(tmp_path / "f.png", 192, 108, lambda x, y: ORANGE if on_third(x, y) else DARK)

@@ -16,7 +16,9 @@ references/sfx-kit-spec.md. The same spec gives four finishes:
   realistic  full band with the recipe's room: realistic and near-realistic looks
 --size makes the thing bigger and lower (2) or smaller and higher (0.5); --distance 0 to 1 moves
 it away; --space changes the room. Each variation redraws the small differences with the seed, so
-the same command always gives the same files.
+the same command always gives the same files. One take has one pitch: every layer of it moves
+together, so an object struck twice rings the same note twice. --tuned (or "tuned": true in the
+spec) keeps every take on the written pitch, for a game whose sounds are notes.
 
 The realistic finish starts from real recordings: `list` names the recipes that have them under
 "recorded", and `list --takes` shows the library (CC0, assets/recordings/), which any spec can use
@@ -71,7 +73,8 @@ NEEDS = {"strike": {"material"}, "noise": {"band", "env"}, "tone": {"freq", "env
          "grains": {"rate", "band", "env"}, "bubbles": {"rate", "band", "env"},
          "pulses": {"freq", "band", "env"}, "recording": {"take"}}
 SHARED = {"type", "at", "gain", "swell", "tremolo"}
-TOP = {"group", "about", "layers", "length", "loop", "stereo", "space", "space_mix", "drive"}
+TOP = {"group", "about", "layers", "length", "loop", "stereo", "space", "space_mix", "drive",
+       "tuned"}
 
 
 class InputError(Exception):
@@ -100,6 +103,8 @@ def check_spec(spec: dict, name: str) -> None:
     number(spec.get("length", 1), f"{name}: length", 0.01, MAX_SECONDS)
     number(spec.get("space_mix", 0), f"{name}: space_mix", 0, 1)
     number(spec.get("drive", 0), f"{name}: drive", 0, 1)
+    if not isinstance(spec.get("tuned", False), bool):
+        raise InputError(f"{name}: tuned must be true or false")
     if spec.get("space") is not None and spec["space"] not in dsp.SPACES:
         raise InputError(f"{name}: space must be one of {', '.join(dsp.SPACES)}")
     if spec.get("loop") and "length" not in spec:
@@ -114,6 +119,8 @@ def check_spec(spec: dict, name: str) -> None:
         if missing := NEEDS[kind] - set(layer):
             raise InputError(f"{where} ({kind}): needs {', '.join(sorted(missing))}")
         number(layer.get("at", 0), f"{where}: at", 0, MAX_SECONDS)
+        if spec.get("loop") and layer.get("at", 0) >= spec["length"]:
+            raise InputError(f"{where}: at must be earlier than the loop's length")
         number(layer.get("gain", 1), f"{where}: gain", 0, 10)
         for key, low, high in (("size", 0.05, 20), ("hardness", 0, 1), ("damp", 0, 0.99),
                                ("q", 0.3, 20), ("rate", 0.05, 3000), ("rough", 0, 1),
@@ -153,17 +160,25 @@ def layer_seconds(layer: dict, size: float) -> float:
     return attack + hold + decay * size ** 0.4
 
 
-def render_layer(layer: dict, count: int, size: float, loop_s: float,
-                 rng: random.Random) -> list[float]:
+def object_modes(material: str, struck: dict, rng: random.Random) -> list[float]:
+    """How far each mode of this take's object sits from the table: drawn once per material, so
+    two strikes of one take are the same object."""
+    if material not in struck:
+        struck[material] = [rng.uniform(0.985, 1.015) for _ in dsp.MATERIALS[material][3]]
+    return struck[material]
+
+
+def render_layer(layer: dict, count: int, size: float, loop_s: float, bend: float,
+                 struck: dict | None, rng: random.Random) -> list[float]:
     kind, small = layer["type"], size ** -0.35
-    bend = rng.uniform(0.96, 1.04)  # each variation is a slightly different take
 
     def scaled(pair):
         return [v * small * bend for v in pair]
 
     if kind == "strike":
         return dsp.strike(count, layer["material"], layer.get("size", 1) * size / bend,
-                          layer.get("hardness", 0.5), layer.get("damp", 0), rng)
+                          layer.get("hardness", 0.5), layer.get("damp", 0), rng,
+                          None if struck is None else object_modes(layer["material"], struck, rng))
     if kind == "tone":
         start, end = (v * size ** -0.6 * (1 if loop_s else bend) for v in layer["freq"])
         vibrato, ratio_index = layer.get("vibrato", [0, 0]), layer.get("fm", [1, 0])
@@ -218,33 +233,39 @@ def mix_layers(spec: dict, size: float, finish: str, rng: random.Random,
                last: dict) -> list[float]:
     loop_s = float(spec["length"]) if spec.get("loop") else 0.0
     overlap = dsp.seconds(LOOP_OVERLAP_S) if loop_s else 0
-    recorded = {index: recorded_layer(layer, dsp.seconds(loop_s), loop_s, overlap, size, rng, last)
+    recorded = {index: recorded_layer(dict(layer, vary=0) if spec.get("tuned") else layer,
+                                      dsp.seconds(loop_s), loop_s, overlap, size, rng, last)
                 for index, layer in enumerate(spec["layers"]) if layer["type"] == "recording"}
     total = loop_s or spec.get("length") or max(
         layer.get("at", 0) * 1.06 + (len(recorded[index]) / dsp.RATE if index in recorded
                                      else layer_seconds(layer, size))
         for index, layer in enumerate(spec["layers"]))
     count = dsp.seconds(min(total, MAX_SECONDS))
+    # each variation is a slightly different take, and its layers keep their intervals
+    tuned = spec.get("tuned")
+    bend, struck = (1.0, None) if tuned else (rng.uniform(0.96, 1.04), {})
     out = [0.0] * count
     for index, layer in enumerate(spec["layers"]):
         gain = layer.get("gain", 1)
         if finish in ("chip", "retro") and layer["type"] == "noise":
             gain *= 0.8  # low volume resolution turns quiet noise into a buzz
-        start = 0 if loop_s else int(layer.get("at", 0) * dsp.RATE * rng.uniform(0.94, 1.06))
+        start = int(layer.get("at", 0) * dsp.RATE * (1 if loop_s else rng.uniform(0.94, 1.06)))
         if start >= count:
             continue
         coherent = loop_s and layer["type"] == "tone"
+        rings = loop_s and layer["type"] == "strike"  # it ends by itself, over the start if late
         if index in recorded:
-            length = min(count - start, len(recorded[index]))
-        elif loop_s:
+            length = len(recorded[index]) if loop_s else min(count - start, len(recorded[index]))
+        elif loop_s and not rings:
             length = count if coherent else count + overlap
         else:
-            length = min(count - start, dsp.seconds(layer_seconds(layer, size)))
+            length = dsp.seconds(layer_seconds(layer, size))
+            length = min(length, MAX_SECONDS * dsp.RATE if rings else count - start)
         if index in recorded:
             part = recorded[index][:length]
         else:
-            part = render_layer(layer, length, size, loop_s, rng)
-            if loop_s and not coherent:
+            part = render_layer(layer, length, size, loop_s, bend, struck, rng)
+            if loop_s and not coherent and not rings:
                 part = dsp.seamless(part, overlap)
         if layer["type"] not in ("strike", "recording") and not loop_s:
             attack, hold, decay = layer["env"]
@@ -265,7 +286,7 @@ def mix_layers(spec: dict, size: float, finish: str, rng: random.Random,
                 value *= 1 - depth * (0.5 + 0.5 * math.cos(dsp.TAU * i / dsp.RATE / period + lag))
             if pulse:
                 value *= 1 - pulse * (0.5 + 0.5 * math.cos(dsp.TAU * speed * i / dsp.RATE))
-            out[start + i] += value * level
+            out[(start + i) % count] += value * level
     return out
 
 
@@ -394,6 +415,7 @@ def build(args, recipes: dict) -> tuple[dict, list[str]]:
     files = []
     for name, spec in specs:
         loop, last = bool(spec.get("loop")), {}
+        spec = dict(spec, tuned=True) if args.tuned else spec
         if args.dry:
             spec = {k: v for k, v in spec.items() if k not in ("space", "space_mix")}
         for index in range(1, (1 if loop else args.variations) + 1):
@@ -441,6 +463,8 @@ def parser() -> argparse.ArgumentParser:
     make_it.add_argument("--distance", type=float, default=0.0)
     make_it.add_argument("--dry", action="store_true",
                          help="no echo: the game adds it (sfx_room.py)")
+    make_it.add_argument("--tuned", action="store_true",
+                         help="every variation keeps the written pitch")
     make_it.add_argument("--synthetic", action="store_true", help="use no recording")
     make_it.add_argument("--seed", type=int, default=1)
     make_it.add_argument("--name")

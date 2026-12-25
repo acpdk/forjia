@@ -138,9 +138,25 @@ def test_choice_on_the_obvious_list_fails(tmp_path):
     found = "\n".join(out["data"]["problems"])
     assert code == 1
     assert "protagonist: the choice 'A young orphan'" in found
-    assert "mechanic: list at least 5" in found
+    assert "mechanic: 'obvious': list at least 5" in found
     assert "palette: 'seed_link'" in found
     assert "missing key decisions: title" in found
+
+
+@pytest.mark.parametrize("story", [True, False])
+def test_a_game_with_a_story_decides_its_ending(tmp_path, monkeypatch, story):
+    (tmp_path / ".forjia").mkdir()
+    write(tmp_path / ".forjia/brief.json", {"content": {"narrative": story}})
+    monkeypatch.chdir(tmp_path)
+    data = obvious()
+    data["decisions"] = [d for d in data["decisions"] if d["decision"] != "ending"]
+    file = write(tmp_path / "obvious.json", data)
+    code, out = run("obvious", file)
+    assert code == (1 if story else 0), out
+    if story:
+        assert out["data"]["problems"] == ["missing key decisions: ending"]
+        data["decisions"].append({**data["decisions"][0], "decision": "ending"})
+        assert run("obvious", write(file, data))[0] == 0
 
 
 def test_filled_bible_passes_and_template_fails(tmp_path):
@@ -188,6 +204,23 @@ def test_text_scan_finds_cliches_and_respects_the_bible(tmp_path):
     empty.mkdir()
     code, out = run("text", empty)
     assert code == 0 and out["data"]["files"] == 0
+
+
+def test_the_notes_of_a_line_table_may_say_anything_plainly(tmp_path):
+    bible = write(tmp_path / "bible.md", BIBLE)
+    table = "id,speaker,text,meaning,context\na.1,x,{},It was all a dream,NPC 1\n"
+    path = write(tmp_path / "lines.csv", table.format("Fine."))
+    code, out = run("text", "--bible", bible, path)
+    assert code == 0, out["data"]["hits"]
+    write(path, table.format("It was all a dream"))
+    code, out = run("text", "--bible", bible, path)
+    assert code == 1 and [h["line"] for h in out["data"]["hits"]] == [2]
+
+
+def test_a_voice_sheet_may_name_the_words_nobody_says(tmp_path):
+    said = "| Words they would not use | It was all a dream |\n"
+    assert run("text", write(tmp_path / "bo.md", "# Voice sheet: bo\n" + said))[0] == 0
+    assert run("text", write(tmp_path / "other.md", said))[0] == 1
 
 
 def test_ordinary_text_is_not_a_cliche(tmp_path):
@@ -403,6 +436,35 @@ def test_an_obvious_idea_in_other_words_is_refused(tmp_path, change, problem):
     path.write_text(json.dumps(data), encoding="utf-8")
     code, out = run("obvious", path)
     assert code == 1 and problem in json.dumps(out["data"]["problems"])
-    del data["judge"]
-    path.write_text(json.dumps(data), encoding="utf-8")
-    assert "'judge' must name" in json.dumps(run("obvious", path)[1]["data"]["problems"])
+
+
+def test_the_author_of_a_choice_never_judges_it(tmp_path):
+    data = obvious()
+    path = write(tmp_path / "obvious.json", {**data, "judge": data["author"].upper()})
+    code, out = run("obvious", path)
+    assert code == 1 and "two different agents" in out["data"]["problems"][0]
+    write(path, {k: v for k, v in data.items() if k != "author"})
+    assert "'author' must name" in run("obvious", path)[1]["data"]["problems"][0]
+    for row in data["decisions"]:
+        row["fresh"] = row["fresh"][:4]
+    assert "'fresh': list at least 5" in run("obvious", write(path, data))[1]["data"]["problems"][0]
+
+
+def test_the_worker_passes_its_own_check_before_the_judge(tmp_path):
+    data = obvious()
+    data["judge"] = ""
+    for row in data["decisions"]:
+        row.update(fresh=[], nearest={"option": "", "same": None, "difference": ""})
+    path = write(tmp_path / "obvious.json", data)
+    code, out = run("obvious", path)
+    assert code == 0 and "not judged yet" in out["warnings"][0]
+    code, out = run("obvious", path, "--judged")
+    assert code == 1 and "'judge' must name" in out["data"]["problems"][0]
+
+
+def test_json_goes_before_or_after_the_subcommand():
+    for args in (["--json", "obvious", DESIGN / "obvious.json"],
+                 ["obvious", DESIGN / "obvious.json", "--json"]):
+        done = subprocess.run([sys.executable, str(SCRIPT), *map(str, args)],
+                              capture_output=True, text=True, encoding="utf-8")
+        assert done.returncode == 0 and json.loads(done.stdout)["ok"], done.stderr

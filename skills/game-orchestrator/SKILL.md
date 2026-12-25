@@ -25,6 +25,10 @@ prototype a short one with no levels, story or music, and no guardian when it ha
 task in `.forjia/plan.json` finished, release builds that start, `docs/final-review.md` with
 evidence for each acceptance criterion, and `docs/one-shot-report.md` for the person.
 
+The plan is as long as the game is big. A `jam` game gets a short one: tasks that overlap are
+joined, so something can be played after three steps, and one agent judges each task. A joined task
+keeps every check of its parts. Larger scopes get one task per subject and both judges.
+
 ## When to use
 
 - `gamedev-start` finished a one-shot kickoff and handed over.
@@ -95,7 +99,15 @@ recommended option and records with `"auto": true` (`decision-cards`).
    only tasks whose owned paths overlap nothing running, longest remaining chain first, and
    counts only workers building (`doing`): a task in review keeps its paths but frees its slot.
    Never wait for a whole batch: call `next` again every time a worker or a judge returns, and
-   start what it gives. Use `--max 1` when the host has no subagents.
+   start what it gives. When the host's calls return only together, when the last worker ends, add
+   `--together`: it groups tasks of similar length, because a batch lasts as long as its slowest
+   one; never put a long search or simulation beside short tasks. Use `--max 1` when the host has
+   no subagents.
+   **Early start.** The `early` list of `next` names tasks that wait only for judges: everything they
+   build on is in review. With a free slot, `set ID doing --early` starts one, so a review does not
+   hold up the work that joins its parts. Its `done` is refused until all it depends on is accepted;
+   if one of those goes back, the plan notes it, drops the verdicts given so far and you tell the
+   worker. Do not start early on work you expect to come back.
    **Phase stop (phased only).** When `next` returns a task with role `orchestrator`, follow
    [phased runs and extending](references/phased-and-extend.md), Phase stop.
 4. **Dispatch.** For each task `set ID doing`, then start its role worker as a subagent, all of
@@ -129,19 +141,37 @@ recommended option and records with `"auto": true` (`decision-cards`).
    last round in [roles](references/roles.md), Models).
 5. **Verify.** `set ID review`. The plan checks the worker's report, the owned paths, the
    evidence, the code size and every `accept` command it can run; it records the decisions and
-   prints the `requests`, which you turn into new tasks (`orchestrate.py add`). When it
-   refuses, the task stays `doing`: send the printed problems to the same worker. Read its
+   copies each request to the notes of every waiting task it names. A request about a file whose
+   owner has finished goes to `integration` with the right to change it: that task puts every
+   finished asset into the game. A warning lists every name
+   that reached no task: `orchestrate.py add` one for it, or drop it with your reason. When a
+   worker cannot finish without one file outside its paths and no running task owns it, let it on the record:
+   `orchestrate.py grant PLAN ID PATH --note "<why>"`. When it
+   refuses, the task stays `doing`: send the printed problems to the same worker. A task that writes
+   what characters say (`dialogue`, `cinematics`, the joined `scenes`) also stays until its **cold
+   read** is clean: start a fresh `game-reader` whose whole prompt is the text of `orchestrate.py order
+   PLAN ID --for reader`, never this session or the worker, and record its JSON as it came with
+   `verdict PLAN ID --by reader`. Add no story and no hint: it answers for a player, who has neither.
+   What it did not follow goes to the same worker, and the new text to a new reader. Read its
    warnings: a file changed outside the task's paths belongs to another running task or to the
    person, or goes back.
-6. **Review.** Start a fresh `game-reviewer` subagent (never the worker that built it) with the task, the
-   report and the changed paths. For a designer, artist, audio or ui task, and for
-   `soul-review`, also start a fresh `game-guardian` with the same inputs, in the same message
-   so both judge at once. Go back to step 3 while they judge. Record each answer as it came:
+6. **Review.** Start a fresh `game-reviewer` subagent (never the worker that built it) with the text of
+   `orchestrate.py order PLAN ID --for reviewer`. `set ID review` names the judges of the round. A
+   creative task (designer, artist, audio, ui, and `soul-review`) also has a fresh `game-guardian`:
+   start both in the same message, so they judge at once. In a `jam` plan each task has one
+   judge, who does both checks: the guardian on a creative task, the reviewer on the others. A
+   judge gets the text of `order PLAN ID --for <judge>` and nothing else: on a first round the
+   guardian's leaves out the notes, because it writes its own list before it reads anyone's. When the
+   host leaves you one agent for both judges, give it the guardian's order first and the reviewer's
+   only after its `blind.md` exists. Go back to step 3 while they judge. Record each answer as it came:
    `orchestrate.py verdict PLAN ID --by reviewer` (or `guardian`) with its JSON on stdin. Never
    write a verdict yourself. Add each cliché id in the guardian's `allowed` to the bible's
    "Allowed on purpose" section with its reason. The command names the next step: `set ID done`,
    which is refused until every judge accepted this round and every `accept` command passes, or
-   `set ID todo`, which hands their fixes to the next worker. A guardian `fix` on
+   `set ID todo`, which hands their blockers to the next worker; the next round is judged only on
+   those, by the judges that raised them. A judge sends a task back only for a blocker (the game
+   breaks, cannot be finished, breaks what the person asked, a player would notice, an `accept`
+   line is not true); its `notes` stay in the plan's `polish_list` and never become a fix task. A guardian `fix` on
    `soul-review` names files other tasks own: for each, `orchestrate.py add` a fix task with that
    task's role and owned paths and `--feeds soul-review`, then `set soul-review todo`. A task that reaches
    `failed`: add its split or simplified version with
@@ -163,7 +193,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
    workers are still writing theirs (a task with no `owns` ran alone: commit everything). When
    `milestone_reached` is past the milestone in `game.yaml`, run
    `python <skills>/scope-and-milestones/scripts/set_milestone.py --to NEXT` one step at a time
-   until `game.yaml` matches (the vertical slice is passed on the way to alpha), where
+   until `game.yaml` matches, where
    `<skills>` is the folder that holds this skill's folder. When `status` lists a phase in
    `finished_phases` for the first time, tag it: `git tag forjia/phase-<phase>`, and save
    `forjia tokens report > .forjia/checkpoints/<phase>-tokens.json`; a later session can go
@@ -205,6 +235,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | Workers building at once | 4; 1 without subagents; reviews and guardians run on top | common practice |
 | Model and effort per role | the Models table in [roles](references/roles.md) | Claude Code subagent docs (aliases, effort order); Anthropic's effort guidance for the current families (`xhigh` for coding and agentic work, `high` as the floor for judgement), checked 2026-12 |
 | Review rounds before a task fails | 3 | common practice |
+| One search for numbers by bots or simulation | jam 200 runs or 10 min, indie 1,000 or 30, aa 3,000 or 60, aaa 10,000 or 120, whichever ends first; each order says it | common practice |
 | First delivery | playable: no improvement passes, each QA case played once; `polish: now` runs the passes first | common practice |
 | Polish round | 3 passes (`quick`), then deliver again; repeat as often as the person asks | common practice |
 | Improvement passes | quick 3, arcade 8, overdrive 16, insane 32, ultra 32 then open-ended | `game-loop` effort table |
@@ -215,7 +246,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | Reach | `full`; `one-level` builds level 1, `few-levels` the first 3; both design every level and build every system, the art, music and polish, so the trial is a finished game | common practice |
 | Checkpoint | after every finished task: progress file and a commit of its paths | common practice |
 | Context per worker | the task, its skills and its owned files only | common practice |
-| Soul guardian | every designer, artist, audio and ui task, and `soul-review` | `game-soul` |
+| Soul guardian | every designer, artist, audio and ui task, and `soul-review`; at `jam` it is the task's only judge | `game-soul` |
 | Music and sound | a cue for every game state and a sound for every event, proved by bot logs; essential, never cut | common practice |
 | Story scenes | the brief's `cinematics`: `short` (intro and ending) is recommended for a story at any scope | this skill |
 | Style | one direction in the style bible (palette, music, sound, cohesion rules) for every domain | `game-soul` |
@@ -225,7 +256,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 
 | Scope | What changes |
 |---|---|
-| jam | About 43 tasks with one level, one more per extra level; few systems; the whole run is hours. |
+| jam | About 16 to 18 joined tasks with one level, one more per extra level; one judge per task; few systems; the whole run is hours. The cold read and the verdict on what characters say are never dropped. |
 | indie | About 50 tasks with levels, menus, save and accessibility. |
 | aa | Adds CI and more levels; runs for days. Story, cinematics, voice and languages follow the brief at every scope. |
 | aaa | The most tasks and passes; the same phases with no milestone stops, so only the time grows. The art direction, every level and the final review are scored against the style target (the AAA target with `visual_target: aaa`) and the gap is reported. |
@@ -257,7 +288,8 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | The run stops to ask "should I continue?" | Habit from guided mode | The autonomy contract: never ask after kickoff; continue |
 | Two workers overwrite the same scene | Shared file not owned by one task | Start only what `next` returns: it never starts a task whose paths overlap a running one; shared files go through `requests` |
 | A racing game is built with no vehicle or physics skill | The brief has no `technology`, or lists too little | `check-brief` warns with what it assumed; list every entry of the technology table the game needs before `init` |
-| Workers sit idle while one slow task finishes | Waiting for the whole batch | Call `next` each time anything returns; reviews do not hold a slot |
+| Workers sit idle while one slow task finishes | Waiting for the whole batch | Call `next` each time anything returns; reviews do not hold a slot; `next --together` when the host cannot |
+| A small game takes a day | Every document, screen and detail its own task and its own second round | The plan joins tasks at `jam`; only a blocker sends a task back, the rest waits in `polish_list` |
 | Every worker runs on the most expensive model, or all on one model | No model per role, or `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` / `CLAUDE_CODE_EFFORT_LEVEL` set | The role agents carry the Models table; unset those two variables; in OpenCode `forjia install --strong-model provider/model --fast-model provider/model` sets it; elsewhere pass it |
 | Everything runs in the main session, one task after another | The host has no `game-<role>` agents, or the orchestrator did the work itself | `forjia install` writes them for Claude Code, OpenCode, Codex and Gemini CLI; step 4 always starts a subagent when the host has one |
 | The game is built first and the plan is filled in at the end, all in a few seconds | The orchestrator followed `forjia flow next` stage by stage in its own session | The stage says what must be true, the plan says who does it: call `next` and dispatch before any design or code |
@@ -300,7 +332,7 @@ people play before you spend money on it."
 - [engine table](assets/engine-skills.json): the skills each `{placeholder}` of the plan template
   stands for per engine, look and store, and where each engine keeps content, code and settings.
 - `scripts/orchestrate.py`: `check-brief`, `init`, `check`, `next`, `set`, `add`, `extend`,
-  `polish`, `models`, `order`, `verify`, `verdict`, `status`, `report`. `--help` on each; `--json`; exit 0 ok, 1 problems or unfinished, 2 bad input.
+  `polish`, `models`, `order`, `grant`, `verify`, `verdict`, `status`, `report`. `--help` on each; `--json`; exit 0 ok, 1 problems or unfinished, 2 bad input.
 - `<skills>/audio-to-engine/scripts/check_audio_map.py`: the audio map, its files and bot
   proof that music and sounds are heard.
 - `forjia supervise`, `forjia tokens`, `forjia map`: unattended resumption, the token meter and

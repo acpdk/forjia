@@ -7,7 +7,7 @@ import re
 import sys
 
 import pytest
-from test_game_orchestrator import ROOT, SKILL_NAMES, brief_of
+from test_game_orchestrator import ROOT, SKILL_NAMES, brief_of, by_part, init
 
 from forjia import cli
 from forjia.flow import guard
@@ -35,6 +35,7 @@ OUTSIDE_THE_PLAN = {
         "ai-behavior-trees-utility-ai", "compute-shaders", "data-driven-design",
         "ecs-architecture", "godot-csharp", "local-ai-runtime", "modding-support",
         "performance-optimization", "raymarching-sdf"},
+    "read by the judge its order names, never by the writer it judges": {"narrative-review"},
     "stores that need an agreement first": {"epic-publish", "gog-publish"},
 }
 
@@ -148,7 +149,8 @@ def test_an_older_trial_grows_without_reopening_its_design():
 
 
 def test_every_project_file_a_skill_names_has_an_owner():
-    owned = {re.sub(r"\{n\}", "X", p) for t in TEMPLATE["tasks"] for p in t["owns"]}
+    owned = {re.sub(r"\{n\}", "X", p if isinstance(p, str) else p["text"])
+             for t in TEMPLATE["tasks"] for p in t["owns"]}
     lost = []
     for task in TEMPLATE["tasks"]:
         for skill in task["skills"] if task["owns"] else []:  # no `owns`: it may write anything
@@ -176,6 +178,10 @@ def test_code_and_settings_live_where_each_engine_keeps_them():
     assert "Code/core/" in owned["cryengine"]
     assert "project.godot" in owned["godot"] and "core/" in owned["godot"]
     assert "Assets/_Game/core/" in owned["unity"] and "src/core/" in owned["threejs"]
+    wiring = {"src/main.js", "src/input-map.json", "src/scenes/main.json", "src/scripts/"}
+    web = {tid: set(t["owns"]) for tid, t in tasks_of({**brief, "engine": "threejs"}).items()}
+    assert wiring <= web["core-loop"] and wiring <= web["integration"]
+    assert not wiring & web["setup-project"]  # game code waits for the design
     for paths in owned.values():
         assert not [p for p in paths if "{" in p or "<" in p]
     art = tasks_of({**brief, "engine": "unreal"})["characters"]["owns"]
@@ -281,3 +287,116 @@ def test_every_script_a_skill_names_exists():
                     and not (ROOT / "scripts" / m[2]).is_file():
                 wrong.append(f"{path.relative_to(ROOT)}: {m[0]}")
     assert not wrong, wrong
+
+
+def test_a_task_waits_for_the_plans_its_checks_read_and_names_only_its_own_engine(tmp_path):
+    brief = brief_of("jam-3d-web")
+    for engine in ENGINES:
+        tasks = by_part(init(tmp_path / engine, {**brief, "engine": engine})[1])
+        assert "platform-plan" in tasks["art-direction"]["depends"]
+        harness = " ".join(tasks["playtest-harness"]["accept"])
+        assert ("bridge files" in harness) is (engine in ("unity", "unreal")), engine
+        # The first run of the plan's own check, not a line a reader has to believe.
+        checks = [c for a in tasks["mechanics"]["accept"] for c in
+                  orchestrate.task_gate.commands(a)]
+        assert any("check_mechanics.py" in c[0] and "--platform" in c for c in checks)
+
+
+def test_the_judges_of_a_design_ask_for_nothing_that_cannot_exist():
+    roles = (SKILLS / "game-orchestrator/references/roles.md").read_text(encoding="utf-8")
+    reviewer = roles.split("## reviewer")[1].split("## guardian")[0]
+    played = re.search(r"For the ([^.]*?) tasks, you are the fresh fun reviewer", reviewer)[1]
+    assert "mechanics" not in played
+    reviewer = " ".join(reviewer.split())
+    cases = reviewer.index("re-run `qa_cases.py check`")
+    assert "Once `docs/qa/coverage.md` exists" in reviewer[cases - 250:cases]
+    assert "`menu-flow` and the others) on paper" in reviewer
+    guardian = " ".join(roles.split("## guardian")[1].split())
+    assert guardian.index("blind.md") < guardian.index("read the worker's report")
+    assert "first round blind: when that folder has no `blind.md` yet" in guardian
+
+
+def test_a_visual_review_waits_for_a_judge_who_is_not_the_author():
+    """A verdict line without its file, or one the plan cannot run, would ask the worker for it."""
+    seen = 0
+    for deliverable in ("full-game", "tech-demo"):
+        for task in tasks_of(rich(deliverable=deliverable)).values():
+            for line in task["accept"]:
+                if "visual-verdict" in line and task["id"] != "final-review":
+                    seen += 1
+                    found = orchestrate.task_gate.commands(line)
+                    assert found and orchestrate.task_gate.is_judged(found[0]), line
+    assert seen >= 6
+
+
+def test_the_routes_that_prove_the_whole_game_have_an_owner():
+    """check_completion.py play needs a run of the route with level `game`."""
+    tasks = tasks_of(rich())
+    owner = [t for t in tasks.values() if any(covers(p, "docs/levels/routes/game.json")
+                                              for p in t["owns"])]
+    assert [t["id"] for t in owner] == ["integration"]
+    assert "docs/levels/routes/game.json" in " ".join(owner[0]["accept"])
+
+
+# ------------------------------------------------------------------ the milestones and the phases
+
+
+def test_a_milestone_closes_after_the_task_that_proves_it():
+    """Alpha is a game playable from start to end, and only `integration` plays it so."""
+    plan = orchestrate.build_plan(brief_of(), TEMPLATE)
+    closes = {milestone: phase for phase, milestone in orchestrate.PHASE_MILESTONE.items()}
+    text = " ".join((SKILLS / "scope-and-milestones/references/milestones.md")
+                    .read_text(encoding="utf-8").split())
+    for milestone, phase in closes.items():
+        assert f"{milestone.replace('-', ' ')} after `{phase}`" in text
+    order = orchestrate.PHASES
+    ends = order.index(closes["alpha"])
+    for task in plan["tasks"]:
+        task["status"] = "done" if order.index(task["phase"]) <= ends else "todo"
+    assert orchestrate.summary(plan)["milestone_reached"] == "alpha"
+    next(t for t in plan["tasks"] if t["id"] == "integration")["status"] = "todo"
+    assert orchestrate.summary(plan)["milestone_reached"] == "vertical-slice"
+
+
+# ------------------------------------------------------------------ the first round of each file
+
+
+@pytest.mark.parametrize("scope", orchestrate.SCOPES)
+def test_an_asset_list_with_no_asset_yet_passes_its_planning_task(tmp_path, scope):
+    header = (SKILLS / "asset-production-plan/assets/assets.csv").read_text(
+        encoding="utf-8").splitlines()[0]
+    row = {"id": "A-001", "name": "SM_Thing", "type": "mesh", "owner_tool": "blender",
+           "state": "brief", "milestone": "alpha", "source": "original"}
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs/assets.csv").write_text(
+        header + "\n" + ",".join(row.get(c, "") for c in header.split(",")) + "\n",
+        encoding="utf-8")
+    task = by_part(init(tmp_path / ".forjia", {**brief_of(), "scope": scope})[1])["production-plan"]
+    task["accept"] = [a for a in task["accept"] if "docs/assets.csv" in a]
+    assert any(orchestrate.task_gate.commands(a) for a in task["accept"])
+    assert orchestrate.task_gate.accept_problems(task, tmp_path, judged=True) == ([], [])
+
+
+def test_the_core_loop_owns_an_aim_file_only_when_something_aims():
+    for technology, owns in ((["aiming-and-paths"], True), ([], False)):
+        task = tasks_of(rich(genre="puzzle", technology=technology))["core-loop"]
+        assert ("docs/aim.json" in task["owns"]) is owns
+        assert any("one row per such shot" in a for a in task["accept"]) is owns
+
+
+def test_the_input_map_needs_proof_that_the_running_game_reads_it():
+    task = tasks_of(brief_of("indie-2d-mobile"))["core-loop"]
+    line = next(n for n, a in enumerate(task["accept"], 1)
+                if "the running game reads those bindings" in a)
+    assert "touch:<target id>" in task["accept"][line - 1]
+    assert line in orchestrate.task_gate.manual(task)  # the worker owes an artifact for it
+
+
+def test_no_skill_of_the_production_plan_asks_for_less_than_the_brief():
+    """The plan orders the asset list in every scope, and what the brief asks for is never cut."""
+    assets = (SKILLS / "asset-production-plan/SKILL.md").read_text(encoding="utf-8")
+    jam = re.search(r"^\| jam \|(.*)$", assets, re.M)[1]
+    assert "the same list" in jam and "No list" not in jam
+    scope = (SKILLS / "scope-and-milestones/SKILL.md").read_text(encoding="utf-8")
+    first = re.search(r"^\| Which features must be in the first[^|]*\|([^/]*)", scope, re.M)[1]
+    assert "what you asked for" in first and "(recommended" in first

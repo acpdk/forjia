@@ -248,6 +248,25 @@ def test_game_code_waits_for_the_design(tmp_path, monkeypatch):
     assert hook("claude-code", "PreToolUse", heredoc) is not None
 
 
+def test_the_setup_task_writes_its_project_files_during_the_design(tmp_path, monkeypatch):
+    fake_stages(monkeypatch, {"design": ["docs/core-loop.json is missing"]})
+    folder = game(tmp_path / "g")
+    (folder / ".forjia").mkdir()
+    task = {"id": "setup-project", "phase": "setup", "status": "doing",
+            "owns": ["docs/conventions.md", "vite.config.js", "index.html"]}
+
+    def refused(path, **changes):
+        (folder / ".forjia/plan.json").write_text(json.dumps({"tasks": [{**task, **changes}]}),
+                                                  encoding="utf-8")
+        return hook("claude-code", "PreToolUse", {
+            "cwd": str(folder), "tool_name": "Write",
+            "tool_input": {"file_path": path, "content": "x"}}) is not None
+
+    assert not refused("index.html") and not refused("vite.config.js")
+    assert refused("src/main.js")
+    assert refused("index.html", status="done") and refused("index.html", phase="prototype")
+
+
 def test_game_code_is_free_once_the_design_passes(tmp_path, monkeypatch):
     fake_stages(monkeypatch, {"fun": ["fun gate not passed"]})
     folder = game(tmp_path / "g")

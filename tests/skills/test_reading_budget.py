@@ -6,7 +6,7 @@ import statistics
 
 import pytest
 from test_game_orchestrator import ROOT
-from test_plan_fits_together import EVALS, orchestrate, tasks_of
+from test_plan_fits_together import EVALS, TEMPLATE, orchestrate, tasks_of
 
 SKILLS = ROOT / "skills"
 # Words of SKILL.md. Raise a limit only with the reason in the commit message.
@@ -26,7 +26,12 @@ def test_no_task_loads_more_than_its_budget(path):
     brief = json.loads(path.read_text(encoding="utf-8"))
     load = {tid: sum(map(words, task["skills"])) for tid, task in tasks_of(brief).items()}
     assert {tid: n for tid, n in load.items() if n > MAX_TASK} == {}
-    assert statistics.median(load.values()) <= MAX_MEDIAN
+    whole = sum(load.values())
+    apart = sum(sum(map(words, t["skills"])) for t in orchestrate.build_plan(
+        brief, TEMPLATE, joined=False)["tasks"])
+    joined = any(t.get("parts") for t in tasks_of(brief).values())
+    # a joined task reads more at once so that the run reads less: a shared skill is read once
+    assert whole < apart if joined else statistics.median(load.values()) <= MAX_MEDIAN
 
 
 @pytest.mark.parametrize("skill", OWNERS)

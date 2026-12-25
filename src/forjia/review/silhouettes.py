@@ -2,7 +2,8 @@
 
 Renders (through Blender) or reads one silhouette PNG per object, then compares every pair by
 intersection-over-union of their normalised masks. Pairs above the threshold read as the same
-shape at a glance (common practice in character design reviews).
+shape at a glance (common practice in character design reviews). Half-length figures share a
+filled torso that hides how different the heads are: `--top` compares only the upper share.
 """
 
 from __future__ import annotations
@@ -28,13 +29,15 @@ def _pillow():
     return Image
 
 
-def _mask(image_module, path: Path) -> list[bool]:
+def _mask(image_module, path: Path, top: float = 1.0) -> list[bool]:
     with image_module.open(path) as image:
         alpha = image.convert("RGBA").getchannel("A")
     box = alpha.getbbox()
     if box is None:
         return [False] * MASK_SIZE * MASK_SIZE
-    cropped = alpha.crop(box)
+    left, upper, right, lower = box
+    cropped = alpha.crop((left, upper, right, upper + max(1, round((lower - upper) * top))))
+    cropped = cropped.crop(cropped.getbbox())
     side = max(cropped.size)
     square = image_module.new("L", (side, side), 0)
     square.paste(cropped, ((side - cropped.width) // 2, (side - cropped.height) // 2))
@@ -68,7 +71,10 @@ def _render(blend: Path, collection: str | None, out_dir: Path) -> list[Path]:
     return [Path(s["png"]) for s in envelope.data["silhouettes"]]
 
 
-def gate(path: str, collection: str | None = None, threshold: float = SIMILAR_IOU) -> Envelope:
+def gate(path: str, collection: str | None = None, threshold: float = SIMILAR_IOU,
+         top: float = 1.0) -> Envelope:
+    if not 0 < top <= 1:
+        raise BadInput("--top must be a share over 0 and at most 1.")
     image_module = _pillow()
     source = Path(path)
     out_dir = (find_project() or Path.cwd()) / ".forjia" / "review" / "silhouettes"
@@ -80,7 +86,7 @@ def gate(path: str, collection: str | None = None, threshold: float = SIMILAR_IO
         raise BadInput("Pass a .blend file or a folder of silhouette PNGs.")
     if len(pngs) < 2:
         raise BadInput("Need at least two silhouettes to compare.")
-    masks = {p.stem: _mask(image_module, p) for p in pngs}
+    masks = {p.stem: _mask(image_module, p, top) for p in pngs}
     pairs = [{"a": a, "b": b, "iou": round(iou(masks[a], masks[b]), 3)}
              for a, b in combinations(masks, 2)]
     problems = [f"{p['a']} and {p['b']} have nearly the same silhouette (IoU {p['iou']})"
@@ -90,5 +96,6 @@ def gate(path: str, collection: str | None = None, threshold: float = SIMILAR_IO
     _sheet(image_module, pngs, sheet)
     return checked(problems, f"{len(pngs)} silhouettes are distinct (IoU < {threshold}).",
                    f"{len(problems)} pair(s) of silhouettes are too similar.",
-                   {"sheet": str(sheet), "pairs": pairs, "silhouettes": [str(p) for p in pngs]},
+                   {"sheet": str(sheet), "top": top, "pairs": pairs,
+                    "silhouettes": [str(p) for p in pngs]},
                    next=f"Look at {sheet.name} with the user")

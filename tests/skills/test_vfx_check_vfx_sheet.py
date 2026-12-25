@@ -67,3 +67,22 @@ def test_every_effect_must_start_in_a_bot_run(tmp_path):
                    encoding="utf-8")
     assert run(path, "--played", str(log))[0] == 0
     assert run(path, "--played", str(tmp_path / "none"))[0] == 2
+
+
+def test_a_place_the_style_bible_keeps_still_is_declared_not_faked(tmp_path):
+    path, header = tmp_path / "vfx.csv", HEADER.rstrip() + ",notes\n"
+    hit = "hit,hit,player,0,50,100,50,1,player-cyan,\n"
+    path.write_text(header + hit + "none,ambient,world,0,0,0,0,0,,\n", encoding="utf-8")
+    code, out = run(path)
+    assert code == 1 and "needs its reason in `notes`" in out["data"]["problems"][0]
+    still = "none,ambient,world,0,0,0,0,0,,<the rule of the bible>\n"
+    path.write_text(header + hit + still, encoding="utf-8")
+    log = tmp_path / "events.jsonl"
+    log.write_text('{"event": "vfx", "id": "hit"}\n', encoding="utf-8")
+    code, out = run(path, "--played", str(log), "--budget", "100")
+    assert code == 0 and out["data"]["effects"] == 1, out
+    assert "<the rule of the bible>" in " ".join(out["warnings"])
+    path.write_text(header + hit + still + "dust,ambient,world,0,0,0,5,1,grey,\n",
+                    encoding="utf-8")
+    code, out = run(path)
+    assert code == 1 and "keep one of the two" in out["data"]["problems"][0]

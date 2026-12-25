@@ -14,6 +14,7 @@ from forjia.env.system import os_name
 from forjia.envelope import BadInput, Envelope, ToolMissing, checked, failed, ok
 from forjia.logfile import write_log
 from forjia.proc import run, which
+from forjia.texture.pack import PILLOW_HINT
 
 PHYSICS_FPS = 60
 RUN_GRACE_S = 120
@@ -63,13 +64,14 @@ class GodotRuntime:
                      timeout=RUN_GRACE_S)
         issues, log = log_issues(result.output), write_log("godot-capture", result.output)
         payload = parse_result(result.stdout) or {}
-        blank = _is_blank(out) if out.exists() else None
+        blank, unchecked = blank_check(out) if out.exists() else (None, [])
         problems = [] if payload.get("ok") and out.exists() else \
             [payload.get("message") or "no PNG was written"] + issues["errors"]
         if blank:
             problems.append("the capture is a single flat colour (camera or lighting missing?)")
         return checked(problems, f"Captured {scene} to {out.name}.", "Capture failed.",
-                       {"png": str(out), "blank": blank, "log": log}, issues["warnings"])
+                       {"png": str(out), "blank": blank, "log": log},
+                       [*issues["warnings"], *unchecked])
 
     def op_logs(self, p: dict) -> Envelope:
         project = self.require_project()
@@ -167,14 +169,16 @@ def _display_prefix() -> list[str]:
                       "run on a machine with a display.", "render a capture")
 
 
-def _is_blank(png: Path) -> bool | None:
+def blank_check(png: Path) -> tuple[bool | None, list[str]]:
+    """(the capture is one flat colour, warnings): None with a warning when it was not checked."""
     try:
         from PIL import Image
     except ImportError:
-        return None
+        return None, [f"nobody checked whether {png.name} is blank: Pillow is missing. Look at the "
+                      f"image, or install it: {PILLOW_HINT}"]
     with Image.open(png) as image:
         extrema = image.convert("RGB").getextrema()
-    return all(low == high for low, high in extrema)
+    return all(low == high for low, high in extrema), []
 
 
 def _since(value: str | None) -> float:

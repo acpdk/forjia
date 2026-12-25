@@ -32,8 +32,8 @@ pass the game buses rather than stopping them.
 ## Capture session
 
 1. Build with final mix settings, master at default, player sliders at default.
-2. Record the game's output (system loopback or the engine's recorder) as WAV for at least 30
-   minutes.
+2. Record the game's output for at least 30 minutes, or one complete run of a shorter game: `forjia
+   play run ROUTE --record` (browser and Godot), the engine's recorder or the system loopback.
 3. Cover every state in proportion to how players experience them: combat, exploration,
    dialogue, cutscenes, menus.
 4. Note timestamps of states so problems can be located.

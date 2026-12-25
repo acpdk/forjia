@@ -8,7 +8,7 @@ Subcommands (each prints one JSON object with --json):
   check PLAN                   ids, roles, phases, dependencies, ownership and statuses
   next PLAN [--max N]          ready tasks to start now: owned paths never overlap, at most N
                                workers building at once, longest remaining chain first
-  set PLAN ID STATUS [--note] [--root DIR]
+  set PLAN ID STATUS [--note] [--root DIR] [--early]
                                move a task: todo, doing, review, done, failed, skipped, handoff;
                                an essential task (music, sound, art, integration...) is skipped
                                only after a smaller version replaces it (add --replaces); a task
@@ -16,7 +16,9 @@ Subcommands (each prints one JSON object with --json):
                                release-checklist's delivery_gate.py passes on the project; a
                                task that writes code reaches review only when its files pass
                                game-code-quality's size check (code_gate.py); review and done
-                               also need the proof task_gate.py asks for
+                               also need the proof task_gate.py asks for; `doing --early`
+                               starts a task whose dependencies are all in review, and keeps its
+                               `done` closed until they are accepted
   add PLAN --task JSON         add a task the run discovered (a split, a fix, an extra pass)
   extend PLAN --brief B        grow a trial (one level or a few) into the full game: add the
                                missing levels and passes, reopen what must replay; nothing
@@ -26,13 +28,18 @@ Subcommands (each prints one JSON object with --json):
                                the full QA, reopen the reviews and builds; repeatable
   models PLAN [--host H]       model tier and effort of each role for the run's token budget
                                (Models table of references/roles.md), with the host's models
-  order PLAN ID [--host H | --tier T]
+  order PLAN ID [--host H | --tier T] [--for JUDGE]
                                the task written for its worker: open, standard or closed steps
-                               by the tier it runs on (run_models.py); unknown tier: standard
+                               by the tier it runs on (run_models.py); unknown tier: standard;
+                               or for its reviewer, its guardian or its cold reader (--for)
+  grant PLAN ID PATH --note WHY
+                               let an unfinished task change a path outside its own, on the record
   verify PLAN ID [--root DIR]  what still keeps the task out of review (task_gate.py)
   verdict PLAN ID --by JUDGE [--file F]
                                record a judge's JSON answer (stdin by default); every judge the
-                               task needs must accept before `set ID done`
+                               task needs must accept before `set ID done`. With --by reader, what
+                               somebody who saw only the text understood (cold_gate.py); a task
+                               that writes what characters say needs it before `set ID review`
   status PLAN [--progress MD]  counts per phase, milestone reached, and the progress file
   report PLAN --brief B [--decisions D] --out MD [--root DIR]
                                the final report for the person, with the delivery gate's verdict
@@ -48,8 +55,6 @@ from __future__ import annotations
 
 import argparse
 import datetime
-import functools
-import importlib.util
 import json
 import os
 import re
@@ -58,12 +63,27 @@ import tempfile
 from pathlib import Path
 
 import code_gate
+import cold_gate
 import engine_skills
 import game_tech
+import plan_join
 import task_gate
 import work_order
 from engine_skills import content_root, owned_paths
-from plan_schedule import FINISHED, InputError, bad_owned, batch, critical_path, cycle, ready, waits
+from plan_schedule import (
+    FINISHED,
+    InputError,
+    bad_owned,
+    batch,
+    critical_path,
+    cycle,
+    early,
+    grant,
+    ready,
+    sibling_script,
+    unfinished,
+    waits,
+)
 from run_models import (
     BUDGETS,
     GUIDES,
@@ -73,6 +93,7 @@ from run_models import (
     guide_of,
     role_models,
 )
+from run_report import gate_markdown, progress_markdown, report_markdown
 
 # Windows consoles default to a legacy code page; plans and notes may be in any language.
 for stream in (sys.stdout, sys.stderr):
@@ -83,9 +104,10 @@ TEMPLATE = Path(__file__).resolve().parents[1] / "assets" / "plan-template.json"
 MAX_BYTES = 5_000_000  # a plan for a large game is a few hundred kilobytes
 PHASES = ("setup", "design", "prototype", "fun-gate", "production", "systems", "polish",
           "release")
-# Milestone reached when every task of the phase and of the phases before it is finished.
-PHASE_MILESTONE = {"design": "concept", "fun-gate": "prototype", "production": "alpha",
-                   "polish": "beta", "release": "release"}
+# Milestone reached when every task of the phase and of the phases before it is finished. Alpha is
+# playable from start to end (scope-and-milestones), which `integration` proves in systems.
+PHASE_MILESTONE = {"design": "concept", "fun-gate": "prototype", "production": "vertical-slice",
+                   "systems": "alpha", "polish": "beta", "release": "release"}
 # "orchestrator": a phase stop the orchestrator handles itself (it asks the person), no worker.
 ROLES = ("designer", "programmer", "artist", "audio", "ui", "qa", "reviewer", "guardian",
          "orchestrator")
@@ -368,20 +390,8 @@ def visual_target_problems(brief: dict) -> list[str]:
     return []
 
 
-@functools.lru_cache
-def sibling_script(skill: str, name: str):
-    """Load a check script from a skill installed next to this one."""
-    script = Path(__file__).resolve().parents[2] / skill / "scripts" / f"{name}.py"
-    if not script.is_file():
-        raise InputError(f"the orchestrator needs the {skill} skill installed next to this "
-                         f"one: its scripts/{name}.py is missing")
-    spec = importlib.util.spec_from_file_location(name, script)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 GATES = ("delivery", "code")
+JUDGES = (cold_gate.READER, *task_gate.JUDGES)  # who answers about a worker's task
 
 
 def project_root(plan_path: Path, root: str | None) -> Path:
@@ -463,6 +473,9 @@ def applies(when: dict, brief: dict) -> bool:
         if key == "scope_at_least":
             if scope_index(brief["scope"]) < scope_index(value):
                 return False
+        elif key == "engine":
+            if brief["engine"] not in value:
+                return False
         elif key == "dims":
             if brief["dims"] not in value:
                 return False
@@ -533,9 +546,8 @@ def counts(brief: dict) -> dict[str, int]:
             "passes": PASSES[effort_of(brief)]}
 
 
-def accept_lines(items: list, brief: dict) -> list[str]:
-    """Template checks: a string always applies; {"text", "when"} only when the brief matches
-    (a 3D game's model checks, for example)."""
+def for_brief(items: list, brief: dict) -> list[str]:
+    """The `accept` or `owns` entries this brief needs: strings, and {"text", "when"} that match."""
     return [item if isinstance(item, str) else item["text"] for item in items
             if isinstance(item, str) or applies(item.get("when", {}), brief)]
 
@@ -548,16 +560,17 @@ def make_task(row: dict, task_id: str, number: str, depends: list[str], brief: d
         "id": task_id, "phase": row["phase"], "role": row["role"],
         "title": row["title"].replace("{n}", number),
         "skills": skills,
-        "owns": owned_paths(row, number, brief),
+        "owns": owned_paths({**row, "owns": for_brief(row["owns"], brief)}, number, brief),
         "depends": list(dict.fromkeys(depends)),
         "accept": [a.replace("{n}", number).replace("{content}", content_root(brief))
                    .replace("{delivery}", DELIVERIES[polish_of(brief)])
                    .replace("<scope from game.yaml>", brief["scope"])
-                   for a in accept_lines(row["accept"], brief)] + code,
+                   for a in for_brief(row["accept"], brief)] + code,
         "human": bool(row.get("human", False)),
         "essential": bool(row.get("essential", False)),
         "status": "todo", "attempts": 0, "notes": [],
         **({"gate": row["gate"]} if row.get("gate") else {}),
+        **({"long": True} if row.get("long") else {}),
     }
 
 
@@ -583,7 +596,16 @@ def add_stops(tasks: list[dict], stops: list[dict]) -> list[dict]:
     return result
 
 
-def build_plan(brief: dict, template: dict) -> dict:
+def joins_of(brief: dict, template: dict, joined: bool | None) -> list[dict]:
+    """The joins of a small game's plan. A plan that exists keeps the form it was made with."""
+    joins = template.get("joins", {})
+    if deliverable_of(brief) in SMALL or not (
+            brief["scope"] in joins.get("scopes", []) if joined is None else joined):
+        return []
+    return [row for row in joins["tasks"] if applies(row.get("when", {}), brief)]
+
+
+def build_plan(brief: dict, template: dict, joined: bool | None = None) -> dict:
     rows = [row for row in template["tasks"] if wanted(row, brief)]
     every = {row["id"] for row in template["tasks"]}
     repeat = counts(brief)
@@ -612,6 +634,8 @@ def build_plan(brief: dict, template: dict) -> dict:
             if row.get("chain") and index:
                 depends.append(instances[row["id"]][index - 1])
             tasks.append(make_task(row, task_id, number, depends, brief))
+    joins = joins_of(brief, template, joined)
+    tasks = plan_join.join(tasks, joins, PHASES) if joins else tasks
     if mode_of(brief) == "phased":
         tasks = add_stops(tasks, template.get("stops", []))
     return {"game": brief["game"], "scope": brief["scope"], "effort": effort_of(brief),
@@ -622,7 +646,10 @@ def build_plan(brief: dict, template: dict) -> dict:
             "levels_total": total_levels(brief), "content_root": content_root(brief),
             "budget": budget_of(brief), "guidance": brief.get("guidance") or "auto",
             "checks": "enforced", "soul": bool(brief.get("soul")), "created": now(),
-            "max_attempts": ATTEMPTS[budget_of(brief)],
+            "max_attempts": ATTEMPTS[budget_of(brief)], "joined": bool(joins),
+            "judges": "one" if brief["scope"] in template.get("joins", {}).get("scopes", [])
+            else "all",
+            "search_budget": plan_join.search_budget(brief["scope"]),
             "phases": [p for p in PHASES if any(r["phase"] == p for r in rows)],
             "tasks": tasks, "log": []}
 
@@ -683,7 +710,8 @@ def extend_plan(plan: dict, brief: dict, template: dict) -> dict:
     passes stay as they are."""
     if plan.get("reach", "full") == "full":
         raise InputError("the plan already builds the full game; nothing to extend")
-    full = build_plan(dict(brief, reach="full", mode=plan.get("mode", "oneshot")), template)
+    full = build_plan(dict(brief, reach="full", mode=plan.get("mode", "oneshot")), template,
+                      bool(plan.get("joined")))
     by_id = {t["id"]: t for t in plan["tasks"]}
     # a design task this plan never had comes from a newer template: the design is finished,
     # so adding it would reopen everything built on it
@@ -701,7 +729,8 @@ def extend_plan(plan: dict, brief: dict, template: dict) -> dict:
     new_passes = add_passes(plan, brief, template, plan.get("effort") or effort_of(brief),
                             final_ids) if delivery_of(plan) == "polished" else []
     contract = next((r for r in template["tasks"] if r["id"] == "completion-contract"), None)
-    if contract and "completion-contract" in by_id and "integration" in by_id:
+    if contract and plan_join.task_of(plan["tasks"], "completion-contract") \
+            and "integration" in by_id:
         # the trial closed like a demo; the full game owes its own ending and pieces
         whole = make_task(dict(contract, phase="production"), "completion-contract-full", "",
                           [], brief)
@@ -712,10 +741,12 @@ def extend_plan(plan: dict, brief: dict, template: dict) -> dict:
     reopen = {t["id"] for t in added + new_passes}
     # scenery is made per level by environment-art, not by the level tasks
     for task in plan["tasks"]:
-        if task["id"] in EXTEND_REOPEN and task["status"] in ("done", "handoff"):
+        if any(plan_join.holds(task, name) for name in EXTEND_REOPEN) \
+                and task["status"] in ("done", "handoff"):
             task["depends"] += [t["id"] for t in added if t["phase"] == task["phase"]
                                 and t["id"] not in task["depends"] and LEVEL_RE.match(t["id"])]
-    reopened = reopen_after(plan, reopen, "reopened: the trial grows into the full game",
+    reopened = reopen_after(plan, reopen, "reopened: the trial grows into the full game; keep "
+                            "what is finished and add only what the new levels need",
                             "added: the trial grows into the full game")
     plan["reach"] = "full"
     plan["levels_total"] = total_levels(brief)
@@ -736,7 +767,8 @@ def polish_plan(plan: dict, brief: dict, template: dict, effort: str) -> dict:
     if final is None or final["status"] != "done":
         raise InputError("deliver the playable game first: final-review is not done")
     now_brief = dict(brief, polish="now", reach=plan.get("reach", "full"), mode="oneshot")
-    full = {t["id"]: t for t in build_plan(now_brief, template)["tasks"]}
+    full = {t["id"]: t for t in build_plan(now_brief, template,
+                                           bool(plan.get("joined")))["tasks"]}
     by_id = {t["id"]: t for t in plan["tasks"]}
     # the first round adds what the playable delivery left out; later rounds find it there
     added = [t for t in full.values() if t["id"] not in by_id and not PASS_RE.match(t["id"])
@@ -746,18 +778,23 @@ def polish_plan(plan: dict, brief: dict, template: dict, effort: str) -> dict:
     plan["tasks"] += added
     ids = {t["id"] for t in plan["tasks"]}
     new_passes = add_passes(plan, now_brief, template, effort, ids)
+    new_passes[0]["notes"] += [f"polish list, {row['task']}: {row['note']}"
+                               for row in plan.pop("polish_list", [])]
     fresh = {t["id"] for t in added + new_passes}
     for task in plan["tasks"]:
         whole = full.get(task["id"])
         if whole is None or task["id"] in fresh or PASS_RE.match(task["id"]):
             continue
         if whole["phase"] in ("polish", "release"):
-            task["accept"] = whole["accept"]  # the checks of a polished delivery
+            for key in ("accept", "skills", "parts"):  # the checks of a polished delivery
+                if key in whole:
+                    task[key] = whole[key]
+            task["owns"] += [p for p in whole["owns"] if p not in task["owns"]]
             task["depends"] += [d for d in whole["depends"]
                                 if d in ids and d not in task["depends"]]
     plan["tasks"] += new_passes
     # the limits and combinations get their routes in feature-qa, not in a rebuilt test plan
-    qa = next((t for t in plan["tasks"] if t["id"] == "feature-qa"), None)
+    qa = plan_join.task_of(plan["tasks"], "feature-qa")
     if qa is not None and ROUTES_LINE not in qa["accept"]:
         qa["accept"].insert(0, ROUTES_LINE)
     reopened = reopen_after(plan, set(fresh), "reopened: polish round", "added: polish round")
@@ -859,18 +896,24 @@ def plan_problems(plan) -> tuple[list[str], list[str]]:
 # ---------------------------------------------------------------- next, set, add
 
 
-def left_out(root: Path, tid: str) -> bool:
+def left_out(root: Path, task: dict) -> bool:
     """The task makes only music or sound the person asked, in their words, not to have."""
-    parts = SOUND_TASKS.get(tid)
-    return parts is not None and \
-        parts <= sibling_script("audio-to-engine", "check_audio_map").left_out(root)
+    made = [SOUND_TASKS.get(part["id"]) for part in plan_join.parts_of(task)]
+    return None not in made and set().union(*made) <= sibling_script(
+        "audio-to-engine", "check_audio_map").left_out(root)
+
+
+def no_task(plan: dict, tid: str) -> InputError:
+    holder = plan_join.task_of(plan["tasks"], tid)
+    return InputError(f"no task {tid!r} in the plan" + (
+        f": it is one part of {holder['id']!r}" if holder else ""))
 
 
 def set_status(plan: dict, tid: str, status: str, note: str | None,
-               unwanted: bool = False) -> dict:
+               unwanted: bool = False, ahead: bool = False) -> dict:
     task = next((t for t in plan["tasks"] if t["id"] == tid), None)
     if task is None:
-        raise InputError(f"no task {tid!r} in the plan")
+        raise no_task(plan, tid)
     if status not in STATUSES:
         raise InputError(f"status must be one of {', '.join(STATUSES)}")
     current = task["status"]
@@ -892,17 +935,26 @@ def set_status(plan: dict, tid: str, status: str, note: str | None,
         raise InputError(f"task {tid} is essential (the game is not finished without it): "
                          f"never cut it; add a smaller version with `add --replaces {tid}` "
                          "first, then skip it")
-    if status == "doing" and task_gate.enforced(plan) and (why := waits(plan, task)):
-        raise InputError(f"task {tid} cannot start yet: " + "; ".join(why))
+    if status == "doing" and task_gate.enforced(plan):
+        if why := waits(plan, task, ahead):
+            hint = "" if ahead or waits(plan, task, early=True) else \
+                "; --early starts it while they are judged"
+            raise InputError(f"task {tid} cannot start yet: " + "; ".join(why) + hint)
+        task.pop("early", None)
+        if built_on := unfinished(plan, task["depends"]):
+            task["early"] = built_on
     if status == "done" and current == "review" and not text(note):
         raise InputError(f"task {tid}: 'done' needs --note naming the evidence that passed")
     if current == "failed" and status == "todo":
         task["attempts"] = 0  # a replanned task gets its full review rounds again
+    if current in ("failed", "done") and status == "todo":
+        task_gate.close_round(task)
     if current == "review" and status == "todo":
         task["attempts"] += 1
         if task["attempts"] >= plan.get("max_attempts", MAX_ATTEMPTS):
             status = "failed"
             note = (note or "") + f" (failed after {task['attempts']} review rounds; replan it)"
+        task_gate.base_sent_back(plan, tid)
     task["status"] = status
     if text(note):
         task["notes"].append(note.strip())
@@ -929,7 +981,7 @@ def add_task(plan: dict, raw: str, replaces: str | None = None,
     if task.get("role") == "programmer" and isinstance(task["skills"], list):
         task["skills"] = code_gate.with_code_skill(task["skills"])
     by_id = {t["id"]: t for t in plan["tasks"]}
-    targets = list(feeds or [])
+    targets = [(plan_join.task_of(plan["tasks"], f) or {"id": f})["id"] for f in feeds or []]
     if replaces:
         if replaces not in by_id:
             raise InputError(f"--replaces: no task {replaces!r}")
@@ -953,7 +1005,7 @@ def add_task(plan: dict, raw: str, replaces: str | None = None,
     return task
 
 
-# ---------------------------------------------------------------- status and report
+# ---------------------------------------------------------------- status
 
 
 def summary(plan: dict) -> dict:
@@ -982,184 +1034,8 @@ def summary(plan: dict) -> dict:
             "ready": [t["id"] for t in waiting], "blocked_by_failed": blocked,
             "failed": [t["id"] for t in plan["tasks"] if t["status"] == "failed"],
             "running": [t["id"] for t in plan["tasks"] if t["status"] in ("doing", "review")],
-            "critical_path": critical_path(plan), "phases": phases}
-
-
-def progress_markdown(plan: dict, data: dict) -> str:
-    lines = [f"# Progress: {plan.get('game')}", "",
-             f"- Updated: {now()}",
-             f"- Phase: {data['current_phase'] or 'finished'}",
-             f"- Tasks finished: {data['finished']} of {data['total']}",
-             f"- Milestone reached: {data['milestone_reached'] or 'none yet'}",
-             f"- Running: {', '.join(data['running']) or 'none'}",
-             f"- Ready next: {', '.join(data['ready'][:8]) or 'none'}",
-             f"- Critical path ({len(data['critical_path'])} tasks): "
-             f"{' -> '.join(data['critical_path'][:12]) or 'none'}",
-             f"- Failed, to replan: {', '.join(data['failed']) or 'none'}", "",
-             "## Resume", "",
-             "Run `orchestrate.py status .forjia/plan.json`, set every `doing` task back to "
-             "`todo` (its worker stopped with the session), send every `review` task to a fresh "
-             "reviewer again (never set it to `todo`, which would count a review round), then "
-             "continue the loop in game-orchestrator. Never ask the person anything to resume"
-             + (" except the cards of a phase stop that is not done yet." if
-                plan.get("mode") == "phased" else "."),
-             "",
-             "## Last events", ""]
-    for event in plan.get("log", [])[-10:]:
-        lines.append(f"- {event['at']} {event['task']}: {event['from']} -> {event['to']}"
-                     + (f" ({event['note']})" if event.get("note") else ""))
-    return "\n".join(lines) + "\n"
-
-
-def token_lines(tokens: list) -> list[str]:
-    """The Tokens section: weighted spend per phase from .forjia/tokens.jsonl (forjia tokens)."""
-    if not tokens:
-        return []
-    by_phase: dict[str, float] = {}
-    for row in tokens:
-        cost = (row.get("input", 0) + row.get("output", 0) + row.get("cache_write", 0)
-                + 0.1 * row.get("cache_read", 0))
-        by_phase[row.get("phase") or "unknown"] = by_phase.get(row.get("phase") or "unknown",
-                                                               0) + cost
-    estimated = sum(1 for r in tokens if r.get("estimated"))
-    lines = ["", "## Tokens", "",
-             f"About {sum(by_phase.values()):,.0f} weighted tokens (cache reads count a tenth). "
-             "`forjia tokens report` compares each phase with the budget's allowance."
-             + (f" {estimated} entries were estimated from text size." if estimated else ""), ""]
-    lines += [f"- {phase}: {cost:,.0f}" for phase, cost in by_phase.items()]
-    return lines
-
-
-def gate_markdown(verdict: dict) -> str:
-    if verdict["ok"]:
-        lines = ["", "## Delivery gate", "",
-                 ("Passed: every feature-qa case this delivery asks for is proven by a bot run "
-                  "(docs/qa/coverage.md), "
-                  + ("" if verdict["checks"].get("music", {}).get("left_out") else
-                     "the bot heard the music play, ")
-                  + "it played from the title to the ending, and "
-                  "CREDITS lists every author.") if "feature_qa" in verdict["checks"] else
-                 ("Passed: everything it promised to show worked in a bot run, and CREDITS "
-                  "lists every author.")]
-    else:
-        lines = ["", "## Delivery gate: blocked", "",
-                 "The game is not finished and must not be shipped until these are fixed:", ""]
-        lines += [f"- {p}" for p in verdict["problems"]]
-    lines += [f"- Warning: {w}" for w in verdict.get("warnings", [])]
-    later = verdict["checks"].get("feature_qa", {}).get("later", [])
-    if later:
-        lines += ["", "## Left for a polish round", "",
-                  "The game is complete and playable. These finer cases (mechanics at their "
-                  "limits, combinations, rapid input) are not proven yet. Say \"polish it\" and a "
-                  "short round of improvements covers them:", ""]
-        lines += [f"- {case}" for case in later]
-    return "\n" + "\n".join(lines) + "\n"
-
-
-def settled_lines(brief: dict) -> list[str]:
-    """What the game includes and the person's words behind each choice."""
-    settled = brief.get("settled") if isinstance(brief.get("settled"), dict) else {}
-    content = brief.get("content") if isinstance(brief.get("content"), dict) else {}
-    why = {"said": "you said", "implied": "from your words", "asked": "you answered",
-           "delegated": "you left it to me"}
-    lines = []
-    for key in CONTENT:
-        entry = settled.get(key)
-        if isinstance(entry, dict) and key in content:
-            value = content[key]
-            shown = {True: "yes", False: "no"}[value] if isinstance(value, bool) else \
-                ", ".join(map(str, value)) if isinstance(value, list) else str(value)
-            lines.append(f"- {key}: {shown} ({why.get(entry.get('from'), 'unknown')}: "
-                         f"\"{entry.get('words')}\")")
-    return ["", "## What the game includes", "", *lines] if lines else []
-
-
-def report_markdown(plan: dict, brief: dict, decisions: list, tokens: list | None = None) -> str:
-    data = summary(plan)
-    tasks = plan["tasks"]
-    style = "phased" if plan.get("mode") == "phased" else "one-shot"
-    lines = [f"# {brief.get('game')}: {style} report", "", brief.get("pitch", ""), "",
-             f"Scope {brief.get('scope')}, effort {plan.get('effort')}, token budget "
-             f"{plan.get('budget', 'balanced')}, engine "
-             f"{brief.get('engine')}. {data['finished']} of {data['total']} tasks finished.", ""]
-    kind = deliverable_of(brief)
-    if kind != "full-game":
-        lines += [f"This is a {kind}, as you asked: \"{brief.get('deliverable_asked')}\". "
-                  "Say \"make it the full game\" to go further.", ""]
-    if plan.get("reach", "full") != "full":
-        built = sum(1 for t in tasks if t["phase"] == "production"
-                    and re.match(r"^level-\d+$", t["id"]))
-        lines += [f"This is a trial: {built} of {plan.get('levels_total')} levels, finished "
-                  "with art, music and polish. The whole game is already designed. Say "
-                  "\"extend to the full game\" and the run adds the other levels from that "
-                  "design without redoing anything.", ""]
-    soul = brief.get("soul") if isinstance(brief.get("soul"), dict) else {}
-    if soul or kind not in SMALL:
-        lines += ["## The soul of the game", "",
-                  f"- Seed: {soul.get('seed', '')}",
-                  f"- Core emotion: {soul.get('core_emotion', '')}",
-                  f"- Odd rule: {soul.get('odd_rule', '')}"]
-    if soul.get("seed_source") == "agent":
-        lines.append("- You did not give a seed, so I wrote one from your pitch. Tell me one "
-                     "true thing of yours and the game can be rebuilt around it.")
-    if kind not in SMALL:
-        lines += ["- Clichés kept on purpose: see the Allowed on purpose section of "
-                  "docs/style-bible.md."]
-    if kind in SMALL:
-        pass  # its art was never scored against a style target
-    elif brief.get("visual_target") == "aaa":
-        lines += ["", "## The AAA look", "",
-                  "You asked for a AAA look. Every art, lighting and post task aimed at it, and "
-                  "each level was scored against it: the percent reached, the three widest gaps "
-                  "and what would close each are in the AAA target section of "
-                  "docs/final-review.md. The target is the goal, not a promise; the gap is "
-                  "reported as measured."]
-    elif brief.get("style_family"):
-        lines += ["", "## The style target", "",
-                  f"Every art task aimed at the best of the {brief['style_family']} style, and "
-                  "each level was scored against its target: the percent reached, the three "
-                  "widest gaps and what would close each are in the style target section of "
-                  "docs/final-review.md. Put screenshots of the look you want in "
-                  "docs/style-references/ and the next round scores against them."]
-    lines += settled_lines(brief)
-    lines += ["", "## Acceptance criteria", ""]
-    for item in brief.get("acceptance", []):
-        lines.append(f"- **{item.get('id')}** {item.get('criterion')} Evidence: "
-                     f"{item.get('evidence', 'see docs/final-review.md')}")
-    auto = [d for d in decisions if isinstance(d, dict) and d.get("auto") is True]
-    lines += ["", "## Decisions taken without asking", "",
-              f"{len(auto)} decision(s) were taken during the run. Say any of "
-              "them in your own words to change it.", ""]
-    for entry in auto:
-        lines.append(f"- {entry.get('question')} **{entry.get('choice')}** "
-                     f"({entry.get('skill')})"
-                     + (f". Why: {entry['reason']}" if entry.get("reason") else ""))
-    handoffs = [t for t in tasks if t["status"] == "handoff"]
-    stops = [t for t in tasks if t.get("role") == "orchestrator"]
-    if stops:
-        lines += ["", "## Your answers at each phase", ""]
-        for stop in stops:
-            answers = [n for n in stop["notes"] if not n.startswith("reopened:")]
-            lines.append(f"- {stop['title']}: "
-                         + (answers[-1] if answers and stop["status"] == "done"
-                            else "not asked yet"))
-    lines += ["", "## Steps that are yours", ""]
-    lines += [f"- {t['title']}: {t['notes'][-1] if t['notes'] else ''}" for t in handoffs] \
-        or ["- None."]
-    skipped = [t for t in tasks if t["status"] == "skipped"]
-    lines += ["", "## Skipped or cut", ""]
-    replaced = {t["replaces"]: t["id"] for t in tasks if t.get("replaces")}
-    lines += [f"- {t['id']}: {t['notes'][-1] if t['notes'] else ''}"
-              + (f" (replaced by {replaced[t['id']]})" if t["id"] in replaced else "")
-              for t in skipped] or ["- Nothing."]
-    lines += token_lines(tokens or [])
-    lines += ["", "## Limits to know", "",
-              ("- It was tried by bot playthroughs, not by people." if kind == "tech-demo" else
-               "- The fun gate was passed by bot playthroughs and a reviewer agent, not by "
-               "people. Watch two or three people play before spending money on the game "
-               "(find-the-fun, people mode)."),
-              ""]
-    return "\n".join(lines)
+            "critical_path": critical_path(plan), "phases": phases,
+            "polish_list": plan.get("polish_list", [])}
 
 
 # ---------------------------------------------------------------- command line
@@ -1191,21 +1067,41 @@ def load_plan(path: Path) -> dict:
 
 
 def worker_command(args, plan: dict, plan_path: Path) -> int:
-    """order, verify and verdict: the commands around one worker and its judges."""
+    """order, grant, verify and verdict: the commands around one worker and its judges."""
     task = next((t for t in plan["tasks"] if t["id"] == args.id), None)
     if task is None:
-        raise InputError(f"no task {args.id!r} in the plan")
+        raise no_task(plan, args.id)
+    root = project_root(plan_path, args.root) if args.command != "grant" else None
+    if args.command == "order" and args.judge == cold_gate.READER:
+        page = cold_gate.order(task, root)
+        return emit(args, True, page.rstrip(), {"order": page})
+    if args.command == "order" and args.judge:
+        order = work_order.judge_order(plan, task, args.judge, args.plan)
+        return emit(args, True, order.rstrip(), {"order": order})
+    if args.command == "grant":
+        new = grant(plan, task, args.path, args.note)
+        if new:
+            plan.setdefault("log", []).append({
+                "at": now(), "task": task["id"], "from": task["status"], "to": task["status"],
+                "note": task["notes"][-1]})
+            save_plan(plan_path, plan)
+        return emit(args, True, f"{task['id']} may change {args.path}." if new else
+                    f"{task['id']} already owned {args.path}.", {"task": task})
     if args.command == "order":
         guide, why = guide_of(plan, task, args.host, args.tier)
-        order = work_order.order(task, guide, why, args.plan)
+        order = work_order.order(task, guide, why, args.plan, plan.get("search_budget"))
         return emit(args, True, order.rstrip(), {"guide": guide, "why": why, "order": order})
-    root = project_root(plan_path, args.root)
     if args.command == "verify":
-        _, found, warnings = task_gate.review_problems(task, root)
-        found += code_gate.code_problems(task, root)
+        _, found, warnings = task_gate.review_problems(plan, task, root)
+        found += code_gate.code_problems(task, root) + cold_gate.left_open(task, root)
         return emit(args, not found, f"{task['id']} is ready for review." if not found else
                     f"{len(found)} problem(s) before review.", {"problems": found}, warnings)
     raw = sys.stdin.read() if args.file == "-" else Path(args.file).read_text(encoding="utf-8-sig")
+    if args.by == cold_gate.READER:
+        found, step = cold_gate.record(task, root, raw, args.plan)
+        return emit(args, not found, "The reader followed every line." if not found else
+                    f"{len(found)} line(s) a player would not follow.", {"problems": found},
+                    next_step=step)
     verdicts = task_gate.record_verdict(plan, task, args.by, raw)
     save_plan(plan_path, plan)
     left = task_gate.missing_judges(plan, task)
@@ -1291,7 +1187,7 @@ def run(args) -> int:
                     + (" (dry run, nothing written)." if args.dry_run else "."),
                     dict(result, dry_run=args.dry_run))
     if args.command == "next":
-        chosen = batch(plan, args.max)
+        chosen = batch(plan, args.max, args.together)
         data = summary(plan)
         if chosen and chosen[0].get("role") == "orchestrator":
             return emit(args, True, f"Phase stop {chosen[0]['id']}: ask the person its cards, "
@@ -1302,7 +1198,7 @@ def run(args) -> int:
                     if chosen else ("Plan complete." if data["complete"] else
                                     "Nothing new to start: wait for running tasks or replan "
                                     "failed ones."),
-                    {"batch": chosen, "running": data["running"],
+                    {"batch": chosen, "running": data["running"], "early": early(plan),
                      "blocked_by_failed": data["blocked_by_failed"], "complete": data["complete"]},
                     next_step=work_order.dispatch(chosen))
     if args.command == "set":
@@ -1313,11 +1209,16 @@ def run(args) -> int:
         moves = (target.get("status"), args.status)
         report, notices = {}, []
         if checked and moves == ("doing", "review"):
-            report, found, notices = task_gate.review_problems(target, root)
+            report, found, notices = task_gate.review_problems(plan, target, root)
             if found:
                 return emit(args, False, f"{args.id} stays doing: it has not proved its work.",
                             {"problems": found}, notices, next_step="Send the list to the same "
                             "worker, or do it yourself without subagents.")
+            found, step = cold_gate.problems(target, root, args.plan)
+            if found:
+                return emit(args, False, f"{args.id} stays doing: no reader who saw only its text "
+                            "has understood all of it.", {"problems": found}, notices,
+                            next_step=step)
             args.note = args.note or task_gate.causes(report)
         if checked and moves == ("review", "done"):
             found, notices = task_gate.done_problems(plan, target, root)
@@ -1328,7 +1229,7 @@ def run(args) -> int:
                             "--note.")
             args.note = args.note or task_gate.evidence_note(target)
         if checked and moves == ("review", "todo"):
-            args.note = "\n".join(n for n in (args.note, task_gate.fixes(target)) if n)
+            args.note = task_gate.send_back(target, args.note)
         if moves == ("doing", "review"):
             if code_gate.cause_missing(target, args.note):
                 raise InputError(f"task {args.id}: a review sent it back, so 'review' needs --note "
@@ -1348,20 +1249,31 @@ def run(args) -> int:
                             verdict["warnings"], next_step="Turn each problem into a fix task "
                             "(add --feeds " + args.id + "), then set it done again.")
         unwanted = args.status == "skipped" and \
-            left_out(root, args.id)
-        task = set_status(plan, args.id, args.status, args.note, unwanted)
+            left_out(root, target)
+        if args.early and args.status != "doing":
+            raise InputError("--early goes with 'doing': it starts a task")
+        unread = checked and task_gate.unread_report(plan, target, root)
+        task = set_status(plan, args.id, args.status, args.note, unwanted, args.early)
         data = {"task": task}
         if checked and moves == ("doing", "review"):
             task.pop("verdicts", None)  # a verdict counts for one round
             data["decisions_recorded"] = task_gate.record_decisions(root, report)
             data["requests"] = report.get("requests", [])
+            data["requests_given"] = task_gate.assign_requests(plan, task, report, notices, root)
+            task["left_to_reviewer"] = task_gate.left_to_reviewer(report)
+            data["judges"] = list(task_gate.judges_of(plan, task))
         save_plan(plan_path, plan)
         if checked and args.status == "doing":
-            task_gate.drop_report(root, args.id)
+            notices += task_gate.set_aside_report(root, args.id, unread)
+            if away := task_gate.outside(task):
+                notices.append(f"the notes of {args.id} name paths it does not own: "
+                               f"{', '.join(away)}. When a note asks to change or delete one, "
+                               f"`grant PLAN {args.id} PATH --note WHY` before you give the order")
         return emit(args, True, f"{task['id']} is now {task['status']}.", data, notices,
                     next_step="replan" if task["status"] == "failed" else
-                    work_order.dispatch([task]) if task["status"] == "doing" else None)
-    if args.command in ("order", "verify", "verdict"):
+                    work_order.dispatch([task]) if task["status"] == "doing" else
+                    work_order.judging(task, data.get("judges")))
+    if args.command in ("order", "grant", "verify", "verdict"):
         return worker_command(args, plan, plan_path)
     if args.command == "add":
         task = add_task(plan, args.task, args.replaces, args.feeds)
@@ -1370,7 +1282,7 @@ def run(args) -> int:
     if args.command == "status":
         data = summary(plan)
         if args.progress:
-            write_atomic(Path(args.progress), progress_markdown(plan, data))
+            write_atomic(Path(args.progress), progress_markdown(plan, data, now()))
         return emit(args, True, f"{data['finished']} of {data['total']} tasks finished; "
                     f"phase {data['current_phase'] or 'none left'}.", data)
     # report
@@ -1391,7 +1303,8 @@ def run(args) -> int:
             if isinstance(row, dict):
                 tokens.append(row)
     verdict = delivery_gate(project_root(plan_path, args.root))
-    write_atomic(Path(args.out), report_markdown(plan, brief, decisions, tokens)
+    write_atomic(Path(args.out), report_markdown(
+        plan, brief, decisions, data, deliverable_of(brief), CONTENT, tokens)
                  + gate_markdown(verdict))
     unfinished = [t["id"] for t in plan["tasks"] if t["status"] not in FINISHED]
     data["unfinished"] = unfinished
@@ -1419,18 +1332,24 @@ def parser() -> argparse.ArgumentParser:
     init.add_argument("--force", action="store_true", help="replace an existing plan")
     init.add_argument("--dry-run", action="store_true", help="build and check, write nothing")
     for name in ("check", "next", "set", "add", "extend", "polish", "models", "order",
-                 "verify", "verdict", "status", "report"):
+                 "grant", "verify", "verdict", "status", "report"):
         cmd = sub.add_parser(name)
         cmd.add_argument("plan")
         if name == "next":
             cmd.add_argument("--max", type=int, default=4,
                              help="workers building at once; tasks in review do not count "
                                   "(default 4)")
+            cmd.add_argument("--together", action="store_true",
+                             help="the host's calls return only when the last worker ends: give "
+                                  "tasks of similar length, never a long one beside short ones")
         elif name == "set":
             cmd.add_argument("id")
             cmd.add_argument("status", choices=STATUSES)
             cmd.add_argument("--note")
             cmd.add_argument("--root", help="project folder for the gates")
+            cmd.add_argument("--early", action="store_true",
+                             help="with doing: start although what it depends on is still in "
+                                  "review; `done` stays closed until that is accepted")
         elif name == "add":
             cmd.add_argument("--task", required=True, help="the task as a JSON object")
             cmd.add_argument("--replaces", metavar="ID",
@@ -1453,17 +1372,23 @@ def parser() -> argparse.ArgumentParser:
         elif name == "models":
             cmd.add_argument("--host", choices=sorted(HOST_COLUMNS),
                              help="also name the host's model for each tier")
-        elif name in ("order", "verify", "verdict"):
+        elif name in ("order", "grant", "verify", "verdict"):
             cmd.add_argument("id")
+            if name == "grant":
+                cmd.add_argument("path", help="file or folder, from the project root")
+                cmd.add_argument("--note", required=True, help="why; the judges read it")
+                continue
             if name == "order":
                 cmd.add_argument("--host", choices=sorted(HOST_COLUMNS),
                                  help="the agent that runs the worker with the Models table")
                 cmd.add_argument("--tier", choices=list(TIER_GUIDE),
                                  help="the tier the worker really runs on, when you chose it")
-                continue
+                cmd.add_argument("--for", dest="judge", choices=JUDGES,
+                                 help="the order of a judge, or of the cold reader of a task that "
+                                      "writes what characters say, instead of the worker's")
             cmd.add_argument("--root", help="project folder for the gates")
             if name == "verdict":
-                cmd.add_argument("--by", required=True, choices=task_gate.JUDGES)
+                cmd.add_argument("--by", required=True, choices=JUDGES)
                 cmd.add_argument("--file", default="-", help="the judge's JSON (default: stdin)")
         elif name == "report":
             cmd.add_argument("--brief", required=True)

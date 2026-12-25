@@ -81,20 +81,20 @@ def test_example_passes_and_flags_placeholder():
     code, result = run_json(EXAMPLE)
     assert code == 0, result
     assert result["data"]["voiced"] == 6
-    assert result["data"]["placeholders"] == ["radio.ferry.001"]
+    assert result["data"]["placeholders"] == ["radio.test.001"]
     assert result["data"]["ai_disclosure"] == []
 
 
 def test_example_with_audio_passes_and_writes_cues(tmp_path):
     folder = make_audio(tmp_path, rows())
-    write_wav(folder / "keeper.intro.001.wav", seconds=4.0, width=3, rate=8000)
+    write_wav(folder / "first.intro.001.wav", seconds=4.0, width=3, rate=8000)
     cues = tmp_path / "cues.json"
     code, result = run_json(EXAMPLE, "--audio-dir", folder, "--rates", "8000",
                             "--write-cues", cues)
     assert code == 0, result
     written = json.loads(cues.read_text(encoding="utf-8"))["cues"]
     assert len(written) == 6
-    assert written[0] == {"id": "keeper.intro.001", "speaker": "keeper", "start": 0.0,
+    assert written[0] == {"id": "first.intro.001", "speaker": "first", "start": 0.0,
                           "end": 4.0}
 
 
@@ -125,7 +125,7 @@ def test_id_rules(tmp_path):
     code, result = run_json(write_csv(tmp_path / "l.csv", data))
     text = problems_of(result)
     assert code == 1
-    assert "keeper.intro.001: duplicate id" in text
+    assert "first.intro.001: duplicate id" in text
     assert "Keeper Intro 3: id does not match" in text
     assert "line 4: missing id" in text
 
@@ -133,7 +133,7 @@ def test_id_rules(tmp_path):
 def test_custom_id_pattern(tmp_path):
     code, result = run_json(EXAMPLE, "--id-pattern", r"[a-z]+\.[a-z]+\.\d{3}")
     assert code == 1
-    assert "bark.keeper.alert.01: id does not match" in problems_of(result)
+    assert "bark.first.alert.01: id does not match" in problems_of(result)
 
 
 def test_missing_speaker_text_and_bad_voice(tmp_path):
@@ -145,8 +145,8 @@ def test_missing_speaker_text_and_bad_voice(tmp_path):
     code, result = run_json(write_csv(tmp_path / "l.csv", data))
     text = problems_of(result)
     assert code == 1
-    assert "keeper.intro.001: missing speaker" in text
-    assert "keeper.intro.002: missing text" in text
+    assert "first.intro.001: missing speaker" in text
+    assert "first.intro.002: missing text" in text
     assert "got 'robot'" in text
     assert "placeholder must be yes or no" in text
 
@@ -156,7 +156,7 @@ def test_file_name_must_follow_id(tmp_path):
     data[0]["file"] = "take_07_final.wav"
     code, result = run_json(write_csv(tmp_path / "l.csv", data))
     assert code == 1
-    assert "must be 'keeper.intro.001.wav'" in problems_of(result)
+    assert "must be 'first.intro.001.wav'" in problems_of(result)
 
 
 def test_tts_needs_licence_and_shipping_tts_is_disclosed(tmp_path):
@@ -169,7 +169,7 @@ def test_tts_needs_licence_and_shipping_tts_is_disclosed(tmp_path):
     data[-1]["placeholder"] = "no"
     code, result = run_json(write_csv(tmp_path / "l.csv", data))
     assert code == 0
-    assert result["data"]["ai_disclosure"] == ["radio.ferry.001"]
+    assert result["data"]["ai_disclosure"] == ["radio.test.001"]
     assert any("Steam content survey" in w for w in result["warnings"])
 
 
@@ -185,48 +185,48 @@ def test_clone_needs_consent(tmp_path):
 
 def test_missing_and_orphan_wavs(tmp_path):
     folder = make_audio(tmp_path, rows())
-    (folder / "keeper.intro.003.wav").unlink()
-    write_wav(folder / "keeper.intro.002.wav", rate=8000)  # text-only line
+    (folder / "first.intro.003.wav").unlink()
+    write_wav(folder / "first.intro.002.wav", rate=8000)  # text-only line
     write_wav(folder / "old_take.wav", rate=8000)
     code, result = run_json(EXAMPLE, "--audio-dir", folder, "--rates", "8000")
     text = problems_of(result)
     assert code == 1
-    assert "keeper.intro.003: missing keeper.intro.003.wav" in text
-    assert "keeper.intro.002.wav: orphan WAV" in text
+    assert "first.intro.003: missing first.intro.003.wav" in text
+    assert "first.intro.002.wav: orphan WAV" in text
     assert "old_take.wav: orphan WAV" in text
 
 
 def test_wav_format_rules(tmp_path):
     folder = make_audio(tmp_path, rows())
-    write_wav(folder / "keeper.intro.001.wav", rate=8000, channels=2)
-    write_wav(folder / "keeper.intro.003.wav", rate=22050)
-    write_wav(folder / "bark.keeper.alert.01.wav", rate=8000, amplitude=0.0)
-    write_wav(folder / "bark.keeper.alert.02.wav", rate=8000, amplitude=1.2)
-    (folder / "bark.keeper.alert.03.wav").write_bytes(b"RIFF not really a wave file")
+    write_wav(folder / "first.intro.001.wav", rate=8000, channels=2)
+    write_wav(folder / "first.intro.003.wav", rate=22050)
+    write_wav(folder / "bark.first.alert.01.wav", rate=8000, amplitude=0.0)
+    write_wav(folder / "bark.first.alert.02.wav", rate=8000, amplitude=1.2)
+    (folder / "bark.first.alert.03.wav").write_bytes(b"RIFF not really a wave file")
     code, result = run_json(EXAMPLE, "--audio-dir", folder, "--rates", "8000")
     text = problems_of(result)
     assert code == 1
-    assert "keeper.intro.001.wav: 2 channels" in text
-    assert "keeper.intro.003.wav: 22050 Hz" in text
-    assert "bark.keeper.alert.01.wav: silent" in text
-    assert "bark.keeper.alert.02.wav: clipped" in text
-    assert "bark.keeper.alert.03.wav: unreadable" in text
+    assert "first.intro.001.wav: 2 channels" in text
+    assert "first.intro.003.wav: 22050 Hz" in text
+    assert "bark.first.alert.01.wav: silent" in text
+    assert "bark.first.alert.02.wav: clipped" in text
+    assert "bark.first.alert.03.wav: unreadable" in text
 
 
 def test_clipping_at_full_scale(tmp_path):
     folder = make_audio(tmp_path, rows())
-    write_wav(folder / "keeper.intro.001.wav", rate=8000, amplitude=1.0)
+    write_wav(folder / "first.intro.001.wav", rate=8000, amplitude=1.0)
     code, result = run_json(EXAMPLE, "--audio-dir", folder, "--rates", "8000")
     assert code == 1
-    assert "keeper.intro.001.wav: clipped" in problems_of(result)
+    assert "first.intro.001.wav: clipped" in problems_of(result)
 
 
 def test_too_short_for_reading_speed(tmp_path):
     folder = make_audio(tmp_path, rows())
-    write_wav(folder / "keeper.intro.001.wav", seconds=1.0, rate=8000)
+    write_wav(folder / "first.intro.001.wav", seconds=1.0, rate=8000)
     code, result = run_json(EXAMPLE, "--audio-dir", folder, "--rates", "8000")
     assert code == 1
-    assert "keeper.intro.001.wav: 1.00 s is too short" in problems_of(result)
+    assert "first.intro.001.wav: 1.00 s is too short" in problems_of(result)
     code, _ = run_json(EXAMPLE, "--audio-dir", folder, "--rates", "8000", "--cps", "100")
     assert code == 0
 
@@ -280,33 +280,33 @@ def test_not_utf8(tmp_path):
 
 def test_8_bit_unsigned_and_24_bit_are_read_correctly(tmp_path):
     folder = make_audio(tmp_path, rows())
-    write_wav(folder / "keeper.intro.001.wav", rate=8000, width=1, amplitude=0.3)
-    write_wav(folder / "keeper.intro.003.wav", rate=8000, width=1, amplitude=0.0)
-    write_wav(folder / "bark.keeper.alert.01.wav", rate=8000, width=3, amplitude=1.0)
-    write_wav(folder / "bark.keeper.alert.02.wav", rate=8000, width=3, amplitude=0.0)
+    write_wav(folder / "first.intro.001.wav", rate=8000, width=1, amplitude=0.3)
+    write_wav(folder / "first.intro.003.wav", rate=8000, width=1, amplitude=0.0)
+    write_wav(folder / "bark.first.alert.01.wav", rate=8000, width=3, amplitude=1.0)
+    write_wav(folder / "bark.first.alert.02.wav", rate=8000, width=3, amplitude=0.0)
     code, result = run_json(EXAMPLE, "--audio-dir", folder, "--rates", "8000")
     text = problems_of(result)
     assert code == 1
-    assert "keeper.intro.001.wav" not in text  # unsigned 128 is silence, not a full-scale peak
-    assert any("keeper.intro.001.wav: 8-bit" in w for w in result["warnings"])
-    assert "keeper.intro.003.wav: silent" in text
-    assert "bark.keeper.alert.01.wav: clipped" in text
-    assert "bark.keeper.alert.02.wav: silent" in text
+    assert "first.intro.001.wav" not in text  # unsigned 128 is silence, not a full-scale peak
+    assert any("first.intro.001.wav: 8-bit" in w for w in result["warnings"])
+    assert "first.intro.003.wav: silent" in text
+    assert "bark.first.alert.01.wav: clipped" in text
+    assert "bark.first.alert.02.wav: silent" in text
 
 
 def test_zero_frame_wav_is_silent_and_too_short(tmp_path):
     folder = make_audio(tmp_path, rows())
-    write_wav(folder / "keeper.intro.001.wav", seconds=0, rate=8000)
+    write_wav(folder / "first.intro.001.wav", seconds=0, rate=8000)
     code, result = run_json(EXAMPLE, "--audio-dir", folder, "--rates", "8000")
     text = problems_of(result)
     assert code == 1
-    assert "keeper.intro.001.wav: silent" in text
-    assert "keeper.intro.001.wav: 0.00 s is too short" in text
+    assert "first.intro.001.wav: silent" in text
+    assert "first.intro.001.wav: 0.00 s is too short" in text
 
 
 def test_write_cues_never_replaces_a_wav(tmp_path):
     folder = make_audio(tmp_path, rows())
-    target = folder / "keeper.intro.001.wav"
+    target = folder / "first.intro.001.wav"
     before = target.read_bytes()
     code, result = run_json(EXAMPLE, "--audio-dir", folder, "--rates", "8000",
                             "--write-cues", target)
@@ -328,5 +328,5 @@ def test_ids_and_file_names_cannot_reach_outside_the_audio_dir(tmp_path):
     text = problems_of(result)
     assert code == 1
     assert "../secret: missing ../secret.wav" in text  # looked up in the folder listing only
-    assert "keeper.intro.003: file '../secret.wav' must be 'keeper.intro.003.wav'" in text
+    assert "first.intro.003: file '../secret.wav' must be 'first.intro.003.wav'" in text
     assert result["data"]["wavs_checked"] == 5

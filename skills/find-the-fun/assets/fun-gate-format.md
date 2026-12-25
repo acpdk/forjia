@@ -45,7 +45,8 @@ accepted), at most 2 MB.
 | `tester_sources` | list | any of `self`, `team`, `friends_family`, `community`, `audience`, `colleagues`; `["self"]` alone means only the author played |
 | `observations` | list of strings | what testers did and said, not opinions about fixes |
 | `measures` | object | see below |
-| `decision` | string | `keep`, `change` or `kill` |
+| `decision` | string | `keep`, `change` or `kill`; `pending` in the last round of an `open` gate, while its reviewer has not decided |
+| `greedy_rule` | string | bot mode: how the greedy bot chooses, in one sentence; the skill gap and the choice shares measure that rule too |
 | `change` | string, or a list of exactly one string | change rounds only: the one change the next round tests; `;` or a line break means several changes and fails |
 | `reason` | string | why this decision, from the observations and measures |
 | `bot_runs` | whole number | bot mode, instead of the tester keys: playthroughs; at least jam 20, indie 50, aa 100, aaa 200 (common practice). `paper` builds are refused |
@@ -78,10 +79,11 @@ Bot mode measures, from `scripts/summarize_bot_runs.py` (keys with `seconds` mus
 | `median_seconds_to_first_success` | median seconds to the first success event (required) |
 | `median_seconds_played` | median run length |
 | `skill_gap` | win rate of `greedy` runs minus `random` runs, -1 to 1; at least 0.1 for `passed` (required): playing well must pay off |
-| `single_action_win_rate` | share of `single` runs (one action pressed over and over) that won; at most 0.1 for `passed` (required) |
+| `single_action_win_rate` | win rate of the action that wins most among the `single` runs (one action over and over, at least 10 runs each); at most 0.1 for `passed` (required) |
+| `exploit_gain` | win rate of the better of the `rote` and `fail-first` runs minus the `greedy` one, -1 to 1; at most 0.05 for `passed` when those runs were played |
 | `unbalanced_choices` | options taken in over 80% or under 5% of a choice group's picks; 0 for `passed` when the game logs choices |
 
-Runs of the `single` policy are left out of every other measure.
+Runs of the `single`, `rote` and `fail-first` policies are left out of every other measure.
 
 ## Rules for the verdict
 

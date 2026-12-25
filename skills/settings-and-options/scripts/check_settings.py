@@ -12,6 +12,8 @@ assets/settings-spec.example.json. The checker reports:
 - a preset naming an unknown setting or an invalid value, or presets without a Custom preset;
 - a tab without `reset: true` (reset to defaults per tab);
 - no audio slider on the master bus;
+  a menu of at most 6 settings may instead have one reset for all of it (`reset: true` on the
+  spec) and a toggle on the master bus;
 - an entry of `motion_effects` without a setting with that role that can be turned off.
 
 Usage: check_settings.py SPEC.json [--json]
@@ -34,6 +36,7 @@ for stream in (sys.stdout, sys.stderr):
 TYPES = ("toggle", "slider", "choice", "keybind")
 APPLY_MODES = ("live", "on-confirm", "restart")
 DISPLAY_ROLES = ("display_mode", "resolution", "monitor")
+SMALL_MENU = 6  # settings a player sees at once; common practice
 OFF_WORDS = ("off", "none", "disabled")
 
 
@@ -175,6 +178,7 @@ def check(spec: object) -> tuple[list[str], list[str], dict]:
         problems.append("'schema_version' must be an integer >= 1 so old settings files can "
                         "be migrated")
 
+    small = len(spec["settings"]) <= SMALL_MENU
     tab_ids: set[str] = set()
     for index, tab in enumerate(spec["tabs"]):
         if not isinstance(tab, dict) or not isinstance(tab.get("id"), str):
@@ -183,7 +187,7 @@ def check(spec: object) -> tuple[list[str], list[str], dict]:
         if tab["id"] in tab_ids:
             problems.append(f"tab '{tab['id']}': duplicate id")
         tab_ids.add(tab["id"])
-        if tab.get("reset") is not True:
+        if tab.get("reset") is not True and not (small and spec.get("reset") is True):
             problems.append(f"tab '{tab['id']}': no reset to defaults ('reset': true)")
 
     by_id = check_settings(spec, problems, tab_ids)
@@ -191,7 +195,8 @@ def check(spec: object) -> tuple[list[str], list[str], dict]:
     warnings += [f"tab '{t}' has no settings" for t in sorted(tab_ids - used_tabs)]
     preset_names = check_presets(spec, by_id, problems)
 
-    if not any(s.get("type") == "slider" and str(s.get("bus", "")).lower() == "master"
+    volume = ("slider", "toggle") if small else ("slider",)
+    if not any(s.get("type") in volume and str(s.get("bus", "")).lower() == "master"
                for s in by_id.values()):
         problems.append("no audio slider on the master bus ('bus': 'master')")
 

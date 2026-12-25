@@ -17,5 +17,3 @@ Plugins/*/Intermediate/
 *.VC.opendb
 *.xcodeproj
 *.xcworkspace
-# forjia caches and logs
-.forjia/

@@ -1,6 +1,7 @@
 """Tests for the work order and the task gate of game-orchestrator, through orchestrate.py."""
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -17,9 +18,19 @@ gate, models = orchestrate.task_gate, orchestrate.guide_of
 @pytest.fixture
 def game(tmp_path):
     """A project whose plan was made by `init`, so its checks are enforced."""
+    return project(tmp_path, {**brief_of(SCOPE), "scope": "indie"})
+
+
+@pytest.fixture
+def small(tmp_path):
+    """The same at jam scope: joined tasks and one judge."""
+    return project(tmp_path, brief_of(SCOPE))
+
+
+def project(tmp_path, brief):
     state = tmp_path / ".forjia"
     state.mkdir()
-    (state / "brief.json").write_text(json.dumps(brief_of(SCOPE)), encoding="utf-8")
+    (state / "brief.json").write_text(json.dumps(brief), encoding="utf-8")
     code, out = run("init", "--brief", state / "brief.json", "--out", state / "plan.json")
     assert code == 0, out
     return tmp_path
@@ -68,6 +79,10 @@ def verdict(root, judge, answer, tid="extra"):
     return done.returncode, json.loads(done.stdout)
 
 
+def blocker(fix, kind="request", **more):
+    return {"blocker": kind, "fix": fix, **more}
+
+
 def accept(tid="extra"):
     return {"task": tid, "verdict": "accept", "evidence": ["opened the capture"], "fixes": []}
 
@@ -85,6 +100,7 @@ def test_a_task_reaches_review_only_with_a_true_report(game):
     code, out = run("set", plan_of(game), "extra", "review")
     assert code == 0, out
     assert out["data"]["requests"] == [{"path": "src/main.js", "change": "load extra"}]
+    assert out["data"]["requests_given"] == {"core-loop": 1}  # it owns src/main.js
     log = json.loads((game / ".forjia/decisions.json").read_text(encoding="utf-8"))
     assert log[0]["auto"] is True and log[0]["date"] and log[0]["choice"] == "Quiet"
 
@@ -120,6 +136,39 @@ def test_the_plan_runs_the_accept_commands_itself(game):
                              for p in out["data"]["problems"]), out
 
 
+def test_a_request_reaches_the_notes_of_every_task_it_names(game):
+    add(game)
+    for tid, role in (("owner", "ui"), ("menu", "ui"), ("score", "audio")):
+        run("add", plan_of(game), "--task", json.dumps({
+            "id": tid, "phase": "design", "role": role, "title": tid, "owns": [f"{tid}/"],
+            "accept": ["a capture"]}))
+    good_report(game, requests=[
+        {"task": "owner", "path": "owner/a.js", "change": "move the button"},
+        {"path": "owner/b.js", "change": "wider"},
+        {"task": "owner, score and nobody", "change": "one name each"},
+        {"task": ["menu", "score"], "change": "a list"},
+        {"task": "ui", "change": "a role is all its tasks"}, "just words"])
+    code, out = run("set", plan_of(game), "extra", "review")
+    given = out["data"]["requests_given"]
+    assert code == 0 and (given["owner"], given["score"], given["menu"]) == (4, 2, 2)
+    assert given["hud"] == given["menus"] == 1 and "sfx" not in given  # every ui task that waits
+    assert task(plan_of(game), "owner")["notes"] == [
+        "request from extra: owner/a.js: move the button",
+        "request from extra: owner/b.js: wider", "request from extra: one name each",
+        "request from extra: a role is all its tasks"]
+    lost = [w for w in out["warnings"] if w.startswith("request reached no task")]
+    assert "no task 'nobody'" in lost[0] and "just words" in lost[1] and len(lost) == 2
+    order = run("order", plan_of(game), "owner", "--tier", "fast")[1]["data"]["order"]
+    assert "request from extra: owner/a.js" in order
+    # The second round asks the same: nothing is copied twice, and a running task is named.
+    for status in ("todo", "doing"):
+        put(plan_of(game), "extra", "doing")
+        put(plan_of(game), "owner", status)
+        out = run("set", plan_of(game), "extra", "review")[1]
+        assert len(task(plan_of(game), "owner")["notes"]) == 4
+    assert "(owner is doing)" in " ".join(out["warnings"])
+
+
 def test_an_old_report_never_passes_a_new_round(game):
     add(game)
     good_report(game)
@@ -143,6 +192,12 @@ def test_a_command_with_missing_parts_is_left_to_the_worker():
         assert gate.commands(line) == [], line
     assert gate.manual({"accept": [ready, ready + "", "a capture",
                                    ready.split(":")[0] + ", and no score is lower"]}) == [3, 4]
+
+
+def test_the_worker_of_the_bible_never_waits_for_its_judge(game):
+    accept = task(plan_of(game), "soul-bible")["accept"]
+    obvious = [c for line in accept for c in gate.commands(line) if "obvious" in c]
+    assert [gate.is_judged(c) for c in obvious] == [False, True]
 
 
 @pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
@@ -173,18 +228,19 @@ def test_done_needs_every_judge_of_this_round(game):
     assert code == 1 and [p.split(" has")[0] for p in out["data"]["problems"]] == [
         "the reviewer", "the guardian"]
     assert verdict(game, "reviewer", accept())[1]["data"]["missing"] == ["guardian"]
-    fix = {**accept(), "verdict": "fix", "fixes": ["use the motif of the bible"]}
+    fix = {**accept(), "verdict": "fix", "fixes": [blocker("use the motif of the bible")]}
     code, out = verdict(game, "guardian", fix)
     assert code == 0 and out["next"] == "set extra todo"
     assert run("set", plan_of(game), "extra", "done")[0] == 1
     assert run("set", plan_of(game), "extra", "todo")[0] == 0
-    assert "guardian: use the motif of the bible" in task(plan_of(game), "extra")["notes"][-1]
+    note = task(plan_of(game), "extra")["notes"][-1]
+    assert "guardian: [request] use the motif of the bible" in note
     assert run("set", plan_of(game), "extra", "doing")[0] == 0
     good_report(game)
     assert run("set", plan_of(game), "extra", "review")[0] == 0
     assert run("set", plan_of(game), "extra", "done")[0] == 1  # last round's accept is gone
-    for judge in ("reviewer", "guardian"):
-        assert verdict(game, judge, accept())[0] == 0
+    assert verdict(game, "reviewer", accept())[0] == 2  # it had no blocker
+    assert verdict(game, "guardian", accept())[0] == 0
     code, out = run("set", plan_of(game), "extra", "done")
     assert code == 0, out
     assert "opened the capture" in out["data"]["task"]["notes"][-1]
@@ -199,7 +255,12 @@ def test_a_check_that_broke_after_review_blocks_done(game):
 
 
 @pytest.mark.parametrize("change", [{"verdict": "ok"}, {"evidence": []}, {"task": "other"},
-                                    {"verdict": "fix"}, {"fixes": ["but change this"]}])
+                                    {"verdict": "fix"}, {"fixes": [blocker("but change this")]},
+                                    {"verdict": "fix", "fixes": ["a detail"]},
+                                    {"verdict": "fix", "fixes": [blocker("x", "style")]},
+                                    {"verdict": "fix", "fixes": [blocker("x", "accept")]},
+                                    {"verdict": "fix", "fixes": [blocker("x", "accept", accept=9)]},
+                                    {"notes": "one text"}])
 def test_a_verdict_without_proof_or_with_a_contradiction_is_refused(game, change):
     in_review(game)
     assert verdict(game, "reviewer", {**accept(), **change})[0] == 2
@@ -266,6 +327,15 @@ def test_every_guide_gives_the_same_task_checks_and_report(game):
     places = [steps.index(f"Load the skill `{s}`") for s in job["skills"]]
     assert places == sorted(places)
     assert "## Steps" not in texts["open"] and "## Steps" not in texts["standard"]
+
+
+@pytest.mark.parametrize("tier", ["strong", "fast", "cheap"])
+def test_a_fix_round_loads_only_the_skills_its_fixes_need(game, tier):
+    put(plan_of(game), "core-loop", "todo", attempts=1, notes=["reviewer: the jump is late"])
+    text = run("order", plan_of(game), "core-loop", "--tier", tier)[1]["data"]["order"]
+    assert "Load a skill only when a fix needs it" in text and "the jump is late" in text
+    assert "Load the skill `" not in text and "Load the skills in order" not in text
+    assert '"cause"' in text and "## Accept" in text
 
 
 def test_a_work_order_names_scripts_by_a_path_that_can_be_pasted():
@@ -357,5 +427,273 @@ def test_a_new_folder_of_the_task_is_not_a_strangers_file(game):
     subprocess.run(["git", "init", "-q"], cwd=game, check=True)
     write(game, "src/audio/loop.js")
     write(game, "src/other/x.js")
-    row = {"owns": ["src/audio/"]}
-    assert gate.strangers(row, {}, game)[0].endswith(": src/other/x.js")
+    row = {"owns": ["src/audio/"], "status": "doing"}
+    assert gate.strangers({"tasks": [row]}, row, game)[0].endswith(": src/other/x.js")
+
+
+def test_the_files_of_a_running_task_and_the_installed_skills_are_no_strangers(game):
+    subprocess.run(["git", "init", "-q"], cwd=game, check=True)
+    for path in ("src/audio/a.js", "src/ui/b.js", "src/vfx/c.js", ".claude/skills/verify/SKILL.md"):
+        write(game, path)
+    row, ui, vfx = ({"owns": [f"src/{name}/"], "status": status} for name, status in
+                    (("audio", "doing"), ("ui", "review"), ("vfx", "done")))
+    found = gate.strangers({"tasks": [row, ui, vfx]}, row, game)
+    assert found[0].endswith(": src/vfx/c.js")
+
+
+# ---------------------------------------------------------------- work outside the owned paths
+
+
+def test_a_granted_path_passes_the_report_and_its_reason_is_kept(game):
+    add(game)
+    write(game, "shared/helper.js")
+    good_report(game, changed=["shared/helper.js"])
+    code, out = run("verify", plan_of(game), "extra")
+    assert code == 1 and "`grant PLAN extra shared/helper.js" in " ".join(out["data"]["problems"])
+    code, out = run("grant", plan_of(game), "extra", "shared/helper.js", "--note", "one caller")
+    assert code == 0, out
+    row = task(plan_of(game), "extra")
+    assert row["owns"] == ["extra/", "shared/helper.js"]
+    assert row["granted"] == [{"path": "shared/helper.js", "why": "one caller"}]
+    assert row["notes"] == ["granted shared/helper.js: one caller"]
+    assert run("verify", plan_of(game), "extra")[0] == 0
+    before = plan_of(game).read_text(encoding="utf-8")
+    assert run("grant", plan_of(game), "extra", "extra/a.js", "--note", "again")[0] == 0
+    assert plan_of(game).read_text(encoding="utf-8") == before  # it owned that already
+
+
+@pytest.mark.parametrize("path, note, said", [
+    ("../out.js", "why", "relative path inside"),
+    (".git/config", "why", "never granted"),
+    ("sub/.Git./hooks/pre-commit", "why", "never granted"),
+    (".forjia/plan.json", "why", "never granted"),
+    ("shared/helper.js", " ", "needs its reason"),
+    ("neighbour/a.js", "why", "neighbour is in doing and owns"),
+])
+def test_a_grant_is_refused_without_reason_or_over_running_work(game, path, note, said):
+    add(game)
+    add(game, id="neighbour", owns=["neighbour/"])
+    code, out = run("grant", plan_of(game), "extra", path, "--note", note)
+    assert code == 2 and said in json.dumps(out), out
+    assert task(plan_of(game), "extra")["owns"] == ["extra/"]
+
+
+def test_a_request_never_opens_the_repository_or_the_evidence(game):
+    add(game)
+    run("add", plan_of(game), "--task", json.dumps({
+        "id": "sheet", "phase": "design", "role": "ui", "title": "sheet", "accept": ["a capture"],
+        "owns": [".forjia/sheet/"]}))
+    for path in (".git/config", ".forjia/sheet/a.json"):
+        write(game, path)
+    good_report(game, requests=[
+        {"task": "core-loop", "path": ".git/config", "change": "another remote"},
+        {"task": "core-loop", "path": ".forjia/plan.json", "change": "mark it done"},
+        {"path": ".git/config", "change": "to nobody"},
+        {"task": "sheet", "path": ".forjia/sheet/a.json", "change": "wider"}])
+    before = task(plan_of(game), "core-loop")
+    code, out = run("set", plan_of(game), "extra", "review")
+    assert code == 0 and out["data"]["requests_given"] == {"sheet": 1}, out
+    assert " ".join(out["warnings"]).count("no request may change .") == 3
+    assert task(plan_of(game), "core-loop") == before
+    assert "granted" not in task(plan_of(game), "sheet")
+
+
+def test_a_finished_task_is_never_granted_more(game):
+    add(game)
+    put(plan_of(game), "extra", "done")
+    code, out = run("grant", plan_of(game), "extra", "shared/a.js", "--note", "why")
+    assert code == 2 and "add a task" in json.dumps(out)
+
+
+def test_a_request_about_finished_work_goes_to_the_task_that_joins_the_game(game):
+    """A finished asset asks for a line in a file whose owner is done: nobody else would do it."""
+    add(game)
+    add(game, id="owner", owns=["owner/"])
+    put(plan_of(game), "owner", "done")
+    write(game, "owner/loader.js")
+    good_report(game, requests=[{"path": "owner/loader.js", "change": "load the new files"},
+                                {"path": "owner/ghost.js", "change": "a file nobody made"}])
+    code, out = run("set", plan_of(game), "extra", "review")
+    assert code == 0 and out["data"]["requests_given"] == {"integration": 1}, out
+    joins = task(plan_of(game), "integration")
+    assert "owner/loader.js" in joins["owns"] and "owner/ghost.js" not in joins["owns"]
+    assert any("owner/ghost.js" in w for w in out["warnings"])
+
+
+def test_the_integration_shows_every_finished_asset(game):
+    lines = " ".join(task(plan_of(game), "integration")["accept"])
+    assert "docs/assets.csv" in lines and "placeholder" in lines
+
+
+# ---------------------------------------------------------------- what each judge reads
+
+
+def test_a_line_left_to_the_reviewer_is_accepted_only_when_the_reviewer_proves_it(game):
+    add(game)
+    good_report(game, evidence=[{"accept": 2, "for": "reviewer", "why": "only fresh eyes can"}])
+    assert run("set", plan_of(game), "extra", "review")[0] == 0
+    order = run("order", plan_of(game), "extra", "--for", "reviewer")[1]["data"]["order"]
+    assert "left accept 2 to you: only fresh eyes can" in order
+    code, out = verdict(game, "reviewer", accept())
+    assert code == 2 and "left accept 2 to you" in json.dumps(out)
+    assert verdict(game, "guardian", accept())[0] == 0  # it is not the guardian's line
+    answer = {**accept(), "evidence": ["Accept 2: opened the capture, it shows the part"]}
+    assert verdict(game, "reviewer", answer)[0] == 0
+
+
+@pytest.mark.parametrize("row, said", [
+    ({"accept": 2, "for": "reviewer"}, "say 'why'"),
+    ({"accept": 1, "for": "reviewer", "why": "x"}, "not a line the worker proves"),
+])
+def test_a_line_is_left_open_only_with_a_reason_and_never_a_command(game, row, said):
+    add(game)
+    good_report(game, evidence=[row])
+    code, out = run("verify", plan_of(game), "extra")
+    assert code == 1 and said in " ".join(out["data"]["problems"])
+
+
+def test_the_first_order_of_the_guardian_carries_no_note_of_the_worker(game):
+    add(game, notes=["the idea of the worker"])
+    good_report(game)
+
+    def order(judge):
+        return run("order", plan_of(game), "extra", "--for", judge)[1]["data"]["order"]
+
+    first = order("guardian")
+    assert "the idea of the worker" not in first and "blind.md" in first
+    assert "the idea of the worker" in order("reviewer")
+    plan = load(plan_of(game))
+    next(t for t in plan["tasks"] if t["id"] == "extra")["attempts"] = 1
+    plan_of(game).write_text(json.dumps(plan), encoding="utf-8")
+    assert "the idea of the worker" in order("guardian")
+
+
+# ---------------------------------------------------------------- the lines of the plan
+
+
+def test_every_review_gate_the_plan_asks_for_exists():
+    template = json.loads(orchestrate.TEMPLATE.read_text(encoding="utf-8"))
+    skills = SCRIPT.parents[2]
+    for row in template["tasks"]:
+        for line in row["accept"]:
+            text = line if isinstance(line, str) else line["text"]
+            named = re.match(r"([a-z0-9-]+) review gate passes", text)
+            if named:
+                page = (skills / named[1] / "SKILL.md").read_text(encoding="utf-8")
+                assert "\n## Review gate" in page, (row["id"], named[1])
+
+
+def test_a_screen_task_is_judged_on_its_own_screens_and_dialogue_before_the_wiring(game):
+    template = json.loads(orchestrate.TEMPLATE.read_text(encoding="utf-8"))
+    rows = {t["id"]: json.dumps(t["accept"]) for t in template["tasks"]}
+    for tid in ("hud", "menus", "touch-controls"):
+        assert "check_platform.py" in rows[tid] and "--screens" in rows[tid], tid
+    assert "test scene of its own" in rows["dialogue"]
+
+
+def test_the_order_says_how_to_report_what_is_not_plain_work(game):
+    """A removed file, a line only a judge can score and a path the plan has not granted yet."""
+    add(game, accept=["a capture of the extra part", "forjia review visual-verdict "
+                      ".forjia/visual/extra/review.json exits 0: judged against the concept art"])
+    text = run("order", plan_of(game), "extra")[1]["data"]["order"]
+    assert '"deleted": []' in text and "until the plan holds its `grant`" in text
+    assert "2. forjia review visual-verdict" in text and "a judge scores it after your work" in text
+    write(game, "other/old.txt")
+    code, out = run("grant", plan_of(game), "extra", "other/old.txt", "--note", "it is replaced")
+    assert code == 0, out
+    (game / "other/old.txt").unlink()
+    evidence = [{"accept": 1, "artifact": "extra/debt.md", "passed": True}]
+    good_report(game, evidence=evidence, changed=["other/old.txt"])
+    code, out = run("verify", plan_of(game), "extra")
+    assert code == 1 and "goes in 'deleted'" in out["data"]["problems"][0], out
+    good_report(game, evidence=evidence, deleted=["other/old.txt"])
+    code, out = run("verify", plan_of(game), "extra")
+    assert code == 0, out
+
+
+def test_paths_the_notes_name_are_asked_for_before_the_work_not_after_it(game):
+    ask = "request from other: old/part.js: delete it. See docs/style.md, not extra/a.js"
+    add(game, notes=[ask, "see https://example.com/pages/a.html and .forjia/evidence/other/b.png"])
+    put(plan_of(game), "extra", "todo")
+    code, out = run("set", plan_of(game), "extra", "doing")
+    said = " ".join(out["warnings"])
+    assert code == 0 and "old/part.js, docs/style.md. When" in said and "grant PLAN extra" in said
+    text = run("order", plan_of(game), "extra")[1]["data"]["order"]
+    assert "paths you do not own: `old/part.js`, `docs/style.md`." in text
+    assert run("grant", plan_of(game), "extra", "old/part.js", "--note", "replaced")[0] == 0
+    text = run("order", plan_of(game), "extra")[1]["data"]["order"]
+    assert "paths you do not own: `docs/style.md`." in text
+
+
+def test_work_finished_before_anyone_said_it_started_is_never_lost(game):
+    add(game)
+    good_report(game)
+    put(plan_of(game), "extra", "todo")
+    report, kept = (game / ".forjia/reports" / p for p in ("extra.json", "previous/extra.json"))
+    written = report.read_bytes()
+    code, out = run("set", plan_of(game), "extra", "doing")
+    assert code == 0 and "no judge has read" in " ".join(out["warnings"]), out
+    assert not report.exists() and kept.read_bytes() == written
+    kept.replace(report)  # as the hint says
+    assert run("set", plan_of(game), "extra", "review")[0] == 0
+    # a report a judge has read is kept too, with nothing to say about it
+    assert run("set", plan_of(game), "extra", "todo", "--note", "too loud")[0] == 0
+    code, out = run("set", plan_of(game), "extra", "doing")
+    assert code == 0 and out["warnings"] == [] and kept.read_bytes() == written
+
+
+# ---------------------------------------------------------------- an early start
+
+
+def joining(game):
+    """A task that joins the work of `extra`, which is in review."""
+    add(game)
+    row = {"id": "joined", "phase": "design", "role": "programmer", "title": "Joined",
+           "owns": ["joined/"], "accept": ["a capture"], "depends": ["extra"]}
+    assert run("add", plan_of(game), "--task", json.dumps(row))[0] == 0
+    return plan_of(game)
+
+
+def test_a_task_starts_early_only_on_work_that_is_with_its_judges(game):
+    plan = joining(game)
+    assert "joined" not in run("next", plan)[1]["data"]["early"]
+    assert run("set", plan, "joined", "doing", "--early")[0] == 2  # extra is still being built
+    good_report(game)
+    assert run("set", plan, "extra", "review")[0] == 0
+    assert "joined" in run("next", plan)[1]["data"]["early"]
+    code, out = run("set", plan, "joined", "doing")
+    assert code == 2 and "--early" in out["summary"]
+    assert run("set", plan, "joined", "todo", "--early")[0] == 2
+    assert run("set", plan, "joined", "doing", "--early")[0] == 0
+    assert task(plan, "joined")["early"] == ["extra"]
+
+
+def test_an_early_task_is_done_only_after_what_it_was_built_on(game):
+    plan = joining(game)
+    good_report(game)
+    assert run("set", plan, "extra", "review")[0] == 0
+    assert run("set", plan, "joined", "doing", "--early")[0] == 0
+    put(plan, "joined", "review")
+    assert verdict(game, "reviewer", {**accept("joined"), "evidence": ["ran it"]}, "joined")[0] == 0
+    code, out = run("set", plan, "joined", "done")
+    assert code == 1 and "until extra finished" in " ".join(out["data"]["problems"])
+    # what it was built on goes back: it is told, and its judges look again
+    assert run("set", plan, "extra", "todo", "--note", "too loud")[0] == 0
+    row = task(plan, "joined")
+    assert "verdicts" not in row and "went back to its worker" in row["notes"][-1]
+    put(plan, "extra", "done")
+    assert "has not judged" in json.dumps(run("set", plan, "joined", "done")[1])
+    assert verdict(game, "reviewer", {**accept("joined"), "evidence": ["ran it"]}, "joined")[0] == 0
+    assert run("set", plan, "joined", "done")[0] == 0
+
+
+def test_nothing_starts_early_past_the_fun_gate_or_for_a_phase_stop():
+    def row(tid, phase, role, status, depends=()):
+        return {"id": tid, "phase": phase, "role": role, "status": status, "owns": [tid + "/"],
+                "depends": list(depends)}
+    gate_row = row("fun", "fun-gate", "qa", "review")
+    built = row("built", "design", "artist", "review")
+    later = row("later", "production", "artist", "todo", ["fun"])
+    stop = row("ask", "design", "orchestrator", "todo", ["built"])
+    fine = row("fine", "design", "artist", "todo", ["built"])
+    assert orchestrate.early({"tasks": [gate_row, built, later, stop, fine]}) == ["fine"]

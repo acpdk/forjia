@@ -49,7 +49,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | What should players feel when they stop playing? | the one or two MDA aesthetics closest to the pitch first, from: Challenge (overcome something hard, like *Celeste*) / Discovery (explore and find secrets, like *Outer Wilds*) / Narrative (a story that moves them) / Expression (build and leave their mark, like *The Sims*) | *Taste.* *Always*, before step 1 |
-| What must this game never become? | never unfair (failure always has a clear cause) / never grindy (no repetition without new choices) / never cluttered (one clear thing to do at a time) | *Taste.* before step 3 |
+| What must this game never become? | two to four risks of this game, drawn from its pitch, genre and the games the person named, each with what it would look like in play; never a stock list | *Taste.* before step 3 |
 | How long is a typical play session? | short bursts of a few minutes / an evening session / long sittings of hours | before step 4, indie scope and above |
 | This feature serves no pillar. What do we do? | cut it (keeps the game focused) / keep it as "could", only if time is left / add a pillar for it (changes what the game is about) | at step 6, when a feature maps to no pillar |
 | Do these pillars and this loop describe your game? | yes, build on them (recommended once the checker passes) / change one pillar / rethink the feeling first | *Always*, at step 8 |
@@ -62,8 +62,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    mechanics; players meet them the other way round, so start where the player ends. See [MDA and
    aesthetics](references/mda-and-aesthetics.md).
 2. **Write the player fantasy** in one sentence in the player's words ("I am a ... who ...").
-3. **Write three pillars.** Ask the "never become" card; it sharpens them. Each is a short name
-   plus one sentence that can reject a feature. Test each pillar: name a plausible feature it would
+3. **Write three pillars.** Ask the "never become" card; it sharpens them. Each is a short name,
+   an id that `docs/mechanics.json` and `docs/core-loop.json` will name, and one sentence that can reject a feature. Test each pillar: name a plausible feature it would
    cut. A pillar that cuts nothing ("fun combat", "great graphics") is a wish; rewrite it.
 4. **Write the core loop** as three to five actions the player repeats every 30 seconds to a few
    minutes; the last action feeds the first. For indie scope and above, ask the session-length
@@ -104,7 +104,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Section complete | `python scripts/check_pillars.py docs/design.md --json` | exit 0: known aesthetics (≤ 3), three pillars, loop ≥ 3 steps, every feature mapped, every pillar served, no placeholders |
+| Section complete | `python scripts/check_pillars.py docs/design.md --json` | exit 0: known aesthetics (≤ 3), three pillars with ids, loop of 3 to 5 steps, every feature mapped, every pillar served, no placeholders |
 | User approved the vision | the user's reply quoted in the game sheet | a yes, or changes applied and re-checked |
 | Loop proven (indie and above, at prototype) | `forjia engine capture` of the loop running and `playtesting` issue log | players repeat the loop unprompted; observations name the target aesthetic |
 

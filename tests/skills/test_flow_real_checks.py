@@ -2,10 +2,13 @@
 depth and delivery stages, and a wow demo with no progression fails depth."""
 
 import json
+from dataclasses import replace
+from pathlib import Path
 
-from delivery_project import make_project
+import pytest
+from delivery_project import DESIGN, make_project, write
 
-from forjia.flow import stages
+from forjia.flow import hooks, stages
 
 
 def every_stage(root):
@@ -56,3 +59,86 @@ def test_a_tech_demo_owes_only_what_it_shows(tmp_path):
         {"deliverable": "tech-demo", "shows": [
             {"id": "water", "what": "waves", "pass": "60 fps"}]}), encoding="utf-8")
     assert every_stage(root)["design"]["state"] == "passed"
+
+
+# ------------------------------------------------------------------ a design older than a rule
+
+
+def task(phase: str, status: str, **more) -> dict:
+    return {"id": f"{phase}-task", "phase": phase, "status": status, "owns": [], **more}
+
+
+@pytest.fixture
+def older_design(tmp_path, monkeypatch) -> Path:
+    """A phone browser game whose design passed before `browser_page`, the narrow reference phone
+    and the states of the completion contract were asked for."""
+    root = tmp_path / "g"
+    plan = json.loads((DESIGN / "platform.json").read_text(encoding="utf-8"))
+    phone = next(p for p in plan["profiles"] if p["device"] == "mobile")
+    phone["resolutions"].remove(phone.pop("browser_page"))
+    phone["reference_screen"] = {"resolution": "1080x2400", "dpi": 400}
+    write(root / "docs/platform.json", {**plan, "profiles": [phone]})
+    asked = {k: phone[k] for k in ("device", "orientation", "resolutions")}
+    write(root / ".forjia/brief.json", {"targets": ["web"], "platform": {"profiles": [asked]}})
+    write(root / "game.yaml", "game:\n  name: Lantern Keeper\n")
+    write(root / "docs/completion.json", {"lose": {"screen": "lost"}})
+    for name, key in (("mechanics", "mechanics"), ("menu-flow", "screens")):
+        write(root / f"docs/{name}.json", {key: [{"id": "one"}]})
+    for name in ("docs/core-loop.json", "docs/style-bible.md"):
+        write(root / name, "{}")
+    write(root / "docs/audio-map.json", {
+        "states": [{"state": kind, "kind": kind, "music": f"{kind}.ogg"}
+                   for kind in ("title", "play", "ending")],
+        "events": [{"event": "jump", "sound": "jump.wav"}]})
+    real, tried = stages.run_script, ("platform-profile", "audio-to-engine")
+    monkeypatch.setattr(stages, "run_script", lambda ctx, skill, name, args:
+                        real(ctx, skill, name, args) if skill in tried else [])
+    monkeypatch.setattr(stages, "STAGES", tuple(
+        replace(s, check=lambda _: []) if s.id in stages.BEFORE_TASKS else s
+        for s in stages.STAGES))
+    return root
+
+
+def write_code(root: Path) -> dict | None:
+    out, _ = hooks.run("claude-code", "PreToolUse", json.dumps(
+        {"cwd": str(root), "tool_name": "Write",
+         "tool_input": {"file_path": str(root / "src/scripts/player.js"), "content": "x"}}))
+    return json.loads(out) if out else None
+
+
+NEWER = ("browser_page", "432 dp wide", "lose.screen")
+
+
+@pytest.mark.parametrize("tasks", [
+    [task("design", "done"), task("production", "todo")],
+    [task("design", "doing"), task("production", "done")]])  # a design task open again
+def test_a_newer_design_rule_never_locks_the_code_of_a_game_being_built(older_design, tasks):
+    write(older_design / ".forjia/plan.json", {"tasks": tasks})
+    assert write_code(older_design) is None
+    result = stages.evaluate(stages.load_context(older_design))
+    row = next(r for r in result["stages"] if r["id"] == "design")
+    assert row["state"] == "passed" and result["current"]["id"] != "design"
+    assert all(any(rule in w for w in result["later"]) for rule in NEWER), result["later"]
+    assert "browser_page" in stages.brief_text(result)
+    # a rule that the design did pass still locks
+    write(older_design / "docs/audio-map.json", {"states": [], "events": []})
+    assert write_code(older_design) is not None
+
+
+def test_code_in_src_says_a_game_is_being_built_and_the_template_does_not(older_design):
+    write(older_design / ".forjia/plan.json", {"tasks": [task("design", "todo")]})
+    write(older_design / "src/main.js", "x")
+    write(older_design / "src/forjia/runtime.js", "x")
+    assert write_code(older_design) is not None
+    write(older_design / "src/scripts/enemy.js", "x")
+    assert write_code(older_design) is None
+
+
+def test_a_new_plan_and_the_delivery_owe_every_design_rule(older_design):
+    write(older_design / ".forjia/plan.json", {"tasks": [task("design", "doing"),
+                                                         task("production", "todo")]})
+    ctx = stages.load_context(older_design)
+    problems = " ".join(stages.check_design(ctx))
+    assert all(rule in problems for rule in NEWER) and not ctx.warnings
+    write(older_design / ".forjia/plan.json", {"tasks": [task("design", "done")]})
+    assert "browser_page" in " ".join(stages.check_delivery(stages.load_context(older_design)))

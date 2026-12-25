@@ -1,9 +1,11 @@
 import json
+from pathlib import Path
 
 from forjia import yamlio
 from forjia.project.game_file import schema
 from forjia.project.schema_check import validate
 
+ROOT = Path(__file__).resolve().parents[1]
 GAME = {
     "game": {"name": "lantern-keeper", "pitch": "A keeper defends the coast from storms.",
              "dims": "3d", "genre": "action-adventure", "scope": "indie",
@@ -78,3 +80,11 @@ def test_init_dry_run_writes_nothing(tmp_path, forjia):
     code, _ = forjia("project", "init", "--answers", answers, "--dir", tmp_path, "--dry-run")
     assert code == 0
     assert not (tmp_path / "game.yaml").exists()
+
+
+def test_the_style_families_are_the_ones_with_a_profile():
+    # nine families had a profile that game.yaml refused
+    profiles = json.loads((ROOT / "skills/art-style-profiles/assets/profiles.json").read_text(
+        encoding="utf-8"))["families"]
+    allowed = schema()["properties"]["game"]["properties"]["style_family"]["enum"]
+    assert sorted(allowed) == sorted(profiles)

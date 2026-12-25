@@ -142,3 +142,15 @@ def test_bad_input(tmp_path):
     data["levels"][1]["intensity"] = 0.3
     data["levels"][1]["id"] = "level-01"
     assert check(tmp_path, data)[0] == 2
+
+
+def test_the_whole_core_is_never_assumed(tmp_path):
+    """A game of one familiar gesture put it in basics, and no level taught what it does."""
+    sheet = tmp_path / "mechanics.json"
+    sheet.write_text(json.dumps({"mechanics": [{"id": "lantern_radius", "core": True}]}),
+                     encoding="utf-8")
+    data = copy.deepcopy(EXAMPLE)
+    data["basics"] = ["lantern_radius"]
+    data["levels"][0]["new"] = []
+    code, result = check(tmp_path, data, "--mechanics", sheet)
+    assert code == 1 and "every core mechanic (lantern_radius) is in 'basics'" in problems(result)

@@ -82,7 +82,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 8. **Drive the HUD from events** (`health_changed`), set the initial value on connect, never poll
    every frame.
 9. **Write the HUD spec** from [the template](assets/hud-spec.csv) to `docs/hud-spec.csv` and run
-   `python scripts/check_hud.py docs/hud-spec.csv --platform console` (and `pc`, `mobile` as targeted).
+   `python scripts/check_hud.py docs/hud-spec.csv --platform console` (and `pc`, `mobile` as targeted)
+   with `--scope` set to the scope of `game.yaml`: text scaling is required from indie up.
 10. **Capture** each screen at 1280×720, 1920×1080, 2560×1080 (ultrawide) and, for mobile, a tall
     phone resolution (`forjia engine capture --resolution WxH`); check for clipping and overlap.
 
@@ -113,10 +114,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Contrast, size, colour, safe area | `python scripts/check_hud.py docs/hud-spec.csv --platform P --json` per target | exit 0 |
+| Contrast, size, colour, safe area | `python scripts/check_hud.py docs/hud-spec.csv --platform P --scope S --json` per target | exit 0 |
 | No clipping across screens | `forjia engine capture --resolution 1280x720`, `1920x1080`, `2560x1080` (+ mobile) | no clipped or overlapping element in any PNG |
 | Navigable without a pointer | automated focus test (`forjia engine test --suite ui`) opening each screen | every screen has a focused control on open and after a modal closes |
-| Text scales | capture at 200 % text scale | nothing clipped or lost |
+| Text scales (indie and up) | capture at 200 % text scale | nothing clipped or lost |
 
 ## Gotchas
 

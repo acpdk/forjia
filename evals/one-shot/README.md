@@ -20,7 +20,7 @@ skills, or `skills` in this repository):
 python <skills>/game-orchestrator/scripts/orchestrate.py check-brief evals/one-shot/jam-3d-web.json
 # Brief passes.
 python <skills>/game-orchestrator/scripts/orchestrate.py init --brief evals/one-shot/jam-3d-web.json --out /tmp/plan.json
-# Plan with 41 tasks across 8 phases written to /tmp/plan.json.
+# Plan with 18 tasks across 8 phases written to /tmp/plan.json.
 python <skills>/game-orchestrator/scripts/orchestrate.py next /tmp/plan.json --max 4
 # 2 task(s) ready to start together.
 ```

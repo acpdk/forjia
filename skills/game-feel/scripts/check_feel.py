@@ -7,7 +7,8 @@ steps (`tick_hz` per second), because a step count is testable and a millisecond
 Checks:
 - input buffer is on, and 4-8 steps at 60 Hz (the same time at other tick rates);
 - coyote time, when present, is 3-8 steps at 60 Hz (common practice);
-- effects run in simulation time; shake slider and reduce-flash options exist;
+- effects run in simulation time; when an event shakes the view (trauma above 0 or a shake
+  channel) the shake slider option is true, and when one flashes the reduce-flash option is;
 - every event has a tier (small, medium, large); hit-stop grows with the tier, small events have
   none and no stop exceeds 150 ms; trauma is within 0..1;
 - medium and large events use two or more channels, one of them not visual (sfx or rumble),
@@ -60,6 +61,25 @@ def window(steps: float, tick: float, bounds: tuple[int, int]) -> tuple[bool, fl
     return low - 0.5 <= ms <= high + 0.5, ms
 
 
+def comfort_problems(spec: dict) -> tuple[list[str], list[str]]:
+    """Problems and warnings: an option is asked for only when an event needs it, and only `true`
+    says the game has it."""
+    options = spec.get("options") or {}
+    uses = {word: [e.get("event", "?") for e in spec["events"]
+                   if any(word in c.lower() for c in e.get("channels", []))
+                   or (word == "shake" and float(e.get("trauma", 0)) > 0)]
+            for word in ("shake", "flash", "zoom")}
+    problems = [f"options.{key} is not true, but {', '.join(uses[word])} "
+                f"{'shakes the view' if word == 'shake' else 'flashes'}: the game needs a {label}"
+                for word, key, label in (("shake", "shake_slider", "screen-shake slider 0-1"),
+                                         ("flash", "reduce_flash", "reduce-flashing option"))
+                if uses[word] and options.get(key) is not True]
+    moves = uses["shake"] + uses["zoom"]
+    warnings = [f"no reduce-camera-motion option, but {', '.join(dict.fromkeys(moves))} moves the "
+                "camera"] if moves and options.get("reduce_motion") is not True else []
+    return problems, warnings
+
+
 def check(spec: dict) -> tuple[list[str], list[str], dict]:
     problems, warnings = [], []
     tick = float(spec.get("tick_hz", 60))
@@ -81,13 +101,9 @@ def check(spec: dict) -> tuple[list[str], list[str], dict]:
     if spec.get("effects_time") != "simulation":
         problems.append("effects_time must be 'simulation': count effect durations in fixed "
                         "steps, not wall-clock timers or scaled delta")
-    options = spec.get("options") or {}
-    for key, label in (("shake_slider", "screen-shake slider 0-1"),
-                       ("reduce_flash", "reduce-flashing option")):
-        if not options.get(key):
-            problems.append(f"missing {label}")
-    if not options.get("reduce_motion"):
-        warnings.append("no reduce-camera-motion option")
+    missing, no_motion = comfort_problems(spec)
+    problems += missing
+    warnings += no_motion
 
     by_tier: dict[str, list[float]] = {t: [] for t in TIERS}
     rows = []
@@ -107,7 +123,7 @@ def check(spec: dict) -> tuple[list[str], list[str], dict]:
             warnings.append(f"{name}: small events usually have no hit-stop")
         if not 0 <= trauma <= 1:
             problems.append(f"{name}: trauma {trauma:g} is outside 0..1")
-        else:
+        elif trauma:  # an event that does not shake the view is a choice, not a fault
             low, high = TRAUMA[tier]
             if not low <= trauma <= high:
                 warnings.append(f"{name}: trauma {trauma:g} is outside the {tier} range "

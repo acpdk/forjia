@@ -105,7 +105,9 @@ def test_a_genre_with_no_list_names_its_own_pieces(root):
     write(root / ".forjia/brief.json", {"deliverable": "full-game", "genre": "gardening poem",
                                         "scope": "jam"})
     contract(root)
-    assert any("write your own" in p for p in problems("plan", root))
+    assert any("research it" in p and "at least 2" in p for p in problems("plan", root))
+    code, out = check("pieces", "gardening poem")
+    assert code == 0 and "Not a failure" in out["summary"] and "'from'" in out["summary"]
     own = [{"id": f"p{i}", "how": "x", "from": "A Short Hike"} for i in range(2)]
     contract(root, pieces=own)
     assert problems("plan", root) == []

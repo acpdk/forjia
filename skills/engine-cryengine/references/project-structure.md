@@ -43,7 +43,8 @@ There is no CRYENGINE template in `env/`; build one from the common file:
 *.xml text
 ```
 
-3. `.gitignore` (common practice): `bin/`, `Solutions/`, `user/`, `*.log`, `.vs/`, `.forjia/`.
+3. `.gitignore` (common practice): `bin/`, `Solutions/`, `user/`, `*.log`, `.vs/`, and
+   `env/gitignore/common.gitignore`.
 4. Lock levels before editing: `git lfs lock Assets/Levels/<Name>/<Name>.cry` (unverified file
    name; lock the level's binary files whatever their extension).
 5. One person per level at a time; binary levels cannot be merged.

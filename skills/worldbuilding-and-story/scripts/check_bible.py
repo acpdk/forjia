@@ -3,6 +3,7 @@
 
 Reads a Markdown story bible written from assets/story-bible.md. Checks:
 - every section the scope requires exists as a `## Heading` and has content;
+- `## Story in plain words` tells the story in 3 to 10 sentences;
 - no TODO, TBD or `<placeholder>` text is left in a required section (HTML comments are
   ignored, so template hints can stay);
 - the `## Ludonarrative map` table has at least one row per theme listed under `## Theme`
@@ -26,15 +27,18 @@ from pathlib import Path
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
+PLAIN = "Story in plain words"
+PLAIN_SENTENCES = (3, 10)  # what a friend would listen to; common practice
+SENTENCE_END = re.compile(r"[.!?…。！？]+(?=\s|$)|[。！？]")
 SECTIONS = {
-    "jam": ["Premise", "Theme", "Ludonarrative map"],
-    "indie": ["Premise", "Theme", "Ludonarrative map", "Protagonist", "World rules",
+    "jam": ["Premise", PLAIN, "Theme", "Ludonarrative map"],
+    "indie": ["Premise", PLAIN, "Theme", "Ludonarrative map", "Protagonist", "World rules",
               "Structure", "Characters"],
-    "aa": ["Premise", "Theme", "Ludonarrative map", "Protagonist", "World rules", "Structure",
-           "Characters", "Factions", "Locations", "Timeline", "Tone and style"],
-    "aaa": ["Premise", "Theme", "Ludonarrative map", "Protagonist", "World rules", "Structure",
-            "Characters", "Factions", "Locations", "Timeline", "Tone and style", "Glossary",
-            "Canon rules", "Continuity log"],
+    "aa": ["Premise", PLAIN, "Theme", "Ludonarrative map", "Protagonist", "World rules",
+           "Structure", "Characters", "Factions", "Locations", "Timeline", "Tone and style"],
+    "aaa": ["Premise", PLAIN, "Theme", "Ludonarrative map", "Protagonist", "World rules",
+            "Structure", "Characters", "Factions", "Locations", "Timeline", "Tone and style",
+            "Glossary", "Canon rules", "Continuity log"],
 }
 PLACEHOLDER_RE = re.compile(r"\bTODO\b|\bTBD\b|<[^>\n]+>")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
@@ -91,6 +95,11 @@ def analyse(text: str, scope: str) -> tuple[list[str], dict]:
             problems.append(f"section '{required}' is empty")
         elif PLACEHOLDER_RE.search(body):
             problems.append(f"section '{required}' still has TODO/TBD/<placeholder> text")
+        elif required == PLAIN:
+            count = len(SENTENCE_END.findall(body))
+            if not PLAIN_SENTENCES[0] <= count <= PLAIN_SENTENCES[1]:
+                problems.append(f"section '{PLAIN}' has {count} sentence(s); tell the story in "
+                                f"{PLAIN_SENTENCES[0]} to {PLAIN_SENTENCES[1]} plain ones")
     themes = [line.strip()[2:].strip() for line in sections.get(lower.get("theme", ""), "")
               .splitlines() if line.strip().startswith(("- ", "* "))]
     rows = table_rows(sections.get(lower.get("ludonarrative map", ""), ""))

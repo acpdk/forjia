@@ -11,5 +11,6 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
 - Electron `protocol.handle` and `registerSchemesAsPrivileged`: https://www.electronjs.org/docs/latest/api/protocol
 - electron-builder configuration: https://www.electron.build/
 - Capacitor: https://capacitorjs.com/docs
+- Ogg in Safari since iOS 18.4: https://developer.apple.com/documentation/safari-release-notes/safari-18_4-release-notes
 - Last verified 2026-12-18; the renderer, Electron and Capacitor parts on 2026-12-22 (npm packages three
   0.187.0, electron 45.8.2, electron-builder 26.18.0, @capacitor/cli 9.2.0).

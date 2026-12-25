@@ -6,6 +6,8 @@ Palette file (JSON):
     {"colors": [{"name": "player", "hex": "#E8B04A", "role": "gameplay"}, ...]}
 Roles: background, base, gameplay, accent, ui-text. Gameplay, accent and ui-text colours are
 "key" colours: the player has to tell them apart and see them against every background.
+A limited-ink palette prints its text with an ink the game already uses: give that ui-text colour
+"shares": "<name of the gameplay or accent colour>", and the two are not compared.
 
 Checks on the palette (all thresholds are common practice starting points, tune per style):
 - value range: the lightest and darkest colours differ by at least --min-value-range L*;
@@ -205,8 +207,16 @@ def load_palette(path: Path) -> list[dict]:
         if role not in ROLES:
             raise InputError(f"colour {index + 1}: role must be one of {', '.join(sorted(ROLES))}")
         rgb = parse_hex(str(item["hex"]))
+        shares = item.get("shares")
+        if shares is not None and role != "ui-text":
+            raise InputError(f"colour {index + 1}: only a ui-text colour may have 'shares'")
         out.append({"name": str(item.get("name", item["hex"])), "hex": str(item["hex"]).upper(),
-                    "role": role, "rgb": rgb, "lab": rgb_to_lab(rgb)})
+                    "role": role, "shares": shares, "rgb": rgb, "lab": rgb_to_lab(rgb)})
+    inks = {c["name"] for c in out if c["role"] in KEY_ROLES - {"ui-text"}}
+    for color in out:
+        if color["shares"] is not None and color["shares"] not in inks:
+            raise InputError(f"{color['name']}: 'shares' must name a gameplay or accent colour; "
+                             f"got {color['shares']!r}")
     return out
 
 
@@ -228,6 +238,8 @@ def check_palette(colors: list[dict], args: argparse.Namespace) -> tuple[dict, l
                                 "grayscale")
     worst = {}
     for a, b in combinations(keys, 2):
+        if a["name"] == b["shares"] or b["name"] == a["shares"]:
+            continue
         normal = delta_e(a["lab"], b["lab"])
         if normal < args.min_delta_e:
             problems.append(f"{a['name']} vs {b['name']}: delta E {normal:.1f} (min "

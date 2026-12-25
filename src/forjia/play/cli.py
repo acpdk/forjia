@@ -63,9 +63,12 @@ def register(sub) -> None:
     parser.add_argument("--build", help="player build to run (Unity, Unreal), built web folder, "
                         "or another Godot binary")
     parser.add_argument("--render", action="store_true",
-                        help="render (captures, video); default runs without rendering")
+                        help="draw every frame. A browser game saves its captures without it; "
+                             "the other engines need it for them. Without a graphics card it takes "
+                             "many times longer")
     parser.add_argument("--record", action="store_true",
-                        help="also record a video (Godot Movie Maker with --render, web)")
+                        help="also record a video (Godot Movie Maker with --render, web) and the "
+                             "sound the player hears (in the video; web: sound-1.webm)")
     parser.add_argument("--pending", action="store_true",
                         help="skip the routes whose newest run in --out passed")
     parser.add_argument("--jobs", type=int, help="runs at the same time (default: half the "

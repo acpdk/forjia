@@ -10,7 +10,7 @@ Contents: grammar, prefixes, texture suffixes, audio, per-engine case, examples.
 - `BaseName`: what it is, in PascalCase English (`Lantern`, `HeroKnight`, `CaveWall`).
 - `Descriptor`: the map or role (`BaseColor`, `Normal`, `Idle`, `Footstep`).
 - `Variant`: `01`, `02` or `A`, `B` for alternatives, never versions or dates.
-- ASCII letters, digits and underscores only. No spaces, no hyphens inside names.
+- ASCII letters, digits and underscores only. No spaces, no hyphens inside names, on the web too.
 - **Godot**: the same words in lowercase snake_case (`t_lantern_basecolor.png`), because the
   Godot style guide asks for snake_case file names and exported packs are case-sensitive.
 
@@ -50,7 +50,8 @@ Some teams use `A_` for animation sequences (community style guides). ForjIA use
 an existing project keeps its own choice, recorded in the game sheet.
 
 Engine-native scenes and scripts follow the engine's code style instead of prefixes:
-Godot `player.tscn`, `player.gd`; Unity `Player.prefab`, `Player.cs`.
+Godot `player.tscn`, `player.gd`; Unity `Player.prefab`, `Player.cs`; three.js `level-01.json`,
+`player.js`.
 
 ## Texture suffixes
 
@@ -73,3 +74,4 @@ Godot `player.tscn`, `player.gd`; Unity `Player.prefab`, `Player.cs`.
 | Unreal | `SM_Lantern_01.glb`, `T_Lantern_BaseColor.png`, `T_Lantern_ORM.png`, `SFX_Lantern_Ignite_01.wav` |
 | Unity | `SM_Lantern_01.glb`, `T_Lantern_MaskMap.png` (HDRP), `MUS_Level01_Night.ogg` |
 | Godot | `sm_lantern_01.glb`, `t_lantern_basecolor.png`, `t_lantern_orm.png`, `sfx_lantern_ignite_01.wav` |
+| three.js | `SM_Crate_01.glb`, `T_Crate_BaseColor.png`, `SPR_Crate_Open.png`, `MUS_Title.ogg` |

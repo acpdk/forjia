@@ -50,6 +50,7 @@ Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard librar
 from __future__ import annotations
 
 import argparse
+import hashlib
 import itertools
 import json
 import re
@@ -415,7 +416,7 @@ def play(args) -> tuple[bool, str, dict, list[str]]:
     data = {"measures": measures, "spike_rooms": spikes, "failed_rules": failed,
             "problems": problems}
     if args.out:
-        write_review(Path(args.out), args.logs, measures, failed)
+        write_review(Path(args.out), args.logs, sorted(runs.values(), key=repr), measures, failed)
         data["review"] = args.out
     ok = not problems
     summary = (f"{len(runs)} run(s) meet every play rule" if ok
@@ -502,19 +503,23 @@ def depth(args) -> tuple[bool, str, dict, list[str]]:
     return ok, summary, {**data, "problems": problems}, []
 
 
-def write_review(out: Path, logs: list[str], measures: dict, failed: list[str]) -> None:
+def write_review(out: Path, logs: list[str], runs: list[list[dict]], measures: dict,
+                 failed: list[str]) -> None:
     old = {}
     if out.is_file():
         try:
             old = json.loads(out.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, UnicodeDecodeError):
             old = {}
-    old = old if isinstance(old, dict) else {}
+    # A score belongs to the play it judged: another play starts with no scores and no reviewer.
+    played = hashlib.sha256(json.dumps(runs, sort_keys=True).encode()).hexdigest()
+    old = old if isinstance(old, dict) and old.get("play_sha256") == played else {}
     old_scores = old.get("scores") if isinstance(old.get("scores"), dict) else {}
     blank = {"score": None, "evidence": "", "gap": "", "lessons": []}
     scores = {d: old_scores[d] if isinstance(old_scores.get(d), dict) else dict(blank)
               for d in DIMENSIONS}
     review = {"reviewer": old.get("reviewer", ""), "logs": [str(p) for p in logs],
+              "play_sha256": played,
               "measures": measures, "failed_rules": failed, "caps": caps_for(failed),
               "scores": scores}
     out.parent.mkdir(parents=True, exist_ok=True)

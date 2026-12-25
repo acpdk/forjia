@@ -15,9 +15,9 @@ GOOD = """# Design: lantern keeper
 - Discovery: the coast hides memories
 
 ## Pillars
-1. **Light is life** — every action spends or earns light
-2. **The sea remembers** — places tell what happened
-3. **One more night** — a night is short and ends on a hook
+1. **Light is life** (`light`) — every action spends or earns light
+2. **The sea remembers** (`memory`) — places tell what happened
+3. **One more night** (`night`) — a night is short and ends on a hook
 
 ## Core loop
 1. Explore the coast by day
@@ -28,7 +28,7 @@ GOOD = """# Design: lantern keeper
 | Feature | Pillars | Priority |
 |---|---|---|
 | Lantern fuel | 1 | must |
-| Memory shards | 2 | must |
+| Memory shards | `memory` | must |
 | Night timer | 3, 1 | must |
 | Fishing | | cut |
 """
@@ -70,3 +70,24 @@ def test_template_is_not_filled():
 
 def test_bad_input(tmp_path):
     assert run(tmp_path / "missing.md")[0] == 2
+
+
+def problems_of(tmp_path, text):
+    path = tmp_path / "design.md"
+    path.write_text(text, encoding="utf-8")
+    return "\n".join(json.loads(run(path, "--json")[1])["data"]["problems"])
+
+
+def test_the_core_loop_has_three_to_five_steps_of_its_own(tmp_path):
+    last = "3. Defend the light at night\n"
+    notes = last + "   - a detail of the step\n\n### Session\n- one\n- two\n- three\n"
+    assert problems_of(tmp_path, GOOD.replace(last, notes)) == ""
+    assert "core loop has 2 steps" in problems_of(tmp_path, GOOD.replace(last, "### More\n- a\n"))
+    many = last + "4. d\n5. e\n6. f\n"
+    assert "core loop has 6 steps" in problems_of(tmp_path, GOOD.replace(last, many))
+
+
+def test_every_pillar_has_its_own_id(tmp_path):
+    assert "'Light is life' needs an id" in problems_of(tmp_path, GOOD.replace(" (`light`)", ""))
+    assert "id 'memory' is used twice" in problems_of(tmp_path,
+                                                      GOOD.replace("(`light`)", "(`memory`)"))

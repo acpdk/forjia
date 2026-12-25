@@ -19,6 +19,10 @@ ESCALATION = {"max": ("strongest", "xhigh"), "balanced": ("strongest", "xhigh"),
 ROLES_FILE = Path(__file__).resolve().parents[1] / "references" / "roles.md"
 HOST_COLUMNS = {"claude-code": "claude code", "codex": "codex", "gemini-cli": "gemini cli"}
 EFFORT_ORDER = ("low", "medium", "high", "xhigh", "max")
+# A line nobody understands is written, and passed, by a weak model: what characters say never runs
+# below this, whatever the budget gives the role (Models in roles.md).
+TEXT_SKILLS = {"dialogue-writing", "cutscene-script"}
+TEXT_FLOOR = "strong"
 HOST_EFFORTS = {"claude-code": EFFORT_ORDER, "codex": EFFORT_ORDER[:4], "gemini-cli": ()}
 
 
@@ -68,6 +72,10 @@ def role_models(plan: dict, host: str | None = None) -> dict:
             "roles": roles, "last_round": last}
 
 
+def writes_text(task: dict) -> bool:
+    return bool(TEXT_SKILLS & set(task.get("skills", [])))
+
+
 # ---------------------------------------------------------------- guide
 
 GUIDES = ("open", "standard", "closed")  # freest first
@@ -87,6 +95,8 @@ def guide_of(plan: dict, task: dict, host: str | None = None,
         last = task["attempts"] and task["attempts"] >= models["max_attempts"] - 1
         row = models["last_round"] if last else models["roles"].get(task["role"], {})
         tier = row.get("tier")
+        if tier and writes_text(task):
+            tier = min(tier, TEXT_FLOOR, key=list(TIER_GUIDE).index)
     if tier is None:
         return "standard", "the model's tier is not known"
     level = GUIDES.index(TIER_GUIDE[tier])

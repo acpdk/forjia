@@ -17,18 +17,21 @@ from pathlib import Path
 
 from forjia.engines.godot.common import GD_DIR
 from forjia.engines.godot.runtime import _display_prefix
+from forjia.env.browser import downloaded_chromium
 from forjia.envelope import BadInput, Envelope, ToolMissing, checked, ok
-from forjia.lean.logdigest import digest_lines
+from forjia.lean.logdigest import digest_lines, severity
 from forjia.locations import STATE_DIR_NAME, find_project
 from forjia.play import route as routes
 from forjia.play.brain import Bot
 from forjia.play.check import PROVING
+from forjia.play.screen import screen_of
 from forjia.play.session import BridgeError, Session
 from forjia.proc import which
 from forjia.project.game_file import load_game_or_empty
 
 HERE = Path(__file__).resolve().parent
 ENGINES = ("godot", "threejs", "web", "unity", "unreal")
+BROWSER = ("threejs", "web")
 EXIT_GRACE_S = 30
 
 
@@ -60,12 +63,19 @@ def web_command(project: Path, route: dict, address: str, render: bool, record: 
     args = [node, str(HERE / "bridges" / "web_bridge.mjs"), "--project", str(project),
             "--start", route["start"], "--address", address, "--fps", str(route["fps"]),
             "--pace", "real" if route.get("sound") or record else "fast",
-            "--draw", "yes" if render or record else "no"]
+            "--draw", "yes" if render or record else "no",
+            "--screen", json.dumps(screen_of(route, project))]
     dist = build or (str(project / "dist") if (project / "dist").is_dir() else None)
+    if not dist and not route["start"].startswith(("http://", "https://")):
+        raise BadInput(f"The route starts at '{route['start']}', a page of the built game, and "
+                       "there is no dist/ folder. Run `forjia engine build` first, or pass --build "
+                       "with the folder of another build.")
     if dist:
         args += ["--dist", dist]
     if record:
         args += ["--video", str(record.parent)]
+    if other := downloaded_chromium():
+        args += ["--chromium", other]
     return args
 
 
@@ -128,7 +138,25 @@ def _missing_controls(route: dict, hello: dict) -> list[str]:
     if not isinstance(known, list) or not known:
         return []
     return sorted(n for n in routes.control_names(route["controls"])
-                  if n not in known and not n.startswith("/"))
+                  if n not in known and not n.startswith(("/", routes.TOUCH, routes.PHONE)))
+
+
+def _screen(name: str, root: Path, route: dict) -> dict | None:
+    """The screen of a browser game. The other bridges have no touch and choose no screen yet."""
+    names = routes.control_names(route["controls"])
+    if name in BROWSER:
+        screen = screen_of(route, root)
+        if routes.BACK in names and not screen["touch"]:
+            raise BadInput(f"Only a mobile profile has {routes.BACK}; this route plays on "
+                           f"'{screen['profile']}'.")
+        return screen
+    asked = [f"'{key}'" for key in ("profile", "resolution") if key in route]
+    asked += [f"control '{c}'" for c in sorted(names)
+              if c.startswith((routes.TOUCH, routes.PHONE))]
+    if asked:
+        raise BadInput(f"Only browser games take {', '.join(asked)} in a route; this game runs "
+                       f"in {name}.")
+    return None
 
 
 def play(route_path: str, engine: str | None = None, project: str | None = None,
@@ -142,6 +170,7 @@ def play_route(route: dict, engine: str | None = None, project: str | None = Non
                out: str | None = None, render: bool = False, record: bool = False,
                build: str | None = None, dry_run: bool = False) -> Envelope:
     name, root = engine_and_project(engine, project)
+    screen = _screen(name, root, route)
     folder = _out_dir(out, route)
     recording = (folder / "replay") if record else None
     if dry_run:
@@ -154,8 +183,12 @@ def play_route(route: dict, engine: str | None = None, project: str | None = Non
         # The page waits for something only real time brings: the fast clock may be the fault.
         result, _ = _launch(name, root, {**route, "sound": True}, folder, render, recording,
                             build)
-        result["replayed"] = "in real time: the page waits for a CSS animation or a media file"
-    return _finish(result, folder, folder / "engine.log")
+        why = "the page waits for a CSS animation or a media file"
+        result["replayed"] = f"in real time: {why}"
+        result.setdefault("clock", {})["why"] = why
+    if screen:
+        result["screen"] = screen
+    return _finish(result, folder, folder / "engine.log", route.get("expected_errors", []))
 
 
 def _launch(name: str, root: Path, route: dict, folder: Path, render: bool,
@@ -180,7 +213,39 @@ def _launch(name: str, root: Path, route: dict, folder: Path, render: bool,
                     process.wait()
     finally:
         session.close(quit_game=False)
+    if session.hello:
+        result["clock"] = _clock(session, route, result.get("seconds"))
+    if recording and (sounds := sorted(folder.glob("sound-*.webm"))):
+        result["sound_files"] = [str(p) for p in sounds]
     return result, session.real_waits
+
+
+def _clock(session: Session, route: dict, played_s: float | None) -> dict:
+    """Which clock the game ran on and why: real time only when something asks for it."""
+    pace = "lockstep" if session.hello.get("lockstep", True) else session.hello.get("pace")
+    if pace != "real":
+        return {"pace": pace, "why": "every tick has its exact length"}
+    clock = {"pace": pace, "why": "the run is recorded as video"}
+    if route["sound"]:
+        clock["why"] = "the route measures the sound"
+        if route["level"] == routes.GAME_LEVEL:
+            clock["why"] += ", the default of a route whose level is 'game'"
+    if played_s:
+        clock["real_s_per_game_s"] = round(session.wall_s / played_s, 2)
+    return clock
+
+
+def _real_time_hint(result: dict) -> str:
+    """Why a hold or a drag may have missed: in real time a slow machine makes each tick longer
+    than the route says."""
+    clock = result.get("clock") or {}
+    if clock.get("pace") != "real" or result.get("outcome") not in ("stuck", "timeout"):
+        return ""
+    hint = (f"; it played in real time ({clock['why']}) and each planned second took "
+            f"{clock.get('real_s_per_game_s', 1)} s, so a timed hold or drag is not exact")
+    return hint if "replayed" in result else \
+        hint + ': "sound": false in the route plays it on an exact clock, and another route can ' \
+               "measure the sound"
 
 
 def _play(session: Session, process, route: dict, folder: Path) -> dict:
@@ -207,20 +272,40 @@ def _error(reason: str):
     return Outcome("error", reason)
 
 
-def _finish(result: dict, folder: Path, log_path: Path) -> Envelope:
+def _without(lines, expected: list[str], came: set[str]):
+    """The log with the errors a test case expects left blank; `came` gets the ones it had."""
+    for line in lines:
+        hit = [text for text in expected if text in line and severity(line) == "error"]
+        came.update(hit)
+        yield "\n" if hit else line
+
+
+def _finish(result: dict, folder: Path, log_path: Path, expected: list[str]) -> Envelope:
     groups: dict = {}
+    came: set[str] = set()
     with log_path.open(encoding="utf-8", errors="replace") as handle:
-        digest_lines(handle, log_path.name, groups)
+        digest_lines(_without(handle, expected, came), log_path.name, groups)
     errors = [g for g in groups.values() if g["severity"] == "error"]
     result["log"] = str(log_path)
+    if hint := _real_time_hint(result):
+        result["reason"] += hint
     result["log_errors"] = [f"{g['count']}x {g['sample']}" for g in errors[:5]]
     if errors and result.get("passed"):
         result["passed"] = False
         result["reason"] += f"; the engine logged {len(errors)} distinct errors"
+    if expected:
+        result["expected_errors"] = sorted(came)
+        never = [text for text in expected if text not in came]
+        if never and result.get("passed"):
+            result["passed"] = False
+            result["reason"] += "; the failure this case is about never happened: its log has no " \
+                                f"'{never[0]}'"
     (folder / "result.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
     problems = [] if result.get("passed") else [_explain(result)]
+    clock = result.get("clock") or {}
+    slow = f" Played in real time: {clock['why']}." if clock.get("pace") == "real" else ""
     return checked(problems, f"The bot finished {result['level']} in {result.get('seconds')} s "
-                   "without cheats or errors.", _explain(result),
+                   f"without cheats or errors.{slow}", _explain(result),
                    {**result, "result": str(folder / "result.json")},
                    next=None if result.get("passed") else
                    "Open data.captures (the _failure capture) and data.events at the end.")

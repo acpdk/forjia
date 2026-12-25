@@ -154,7 +154,7 @@ def test_summarizer_measures_pass_the_gate_checker(tmp_path):
                    success_at=15, policy="greedy") for i in range(30)]
     runs += [events(f"q{i}", "win" if i % 3 == 0 else "lose", ["jump", "dash", "lamp"],
                     success_at=15, policy="random") for i in range(30)]
-    runs += [events(f"s{i}", "lose", ["jump"], policy="single") for i in range(4)]
+    runs += [events(f"s{i}", "lose", ["jump"], policy="single") for i in range(10)]
     logs.write_text("\n".join(runs), encoding="utf-8")
     measures = json.loads(run(SUMMARY, logs, "--json")[1])["data"]["measures"]
     gate = copy.deepcopy(EXAMPLE)
@@ -188,20 +188,21 @@ def test_summarizer_measures_depth_by_policy(tmp_path):
                    choices=["long"]) for i in range(10)]
     runs += [events(f"r{i}", "win" if i < 3 else "lose", ["jump", "dash"], policy="random",
                     choices=["long", "bright"]) for i in range(10)]
-    runs += [events("s1", "win", ["jump"], policy="single"),
-             events("s2", "lose", ["dash"], policy="single")]
+    runs += [events(f"s{i}", "win" if i < 10 else "lose", ["jump" if i < 10 else "dash"],
+                    policy="single") for i in range(20)]
     logs.write_text("\n".join(runs), encoding="utf-8")
     data = json.loads(run(SUMMARY, logs, "--json")[1])["data"]
     measures = data["measures"]
     assert measures["bot_runs"] == 20  # single runs probe, they are not players
     assert measures["completion_rate"] == 0.55
     assert measures["skill_gap"] == 0.5
-    assert measures["single_action_win_rate"] == 0.5
+    assert measures["single_action_win_rate"] == 1.0  # jump always won, dash never did
     # 30 picks: long 20 (0.667), bright 10 (0.333), steady 0 (offered, never taken)
     assert measures["unbalanced_choices"] == 1
     assert data["choices"] == [{"group": "wick", "option": "steady", "share": 0.0,
-                                "problem": "ignored"}]
-    assert data["policies"] == {"greedy": 10, "random": 10, "single": 2}
+                                "problem": "ignored",
+                                "share_by_policy": {"greedy": 0.0, "random": 0.0}}]
+    assert data["policies"] == {"greedy": 10, "random": 10, "single": 20}
 
 
 def test_summarizer_rejects_bad_policies_and_choices(tmp_path):
@@ -225,3 +226,86 @@ def test_bot_pass_needs_the_depth_measures(tmp_path):
     code, result = check(tmp_path, gate)
     assert code == 1
     assert "skill_gap, single_action_win_rate" in "\n".join(result["data"]["problems"])
+
+
+def test_the_events_of_other_tools_are_counted_and_not_called_problems(tmp_path):
+    lines = [{"event": "run_start", "policy": "explore"}, {"event": "calibrated"},
+             {"event": "step"}, {"event": "step"}, {"event": "state"}, {"event": "audio"},
+             {"event": "run_end", "result": "win"}]
+    log = tmp_path / "log.jsonl"
+    log.write_text("\n".join(json.dumps({"run": "r", "t": 1, **e}) for e in lines),
+                   encoding="utf-8")
+    code, out = run(SUMMARY, log, "--json")
+    data = json.loads(out)["data"]
+    assert code == 0 and data["problems"] == []
+    assert data["other_events"] == {"audio": 1, "calibrated": 1, "state": 1, "step": 2}
+    log.write_text(log.read_text(encoding="utf-8") + '\n{"run": "r", "t": 1}', encoding="utf-8")
+    assert "needs 'run' and 'event'" in json.loads(run(SUMMARY, log, "--json")[1])["data"][
+        "problems"][0]
+
+
+def test_one_action_that_wins_is_not_hidden_by_those_that_never_do(tmp_path):
+    logs = tmp_path / "single.jsonl"
+    runs = [events(f"a{i}", "win", ["climb", "jump"], policy="single") for i in range(10)]
+    runs = [r.replace('"policy": "single"', '"policy": "single", "repeats": "jump"') for r in runs]
+    runs += [events(f"b{i}", "lose", [a], policy="single") for i, a in enumerate(
+        ["dash"] * 10 + ["lamp"] * 10)]
+    runs.append(events("g", "win", ["jump", "dash"], policy="greedy"))
+    logs.write_text("\n".join(runs), encoding="utf-8")
+    data = json.loads(run(SUMMARY, logs, "--json")[1])["data"]
+    assert data["single_actions"] == {"dash": 0.0, "jump": 1.0, "lamp": 0.0}
+    assert data["measures"]["single_action_win_rate"] == 1.0
+
+
+def test_one_lucky_win_is_too_few_runs_and_not_a_strategy(tmp_path):
+    logs = tmp_path / "single.jsonl"
+    runs = [events("a", "win", ["jump"], policy="single")]
+    runs += [events(f"b{i}", "lose", ["dash"], policy="single") for i in range(10)]
+    runs.append(events("g", "win", ["jump", "dash"], policy="greedy"))
+    logs.write_text("\n".join(runs), encoding="utf-8")
+    data = json.loads(run(SUMMARY, logs, "--json")[1])["data"]
+    assert data["single_actions"] == {"dash": 0.0, "jump": "too few runs (1 of 10)"}
+    assert "single_action_win_rate" not in data["measures"]  # so the gate cannot pass on it
+    assert "single action jump: too few runs" in data["problems"][0]
+    page = (SUMMARY.parents[1] / "references/bot-fun-gate.md").read_text(encoding="utf-8")
+    assert "at least 10 runs" in page and "at least ten `single` runs" in page
+
+
+@pytest.mark.parametrize("policy", ["rote", "fail-first"])
+def test_an_opening_learned_by_heart_or_a_planned_loss_must_not_pay(tmp_path, policy):
+    logs = tmp_path / "probe.jsonl"
+    runs = [events(f"g{i}", "win" if i < 5 else "lose", ["jump"], policy="greedy")
+            for i in range(10)]
+    runs += [events(f"p{i}", "win" if i < 8 else "lose", ["jump"], policy=policy)
+             for i in range(10)]
+    logs.write_text("\n".join(runs), encoding="utf-8")
+    measures = json.loads(run(SUMMARY, logs, "--json")[1])["data"]["measures"]
+    assert measures["bot_runs"] == 10 and measures["exploit_gain"] == 0.3
+    gate = copy.deepcopy(EXAMPLE)
+    gate["rounds"][-1]["measures"]["exploit_gain"] = 0.3
+    code, result = check(tmp_path, gate)
+    assert code == 1 and "exploit_gain from -1.0 to 0.05" in "\n".join(result["data"]["problems"])
+    del gate["rounds"][-1]["measures"]["exploit_gain"]
+    assert any("no exploit_gain" in w for w in check(tmp_path, gate)[1]["warnings"])
+
+
+def test_a_skill_gap_says_how_its_greedy_bot_chooses(tmp_path):
+    gate = copy.deepcopy(EXAMPLE)
+    gate["rounds"][-1].pop("greedy_rule", None)
+    assert any("greedy_rule" in w for w in check(tmp_path, gate)[1]["warnings"])
+    for row in gate["rounds"]:
+        row["greedy_rule"] = "takes the action that gains most this turn"
+    assert not any("greedy_rule" in w for w in check(tmp_path, gate)[1]["warnings"])
+
+
+def test_a_round_waits_for_its_reviewer_only_while_the_gate_is_open(tmp_path):
+    gate = copy.deepcopy(EXAMPLE)
+    gate["rounds"][-1]["decision"] = "pending"
+    code, result = check(tmp_path, gate)
+    assert code == 1  # a verdict cannot rest on a round nobody decided
+    gate.update(verdict="open", reviewer_confirmed=False)
+    code, result = check(tmp_path, gate)
+    assert code == 0, result
+    assert check(tmp_path, gate, "--require-passed")[0] == 1
+    gate["rounds"][0]["decision"] = "pending"
+    assert check(tmp_path, gate)[0] == 1

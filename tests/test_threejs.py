@@ -5,13 +5,18 @@ skills/engine-threejs) and by the browser driver's own checks, not in the fast s
 """
 
 import json
+import os
 import shutil
 import struct
 import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
-from forjia.engines.threejs import packaging
+from forjia import play as bridges
+from forjia.engines.godot.runtime import blank_check
+from forjia.engines.threejs import backend, packaging
 from forjia.engines.threejs.backend import canonical_binding, write_template
 from forjia.envelope import EXIT_BAD_INPUT, EXIT_TOOL_MISSING, BadInput
 from forjia.proc import ProcResult
@@ -252,7 +257,7 @@ def test_the_runtime_waits_for_an_async_script(game):
     runtime = (game / "src" / "forjia" / "runtime.js").read_text(encoding="utf-8")
     start = runtime.index("async function attachScript")
     attach = runtime[start:runtime.index("\n}\n", start) + 3]
-    code = attach + """
+    code = "const SLOW_MS = 10000;" + attach + """
     const SCRIPTS = { '../scripts/hero.js': async () => ({
       default: async () => ({ update: () => 'moved' }) }) };
     const game = { scripts: [] };
@@ -326,3 +331,217 @@ console.log(freed.join(' '));
 """
     result = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=False)
     assert result.stdout.strip() == "geometry map a b light", result.stderr
+
+
+def test_every_feature_folder_keeps_its_own_scenes_scripts_and_media(game, forjia, tmp_path):
+    # The plan gives core-loop src/scenes/test/ and each level src/levels/level-NN/.
+    def ok(*args):
+        code, envelope = engine(forjia, game, *args)
+        assert code == 0, envelope
+        return envelope["data"]
+    assert ok("scene.create", "--name", "test/greybox")["scene"] == "src/scenes/test/greybox.json"
+    made = ok("scene.create", "--name", "src/levels/level-01/main")
+    assert made == {"scene": "src/levels/level-01/main.json", "name": "levels/level-01/main"}
+    model = make_glb(tmp_path / "SK_Placeholder.glb")
+    asset = ok("asset.import", "--file", model, "--dest", "src/characters")["asset"]
+    ok("scene.add", "--scene", "levels/level-01/main", "--asset", asset)
+    saved = json.loads((game / made["scene"]).read_text(encoding="utf-8"))
+    assert saved["nodes"][-1]["asset"] == "src/characters/SK_Placeholder.glb"
+    (game / "src/core").mkdir()
+    (game / "src/core/tuning.json").write_text('{"speed": 1}', encoding="utf-8")
+    assert ok("project.info")["scenes"] == ["levels/level-01/main", "main", "test/greybox"]
+    for name in ("../main", "src/forjia/main", "a//b"):
+        assert engine(forjia, game, "scene.create", "--name", name)[0] == EXIT_BAD_INPUT
+
+
+@needs_node
+def test_a_script_of_a_feature_folder_is_attached_by_its_path(game, forjia):
+    good = "export default function rules() {\n  return {};\n}\n"
+    code, envelope = engine(forjia, game, "script.add", "--name", "src/levels/level-01/rules",
+                            "--code", good, "--scene", "main")
+    assert code == 0, envelope
+    assert scene(game)["scripts"] == ["levels/level-01/rules"]
+    assert (game / "src/levels/level-01/rules.js").read_text() == good
+    runtime = (game / "src/forjia/runtime.js").read_text(encoding="utf-8")
+    start = runtime.index("function sceneData")
+    finder = runtime[start:runtime.index("\n}\n", start) + 3]
+    code = finder + """
+const SCENES = {'../scenes/a.json': 1, '../b/a.json': 2, '../b/c.json': 3};
+console.log(sceneData('a'), sceneData('b/c'));
+"""
+    done = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=False)
+    assert done.stdout.split() == ["1", "3"], done.stderr
+
+
+@needs_node
+def test_a_portrait_scene_keeps_its_width_on_any_phone(game):
+    # The height was fixed, so a taller phone cut the sides of the scene.
+    runtime = (game / "src/forjia/runtime.js").read_text(encoding="utf-8")
+    start = runtime.index("function resize(")
+    code = runtime[start:runtime.index("\n}\n", start) + 3] + """
+const shown = (view, size, innerWidth, innerHeight) => {
+  globalThis.window = { innerWidth, innerHeight };
+  const camera = { isOrthographicCamera: true, top: size / 2, bottom: -size / 2,
+                   userData: view ? { view } : {}, updateProjectionMatrix() {} };
+  resize({ camera, renderer: { setSize() {} } });
+  return [camera.right - camera.left, camera.top - camera.bottom].map((v) => +v.toFixed(3));
+};
+console.log(JSON.stringify([
+  shown({ width: 9, height: 0 }, 10, 360, 640), shown({ width: 9, height: 0 }, 10, 360, 800),
+  shown({ width: 9, height: 16 }, 16, 360, 800), shown({ width: 9, height: 16 }, 16, 1600, 800),
+  shown(null, 10, 500, 1000)]));
+"""
+    done = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=False)
+    assert json.loads(done.stdout) == [[9, 16], [9, 20], [9, 20], [32, 16], [5, 10]], done.stderr
+
+
+def test_a_new_project_commits_its_plan_and_not_what_a_command_makes_again(game):
+    subprocess.run(["git", "init", "-q"], cwd=game, check=True)
+    kept = [".forjia/plan.json", ".forjia/decisions.json", ".forjia/soul/ideas.json",
+            ".forjia/visual/review.json", ".forjia/reports/core-loop.json"]
+    made = [".forjia/bot-runs/a/result.json", ".forjia/preview/index.html", ".forjia/map.json",
+            ".forjia/visual/level-01/sheet-a.jpg",
+            ".forjia/logs/a.log", ".claude/skills/verify", "node_modules/three/package.json"]
+    done = subprocess.run(["git", "check-ignore", *kept, *made], cwd=game, capture_output=True,
+                          text=True, check=False)
+    assert done.stdout.splitlines() == made
+
+
+def test_a_capture_nobody_could_check_says_so(tmp_path, monkeypatch):
+    monkeypatch.setitem(sys.modules, "PIL", None)
+    blank, warnings = blank_check(tmp_path / "shot.png")
+    assert blank is None and "Pillow is missing" in warnings[0] and "forjia[images]" in warnings[0]
+
+
+@needs_node
+def test_another_chromium_is_used_when_playwright_misses_its_own(tmp_path):
+    launcher = Path(bridges.__file__).parent / "bridges/chromium.mjs"
+    code = f"""
+const {{ launchChromium }} = await import({json.dumps(launcher.as_uri())});
+console.log = () => {{}};
+const playwright = {{ chromium: {{ launch: async ({{ executablePath }}) => {{
+  if (!executablePath) throw new Error("Executable doesn't exist at /own");
+  return executablePath; }} }} }};
+process.stdout.write(await launchChromium(playwright, {{}}, '/other'));
+const say = (error) => process.stdout.write(' ' + error.message);
+await launchChromium(playwright, {{}}, undefined).catch(say);
+process.env.FORJIA_CHROMIUM = '/named';
+process.stdout.write(' ' + await launchChromium(playwright, {{}}, '/other'));
+"""
+    env = {k: v for k, v in os.environ.items() if k != "FORJIA_CHROMIUM"}
+    done = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True,
+                          text=True, check=False, env=env)
+    assert done.stdout == "/other Executable doesn't exist at /own /named", done.stderr
+
+
+@needs_node
+def test_the_code_of_the_game_is_built_into_one_file(game):
+    """The runtime can load every script by name: ungrouped, each was a file and a request."""
+    inside = ["src/scripts/hero.js", "src/core/player.js", "src/forjia-tools/x.js"]
+    outside = ["src/main.js", "src/forjia/runtime.js", "tools/bot/forjia_bot.js",
+               "node_modules/three/src/Three.js", "src/scenes/main.json"]
+    code = """
+const { default: config } = await import(process.argv[1]);
+const { groups } = config.build.rolldownOptions.output.codeSplitting;
+const names = process.argv.slice(2).map((id) => groups.find((g) => g.test(id))?.name ?? null);
+console.log(JSON.stringify(names));
+"""
+    result = subprocess.run(
+        ["node", "--input-type=module", "-e", code, (game / "vite.config.js").as_uri(),
+         *[(game.resolve() / f).as_posix() for f in inside + outside]],
+        capture_output=True, text=True, check=False)
+    assert result.returncode == 0, result.stderr
+    names = json.loads(result.stdout)
+    assert len(set(names[:3])) == 1 and names[0]
+    assert names[3:] == [None] * len(outside)
+
+
+@needs_node
+def test_a_build_holds_only_the_scripts_a_scene_names(game):
+    """A page that shows work in progress was built into the game: its top-level await that never
+    ended left the whole build black, with no error."""
+    for file in ("scripts/hero.js", "core/player.js", "core/greybox.js", "look/preview.js"):
+        out = game / "src" / file
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text("export default () => {};\n", encoding="utf-8")
+    main = scene(game)
+    main["nodes"][0]["script"], main["scripts"] = "hero", ["core/player"]
+    backend.write_json(game / "src/scenes/main.json", main)
+    backend.write_json(game / "src/scenes/test/greybox.json",
+                       {**main, "scripts": ["core/greybox"]})
+    code = """
+const { default: config } = await import(process.argv[1]);
+const [src, ...asked] = process.argv.slice(2);
+const kept = {};
+for (const release of ['', '1']) {
+  process.env.VITE_RELEASE = release;
+  const plugin = config.plugins.find((p) => p.name === 'forjia-only-named');
+  plugin.buildStart();
+  const from = (who) => asked.filter((f) => plugin.resolveId(`../${f}`, `${src}/${who}`) === null);
+  kept[release || 'debug'] = from('forjia/runtime.js');
+  kept.imported = from('core/player.js');
+}
+console.log(JSON.stringify(kept));
+"""
+    asked = ["scripts/hero.js", "core/player.js", "scenes/main.json", "input-map.json",
+             "core/greybox.js", "scenes/test/greybox.json", "look/preview.js"]
+    done = subprocess.run(["node", "--input-type=module", "-e", code,
+                           (game / "vite.config.js").as_uri(), (game / "src").as_posix(), *asked],
+                          capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stderr
+    kept = json.loads(done.stdout)
+    assert kept["debug"] == asked[:6] and kept["1"] == asked[:4]
+    assert kept["imported"] == asked  # what a module of the game imports is always built
+
+
+@needs_node
+def test_a_broken_json_of_the_game_is_named_by_the_build(game):
+    (game / "src/look").mkdir()
+    (game / "src/look/colours.json").write_text('{"sky": }', encoding="utf-8")
+    code = "const { named } = await import(process.argv[1]); named(process.argv[2], false);"
+    done = subprocess.run(["node", "--input-type=module", "-e", code,
+                           (game / "vite.config.js").as_uri(), f"{(game / 'src').as_posix()}/"],
+                          capture_output=True, text=True, check=False)
+    assert done.returncode and "src/look/colours.json is not valid JSON" in done.stderr
+
+
+@needs_node
+def test_a_script_that_never_loads_is_named_in_the_log(game):
+    runtime = (game / "src/forjia/runtime.js").read_text(encoding="utf-8")
+    start = runtime.index("async function attachScript")
+    code = "const SLOW_MS = 20;" + runtime[start:runtime.index("\n}\n", start) + 3] + """
+    const SCRIPTS = { '../scripts/hero.js': () => new Promise(() => {}) };
+    attachScript('hero', {}, { scripts: [] });
+    setTimeout(() => process.exit(0), 200);
+    """
+    result = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=False)
+    assert "Script hero has not loaded" in result.stderr
+
+
+def test_the_tests_of_the_runs_own_folder_are_not_the_games(game):
+    assert "'.forjia/**'" in (game / "vite.config.js").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("configuration, bot_kept, warns", [
+    ("release", True, True), ("release", False, False), ("debug", True, False)])
+def test_a_release_build_says_when_it_still_holds_the_bot(game, forjia, monkeypatch,
+                                                         configuration, bot_kept, warns):
+    vite = game.joinpath(*backend.VITE)
+    vite.parent.mkdir(parents=True)
+    vite.touch()
+    asked = {}
+
+    def fake_vite(args, timeout=0, cwd=None, env=None):
+        asked.update(env or {})
+        out = Path(args[args.index("--outDir") + 1])
+        (out / "assets").mkdir(parents=True)
+        (out / "index.html").touch()
+        (out / "assets/hooks.js").write_text(
+            "window.forjia_bot={}" if bot_kept else "", encoding="utf-8")
+        return ProcResult(args, 0, "", "")
+
+    monkeypatch.setattr(backend, "run", fake_vite)
+    code, envelope = engine(forjia, game, "build", "--configuration", configuration)
+    assert code == 0, envelope
+    assert (asked.get("VITE_RELEASE") == "1") is (configuration == "release")
+    assert any("hooks.js" in w for w in envelope["warnings"]) is warns

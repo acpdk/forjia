@@ -58,8 +58,8 @@ past tense (`health_changed`).
 2. `.gitattributes` = `env/gitattributes/common.gitattributes` followed by
    `env/gitattributes/godot.gitattributes` (`forjia setup apply` writes both). Text formats are
    forced to LF; art, audio, `.scn`, `.res`, `.gltf` and `.svg` go to LFS.
-3. `.gitignore` = `env/gitignore/godot.gitignore`: ignores `.godot/` (import cache), `/android/`
-   (generated build template), `export_credentials.cfg` (keystore passwords), `.mono/`, `.forjia/`.
+3. `.gitignore` = `env/gitignore/common.gitignore` + `godot.gitignore`: ignores `.godot/` (import cache), `/android/`
+   (generated build template), `export_credentials.cfg` (keystore passwords), `.mono/`, what forjia makes again in `.forjia/`.
 4. Commit: `project.godot`, `export_presets.cfg`, all `.tscn .tres .gd .gdshader .import .uid`,
    `addons/`.
 5. Merges: `.tscn` merges as text; conflicts in the same node block are resolved by keeping one

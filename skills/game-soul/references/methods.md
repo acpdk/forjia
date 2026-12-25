@@ -47,16 +47,18 @@ move" (*SUPERHOT*), "the rules are blocks you can push" (*Baba Is You*).
 
 ## Past the five obvious options
 
-For each key decision (premise, protagonist, mechanic, palette, music, title):
+For each key decision (premise, protagonist, mechanic, palette, music, title, and ending when there
+is a story):
 
 1. Write the five options anyone would think of first for this pitch and genre.
 2. Discard all five. They go in `.forjia/soul/obvious.json` under `obvious`.
 3. Ask: what would only this person, with this seed, choose? Write three answers.
 4. Pick the one that best serves the core emotion and the odd rule. Write the `seed_link`.
-5. An agent that did not choose compares the choice with the obvious option closest in meaning
-   (`nearest`). The same idea in other words is not a new one, and counting shared words does not
-   see it.
-6. Check: `check_soul.py obvious`.
+5. An agent that did not choose writes its own five options in a file of its own before it sees the choice or
+   the author's report, then copies them to `fresh`,
+   then compares the choice with the obvious option of either list closest in meaning (`nearest`).
+   The same idea in other words is not a new one, and counting shared words does not see it.
+6. Check: `check_soul.py obvious`; after the judge, with `--judged`.
 
 Use the same habit for every smaller creative choice in a task (a character's name, a sound, a
 prop): name the first idea, then use the second or third.
@@ -67,7 +69,8 @@ Generic: a noun alone ("a sword", "an old man", "a forest"). Specific: the noun 
 or a person did to it, taken from the seed. Rules:
 
 - Every named thing has one concrete, slightly imperfect detail (a repair, a stain, a habit).
-- Every character has a habit, a want and one thing they avoid talking about.
+- Every character has a want the player can name, and something they notice that others do not.
+- Text is specific in what it says, not in how oddly it says it.
 - Leave optional corners: places, lines and objects nobody is forced to find.
 - Intentional imperfection: hand-made lines, uneven timing, a few objects that do nothing.
 
@@ -100,12 +103,18 @@ first level, a busy moment, the ending), one text excerpt and one music clip:
 
 ## The guardian's verdict
 
-The guardian is a fresh agent that did not build the task and changes nothing. It reads the task
+The guardian is a fresh agent that did not build the task and changes nothing of it. On the
+task's first round it writes its own first ideas before it opens anything the worker wrote
+(`.forjia/evidence/<task id>/guardian/blind.md`); a later round reuses that file, because by then
+the notes describe the work. Then it reads the task
 report, the style bible, the brief's soul and the changed files, and answers `accept` or `fix`.
-A task is a `fix` when any of these is true, even if its acceptance checks passed:
+A task is a `fix` when any of these is true of something a player meets, even if its acceptance
+checks passed; a detail only a close look finds is one of the verdict's `notes`:
 
 - `check_soul.py text` finds a cliché in its player-facing text.
-- A creative choice in it is on an obvious list, or is the first thing anyone would do.
+- A creative choice in it is on an obvious list, or is the first thing anyone would do. The wording of
+  a line is not such a choice: plain and correct is never a `fix`.
+- A player who has not read the bible would not understand a text in it.
 - It contradicts the bible's tone, palette, voice or sound.
 - It cannot be explained from the seed in one sentence.
 - A named thing in it has no specific detail.

@@ -19,7 +19,7 @@ whose licence asks for it.
 
 ## When to use
 
-- After the concept milestone, once pillars and scope are known (indie and above).
+- After the concept milestone, once pillars and scope are known.
 - Before each milestone: set targets; at its end: check them.
 - Any asset arrives from outside the project: a download, a store purchase, a commission, a
   generative AI tool.
@@ -94,19 +94,21 @@ bot run stands in for the person.
 
 | Scope | What changes |
 |---|---|
-| jam | No list; a credits text file with every external asset's licence and author (jams often require it). |
+| jam | One-shot or phased run: the same list, since later tasks read it. By hand: a credits text file with every external asset's licence and author is enough (jams often require it). |
 | indie | Full list; licences checked at every addition; milestone review from vertical slice on. |
 | aa | As indie, plus owners per asset, per-discipline sub-lists, cost per asset type tracked for estimates, outsourcing briefs generated from rows. |
 | aaa | As aa, plus a production tracker fed from the CSV (or replacing it with the same fields), legal review of every licence class, approval states per discipline lead. |
 
 ## Review gate
 
-| Check | Command | Pass |
-|---|---|---|
-| List valid, licences complete | `python scripts/check_asset_list.py docs/assets.csv --commercial` | exit 0 |
-| Credits complete | same with `--notices THIRD_PARTY_NOTICES.md` | exit 0 |
-| Milestone targets met | same with `--milestone CURRENT --files ASSET_DIR` | exit 0 |
-| Verified assets really pass | `forjia asset check ASSET_DIR --strict` | exit 0 |
+A new list has only `brief` rows and no files: planning passes on the first check alone.
+
+| Check | From when | Command | Pass |
+|---|---|---|---|
+| List valid, licences complete | always | `python scripts/check_asset_list.py docs/assets.csv --commercial` | exit 0 |
+| Credits complete | the first asset whose licence asks for its author | same with `--notices THIRD_PARTY_NOTICES.md` | exit 0 |
+| Milestone targets met | the review of a milestone | same with `--milestone CURRENT --files ASSET_DIR` | exit 0 |
+| Verified assets really pass | the first `integrated` row | `forjia asset check ASSET_DIR --strict` | exit 0 |
 
 ## Gotchas
 

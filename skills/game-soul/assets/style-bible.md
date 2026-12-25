@@ -30,11 +30,13 @@ to the story. If the person chose no odd rule, write "none" and the genre conven
 
 ## Writing voice
 
-- <rule: sentence length, person, tense>
+- Clear first: every line is correct <language and regional variety>, as people there say it aloud, and
+  a player who knows nothing else understands it. No rule here may ask for less.
+- <rule: person, tense, forms of address>
 - <rule: words we use and words we never use>
-- <rule: how characters talk differently from each other>
+- <rule: how each character treats the others and talks aloud, which is what tells them apart>
 
-> <one sample line in the game's voice>
+> <one plain sample line of this game; other lines are not copies of its shape>
 
 ## Sound
 

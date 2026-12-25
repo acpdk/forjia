@@ -2,6 +2,10 @@
 
 Contents: concept, prototype, vertical slice, alpha, beta, release, scope notes.
 Each criterion names the artifact that proves it. Adapt the wording to the game; keep it checkable.
+In a one-shot or phased run each milestone closes when the plan finishes a phase, so its criteria ask
+only for what the tasks up to that phase make: concept after `design`, prototype after `fun-gate`,
+vertical slice after `production`, alpha after `systems` (its `integration` task plays the game from
+the title to the ending), beta after `polish`, release after `release`.
 
 ## Concept
 
@@ -31,7 +35,8 @@ Each criterion names the artifact that proves it. Adapt the wording to the game;
 - Saves work and their guarantees have tests (if the game saves).
 - Cost per minute of content measured (hours per asset type, per level minute) and the full
   production estimate derived from it. *Artifact: estimate in `docs/milestones.md`.*
-- Playtest with people outside the project; the core loop is understood without help.
+- Playtest with people outside the project (a one-shot run: bot runs and a fresh reviewer); the
+  core loop is understood without help.
 
 ## Alpha
 

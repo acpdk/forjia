@@ -152,3 +152,27 @@ def test_quantized_glb_reads_true_size_without_scale_warning(tmp_path):
     report = gltf.analyse(path)
     assert report["size_m"] == [1.0, 0.0, 1.0]
     assert not any("scale" in w for w in report["warnings"])
+
+
+def test_images_inside_the_runs_own_folder_are_judged_when_named(tmp_path):
+    shot = tmp_path / ".forjia/bot-runs/a/shot.png"
+    shot.parent.mkdir(parents=True)
+    for path in (shot, tmp_path / "docs.png"):
+        path.write_bytes(b"x")
+    assert palette.images([str(shot.parent)]) == [shot]
+    assert palette.images([str(tmp_path / ".forjia")]) == [shot]
+    assert palette.images([str(tmp_path)]) == [tmp_path / "docs.png"]
+
+
+def test_half_length_figures_are_told_apart_by_their_heads(tmp_path, forjia):
+    image_module = pytest.importorskip("PIL.Image")
+    for name, head in (("a", (60, 0, 80, 40)), ("b", (10, 0, 130, 40))):
+        figure = image_module.new("RGBA", (140, 200), (0, 0, 0, 0))
+        figure.paste((0, 0, 0, 255), (0, 40, 140, 200))
+        figure.paste((0, 0, 0, 255), head)
+        figure.save(tmp_path / f"{name}.png")
+    code, whole = forjia("review", "silhouettes", tmp_path, "--threshold", "0.8")
+    assert code == 1, whole
+    code, heads = forjia("review", "silhouettes", tmp_path, "--threshold", "0.8", "--top", "0.2")
+    assert code == 0, heads
+    assert forjia("review", "silhouettes", tmp_path, "--top", "0")[0] == 2

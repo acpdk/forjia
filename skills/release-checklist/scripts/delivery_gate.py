@@ -309,6 +309,7 @@ def music_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], 
         problems.append(f"{AUDIO_MAP} gives no state a music track: the game has no music")
     try:
         levels = audio.level_ids(root / LEVELS) if (root / LEVELS).is_file() else []
+        problems += [f"{AUDIO_MAP}: {p}" for p in audio.later_problems(data, root)]
     except audio.InputError as exc:
         levels, problems = [], [*problems, str(exc)]
     problems += [f"{AUDIO_MAP}: {p}" for p in audio.plan_problems(data, None, levels, without)]
@@ -318,13 +319,13 @@ def music_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], 
     problems += screen_problems(data, root)
     existing = [r for r in runs if r.exists()]
     try:
-        logs = audio.read_logs(existing) if existing else {}
+        logs, fast = audio.read_logs(existing) if existing else ({}, set())
     except audio.InputError as exc:
         logs, problems = {}, [*problems, f"bot logs: {exc}"]
     if not logs:
         problems.append("no bot logs (.jsonl) in the runs: play the whole game with the bot")
     else:
-        problems += [f"music cues: {p}" for p in audio.play_problems(data, logs, "music")]
+        problems += [f"music cues: {p}" for p in audio.play_problems(data, logs, "music", fast)]
     played = results(existing)
     measured = [r for r in played if isinstance(r.get("audio_out"), dict)
                 and r["audio_out"].get("measured") is True]

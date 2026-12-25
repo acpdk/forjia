@@ -70,7 +70,8 @@ def _proven(runs: list[tuple[int, Path]], route: dict) -> bool:
     newest = runs[-1][1]
     result, played = _read(newest / "result.json"), _read(newest / "route.json")
     return result.get("passed") is True and \
-        all(played.get(k) == route.get(k) for k in ("start", "goal", "steps", "controls"))
+        all(played.get(k) == route.get(k) for k in
+            ("start", "goal", "steps", "controls", "profile", "resolution"))
 
 
 def _plan(paths: list[str], base: Path, seeds: int, pending: bool) -> tuple[list, list[str]]:
@@ -124,7 +125,8 @@ def _row(name: str, route: dict, folder: Path, envelope: Envelope) -> dict:
     measured = route["policy"] not in PROVING and data.get("outcome") != "error" and not errors
     return {"name": name, "ok": envelope.ok or measured, "outcome": data.get("outcome", "error"),
             "seconds": data.get("seconds"), "why": envelope.summary, "errors": errors,
-            "captures": data.get("captures") or [], "run": str(folder)}
+            "captures": data.get("captures") or [], "run": str(folder),
+            "pace": (data.get("clock") or {}).get("pace")}
 
 
 def play_many(paths: list[str], engine: str | None = None, project: str | None = None,
@@ -170,6 +172,7 @@ def play_many(paths: list[str], engine: str | None = None, project: str | None =
         counts[row["outcome"]] = counts.get(row["outcome"], 0) + 1
     data = {"played": len(rows), "failed": failed, "outcomes": counts, "kept": kept,
             "wall_seconds": round(took, 1), "out": str(base),
+            "in_real_time": [row["name"] for row in rows if row["pace"] == "real"],
             "failures": [{k: row[k] for k in ("name", "why", "errors", "captures", "run")}
                          for row in rows if not row["ok"]]}
     return checked(problems, f"All {len(rows)} runs are good.{also}",

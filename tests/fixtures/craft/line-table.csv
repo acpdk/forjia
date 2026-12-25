@@ -1,10 +1,10 @@
-id,speaker,text,context,duration_s
-ferry.intro.001,harbour_master,"Three days and not one crossing. Boats don't sit still for no reason.",First meeting at the docks; worried but proud,4.5
-ferry.intro.002,player,What did the ferryman say last?,Player choice A,
-ferry.intro.003,harbour_master,"""Fog's got teeth this year."" Then he went quiet.",Answer to choice A; quoting someone,3.5
-bark.guard.alert.01,guard,There! By the crates!,Combat bark; guard spots the player,1.5
-bark.guard.alert.02,guard,"Movement, west side!",Combat bark variation,1.5
-bark.guard.alert.03,guard,Light's moving. Get over here!,Combat bark variation; calls an ally
-bark.guard.hurt_low.01,guard,I can't hold the gate alone!,Bark when the guard is below a quarter health; tells the player he is weak
-bark.guard.hurt_low.02,guard,"Get the captain. Now!",Low-health variation
-bark.guard.hurt_low.03,guard,"Back, back! Fall back!",Low-health variation; he retreats
+id,kind,speaker,text,after,meaning,context,duration_s
+scene.first.001,line,speaker_a,This is the first line of the test scene.,,A speaks first,Test: opens the scene,4.5
+scene.first.002,choice,player,This is the answer the player picks.,,The player answers A,Test: choice A,
+scene.first.003,line,speaker_a,This line replies to the answer above.,scene.first.002,A replies to the player,Test: reply to choice A,3.5
+bark.speaker_b.test_one.01,bark,speaker_b,First variation of set one.,,The first test situation,Test bark,2
+bark.speaker_b.test_one.02,bark,speaker_b,Second variation of set one.,,The first test situation,Test bark variation,2
+bark.speaker_b.test_one.03,bark,speaker_b,Third variation of set one.,,The first test situation,Test bark variation,
+bark.speaker_b.test_two.01,bark,speaker_b,First variation of set two.,,The second test situation,Test bark,
+bark.speaker_b.test_two.02,bark,speaker_b,Second variation of set two.,,The second test situation,Test bark variation,
+bark.speaker_b.test_two.03,bark,speaker_b,Third variation of set two.,,The second test situation,Test bark variation,

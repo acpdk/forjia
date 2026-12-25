@@ -95,7 +95,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 9. **Capture** each key view: `forjia engine capture --scene SCENE --camera CAMERA --out
    view.png`.
 10. **Check values**: `python scripts/value_report.py view.png --out view-gray.png --focus
-   X,Y,W,H --min-focus-delta 20`, with the focus region on the goal. Show the grayscale image to
+   X,Y,W,H --min-focus-delta 20`, with the focus region on the goal: left, top, width and height
+   as fractions 0-1 of the image, never pixels (the report prints the pixels it used). Show the grayscale image to
    the user.
 11. **Profile** on the weakest target; hand performance fixes to `performance-budgets` and
     the engine skill.

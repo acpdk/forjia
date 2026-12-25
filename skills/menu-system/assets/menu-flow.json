@@ -1,125 +1,31 @@
 {
-  "game": "Your Game",
-  "platforms": ["pc", "steamdeck", "xbox"],
+  "_comment": "Blank: copy to docs/menu-flow.json and write this game's own screens; menu-flow-format.md explains each key. Add or remove screens and items freely: these only show the shape.",
+  "platforms": ["<pc, web, ios...>"],
   "online": false,
-  "boot": "boot",
-  "gameplay": "gameplay",
-  "max_presses_to_gameplay": 3,
+  "boot": "<id of the first screen>",
   "screens": [
-    {"id": "boot", "kind": "boot", "auto_next": "splash"},
-    {"id": "splash", "kind": "splash", "auto_next": "legal", "notes": "studio logo, skippable"},
-    {"id": "legal", "kind": "legal", "auto_next": "title", "notes": "health and legal notice"},
+    {"id": "<first screen>", "kind": "<boot, splash or title>", "auto_next": "<screen id>"},
     {
-      "id": "title", "kind": "title", "default_focus": "press_start",
-      "items": [{"id": "press_start", "label": "Press any button", "to": "main_menu"}]
-    },
-    {
-      "id": "main_menu", "kind": "main_menu", "default_focus": "continue",
-      "back": "quit_confirm",
+      "id": "<screen id>", "kind": "main_menu", "back": "<screen id>",
+      "default_focus": ["<item shown only in some states>", "<item always shown>"],
       "items": [
-        {"id": "continue", "label": "Continue", "action": "continue", "to": "loading"},
-        {"id": "new_game", "label": "New Game", "to": "new_game_slots"},
-        {"id": "load", "label": "Load Game", "to": "load"},
-        {"id": "settings", "label": "Settings", "to": "settings"},
-        {"id": "extras", "label": "Extras", "to": "extras"},
-        {"id": "quit", "label": "Quit to Desktop", "action": "quit", "to": "quit_confirm"}
+        {"id": "<item shown only in some states>", "label": "<text>", "to": "<screen id>",
+         "when": {"<yes/no state key of the bot hooks>": true}},
+        {"id": "<item always shown>", "label": "<text>", "to": "<screen id>"},
+        {"id": "<destructive item>", "label": "<text>", "action": "<action>", "to": "<confirm screen>"}
       ]
     },
     {
-      "id": "quit_confirm", "kind": "confirm", "default_focus": "cancel", "back": "previous",
+      "id": "<confirm screen>", "kind": "confirm", "back": "previous",
+      "default_focus": "<safe item>",
       "items": [
-        {"id": "cancel", "label": "Cancel", "to": "previous"},
-        {"id": "quit", "label": "Quit", "action": "quit"}
+        {"id": "<safe item>", "label": "<text>", "to": "previous"},
+        {"id": "<item that does it>", "label": "<text>", "action": "<action>"}
       ]
     },
     {
-      "id": "new_game_slots", "kind": "save", "default_focus": "slot_empty", "back": "previous",
-      "items": [
-        {"id": "slot_empty", "label": "Slot 2 (empty)", "to": "loading"},
-        {"id": "slot_used", "label": "Slot 1 (Chapter 3)", "action": "overwrite_save",
-         "to": "overwrite_confirm"}
-      ]
-    },
-    {
-      "id": "overwrite_confirm", "kind": "confirm", "default_focus": "cancel", "back": "previous",
-      "items": [
-        {"id": "cancel", "label": "Cancel", "to": "previous"},
-        {"id": "overwrite", "label": "Overwrite", "action": "overwrite_save", "to": "loading"}
-      ]
-    },
-    {
-      "id": "load", "kind": "load", "default_focus": "autosave", "back": "previous",
-      "items": [
-        {"id": "autosave", "label": "Autosave", "to": "loading"},
-        {"id": "slot_1", "label": "Slot 1", "to": "loading"},
-        {"id": "delete", "label": "Delete Save", "action": "delete_save", "to": "delete_confirm"}
-      ]
-    },
-    {
-      "id": "delete_confirm", "kind": "confirm", "default_focus": "cancel", "back": "previous",
-      "items": [
-        {"id": "cancel", "label": "Cancel", "to": "previous"},
-        {"id": "delete", "label": "Delete", "action": "delete_save", "to": "load"}
-      ]
-    },
-    {
-      "id": "settings", "kind": "settings", "default_focus": "audio", "back": "previous",
-      "notes": "owned by settings-and-options; changes apply and save on change",
-      "items": [
-        {"id": "audio", "label": "Audio"},
-        {"id": "video", "label": "Video"},
-        {"id": "controls", "label": "Controls"},
-        {"id": "accessibility", "label": "Accessibility"},
-        {"id": "reset", "label": "Reset to Defaults", "action": "reset_settings",
-         "to": "reset_confirm"}
-      ]
-    },
-    {
-      "id": "reset_confirm", "kind": "confirm", "default_focus": "cancel", "back": "previous",
-      "items": [
-        {"id": "cancel", "label": "Cancel", "to": "previous"},
-        {"id": "reset", "label": "Reset", "action": "reset_settings", "to": "settings"}
-      ]
-    },
-    {
-      "id": "extras", "kind": "extras", "default_focus": "credits", "back": "previous",
-      "items": [{"id": "credits", "label": "Credits", "to": "credits"}]
-    },
-    {"id": "credits", "kind": "credits", "back": "previous", "notes": "auto-scroll, hold to speed up"},
-    {"id": "loading", "kind": "loading", "auto_next": "gameplay"},
-    {
-      "id": "gameplay", "kind": "gameplay",
-      "items": [
-        {"id": "pause", "label": "Start / Esc", "to": "pause"},
-        {"id": "defeated", "label": "(event) player defeated", "to": "game_over"}
-      ]
-    },
-    {
-      "id": "pause", "kind": "pause", "default_focus": "resume", "back": "gameplay",
-      "pauses_world": true,
-      "items": [
-        {"id": "resume", "label": "Resume", "to": "gameplay"},
-        {"id": "settings", "label": "Settings", "to": "settings"},
-        {"id": "load", "label": "Load Game", "to": "load"},
-        {"id": "quit_to_menu", "label": "Quit to Main Menu", "action": "quit_to_menu",
-         "to": "quit_to_menu_confirm"}
-      ]
-    },
-    {
-      "id": "quit_to_menu_confirm", "kind": "confirm", "default_focus": "cancel",
-      "back": "previous",
-      "items": [
-        {"id": "cancel", "label": "Cancel", "to": "previous"},
-        {"id": "quit", "label": "Quit (unsaved progress is lost)", "action": "quit_to_menu",
-         "to": "main_menu"}
-      ]
-    },
-    {
-      "id": "game_over", "kind": "game_over", "default_focus": "retry", "back": "main_menu",
-      "items": [
-        {"id": "retry", "label": "Try Again", "to": "loading"},
-        {"id": "menu", "label": "Main Menu", "to": "main_menu"}
-      ]
+      "id": "<screen where the game is played>", "kind": "gameplay",
+      "items": [{"id": "<button or event>", "label": "<text>", "to": "<screen it opens>"}]
     }
   ]
 }

@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 from delivery_project import AUDIO_MAP, gate, make_project, write
+from test_game_orchestrator import by_part
 
 ROOT = Path(__file__).resolve().parents[2]
 ORCHESTRATE = ROOT / "skills/game-orchestrator/scripts/orchestrate.py"
@@ -41,8 +42,7 @@ def plan_of(tmp_path, brief):
     code, out = run(ORCHESTRATE, "init", "--brief", tmp_path / ".forjia/brief.json",
                     "--out", tmp_path / ".forjia/plan.json", "--force")
     assert code == 0, out
-    plan = json.loads((tmp_path / ".forjia/plan.json").read_text(encoding="utf-8"))
-    return {t["id"]: t for t in plan["tasks"]}
+    return by_part(tmp_path / ".forjia/plan.json")
 
 
 def problems_of(tmp_path, brief):
@@ -76,7 +76,7 @@ def test_a_brief_needs_the_answers_and_the_weakest_machine(tmp_path):
 def test_a_jam_story_gets_a_short_intro_and_ending(tmp_path):
     tasks = plan_of(tmp_path, brief_of(narrative=True, cinematics="short"))
     scenes = tasks["cinematics"]
-    assert scenes["title"].startswith("Short intro and ending")
+    assert "Short intro and ending" in json.dumps(scenes["parts"])
     assert {"cutscene-script", "endings"} <= set(scenes["skills"])
     assert "dialogue" in scenes["depends"] and "cinematics" in tasks["integration"]["depends"]
     assert "cinematics" not in plan_of(tmp_path, brief_of(narrative=True))
@@ -87,7 +87,7 @@ def test_scope_never_adds_or_removes_a_part(tmp_path, name):
     parts = {"cinematics", "voice", "dialogue", "story"}
     every = plan_of(tmp_path, brief_of(name, narrative=True, cinematics="full", voice=True))
     assert parts <= set(every)
-    assert "key story moments" in every["cinematics"]["title"]
+    assert "key story moments" in json.dumps(every["cinematics"])
     none = plan_of(tmp_path, brief_of(name, narrative=False, cinematics="none", voice=False))
     assert not parts & set(none)
     # scenes or voices without a story still wait for the fun gate
@@ -109,13 +109,23 @@ def test_music_is_left_out_only_with_the_persons_words(tmp_path):
 
 
 def test_music_dropped_during_the_run_can_be_skipped(tmp_path):
-    plan_of(tmp_path, brief_of())
+    plan_of(tmp_path, {**brief_of(), "scope": "indie"})
     plan = tmp_path / ".forjia/plan.json"
     skip = ("set", plan, "music", "skipped", "--note", "the person asked for no music")
     assert run(ORCHESTRATE, *skip)[0] == 2
     write(tmp_path / ".forjia/brief.json", no_music())
     assert run(ORCHESTRATE, *skip)[0] == 0
     assert run(ORCHESTRATE, "set", plan, "sfx", "skipped", "--note", "x")[0] == 2
+    # A joined task that also makes the effects goes only when both are left out.
+    plan_of(tmp_path, brief_of())
+    write(tmp_path / ".forjia/brief.json", no_music())
+    skip = ("set", plan, "audio", "skipped", "--note", "the person asked for silence")
+    assert run(ORCHESTRATE, *skip)[0] == 2
+    silent = no_music()
+    silent["content"]["sfx"] = False
+    silent["settled"]["sfx"] = {"from": "asked", "words": "complete silence"}
+    write(tmp_path / ".forjia/brief.json", silent)
+    assert run(ORCHESTRATE, *skip)[0] == 0
 
 
 def test_a_silent_game_passes_the_gate_only_when_asked(tmp_path):

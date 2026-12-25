@@ -177,7 +177,7 @@ def route(args) -> tuple[dict, list[str]]:
     fit = usable_models(host)
     helps = facts["ai_from"] is not None and SCOPES.index(scope) >= SCOPES.index(facts["ai_from"])
     if world == "designed":
-        fit["sfx"] = []  # the kit already makes clean, exaggerated effects
+        fit["sfx"] = []  # the kit already makes these effects
     use = fit if answer and helps else {part: [] for part in fit}
     warnings = []
     if answer and not helps:
@@ -188,7 +188,7 @@ def route(args) -> tuple[dict, list[str]]:
         warnings.append("AI models are allowed but this computer cannot run them.")
     ordered = sources(world, scope, network, use)
     result = {"style_family": family, "scope": scope, "world": world, "finish": world,
-              "traits": facts["traits"], "ambience_layers": facts["ambience"], "host": host,
+              "character": "from the Sound and Music sections of docs/style-bible.md", "host": host,
               "parts": {part: ordered[part] for part in parts}, "offer": None}
     if helps and answer is None and any(fit[p] for p in wanted):
         result["offer"] = offer(world, fit, wanted)

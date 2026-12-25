@@ -57,8 +57,9 @@ Two audiences, two languages. *Always*, at every scope and in every mode:
   and explicit: one meaning per sentence, exact names and numbers, no idioms, no "as discussed".
 - The person's own words (the seed, a pitch, a note) go into files as a faithful English
   translation: keep every concrete detail and image, translate, never polish or summarise.
-- Exceptions: text the player sees in the game follows the game's languages (`localization`); a
-  document the person wrote themselves keeps its language when you edit it in place.
+- Exceptions: text the player sees in the game follows the game's languages (`localization`), and so
+  do the notes its writer thinks in, `scenes.csv` and `meaning` (`dialogue-writing`): lines planned in
+  English come out as translations; a document the person wrote themselves keeps its language when you edit it in place.
 - A report file is in English; tell the person its result in their language in the chat.
 - When a piece of work ends, tell the person in two or three plain sentences: what changed in
   their game, what they will see, hear or feel, how it was checked, and any step that is theirs.

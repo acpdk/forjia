@@ -6,9 +6,9 @@
 
 | Read order | What the player must learn | Carried by |
 |---|---|---|
-| 1. Team / allegiance | friend or foe | colour |
-| 2. Role / class | what it does in play | silhouette and proportions |
-| 3. Current state or weapon | what it is about to do | highest-contrast area (chest, hands) |
+| 1. Team / allegiance | friend or foe | <carrier> |
+| 2. Role / class | what it does in play | <another carrier> |
+| 3. Current state or weapon | what it is about to do | <another carrier> |
 
 ## Story
 
@@ -30,10 +30,11 @@
 
 ## Value and colour
 
-- Value gradient (dark feet to light chest/head, or the reason to break it):
+- Where the eye must land, and the value contrast that takes it there:
 - Team / faction colour:
 - Accent colour and where it sits:
-- Shadow tint (cool, never pure black):
+- Shadow tint (from the palette):
+- What separates the character from the lightest and the darkest scene:
 
 ## Production
 

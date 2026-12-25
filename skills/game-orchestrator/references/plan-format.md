@@ -1,6 +1,6 @@
 # Plan format
 
-Contents: fields, shared ledgers, status machine, parallel slots, critical path, adding tasks, extending a trial.
+Contents: size, fields, shared ledgers, status machine, parallel slots, critical path, adding tasks, extending a trial.
 
 `.forjia/plan.json` is made by `orchestrate.py init` from the brief and
 [the template](../assets/plan-template.json), and changed only through `orchestrate.py set`,
@@ -31,6 +31,16 @@ it.
 }
 ```
 
+## Size
+
+At the scopes of the template's `joins` (`jam`), `init` makes one task of each group of tasks that are
+read or seen together (`parts`), so a game of one level has 16 to 18 tasks, one more per extra level.
+The joined task keeps every `accept` line, owned path and skill of its parts; what waited for a
+part waits for the task. `joined` says so in the plan, and `extend` and `polish` keep the form the plan
+was made with. `judges` is `one` in such a plan: one agent, never the author, does the reviewer's and
+the guardian's check; elsewhere it is `all`. `search_budget` is the most `runs` and `minutes` of one
+search for numbers by bots or simulation; each order says it.
+
 ## Fields
 
 | Field | Meaning |
@@ -40,8 +50,11 @@ it.
 | `ask` | Phase stops only: the key questions, one to three. A stop owns no paths, so it runs alone, and every task of a later phase waits for it. |
 | `skills` | Skills the worker loads, in order. Only these: a small context per worker keeps long runs sharp. |
 | `technology` (of the plan) | The entries of [technology.json](../assets/technology.json) the game needs, from its genre and the brief. They add skills to tasks and the tasks `generation`, `world`, `vehicles`, `destruction`, `crowds`, `water` and `character-motion`. |
-| `owns` | Paths relative to the repository root that only this task may change. `init` puts game content under the engine's content folder (Unity `Assets/_Game/`, Unreal `Content/<GameName>/`, `asset-conventions`, recorded as `content_root`); `docs/`, `art-source/`, `tests/`, `tools/`, `build/`, `store/` and `.github/` stay at the root. Where an engine keeps code apart from content (Unreal `Source/<GameName>/`, O3DE `Gem/Code/`, CRYENGINE `Code/`), a programmer or ui task owns the same path there too, and `{settings}` in the template becomes the engine's project files ([engine table](../assets/engine-skills.json)). An empty list means the task may touch anything and runs alone. Paths compare with forward slashes and without case. |
+| `owns` | Paths relative to the repository root that only this task may change. `init` puts game content under the engine's content folder (Unity `Assets/_Game/`, Unreal `Content/<GameName>/`, `asset-conventions`, recorded as `content_root`); `docs/`, `art-source/`, `tests/`, `tools/`, `build/`, `store/` and `.github/` stay at the root. Where an engine keeps code apart from content (Unreal `Source/<GameName>/`, O3DE `Gem/Code/`, CRYENGINE `Code/`), a programmer or ui task owns the same path there too, and `{settings}` in the template becomes the engine's project files and `{wiring}` the files that join the features into one game, owned by `core-loop` and `integration` ([engine table](../assets/engine-skills.json)). An empty list means the task may touch anything and runs alone. Paths compare with forward slashes and without case. |
+| `parts` | The template tasks a joined task stands for, with the role, title and skills of each. A request or `--feeds` that names a part reaches the joined task. |
+| `long` | `true` for a task that takes much longer than most; `next --together` never puts it beside short ones. |
 | `depends` | Task ids that must be `done`, `skipped` or `handoff` first. |
+| `early` | Set by `set ID doing --early`: what the task depends on and was still in review when it started. Its `done` waits until all of `depends` is finished. |
 | `accept` | Checks that prove the task is done: a command and its pass condition, or an artifact. |
 | `human` | `true` only for steps that need the person's own account, money or signature (store upload). |
 | `status` | See the state machine below. |
@@ -73,7 +86,32 @@ todo ──► doing ──► review ──► done
   `accept` from every judge in this round (`verdict`) and the same commands to pass, with the
   ones that read a judge's scores. A check whose tool is missing on this computer is a warning.
   `verify ID` prints what is left.
+- **Cold read.** A task whose `accept` runs `narrative_review.py verdict` writes what characters say.
+  `set ID review` keeps it `doing`, with no review round spent, until a fresh `game-reader` that got
+  only the text of `order ID --for reader` has answered (`verdict ID --by reader`) and nothing in its
+  answer is open: every line understood, following from the one before and correct in its language.
+  Changed words need a new reader; the same words keep their answer.
+- **Requests.** `review` copies each row of the report's `requests` (`{"task", "path", "change"}`)
+  to the notes of every `todo` task it names (`task` is an id, a list of ids, or a role, which is
+  every waiting task of it), else of the first one that owns its path, else, when that owner has
+  finished, of `integration` (`data.requests_given`). The `path` is granted to a task that does not
+  own it, when it exists and no unfinished task owns it. Each
+  name that is a finished or running task, or nothing, is a warning: it needs its own task (`add`).
+- **Grants.** `grant ID PATH --note WHY` adds a path to an unfinished task's `owns` and records it
+  in `granted`, in its notes and in the log, so the parallel slots, the report check and the judges
+  know it. It is refused while a running task owns the path. Only the orchestrator runs it.
+- **Lines left open.** An evidence row `{"accept": N, "for": "reviewer", "why": "..."}` passes the
+  worker's gate, and the reviewer cannot accept without an `evidence` entry that starts with
+  `accept N:`.
+- **Kept reports.** `set ID doing` moves the last report to `.forjia/reports/previous/`, so it never
+  passes a new round, and warns when no judge has read it: move it back when it is this round's work.
 - `done` takes its note from the verdicts, and `todo` from their fixes, when you give none.
+- **Blockers and notes.** Each entry of a verdict's `fixes` is a blocker of one kind: `broken`,
+  `unfinishable`, `request`, `visible` or `accept` (with the number of the line). `verdict` refuses
+  any other, and copies `notes` to the plan's `polish_list`, which the report shows and the next
+  polish round starts with. A later round is judged only by the judges that sent the task back (and
+  the reviewer, when the worker left it a line), on the `blockers` of the last one (`was`, its
+  number) and on what the change broke (`regression`).
 - A task that loads `game-code-quality` goes from `doing` to `review` only when
   `check_code_size.py` passes on its owned files, or on the whole project when it owns none or
   has `"gate": "code"` (`integration`). After a review sent it back, the report's
@@ -91,7 +129,9 @@ any task still running. Two paths overlap when one is the other or lies inside i
 
 `N` counts workers building (`doing`). A task in `review` keeps its owned paths, because a fix
 comes back to them, but not a slot, so the next task builds while the last one is judged. Call
-`next` whenever anything returns instead of waiting for a whole batch.
+`next` whenever anything returns instead of waiting for a whole batch. `--together` is for a host
+whose calls return only when the last worker ends: it gives long tasks (`long`) or short ones, never
+both.
 
 ## Critical path
 

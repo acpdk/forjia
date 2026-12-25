@@ -2,7 +2,7 @@
 
 ForjIA runs in any agent that reads skills: Claude Code, OpenCode, Codex (ChatGPT), Gemini CLI,
 Antigravity, Cursor and VS Code Copilot. A one-shot or phased run splits the game into tasks for
-eight role agents, and each role runs on a **model tier** and an **effort** set by the **token
+nine role agents, and each role runs on a **model tier** and an **effort** set by the **token
 budget** the person picks at kickoff. This page explains the three budgets, the tiers in each
 agent, and how to set them. Prices and model names move fast: each table says when it was
 checked, and the skills only name tiers, never a model, so they do not go stale.
@@ -23,7 +23,10 @@ The cost column is an estimate from Claude list prices (the tables below), the s
 each role does and the review rounds (with four rounds, `max` may reach 2.5 times); a real run
 depends on the game. In Codex and Gemini CLI the strongest and strong tiers are the same model,
 so `max` costs less more there. In every budget design, code and the soul guardian never run on
-a weaker tier than another role: their mistakes cost the most rework or let the generic through.
+a weaker tier than another role but the short cold reader: their mistakes cost the most rework or
+let the generic through. What characters say is the exception to every budget: its writer, its judge
+and its cold reader (`game-reader`, a short call that gets only the text) run on the strong tier or
+better, because a weak model writes, and passes, lines a player cannot follow.
 `max` pays for `xhigh` on the strongest model for code and the last review round, where one
 failure costs most; Anthropic advises measuring before using `xhigh` on Fable widely.
 `min` still finishes the game; it leaves more small flaws for the person to notice.
@@ -104,7 +107,7 @@ Effort is `low`, `medium`, `high`, `xhigh` or `max` in the Models table:
 
 ## Set it up
 
-`forjia install` writes the eight role agents for every agent it finds that supports them:
+`forjia install` writes the nine role agents for every agent it finds that supports them:
 
 ```sh
 forjia install                       # balanced (the default), every detected agent

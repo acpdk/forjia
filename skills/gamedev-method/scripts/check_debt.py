@@ -5,8 +5,9 @@ The file holds one Markdown table with the columns ID, What, Reason, Severity an
 columns are allowed). Severity is critical, high, medium or low; Phase is a milestone
 (concept, prototype, vertical-slice, alpha, beta, release) or post-release. IDs are unique.
 With --closing MILESTONE it also fails when debt is critical or due at or before that milestone.
+A file that does not exist means no debt was recorded: it passes and says so.
 
-Exit codes: 0 valid, 1 problems found, 2 bad input (missing file or no table).
+Exit codes: 0 valid, 1 problems found, 2 bad input (a file that cannot be read or has no table).
 """
 
 from __future__ import annotations
@@ -72,16 +73,20 @@ def main(argv: list[str] | None = None) -> int:
                         help="milestone being closed: due and critical debt fail")
     parser.add_argument("--json", action="store_true", help="print JSON")
     args = parser.parse_args(argv)
+    path = Path(args.path)
+    recorded = path.exists()
     try:
-        rows = parse_table(Path(args.path).read_text(encoding="utf-8"))
+        rows = parse_table(path.read_text(encoding="utf-8")) if recorded else []
     except (OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
     problems = check_rows(rows, args.closing)
     counts = {s: sum(1 for r in rows if r.get("severity", "").lower() == s) for s in SEVERITIES}
     if args.json:
-        print(json.dumps({"ok": not problems, "rows": len(rows), "by_severity": counts,
-                          "problems": problems}, indent=2))
+        print(json.dumps({"ok": not problems, "recorded": recorded, "rows": len(rows),
+                          "by_severity": counts, "problems": problems}, indent=2))
+    elif not recorded:
+        print(f"no debt recorded: {path} does not exist")
     else:
         for problem in problems:
             print(f"problem: {problem}")

@@ -21,14 +21,21 @@ bible does not need it. The decision cards are in `SKILL.md`.
 1. **Read the soul.** Load the brief's `soul`. Guided and missing: ask the cards above. Follow
    [methods](methods.md) for the seed, emotion and rule. `.forjia/soul/ideas.json` must hold the
    idea and its choice; when it does not, follow [finding the idea](ideas.md) first.
-2. **Push past the obvious.** For premise, protagonist, mechanic, palette, music and title,
-   have a fresh agent write the five obvious options, discard them, choose from beyond them and
-   explain the choice from the seed. Another agent that did not choose fills `nearest`: the obvious
-   option closest in meaning, whether it is the same idea in other words, and the difference. Save
-   as `.forjia/soul/obvious.json` ([blank](../assets/obvious.json)). Run
+2. **Push past the obvious.** For premise, protagonist, mechanic, palette, music and title, and the
+   ending of a game with a story (`content.narrative`), write the five obvious options, discard them, choose from beyond them and explain the choice
+   from the seed. Save as `.forjia/soul/obvious.json` ([blank](../assets/obvious.json)) with your
+   name in `author`, leave the judge's fields empty and run
    `python scripts/check_soul.py obvious .forjia/soul/obvious.json`.
+   Another agent judges: in a run the guardian of `soul-bible`, in its review; in a guided game a
+   fresh agent, before step 3. Before it reads the choices or the author's report it writes its own
+   five obvious options per decision in `.forjia/evidence/soul-bible/guardian/blind.md`, then copies
+   them to `fresh`. Then it fills `nearest`, the option of either list closest in meaning,
+   whether it is the same idea in other words, and the difference, signs `judge` and runs the same
+   command with `--judged`. A choice you change later loses its `fresh`, `nearest` and `judge`.
 3. **Write the style bible.** Copy [the template](../assets/style-bible.md) to
-   `docs/style-bible.md` and fill it: tone, palette, writing voice with a sample line, sound,
+   `docs/style-bible.md` and fill it: tone, palette, writing voice with a sample line (clear first:
+   no rule of it may ask for a line a new player cannot follow, or a sentence with a language fault;
+   where one would, sense wins), sound,
    music (one score: 2 to 8 instruments, key and mode, tempo range, a motif every cue quotes),
    cohesion rules (one checkable rule per domain at least for art, scenery, ui, music and sfx,
    so every part looks and sounds like the same game; art rules build on the brief's
@@ -41,7 +48,8 @@ bible does not need it. The decision cards are in `SKILL.md`.
    specificity).
 5. **Guard each task.** As the guardian, judge every designer, artist, audio and ui task with
    the guardian's verdict list in [methods](methods.md), and its cohesion: the rules
-   of its domain, and whether it sits beside the finished work of the other domains as one game. Run
+   of its domain, and whether it sits beside the finished work of the other domains as one game. A
+   line is never a `fix` for being plain; one a player cannot follow is, however well it fits the bible. Run
    `python scripts/check_soul.py text --bible docs/style-bible.md <changed text files>` and read
    [clichés](cliches.md) against the changed design, art and sound.
 6. **Fix or allow.** A flagged cliché is replaced, or, when it serves the seed, listed under
@@ -65,7 +73,7 @@ bible does not need it. The decision cards are in `SKILL.md`.
 | Item | Default | Source |
 |---|---|---|
 | Obvious options discarded per key decision | 5 | common practice |
-| Key decisions | premise, protagonist, mechanic, palette, music, title | common practice |
+| Key decisions | premise, protagonist, mechanic, palette, music, title; ending when there is a story | common practice |
 | References outside games | at least 4, from at least 3 media | common practice |
 | Neighbours named | at least 3 | common practice |
 | Palette | 4 to 8 colours; never all below 0.2 HSV saturation | common practice |
@@ -88,7 +96,7 @@ bible does not need it. The decision cards are in `SKILL.md`.
 | Check | Command | Pass |
 |---|---|---|
 | The idea is searched and chosen | `python scripts/ideas.py check .forjia/soul/ideas.json` | exit 0 |
-| Past the obvious | `python scripts/check_soul.py obvious .forjia/soul/obvious.json` | exit 0 |
+| Past the obvious | `python scripts/check_soul.py obvious .forjia/soul/obvious.json`; after the judge, with `--judged` | exit 0 |
 | Style bible | `python scripts/check_soul.py bible docs/style-bible.md` | exit 0 |
 | No clichés in text | `python scripts/check_soul.py text --bible docs/style-bible.md <every existing folder or file with player-facing text>` | exit 0, `data.hits` empty; a missing path is exit 2 |
 | Not a look-alike | `python scripts/check_soul.py screenshots .forjia/soul/style-test.json`, then `.forjia/soul/screenshot-test.json` | exit 0 |

@@ -14,10 +14,7 @@ description: >
 Turn the devices named at kickoff into one platform plan, `docs/platform.json`: per device, how
 the player gives input, how the rules change, how big the UI is, how long a session and a level
 last, what performance the device must hold, and every screen size it must look right on. Every
-worker builds to it and every review checks it, so a mobile game is designed for thumbs and
-short sessions from the first mechanic, and a PC game takes full advantage of keyboard, mouse,
-gamepad and a large screen.
-
+worker builds to it and every review checks it.
 
 ## When to use
 
@@ -83,12 +80,14 @@ The gates of the plan and of the whole game are in the reference.
 
 ## Gotchas
 
-- **Mobile version = PC version with on-screen buttons** → too many buttons, tiny text, long
-  levels → redesign the part for thumbs and short sessions from the plan.
 - **UI laid out at one resolution and stretched** → blurry or squashed on other aspect ratios →
   lay out at the base, anchor to edges, expand the view (engine row in profiles).
 - **Controls under the notch or the home bar** → missed taps → read the safe area every frame
   the screen rotates or resizes.
+- **A web game is silent on some iPhones** → Safari plays Ogg only since iOS 18.4 → ship an MP3 (or
+  AAC) copy of every sound when a web target includes phones (`audio-to-engine`, Gotchas).
+- **A phone browser game laid out full screen** → the browser's bars hide the bottom controls →
+  size to the visible page (`100dvh`); prove it at the plan's `browser_page`.
 - **Hover tooltips** → touch players never see them → show the same on tap or focus.
 
 ## Resources
@@ -97,8 +96,7 @@ The gates of the plan and of the whole game are in the reference.
   and budgets, and the gates of `docs/platform.json` and of every screen.
 - [profiles](references/profiles.md): the PC vs mobile table, the plan, dump and capture
   formats, resolutions and engine scaling settings. Read at step 2.
-- [platform-pc-and-mobile.json](assets/platform-pc-and-mobile.json) and
-  [platform-pc.json](assets/platform-pc.json): example plans to start from.
+- [blank plan](assets/platform.json): copy to `docs/platform.json`; keep the brief's devices.
 - `scripts/check_platform.py`: `brief`, `plan`, `ui`, `captures`; `--json`; exit 0 pass, 1
   problems, 2 bad input.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.

@@ -32,7 +32,8 @@ cameras and sequencers (`cinematics-and-camera`); ordinary conversations and bar
 ## Inputs
 
 1. The story bible (turning points, cast) and the story graph node the scene belongs to.
-2. The dialogue line table (`dialogue-writing`) and voice sheets, if they exist.
+2. The dialogue line table and its `scenes.csv` (`dialogue-writing`) and voice sheets, if they exist:
+   they say what the player already knows when the scene starts.
 3. `game.yaml`: `scope`, whether lines are voiced; `docs/style-bible.md` (writing voice).
 4. `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
    there.
@@ -54,26 +55,32 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Workflow
 
-1. **List the scenes** from the story graph and the bible's turning points: one row per scene
-   with what changes in it. A scene where nothing changes is cut or merged.
+1. **List the scenes** from the story graph and the bible's turning points: one row per scene in
+   `cinematics/scenes.csv` (`dialogue-writing` format): what is on screen, what the player already
+   knows, and what changes in it, as you would tell a friend. A scene where nothing changes is cut or
+   merged.
 2. **Pick the form** per scene with the scene-style card and the forms table in
    [forms and pacing](references/forms-and-pacing.md): the most playable form that still lands
    the moment. Write the reason for each non-playable scene in its goal note.
 3. **Write the scene** from `assets/scene.fountain`: heading, `[[goal: ...]]` (what each speaker
    wants), `[[skip: ...]]` (skip card), `[[control: ...]]`, action lines in present tense, cues
-   and lines. Start late and end early. Use `dialogue-writing` for voice and subtext.
+   and lines. Start late and end early, once the player knows who is there and what they want. Write
+   the lines with the steps of `dialogue-writing`: a plain draft in the game's
+   language, read as somebody who knows nothing, said aloud, voice last, then proofread. An image can
+   carry a feeling; a fact the player needs later is also said in words.
 4. **Mark play.** Put `[[interactive: ...]]` where the player acts, `[[control: none]]` where
    control is lost, `[[control: walk]]` or `[[control: full]]` where it comes back, and
    `[[hold: Ns]]` on action beats that take time.
-5. **Tie the lines.** Give each line `[[line: id]]` and add the same id, speaker and text to
-   `cinematics/lines.csv` (`dialogue-writing` format, ids prefixed with the scene, never reused
-   from `dialogue/lines.csv`), so voice, subtitles and translation share one source. Run
+5. **Tie the lines.** Give each line `[[line: id]]` with its id, speaker and text in one line
+   table (`dialogue-writing` format), so voice, subtitles and translation share one source. A line
+   that `dialogue/lines.csv` already holds stays there: pass that table too, with a second
+   `--lines`. The others go to `cinematics/lines.csv`, with ids prefixed with the scene. Run
    `dialogue-writing`'s `check_lines.py` on it too.
 6. **Check**: `python scripts/check_script.py cinematics/scripts/act1.fountain --lines
    cinematics/lines.csv`. Fix and rerun. Ask the long-scene card when it reports a long stretch.
 7. **Hand off** the script to `storyboard-and-previs` (shots and animatic),
    `cinematics-and-camera` (in-engine sequence), `voice-and-dialogue-audio` (recording) and
-   `narrative-review` (quality score).
+   `narrative-review` (cold read and quality score).
 
 ## Defaults
 
@@ -81,7 +88,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 |---|---|---|
 | Format | Fountain plain text, one file per act or chapter | https://fountain.io; diffable and readable by any tool |
 | Spoken pace for timing | 150 words per minute | common practice for voice-over scripts |
-| Untimed action paragraph | about 2 s | common practice estimate |
+| Action paragraph with no hold note | about 2 s | common practice estimate |
 | Longest stretch without control | 120 s | common practice; same limit as `narrative-review` |
 | Skippable | every scene, unless the skip note gives a reason | common practice |
 | Replay | key story and instructions can be seen again (recap, log or scene replay) | common practice; Xbox Accessibility Guideline 109 (objective clarity: the player can review the current objective) |
@@ -91,7 +98,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Scope | Deliver |
 |---|---|
-| jam | Intro and ending only, mostly walk-and-talk; check optional. |
+| jam | Intro and ending only, mostly walk-and-talk; the check, the proofreading and the cold read as at any scope. |
 | indie | Every story scene scripted, check passes with `--lines`. |
 | aa | Script per act with a table read; storyboard from every in-engine scene; `narrative-review` per act. |
 | aaa | Script database export, per-language timing checks, pickup scripts tracked by line id. |
@@ -102,15 +109,17 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
   cinematics/lines.csv [--wpm 150] [--max-no-control 120] [--json]`. Pass: exit 0; every scene has
   a goal and a skip note, every line has a unique id found in the line table with the same speaker
   and text, no stretch without control over the limit, control returned before the end.
-- **Quality** (indie and up): `narrative-review` scores `flow`, `exposition` and `ludonarrative`
-  on the scripts at 2 or more.
+- **Quality** (always): `narrative-review` verdict passes on the lines: a cold reader understood every
+  one, and `flow`, `exposition` and `ludonarrative` reach the floor.
 
 ## Gotchas
 
 - Long scene where the hero does what the player could do → control taken for no reason → make
   it playable or cut it.
-- "As you know, brother..." in the opening → exposition before play → open on action, move facts
-  into the world and later lines.
+- Two characters tell each other what both know in the opening → exposition before play → open on what
+  they want now, and show the past or let somebody who does not know it ask.
+- An opening of mysterious lines → the player understands nothing and cares about nobody → say who this
+  is and what they want in the first scene; the mystery is one question, asked clearly.
 - Script and line table drift apart → voice records old text → the check compares them by id;
   change both together.
 - Camera directions all over the script → the storyboard has nothing to decide → write beats, not

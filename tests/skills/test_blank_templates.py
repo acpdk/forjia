@@ -23,6 +23,7 @@ BLANKS = {
     "fun-review/assets/review.json": ("fun-review/scripts/fun_review.py", "verdict"),
     "game-completion/assets/completion.json": ("game-completion/scripts/check_completion.py",
                                                "contract"),
+    "menu-system/assets/menu-flow.json": ("menu-system/scripts/check_menu_flow.py",),
     "game-soul/assets/obvious.json": ("game-soul/scripts/check_soul.py", "obvious"),
     "game-soul/assets/ideas.json": ("game-soul/scripts/ideas.py", "check"),
 }
@@ -33,6 +34,7 @@ IDEA_SKILLS = ("game-soul", "gamedev-start", "mechanics-design", "level-design",
                "game-orchestrator", "decision-cards", "game-sheet-template", "narrative-structure",
                "worldbuilding-and-story")
 CRAFT = {
+    "game-feel/assets/feel-spec.json": ("game-feel/scripts/check_feel.py",),
     "dialogue-writing/assets/line-table.csv": ("dialogue-writing/scripts/check_lines.py",),
     "game-text/assets/game-text.csv": ("game-text/scripts/check_game_text.py",),
     "voice-and-dialogue-audio/assets/vo-lines.csv": (

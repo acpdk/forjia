@@ -5,8 +5,11 @@
 into docs/qa/test-plan.json: one case per mechanic (and its limits when core), per mechanic
 interaction, per menu screen, per menu item, per destructive item (cancel changes nothing) and
 per game flow the menus imply (pause, game over and retry, results, settings that persist,
-save and continue, new game, rapid input). A case is proven only by a bot route that presses
-the game's own controls (playthrough-bot) and a passing run of that exact route.
+save and continue, new game, rapid input). An item shown only in some states (`when` in the menu
+flow) and a default focus that depends on it give cases with that `state`, except the states the
+flow lists in `never`. A case is proven only
+by a bot route that presses the game's own controls (playthrough-bot) and a passing run of that
+exact route.
 
 `check` reads the plan, each case's route (docs/qa/cases/<id>.json) and the bot runs, and
 fails a case when:
@@ -15,10 +18,13 @@ fails a case when:
 - the route checks nothing before the first input or nothing after the last one, or no state
   key checked before differs after (the input changed nothing the test can see); steady cases
   (cancel, rapid input) need the same key equal before and after instead;
-- a screen case never checks ui.screen and ui.focus, an item case that opens a screen never
+- a screen case never checks ui.screen and, where there is a focus (never on a phone), ui.focus,
+  an item case that opens a screen never
   checks that ui.screen after an input, a mechanic case checks only ui.* keys;
+- a case with a `state` never checks it before its last input;
 - no run played it, the newest run played an older version of the route, or that run did not
-  win, used cheats or logged engine errors.
+  win, used cheats or logged engine errors. A case about a failure (a load that breaks) names the
+  errors it must log in its route's `expected_errors`, and `check` lists them as warnings.
 
 `--delivery playable` is the first delivery: cases of mechanic limits, combinations and rapid
 input that are not proven get the status `later` instead of failing, and wait for the polish
@@ -40,15 +46,18 @@ import json
 import re
 import sys
 import traceback
+from itertools import product
 from pathlib import Path
 
 for stream in (sys.stdout, sys.stderr):
     if hasattr(stream, "reconfigure"):
         stream.reconfigure(encoding="utf-8")
 
+MAX_CONDITIONS = 10  # as check_menu_flow.py
 PREFIX = "qa."  # route level of a case; `forjia play check` leaves these out of the levels
 CASES_DIR = "docs/qa/cases"
 DEFAULT_PLAN = "docs/qa/test-plan.json"
+PLATFORM = "docs/platform.json"
 KINDS = ("mechanic", "limit", "interaction", "screen", "item", "undo", "flow", "extra")
 INPUT_OPS = ("press", "hold", "sequence", "smooth", "go", "talk")
 CHECK_OPS = ("expect", "wait")
@@ -70,23 +79,23 @@ FLOWS = (
      "pause screens: exactly one screen stays open (ui.screen is a screen of the spec), focus "
      "is never empty, no engine error."),
     ("flow.pause", "pause",
-     "Pausing stops the world (game time, enemies, timers, physics) and resuming continues from "
-     "the same state; pause also opens during a death, a dialogue and a level transition."),
+     "Pausing stops everything that moves or counts and resuming goes on from the same state; "
+     "pause also opens in each other state of play this game has (whatever its rules call them)."),
     ("flow.game-over-retry", "game_over",
-     "Losing opens game over; Retry restarts the level with health, timer, enemies and pickups "
-     "reset, and no input held at death leaks into the new attempt."),
+     "Losing opens game over; starting again from it gives the state an attempt begins with, for "
+     "every key the lost attempt changed, and no input held at the end leaks into the new one."),
     ("flow.results-next", "results",
-     "Finishing a level opens results with the run's real numbers; Continue starts the next "
-     "level at its start."),
+     "Finishing opens results that say what really happened in the run (its outcome, and its "
+     "numbers when the game keeps any); the item that goes on leads where the flow says."),
     ("flow.settings-persist", "settings",
      "Change one setting of each tab, leave the menu and start the game again: every value is "
      "kept and applied (volume heard, resolution set, binding used)."),
     ("flow.save-continue", "load",
-     "Save in a level, quit to the main menu and Continue (or load the slot): the same level, "
-     "position, health, inventory and quest states."),
+     "Save in play, go to the main menu and continue (or load the slot): every key the save holds "
+     "has the value it had."),
     ("flow.new-game-resets", "main_menu",
-     "After playing, New Game starts with no state carried from the last run (score, "
-     "inventory, unlocked doors, quest states)."),
+     "After playing, a new game starts with nothing of the last one, except what the rules say "
+     "it keeps."),
 )
 
 
@@ -134,9 +143,10 @@ def mechanic_cases(sheet: dict) -> list[dict]:
                              "game's own controls, expect the rule's numbers after it."})
         if mech.get("core"):
             cases.append({"id": f"limit.{mid}", "kind": "limit", "source": source,
-                          "check": f"{rule} At its limits: with its resource at zero and at "
-                                   "maximum, at a wall or edge, while paused, dead or in a "
-                                   "dialogue, the verb does what the rule says and nothing else.",
+                          "check": f"{rule} At its limits: at the lowest and highest value of what "
+                                   "it uses, at the borders of where it works, and in each state "
+                                   "of the game that blocks it (paused, ended), the verb does "
+                                   "what the rule says and nothing else.",
                           "how": "One route per limit is fine; each expects the state before "
                                  "and after the verb."})
     for pair in as_list(sheet.get("interactions"), "mechanics.json: interactions"):
@@ -180,40 +190,108 @@ def item_check(scr: dict, item: dict, kinds: dict[str, str]) -> str:
             "toggle) and expect that change.")
 
 
+def condition(scr: dict, item: dict) -> dict:
+    """The yes/no state an item needs to be shown, {} when it always is."""
+    when = item.get("when", {})
+    if not isinstance(when, dict) or not all(isinstance(v, bool) for v in when.values()):
+        raise InputError(f"screen {scr['id']}: item {item.get('id')}: 'when' must be an object of "
+                         "state keys with true or false")
+    return when
+
+
+def impossible_states(flow: dict) -> list[dict]:
+    never = flow.get("never", [])
+    if not isinstance(never, list) or not all(
+            isinstance(n, dict) and n and all(isinstance(v, bool) for v in n.values())
+            for n in never):
+        raise InputError("menu-flow.json: 'never' must be a list of objects of state keys with "
+                         "true or false")
+    return never
+
+
+def impossible(state: dict, never: list[dict]) -> bool:
+    """The state holds every value of an entry of `never`."""
+    return any(entry.items() <= state.items() for entry in never)
+
+
+def focus_cases(scr: dict, items: list[dict], never: list[dict]) -> list[tuple[str | None, dict]]:
+    """Each item that may get the default focus, with the state that gives it: the first one shown
+    of `default_focus`. None is the focus when no item of it is shown."""
+    order = scr.get("default_focus")
+    order = order if isinstance(order, list) else [] if order is None else [order]
+    needs = {item.get("id"): condition(scr, item) for item in items}
+    keys = sorted({k for name in order for k in needs.get(name, {})})
+    if len(keys) > MAX_CONDITIONS:
+        raise InputError(f"screen {scr['id']}: more than {MAX_CONDITIONS} state keys in 'when'")
+    found: dict[str | None, dict] = {}
+    for values in product((True, False), repeat=len(keys)):
+        state, asked = dict(zip(keys, values)), {}
+        if impossible(state, never):
+            continue
+        for name in order:
+            wrong = [k for k, v in needs.get(name, {}).items() if state[k] != v]
+            if not wrong:
+                found.setdefault(name, {**asked, **needs.get(name, {})})
+                break
+            asked[wrong[0]] = state[wrong[0]]
+        else:
+            found.setdefault(None, asked)
+    return list(found.items())
+
+
+def in_state(state: dict) -> str:
+    return "With " + ", ".join(f"{k} {json.dumps(v)}" for k, v in state.items()) + ": " \
+        if state else ""
+
+
+def screen_cases(scr: dict, kind: str, opened: list[str], never: list[dict]) -> list[dict]:
+    sid, items = scr["id"], as_list(scr.get("items"), f"screen {scr['id']}: items")
+    base = {"id": f"screen.{safe(sid)}", "kind": "screen", "source": f"docs/menu-flow.json#{sid}",
+            "screen": sid}
+    focuses, cases = focus_cases(scr, items, never), []
+    if kind in AUTO_KINDS:
+        cases.append({**base, "check": f"{sid} goes to {scr.get('auto_next')} by itself, and "
+                                       "accept on it does not skip into a broken state."})
+        focuses = [(name, state) for name, state in focuses if name]
+    several = kind in AUTO_KINDS or len(focuses) > 1
+    for focus, state in focuses:
+        how = [f"opened from {', '.join(opened) or 'boot'}"]
+        if focus:
+            how.append(f"focus starts on {focus}")
+        if scr.get("back"):
+            how.append(f"back goes to {scr['back']}")
+        if scr.get("pauses_world"):
+            how.append("the world is paused while it is open")
+        cases.append({**base, "id": base["id"] + (f".{safe(focus)}" if several and focus else ""),
+                      "focus": focus, **({"state": state} if state else {}),
+                      "check": f"{in_state(state)}{sid} opens: " + "; ".join(how) + "; every item "
+                               "shown can get focus with the profile's input (keys, pad, touch)."})
+    return cases
+
+
 def menu_cases(flow: dict) -> list[dict]:
     screens = [s for s in as_list(flow.get("screens"), "menu-flow.json: screens")
                if isinstance(s.get("id"), str)]
     kinds = {s["id"]: s.get("kind", "other") for s in screens}
     auto = {s["id"]: s.get("auto_next") for s in screens if kinds[s["id"]] in AUTO_KINDS}
-    parents = opened_by(screens)
+    parents, never = opened_by(screens), impossible_states(flow)
     cases = []
     for scr in screens:
         sid, kind = scr["id"], kinds[scr["id"]]
         source = f"docs/menu-flow.json#{sid}"
-        if kind in AUTO_KINDS:
-            cases.append({"id": f"screen.{safe(sid)}", "kind": "screen", "source": source,
-                          "screen": sid,
-                          "check": f"{sid} goes to {scr.get('auto_next')} by itself, and "
-                                   "accept on it does not skip into a broken state."})
-            continue
         if kind != "gameplay":
-            how = [f"opened from {', '.join(parents.get(sid, [])) or 'boot'}"]
-            if scr.get("default_focus"):
-                how.append(f"focus starts on {scr['default_focus']}")
-            if scr.get("back"):
-                how.append(f"back goes to {scr['back']}")
-            if scr.get("pauses_world"):
-                how.append("the world is paused while it is open")
-            cases.append({"id": f"screen.{safe(sid)}", "kind": "screen", "source": source,
-                          "screen": sid, "focus": scr.get("default_focus"),
-                          "check": f"{sid} opens: " + "; ".join(how) + "; every item can get "
-                                   "focus with the profile's input (keys, pad, touch)."})
+            cases += screen_cases(scr, kind, parents.get(sid, []), never)
         for item in as_list(scr.get("items"), f"screen {sid}: items"):
             iid = item.get("id")
             to = item.get("to")
+            state = condition(scr, item)
+            if impossible(state, never):
+                raise InputError(f"screen {sid}: item {iid} is never shown: 'never' rules out its "
+                                 "'when'")
+            asked = {"state": state} if state else {}
             case = {"id": f"item.{safe(sid)}.{safe(iid)}", "kind": "item",
-                    "source": f"{source}.{iid}", "screen": sid,
-                    "check": item_check(scr, item, kinds)}
+                    "source": f"{source}.{iid}", "screen": sid, **asked,
+                    "check": in_state(state) + item_check(scr, item, kinds)}
             if to and to != "previous" and to in kinds:
                 # a loading screen may pass in less than a tick: its next screen counts too
                 chain = [to]
@@ -223,10 +301,10 @@ def menu_cases(flow: dict) -> list[dict]:
             cases.append(case)
             if item.get("action") in DESTRUCTIVE and kinds.get(to) == "confirm":
                 cases.append({"id": f"undo.{safe(sid)}.{safe(iid)}", "kind": "undo",
-                              "source": f"{source}.{iid}", "steady": True,
-                              "check": f"Opening '{item.get('label') or iid}' and backing out of "
-                                       f"{to} (cancel and back) changes nothing: the save, the "
-                                       "settings and the run are as before."})
+                              "source": f"{source}.{iid}", "steady": True, **asked,
+                              "check": f"{in_state(state)}Opening '{item.get('label') or iid}' and "
+                                       f"backing out of {to} (cancel and back) changes nothing: "
+                                       "the save, the settings and the run are as before."})
     present = set(kinds.values())
     if any(i.get("action") == "continue" for s in screens for i in as_list(s.get("items"), "")):
         present.add("load")
@@ -269,6 +347,8 @@ def build_plan(mechanics: Path | None, menus: Path | None, old: dict | None) -> 
     for case in merged:
         case.setdefault("route", f"{CASES_DIR}/{case['id']}.json")
     diff = {"added": sorted(seen - set(old_cases)),
+            "changed": sorted(c["id"] for c in cases if c["id"] in old_cases and any(
+                c.get(k) != old_cases[c["id"]].get(k) for k in ("state", "focus"))),
             "removed": sorted(cid for cid, c in old_cases.items()
                               if cid not in seen and c.get("kind") != "extra")}
     return {"sources": sources, "cases": merged}, diff
@@ -285,6 +365,22 @@ def checks(steps: list, ops) -> list[tuple[int, dict]]:
                 if isinstance(step.get(op), dict):
                     found.append((index, step[op]))
     return found
+
+
+def on_phone(route: dict) -> bool:
+    """The route plays on a phone, where nothing has focus: its profile, else the game's first one,
+    else a route that only touches."""
+    device = route.get("profile")
+    if device is None and Path(PLATFORM).is_file():
+        profiles = read_json(Path(PLATFORM), "Platform plan").get("profiles")
+        first = profiles[0] if isinstance(profiles, list) and profiles else None
+        device = first.get("device") if isinstance(first, dict) else None
+    if device is not None:
+        return device == "mobile"
+    controls = route.get("controls")
+    names = [n for v in controls.values() for n in (v if isinstance(v, list) else [v])] \
+        if isinstance(controls, dict) else []
+    return bool(names) and all(str(n).startswith(("touch:", "phone:")) for n in names)
 
 
 def route_problems(case: dict, route) -> list[str]:
@@ -324,12 +420,19 @@ def route_problems(case: dict, route) -> list[str]:
         elif not any(first[k] != last[k] for k in shared):
             found.append("no key checked before the input has a different value after it: the "
                          "route does not prove the input did anything")
+    reached = [c for i, c in checks(steps, CHECK_OPS) if i < inputs[-1] or case["kind"] == "screen"]
+    lacks = {k: v for k, v in (case.get("state") or {}).items()
+             if not any(k in c and c[k] is v for c in reached)}
+    if lacks:
+        found.append(f"never checks the state the case is about, {json.dumps(lacks)}, before its "
+                     "last input: play until the game is in it, then expect it")
     seen = {k for _, c in checks(steps, CHECK_OPS) for k in c} | set(goal)
     all_checks = [*(c for _, c in checks(steps, CHECK_OPS)), goal]
     if case["kind"] == "screen":
         if not any(c.get("ui.screen") == case.get("screen") for c in all_checks):
             found.append(f"never checks ui.screen == {case.get('screen')!r}")
-        if case.get("focus") and not any(c.get("ui.focus") == case["focus"] for c in all_checks):
+        if case.get("focus") and not on_phone(route) and \
+                not any(c.get("ui.focus") == case["focus"] for c in all_checks):
             found.append(f"never checks the default focus ui.focus == {case['focus']!r}")
     opens = case.get("opens") or []
     opens = [opens] if isinstance(opens, str) else opens
@@ -372,7 +475,8 @@ def find_runs(folders: list[str]) -> dict[str, list[dict]]:
 def same_route(played, route: dict) -> bool:
     if not isinstance(played, dict):
         return False
-    return all(played.get(k) == route.get(k) for k in ("start", "goal", "steps", "controls"))
+    return all(played.get(k) == route.get(k) for k in
+            ("start", "goal", "steps", "controls", "profile", "resolution", "expected_errors"))
 
 
 def run_problem(runs: list[dict], route: dict) -> tuple[str | None, str | None]:
@@ -419,6 +523,10 @@ def check_plan(plan: dict, runs: dict | None, only: set[str] | None,
                 found = route_problems(case, route)
             except InputError as exc:
                 route, found = None, [str(exc)]
+            if route and route.get("expected_errors"):
+                warnings.append(f"{case['id']}: passes with these errors in its log, right only "
+                                "for a case about a failure: "
+                                + "; ".join(map(str, route["expected_errors"])))
             if found:
                 row.update(status="fail", reason="; ".join(found))
             elif runs is None:
@@ -474,7 +582,7 @@ def main(argv: list[str] | None = None) -> int:
     plan_p.add_argument("--menus", help="docs/menu-flow.json")
     plan_p.add_argument("--out", default=DEFAULT_PLAN)
     plan_p.add_argument("--check", action="store_true",
-                        help="write nothing; exit 1 when a case would be added or removed")
+                        help="write nothing; exit 1 when a case would be added, changed or removed")
     plan_p.add_argument("--json", action="store_true")
     check_p = sub.add_parser("check", help="prove every case with its route and bot run")
     check_p.add_argument("plan")
@@ -505,8 +613,9 @@ def plan_command(args) -> int:
     data = {"cases": len(plan["cases"]), "by_kind": {k: n for k, n in counts.items() if n},
             **diff, "plan": str(out)}
     if args.check:
-        stale = bool(diff["added"] or diff["removed"]) or old is None
+        stale = bool(diff["added"] or diff["changed"] or diff["removed"]) or old is None
         data["problems"] = ([f"case to add: {c}" for c in diff["added"]]
+                            + [f"case whose state or focus changed: {c}" for c in diff["changed"]]
                             + [f"case to remove: {c}" for c in diff["removed"]])
         emit(args.json, not stale, "The test plan is out of date with the design files."
              if stale else "The test plan covers every mechanic, screen, item and flow.",

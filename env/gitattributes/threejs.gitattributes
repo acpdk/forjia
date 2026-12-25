@@ -1,4 +1,4 @@
-# three.js (Vite). Append env/gitattributes/common.gitattributes (forjia setup apply does both).
+# three.js (Vite). Goes after env/gitattributes/common.gitattributes (forjia setup apply writes both).
 # Scenes, input maps and code merge as text; keep them LF.
 *.js text eol=lf
 *.mjs text eol=lf
