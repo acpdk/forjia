@@ -65,6 +65,15 @@ Two audiences, two languages. *Always*, at every scope and in every mode:
   their game, what they will see, hear or feel, how it was checked, and any step that is theirs.
   No tool names or jargon, and say what the check does not prove.
 
+## Fast, stable and immediate
+
+*Always*, at every scope, in every engine and in every change, without being asked: the game does not
+fail, its frames are even and inside the budget, and each press is answered on screen and in sound as
+soon as possible. When they clash, that is the order. It adds no task or review: write the
+code that way from the first playable build and prove it with the checks the change already runs. Read
+[responsiveness](references/responsiveness.md) before you write the main loop, input, camera, audio
+playback or loading, and before you change any of them.
+
 ## Roles
 
 - **Person**: decides vision, scope, style and anything irreversible. Need not be technical.
@@ -192,6 +201,7 @@ Working in one session (a one-shot run follows the Models table of `game-orchest
 | Attacker (when step 8 applies) | attacker report | every finding fixed with its reproducer kept as a test |
 | Debt recorded | `python scripts/check_debt.py docs/debt.md` | exit 0 |
 | Performance (when touched) | `python scripts/perf_summary.py before.txt after.txt --budget-ms 16.7` | worst case not worse; within budget |
+| Response (input, main loop or an action touched) | `forjia play run` on a route with a `response` step per action touched (`playthrough-bot`) | exit 0 |
 | Visual (when touched) | `verify` before/after captures | images attached, same seed and camera |
 
 ## Gotchas
@@ -201,6 +211,8 @@ Working in one session (a one-shot run follows the Models table of `game-orchest
 - **Auditing in the same session** → anchored on your own reasoning → fresh agent, code only.
 - **Optimising from intuition** → measure ten times, change the measured bottleneck only.
 - **Average FPS reported as success** → hitches hide in averages → report the worst 1 % frame time.
+- **Fast on average but heavy to control** → input read after the rules, frames queued, sound
+  decoded on first use → [responsiveness](references/responsiveness.md); measure with `response`.
 - **CI green so it runs fine** → CI has no GPU → confirm visuals and performance on reference hardware.
 - **Changing a save format in passing** → old saves break → version, migration, fixture tests, person's approval.
 - **Upgrading the engine inside a feature PR** → impossible to bisect → own PR, full CI, captures compared.
@@ -213,6 +225,8 @@ Working in one session (a one-shot run follows the Models table of `game-orchest
 - [attacker prompt](references/attacker-prompt.md): saves, parsing, threads, netcode, mods (step 8).
 - [CI per engine](references/ci-per-engine.md): fast and full CI for Godot, Unity, Unreal, O3DE.
 - [performance](references/performance.md): how to measure and report frame times.
+- [responsiveness](references/responsiveness.md): the shortest path from input to picture and sound, and
+  what keeps a game stable, with the settings of each engine.
 - [saves and guarantees](references/saves-and-guarantees.md): save versioning, atomic writes, guarantee tests.
 - [fix the class](references/fix-the-class.md): bug protocol and the game bug class catalogue.
 - [debt template](assets/debt-template.md), [PR template](assets/pr-template.md): copy into the repository.

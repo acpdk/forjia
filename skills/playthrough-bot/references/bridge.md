@@ -93,6 +93,10 @@ because one frame holds one step and the next three. The `smooth` step plays wit
 of a 60 Hz screen and of a 144 Hz screen capped at 60, and fails when the player's drawn speed
 changes by more than 25% between frames (common practice). Only the browser bridge has it.
 
+The `response` step runs in every engine. It counts frames of game time, so a slow computer gives the
+same number. It measures the delay of the game's own code with the inputs the bridge sends: not a gamepad,
+the driver's frame queue, the screen or the speakers.
+
 A browser page without `step(frames)` is paused and moved by its clock: timers,
 `requestAnimationFrame`, `Date` and `performance.now` advance with the ticks, so a minute of play
 takes seconds. CSS transitions, `Element.animate` and media files keep real time; a run that fails

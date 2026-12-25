@@ -268,6 +268,40 @@ def test_the_runtime_waits_for_an_async_script(game):
 
 
 @needs_node
+def test_a_gamepad_press_is_seen_in_the_frame_that_reads_it(game):
+    # The pads were read at the end of a frame, so every press waited for the next one.
+    runtime = (game / "src/forjia/runtime.js").read_text(encoding="utf-8")
+    loop = runtime.split("renderer.setAnimationLoop")[1]
+    assert loop.index("input.startFrame()") < loop.index("script.update") \
+        < loop.index("input.endFrame()")
+    source = (game / "src/forjia/input.js").read_text(encoding="utf-8")
+    code = source.replace("export function", "function") + """
+globalThis.window = { addEventListener() {} };
+const button = { pressed: false };
+const pads = [{ buttons: [button], axes: [] }];
+Object.defineProperty(globalThis, 'navigator', { value: { getGamepads: () => pads } });
+const input = createInput({ jump: ['pad:0'] }, { addEventListener() {} });
+const frame = () => {
+  input.startFrame();
+  const seen = ['justPressed', 'isDown', 'justReleased'].map((ask) => input[ask]('jump'));
+  input.endFrame();
+  return seen;
+};
+const seen = [frame()];
+button.pressed = true;
+seen.push(frame(), frame());
+button.pressed = false;
+seen.push(frame(), frame());
+console.log(JSON.stringify(seen));
+"""
+    result = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=False)
+    assert result.returncode == 0, result.stderr
+    no = [False, False, False]
+    assert json.loads(result.stdout) == [no, [True, True, False], [False, True, False],
+                                         [False, False, True], no]
+
+
+@needs_node
 def test_the_runtime_draws_at_most_60_frames_a_second_on_any_screen(game):
     runtime = (game / "src/forjia/runtime.js").read_text(encoding="utf-8")
     assert "if (!due(now)) return;" in runtime

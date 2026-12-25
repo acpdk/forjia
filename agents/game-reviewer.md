@@ -26,7 +26,9 @@ granted path is judged like the rest: it does what the grant says and no more.
 For a task that touches controls, mechanics, levels, UI or
 performance, check it against every profile of `docs/platform.json`: work done for one device
 only when the brief has two, a touch control under the plan's size, or a phone profile that
-copies the PC one is a `fix`. A game state with no music, a sound that never plays, or a
+copies the PC one is a `fix`. An action that fails its
+`response` step, or a hitch, freeze or late sound a player would notice, is a `fix`; a possible
+optimisation with no measure behind it is a note. A game state with no music, a sound that never plays, or a
 change that removed either is a `fix`. A button on screen that is missing from `docs/menu-flow.json` is a `fix`. Once `docs/qa/coverage.md`
 exists (`feature-qa` has played the cases), for a task that touches mechanics, menus, settings, save or
 the flow between screens re-run `qa_cases.py check` with `--only` the kinds it touches: a failing

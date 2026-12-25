@@ -29,7 +29,7 @@ import random
 import statistics
 from pathlib import Path
 
-from forjia.play.route import WALK_OPS, held_controls, touch_controls
+from forjia.play.route import RESPONSE_FRAMES, WALK_OPS, held_controls, touch_controls
 from forjia.play.session import BridgeError
 
 CALIBRATE_S = 0.3
@@ -43,6 +43,7 @@ SCREEN_FRAMES = (0.0162, 0.0171, 0.0169, 0.0159, 0.0174, 2 / 144, 3 / 144, 2 / 1
 SMOOTH_SETTLE_S = 0.5      # the player reaches full speed first
 SMOOTH_LIMIT = 0.25        # a frame this far from the usual speed is seen as a tremble
 SETTLE_S = 3.0
+STILL_FRAMES = 6           # a state key that changes by itself in these measures no control
 AUDIO_KEYS = ("peak", "max_peak", "audible_s", "longest_s", "sources")
 BRIDGE_ONLY_EVENTS = {"audio_out"}  # measured by the bridge; a game may not report them
 RESULTS = {"win": "win", "lose": "lose", "timeout": "timeout", "stuck": "quit", "error": "quit"}
@@ -123,6 +124,7 @@ class Bot:
         self.directions: list[tuple[str, list[float]]] = []
         self.movable: list[bool] = []
         self.captures: list[str] = []
+        self.responses: list[dict] = []
         self.unreachable: list[str] = []
         self.untouched: list[str] = []
         self.step_index: int | None = None
@@ -140,7 +142,7 @@ class Bot:
 
     def tick(self, hold: dict[str, float] | None = None,
              axes: dict[str, list[float]] | None = None, capture: str | None = None,
-             frame_dt: float | None = None) -> dict:
+             frame_dt: float | None = None, frames: int | None = None) -> dict:
         hold = hold or {}
         axes = axes or {}
         if hold != self.held or axes != self.axes:
@@ -149,7 +151,7 @@ class Bot:
             for action in sorted(set(axes) - set(self.axes)):
                 self.log("action", action=action, value=axes[action])
         self.held, self.axes = hold, axes
-        reply = self.session.step(self.frames, hold, axes, capture, frame_dt)
+        reply = self.session.step(frames or self.frames, hold, axes, capture, frame_dt)
         self.t = float(reply.get("t", self.t + self.dt))
         self.state = reply.get("state") or {}
         self.targets = reply.get("targets") or {}
@@ -394,6 +396,36 @@ class Bot:
             raise Stuck(name, f"the player trembles while moving: its speed on screen changes by "
                         f"{worst:.0%} between frames; draw it between its last two steps")
 
+    def response(self, arg: list, name: str) -> None:
+        """Presses the control and counts the game's frames until the state key changes: the part
+        of the input latency that the game's own code adds, the same on every computer."""
+        held, key = held_controls(arg[0]), arg[1]
+        limit = arg[2] if len(arg) == 3 else RESPONSE_FRAMES
+        self.tick(frames=1)  # lets go of the controls of the step before
+        before = self.state.get(key)
+        if key not in self.state:
+            raise Stuck(name, f"the state has no key '{key}'")
+        for _ in range(STILL_FRAMES):
+            self.tick(frames=1)
+            if self.state.get(key) != before:
+                raise Stuck(name, f"'{key}' changes with nothing pressed, so it cannot show when "
+                            "the game answers; use a key that only this control changes, or wait "
+                            "until the player stands still")
+        frames = 0
+        while self.state.get(key) == before and frames < limit:
+            self.tick(hold=dict.fromkeys(held, 1.0), frames=1)
+            frames += 1
+        answered = self.state.get(key) != before
+        row = {"control": held, "key": key, "frames": frames if answered else None,
+               "limit": limit}
+        self.responses.append(row)
+        self.log("response", **row)
+        self.tick()
+        if not answered:
+            raise Stuck(name, f"'{key}' did not change within {limit} frames of pressing "
+                        f"{' + '.join(held)}: the player feels that delay; read the input before "
+                        "the rules run, in the same frame, and start the action at once")
+
     def talk(self, target, reach: float, limit: float) -> None:
         self.go(target, reach, limit)
         interact = self.route["controls"]["interact"]
@@ -505,6 +537,8 @@ class Bot:
                 self.sequence(arg)
             elif op == "smooth":
                 self.smooth(arg, f"step {index + 1}")
+            elif op == "response":
+                self.response(arg, f"step {index + 1}")
             elif op == "wait":
                 self.wait(arg, limit, f"step {index + 1}")
             elif op == "expect":
@@ -576,6 +610,7 @@ class Bot:
             "cheats": self.cheats, "failed_step": failed_step,
             "position": [round(v, 2) for v in position] if position else None,
             "unreachable": self.unreachable, "untouched": self.untouched, "captures": self.captures,
+            "responses": self.responses,
             "events": str(events), "audio_out": self.audio, **outcome.detail,
         }
         if self.cheats:

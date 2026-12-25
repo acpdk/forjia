@@ -259,6 +259,7 @@ export async function startGame(options = {}) {
     if (!due(now)) return;
     const dt = fixed ? FIXED_DT : Math.min((now - last) / 1000, MAX_DT);
     last = now;
+    game.input.startFrame();
     for (const script of game.scripts) script.update?.(dt);
     for (const mixer of game.mixers) mixer.update(dt);
     game.input.endFrame();

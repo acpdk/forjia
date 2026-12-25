@@ -31,7 +31,7 @@ from pathlib import Path
 from forjia.envelope import BadInput
 
 POLICIES = ("scripted", "explore", "random", "single")
-STEP_OPS = ("go", "talk", "press", "hold", "sequence", "smooth",
+STEP_OPS = ("go", "talk", "press", "hold", "sequence", "smooth", "response",
             "wait", "expect", "capture", "explore")
 TOP_KEYS = {"level", "start", "policy", "controls", "goal", "goal_at", "timeout_s", "stuck_s",
             "reach", "steps", "seed", "action", "frames_per_tick", "fps", "notes", "allow_deaths",
@@ -76,6 +76,8 @@ RESOLUTION_RE = r"[1-9][0-9]{2,4}x[1-9][0-9]{2,4}"  # as in game.schema.json
 NAME_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 DEFAULTS = {"policy": "scripted", "timeout_s": 300.0, "stuck_s": 8.0, "reach": 1.5, "seed": 1,
             "frames_per_tick": 6, "fps": 60, "allow_deaths": 0, "goal_at": "any"}
+RESPONSE_FRAMES = 3  # frames of the game from a press to its first change (common practice)
+MAX_RESPONSE_FRAMES = 60
 GAME_LEVEL = "game"  # the title-to-ending route
 MAX_TIMEOUT_S = 6 * 3600
 
@@ -135,6 +137,16 @@ def _hold_ok(value, names: set[str], *, empty: bool = False) -> bool:
     return set(held) <= names and (bool(held) or (empty and value[0] == []))
 
 
+def _response_ok(arg, names: set[str]) -> bool:
+    """[controls, state key] or [controls, state key, most frames]."""
+    if not (isinstance(arg, list) and len(arg) in (2, 3) and isinstance(arg[1], str) and arg[1]):
+        return False
+    held = held_controls(arg[0])
+    limit = arg[2] if len(arg) == 3 else RESPONSE_FRAMES
+    return bool(held) and set(held) <= names and isinstance(limit, int) \
+        and _number(limit, 1, MAX_RESPONSE_FRAMES)
+
+
 def _controls_problems(controls, walks: bool) -> list[str]:
     if not isinstance(controls, dict) or not controls:
         return ["controls: give at least the move controls, e.g. "
@@ -184,7 +196,7 @@ def _step_problems(index: int, step, controls: dict) -> list[str]:
     if "reach" in step and not _number(step["reach"], 0.01, 1e6):
         return [f"{where}: reach must be a positive distance"]
     names = control_names(controls)
-    if op in ("hold", "smooth", "sequence") and _two_touches(op, arg):
+    if op in ("hold", "smooth", "sequence", "response") and _two_touches(op, arg):
         return [f"{where}: {op} holds two touch controls at once and the bot has one finger; "
                 "hold one, or one after another in a sequence to drag"]
     if op in ("go", "talk"):
@@ -203,6 +215,10 @@ def _step_problems(index: int, step, controls: dict) -> list[str]:
         if not (isinstance(arg, list) and arg and all(_hold_ok(p, names, empty=True) for p in arg)):
             return [f"{where}: sequence takes a list of [[control, ...], seconds] with controls of "
                     "the route; [[], seconds] lets go of all of them"]
+    elif op == "response":
+        if not _response_ok(arg, names):
+            return [f"{where}: response takes [control, state key] or [control, state key, most "
+                    f"frames (1 to {MAX_RESPONSE_FRAMES})] with a control of the route"]
     elif op in ("wait", "expect"):
         if not _flat(arg):
             return [f"{where}: {op} takes a flat object of state keys and values"]
