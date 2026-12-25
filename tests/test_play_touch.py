@@ -79,9 +79,8 @@ def test_touch_route_problems(change, expected):
     assert any(expected in p for p in routes.problems({**TOUCH_ROUTE, **change}))
 
 
-@pytest.mark.parametrize("change", [{"profile": "mobile"}, {"resolution": "1080x2400"},
-                                    {"controls": {"tap": "touch:x"}}])
-def test_only_a_browser_game_takes_a_screen_or_a_touch(tmp_path, forjia, change):
+@pytest.mark.parametrize("change", [{"profile": "mobile"}, {"controls": {"tap": "touch:x"}}])
+def test_only_a_browser_game_takes_a_profile_or_a_touch(tmp_path, forjia, change):
     route = tmp_path / "route.json"
     route.write_text(json.dumps({**ROUTE, "steps": [{"wait": {"a": 1}}], **change}),
                      encoding="utf-8")

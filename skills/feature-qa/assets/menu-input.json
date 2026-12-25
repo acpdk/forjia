@@ -1,0 +1,24 @@
+{
+ "start": "<main scene, map or page of the game>",
+ "controls": {
+  "pc": {
+   "accept": "<control that accepts in a menu>",
+   "back": "<control that goes back>",
+   "next": "<control that moves the focus to the next item>",
+   "previous": "<control that moves the focus to the item before>"
+  },
+  "mobile": {}
+ },
+ "screens": {},
+ "events": {
+  "<gameplay screen>.<item>": {"steps": [{"press": "<control>"}]}
+ },
+ "states": [],
+ "items": {
+  "<screen>.<item>": {
+   "before": {"<state key>": "<value>"},
+   "after": {"<state key>": "<value the design gives it>"}
+  }
+ },
+ "captures": {}
+}

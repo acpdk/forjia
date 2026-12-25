@@ -63,7 +63,11 @@ fix task (autonomy contract in `game-orchestrator`).
    docs/menu-flow.json --out docs/qa/test-plan.json`. Rerunning it keeps each case's `route` and
    `notes`, adds new cases and drops cases whose source is gone. Add a case the sources cannot
    produce (a bug found by hand, a genre rule) with `"kind": "extra"`; it survives regeneration.
-3. **One route per case.** Write `docs/qa/cases/<case id>.json` ([case routes](references/case-routes.md)):
+3. **One route per case.** Fill in `docs/qa/menu-input.json` ([menu input](references/menu-input.md)):
+   the menu controls and how play causes each gameplay event. `forjia play cases` then writes the
+   route of every screen, item and cancel case, and lists under `by_hand` the ones left with what
+   is missing; add that to the file and run it again. Write by hand only the rest (mechanics, limits,
+   combinations, flows) as `docs/qa/cases/<case id>.json` ([case routes](references/case-routes.md)):
    `level` is `qa.<case id>`, `goal_at` is `"end"`, `start` is the game's main scene for menu
    and flow cases and any scene that holds the mechanic for mechanic cases. The steps check the
    state, press the controls, then check the state again: read the case's `check` and turn each
@@ -78,7 +82,8 @@ fix task (autonomy contract in `game-orchestrator`).
    them side by side and lists every failure, grouped by cause; add `--render` when a failure
    needs its picture and the engine is not the browser. In a polished
    delivery, once per device profile of `docs/platform.json` when the profiles use different controls (copy the routes per profile
-   with that profile's controls). A browser game plays on its first profile; each copy names its own
+   with that profile's controls; `forjia play cases --profile mobile --out <folder>` writes the menu
+   ones). A browser game plays on its first profile; each copy names its own
    (`"profile": "mobile"`) and presses `touch:<target id>` controls on a phone.
 5. **Check.** `python scripts/qa_cases.py check docs/qa/test-plan.json --runs
    .forjia/bot-runs/<task id> --report docs/qa/coverage.md`. A case passes only with a winning
@@ -141,6 +146,7 @@ fix task (autonomy contract in `game-orchestrator`).
 | The hooks answer only inside a level | The hooks node sits in the level scene | Put it in an autoload or the main scene and report `ui.screen` everywhere |
 | The plan misses a new button | The button was added to the scene, not to `docs/menu-flow.json` | Update the menu flow, rerun `plan`; `plan --check` fails until you do |
 | QA takes longer than building the game | One case played, read and fixed at a time, or the whole plan replayed after each fix | One command for all the cases, all the causes fixed together, then `--pending` |
+| The menu routes are written one by one | `forjia play cases` was not used, or its `by_hand` list was taken as final | Complete `docs/qa/menu-input.json` and run it again |
 | The worker writes a second test script (Playwright, Node) beside the cases | It wants more proof | The bot already plays, captures and measures; nothing else counts in the delivery gate |
 | An old run passes a changed route | Runs were matched by name only | `check` compares the played `route.json` with the current route and asks for a new run |
 | Retry starts with the player dead or still moving | State and held input not reset on retry | `flow.game-over-retry` expects the state an attempt begins with, and no input held |
@@ -151,10 +157,13 @@ fix task (autonomy contract in `game-orchestrator`).
 
 - [case routes](references/case-routes.md): the route of each case kind, with examples. Read
   at step 3.
+- [menu input](references/menu-input.md): the file that `forjia play cases` and
+  `forjia play screens` read. Read at step 3.
+- [menu input blank](assets/menu-input.json): copy to `docs/qa/menu-input.json`.
 - [case route example](assets/case-route.json): a menu item case to copy.
 - `scripts/qa_cases.py`: `plan` and `check`; `--help`; `--json`; exit 0 pass, 1 problems, 2 bad
   input.
-- `forjia play validate|run`: the bot (`playthrough-bot`).
+- `forjia play cases|validate|run`: the menu routes and the bot (`playthrough-bot`).
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills

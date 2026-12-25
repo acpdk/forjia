@@ -69,6 +69,26 @@ def test_every_failure_comes_back_at_once_grouped_by_its_cause(tmp_path, player)
     assert "--pending" in done.next
 
 
+def test_the_first_drawing_godot_run_ends_before_the_others_start(tmp_path, player, monkeypatch):
+    """Two new games starting together both create the shader cache folder, and one fails."""
+    paths = [str(_route(tmp_path, name)) for name in ("a", "b", "c")]
+    play, now, together = batch.play_route, [], {}
+
+    def slow(route, *args):
+        now.append(route["level"])
+        time.sleep(0.1)
+        together[route["level"]] = len(now)
+        done = play(route, *args)
+        now.remove(route["level"])
+        return done
+
+    monkeypatch.setattr(batch, "play_route", slow)
+    done = batch.play_many(paths, "godot", str(tmp_path), str(tmp_path / "runs"), render=True,
+                           jobs=3)
+    assert done.ok and done.data["played"] == 3
+    assert together["qa.a"] == 1 and max(together["qa.b"], together["qa.c"]) == 2
+
+
 def test_pending_replays_only_what_has_not_passed_and_keeps_the_history(tmp_path, player):
     paths = [str(_route(tmp_path, name)) for name in ("a", "b", "c")]
     out = tmp_path / "runs"

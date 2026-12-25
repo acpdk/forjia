@@ -160,8 +160,12 @@ def play_many(paths: list[str], engine: str | None = None, project: str | None =
     workers = 1 if name in ONE_AT_A_TIME else jobs or default_jobs()
     # Runs in real time go last and alone: a busy machine makes their sound stutter.
     quick = [item for item in todo if not item[1]["sound"]]
+    # Two drawing Godot games that start together both create the shader cache folder of a new
+    # project, and the slower one logs an error. The first run creates it alone.
+    alone = quick[:1] if name == "godot" and render else []
+    rows = [one(item) for item in alone]
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        rows = list(pool.map(one, quick))
+        rows += pool.map(one, quick[len(alone):])
     rows += [one(item) for item in todo if item[1]["sound"]]
     problems = _problems(rows)
     failed = sum(not row["ok"] for row in rows)

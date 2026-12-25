@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- Fixture: a game that is only menus, for the routes made from menu-flow.json. `?broken=<item>`
+     makes that item do nothing, `?lose` ends the play by itself. -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<style>body{margin:0;font:20px sans-serif;background:linear-gradient(#123,#456);color:#fff}
+button{display:block;margin:12px;padding:12px}button.on{background:#fc0}</style>
+<div id="ui"></div>
+<script>
+const SCREENS = {
+  title: [['play', 'gameplay'], ['settings', 'settings'], ['quit', 'confirm']],
+  settings: [['volume'], ['back', '<']],
+  confirm: [['cancel', '<'], ['leave']],
+  pause: [['resume', '<'], ['settings', 'settings'], ['stop', 'title']],
+  gameplay: [],
+  lost: [['again', 'gameplay'], ['menu', 'title']],
+};
+const broken = new URLSearchParams(location.search).get('broken');
+const stack = [{ id: 'title', at: 0 }];
+const game = { volume: 5, quit: false, t: 0 };
+const peek = () => stack[stack.length - 1];
+function open(id) {
+  if (id === '<') { if (stack.length > 1) stack.pop(); }
+  else if (id === 'title' || id === 'gameplay') stack.splice(0, stack.length, { id, at: 0 });
+  else stack.push({ id, at: 0 });
+  draw();
+}
+function use(index) {
+  const [item, to] = SCREENS[peek().id][index];
+  if (item === broken) return;
+  if (item === 'volume') game.volume -= 1;
+  if (item === 'leave') game.quit = true;
+  if (to) open(to); else draw();
+}
+function back() {
+  const id = peek().id;
+  if (id === 'title') open('confirm'); else if (id === 'gameplay') open('pause');
+  else if (id === 'lost') open('title'); else open('<');
+}
+function draw() {
+  const ui = document.getElementById('ui');
+  ui.replaceChildren(document.createTextNode(peek().id), ...SCREENS[peek().id].map(([item], i) => {
+    const button = document.createElement('button');
+    button.textContent = item;
+    button.dataset.forjia = item;
+    button.className = i === peek().at ? 'on' : '';
+    button.onclick = () => use(i);
+    return button;
+  }));
+}
+addEventListener('keydown', (e) => {
+  const items = SCREENS[peek().id];
+  if (e.key === 'Escape') back();
+  else if (!items.length) return;
+  else if (e.key === 'ArrowDown') peek().at = Math.min(peek().at + 1, items.length - 1);
+  else if (e.key === 'ArrowUp') peek().at = Math.max(peek().at - 1, 0);
+  else if (e.key === 'Enter') { use(peek().at); return; }
+  if (e.key !== 'Escape') draw();
+});
+function frame() {
+  if (peek().id === 'gameplay') game.t += 1;
+  if (location.search.includes('lose') && game.t === 30) { game.t += 1; open('lost'); }
+  requestAnimationFrame(frame);
+}
+window.forjia_bot = {
+  state: () => ({ 'ui.screen': peek().id, 'ui.focus': SCREENS[peek().id][peek().at]?.[0] ?? '',
+    'game.paused': peek().id === 'pause', 'settings.volume': game.volume,
+    'app.quit_requested': game.quit }),
+  targets: () => ({}), events: () => [], back,
+};
+draw(); frame();
+</script>

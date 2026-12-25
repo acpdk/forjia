@@ -35,7 +35,7 @@ STEP_OPS = ("go", "talk", "press", "hold", "sequence", "smooth", "response",
             "wait", "expect", "capture", "explore")
 TOP_KEYS = {"level", "start", "policy", "controls", "goal", "goal_at", "timeout_s", "stuck_s",
             "reach", "steps", "seed", "action", "frames_per_tick", "fps", "notes", "allow_deaths",
-            "sound", "profile", "resolution", "expected_errors"}
+            "sound", "profile", "resolution", "expected_errors", "generated"}
 # "any": the run wins the first tick the goal holds (levels). "end": the goal is checked only
 # after every step passed, so a test case cannot win before its checks ran (feature-qa).
 GOAL_AT = ("any", "end")

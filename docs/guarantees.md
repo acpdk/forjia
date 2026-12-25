@@ -201,7 +201,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_platform_profile_check_platform.py::test_ui_dump_finds_small_close_unsafe_and_unreadable
 - Test: tests/skills/test_platform_profile_check_platform.py::test_captures_need_every_screen_at_every_resolution_and_true_size
 - Test: tests/test_project.py::test_device_profiles_are_checked
-- Not tested: consoles and TVs, and a real phone in CI; dumps and captures come from a per-game engine script (D24)
+- Not tested: consoles and TVs, and a real phone in CI; UI dumps come from a per-game engine script (D24)
 
 ## G20. A phased run asks only at its phase stops, and a trial grows into the full game without rework
 
@@ -779,7 +779,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play_touch.py::test_a_browser_game_opens_on_the_screen_of_its_profile
 - Test: tests/test_play_touch.py::test_a_profile_the_game_does_not_declare_is_refused
 - Test: tests/test_play_touch.py::test_touch_route_problems
-- Test: tests/test_play_touch.py::test_only_a_browser_game_takes_a_screen_or_a_touch
+- Test: tests/test_play_touch.py::test_only_a_browser_game_takes_a_profile_or_a_touch
 - Test: tests/test_play_touch.py::test_the_web_bot_plays_a_phone_game_with_its_finger
 - Test: tests/test_play_touch.py::test_a_touch_control_is_the_mouse_on_a_pc
 - Test: tests/test_play_touch.py::test_a_target_that_is_not_on_the_screen_fails_with_its_reason
@@ -1098,3 +1098,25 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_watch.py::test_another_name_for_this_computer_is_refused
 - Test: tests/test_watch.py::test_the_page_asks_for_nothing_from_outside
 - Not tested: how the page draws the state in a browser (D84)
+
+## G111. The menu cases and the captures come from the design files: every screen, button and cancel has a route that plays it as a player does, a button that does nothing fails, and what cannot be worked out is named
+
+- Test: tests/test_play_menus.py::test_the_menu_cases_get_a_valid_route_each
+- Test: tests/test_play_menus.py::test_the_routes_prove_something_by_the_rules_of_the_qa_check
+- Test: tests/test_play_menus.py::test_a_route_somebody_edited_is_never_written_again
+- Test: tests/test_play_menus.py::test_dry_run_writes_no_route_and_no_capture
+- Test: tests/test_play_menus.py::test_a_case_that_lacks_information_says_what_to_add
+- Test: tests/test_play_menus.py::test_a_wrong_menu_input_is_refused
+- Test: tests/test_play_menus.py::test_an_entry_with_its_own_start_waits_before_it_presses
+- Test: tests/test_play_menus.py::test_a_path_never_goes_through_a_button_that_undoes_something
+- Test: tests/test_play_menus.py::test_the_written_routes_win_in_a_browser_game
+- Test: tests/test_play_menus.py::test_a_button_that_does_nothing_fails_its_case
+- Test: tests/test_play_menus.py::test_every_screen_is_captured_at_every_resolution
+- Test: tests/test_play_menus.py::test_a_screen_that_does_not_open_leaves_no_old_picture
+- Test: tests/test_play_menus.py::test_a_screen_nobody_can_reach_is_a_problem
+- Test: tests/test_play_menus.py::test_a_phone_without_menu_controls_needs_a_browser
+- Test: tests/test_play_menus.py::test_other_engines_open_a_window_of_the_asked_size
+- Test: tests/test_play_menus.py::test_godot_menus_are_played_and_captured
+- Test: tests/test_play_batch.py::test_the_first_drawing_godot_run_ends_before_the_others_start
+- Test: tests/skills/test_feature_qa_qa_cases.py::test_a_steady_case_may_first_play_until_its_state_exists
+- Not tested: the capture size in Unity and Unreal (D31), and Godot where it is not installed; mechanics and flows are still written by hand (D39)

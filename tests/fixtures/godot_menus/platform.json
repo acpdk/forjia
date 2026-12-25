@@ -1,0 +1,1 @@
+{"screens": ["title", "settings", "hud", "pause"], "profiles": [{"device": "pc", "resolutions": ["1920x1080", "2560x1440"]}, {"device": "mobile", "resolutions": ["1080x2400"]}]}
