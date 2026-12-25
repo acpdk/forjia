@@ -56,6 +56,10 @@ def project(tmp_path, files):
     ("network", "net.gd", "var request := HTTPRequest.new()"),
     ("network", "src/api.js", "await fetch(url)"),
     ("network", "Api.cs", "using UnityEngine.Networking; UnityWebRequest.Get(url);"),
+    ("network", "src/store/api.js", "fetch(u)"),
+    ("network", "net.gd", "SteamMultiplayerPeer.new()"),
+    ("analytics", "package.json", '{"dependencies": {"firebase": "12"}}'),
+    ("analytics", "index.html", "https://www.googletagmanager.com/gtag/js"),
     ("ads", "Packages/manifest.json", '{"com.unity.ads": "4.0.0"}'),
     ("analytics", "Packages/manifest.json", '{"com.unity.services.analytics": "6.0.0"}'),
     ("crash-reports", "package.json", '{"dependencies": {"@sentry/browser": "9"}}'),
@@ -73,7 +77,7 @@ def test_the_scan_is_silent_on_a_game_that_sends_nothing(tmp_path):
     root = project(tmp_path, {"player.gd": "func jump():\n\tvelocity.y = -400",
                               "export_presets.cfg": "permissions/record_audio=false",
                               "node_modules/x/index.js": "fetch(url)", "art.png": "HTTPRequest"})
-    assert run("scan", root) == (0, {"ok": True, "signals": {}})
+    assert run("scan", root) == (0, {"ok": True, "signals": {}, "skipped": []})
 
 
 def test_a_signal_without_an_explanation_fails(tmp_path):
@@ -130,3 +134,19 @@ def test_nothing_collected_is_an_empty_list_and_children_need_advice(tmp_path):
 @pytest.mark.parametrize("changes", [{"collects": ["crash reports"]}, {"signals": ["network"]}])
 def test_a_wrong_shape_is_bad_input(changes, tmp_path):
     assert run("check", facts(tmp_path, **changes), "--project", project(tmp_path, {}))[0] == 2
+
+
+def test_the_scan_says_which_folders_it_did_not_read(tmp_path):
+    root = project(tmp_path, {"dist/app.js": "fetch(u)"})
+    assert run("scan", root)[1] == {"ok": True, "signals": {}, "skipped": ["dist"]}
+
+
+def test_a_draft_leaves_blank_only_what_the_person_must_say(tmp_path):
+    theirs = {"developer": "<public name>", "contact": "<contact>", "policy_date": "<date>"}
+    path = facts(tmp_path, **theirs)
+    text = (POLICY.replace("Test Studio", "<public name>").replace("2026-01-02", "<date>")
+            .replace("<privacy@example.com>", "<contact>"))
+    assert run("check", path, "--policy", policy(tmp_path, text), "--draft")[0] == 0
+    assert run("check", path, "--policy", policy(tmp_path, text))[0] == 1
+    assert run("check", path, "--policy", policy(tmp_path, text + "<how long>"), "--draft")[0] == 1
+    assert run("check", facts(tmp_path, game="<name>"), "--draft")[0] == 1

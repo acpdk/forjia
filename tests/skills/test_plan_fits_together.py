@@ -400,3 +400,10 @@ def test_no_skill_of_the_production_plan_asks_for_less_than_the_brief():
     scope = (SKILLS / "scope-and-milestones/SKILL.md").read_text(encoding="utf-8")
     first = re.search(r"^\| Which features must be in the first[^|]*\|([^/]*)", scope, re.M)[1]
     assert "what you asked for" in first and "(recommended" in first
+
+
+def test_a_phone_game_is_built_with_its_privacy_policy_in_it():
+    def asked(targets):
+        return any("check_privacy.py" in line
+                   for line in tasks_of(rich(targets=targets))["release-build"]["accept"])
+    assert asked(["android"]) and asked(["ios"]) and not asked(["windows"])

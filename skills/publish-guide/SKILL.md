@@ -129,6 +129,8 @@ notes say when it was checked.
   say not to send it, do not repeat it, tell them to change the password.
 - **The phone store is chosen and there is no Mac or Android phone** → equipment was not asked →
   Defaults, before the store card.
+- **A policy finished after the build** → the game ships without its link → the path puts the
+  policy before the build; a later change means a new build.
 - **The guide starts again after a break** → the path file was not read → step 4.
 
 ## Resources

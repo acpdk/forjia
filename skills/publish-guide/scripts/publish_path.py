@@ -49,6 +49,8 @@ def parse(text: str) -> list[dict]:
             stage = line[3:].strip()
         match = STEP_RE.match(line)
         if not match:
+            if re.search(r"\{(you|agent|wait)\}", line):
+                raise ValueError(f"line {number}: a step starts with `- [ ]`, `- [x]` or `- [~]`")
             continue
         who = WHO_RE.match(match.group(2))
         mark = match.group(1).lower()
@@ -140,8 +142,11 @@ def main(argv: list[str] | None = None) -> int:
         path, text = Path(args.out or f"docs/stores/path-{args.store}.md"), render(args.store, data)
         exists = path.exists()
         if not exists and not args.dry_run:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            except OSError as exc:
+                raise ValueError(f"cannot write {path}: {exc}") from exc
         report = {"ok": not exists, "path": str(path), "dry_run": args.dry_run}
         said = (f"{path} exists: continue it with `next`" if exists
                 else text if args.dry_run else f"wrote {path}")

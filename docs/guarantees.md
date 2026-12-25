@@ -1062,6 +1062,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_publish_guide.py::test_next_names_the_first_open_step_and_what_to_do_in_a_wait
 - Test: tests/skills/test_skill_publish_guide.py::test_a_step_of_the_person_needs_its_proof_and_its_turn
 - Test: tests/skills/test_skill_publish_guide.py::test_the_costs_and_waits_are_those_of_each_store_skill
+- Test: tests/skills/test_skill_publish_guide.py::test_no_step_comes_before_what_it_needs
 - Not tested: that a person who never published reaches the end with it (D81)
 
 ## G109. A privacy policy passes only when it says what the project does: no signal left unexplained, no fact missing from the text, no blank
@@ -1071,4 +1072,5 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_privacy_policy.py::test_the_policy_says_every_fact_and_holds_no_blank
 - Test: tests/skills/test_skill_privacy_policy.py::test_the_published_address_is_a_public_page
 - Test: tests/skills/test_skill_privacy_policy.py::test_the_blank_facts_file_never_passes
+- Test: tests/skills/test_skill_privacy_policy.py::test_a_draft_leaves_blank_only_what_the_person_must_say
 - Not tested: data collected by compiled plugins or engine modules (D82)

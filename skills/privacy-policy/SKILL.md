@@ -13,7 +13,7 @@ description: >
 # Privacy policy
 
 Give the game a privacy policy that is true, that a player understands, and that the stores accept.
-The outcome is `docs/stores/privacy.json` (what the game does with data, checked against the
+The outcome is `docs/privacy/privacy.json` (what the game does with data, checked against the
 project), the policy in each launch language, its public address, and a link in the store page and
 in the game. This is not legal advice: the skill gathers facts and writes them plainly, and the
 person confirms them, with a lawyer when a case below says so.
@@ -33,15 +33,16 @@ drawing the menu entry (`menu-system`).
 
 - The game project and the list of its plugins and SDKs; `game.yaml`: `targets`, languages.
 - `.forjia/decisions.json`: the player-data card of `release-checklist`.
-- An earlier `docs/stores/privacy.json`: update it, never start again.
+- An earlier `docs/privacy/privacy.json`: update it, never start again.
 - Decide technical matters yourself: file format, folder, how the page is built.
 
 ## Decision points
 
 Decision cards (`decision-cards`). One-shot or phased run: ask none; take the option the brief or
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
-bot run stands in for the person. A run writes the draft and leaves the name, the contact and the
-address for the person; it never makes them up and never publishes the page.
+bot run stands in for the person. A run writes the draft (`check --draft`) and leaves the name, the contact, the
+date and the address for the person, with the same `<...>` in the facts and the text; it never
+makes them up and never publishes the page.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
@@ -54,20 +55,20 @@ address for the person; it never makes them up and never publishes the page.
 
 1. **Scan.** `python scripts/check_privacy.py scan <project>` lists the signals of data leaving or
    being read from the device, with the files. The scan reads names in text files: it does not see
-   compiled plugins or what an engine module does by itself, so also list every plugin by hand.
+   compiled plugins or what an engine module does by itself, and it prints the folders it skipped, so also list every plugin by hand.
 2. **Find out what each one does.** For each signal and plugin read its provider's own privacy
    or data-safety page: which data, why, who receives it, how long it is kept. An engine's online
    services count: Unity's Diagnostics, for one, declares crash logs and device identifiers.
    Something nobody needs: ask the keep card.
-3. **Fill** [the facts](assets/privacy.json) as `docs/stores/privacy.json`. One entry in `collects`
+3. **Fill** [the facts](assets/privacy.json) as `docs/privacy/privacy.json`. One entry in `collects`
    per kind of data, and in `signals` one sentence for each signal that is not collection (for
    example that a request only loads the game's own files). Saves that stay on the device are not
    collected; say so in the policy. Ask the name and children cards.
 4. **Write the policy** from [the structure](references/policy-content.md) as
-   `docs/stores/privacy-policy.md`: facts first, short sentences, no copied legal text. Then the
+   `docs/privacy/policy.md`: facts first, short sentences, no copied legal text. Then the
    launch languages, with the same sections. Check:
-   `python scripts/check_privacy.py check docs/stores/privacy.json --project <project> --policy
-   docs/stores/privacy-policy.md --translation <file>`.
+   `python scripts/check_privacy.py check docs/privacy/privacy.json --project <project> --policy
+   docs/privacy/policy.md --translation <file>`.
 5. **The person reads it and confirms that it is true**, then publishes it. Ask the address card
    and follow [publishing the page](references/publish-page.md). Before they publish, say that
    the name and the e-mail become public.
@@ -105,7 +106,7 @@ address for the person; it never makes them up and never publishes the page.
 
 | Check | Command | Pass |
 |---|---|---|
-| Facts match the project, and the policy matches the facts | `python scripts/check_privacy.py check docs/stores/privacy.json --project <project> --policy docs/stores/privacy-policy.md` | exit 0 |
+| Facts match the project, and the policy matches the facts | `python scripts/check_privacy.py check docs/privacy/privacy.json --project <project> --policy docs/privacy/policy.md` | exit 0 |
 | Published | the same with `--published` | exit 0, and a capture of the page opened without signing in |
 | Linked in the game | a capture of the menu entry in the release build, opening the page or the text | the page or text shows |
 | Confirmed | the person's yes, noted in the store's log with the date | present |
@@ -132,7 +133,7 @@ address for the person; it never makes them up and never publishes the page.
 ## Resources
 
 - `scripts/check_privacy.py`: `scan` at step 1, `check` at steps 4, 6 and 8. `--help`, `--json`;
-  exit 0 fine, 1 problems, 2 bad input.
+  exit 0 fine, 1 problems, 2 bad input. `--draft` accepts the blanks that only the person can fill.
 - [Policy content](references/policy-content.md): the sections and what each must say. Read at step 4.
 - [Publishing the page](references/publish-page.md): read at step 5.
 - `assets/privacy.json`: the blank facts file.

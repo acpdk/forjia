@@ -87,7 +87,8 @@ def test_the_agent_may_go_ahead_and_a_step_may_not_be_needed(tmp_path):
     assert run("check", path) == (0, {"ok": True, "problems": []})
 
 
-@pytest.mark.parametrize("text", ["no steps", "- [ ] somebody does it", "- [?] {you} Pay"])
+@pytest.mark.parametrize("text", ["no steps", "- [] {you} Pay", "1. [ ] {you} Pay",
+                                  "- [ ] somebody does it", "- [?] {you} Pay"])
 def test_a_path_it_cannot_read_is_bad_input(text, tmp_path):
     path = tmp_path / "path.md"
     path.write_text(text, encoding="utf-8")
@@ -109,3 +110,23 @@ def test_the_costs_and_waits_are_those_of_each_store_skill(row, skill, figures):
     source = (SKILLS / skill / "SKILL.md").read_text(encoding="utf-8")
     for said, there in figures.items():
         assert said in line and there in source, said
+
+
+def test_a_path_that_cannot_be_written_is_bad_input(tmp_path):
+    (tmp_path / "file").write_text("", encoding="utf-8")
+    assert run("new", "--store", "itch", "--out", tmp_path / "file/path.md")[0] == 2
+
+
+@pytest.mark.parametrize(("store", "first", "then"), [
+    ("google-play", "closed test reaches", "Apply for production"),
+    ("google-play", "Apply for production", "Google answers"),
+    ("google-play", "in the game's menu", "Make the release build"),
+    ("app-store", "Register the bundle ID", "Create the game in App Store Connect"),
+    ("steam", "note the depot IDs", "Prepare the upload scripts"),
+    ("steam", "default branch", "Send the build to review"),
+    ("epic", "BuildPatchTool credentials", "Prepare the upload scripts"),
+])
+def test_no_step_comes_before_what_it_needs(store, first, then, tmp_path):
+    text = (tmp_path / run("new", "--store", store, cwd=tmp_path)[1]["path"]).read_text(
+        encoding="utf-8")
+    assert 0 < text.index(first) < text.index(then)

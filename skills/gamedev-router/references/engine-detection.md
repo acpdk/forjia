@@ -92,6 +92,6 @@ Some non-project files raise confidence about the *task* (not the engine):
   `pilot`, or `PrivacyInfo.xcprivacy` → `apple-publish`.
 - `BuildPatchTool` usage → `epic-publish`; `GOGGalaxyPipelineBuilder` usage → `gog-publish`.
 - `store/listing.json` → `store-listing`; `docs/stores/path-*.md` → `publish-guide`;
-  `docs/stores/privacy.json` → `privacy-policy`.
+  `docs/privacy/privacy.json` → `privacy-policy`.
 - `*.inputactions` → `unity-input-system`; `IA_`/`IMC_` assets → `unreal-enhanced-input`.
 - `NavMesh.asset` / baked navmesh → `unity-navmesh`; `BT_`/`BB_` assets → `unreal-behavior-trees`.

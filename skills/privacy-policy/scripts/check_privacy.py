@@ -28,10 +28,13 @@ if hasattr(sys.stdout, "reconfigure"):
 
 SIGNALS = {name: re.compile(pattern, re.IGNORECASE) for name, pattern in {
     "network": r"\bHTTPRequest\b|\bHTTPClient\b|UnityWebRequest|System\.Net\b|FHttpModule|\bfetch\("
-               r"|XMLHttpRequest|\bWebSocket|sendBeacon|ENetMultiplayerPeer|WebRTCPeer|\baxios\b",
+               r"|StreamPeerTCP|PacketPeerUDP|MultiplayerPeer|netcode\.gameobjects|\bphoton|\bmirror\.asmdef"
+               r"|using Mirror\b|cloud-?save"
+               r"|XMLHttpRequest|\bWebSocket|sendBeacon|WebRTCPeer|\baxios\b",
     "ads": r"admob|GoogleMobileAds|com\.unity\.ads|com\.unity\.services\.levelplay|applovin"
            r"|ironsource|adsbygoogle",
-    "analytics": r"services\.analytics|gameanalytics|firebase.?analytics|google-analytics|\bgtag\("
+    "analytics": r"services\.analytics|gameanalytics|firebase|google-analytics|googletagmanager"
+                 r"|\bgtag\("
                  r"|posthog|mixpanel|amplitude-|@amplitude|appsflyer|FAnalytics",
     "crash-reports": r"\bsentry|crashlytics|bugsnag|cloud.?diagnostics|backtrace-(unity|io)",
     "accounts": r"firebase.?auth|services\.authentication|playfab|play.?games.?services"
@@ -45,15 +48,22 @@ SIGNALS = {name: re.compile(pattern, re.IGNORECASE) for name, pattern in {
 }.items()}
 TEXT = {".gd", ".cs", ".cpp", ".h", ".hpp", ".js", ".mjs", ".ts", ".tsx", ".jsx", ".html", ".lua",
         ".json", ".cfg", ".godot", ".uproject", ".uplugin", ".ini", ".xml", ".plist", ".gradle",
-        ".kts", ".gdextension", ".asmdef", ".tscn"}
-SKIP = {"node_modules", ".git", "Library", "Temp", "Logs", "Intermediate", "Saved", "Binaries",
-        "DerivedDataCache", "dist", "build", "builds", "release", ".godot", ".forjia", "docs",
-        "store", "tests", ".venv", "obj", "package-lock.json"}
+        ".kts", ".cjs", ".vue", ".svelte", ".gdextension", ".asmdef", ".tscn"}
+SKIP = {"node_modules", ".git", "Library", "Intermediate", "DerivedDataCache", ".godot", ".forjia",
+        ".venv", "package-lock.json"}
+# Skipped only at the top of the project: deeper, these names may hold the game's own code.
+SKIP_AT_ROOT = {"Temp", "Logs", "Saved", "Binaries", "dist", "build", "builds", "release", "docs",
+                "store", "tests", "obj"}
 MAX_BYTES = 2_000_000
 FIELDS = ("game", "developer", "contact", "policy_date")
+PERSONAL = ("developer", "contact", "policy_date")  # only the person can fill these
 ROW = ("data", "source", "purpose", "shared_with", "kept", "deletion")
 BLANK = re.compile(r"<[^<>\n]*[^\W\d_][^<>\n]*>")
 NOBODY = {"nobody", "no one", "none"}
+
+
+def skipped(project: Path) -> list[str]:
+    return sorted(name for name in SKIP_AT_ROOT if (project / name).is_dir())
 
 
 def scan(project: Path) -> dict[str, list[str]]:
@@ -61,7 +71,8 @@ def scan(project: Path) -> dict[str, list[str]]:
         raise ValueError(f"no such folder: {project}")
     found: dict[str, list[str]] = {}
     for folder, folders, files in os.walk(project):
-        folders[:] = sorted(name for name in folders if name not in SKIP)
+        skip = SKIP | SKIP_AT_ROOT if Path(folder) == project else SKIP
+        folders[:] = sorted(name for name in folders if name not in skip)
         for name in sorted(files):
             path = Path(folder) / name
             if (name in SKIP or path.suffix.lower() not in TEXT or not path.is_file()
@@ -78,8 +89,9 @@ def filled(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip()) and not BLANK.search(value)
 
 
-def fact_problems(facts: dict, published: bool) -> list[str]:
-    found = [f"{key}: missing or still blank" for key in FIELDS if not filled(facts.get(key))]
+def fact_problems(facts: dict, published: bool, draft: bool) -> list[str]:
+    found = [f"{key}: missing or still blank" for key in FIELDS
+             if not filled(facts.get(key)) and not (draft and key in PERSONAL)]
     if filled(facts.get("policy_date")):
         try:
             datetime.date.fromisoformat(facts["policy_date"])
@@ -127,12 +139,15 @@ def headings(text: str) -> int:
     return len(re.findall(r"^#{1,6}\s+\S", text, re.MULTILINE))
 
 
-def policy_problems(facts: dict, name: str, text: str, original: str | None) -> list[str]:
+def policy_problems(facts: dict, name: str, text: str, original: str | None,
+                    draft: bool) -> list[str]:
     found = []
+    theirs = [facts.get(key) for key in PERSONAL] if draft else []
     if not re.search(r"^#\s+\S", text, re.MULTILINE):
         found.append(f"{name}: no title (`# ...`)")
     blanks = [blank for blank in BLANK.findall(text)
-              if not re.match(r"<(https?://|mailto:|[^<>@\s]+@)", blank)]
+              if blank not in theirs
+              and not re.match(r"<(https?://|mailto:|[^<>@\s]+@)", blank)]
     if blanks:
         found.append(f"{name}: still blank: {', '.join(blanks[:3])}")
     wanted = {key: facts.get(key) for key in ("game", "developer", "contact")}
@@ -162,34 +177,41 @@ def main(argv: list[str] | None = None) -> int:
     look = commands.add_parser("scan", help="signals of player data in a project")
     look.add_argument("project", help="folder of the game project")
     check = commands.add_parser("check", help="facts, project and policy agree")
-    check.add_argument("facts", help="docs/stores/privacy.json")
+    check.add_argument("facts", help="docs/privacy/privacy.json")
     check.add_argument("--project", help="folder of the game project, to compare its signals")
     check.add_argument("--policy", help="the policy in its first language (Markdown)")
     check.add_argument("--translation", action="append", default=[],
                        help="the policy in another language; repeatable, needs --policy")
     check.add_argument("--published", action="store_true", help="policy_url must be filled")
+    check.add_argument("--draft", action="store_true",
+                       help="accept the blanks only the person can fill: name, contact, date")
     for command in (look, check):
         command.add_argument("--json", action="store_true", help="print one JSON object")
     args = parser.parse_args(argv)
     if args.command == "scan":
         found = scan(Path(args.project))
-        report = {"ok": True, "signals": found}
+        left_out = skipped(Path(args.project))
+        report = {"ok": True, "signals": found, "skipped": left_out}
         said = "\n".join(f"{name}: {', '.join(files)}" for name, files in found.items()) or (
             "No signal in the text files. List the plugins by hand too before you trust it.")
+        if left_out:
+            said += f"\nNot read, at the top of the project: {', '.join(left_out)}"
     else:
+        if args.draft and args.published:
+            raise ValueError("--draft and --published exclude each other")
         if args.translation and not args.policy:
             raise ValueError("--translation needs --policy")
         facts = json.loads(read(args.facts))
         if not isinstance(facts, dict):
             raise ValueError("the facts file must be an object")
-        problems = fact_problems(facts, args.published)
+        problems = fact_problems(facts, args.published, args.draft)
         if args.project:
             problems += signal_problems(facts, scan(Path(args.project)))
         if args.policy:
             policy = read(args.policy)
-            problems += policy_problems(facts, args.policy, policy, None)
+            problems += policy_problems(facts, args.policy, policy, None, args.draft)
             for name in args.translation:
-                problems += policy_problems(facts, name, read(name), policy)
+                problems += policy_problems(facts, name, read(name), policy, args.draft)
         report = {"ok": not problems, "problems": problems,
                   "needs_advice": facts.get("for_children") is True}
         said = "\n".join(problems) or "The facts and the policy agree."

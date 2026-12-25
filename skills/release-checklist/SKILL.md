@@ -66,7 +66,8 @@ bot run stands in for the person.
    Add the engine's licence notice (see [legal](references/legal.md)), font licences, and list
    AI-generated rows for store disclosure.
 7. **Store.** Ask the player-data card if not answered. Write the policy with `privacy-policy`:
-   Google Play and the App Store ask every app for one, also when it collects nothing. A person
+   Google Play and the App Store ask every app for one, also when it collects nothing. Publishing it
+   is the person's: a one-shot run marks the item `[~]` with `N/A: draft ready, handed over`. A person
    who has not published before goes through `publish-guide`. Prepare the page with `store-listing`,
    then hand to each chosen store's skill with the build folders, the notices, the AI-content
    rows, the accessibility list and the specs from the game sheet's reference hardware:
