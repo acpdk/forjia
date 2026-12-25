@@ -15,6 +15,10 @@ Four decisions, the same for every agent; only the JSON shape differs per agent:
   the rules apply from the first file; in a folder that already has code it only adds a hint.
 - session (`SessionStart`): the current stage is added to the context.
 
+A folder that holds several games is marked once, for the game asked for there. In that folder,
+stop, prompt and session apply only to the session that asked for the game or that has written in
+one of the games; a session about anything else is left alone. The tool rules apply to every one.
+
 Outside a ForjIA game folder every decision is "allow" and nothing is printed. Any internal error
 also allows (a broken hook must never lock the person out of their agent) and is logged to
 ~/.forjia/flow-hook.log.
@@ -45,6 +49,7 @@ EVENTS = {
 }
 STATE = ".forjia/flow-hook.json"
 MAX_SAME_BLOCKS = 3  # blocks on unchanged problems before the turn may end (common practice)
+MAX_SESSIONS = 20  # sessions remembered per game
 LOG_NAME = "flow-hook.log"
 MAKE = (r"make|build|create|code|program|develop|write|design|generate|"
         r"haz|hazme|haga|hagas|hacer|hacerme|crea|cr[eé]ame|crear|construye|construir|programa|"
@@ -101,7 +106,7 @@ def decide(kind: str, payload: dict) -> Reply:
     if kind == "prompt":
         return on_prompt(payload, cwd)
     if kind == "session":
-        return on_session(cwd)
+        return on_session(cwd, _session(payload))
     return on_stop(payload, cwd)
 
 
@@ -112,20 +117,49 @@ def _cwd(payload: dict) -> Path:
     return Path(raw) if isinstance(raw, str) and raw else Path.cwd()
 
 
-def tracked_root(start: Path) -> Path | None:
-    """The game folder the flow applies to, preferring a game made inside a marked folder."""
+def _session(payload: dict) -> str | None:
+    """The agent's session id (Cursor calls it conversation_id), or None when it sends none."""
+    ids = (payload.get("session_id"), payload.get("conversation_id"))
+    return next((i for i in ids if isinstance(i, str) and i), None)
+
+
+def tracked_root(start: Path, session: str | None = None) -> Path | None:
+    """The game folder the flow applies to, preferring a game made inside a marked folder.
+
+    With a session, a game inside a marked folder counts only when it is that session's game."""
     root = stages.find_root(start)
     if root is None:
         return None
     if not (root / GAME_FILE).is_file():
-        newer = _child_game(root)
-        if newer is not None:
-            return newer
+        games = _child_games(root)
+        if games:
+            return games[0] if session is None else _own_game(root, games, session)
     return root
 
 
-def _child_game(root: Path) -> Path | None:
-    """A game.yaml one or two folders down, newer than the marker that asked for a game."""
+def _own_game(root: Path, games: list[Path], session: str) -> Path | None:
+    """The newest game this session has written in, else the newest one if it asked for a game."""
+    written = next((g for g in games if session in _sessions(read_state(g))), None)
+    if written is None and stages.read_marker(root).get("session") == session:
+        return games[0]
+    return written
+
+
+def _sessions(state: dict) -> list:
+    known = state.get("sessions")
+    return known if isinstance(known, list) else []
+
+
+def _claim(root: Path, session: str | None) -> None:
+    """Record that this session writes in the game, so that a parent folder follows it there."""
+    state = read_state(root)
+    known = _sessions(state)
+    if session and session not in known and (root / GAME_FILE).is_file():
+        write_state(root, {**state, "sessions": [*known, session][-MAX_SESSIONS:]})
+
+
+def _child_games(root: Path) -> list[Path]:
+    """Folders one or two down whose game.yaml is newer than the marker, the newest first."""
     marker = root / stages.MARKER
     since = marker.stat().st_mtime if marker.is_file() else 0.0
     found = []
@@ -133,14 +167,14 @@ def _child_game(root: Path) -> Path | None:
         for path in root.glob(pattern):
             if path.stat().st_mtime >= since and ".git" not in path.parts:
                 found.append(path)
-    return max(found, key=lambda p: p.stat().st_mtime).parent if found else None
+    return [p.parent for p in sorted(found, key=lambda p: p.stat().st_mtime, reverse=True)]
 
 
 # ------------------------------------------------------------------ stop
 
 
 def on_stop(payload: dict, cwd: Path) -> Reply:
-    root = tracked_root(cwd)
+    root = tracked_root(cwd, _session(payload))
     if root is None:
         return Reply()
     ctx = stages.load_context(root)
@@ -233,6 +267,7 @@ def on_tool(payload: dict, cwd: Path) -> Reply:
         rel = guard.relative(path, root, cwd)
         if rel is None:
             continue
+        _claim(root, _session(payload))
         if guard.is_protected(rel) or guard.is_self_made(rel):
             return Reply("deny", guard.evidence_reason(rel))
         if guard.is_game_code(rel):
@@ -301,7 +336,7 @@ def _design_key(root: Path) -> str:
 
 
 def on_prompt(payload: dict, cwd: Path) -> Reply:
-    root = tracked_root(cwd)
+    root = tracked_root(cwd, _session(payload))
     if root is not None:
         ctx = stages.load_context(root)
         return Reply("context", stages.brief_text(stages.evaluate(ctx), 3)) if ctx.tracked \
@@ -316,7 +351,7 @@ def on_prompt(payload: dict, cwd: Path) -> Reply:
             "ForjIA: if this asks for a new game, or to continue one with no game.yaml, load the "
             "skill gamedev-start first (gamedev-router for one change in an existing game). "
             "Otherwise ignore this note."))
-    if not mark(cwd, "the person asked for a game"):
+    if not mark(cwd, "the person asked for a game", session=_session(payload)):
         return Reply()
     return Reply("context", (
         "ForjIA: this is a request to make a game, and ForjIA's steps are enforced in this "
@@ -338,8 +373,8 @@ def has_code(folder: Path) -> bool:
     return False
 
 
-def on_session(cwd: Path) -> Reply:
-    root = tracked_root(cwd)
+def on_session(cwd: Path, session: str | None = None) -> Reply:
+    root = tracked_root(cwd, session)
     if root is None:
         return Reply()
     ctx = stages.load_context(root)
@@ -347,7 +382,7 @@ def on_session(cwd: Path) -> Reply:
         else Reply()
 
 
-def mark(folder: Path, reason: str, dry_run: bool = False) -> bool:
+def mark(folder: Path, reason: str, dry_run: bool = False, session: str | None = None) -> bool:
     """Write .forjia/flow.json so the flow applies here; False for the home or a system folder."""
     folder = folder.resolve()
     if folder in (Path.home().resolve(), Path(folder.anchor)) or len(folder.parts) < 3:
@@ -358,8 +393,10 @@ def mark(folder: Path, reason: str, dry_run: bool = False) -> bool:
     if not dry_run:
         try:
             marker.parent.mkdir(parents=True, exist_ok=True)
-            marker.write_text(json.dumps({"enforce": True, "since": _now(), "reason": reason},
-                                         indent=2) + "\n", encoding="utf-8")
+            data = {"enforce": True, "since": _now(), "reason": reason}
+            if session:
+                data["session"] = session
+            marker.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
         except OSError:
             return False
     return True

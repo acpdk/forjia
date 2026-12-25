@@ -154,6 +154,10 @@ to make a game):
   are refused to the agent's file tools and to shell commands that write them by hand; only
   ForjIA's tools write them.
 
+In a folder that holds several games, only the session that asked for a game there, or that has
+written in one of them, is given that game's stage and held to it. A session about something else
+is left alone; the evidence stays protected from every session.
+
 Your own hooks in those files are kept; `forjia uninstall` removes only the `forjia flow hook`
 lines. Codex runs hooks only after you trust them once: type `/hooks` in Codex and approve the
 forjia ones. To stop the flow in one folder, run `forjia flow off` there yourself (the agent

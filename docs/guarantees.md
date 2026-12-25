@@ -364,6 +364,10 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_flow.py::test_evidence_files_are_refused_to_every_agent
 - Test: tests/test_flow.py::test_game_code_waits_for_the_design
 - Test: tests/test_flow.py::test_a_game_request_marks_the_folder
+- Test: tests/test_flow.py::test_a_session_about_something_else_is_not_held_to_a_game_below
+- Test: tests/test_flow.py::test_the_session_that_asked_for_the_game_is_still_held
+- Test: tests/test_flow.py::test_a_session_is_held_to_the_game_it_writes_in_not_to_the_newest
+- Test: tests/test_flow.py::test_evidence_stays_protected_from_every_session
 - Test: tests/test_flow.py::test_a_broken_event_fails_open
 - Test: tests/test_flow.py::test_hooks_merge_with_the_persons_own_and_come_out_cleanly
 - Test: tests/test_install.py::test_install_and_uninstall_restore_state

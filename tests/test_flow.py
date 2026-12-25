@@ -1,6 +1,7 @@
 """The enforced flow: stages read from files, and the agent hooks that hold a model to them."""
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -352,6 +353,62 @@ def test_a_game_made_in_a_subfolder_is_followed(tmp_path, monkeypatch):
     hooks.mark(parent, "test")
     child = game(parent / "stack-it")
     assert hooks.tracked_root(parent) == child.resolve()
+
+
+def games_folder(tmp_path, monkeypatch) -> tuple[Path, Path, Path]:
+    """A folder where session "maker" asked for a game, with two games made there since."""
+    fake_stages(monkeypatch, {"delivery": ["no CREDITS"]})
+    parent = tmp_path / "work" / "games"
+    parent.mkdir(parents=True)
+    hook("claude-code", "UserPromptSubmit", {"cwd": str(parent), "session_id": "maker",
+                                             "prompt": "Make me a small game"})
+    first, second = game(parent / "first"), game(parent / "second")
+    now = (parent / stages.MARKER).stat().st_mtime
+    os.utime(first / "game.yaml", (now + 10, now + 10))
+    os.utime(second / "game.yaml", (now + 20, now + 20))
+    return parent, first, second
+
+
+@pytest.mark.parametrize("agent, key, events", [
+    ("claude-code", "session_id", ("SessionStart", "UserPromptSubmit", "Stop")),
+    ("codex", "session_id", ("SessionStart", "UserPromptSubmit", "Stop")),
+    ("gemini-cli", "session_id", ("SessionStart", "BeforeAgent", "AfterAgent")),
+    ("cursor", "conversation_id", ("stop",))])
+def test_a_session_about_something_else_is_not_held_to_a_game_below(tmp_path, monkeypatch, agent,
+                                                                    key, events):
+    parent, _, _ = games_folder(tmp_path, monkeypatch)
+    for event in events:
+        payload = {"cwd": str(parent), key: "other", "prompt": "Update my tools",
+                   "last_assistant_message": "Updated.", "prompt_response": "Updated."}
+        assert not hook(agent, event, payload)
+
+
+def test_the_session_that_asked_for_the_game_is_still_held(tmp_path, monkeypatch):
+    parent, _, second = games_folder(tmp_path, monkeypatch)
+    assert hooks.tracked_root(parent, "maker") == second.resolve()
+    stop = {"cwd": str(parent), "session_id": "maker", "last_assistant_message": "Done."}
+    assert hook("claude-code", "Stop", stop)["decision"] == "block"
+
+
+def test_a_session_is_held_to_the_game_it_writes_in_not_to_the_newest(tmp_path, monkeypatch):
+    parent, first, _ = games_folder(tmp_path, monkeypatch)
+    write = {"cwd": str(parent), "session_id": "later", "tool_name": "Write",
+             "tool_input": {"file_path": str(first / "docs/pillars.md"), "content": "x"}}
+    assert hook("claude-code", "PreToolUse", write) is None
+    assert hooks.tracked_root(parent, "later") == first.resolve()
+    stop = {"cwd": str(parent), "session_id": "later", "last_assistant_message": "Done."}
+    assert hook("claude-code", "Stop", stop)["decision"] == "block"
+
+
+def test_evidence_stays_protected_from_every_session(tmp_path, monkeypatch):
+    parent, _, second = games_folder(tmp_path, monkeypatch)
+    evidence = "docs/qa/coverage.md"
+    for call in ({"tool_name": "Write", "tool_input": {"file_path": str(second / evidence),
+                                                       "content": "x"}},
+                 {"tool_name": "Bash", "tool_input": {
+                     "command": f"echo ok > second/{evidence}"}}):
+        payload = {"cwd": str(parent), "session_id": "other", **call}
+        assert hook("claude-code", "PreToolUse", payload) is not None
 
 
 def test_session_start_gives_the_current_stage(tmp_path, monkeypatch):
