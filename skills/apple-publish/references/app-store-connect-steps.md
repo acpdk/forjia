@@ -32,7 +32,8 @@ Keep `docs/stores/app-store.md` in the game project. No passwords, certificates 
 4. **App Information**: subtitle, category *Games* with up to two subcategories, content rights,
    age rating (the questionnaire; answer from the real content, including user chat and any
    AI-generated content shown at run time), license agreement (Apple's standard one is fine).
-5. **App Privacy**: privacy policy URL; for each data type the game or an SDK collects: used for
+5. **App Privacy**: privacy policy URL, required for every app and also linked inside the game
+   (`privacy-policy`); for each data type the game or an SDK collects: used for
    tracking or not, linked to the player or not, purpose. A game with no network code and no
    SDKs answers "no data collected".
 6. **Pricing and Availability**: price, countries, pre-orders if wanted.

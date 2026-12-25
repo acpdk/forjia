@@ -321,7 +321,8 @@ def check(listing: dict, base: Path, only: list[str]) -> tuple[list, list, dict]
             elif not isinstance(value, str):
                 raise InputError(f"{store}.{key}: must be a file path")
         if not block.get("privacy_policy_url"):
-            c.warnings.append(f"{store}.privacy_policy_url: missing")
+            c.warnings.append(f"{store}.privacy_policy_url: missing (Google Play and the App "
+                              "Store ask every app for one: privacy-policy)")
         data["stores"][store] = CHECKS[store](c, block)
     for store in only:
         if store not in stores:

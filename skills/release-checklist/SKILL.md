@@ -23,7 +23,8 @@ with its artifact or marked not applicable with a reason, and `scripts/check_rel
 
 **Not this skill:** exporting and packaging builds (`build-and-ship`, engine skills), uploading
 and store configuration (`steam-publish`, `itch-publish`, `epic-publish`, `gog-publish`,
-`google-play-publish`, `apple-publish`, `console-publish`), the store page (`store-listing`),
+`google-play-publish`, `apple-publish`, `console-publish`), the store page (`store-listing`), walking a person through
+their first release (`publish-guide`), the privacy policy (`privacy-policy`),
 accessibility design
 (`accessibility`), translation work (`localization`), performance work (`performance-budgets`).
 
@@ -45,7 +46,7 @@ bot run stands in for the person.
 | Where will the game be released first? | itch.io (recommended for a first game: free and quick to upload) / Steam, alone or with Epic and GOG (PC; fees and store reviews) / Google Play and the App Store (phones; developer accounts, reviews, a 12-tester test for new personal Play accounts) / consoles (apply to each platform holder; months of lead time) | *Always*, at step 1 |
 | How will players get it? | Free or pay what you want (recommended for a first game: more people try it) / a fixed price / a free demo and a paid full game | At step 1 |
 | When should it go out? | As soon as every check passes (recommended) / on a fixed date you choose (we cut to fit) / after one more round of outside playtests | At step 1 |
-| Does the game collect any data about players? | No data at all (recommended: nothing to disclose) / crash reports only, with the player's consent / gameplay statistics (needs a privacy notice) | At step 7 |
+| Does the game collect any data about players? | No data at all (recommended: the simplest policy and forms) / crash reports only, with the player's consent / gameplay statistics (more to explain in the privacy policy) | At step 7 |
 | A release check fails: hold the release or ship with a known issue? | Hold and fix it (recommended) / ship and list it as a known issue (only if players are not harmed and no store or licence rule is broken) | *Always*, at step 9 when `check_release.py` fails |
 
 ## Workflow
@@ -64,7 +65,10 @@ bot run stands in for the person.
 6. **Licences and notices.** `python <skills>/asset-production-plan/scripts/check_asset_list.py docs/assets.csv --commercial --notices THIRD_PARTY_NOTICES.md`.
    Add the engine's licence notice (see [legal](references/legal.md)), font licences, and list
    AI-generated rows for store disclosure.
-7. **Store.** Ask the player-data card if not answered. Prepare the page with `store-listing`,
+7. **Store.** Ask the player-data card if not answered. Write the policy with `privacy-policy`:
+   Google Play and the App Store ask every app for one, also when it collects nothing. Publishing it
+   is the person's: a one-shot run marks the item `[~]` with `N/A: draft ready, handed over`. A person
+   who has not published before goes through `publish-guide`. Prepare the page with `store-listing`,
    then hand to each chosen store's skill with the build folders, the notices, the AI-content
    rows, the accessibility list and the specs from the game sheet's reference hardware:
    `steam-publish`, `itch-publish`, `epic-publish`, `gog-publish` (PC), `google-play-publish`,

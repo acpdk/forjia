@@ -66,7 +66,7 @@ click stay the person's: prepare them as the plan's `store-page` task and never 
 3. **Create the app** in Play Console: name, default language, *Game*, free or paid (ask the
    card). Accept the declarations. Paid: the person sets up a payments profile first.
 4. **App content** (Policy → App content). Prepare every answer in the log, then the person
-   pastes them: privacy policy URL, app access (give a test login if any part needs one), ads,
+   pastes them: privacy policy URL (`privacy-policy`), app access (give a test login if any part needs one), ads,
    content rating (IARC questionnaire, answered from the game's real content), target audience
    (ask the card), data safety (from the player-data card in `release-checklist`; include every
    SDK's collection: ads, analytics, crash reports), and any other form the console lists.

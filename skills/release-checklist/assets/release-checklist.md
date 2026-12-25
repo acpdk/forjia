@@ -48,7 +48,7 @@ scope up. Check with `check_release.py` from the release-checklist skill.
 - [ ] Engine licence notice included as the engine requires
 - [ ] Font licences shipped with the fonts
 - [ ] AI-generated content disclosed where the store asks for it
-- [ ] Privacy policy published if the game collects any data or has online features
+- [ ] Privacy policy written, reachable in the game, and published: always on Google Play and the App Store; elsewhere if it collects any data or has online features
 - [ ] Age rating obtained where the store or platform requires one {indie}
 - [ ] Trademark and name check for the title done by the person {aa}
 
