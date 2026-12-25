@@ -8,9 +8,11 @@ from pathlib import Path
 from forjia.envelope import BadInput, Envelope, ToolMissing, failed, ok
 
 # Operations that start the engine or game; a dry run stops before launching anything.
-LAUNCHING_OPERATIONS = ("run", "test", "capture")
+LAUNCHING_OPERATIONS = ("run", "test", "capture", "measure")
 OPERATIONS = ("project.create", "project.info", "asset.import", "scene.create", "scene.add",
               "script.add", "input.map", "run", "capture", "logs", "test", "build")
+# Not part of the contract every engine implements; an engine without it gives manual steps.
+EXTRA_OPERATIONS = ("measure",)
 ERROR_RE = re.compile(r"^\s*(?:SCRIPT ERROR|USER ERROR|ERROR|Error|Parse Error|"
                       r"[\w]*: Error)\b[:\s]", re.MULTILINE)
 WARNING_RE = re.compile(r"^\s*(?:WARNING|USER WARNING|Warning|[\w]*: Warning)\b[:\s]",
@@ -70,8 +72,9 @@ class EngineBackend:
         return path
 
     def dispatch(self, op: str, params: dict) -> Envelope:
-        if op not in OPERATIONS:
-            raise BadInput(f"Unknown operation '{op}'.", {"operations": list(OPERATIONS)})
+        if op not in OPERATIONS + EXTRA_OPERATIONS:
+            raise BadInput(f"Unknown operation '{op}'.",
+                           {"operations": list(OPERATIONS + EXTRA_OPERATIONS)})
         handler = getattr(self, "op_" + op.replace(".", "_"), None)
         if handler is None:
             return self.manual_steps(op, params)
@@ -79,6 +82,15 @@ class EngineBackend:
             return ok(f"Would {op} the {self.name} project at {self.project}; nothing was run.",
                       {"operation": op, "params": params, "dry_run": True})
         return handler(params)
+
+    def op_measure(self, params: dict) -> Envelope:
+        return manual(self.name, "measure", [
+            "Make a release-like build and open it on the device to measure, not in the editor.",
+            "Read the frame and GPU times of one repeatable view with the engine's profiler "
+            "(skill gpu-profiling, references/tools.md).",
+            "Write one row per pass and frame to timings.csv."],
+            "python scripts/gpu_frame_check.py timings.csv --budget gpu-budget.json "
+            "(skill gpu-profiling)")
 
     def manual_steps(self, op: str, params: dict) -> Envelope:
         return manual(self.name, op, [f"Open the project in the {self.name} editor.",

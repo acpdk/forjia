@@ -3,7 +3,8 @@
 The project's runtime (template/src/forjia/runtime.js) builds each scene from
 src/scenes/NAME.json, so scene.create, scene.add and input.map are plain file edits that the
 scene test and a browser run can check. run and capture build the project with Vite and open it
-in headless Chromium through the project's own Playwright (browser.mjs).
+in headless Chromium through the project's own Playwright (browser.mjs). They draw in software;
+measure opens a window on the real graphics card.
 """
 
 from __future__ import annotations
@@ -31,6 +32,8 @@ DEV_PACKAGES = {"vite": "^8.4.4", "vitest": "^5.1.2", "playwright": "^1.66.1"}
 INSTALL_TIMEOUT_S = 900
 BUILD_TIMEOUT_S = 600
 RUN_GRACE_S = 90
+MAX_MEASURE_S = 60  # the measured card also draws the person's desktop
+FPS_MARGIN = 0.97  # a screen of 60 Hz gives 59.9
 TEST_TIMEOUT_S = 900
 VITE = ("node_modules", "vite", "bin", "vite.js")
 VITEST = ("node_modules", "vitest", "vitest.mjs")
@@ -257,6 +260,48 @@ class ThreejsBackend(EngineBackend):
                 "the capture is a single flat colour (camera or lighting missing?)")
         return envelope
 
+    def op_measure(self, p: dict) -> Envelope:
+        """Frame times on the real graphics card, with vsync and the game's frame limit on."""
+        self._require_runtime()
+        seconds, target = float(p.get("seconds") or 8), float(p.get("target") or 60)
+        if not 1 <= seconds <= MAX_MEASURE_S:
+            raise BadInput(f"--seconds must be from 1 to {MAX_MEASURE_S}.")
+        if not 1 <= target <= 1000:
+            raise BadInput("--target must be from 1 to 1000 frames a second.")
+        width, height = _resolution(p.get("resolution") or "1920x1080")
+        extra = ["--seconds", f"{seconds:g}", "--width", str(width), "--height", str(height),
+                 *(["--webgl", "1"] if p.get("webgl") else [])]
+        if p.get("out"):
+            out = Path(p["out"]).resolve()
+            out.parent.mkdir(parents=True, exist_ok=True)
+            extra += ["--out", str(out)]
+        envelope, payload = self._drive("measure", p, extra, seconds)
+        if not payload:
+            return envelope
+        frames = payload.get("frame_ms") or []
+        found = {"resolution": f"{width}x{height}", "gpu": payload.get("gpu"),
+                 "png": payload.get("png"), **_frame_report(payload)}
+        if p.get("frames") and frames:
+            csv = Path(p["frames"]).resolve()
+            csv.parent.mkdir(parents=True, exist_ok=True)
+            csv.write_text("frame_ms\n" + "".join(f"{ms:.3f}\n" for ms in frames),
+                           encoding="utf-8")
+            found["frames_csv"] = str(csv)
+        problems = envelope.data["problems"]
+        if not frames and not problems:
+            problems.append("no frame was drawn while measuring")
+        elif frames and found["fps"] < target * FPS_MARGIN:
+            problems.append(f"{found['fps']} frames a second is under the target of {target:g}"
+                            + (" (the runtime draws at most 60 unless startGame gets maxFps)"
+                               if target > 60 else ""))
+        warnings = envelope.warnings
+        if frames and found["gpu_ms"] is None:
+            warnings.append("The browser gave no graphics card times; only frame and CPU times "
+                            "were measured.")
+        return checked(problems, f"{found.get('fps')} frames a second on {found['gpu']}.",
+                       f"The measure reported {len(problems)} problem(s).",
+                       {**envelope.data, **found}, warnings)
+
     def op_logs(self, p: dict) -> Envelope:
         from forjia.engines.godot.runtime import _since
 
@@ -438,13 +483,22 @@ class ThreejsBackend(EngineBackend):
 
     def _browser(self, mode: str, p: dict, extra: list[str], seconds: float,
                  done: str) -> Envelope:
+        envelope, _ = self._drive(mode, p, extra, seconds)
+        if envelope.ok:
+            envelope.summary = done
+        return envelope
+
+    def _drive(self, mode: str, p: dict, extra: list[str], seconds: float,
+               ) -> tuple[Envelope, dict]:
+        """Build the game and open it with browser.mjs: the envelope and the driver's own result,
+        empty when the driver did not finish."""
         project = self._require_installed(VITE, "vite")
         preview = project / ".forjia" / "preview"
         scene = _file_name(project, self._scene_path(project, p["scene"]), "scenes") \
             if p.get("scene") else None
         built = self._vite_build(preview, "preview", sourcemap=True)
         if not built.ok:
-            return built
+            return built, {}
         other = downloaded_chromium()
         args = [self._node(), str(RUNNER), "--project", str(project), "--dist", str(preview),
                 "--mode", mode, *(["--scene", scene] if scene else []), *extra,
@@ -461,6 +515,8 @@ class ThreejsBackend(EngineBackend):
                               "in the project, or set FORJIA_CHROMIUM to a Chrome binary.",
                               f"{mode} the game in a browser")
         problems = list(payload.get("problems") or [])
+        if payload.get("message"):  # the browser did not open
+            problems.append(payload["message"])
         if not payload:
             problems.append("timed out" if result.timed_out else
                             f"the browser driver exited with code {result.returncode}")
@@ -469,11 +525,31 @@ class ThreejsBackend(EngineBackend):
                 "state": payload.get("state"), "backend": payload.get("backend"),
                 "seconds_wall": round(time.time() - started, 1),
                 "log": log}
-        return checked(problems, done, f"The {mode} reported {len(problems)} problem(s).", data,
-                       issues["warnings"])
+        return checked(problems, f"The {mode} finished.",
+                       f"The {mode} reported {len(problems)} problem(s).", data,
+                       issues["warnings"]), payload
 
 
 # ---------------------------------------------------------------------- module helpers
+
+
+def _frame_report(payload: dict) -> dict:
+    """What the frame times of a measure come to, in milliseconds."""
+    def mean(key: str) -> float | None:
+        values = payload.get(key) or []
+        # A browser that gives no graphics card times answers 0 every time.
+        return round(sum(values) / len(values), 2) if any(values) else None
+
+    frames = sorted(payload.get("frame_ms") or [])
+    report = {"fps": None, "frame_ms": mean("frame_ms"), "frame_ms_p95": None,
+              "frame_ms_p99": None, "cpu_ms": mean("cpu_ms"), "gpu_ms": mean("gpu_ms"),
+              "compute_ms": mean("compute_ms"), "draw_calls": payload.get("draw_calls"),
+              "triangles": payload.get("triangles"), "frames_measured": len(frames)}
+    if frames:
+        report["fps"] = round(1000 * len(frames) / sum(frames), 1)
+        for share in (95, 99):
+            report[f"frame_ms_p{share}"] = round(frames[-(-len(frames) * share // 100) - 1], 2)
+    return report
 
 
 def write_template(target: Path, name: str, three: str, kind: str = "3d") -> None:
