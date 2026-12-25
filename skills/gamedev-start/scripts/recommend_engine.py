@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Rank game engines for a new project from the host and the interview answers.
 
-The order is a rule, then a score. First the engine the person named (--prefer), then three.js,
-the default of every new game, then the rest by score. An engine with a blocker (its editor does
-not run on this computer, or it cannot ship to a target) goes last whatever its place, so a
-console target is the one answer that takes three.js out.
+The order is a rule, then a score. First the engine the person named (--prefer). Then what they
+want to hold at the end (--deliverable) decides: a prototype puts three.js first, because it is
+the quickest to get playable; a full game, a demo or a tech demo is finished work, so the engines
+with an editor go first, by score, and three.js goes after them. An engine with a blocker (its
+editor does not run on this computer, or it cannot ship to a target) goes last whatever its place.
+It is advice: a person who names three.js for a finished game gets three.js.
 
-The score orders the engines after three.js by the criteria in assets/engine-matrix.md: hardware
-(Unreal and CryEngine deprioritised without a dedicated GPU or under 16 GB RAM), targets, scope,
-2D/3D, cost preference, the art style family and what is installed. A style never takes points
-from an engine: the look asked for is the goal in all of them
+The score orders the engines by the criteria in assets/engine-matrix.md: hardware (Unreal and
+CryEngine deprioritised without a dedicated GPU or under 16 GB RAM), targets, scope, 2D/3D, cost
+preference, the art style family, the engine the team already works in (--knows) and what is
+installed. A style never takes points from an engine: the look asked for is the goal in all of them
 (art-style-profiles/references/engine-fidelity.md).
 Host data and installed engines come from a saved `forjia env detect` envelope (--env) or from
 --os/--ram-gb/--gpu/--installed flags.
@@ -52,7 +54,9 @@ TARGETS = {
 }
 DESKTOP_TARGETS = {"o3de": {"windows", "linux"}, "cryengine": {"windows"}}
 INSTALLED_BONUS = 3  # common practice: nothing to download, account and licence already set up
-DEFAULT_ENGINE = "threejs"  # the project owner's rule: other engines only when asked for
+KNOWN_BONUS = 5  # common practice: a team is fastest in the engine it already works in
+PROTOTYPE_ENGINE = "threejs"  # the project owner's rule: quick prototypes only, not finished games
+DELIVERABLES = ("full-game", "demo", "tech-demo", "prototype")  # as in game-completion
 SCOPES = ("jam", "indie", "aa", "aaa")
 # Style families from art-style-profiles/assets/profiles.json; kept here so this script runs alone.
 STYLES = ("pixel-art", "illustrated-2d", "low-poly", "cartoon", "toon", "hand-painted", "voxel",
@@ -111,6 +115,9 @@ def score_engine(engine: str, host: dict, answers: dict) -> dict:
         score += INSTALLED_BONUS
         version = f" ({installed[engine]})" if installed[engine] else ""
         reasons.append(f"already installed on this computer{version}")
+    if engine in answers["knows"] and engine != PROTOTYPE_ENGINE:
+        score += KNOWN_BONUS
+        reasons.append("the team already works in it")
     if engine == answers.get("prefer"):
         reasons.append("named by the person")
     return {"engine": engine, "score": score, "installed": engine in installed,
@@ -120,15 +127,18 @@ def score_engine(engine: str, host: dict, answers: dict) -> dict:
 def fit_score(engine: str, answers: dict, reasons: list[str], weak_host: bool = False) -> int:
     scope, dims, score = answers["scope"], answers["dims"], 0
     if engine == "threejs":
-        reasons.append("the default: no editor or account, every operation through the CLI, and "
-                       "the agent opens, captures and fixes the game itself")
+        if answers["deliverable"] == "prototype":
+            reasons.append("quickest to a playable prototype: no editor or account, and it opens "
+                           "in a browser")
+        else:
+            reasons.append("recommended for quick prototypes; a finished game is better served by "
+                           "an engine with an editor, unless the person chooses three.js")
         shells = [name for name, group in (("Electron", DESKTOP), ("Capacitor", PHONES))
                   if group & set(answers["targets"])]
         if shells:
             reasons.append(f"ships to these targets inside {' and '.join(shells)}")
         if scope == "aaa":
-            reasons.append("very large worlds are limited by browser memory: stream the world, "
-                           "or name another engine")
+            reasons.append("very large worlds are limited by browser memory: stream the world")
         return score + (2 if not answers["paid_ok"] else 0)
     # Unreal leads only at aaa on a computer that runs it; jam, indie and aa 3D, and aaa on a
     # weak computer, favour light, fully automated engines (Godot first).
@@ -179,9 +189,10 @@ def style_score(engine: str, answers: dict, reasons: list[str], weak_host: bool)
 
 def rank(host: dict, answers: dict) -> list[dict]:
     results = [score_engine(e, host, answers) for e in ENGINES]
+    prototype = answers["deliverable"] == "prototype"
     return sorted(results, key=lambda r: (
-        bool(r["blockers"]), r["engine"] != answers.get("prefer"), r["engine"] != DEFAULT_ENGINE,
-        -r["score"], r["engine"]))
+        bool(r["blockers"]), r["engine"] != answers.get("prefer"),
+        (r["engine"] == PROTOTYPE_ENGINE) != prototype, -r["score"], r["engine"]))
 
 
 def parse_args(argv):
@@ -198,6 +209,10 @@ def parse_args(argv):
     parser.add_argument("--paid-ok", choices=["yes", "no"], default="yes",
                         help="revenue-based or subscription licences acceptable")
     parser.add_argument("--prefer", choices=ENGINES, help="engine the person named")
+    parser.add_argument("--deliverable", choices=DELIVERABLES, default="full-game",
+                        help="what the person holds at the end (default: full-game)")
+    parser.add_argument("--knows", default="", help="comma separated engines the person or the "
+                        "team already works in, from their own words")
     parser.add_argument("--style", choices=STYLES, help="art style family (art-style-profiles)")
     parser.add_argument("--json", action="store_true", help="print JSON")
     return parser.parse_args(argv)
@@ -217,8 +232,15 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, json.JSONDecodeError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
+    knows = [e.strip() for e in args.knows.split(",") if e.strip()]
+    unknown = sorted(set(knows) - set(ENGINES))
+    if unknown:
+        print(f"error: --knows: unknown engine {', '.join(unknown)}; use {', '.join(ENGINES)}",
+              file=sys.stderr)
+        return 2
     answers = {"dims": args.dims, "scope": args.scope, "paid_ok": args.paid_ok == "yes",
-               "prefer": args.prefer, "style": args.style,
+               "prefer": args.prefer, "style": args.style, "deliverable": args.deliverable,
+               "knows": knows,
                "targets": [t.strip() for t in args.targets.split(",") if t.strip()]}
     ranking = rank(host, answers)
     fits = [r for r in ranking if not r["blockers"]]

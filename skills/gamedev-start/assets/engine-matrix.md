@@ -1,8 +1,13 @@
 # Engine matrix
 
-**three.js is the engine of every new game.** Another one is used only when the person names it, an
-existing project already uses it, or a target blocks three.js (consoles). The rest of this page
-orders the other engines for those cases, and tells the person what each one can do.
+**three.js is for quick prototypes. A finished game (full game, demo or tech demo) goes in an
+engine.** This page says which one. It is advice, not a ban: an engine the person names, three.js
+included, wins unless it is blocked, and an existing project stays on its engine.
+
+Why: a prototype answers one question and is thrown away, so the best tool is the one that is
+playable soonest. A finished game needs what an engine already has and three.js leaves to the
+project: an editor to place and tune content by hand, import settings, animation graphs,
+navigation, UI, profilers and exporters for each platform.
 
 The criteria `scripts/recommend_engine.py` applies. Facts change with releases: re-check the
 linked pages before quoting them to a person, and never quote prices or royalty rates from memory.
@@ -29,17 +34,25 @@ linked pages before quoting them to a person, and never quote prices or royalty 
 
 - `forjia env detect` lists the engines found on this computer. An installed engine gets a bonus:
   it needs no download, and its account and licence are usually ready. It wins over a close
-  alternative, never over three.js, a blocker, the person's named engine or a much better fit (a 2D game
+  alternative, never over a blocker, the person's named engine or a much better fit (a 2D game
   stays in Godot when only Unreal is installed).
 - Unity Hub without an editor does not count as Unity installed.
 - CryEngine is not detected: ask when the person mentions it.
+
+## Team (common practice)
+
+- The engine the person or the team already works in gets a larger bonus (`--knows`): what they
+  know is worth more than a small advantage of another engine. Take it from their own words ("I
+  know Unity", "we work in Unreal"). It never beats a blocker, nor turns a 2D game to Unreal.
+- When nobody will open the editor and the agent does all the work, prefer the engine whose
+  operations ForjIA has really run (last section).
 
 ## Targets (where the game can ship)
 
 | Target | Godot | Unity | Unreal | O3DE | CryEngine | three.js |
 |---|---|---|---|---|---|---|
 | Windows / Linux / macOS | yes | yes | yes | Windows, Linux | Windows | yes, inside Electron |
-| Web browser | yes | yes | no official export | no | no | yes, natively |
+| Web browser | yes, in GDScript; C# projects cannot export to the web in Godot 4 | yes, on desktop browsers, iOS Safari 15+ and Chrome for Android | no official export | no | no | yes, natively |
 | Android / iOS | yes | yes | yes | check current docs | no | yes, inside Capacitor |
 | Consoles | through third-party porting partners | through the platform holder's developer program | through the platform holder's developer program | check current docs | through the platform holder's developer program | no |
 
@@ -48,20 +61,20 @@ Nintendo and their own tools under NDA; no engine removes that step.
 
 ## Fit by project
 
-The rows after the first apply only when three.js is blocked or the person rules it out.
-
 | Situation | First choice | Why |
 |---|---|---|
-| No engine named and no console target | three.js | The default: no editor or account, one game for web, PC and phones, and the agent can open, capture and fix it. Very large worlds are limited by browser memory: stream them |
+| A prototype, at any size, look or device | three.js | No editor or account and it opens in a browser, so the question is answered soonest. When it is a keep, the finished game goes to the engine this table gives ([from prototype to engine](../references/prototype-to-engine.md)) |
 | 2D at any scope | Godot | Dedicated 2D engine, pixel-perfect tools, light |
 | 3D jam, indie or aa | Godot | Free, fast iteration, full CLI for forjia |
 | 3D aaa with strong hardware | Unreal | High-end rendering, animation and world tools built in |
 | 3D aaa without a dedicated GPU or 16 GB RAM | Godot | The editor of a high-end engine would crawl; the look stays the goal, with baked light and captures on the target machine |
 | Realistic 3D (`--style realistic`) at aa or aaa with strong hardware | Unreal | Lumen GI, Nanite geometry and scanned libraries; without the hardware, the same realistic goal in the first engine with baked light |
 | A style that takes extra work in the engine (pixel art in Unreal, realistic in three.js) | The same engine | The look does not depend on the engine: `art-style-profiles` says how to reach it there |
-| Mobile or web first, C# team | Unity | Mature mobile and web exports, large asset store |
+| The team already works in Unity (or C#), any target | Unity | Mature mobile, web and console exports, large asset store; Godot in C# cannot export to the web |
+| The team already works in Unreal, 3D | Unreal | On a computer that runs it, and with no web target |
+| Consoles | The engine the other rows give, with its console route said on the card | Unity and Unreal ship through the platform holder's program; Godot needs a porting partner |
 | Person asks only for open-source tools | Godot (O3DE for large 3D on Windows/Linux) | Open licences |
-| Person names an engine | That engine | Unless blocked on their OS; then explain |
+| Person names an engine | That engine, three.js included | Unless blocked on their OS or by a target; then explain |
 
 ## Cost (no numbers here on purpose)
 
@@ -76,7 +89,8 @@ The rows after the first apply only when three.js is blocked or the person rules
 
 ## ForjIA access per engine
 
-From `docs/ENGINE-CONTRACT.md`: Godot and three.js have a working CLI for every operation; Unity and Unreal
-use the CLI plus their official MCP servers; O3DE has CLI for most operations; CryEngine is
+From `docs/ENGINE-CONTRACT.md`: Godot and three.js have a working CLI for every operation, tested with
+the real programs; Unity and Unreal use the CLI plus their official MCP servers, and those commands
+have not yet been run against a real editor, so say it on the engine card when one of them is offered; O3DE has CLI for most operations; CryEngine is
 mostly manual steps. Prefer engines where more of the contract is automated when the person has
 no preference, because the agent can then check its own work.

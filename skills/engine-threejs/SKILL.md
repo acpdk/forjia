@@ -1,15 +1,15 @@
 ---
 name: engine-threejs
 description: >
-  Operates three.js games, ForjIA's default engine, through the engine contract: a Vite project
+  Operates three.js games, ForjIA's choice for quick prototypes, through the engine contract: a Vite project
   whose scenes are JSON data, with create, import, scenes, scripts, input, headless Chromium run
   and capture, logs, Vitest tests and builds for the web, desktop (Electron) and phones
-  (Capacitor). Use for any new game whose engine nobody named, when game.yaml names threejs, or
+  (Capacitor). Use for a new prototype whose engine nobody named, when game.yaml names threejs, or
   for "a browser game", "upload it to itch.io" or "make it an app". Not for three.js API detail (use
   threejs-scene-setup and the other threejs-* skills) or choosing an engine (use gamedev-start).
 ---
 
-# Engine: three.js (the default)
+# Engine: three.js (prototypes)
 
 Drive a three.js game from the command line through `forjia engine <op>`. Each project is a
 Vite app with a small runtime that builds scenes from `src/scenes/NAME.json` and runs the
@@ -17,6 +17,9 @@ scripts attached to their nodes. Because of that, scenes and input are data the 
 check, and every change is proved in a real headless browser by a run, a screenshot and a
 log. The same game ships to the web, to desktop inside Electron and to phones inside Capacitor.
 It does not reach consoles.
+
+ForjIA recommends three.js for quick prototypes and an engine with an editor for the finished game
+(`gamedev-start`). A person who chooses three.js for a finished game gets it, with everything below.
 
 ## The stack
 
@@ -33,8 +36,8 @@ Install a library only when the game needs it: a puzzle or card game uses three.
 
 ## When to use
 
-- `game.yaml` has `engine.name: threejs`, or no engine project exists yet and nobody named
-  another engine (`gamedev-start` chooses three.js then).
+- `game.yaml` has `engine.name: threejs`, or a prototype is wanted, no engine project exists
+  yet and nobody named another engine (`gamedev-start` chooses three.js then).
 - The user wants to create, import, build scenes, map input, run, capture, test or build a
   browser game.
 - A three.js game shows a black canvas, a 404 for an asset, an uncaught error or a build that
@@ -43,7 +46,8 @@ Install a library only when the game needs it: a puzzle or card game uses three.
 **Not this skill:** renderer, camera and loop detail (`threejs-scene-setup`), models,
 compression and animation (`threejs-gltf-loading`), materials, lights and shadows
 (`threejs-materials-lighting`), physics and paths (`threejs-physics`), browser playtests with real input (`web-game-playtest`), store
-pages and uploads (`build-and-ship`).
+pages and uploads (`build-and-ship`), moving a prototype to another engine (`gamedev-start`,
+prototype-to-engine reference).
 
 ## Inputs
 

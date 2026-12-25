@@ -17,9 +17,10 @@ the engines and content tools.
   ragdolls, springs, motion matching), pathfinding and crowds, terrain, foliage, open-world
   streaming and LOD, vehicles and destruction, ECS, data-driven content and modding, and
   strategy, racing, fighting, stealth and metroidvania games.
-- **three.js by default**, with Rapier for physics: one game for the web, PC and phones, with no
-  editor or account. Godot, Unity, Unreal Engine, Open 3D Engine (O3DE) and CRYENGINE work behind
-  the same contract, and their skills load only when you ask for that engine.
+- **three.js for quick prototypes, an engine for the finished game**: a prototype opens in the
+  browser with no editor or account; for the full game ForjIA recommends Godot, Unity or Unreal
+  Engine from your game, targets, computer and team, and you choose. Open 3D Engine (O3DE) and
+  CRYENGINE work behind the same contract. The skills of an engine load only when a game uses it.
 - **Content tools that run without a window**: Blender (headless), Material Maker, Inkscape,
   ImageMagick, Tiled, FluidSynth, Piper, ffmpeg and sox, so agents make 2D, 3D, textures, sound
   and music alone. Free assets come first, CC0 before anything else: textures and HDRIs from
@@ -91,7 +92,8 @@ steps in https://raw.githubusercontent.com/acpdk/forjia/main/docs/AGENT-INSTALL.
    read its JSON "summary" and "next", fix the cause and retry once.
 4. Check what this computer can make: run `forjia env detect` and tell me the OS, CPU, RAM, GPU,
    which engines and content tools (Node.js, Blender, ffmpeg...) are already here, and whether
-   three.js, the engine ForjIA uses unless I name another, is ready to run.
+   three.js, which ForjIA uses for quick prototypes, and an engine for a finished game (Godot,
+   Unity or Unreal) are ready to run.
 5. Finish with a short report: what you installed, what doctor says, and only the steps that need
    me (restart this agent so it loads the skills and the forjia MCP server; an Epic Games account
    for Unreal or a Unity Hub sign-in only if I want those engines; an optional FREESOUND_API_KEY
@@ -194,8 +196,8 @@ skills that own it.
 | "Prepare a build for itch.io." | `build-and-ship`, `itch-publish` |
 | "Publish it on Google Play and the App Store." | `store-listing`, `google-play-publish`, `apple-publish` |
 
-Which engine you get: three.js, unless you name another, the project already uses one, or the game
-must ship to a console. You are told when your computer cannot run the engine you name.
+Which engine you get: three.js for a quick prototype. For a finished game ForjIA recommends an engine
+and you choose; any engine you name wins, three.js included. You are told when your computer cannot run the engine you name.
 
 How many tokens it spends is your choice at kickoff: **maximum**, **balanced** (default) or
 **minimum**. The budget picks the model tier and effort of each role agent and the review
@@ -229,7 +231,7 @@ Every skill and its layer is listed in [catalog.yaml](catalog.yaml). Guide:
 
 | Engine | Access | Status |
 |---|---|---|
-| three.js (default) | Node, Vite, Vitest and headless Chromium through Playwright; Electron and Capacitor | Every operation through the CLI; run, capture and the Linux app tested by hand, not yet in CI |
+| three.js (prototypes) | Node, Vite, Vitest and headless Chromium through Playwright; Electron and Capacitor | Every operation through the CLI; run, capture and the Linux app tested by hand, not yet in CI |
 | Godot 4.x | CLI (headless), optional MCP add-on | Tested with a real Godot binary |
 | Unity 6 | Official Unity MCP, batch mode CLI | Commands built, not yet run against Unity |
 | Unreal Engine 5 | Built-in MCP (experimental), editor command line, RunUAT | Commands built, not yet run against Unreal |

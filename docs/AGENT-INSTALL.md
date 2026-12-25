@@ -29,7 +29,8 @@ steps in https://raw.githubusercontent.com/acpdk/forjia/main/docs/AGENT-INSTALL.
    read its JSON "summary" and "next", fix the cause and retry once.
 4. Check what this computer can make: run `forjia env detect` and tell me the OS, CPU, RAM, GPU,
    which engines and content tools (Node.js, Blender, ffmpeg...) are already here, and whether
-   three.js, the engine ForjIA uses unless I name another, is ready to run.
+   three.js, which ForjIA uses for quick prototypes, and an engine for a finished game (Godot,
+   Unity or Unreal) are ready to run.
 5. Finish with a short report: what you installed, what doctor says, and only the steps that need
    me (restart this agent so it loads the skills and the forjia MCP server; an Epic Games account
    for Unreal or a Unity Hub sign-in only if I want those engines; an optional FREESOUND_API_KEY
@@ -106,7 +107,8 @@ and MCP servers. Tell the person, in a short list:
 - Engines and content tools already installed (Godot, Unity, Unreal, Blender, ffmpeg,
   ImageMagick and the rest).
 - The engine ForjIA would likely pick (rules in [USAGE.md](USAGE.md#2-which-engine-you-get)):
-  three.js for every new game, unless the person names another engine or wants a console version.
+  three.js for a quick prototype; for a finished game, the engine that fits the game, the targets,
+  this computer and the team. The person chooses, and any engine they name wins.
 
 Do not install engines or content tools now. When a game starts, `gamedev-start` asks which
 engine and tools it needs and installs them after the person agrees (`forjia setup plan`, then
