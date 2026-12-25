@@ -252,7 +252,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play.py::test_check_refuses_cheats_and_engine_errors
 - Test: tests/test_play.py::test_godot_bot_finishes_the_fixture_level
 - Test: tests/test_play.py::test_web_bot_finishes_a_browser_level
-- Not tested: the Unity and Unreal bridges against a real editor or player build (D31)
+- Not tested: in CI, the Unity and Unreal bridges against a real editor or player build (D31)
 
 ## G24. A visual review fails until every capture has a verdict on pose, proportions, lighting, style, world and effects, and every failure says where
 
@@ -765,7 +765,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 ## G70. A build is judged by the artifact it wrote now, never by an earlier one at the same path
 
 - Test: tests/test_engines.py::test_a_godot_build_is_judged_by_its_own_artifact
-- Not tested: Unity and Unreal against a real editor (D2)
+- Not tested: in CI, Unity and Unreal against a real editor (D2)
 
 ## G71. A decision of taste has no recommended option in our skills, and a worker's decision needs its reason
 

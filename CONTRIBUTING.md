@@ -10,6 +10,19 @@ uv sync --all-extras
 uv run pytest -q
 ```
 
+## Where things are
+
+| Path | What |
+|---|---|
+| `skills/<name>/` | One folder per skill; `catalog.yaml` lists them all with their layer and origin |
+| `src/forjia/` | The toolkit: CLI and MCP server |
+| `schemas/`, `env/` | `game.yaml` schema; tool install recipes and engine git settings |
+| `agents/` | The nine role agents of a one-shot run, for the Claude Code plugin |
+| `evals/one-shot/` | Briefs for testing one-shot runs |
+| `tests/` | Toolkit, skill scripts and vendored upstream tests |
+| `scripts/` | CI checks and the repository settings script |
+| `docs/` | The documentation; [its index](docs/README.md) says who each page is for |
+
 ## Changing or adding a skill
 
 1. Follow [docs/AUTHORING.md](docs/AUTHORING.md): frontmatter with only `name` and `description`,

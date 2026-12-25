@@ -1,12 +1,17 @@
 # Installing ForjIA
 
-ForjIA has two parts: the skills (Markdown folders the agent reads) and the `forjia` toolkit
-(a Python command and MCP server the skills call). The installer sets up both.
+ForjIA has two parts: the skills, which are guides your agent reads, and the `forjia` toolkit, a
+command and an MCP server your agent uses. The installer sets up both in your user folder, without
+administrator rights.
+
+[Ask your agent](#ask-your-agent) · [One command](#one-command) · [Check](#check-the-install) ·
+[Update](#updating) · [Uninstall](#uninstalling) · [Engines](#engines-and-tools) ·
+[Options](#options) · [What the installer writes](#what-the-installer-writes)
 
 ## Ask your agent
 
-Paste this prompt into any AI agent that can run commands; it checks your computer, installs,
-verifies and reports what is left for you. The steps behind it: [AGENT-INSTALL.md](AGENT-INSTALL.md).
+The easiest way. Paste this prompt into any AI agent that can run commands on your computer: it
+checks the computer, installs ForjIA, verifies it and tells you what is left for you. The steps behind it: [AGENT-INSTALL.md](AGENT-INSTALL.md).
 
 <!-- agent-install-prompt:start -->
 ```text
@@ -63,7 +68,76 @@ What it does:
    [The flow hooks](#the-flow-hooks)).
 4. `forjia doctor`: checks that the skills, the MCP registration and the tools respond.
 
-## Where the skills go
+## Check the install
+
+```sh
+forjia doctor          # ok: true, or the list of what is missing
+forjia skills list     # every installed skill
+```
+
+Restart your agent so it loads the skills and the MCP server. Then open it in an empty folder and say
+"I want to make a game about ..."; [the guide](USAGE.md#3-your-first-game) walks through the rest.
+
+## Updating
+
+Run the installer again. It reinstalls the toolkit, links any new skills and removes the
+links of skills ForjIA no longer has (a copy you edited stays); existing links and
+the MCP entry are left as they are when they are already correct.
+
+## Uninstalling
+
+```sh
+forjia uninstall             # skills, MCP entry, instructions block, hooks and role agents
+uv tool uninstall forjia     # then the command itself
+```
+
+`forjia uninstall` removes only what `forjia install` added. Your own skills, settings and games stay,
+and so does a copied skill you edited. Add `--dry-run` to see what it would remove.
+
+## Engines and tools
+
+ForjIA does not install engines on its own. In a game project, `forjia setup plan` lists what the
+game needs (engine, Blender, texture and audio tools, editor plugins) with the install command for
+your system, and `forjia setup apply` runs the safe steps after you agree. The `tool-setup` skill
+walks the agent through it.
+
+Two engines need a one-time step by you before a run, because they need your own account:
+Unreal Engine (Epic Games account, EULA, Unreal Engine 5 installed) and Unity (Unity Hub sign-in,
+a licence and an editor). Godot and three.js need none. An optional Freesound key
+(`FREESOUND_API_KEY`, set in the environment, never in a file) adds more CC0 sounds. The full
+list: [USAGE.md](USAGE.md#1-before-you-start).
+
+## Other routes
+
+- **Claude Code plugin:** `/plugin marketplace add acpdk/forjia`, then `/plugin install forjia@forjia`.
+  The plugin lists the same skills as `forjia install`; its MCP server serves the other engines'.
+  The plugin's MCP server runs `forjia mcp`, so install the toolkit too
+  (`uv tool install "forjia[mcp,images] @ git+https://github.com/acpdk/forjia"`).
+- **skills CLI:** `npx skills add acpdk/forjia` copies the skills only; install the toolkit as
+  above for the commands and the MCP server.
+
+## Options
+
+```sh
+forjia install --dry-run                    # show what would change
+forjia install --agents claude-code,codex   # only these agents
+forjia install --scope project              # into the current project instead of your user folder
+forjia install --copy                       # copy instead of symlink (Windows without developer mode)
+forjia install --engines godot,unity        # also list these engines' skills (default: three.js)
+forjia install --no-mcp                     # skills only
+forjia install --no-instructions            # no ForjIA block in CLAUDE.md or AGENTS.md
+forjia install --no-hooks                   # no flow hooks (the steps are then only advice)
+forjia install --budget min                 # role agents for the token budget: max, balanced, min
+forjia install --model codex:cheap=gpt-6-luna            # one tier's model in one agent
+forjia install --strong-model anthropic/claude-opus-5-5   # OpenCode: strongest and strong tiers
+forjia install --fast-model anthropic/claude-sonnet-5-5   # OpenCode: fast and cheap tiers
+```
+
+## What the installer writes
+
+The rest of this page is the detail of each file, for anyone who wants to know or change it.
+
+### Where the skills go
 
 | Agent | Skills folder (user) | Skills folder (project) | MCP |
 |---|---|---|---|
@@ -76,7 +150,7 @@ What it does:
 | VS Code (Copilot) | `~/.copilot/skills` | `.github/skills` | `.vscode/mcp.json` |
 | Any other agent | `~/.agents/skills` | `.agents/skills` | add `forjia mcp` as a stdio server |
 
-## The instructions block
+### The instructions block
 
 ForjIA has about 200 skills. Claude Code and Codex do not show every skill description to the
 model, so without help they may not notice that "make me a game" belongs to `gamedev-start`:
@@ -112,7 +186,7 @@ removes only the block. If `~/.codex/AGENTS.override.md` exists, Codex reads it 
 In Claude Code you can also raise the listing budget with the `skillListingBudgetFraction`
 setting (for example `0.03`) so more descriptions stay visible.
 
-## Skills of other engines
+### Skills of other engines
 
 `forjia install` lists the skills of three.js, which ForjIA uses for quick prototypes, and every skill
 that is not tied to an engine. The skills of Godot, Unity, Unreal, O3DE and CRYENGINE are not linked: the
@@ -129,7 +203,7 @@ forjia install --engines none           # back to three.js only
 An update keeps the engines you chose, and removes the links of the others that an older version
 had added. A copy you edited stays.
 
-## The flow hooks
+### The flow hooks
 
 A skill is text a model may skip. The flow hooks make ForjIA's steps hold for any model: each
 agent runs `forjia flow hook` on its own events, and the hook checks the game's files
@@ -166,7 +240,7 @@ cannot); `forjia flow on` turns it back on. `--no-hooks` installs without them. 
 Antigravity and Copilot get no hooks yet: there, the gates in `orchestrate.py`,
 `ship_check.py` and `delivery_gate.py` still refuse an unfinished game.
 
-## Role agents for one-shot runs
+### Role agents for one-shot runs
 
 A one-shot run (`game-orchestrator`) sends each task to a role subagent (`game-designer`,
 `game-programmer`, `game-artist`, `game-audio`, `game-ui`, `game-qa`, `game-reviewer`,
@@ -194,60 +268,3 @@ subagents with the role briefs.
 
 Paths marked unverified in `src/forjia/install/agents.json` come from incomplete vendor
 documentation; `forjia install` warns when it uses one.
-
-## Options
-
-```sh
-forjia install --dry-run                    # show what would change
-forjia install --agents claude-code,codex   # only these agents
-forjia install --scope project              # into the current project instead of your user folder
-forjia install --copy                       # copy instead of symlink (Windows without developer mode)
-forjia install --engines godot,unity        # also list these engines' skills (default: three.js)
-forjia install --no-mcp                     # skills only
-forjia install --no-instructions            # no ForjIA block in CLAUDE.md or AGENTS.md
-forjia install --no-hooks                   # no flow hooks (the steps are then only advice)
-forjia install --budget min                 # role agents for the token budget: max, balanced, min
-forjia install --model codex:cheap=gpt-6-luna            # one tier's model in one agent
-forjia install --strong-model anthropic/claude-opus-5-5   # OpenCode: strongest and strong tiers
-forjia install --fast-model anthropic/claude-sonnet-5-5   # OpenCode: fast and cheap tiers
-forjia uninstall                            # remove exactly what install added (copied skill
-                                            # folders go too, including any edits in them)
-```
-
-## Other routes
-
-- **Claude Code plugin:** `/plugin marketplace add acpdk/forjia`, then `/plugin install forjia@forjia`.
-  The plugin lists the same skills as `forjia install`; its MCP server serves the other engines'.
-  The plugin's MCP server runs `forjia mcp`, so install the toolkit too
-  (`uv tool install "forjia[mcp,images] @ git+https://github.com/acpdk/forjia"`).
-- **skills CLI:** `npx skills add acpdk/forjia` copies the skills only; install the toolkit as
-  above for the commands and the MCP server.
-
-## Engines and tools
-
-ForjIA does not install engines on its own. In a game project, `forjia setup plan` lists what the
-game needs (engine, Blender, texture and audio tools, editor plugins) with the install command for
-your system, and `forjia setup apply` runs the safe steps after you agree. The `tool-setup` skill
-walks the agent through it.
-
-Two engines need a one-time step by you before a run, because they need your own account:
-Unreal Engine (Epic Games account, EULA, Unreal Engine 5 installed) and Unity (Unity Hub sign-in,
-a licence and an editor). Godot and three.js need none. An optional Freesound key
-(`FREESOUND_API_KEY`, set in the environment, never in a file) adds more CC0 sounds. The full
-list: [USAGE.md](USAGE.md#1-before-you-start).
-
-## Check the install
-
-```sh
-forjia doctor          # ok: true, or the list of what is missing
-forjia skills list     # every installed skill
-```
-
-Then open your agent in an empty folder and say "I want to make a game about ..."; the
-[usage guide](USAGE.md) walks through the rest.
-
-## Updating
-
-Run the installer again. It reinstalls the toolkit, links any new skills and removes the
-links of skills ForjIA no longer has (a copy you edited stays); existing links and
-the MCP entry are left as they are when they are already correct.

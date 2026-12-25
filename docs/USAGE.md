@@ -1,20 +1,26 @@
 # Using ForjIA
 
-A walk through ForjIA with examples: what to prepare, how to start a game, what to answer at
-kickoff, what the run produces, how to resume it, how to steer a game by hand and how to call the
-toolkit yourself. The games here are fictional.
+This guide follows a game from the first message to the store. If you are new, read sections 1 to
+3 and start; come back to the rest when you need it.
 
-Contents: [before you start](#1-before-you-start), [which engine you get](#2-which-engine-you-get),
-[a one-shot run](#3-a-one-shot-run-step-by-step), [good kickoff answers](#4-good-kickoff-answers),
-[following and resuming a run](#5-following-and-resuming-a-run), [what you get](#6-what-you-get-at-the-end),
-[guided mode](#7-guided-mode), [the toolkit by hand](#8-the-toolkit-by-hand),
-[other agents](#9-agents-other-than-claude-code), [mistakes to avoid](#10-mistakes-to-avoid),
-[troubleshooting](#11-troubleshooting).
+| I want to | Go to |
+|---|---|
+| Know what to prepare | [1. Before you start](#1-before-you-start) |
+| Understand which engine I will get | [2. Which engine you get](#2-which-engine-you-get) |
+| Make my first game | [3. Your first game](#3-your-first-game) |
+| Give answers that make a better game | [4. Good kickoff answers](#4-good-kickoff-answers) |
+| Watch the game being made, or carry on after a stop | [5. Following and resuming a run](#5-following-and-resuming-a-run) |
+| Find the game and its files | [6. What you get at the end](#6-what-you-get-at-the-end) |
+| Publish it | [7. Publishing your game](#7-publishing-your-game) |
+| Change one thing at a time | [8. Asking for changes](#8-asking-for-changes) |
+| Use the commands myself, or another agent | [9. The toolkit by hand](#9-the-toolkit-by-hand), [10. Agents other than Claude Code](#10-agents-other-than-claude-code) |
+| Fix a problem | [11. Mistakes to avoid](#11-mistakes-to-avoid), [12. Troubleshooting](#12-troubleshooting) |
 
 ## 1. Before you start
 
-Everything after the kickoff is done by agents. The only steps that need you come before it,
-because they need your own accounts or keys:
+You need ForjIA installed in an agent that can run commands on your computer, and an empty folder
+for the game. The other steps depend on what you want to use, and only you can do them because they
+need your own account or key:
 
 | Step | When you need it | How |
 |---|---|---|
@@ -47,8 +53,8 @@ You can always name another one.
 
 | Your game | First choice | Why |
 |---|---|---|
-| A prototype, to see if an idea works | three.js | No editor or account; it opens in a browser, so you try the idea soonest |
-| A finished game in 2D, or in 3D up to a mid-size team's | Godot | Free, light, no account, and ForjIA has run every operation with the real program |
+| A prototype, to see if an idea works | three.js | The fastest to a playable prototype: no editor or account, and it opens in a browser |
+| A finished game in 2D, or in 3D up to a mid-size team's | Godot | Free, light, no account, and the agent can run every operation from the command line |
 | A very large 3D game, or a realistic one from mid size up | Unreal | High-end light, geometry and world tools; it needs a dedicated graphics card and an Epic Games account |
 | You or your team already work in Unity or Unreal | Usually that engine | What you know is worth more than a small advantage of another engine |
 | You name an engine, or the project already uses one | That engine, three.js included | Unless it cannot run on your system or ship to your target; then you get the reason and the best alternative |
@@ -68,88 +74,61 @@ The engine never lowers the look you ask for. Realistic, toon, pixel art or any 
 same goal in all of them; ForjIA uses the best technique each engine has
 ([table](../skills/art-style-profiles/references/engine-fidelity.md)) and tells you what is missing.
 
-## 3. A one-shot run, step by step
+## 3. Your first game
 
-One shot is the default: you answer one round of questions, then the game is built from start to
-release without another question.
+**1. Say what you want.** Open your agent in an empty folder and write:
 
-**1. Open your agent in an empty folder and say what you want.**
+> I want to make a game about ...
 
-> I want to make a small 3D game about a lighthouse keeper.
+One sentence is enough. "Make me a game" works too: the agent asks for a moment you would like the
+game to have, proposes three ideas and you pick one or mix them. If you already know more, [your
+first prompt](PROMPTS.md) has a template.
 
-Short is fine. "Make me a game" with no details works too: every card offers "you decide".
+**2. Answer the questions.** The agent checks your computer, reads your message and asks only what it
+leaves open, up to four questions at a time. These are the *decision cards*: each one has a few
+options and always lets you answer in your own words. Where one option is safer or cheaper it is
+marked as recommended; in matters of taste none is. "You decide" settles one card, and "you
+decide the rest" ends the questions.
 
-**2. Answer the kickoff round.** The agent checks your computer (`forjia env detect`) and reads
-your first message for what it says, what it implies, the goal behind it and any personal seed.
-You decide what the game includes: it takes that from your words and asks wherever they leave a
-doubt, up to four cards per prompt. "You decide the rest" ends the questions. Each card has a few concrete options, the recommended one first, and always
-a last option to answer in your own words. A card looks like this:
+The first card asks how you want to work:
 
-```text
-What should the player feel?
-  1. The calm of keeping something alive through the night (recommended)
-  2. The guilt of a light you cannot keep on for everyone
-  3. The pride of a small job nobody sees
-  4. Other: say it in your own words
-```
+| Mode | Choose it when | What it asks after the start |
+|---|---|---|
+| One shot (default) | You want to come back to a built game | Nothing |
+| By phases | You want to see it grow and correct its course | A few key cards at four stops ([below](#by-phases-instead-of-one-shot)) |
+| Step by step | You want to decide each piece | A card at each creative choice ([section 8](#8-asking-for-changes)) |
 
-The full list of choices, in order: build mode (one shot, by phases or step by step), how much to build first
-(the whole game, one test level or a few levels), the idea, your seed (the moment you
-would tell a friend about, or a true thing of yours), the idea (three to choose from, each with its
-rule and its feeling, none recommended), clichés to ban (optional), 2D or 3D, genre, look, references you
-love, size, device (PC or phone), screens, the most modest machine and stores, playing together, money, engine, tools to install, online asset services,
-account steps (Unreal or Unity only), what goes in the game, when to polish, what "finished"
-means, store pages, and finally "Start building?". What your message already settles is not asked,
-and the engine is proposed from the game, its platforms and what you have installed. The start
-card lists every answer and marks each one as said in your message, inferred (with the words it
-came from) or chosen for you (only technical matters, or what you left to it), and one tap changes
-any of them.
+The second asks how much to build first: the whole game, [one test level](#try-one-level-first) or a
+few levels. The others cover the idea, the look, the size (jam, indie, aa or aaa, from smallest to
+largest), the device, the engine, the tools it may install, what the game includes, how many tokens to
+spend and what "finished" means.
 
-**3. Say "build the whole game now" on the last card.** From here nothing is asked. The agent:
+**3. Check the start card.** It reads every answer back and marks which ones you said, which ones it
+inferred and which ones it chose for you. Change any of them, then say "build the whole game now".
 
-- writes `game.yaml` and `.forjia/brief.json` (your answers), creates the engine project and
-  checks it opens with no errors;
-- plans every phase into `.forjia/plan.json`: setup, design, prototype, fun gate, production,
-  systems, polish and release (a jam game is 16 to 18 tasks, an indie game about 55);
-- writes the style bible first (`docs/style-bible.md`): one palette, one musical direction and
-  one set of rules for art, scenery, UI, music and effects, all built from your seed;
-- sends each task to a role agent (designer, programmer, artist, audio, UI, QA) up to four at a
-  time, each on the model that fits its role, and starts the next task as soon as one finishes;
-- has a fresh reviewer check every task, and a soul guardian check every creative task against
-  your seed and the style bible (in a jam game one agent does both checks); work that breaks the
-  game, misses what you asked or shows a fault goes back, and small flaws wait for the polish round;
-- has the conversations read by somebody who saw nothing else of the game: a line that reader does
-  not understand, or that is badly written in the game's language, goes back before any judge
-  scores its style;
-- writes a core-loop card (`docs/core-loop.json`) before any code: the loop, why it is fun and
-  which shipped games prove it (`fun-review`);
-- runs the fun gate with bots, then a fresh reviewer scores the play against a ten-point rubric
-  and sends a weak loop back; plans the levels as one progression, and proves with bot logs
-  that music plays in every game state and every event makes a sound;
-- reuses free assets first (CC0 before anything else) and makes an asset from scratch only when
-  you asked for it or no free one fits the style bible (`free-assets`), in Blender when it is
-  installed, and otherwise with ForjIA's own generators (3D models, stylised or realistic, and
-  sprites, terrain and effects in eleven 2D styles, nothing to install);
-- before release, gives every mechanic, menu screen, button, cancel and game flow its own bot
-  case and plays each one once; after a fix it replays only what failed or changed
-  (`feature-qa`);
-- refuses to call the game finished, write the final report as passed or let a build ship
-  until the delivery gate passes: `docs/qa/coverage.md` with every case of this delivery green, music the bot
-  heard really playing for at least 8 s in a row, depth in play (every step of the core-loop
-  card's progression, every variation and choice reached by the bot, so an impressive first
-  screen with nothing behind it fails), the ending reached by playing from the title screen
-  (`game-completion`), and `CREDITS.md` in the project and every build; a
-  pass the agent wrote for itself does not count;
-- holds any model to these steps with the flow hooks (Claude Code, Codex, Gemini CLI, Cursor):
-  no game code before the design, no end of the run while a step fails, and `forjia flow next`
-  names the one step to do now;
-- commits after every finished task, so it can resume if the session ends.
+From here, in one shot, nothing is asked. The agent:
 
-**4. Wait.** A jam game takes hours; an indie game longer; aa and aaa take days. A bigger game
+- **Plans** the whole game in phases (setup, design, prototype, fun gate, production, systems, polish
+  and release) and creates the project. A jam game is 16 to 18 tasks; an indie game, about 55.
+- **Designs before writing code**: the core loop, why it is fun and which shipped games prove it,
+  and a style bible that gives art, music and menus one direction.
+- **Shares out the work** among role agents (design, code, art, audio, UI and QA), up to four at a
+  time. A reviewer who did not do the work checks each task and sends back what is broken.
+- **Finds or makes the art and sound.** Free assets come first, CC0 before anything else. When none
+  fits, it makes them in Blender, in Bob or with ForjIA's own generators.
+- **Plays the game with a bot** that uses the game's own controls. It walks every level, tries every
+  menu and button, and must reach the ending from the title screen.
+- **Saves its progress** after every finished task, so it can resume if the session ends.
+
+It does not call the game finished until the delivery check passes: every test case green, music that
+is really heard, the ending reached by playing and every author credited. How each step works inside:
+[ARCHITECTURE.md](ARCHITECTURE.md#one-shot-runs).
+
+**4. Wait, or [watch it live](#5-following-and-resuming-a-run).** A jam game takes hours; an indie game longer; aa and aaa take days. A bigger game
 only takes longer, it never adds stops.
 
-**5. Play it, then polish it if you want.** The first delivery is a complete game you can play
-from the title to the ending, not a perfect one. Say "polish it", with what bothers you if you
+**5. Play it, then ask for polish if you want it.** The first delivery is a complete game you can
+play from the title to the ending, not a perfect one. Say "polish it", with what bothers you if you
 know it, and the run does a short round: your changes, three improvement passes, the finest test
 cases (mechanics at their limits, combinations, rapid input) and new builds. The delivered
 version stays tagged in Git. Ask for as many rounds as you like, or choose "polish it before
@@ -169,8 +148,7 @@ shows you what it made, and asks only the key choices as cards:
 | Before release | The finished build | Deliver it as it is (you can polish later), or one last change? |
 
 Each card offers "keep going as it is" first, one or two concrete changes and your own words.
-Every other choice is still taken for you and listed in the report. Step-by-step mode (the third
-option) is the old guided way: you ask for each piece and answer a card at each creative choice.
+Every other choice is still taken for you and listed in the report.
 
 ### Try one level first
 
@@ -187,28 +165,24 @@ prepares no store page; the full game does, if you asked for one.
 
 ## 4. Good kickoff answers
 
-The seed and the idea you choose, with its feeling and its odd rule, shape every later card and every creative task. A
-specific answer gives a game nobody else would make; a vague one gives the genre's default.
+Two answers shape everything that comes after: your **seed**, which is the moment you would tell a
+friend about or something true of yours, and the **idea** you pick, with its feeling and its odd
+rule. The more specific they are, the less the game looks like any other of its genre.
 
-You can give these answers in your first message instead of card by card: the kickoff records
-each clear one, asks only the rest and reads everything back before building. What to write and
-a template to copy: [PROMPTS.md](PROMPTS.md).
-
-| Question | Weak answer | Strong answer |
+| Question | A weak answer | A strong answer |
 |---|---|---|
-| Seed: one true thing of yours | "I like the sea" | "My grandfather kept a radio on all night in case a boat called; it never did." |
-| Feeling | "Fun", "exciting" | "The calm of keeping something alive through the night" |
-| Odd rule | "There are upgrades" | "The light only turns when you stop moving" |
-| Device | "Everywhere" | "PC first at 1080p; a phone version later" (the default is PC at 1920x1080; a phone game is designed for touch and short sessions, not shrunk) |
-| What "finished" means | "It works" | "A full run from title to ending in under 40 minutes, 60 fps on a mid-range laptop" |
+| Seed | Names a topic many people like | Tells one thing that happened to you, a place you know well or an obsession, with a detail only you would know |
+| Feeling | "Fun", "exciting" | Says what stays with the player when they stop playing |
+| Odd rule | Adds a feature the genre already has | Changes how the game is played, so you could explain the game with that rule alone |
+| Device | "Everywhere" | Names the one you will play on first. The default is a computer at 1920x1080; a phone game is designed for touch and short sessions, not shrunk |
+| What "finished" means | "It works" | Something that can be measured: from the title to the ending, how long a session lasts, how many frames per second and on which computer |
 
-More examples from the eval briefs: "every spring my father and I flew a kite made from a
-newspaper" became [kite-runner](../evals/one-shot/jam-3d-web.json), where you steer your hand on
-the string, not the kite. Say "you decide" on any card you do not care about; on the seed card
-the agent asks once more before writing a seed itself.
+You can give these answers in your first message: the kickoff records the clear ones and asks only the
+rest. What to write and a template to copy: [PROMPTS.md](PROMPTS.md). Say "you decide" on any card
+you do not care about; on the seed card the agent asks once more before writing one itself.
 
 To ban something you are tired of seeing, say so when the round asks what you are tired of
-seeing (for example "chosen-one story", "wind spirit"). The guardian rejects it for the whole run.
+seeing. The soul guardian, the agent that watches for clichés and copies, rejects it for the whole run.
 
 ## 5. Following and resuming a run
 
@@ -277,43 +251,66 @@ at the start; the final report has the same numbers.
 | `store/`, `docs/stores/` | Store page text and images, and the notes for each store, if you asked for store pages |
 | `.forjia/decisions.json` | Every kickoff answer and every automatic decision with its reason |
 
-The steps left for you are listed at the end of the report as handoffs, for example "upload the
-build to itch.io with butler" or "record the voice lines". If you have never published a game, say
-"guide me to publish it" and `publish-guide` takes you through your steps one by one. Bots tested the fun; watch two or
-three people play before you spend money on the game.
+The steps left for you, such as uploading the build to a store, are at the end of the report. Bots
+tested the fun, not people: watch two or three people play before you spend money on the game.
 
-## 7. Guided mode
+## 7. Publishing your game
 
-Choose "step by step" on the first card (`collaboration.mode: guided`) to steer each step yourself. Then say what you want to see in
-your own words and `gamedev-router` loads the skills that own it. Some examples:
+If you have never published a game, say:
+
+> Guide me to publish it.
+
+The agent (`publish-guide`) helps you pick a first store by cost, waiting time and what you need, and
+then goes one step at a time. It does everything that needs no account and explains each step that
+is yours. You can stop and come back days later.
+
+If you already know where, name the store:
+
+| Where | What ForjIA prepares | Skills |
+|---|---|---|
+| Steam, itch.io, Epic Games Store, GOG | The build, the store page and the upload steps | `steam-publish`, `itch-publish`, `epic-publish`, `gog-publish` |
+| Google Play, App Store | The same, plus signing, the test phases and the data forms | `google-play-publish`, `apple-publish` |
+| PlayStation, Xbox, Nintendo Switch | Guidance on developer programs, devkits and certification | `console-publish` |
+
+In every case it can also help you with:
+
+- **The store page** (`store-listing`): descriptions, icons, screenshots and trailer material.
+- **The privacy policy** (`privacy-policy`): it looks in the project for anything that collects player
+  data, asks you what only you know and writes a policy that matches. Google Play and the App Store
+  ask for one even when the game collects nothing. It is not legal advice.
+- **The last review** (`release-checklist`): tests, licences, languages and what is still missing.
+
+You manage the developer account, pay its fees and approve the submission. Each store decides whether
+to accept the game.
+
+## 8. Asking for changes
+
+To change something in a finished game, or to steer every step (choose "step by step" on the first
+card), say what you want in your own words. You do not need to know the skills: `gamedev-router`
+picks them.
 
 | You say | Skills it uses |
 |---|---|
 | "The jump feels floaty." | `game-feel`, `platformer` |
-| "Add a boss for the end of level 3." | `combat-design`, `ai-behavior-design`, `level-design` |
-| "Players get lost in the caves." | `level-design` |
+| "The controls feel slow to respond." | `game-feel`, `gamedev-method` |
+| "It works but it is boring." | `fun-review`, `find-the-fun`, `design-lessons` |
 | "It feels generic, give it some soul." | `game-soul` |
-| "Make a phone version too, and support 4K on PC." | `platform-profile`, `ui-hud-design`, `input-systems` |
+| "Players get lost." | `level-design` |
+| "Add a boss." | `combat-design`, `ai-behavior-design`, `level-design` |
+| "The characters are just capsules and cubes." | `model-sourcing`, `character-modeling` |
+| "The level looks empty." | `set-dressing`, `lighting-and-mood` |
+| "Make it look like a film." | `cinematography`, `set-dressing`, `color-grading-and-post` |
 | "Make the music change when a fight starts." | `adaptive-music`, `music-production`, `audio-to-engine` |
-| "The sound is too basic for this game." | `audio-sourcing`, `audio-sfx`, `music-production` |
-| "Footsteps should sound muffled behind walls." | `spatial-audio` |
 | "Add a pause menu and graphics settings." | `menu-system`, `settings-and-options` |
 | "The game stutters when entering a new area." | `loading-and-streaming` |
 | "Will it run on a Steam Deck?" | `performance-budgets`, `engine-optimization` |
-| "Find free stone textures instead of making them." | `free-assets` |
-| "It works but it is boring." | `fun-review`, `find-the-fun`, `design-lessons` |
-| "Test every menu and button before release." | `feature-qa`, `playthrough-bot` |
-| "The characters are just capsules and cubes." | `model-sourcing`, `character-modeling` |
-| "I have never published a game. Guide me." | `publish-guide`, `privacy-policy` |
-| "Prepare a build for itch.io." | `build-and-ship`, `release-checklist`, `itch-publish` |
-| "Put it on Steam, Epic and GOG." | `store-listing`, `steam-publish`, `epic-publish`, `gog-publish` |
-| "Publish it on Google Play and the App Store." | `store-listing`, `google-play-publish`, `apple-publish` |
-| "Can we release it on Switch?" | `console-publish` |
+| "Make a phone version too." | `platform-profile`, `ui-hud-design`, `input-systems` |
+| "Test every menu and button." | `feature-qa`, `playthrough-bot` |
 
-In guided mode each creative choice comes as a card. Ask "what next?" to get the next task of the
-current milestone.
+In step-by-step mode each creative choice comes as a card. Ask "what next?" to get the next task of
+the current milestone.
 
-## 8. The toolkit by hand
+## 9. The toolkit by hand
 
 Agents call `forjia` for you, but every command also works in a terminal. Each one prints one
 JSON object (`ok`, `summary`, `data`, `warnings`, `next`) and exits 0 when everything passed, 1
@@ -326,30 +323,28 @@ forjia project validate                             # game.yaml against its sche
 forjia setup plan                                   # what this game still needs installed
 forjia asset check art/ --budget triangles_hero_character  # meshes, textures, audio
 forjia audio report audio/music/*.ogg               # loudness (LUFS) and true peak
-forjia export art/lantern.blend --engine godot      # export with the engine's settings
+forjia export art/MODEL.blend --engine godot        # export with the engine's settings
 forjia engine run --seconds 10                      # start the game headless and read the log
 forjia engine capture --scene main --resolution 1280x720 --out captures/main.png
 forjia review palette captures/main.png --bible docs/style-bible.md
 forjia budget --build build/web                     # triangles, texture memory, build size
 ```
 
-Example output of `forjia asset check rock_albedo.png kite_paper.png`, shortened:
+Every answer has the same shape, whatever the command:
 
 ```json
 {
   "ok": true,
-  "summary": "2 asset(s) checked, no problems.",
-  "data": {"assets": [{"path": "kite_paper.png", "kind": "texture", "width": 300, "height": 200,
-            "warnings": ["300x200 is not a power of two: no mipmaps or block compression on some platforms"]}],
-           "problems": []},
-  "warnings": ["kite_paper.png: 300x200 is not a power of two: no mipmaps or block compression on some platforms"],
-  "next": null
+  "summary": "one sentence with the result",
+  "data": {},
+  "warnings": [],
+  "next": "the command to run next, or null"
 }
 ```
 
 Every command and option: [TOOLKIT.md](TOOLKIT.md). Engine operations: [ENGINE-CONTRACT.md](ENGINE-CONTRACT.md).
 
-## 9. Agents other than Claude Code
+## 10. Agents other than Claude Code
 
 The skills work in every agent the installer supports (Codex, Antigravity, OpenCode, Gemini CLI,
 Cursor, Copilot). The nine role agents of a one-shot run ship with the Claude Code plugin and
@@ -365,7 +360,7 @@ If a one-shot run in OpenCode does everything in one thread, run `forjia install
 opencode` again and check that `opencode agent list` shows the `game-*` subagents, then restart
 OpenCode and say "continue the run".
 
-## 10. Mistakes to avoid
+## 11. Mistakes to avoid
 
 | Mistake | What happens | Instead |
 |---|---|---|
@@ -373,11 +368,11 @@ OpenCode and say "continue the run".
 | Pasting an API key into the chat | It ends up in the conversation history | Set it as an environment variable before opening the agent |
 | Choosing Unreal or Unity without the account step | The run cannot create the project and switches engine | Do the one-time account step first, or choose Godot, which needs no account |
 | Asking "aaa" and expecting it in an hour | The run takes days | Start with jam or indie to learn the flow |
-| Editing files while a one-shot run is working | Workers own their files; your edit may be overwritten | Wait for the report, then use guided mode for changes |
+| Editing files while a one-shot run is working | Workers own their files; your edit may be overwritten | Wait for the report, then [ask for changes](#8-asking-for-changes) |
 | Starting a new kickoff in a folder that already has a game | `forjia project init` refuses to overwrite `game.yaml` | Say "continue the run", or start in a new folder |
 | Treating the bot fun gate as proof the game is fun | Bots and the fun reviewer measure pacing, variety and skill gap, not enjoyment | Watch real people play before you publish |
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
