@@ -1,0 +1,16 @@
+{"boot": "title", "screens": [
+  {"id": "title", "kind": "main_menu", "default_focus": "play", "back": "confirm", "items": [
+    {"id": "play", "to": "gameplay"}, {"id": "settings", "to": "settings"},
+    {"id": "quit", "action": "quit", "to": "confirm"}]},
+  {"id": "settings", "kind": "settings", "default_focus": "volume", "back": "previous", "items": [
+    {"id": "volume"}, {"id": "back", "to": "previous"}]},
+  {"id": "confirm", "kind": "confirm", "default_focus": "cancel", "back": "previous", "items": [
+    {"id": "cancel", "to": "previous"}, {"id": "leave", "action": "quit"}]},
+  {"id": "gameplay", "kind": "gameplay", "items": [
+    {"id": "pause", "to": "pause"}, {"id": "defeat", "to": "lost"}]},
+  {"id": "pause", "kind": "pause", "pauses_world": true, "default_focus": "resume",
+   "back": "gameplay", "items": [
+    {"id": "resume", "to": "previous"}, {"id": "settings", "to": "settings"},
+    {"id": "stop", "to": "title"}]},
+  {"id": "lost", "kind": "game_over", "default_focus": "again", "back": "title", "items": [
+    {"id": "again", "to": "gameplay"}, {"id": "menu", "to": "title"}]}]}

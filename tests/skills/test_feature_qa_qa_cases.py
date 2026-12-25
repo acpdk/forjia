@@ -126,6 +126,24 @@ def test_a_mechanic_case_must_check_game_state(tmp_path):
     assert code == 1 and "checks only ui.*" in out["data"]["problems"][0]
 
 
+def test_a_steady_case_may_first_play_until_its_state_exists(tmp_path):
+    case = {"id": "undo.pause.quit", "kind": "undo", "screen": "pause", "steady": True,
+            "opens": [], "check": "Cancel and Back leave everything as it was."}
+    plan = single_case_plan(tmp_path, case)
+    route = {**EXAMPLE, "level": "qa.undo.pause.quit", "goal": {"level.time": 4}, "steps": [
+        {"wait": {"ui.screen": "main_menu"}}, {"press": "ui_accept"},
+        {"wait": {"ui.screen": "pause", "level.time": 4}}, {"press": "ui_accept"},
+        {"press": "ui_cancel"}, {"wait": {"ui.screen": "pause", "level.time": 4}}]}
+    write_route(tmp_path, case["id"], route)
+    code, out = run(tmp_path, "check", plan, "--routes-only")
+    assert code == 0, out
+    route["steps"][-1] = {"wait": {"ui.screen": "title", "level.time": 5}}
+    route["goal"] = {"level.time": 5}
+    write_route(tmp_path, case["id"], route)
+    code, out = run(tmp_path, "check", plan, "--routes-only")
+    assert code == 1 and "steady" in json.dumps(out)
+
+
 def test_only_a_winning_run_of_the_current_route_counts(tmp_path):
     plan = single_case_plan(tmp_path, SETTINGS_CASE)
     route = {**EXAMPLE, "level": "qa.item.main_menu.settings"}

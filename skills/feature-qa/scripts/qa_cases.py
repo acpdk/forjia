@@ -414,7 +414,10 @@ def route_problems(case: dict, route) -> list[str]:
     shared = set(first) & set(last)
     if before and after:
         if case.get("steady"):
-            if not any(first[k] == last[k] for k in shared):
+            # What play brought about first counts too, when the route then opens and backs out.
+            early = [c for i, c in checks(steps, CHECK_OPS) if i < inputs[max(len(inputs) - 2, 0)]]
+            if not any(k in last and last[k] == v for c in [*before, *early]
+                       for k, v in c.items()):
                 found.append("a steady case must check one key before and after with the same "
                              "value: nothing may change")
         elif not any(first[k] != last[k] for k in shared):

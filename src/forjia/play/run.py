@@ -45,8 +45,10 @@ def godot_command(project: Path, route: dict, address: str, render: bool, record
     args = [binary, "--path", str(project), "--fixed-fps", str(route["fps"])]
     prefix: list[str] = []
     if render:
-        prefix = _display_prefix()
+        prefix = _display_prefix(route.get("resolution", "1920x1080"))
         args += ["--rendering-driver", "opengl3", "--audio-driver", "Dummy"]
+        if "resolution" in route:
+            args += ["--windowed", "--resolution", route["resolution"]]
         if record:
             args += ["--write-movie", str(record.with_suffix(".avi"))]
     else:
@@ -85,6 +87,9 @@ def unity_command(project: Path, route: dict, address: str, render: bool, record
         raise BadInput("Unity: pass --build with the player executable built with the bridge "
                        "(forjia play bridge --engine unity).")
     args = [build, "-forjiaBot", address, "-forjiaStart", route["start"], "-logFile", "-"]
+    if "resolution" in route:
+        width, height = route["resolution"].split("x")
+        args += ["-screen-width", width, "-screen-height", height, "-screen-fullscreen", "0"]
     return args + ([] if render else ["-batchmode", "-nographics"])
 
 
@@ -102,6 +107,9 @@ def unreal_command(project: Path, route: dict, address: str, render: bool, recor
         args += [str(uprojects[0]), "-game"]
     args += [route["start"], f"-ForjiaBot={address}", "-unattended", "-stdout",
              "-FullStdOutLogOutput", "-UseFixedTimeStep", f"-FPS={route['fps']}"]
+    if "resolution" in route:
+        width, height = route["resolution"].split("x")
+        args += [f"-ResX={width}", f"-ResY={height}", "-windowed"]
     return args + ([] if render else ["-nullrhi"])
 
 
@@ -142,7 +150,8 @@ def _missing_controls(route: dict, hello: dict) -> list[str]:
 
 
 def _screen(name: str, root: Path, route: dict) -> dict | None:
-    """The screen of a browser game. The other bridges have no touch and choose no screen yet."""
+    """The screen of a browser game. The other engines open a window of the route's `resolution`;
+    their bridges have no touch and no device profile yet."""
     names = routes.control_names(route["controls"])
     if name in BROWSER:
         screen = screen_of(route, root)
@@ -150,7 +159,7 @@ def _screen(name: str, root: Path, route: dict) -> dict | None:
             raise BadInput(f"Only a mobile profile has {routes.BACK}; this route plays on "
                            f"'{screen['profile']}'.")
         return screen
-    asked = [f"'{key}'" for key in ("profile", "resolution") if key in route]
+    asked = ["'profile'"] if "profile" in route else []
     asked += [f"control '{c}'" for c in sorted(names)
               if c.startswith((routes.TOUCH, routes.PHONE))]
     if asked:

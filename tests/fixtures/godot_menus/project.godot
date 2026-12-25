@@ -1,0 +1,11 @@
+config_version=5
+[application]
+config/name="Menus"
+run/main_scene="res://main.tscn"
+[input]
+fire={"deadzone": 0.2, "events": []}
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"

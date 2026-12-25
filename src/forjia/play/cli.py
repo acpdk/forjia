@@ -34,6 +34,19 @@ def _run(a):
     return play(a.routes[0], a.engine, a.project, a.out, a.render, a.record, a.build, a.dry_run)
 
 
+def _cases(a):
+    from forjia.play.cases import write
+
+    return write(a.plan, a.menus, a.input, a.profile or "pc", a.out, bool(a.profile), a.dry_run)
+
+
+def _screens(a):
+    from forjia.play.screens import capture
+
+    return capture(a.platform, a.menus, a.input, a.screens, a.profile, a.out, a.engine, a.project,
+                   a.build, a.jobs, a.dry_run)
+
+
 def _check(a):
     from forjia.play.check import check
 
@@ -44,6 +57,14 @@ def _bridge(a):
     from forjia.play.install import install
 
     return install(a.engine, a.project, a.dry_run)
+
+
+def _menu_files(parser) -> None:
+    parser.add_argument("--menus", default="docs/menu-flow.json",
+                        help="default: docs/menu-flow.json")
+    parser.add_argument("--input", default="docs/qa/menu-input.json",
+                        help="the game's controls and how play reaches its screens (feature-qa); "
+                             "default: docs/qa/menu-input.json")
 
 
 def register(sub) -> None:
@@ -75,6 +96,28 @@ def register(sub) -> None:
                         "processors, at most 4)")
     parser.add_argument("--seeds", type=int, default=1,
                         help="play each random route this many times, each with its own seed")
+    parser = leaf(play, "cases", "Write the bot routes of the screens, buttons and cancels of the "
+                  "test plan from the menu flow.", _cases, dry_run=True)
+    parser.add_argument("plan", nargs="?", default="docs/qa/test-plan.json",
+                        help="default: docs/qa/test-plan.json")
+    _menu_files(parser)
+    parser.add_argument("--profile", choices=["pc", "mobile"],
+                        help="write this device in the routes and use its controls (default: the "
+                             "pc controls and no device)")
+    parser.add_argument("--out", help="another folder than the plan's, for a second profile")
+    parser = leaf(play, "screens", "Capture every screen of the game at every resolution of "
+                  "docs/platform.json.", _screens, dry_run=True)
+    parser.add_argument("--platform", default="docs/platform.json",
+                        help="default: docs/platform.json")
+    _menu_files(parser)
+    parser.add_argument("--screens", help="only these, joined by commas")
+    parser.add_argument("--profile", choices=["pc", "mobile"], help="only this device")
+    parser.add_argument("--out", help="default: .forjia/platform/captures")
+    parser.add_argument("--engine", choices=["godot", "threejs", "web", "unity", "unreal"],
+                        help="default: game.yaml engine.name")
+    parser.add_argument("--project", help="engine project folder (default: from game.yaml)")
+    parser.add_argument("--build", help="as in play run")
+    parser.add_argument("--jobs", type=int, help="as in play run")
     parser = leaf(play, "check", "Is every level finishable from its start, without cheats?",
                   _check)
     parser.add_argument("results", nargs="+", help="result.json files or bot-run folders")

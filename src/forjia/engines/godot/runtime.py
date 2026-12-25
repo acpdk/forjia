@@ -60,7 +60,7 @@ class GodotRuntime:
                 "--resolution", f"{width}x{height}",
                 "--", scene, str(out), str(width), str(height), str(CAPTURE_FRAMES),
                 p.get("camera") or ""]
-        result = run([*_display_prefix(), binary, "--path", str(project), *args],
+        result = run([*_display_prefix(f"{width}x{height}"), binary, "--path", str(project), *args],
                      timeout=RUN_GRACE_S)
         issues, log = log_issues(result.output), write_log("godot-capture", result.output)
         payload = parse_result(result.stdout) or {}
@@ -159,12 +159,14 @@ def _resolution(text: str) -> tuple[int, int]:
     return int(match.group(1)), int(match.group(2))
 
 
-def _display_prefix() -> list[str]:
-    """[] when a display is available, xvfb-run on headless Linux; ToolMissing otherwise."""
+def _display_prefix(resolution: str = "1920x1080") -> list[str]:
+    """[] when a display is available, xvfb-run on headless Linux with a screen that holds the
+    resolution; ToolMissing otherwise."""
     if os_name() != "linux" or os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"):
         return []
     if which("xvfb-run"):
-        return ["xvfb-run", "-a", "-s", "-screen 0 1920x1080x24"]
+        width, height = _resolution(resolution)
+        return ["xvfb-run", "-a", "-s", f"-screen 0 {max(width, 1920)}x{max(height, 1080)}x24"]
     raise ToolMissing("a display or xvfb-run", "Install xvfb (e.g. `sudo apt install xvfb`) or "
                       "run on a machine with a display.", "render a capture")
 

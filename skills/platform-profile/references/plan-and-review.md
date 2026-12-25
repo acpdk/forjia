@@ -45,12 +45,13 @@ to a finished plan does not need it. The decision cards are in `SKILL.md`.
 8. **Check the plan.** `python scripts/check_platform.py plan docs/platform.json --brief
    .forjia/brief.json` (guided: `--brief .forjia/answers.json`, the answers `game.yaml` was
    written from). Fix every problem; read the warnings.
-9. **Prove it in the engine** once screens exist: write UI dumps and captures of every planned
-   screen at every resolution of every profile ([formats](profiles.md)), then run
+9. **Prove it in the engine** once screens exist: `forjia play screens` captures every planned
+   screen at every resolution of every profile; write the UI dumps of the same screens
+   ([formats](profiles.md)), then run
    `check_platform.py ui .forjia/platform/ui/ --plan docs/platform.json` and
    `check_platform.py captures .forjia/platform/captures/ --plan docs/platform.json`.
    A task that builds only some screens adds `--screens <its screens, joined by commas>` and proves
-   those; the platform review runs both without it.
+   those (`forjia play screens` takes the same `--screens`); the platform review runs both without it.
 
 ## Defaults
 

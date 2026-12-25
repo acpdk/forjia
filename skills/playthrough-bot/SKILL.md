@@ -151,14 +151,14 @@ bot run stands in for the person.
 - [routes](references/routes.md): route fields and every step, with examples. Read at step 3.
 - [the bridge](references/bridge.md): the hooks per engine and the protocol. Read at steps 1–2.
 - [route template](assets/route-template.json): copy for each level.
-- `forjia play validate|run|check|bridge`: `--help` on each; JSON envelope; exit 0 pass, 1
+- `forjia play validate|run|check|bridge|cases|screens`: `--help` on each; JSON envelope; exit 0 pass, 1
   failed, 2 bad input, 3 missing tool.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
 
 - `feature-qa`: test cases per mechanic, menu screen, button and flow, on the same bot and
-  routes (`goal_at: "end"`, no `controls.move` for menus).
+  routes (`goal_at: "end"`, no `controls.move` for menus); `forjia play cases` writes the menu ones.
 - `level-design`: the level spec, rooms and the `--bot-log` pacing check that reads these runs.
 - `verify`: the loop every task ends with.
 - `game-orchestrator`: where routes and the check sit in a one-shot run.

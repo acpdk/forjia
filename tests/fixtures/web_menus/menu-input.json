@@ -1,0 +1,9 @@
+{"start": "index.html",
+ "controls": {"pc": {"accept": "Enter", "back": "Escape", "next": "ArrowDown",
+                     "previous": "ArrowUp"}, "mobile": {}},
+ "events": {
+   "gameplay.pause": {"steps": {"pc": [{"press": "Escape"}], "mobile": [{"press": "phone:back"}]}},
+   "gameplay.defeat": {"start": "index.html?lose", "steps": {
+     "pc": [{"wait": {"ui.screen": "title"}}, {"press": "Enter"}], 
+     "mobile": [{"wait": {"ui.screen": "title"}}, {"press": "touch:play"}]}}},
+ "items": {"settings.volume": {"before": {"settings.volume": 5}, "after": {"settings.volume": 4}}}}

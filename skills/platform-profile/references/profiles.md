@@ -72,8 +72,10 @@ checked.
 ## Capture names
 
 `.forjia/platform/captures/<device>-<W>x<H>-<screen>.png`, for example
-`mobile-1080x2400-hud.png`, made with `forjia engine capture --resolution WxH`. Every screen
-in the plan's `screens` is captured at every resolution of every profile.
+`mobile-1080x2400-hud.png`. `forjia play screens` takes them all: the bot walks the menus with
+`docs/menu-flow.json` and `docs/qa/menu-input.json` (`feature-qa`, menu-input reference) and
+captures every screen of the plan's `screens` at every resolution of every profile. A screen the
+menu flow does not have goes in `captures` of that file, never in a capture script of the game.
 
 ## Resolutions and aspect ratios
 

@@ -64,9 +64,8 @@ func _initialize() -> void:
 		_fail("forjia did not accept the connection")
 		return
 	var actions := []
-	for action in InputMap.get_actions():
-		if not String(action).begins_with("ui_"):
-			actions.append(String(action))
+	for action in InputMap.get_actions():  # the built-in ui_* ones too: menus are moved with them
+		actions.append(String(action))
 	_send({"hello": _token, "engine": "godot", "version": Engine.get_version_info().string,
 		"fps": Engine.physics_ticks_per_second, "actions": actions,
 		"capture": DisplayServer.get_name() != "headless"})

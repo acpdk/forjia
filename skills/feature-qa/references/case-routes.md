@@ -4,7 +4,9 @@ Contents: the rules every case route follows, then one pattern per case kind, th
 state keys.
 
 A case route is a `playthrough-bot` route in `docs/qa/cases/<case id>.json`. Validate it with
-`forjia play validate`; `qa_cases.py check --routes-only` adds the rules below.
+`forjia play validate`; `qa_cases.py check --routes-only` adds the rules below. The routes of the
+`screen`, `item` and `undo` cases are written by `forjia play cases` ([menu input](menu-input.md));
+its `generated` key says that nobody has edited the file.
 
 ## Rules for every case
 
@@ -91,4 +93,4 @@ stops.
 | `settings.<name>` | each setting's current value, e.g. `settings.music_volume` |
 | `save.<slot>` | a short summary of each save slot (level and time), for `undo` and continue |
 | `<key of a when>` | true or false, for every key an item's `when` names in `docs/menu-flow.json`, on every screen |
-| `app.quit_requested` | true once quit was confirmed; in a bot run the game waits instead of closing |
+| `app.quit_requested` | false, on every screen, until quit was confirmed, then true; in a bot run the game waits instead of closing |
