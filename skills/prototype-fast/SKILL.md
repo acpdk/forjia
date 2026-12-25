@@ -29,7 +29,9 @@ validated feature (engine or genre skill).
    that could change the design, the core verb, keep and kill signals and the user's
    timebox. Confirm it with the user unless their request already states the question.
    Two questions means two prototypes. One that tests everything decides nothing.
-2. **Default to throwaway, and contain it.** Build in `prototypes/<idea>/` (in Unity,
+2. **Default to throwaway, and contain it.** With no engine project and no engine named, use
+   three.js (`engine-threejs`): it has no editor to install and opens in a browser. Inside an
+   existing project, use that project's engine, so the feel you judge is the one you will ship. Build in `prototypes/<idea>/` (in Unity,
    `Assets/Prototypes/<idea>/`) or a test scene the main game never imports. Hard-code
    values as named constants (step 4). One file is fine. Add structure only when
    the user says the code will grow, and then follow the existing architecture. Prototypes
@@ -139,9 +141,10 @@ Run these yourself before handing the prototype to the user:
 - `game-feel`: juice, only after the verb is proven.
 - Engine cores (`godot-gdscript`, `unity-csharp-scripting`, ...)
   for the greybox itself and for the rewrite after a keep.
-- ForjIA companions: `scope-and-milestones`, `design-pillars` (what the prototype must prove).
+- ForjIA companions: `scope-and-milestones`, `design-pillars` (what the prototype must prove),
+  `gamedev-start` (its prototype-to-engine reference moves a keep into the finished game's engine).
 
 ---
 
 Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
-(Apache-2.0). Changes: ForjIA companions added, renamed links.
+(Apache-2.0). Changes: ForjIA companions added, renamed links, step 2 says which engine to use.

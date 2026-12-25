@@ -68,9 +68,10 @@ and 10. Phased mode asks the same round; its only later cards are the phase stop
    and look (2–4), references (5). Build the genre, look and content options from the soul.
 2. Size (6), then the AAA look card when they asked for AAA (4, AAA look), the references card
    (4, style target), device, screens and stores (7), playing together (8), money (9).
-3. Engine and tools card (gamedev-start steps 4–5): the engine is three.js, said on the
-   start card and not asked, unless the person named another. Ask only when a console target blocks
-   three.js: propose the first one or two that fit, saying which are already installed here. The tools answer becomes
+3. Engine and tools card (gamedev-start steps 4–5): for a prototype the engine is three.js,
+   said on the start card and not asked. For a finished game (full game, demo, tech demo) with no
+   engine named, propose the first two that fit, saying which are already installed here, which need
+   an account, and that "Other" may be any engine, three.js included. The tools answer becomes
    `allowed.install_tools`; money becomes `allowed.paid_tools`. Then the online asset services
    card (`allowed.asset_keys`, keys only as environment variables) and, when the engine is Unreal
    or Unity, the one-time account steps card (gamedev-start Decision points).

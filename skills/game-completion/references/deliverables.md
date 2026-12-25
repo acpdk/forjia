@@ -35,3 +35,5 @@ The person asks for the full game after a demo, tech demo or prototype: write th
 `deliverable` in the brief with the date in `notes`. A trial uses `orchestrate.py extend`. For the
 other kinds make a new plan (`orchestrate.py init --force`), because most of the work of a full
 game was never planned; keep the code that proved itself.
+A three.js prototype moves to the engine of the finished game first (`gamedev-start`,
+prototype-to-engine reference): its decisions, numbers and assets go across, its code is rewritten.

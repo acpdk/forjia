@@ -29,7 +29,8 @@ steps in https://raw.githubusercontent.com/acpdk/forjia/main/docs/AGENT-INSTALL.
    read its JSON "summary" and "next", fix the cause and retry once.
 4. Check what this computer can make: run `forjia env detect` and tell me the OS, CPU, RAM, GPU,
    which engines and content tools (Node.js, Blender, ffmpeg...) are already here, and whether
-   three.js, the engine ForjIA uses unless I name another, is ready to run.
+   three.js, which ForjIA uses for quick prototypes, and an engine for a finished game (Godot,
+   Unity or Unreal) are ready to run.
 5. Finish with a short report: what you installed, what doctor says, and only the steps that need
    me (restart this agent so it loads the skills and the forjia MCP server; an Epic Games account
    for Unreal or a Unity Hub sign-in only if I want those engines; an optional FREESOUND_API_KEY
@@ -113,10 +114,10 @@ setting (for example `0.03`) so more descriptions stay visible.
 
 ## Skills of other engines
 
-three.js is the default engine, so `forjia install` lists its skills and every skill that is not
-tied to an engine. The skills of Godot, Unity, Unreal, O3DE and CRYENGINE are not linked: the
-agent does not see their names or descriptions. When you ask for one of those engines, or the
-project already uses it, the agent reads them with the MCP tool `skill_read` or from the folder
+`forjia install` lists the skills of three.js, which ForjIA uses for quick prototypes, and every skill
+that is not tied to an engine. The skills of Godot, Unity, Unreal, O3DE and CRYENGINE are not linked: the
+agent does not see their names or descriptions. When a game uses one of those engines, because you
+chose it at the start or the project already had it, the agent reads them with the MCP tool `skill_read` or from the folder
 that `forjia skills path NAME` prints.
 
 ```sh
