@@ -113,6 +113,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 |---|---|---|
 | Spec complete and proportional | `python scripts/check_feel.py docs/feel-spec.json --json` | exit 0 |
 | Windows work | `forjia engine test --suite feel` log | buffer, coyote and overlapping hit-stop tests pass |
+| Controls answer at once | `forjia play run` on a route with a `response` step per action (`playthrough-bot`) | exit 0: 3 frames or fewer each |
 | Large event reads | `forjia engine capture` mid-effect and at rest | the hit is visible mid-effect; the rest frame is identical to the pre-hit frame (no drift) |
 | Comfort | settings capture with shake 0 and reduce flashing on, for the ones the spec needs | the option exists and the event still reads (sound or rumble present) |
 

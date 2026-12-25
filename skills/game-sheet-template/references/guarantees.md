@@ -59,5 +59,6 @@ failure that must never happen and the test that tries to cause it.
 | Guarantee | Test |
 |---|---|
 | Worst 1 % frame time within budget on reference hardware in the benchmark scene | `perf_summary.py` over 10 runs on each reference machine |
+| Every action answers within 3 frames of the press | A bot route with a `response` step per action (`forjia play run`) |
 | Build size within `budgets.build_size_mb` | `forjia budget --build PATH` |
 | Suspend and resume (handhelds, consoles, mobile) never loses progress | Manual test on device with numbered steps until automated |
