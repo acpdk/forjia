@@ -38,6 +38,7 @@ by `forjia mcp`.
 | `forjia audio report PATH...` | Integrated loudness (LUFS), true peak, loudness range per file via `ffmpeg ebur128` |
 | `forjia audio normalize IN --target -16 [--peak -1] --out OUT` / `--to-peak -3 --out OUT.ogg --out OUT.mp3` | Two-pass `loudnorm` to a loudness, or one gain to a true peak for sounds too short to have a loudness; trims silence, writes one or several formats |
 | `forjia blender run SCRIPT [--blend FILE] [-- ARGS]` | Runs a Python script in Blender without a UI and returns the script's JSON result |
+| `forjia bob build SCRIPT --out FILE.glb\|.fbx [--set NAME=VALUE] [--last-only] [--allow-open]` | Builds every part of a Bob script; fails on open solids and on pictures that are not in the file, and warns about patterns an engine cannot show |
 | `forjia export ASSET.blend --engine godot\|unity\|unreal\|o3de\|threejs [--out DIR]` | Exports with the engine's preset and naming conventions |
 | `forjia engine OP [ARGS]` | The [engine contract](ENGINE-CONTRACT.md) for the engine in `game.yaml` |
 | `forjia budget [PATH]` | Triangles, texture memory and build size against `game.yaml` budgets |
@@ -78,7 +79,8 @@ model only the result, the same way `blender run` hides Blender's console:
 
 `env/tools.yaml` lists only tools that run without a window: each entry has a `headless` line
 with the command an agent runs. Tools installed by `archive` or `github` are unpacked into
-`~/.forjia/tools/<tool>/`; archives that try to write outside that folder are refused. Engines
+`~/.forjia/tools/<tool>/`; archives that try to write outside that folder are refused. A `binary`
+is one program pinned by URL and SHA-256 per processor; another sum installs nothing. Engines
 that need an account (Unity, Unreal) carry `prerequisites`, the one-time steps a person does
 before a run. Entries marked `verified: false` have a download pattern that has not been fetched
 from CI (D18). Tools with a window (Krita, GIMP, Audacity, ArmorPaint) and editor bridges that

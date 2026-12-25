@@ -25,10 +25,10 @@
 |---|---|---|
 | `id` | always | Unique, the asset list's name. |
 | `role` | always | `player` (at least one), `character`, `creature` or `object`. |
-| `source` | always | `cc0`, `blender`, `generated`, `original` or `primitive`, in the order they are tried. |
+| `source` | always | `cc0`, `blender` or `bob`, `generated`, `original` or `primitive`, in the order they are tried. |
 | `model` | not for `primitive` | `.glb` or `.gltf` path from the engine project root. |
 | `url`, `licence` | `cc0` | Where it came from; a licence other than CC0 also needs `author`. |
-| `script` | `blender` | The generator script that rebuilds it. |
+| `script` | `blender`, `bob` | The generator script that rebuilds it. |
 | `tool` | `generated`, `original` | The command or tool that made it. |
 | `tried` | `generated`, `primitive` | One line per earlier source: why it was not used. |
 | `placeholder` | `primitive` | Must be `true`; `--final` refuses every primitive. |

@@ -198,7 +198,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | Device and screen when the person says "you decide" | PC, landscape, 1920x1080; mobile only when the pitch names phones or touch | 1920x1080 is the most common primary display in the Steam Hardware Survey |
 | Unreal or CryEngine on a machine without dedicated GPU or under 16 GB RAM | Deprioritised, with the reason given | common practice |
 | CryEngine | Only when the person asks for it; Windows only | Editor runs on Windows only |
-| 3D modelling | Blender | Free, scriptable through `forjia blender run` |
+| 3D modelling | Blender; Bob as well for games with many solid props, buildings or machines, or alone where Blender cannot be installed (`model-sourcing`) | Both free and run with no window: `forjia blender run`, `forjia bob build` |
 | 2D art and pixel art | Own generators (`art-2d`: `sprite_kit.py`, `pixel_tiles.py`, `pixel_fx.py`, `pixel_sprite.py`), Inkscape for SVG, ImageMagick for batches | Free, run with no window, so agents work alone |
 | Free assets | Poly Haven, ambientCG, the Open Source 3D Assets registry, Freesound CC0, Kenney through `free-assets`, before anything is made from scratch | CC0, fetched by script, logged with licence |
 | Level maps for 2D tile games | Tiled, or the engine's own tilemap | Free, engine importers exist |

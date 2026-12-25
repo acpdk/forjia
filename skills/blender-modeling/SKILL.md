@@ -26,7 +26,8 @@ an agent finishes the mesh alone.
 - Fixing scale, rotation, origin, n-gons, shading or triangle count before export.
 - Making LOD0..LOD3 and a preview sheet for review.
 
-**Not this skill:** characters' design and proportions (`character-modeling`), skeletons and
+**Not this skill:** choosing between Blender and Bob (`model-sourcing`), Bob scripts
+(`bob-modeling`), characters' design and proportions (`character-modeling`), skeletons and
 clips (`blender-rigging-anim`), UV layout and baking (`blender-uv-bake`), materials
 (`materials-procedural`, `texture-painting`), engine export presets (`blender-to-engine`).
 

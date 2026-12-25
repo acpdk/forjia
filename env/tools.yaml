@@ -5,7 +5,8 @@
 # install: per OS, per package manager, a list of commands. Only commands from each project's
 #   own documentation or the package manager's official catalogue are listed. `archive` (a URL
 #   per OS) and `github` (a public repository and an asset-name pattern for its latest release)
-#   are downloaded and unpacked into ~/.forjia/tools/<tool>/ by `forjia setup apply`. Anything
+#   are downloaded and unpacked into ~/.forjia/tools/<tool>/ by `forjia setup apply`. `binary`
+#   (a URL and its SHA-256 per processor) is one program saved there. Anything
 #   else is `manual` with the official download page.
 # prerequisites: what a person does once, before any run, because it needs their own account or
 #   licence. `forjia setup plan` lists them while the tool is missing; a run never waits on them.
@@ -69,6 +70,54 @@ tools:
         brew: ["brew install --cask blender"]
       linux:
         flatpak: ["flatpak install -y flathub org.blender.Blender"]
+
+  bob:
+    label: Bob 1.3 (small scripted modeller, MIT)
+    headless: "forjia bob build SCRIPT --out FILE.glb (solids, kit parts, plain-colour rigged models)"
+    download: https://github.com/bndrwe/bob/releases
+    install:
+      windows:
+        binary:
+          x64:
+            url: https://github.com/bndrwe/bob/releases/download/v1.3/bob-windows-x86_64.exe
+            sha256: 39ae64aa19bb745cef1671aaa6828683031d19d1bb134e64b7780f730abee8a2
+      macos:
+        binary:
+          arm64:
+            url: https://github.com/bndrwe/bob/releases/download/v1.3/bob-macos-arm64
+            sha256: 52b59345aee9e5d2d2f7673235b1bc46070f7dff0623fdf0625c48049a894122
+          x64:
+            url: https://github.com/bndrwe/bob/releases/download/v1.3/bob-macos-x86_64
+            sha256: 27ca99a18ba76708a87effc656841ba2d269da0d676b663c33565957ee2142e7
+      linux:
+        binary:
+          x64:
+            url: https://github.com/bndrwe/bob/releases/download/v1.3/bob-linux-x86_64
+            sha256: fa9dfb012445d6ab010b5dea0eb769cd670c84f156440b87eafbb2426641693a
+
+  bob-fbx:
+    label: Bob 1.3 with FBX export
+    headless: "forjia bob build SCRIPT --out FILE.fbx (only when the engine needs FBX)"
+    download: https://github.com/bndrwe/bob/releases
+    install:
+      windows:
+        binary:
+          x64:
+            url: https://github.com/bndrwe/bob/releases/download/v1.3/bob-fbx-windows-x86_64.exe
+            sha256: 5ede46d984c50316c96692ba993607742d736b2fc85f9383b40116d7a49eae40
+      macos:
+        binary:
+          arm64:
+            url: https://github.com/bndrwe/bob/releases/download/v1.3/bob-fbx-macos-arm64
+            sha256: d3fa8872db1db11085fc9953fc034354df4da20e05c44c05cde049268f2f5ea3
+          x64:
+            url: https://github.com/bndrwe/bob/releases/download/v1.3/bob-fbx-macos-x86_64
+            sha256: 67b948e897d25eac8d3b75ee23fe2a82da9e0f8de61379c0d667dccfa0b07f45
+      linux:
+        binary:
+          x64:
+            url: https://github.com/bndrwe/bob/releases/download/v1.3/bob-fbx-linux-x86_64
+            sha256: 9e640ba74aa4cbfdae55d9a40b130153954df7b4c64ee78736b50b5368221270
 
   unity-hub:
     label: Unity Hub

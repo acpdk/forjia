@@ -32,7 +32,7 @@ OUTSIDE_THE_PLAN = {
         "gamedev-start", "gamedev-router", "game-orchestrator", "prototype-fast", "game-docs",
         "game-jam", "create-game-assets", "decision-cards"},
     "techniques a person or a loaded skill asks for by name": {
-        "ai-behavior-trees-utility-ai", "compute-shaders", "data-driven-design",
+        "ai-behavior-trees-utility-ai", "bob-modeling", "compute-shaders", "data-driven-design",
         "ecs-architecture", "godot-csharp", "local-ai-runtime", "modding-support",
         "performance-optimization", "raymarching-sdf"},
     "read by the judge its order names, never by the writer it judges": {"narrative-review"},

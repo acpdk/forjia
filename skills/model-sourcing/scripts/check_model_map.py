@@ -16,8 +16,8 @@ character and creature, and every key object, with where its model comes from:
    "allowed_primitives": [{"path": "levels/level-01/level_01.tscn",
                            "reason": "walls are plain boxes by the bible's architecture rule"}]}
 
-Sources, in the order the chain tries them: cc0 (a free bank: url and licence), blender (a
-generator script: script), generated (make_model.py or model_kit.py: tool), original (made by
+Sources, in the order the chain tries them: cc0 (a free bank: url and licence), blender or bob
+(a generator script: script), generated (make_model.py or model_kit.py: tool), original (made by
 hand or another tool: tool), primitive (an engine shape: placeholder true, never final).
 `generated` and `primitive` need `tried`: why each earlier source was not used.
 
@@ -50,8 +50,9 @@ from pathlib import Path, PurePosixPath
 
 ROLES = ("player", "character", "creature", "object")
 LIVING = ("player", "character", "creature")
-SOURCES = ("cc0", "blender", "generated", "original", "primitive")
-NEEDS = {"cc0": ("url", "licence"), "blender": ("script",), "generated": ("tool", "tried"),
+SOURCES = ("cc0", "blender", "bob", "generated", "original", "primitive")
+NEEDS = {"cc0": ("url", "licence"), "blender": ("script",), "bob": ("script",),
+         "generated": ("tool", "tried"),
          "original": ("tool",), "primitive": ("tried",)}
 MODEL_SUFFIXES = (".glb", ".gltf")
 # Fewest triangles a real model of each role has; common practice (a game-ready low-poly
@@ -133,7 +134,7 @@ def plan_problems(data: dict, final: bool) -> list[str]:
                                 "'placeholder': true and replace it")
             if final:
                 problems.append(f"{label}: still an engine primitive; replace it with a CC0, "
-                                "Blender, make_model.py or model_kit.py model")
+                                "Blender, Bob, make_model.py or model_kit.py model")
             continue
         model = str(entry.get("model") or "")
         if not model.lower().endswith(MODEL_SUFFIXES):

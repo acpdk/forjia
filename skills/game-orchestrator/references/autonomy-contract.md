@@ -72,7 +72,7 @@ else in the skill still applies. Every "one-shot run" in a skill means both mode
   installed, and `sfx_kit.py` makes effects and ambience the same way. AI audio models run only with
   `allowed.ai_audio: true`; when one fails, take the next source `audio_route.py` lists. Never mute or remove music or a sound to fix a bug or a frame-time problem.
 - A missing tool never leaves an engine primitive on screen: in a 3D game every character and
-  key object comes from a CC0 bank, a Blender script or, with nothing installed,
+  key object comes from a CC0 bank, a Blender or Bob script or, with nothing installed,
   `make_model.py` or `model_kit.py` (`model-sourcing`). A capsule or a cube is a prototype placeholder only, and
   the `model-map`, `model-swap` and final checks refuse a build that still shows one.
 

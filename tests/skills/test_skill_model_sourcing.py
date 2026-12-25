@@ -197,6 +197,7 @@ def test_placeholders_pass_the_prototype_and_fail_final(tmp_path):
     ([{"id": "fox", "role": "creature", "model": "a.glb", "source": "blender",
        "script": "b.py"}], "no model with role 'player'"),
     ([player(), player()], "listed twice"),
+    ([player(source="bob", script="")], "needs 'script'"),
     ([player(source="generated", tried=[])], "needs 'tried'"),
     ([player(source="cc0", url="https://x", licence="CC-BY-4.0")], "needs 'author'"),
     ([player(source="primitive")], "only a placeholder"),

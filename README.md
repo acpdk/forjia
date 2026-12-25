@@ -8,7 +8,7 @@ first. ForjIA gives any AI agent (Claude, ChatGPT/Codex, Antigravity, OpenCode, 
 Cursor, Copilot) the professional knowledge of each game discipline and the commands to operate
 the engines and content tools.
 
-- **194 skills** in the open [Agent Skills](https://agentskills.io) format: design, levels, combat,
+- **195 skills** in the open [Agent Skills](https://agentskills.io) format: design, levels, combat,
   economy, story, endings, complete games, dialogue, characters, modeling, animation, facial animation,
   lighting, colour, composition, cinematography, storyboards, colour grading, effects, shaders
   (toon, water, volumes, GPU compute, Unity, Unreal and three.js), sound, music, UI,
@@ -21,7 +21,7 @@ the engines and content tools.
   browser with no editor or account; for the full game ForjIA recommends Godot, Unity or Unreal
   Engine from your game, targets, computer and team, and you choose. Open 3D Engine (O3DE) and
   CRYENGINE work behind the same contract. The skills of an engine load only when a game uses it.
-- **Content tools that run without a window**: Blender (headless), Material Maker, Inkscape,
+- **Content tools that run without a window**: Blender (headless), Bob, Material Maker, Inkscape,
   ImageMagick, Tiled, FluidSynth, Piper, ffmpeg and sox, so agents make 2D, 3D, textures, sound
   and music alone. Free assets come first, CC0 before anything else: textures and HDRIs from
   Poly Haven and ambientCG, GLB models from the Open Source 3D Assets registry, sounds from

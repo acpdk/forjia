@@ -17,6 +17,7 @@ class KnownTool:
     version_args: tuple[str, ...] | None = ("--version",)
     globs: dict[str, tuple[str, ...]] = field(default_factory=dict)
     install_hint: str = ""
+    marker: str = ""  # text its version output must hold, for a name other programs use too
 
 
 WIN_PF = "{programfiles}"
@@ -43,6 +44,11 @@ TOOLS: tuple[KnownTool, ...] = (
         "linux": ("/snap/bin/blender", "/opt/blender*/blender", "{home}/blender*/blender",
                   "{home}/Applications/blender*/blender"),
     }, install_hint="https://www.blender.org/download/"),
+    KnownTool("bob", ("bob",), ("version",), globs=unpacked("bob", "bob", "bob.exe"),
+              install_hint="https://github.com/bndrwe/bob/releases", marker="bndrwe/bob"),
+    KnownTool("bob-fbx", ("bob-fbx",), ("version",),
+              globs=unpacked("bob-fbx", "bob-fbx", "bob-fbx.exe"),
+              install_hint="https://github.com/bndrwe/bob/releases", marker="bndrwe/bob"),
     KnownTool("unity-hub", ("unityhub", "unity-hub"), None, globs={
         "windows": (WIN_PF + "/Unity Hub/Unity Hub.exe",),
         "macos": ("/Applications/Unity Hub.app/Contents/MacOS/Unity Hub",),
