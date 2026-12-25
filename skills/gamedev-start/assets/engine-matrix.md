@@ -44,8 +44,8 @@ linked pages before quoting them to a person, and never quote prices or royalty 
 - The engine the person or the team already works in gets a larger bonus (`--knows`): what they
   know is worth more than a small advantage of another engine. Take it from their own words ("I
   know Unity", "we work in Unreal"). It never beats a blocker, nor turns a 2D game to Unreal.
-- When nobody will open the editor and the agent does all the work, prefer the engine whose
-  operations ForjIA has really run (last section).
+- When nobody will open the editor and the agent does all the work, prefer the engine with more of
+  its operations automated (last section).
 
 ## Targets (where the game can ship)
 
@@ -89,8 +89,8 @@ Nintendo and their own tools under NDA; no engine removes that step.
 
 ## ForjIA access per engine
 
-From `docs/ENGINE-CONTRACT.md`: Godot and three.js have a working CLI for every operation, tested with
-the real programs; Unity and Unreal use the CLI plus their official MCP servers, and those commands
-have not yet been run against a real editor, so say it on the engine card when one of them is offered; O3DE has CLI for most operations; CryEngine is
-mostly manual steps. Prefer engines where more of the contract is automated when the person has
+From `docs/ENGINE-CONTRACT.md`: Godot and three.js have a CLI for every operation. Unity and
+Unreal use the CLI plus their official MCP servers; both work on a par with Godot in the maintainer's
+own use. O3DE has CLI for most operations and is experimental; CryEngine is experimental and mostly
+manual steps. Prefer engines where more of the contract is automated when the person has
 no preference, because the agent can then check its own work.

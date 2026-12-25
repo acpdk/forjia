@@ -16,7 +16,8 @@ Exit criteria:
 - A person outside the project builds a small game with ForjIA from `gamedev-start` to a build.
 - Each eval brief in `evals/one-shot/` run end to end by an agent with zero questions after the
   kickoff, builds that start and every acceptance criterion passed (D13).
-- Unity and Unreal operations run against real editors on a reference machine (D2).
+- A report of every Unity and Unreal operation on a reference machine (D2); both already work in the
+  maintainer's own use.
 - Unverified agent paths confirmed or corrected (D4); copied-skill edits survive uninstall (D1).
 - No critical debt.
 

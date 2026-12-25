@@ -17,4 +17,4 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
 - Building games with a debug state interface and browser-driven tests:
   https://developers.openai.com/ja-JP/blog/how-to-build-games-with-astra
 - Last verified: 2026-12-19 (Godot 4.8 and Chromium through Playwright run in the tests; the
-  Unity and Unreal bridges follow the documentation and have not run against an editor).
+  Unity and Unreal bridges follow the documentation and have no recorded run against an editor).

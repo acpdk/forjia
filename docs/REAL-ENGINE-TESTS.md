@@ -1,7 +1,8 @@
 # Tests with real editors and a full game run
 
-CI has no Unity or Unreal licence, no GPU and no model time. These runs close that gap on a
-person's own computer. They are for the debt rows D2 (engine operations against real editors),
+CI has no Unity or Unreal licence, no GPU and no model time. The maintainer has used both engines and
+they work on a par with Godot; these runs add a report, operation by operation, that anyone can
+repeat on their own computer. They are for the debt rows D2 (engine operations against real editors),
 D31 (the Unity and Unreal bot bridges compile) and D13 (a one-shot run end to end). Each run
 writes a report; send the report (not the projects) back in an issue or pull request.
 

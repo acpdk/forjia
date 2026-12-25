@@ -129,13 +129,14 @@ computer, and you choose.
 | Engine | Good for | Account | Tested so far |
 |---|---|---|---|
 | three.js | Prototypes | No | Run and capture tested by hand, not yet in CI |
-| Godot 4 | 2D, and 3D up to a mid-size team's game | No | With the real engine, in CI |
-| Unity 6 | You or your team already use it | Yes | Not yet: commands follow the official documentation |
-| Unreal Engine 5 | Very large or realistic 3D | Yes | Not yet: commands follow the official documentation |
+| Godot 4 | 2D, and 3D up to a mid-size team's game | No | With the real engine, in CI on every change |
+| Unity 6 | You or your team already use it | Yes | In real use by the maintainer, on a par with Godot; not in CI |
+| Unreal Engine 5 | Very large or realistic 3D | Yes | In real use by the maintainer, on a par with Godot; not in CI |
 | O3DE | You ask for it | No | Experimental |
 | CRYENGINE | You ask for it, on Windows | Needs its Launcher | Experimental, mostly manual steps |
 
-If you have no preference, **Godot is the safest choice today**.
+If you have no preference, ForjIA suggests **Godot** for most games, because it is free, light and needs
+no account, and **Unreal Engine** for very large or realistic 3D.
 
 | For | Tools |
 |---|---|
@@ -195,8 +196,9 @@ and say "extend to the full game" if you like it.
 <details>
 <summary><b>How finished is ForjIA?</b></summary>
 
-This is version 0.1. Godot is tested with the real engine; Unity, Unreal and O3DE have not yet been
-run against real editors, and some of their steps are manual. What is missing is in
+This is version 0.1. Godot is tested with the real engine on every change. Unity and Unreal work on a
+par with it in the maintainer's own use, but no automatic test covers them yet, and some of their steps
+are manual without the editor's MCP server. O3DE and CRYENGINE are experimental. What is missing is in
 [docs/debt.md](docs/debt.md), and what comes next in [docs/roadmap.md](docs/roadmap.md).
 
 </details>
