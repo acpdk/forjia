@@ -28,7 +28,7 @@ game and the tool run on the same one.
 | Godot 4 | Debugger > Visual Profiler (CPU and GPU ms per frame and per render step) | Visual Profiler rows; RenderDoc launched on the game for draw-level detail |
 | Unity 6 | Profiler window, GPU Usage module (needs a supported API); Frame Debugger for passes and SRP batches | Profiler GPU module per marker; RenderDoc integration from the Game view |
 | Unreal 5 | `stat unit` (Frame, Game, Draw, RHIT, GPU), `stat gpu`, `ProfileGPU` (Ctrl+Shift+Comma), Unreal Insights with the GPU trace channel | `stat gpu` and `ProfileGPU` list passes with ms |
-| three.js | `renderer.info` with timestamp tracking; browser DevTools | Per render and compute call with timestamps |
+| three.js | `forjia engine measure`: median GPU, compute and CPU time per frame; for one pass, `renderer.info` with timestamp tracking; browser DevTools | Per render and compute call with timestamps |
 
 ## Where pass timings live
 

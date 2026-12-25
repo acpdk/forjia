@@ -1,7 +1,7 @@
 # three.js: the twelve contract operations
 
 Contents: access levels · operation table · scene JSON · feature folders · scripts · input bindings · run and
-capture · test · build · logs · raw commands
+capture · measure · test · build · logs · raw commands
 
 Every operation runs at CLI level through `forjia engine <op> --engine threejs` (or with
 `engine.name: threejs` in `game.yaml`). There is no MCP level: the browser is the editor.
@@ -177,11 +177,34 @@ Keys use physical positions (`code`), so WASD works on AZERTY keyboards.
 - Problems: console errors, uncaught exceptions, failed requests, HTTP 4xx/5xx, a scene that
   never became ready, or a stopped loop. Each appears as an `ERROR:` line in the log.
 - Chromium runs WebGL on SwiftShader (software), so frame counts say nothing about speed on a
-  real GPU. Measure performance in a normal browser.
+  real GPU: use `measure`.
 - `FORJIA_CHROMIUM=/path/to/chrome` uses that binary instead of Playwright's download. When the
   project's Playwright misses its own build, forjia opens the newest one that another version left in
   `PLAYWRIGHT_BROWSERS_PATH` or the default cache.
 - `blank` is `null` with a warning when Pillow is missing: open the PNG yourself.
+
+## Measure
+
+`forjia engine measure [--scene N] [--seconds 8] [--target 60] [--resolution 1920x1080] [--webgl]
+[--frames FILE.csv] [--out PNG]` is not one of the twelve operations: only three.js has it as a command.
+It builds the game, opens it in a window of the installed Chrome (else Playwright's Chromium) on the
+real graphics card, waits 6 s for shaders and textures, and keeps the time of every frame.
+
+| In `data` | Meaning |
+|---|---|
+| `gpu`, `backend` | The card and the API that drew the game. A number without them compares with nothing |
+| `fps`, `frame_ms`, `frame_ms_p95`, `frame_ms_p99` | Frames drawn (`frame_ms` is the median). Vsync and `maxFps` stay on, so a light game shows 60 and not its headroom |
+| `gpu_ms`, `gpu_ms_p95`, `compute_ms` | Time of the card per frame, the median and the slow end: this is the headroom. `gpu_frames` says for how many frames the card answered, and few of them give a warning. A light scene lets the card slow down to save power, so its small differences mean little. Empty with `renderer: 'webgl'` and in a browser that does not give it |
+| `cpu_ms` | Median time of scripts, physics and draw submission per frame |
+| `draw_calls`, `triangles` | Last frame; empty with `renderer: 'webgl'` |
+
+- It fails under 97 % of `--target` (common practice), on any browser problem, and when the browser
+  draws in software: a container or a server has no valid number, so say that it was not measured.
+- The card also draws the person's desktop. A run lasts 60 s at most, ends early under 5 frames a
+  second, and never lifts the frame limit (`gpu-profiling`, On a person's computer).
+- `--webgl` hides WebGPU, to measure what a browser without it draws.
+- `--frames` writes the CSV that `frame_stats.py` of `performance-budgets` reads.
+- "runtime.js is older than `measure`": the game was made by an earlier forjia. Replace that file.
 
 ## Test
 

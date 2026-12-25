@@ -83,6 +83,7 @@ bot run stands in for the person.
 | "Jump with space or A" | input.map | `forjia engine input.map --actions '{"jump": ["space", "joy:a"], "left": ["a", "left", "joy:left", "joy:ls-left"]}'` |
 | "Does it run?" | run | `forjia engine run --scene level-01 --seconds 5` |
 | "Show me" | capture | `forjia engine capture --scene level-01 --resolution 1280x720` |
+| "Is it smooth?" | measure | `forjia engine measure --scene level-01 --seconds 8` (opens a window on the real graphics card) |
 | "Any errors?" | logs | `forjia engine logs --since 30m` |
 | "Test it" | test | `forjia engine test` |
 | "Make a build" | build | `forjia engine build` (writes `dist/`) |
@@ -117,7 +118,10 @@ bot run stands in for the person.
 7. **Verify** every change: `run` → `capture` (open the PNG) → `logs` → `test`. Put values a bot
    or test must read on `game.state`; `run` returns them in `data.state`. Hand off to
    `web-game-playtest` for real input and to `verify` for the full loop.
-8. **Build** with `build`; upload the whole `dist/` folder. The build uses relative paths, so it
+8. **Measure** a scene with real lighting or many objects: `measure`, on the person's computer, after
+   saying that a game window opens and for how long. Compare the same scene and resolution before and
+   after a change, and report the graphics card's name with the number ([contract](references/contract.md)).
+9. **Build** with `build`; upload the whole `dist/` folder. The build uses relative paths, so it
    runs from a portal sub-folder. For each other target run `build --platform`: desktop gives a
    finished app folder; phones give a native project and the steps to compile and sign it
    ([packaging](references/packaging.md)).
@@ -154,6 +158,7 @@ bot run stands in for the person.
 | Project builds | `forjia engine build` | `ok: true`, `dist/index.html` exists, size inside the budget |
 | Scene runs | `forjia engine run --scene NAME --seconds 5` | `ok: true`, `data.frames` > 0, `data.problems` empty |
 | Capture non-blank | `forjia engine capture --scene NAME` | PNG exists, `data.blank` is false, the image shows the change |
+| Smooth on real hardware | `forjia engine measure --scene NAME` | `ok: true`; not measured, and said so, where there is no graphics card |
 | Logs clean | `forjia engine logs --since 30m` | `errors` empty; warnings explained |
 | Tests pass | `forjia engine test` | `failed` = 0 and `passed` > 0 |
 | Neither empty nor still | Captures during play, then `forjia review visual` and `visual-verdict` (`visual-review`) | exit 0: made things in every view (`set-dressing`), an effect for what the player does (`vfx`, `fx-kit.js`) |
@@ -163,7 +168,8 @@ bot run stands in for the person.
 - **A mesh or effect is missing, or "is not compatible" in the log** → GLSL material under
   `WebGPURenderer` → port it to TSL (`threejs-tsl`) or set `renderer: 'webgl'`; one game uses one
   renderer.
-- **Slower than expected on one computer** → WebGPU is not faster in every scene → measure both
+- **`run` passes but the game is slow** → `run` and `capture` draw in software → use `measure`.
+- **Slower than expected on one computer** → WebGPU is not faster in every scene → `measure` both
   values of `renderer` on the weakest target before choosing, and keep the three.js version pinned.
 - **Black or flat-colour capture** → no light in a 3D scene, the camera inside a mesh, or a
   material that needs light → `scene.create` adds a camera and two lights; keep them or add your

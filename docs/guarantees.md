@@ -1141,3 +1141,19 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_flow.py::test_a_program_is_said_to_show_its_judges_only_when_it_does
 - Test: tests/test_flow.py::test_the_agent_cannot_write_a_judges_answer
 - Not tested: a real Claude Code or Codex session, whether the judge got an impartial order, and the programs with no such hook (D85)
+
+## G114. `forjia engine measure` never calls a game smooth without having drawn it on a graphics card, and keeps the frame limit on
+
+- Test: tests/test_threejs_measure.py::test_a_measure_reports_the_card_and_the_times_of_its_frames
+- Test: tests/test_threejs_measure.py::test_a_game_under_its_target_fails
+- Test: tests/test_threejs_measure.py::test_a_measure_without_graphics_card_times_says_so
+- Test: tests/test_threejs_measure.py::test_a_measure_that_drew_nothing_is_never_a_pass
+- Test: tests/test_threejs_measure.py::test_a_measure_has_limits
+- Test: tests/test_threejs_measure.py::test_a_measure_dry_run_opens_nothing
+- Test: tests/test_threejs_measure.py::test_another_engine_says_how_to_measure
+- Test: tests/test_threejs_measure.py::test_the_browser_keeps_the_frame_limit_of_the_persons_screen
+- Test: tests/test_threejs_measure.py::test_a_software_renderer_is_refused_before_the_game_opens
+- Test: tests/test_threejs_measure.py::test_the_runtime_keeps_one_time_per_frame_only_when_asked
+- Test: tests/test_threejs_measure.py::test_a_moment_of_a_slow_card_does_not_move_its_time
+- Test: tests/test_threejs_measure.py::test_missing_times_of_the_card_are_said
+- Not tested: in CI, a real graphics card; Windows and macOS (D87)

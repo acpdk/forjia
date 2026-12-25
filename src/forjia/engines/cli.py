@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 from forjia.cli_common import leaf
-from forjia.engines.base import OPERATIONS
+from forjia.engines.base import EXTRA_OPERATIONS, OPERATIONS
 from forjia.engines.select import BACKENDS, run_operation
 from forjia.envelope import BadInput
 
@@ -26,8 +26,9 @@ PARAMS = {
     "language": "script.add: language (default: the engine's main one)",
     "method": "Unity: static method for -executeMethod",
     "camera": "capture: camera node",
-    "resolution": "capture: WIDTHxHEIGHT (default 1280x720)",
-    "out": "output file or folder",
+    "resolution": "capture, measure: WIDTHxHEIGHT (default 1280x720; measure 1920x1080)",
+    "out": "output file or folder (measure: a PNG of the last frame)",
+    "frames": "measure: CSV to write with the time of every frame",
     "since": "logs: 30m, 2h, 1d",
     "suite": "test: folder, suite or filter",
     "platform": "build: windows, linux, macos, web, android, ...",
@@ -39,7 +40,7 @@ PARAMS = {
 def register(sub) -> None:
     parser = leaf(sub, "engine", "Run an engine-contract operation (see docs/ENGINE-CONTRACT.md).",
                   _handle, dry_run=True)
-    parser.add_argument("operation", choices=OPERATIONS)
+    parser.add_argument("operation", choices=OPERATIONS + EXTRA_OPERATIONS)
     parser.add_argument("--engine", choices=sorted(BACKENDS), help="default: game.yaml")
     parser.add_argument("--project", help="engine project folder (default: from game.yaml)")
     parser.add_argument("--access", choices=("mcp", "cli", "manual"),
@@ -47,7 +48,10 @@ def register(sub) -> None:
     for name, help_text in PARAMS.items():
         parser.add_argument(f"--{name}", help=help_text)
     parser.add_argument("--position", help="scene.add: x,y,z")
-    parser.add_argument("--seconds", type=float, help="run: seconds to run")
+    parser.add_argument("--seconds", type=float, help="run, measure: seconds to run")
+    parser.add_argument("--target", type=float, help="measure: frames a second (default 60)")
+    parser.add_argument("--webgl", action="store_true",
+                        help="measure: without WebGPU, as an older browser draws the game")
     parser.add_argument("--actions", help='input.map: JSON {"jump": ["space", "joy:a"]} or file')
 
 
@@ -75,6 +79,7 @@ def _position(raw: str | None) -> list[float] | None:
 def build_params(args) -> dict:
     params = {key.replace("-", "_"): getattr(args, key.replace("-", "_")) for key in PARAMS}
     params.update(position=_position(args.position), seconds=args.seconds,
+                  target=args.target, webgl=args.webgl,
                   actions=_actions(args.actions), dry_run=args.dry_run)
     return {k: v for k, v in params.items() if v not in (None, False)}
 

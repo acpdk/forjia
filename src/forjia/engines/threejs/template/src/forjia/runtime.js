@@ -10,6 +10,8 @@
 //
 // The loop draws at most 60 frames a second, also on a faster screen, so that an open game does not
 // take the whole graphics card. Change it with startGame({ maxFps: 120 }).
+//
+// `?measure` in the address keeps the time of every frame, for `forjia engine measure`.
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createInput } from './input.js';
@@ -206,7 +208,40 @@ function resize(game) {
   camera.updateProjectionMatrix();
 }
 
-async function createRenderer(kind) {
+// Milliseconds of each frame drawn since reset(): from the last frame, in the game's own code, and on
+// the graphics card, which answers some frames later and only where the browser gives those times.
+function createMeter(renderer) {
+  const times = { frame_ms: [], cpu_ms: [], gpu_ms: [], compute_ms: [], draw_calls: null, triangles: null };
+  const waiting = new Set();
+  let last = null;
+  async function readCard(kind, list) {
+    if (!renderer.backend || waiting.has(kind)) return; // WebGLRenderer has no such times
+    waiting.add(kind);
+    const ms = await renderer.resolveTimestampsAsync(kind).catch(() => undefined);
+    waiting.delete(kind);
+    if (Number.isFinite(ms)) list.push(ms);
+  }
+  status.measure = Object.assign(times, {
+    reset() {
+      for (const list of [times.frame_ms, times.cpu_ms, times.gpu_ms, times.compute_ms]) list.length = 0;
+      last = null;
+    },
+  });
+  return (now, cpu) => {
+    if (last !== null) times.frame_ms.push(now - last);
+    last = now;
+    times.cpu_ms.push(cpu);
+    const { render, compute } = renderer.info;
+    if (render.drawCalls !== undefined) {
+      times.draw_calls = render.drawCalls;
+      times.triangles = render.triangles;
+    }
+    readCard('render', times.gpu_ms);
+    if (compute?.frameCalls) readCard('compute', times.compute_ms);
+  };
+}
+
+async function createRenderer(kind, trackTimestamp) {
   if (kind !== 'webgpu' && kind !== 'webgl') throw new Error(`Unknown renderer: ${kind} (webgpu or webgl)`);
   // Both builds share three.core.js, so classes imported from 'three' work with either one.
   THREE = kind === 'webgl' ? await import('three') : await import('three/webgpu');
@@ -214,7 +249,7 @@ async function createRenderer(kind) {
     status.backend = 'webgl';
     return new THREE.WebGLRenderer({ antialias: true });
   }
-  const renderer = new THREE.WebGPURenderer({ antialias: true });
+  const renderer = new THREE.WebGPURenderer({ antialias: true, trackTimestamp });
   await renderer.init();
   status.backend = renderer.backend.isWebGPUBackend ? 'webgpu' : 'webgl2-fallback';
   return renderer;
@@ -224,7 +259,7 @@ export async function startGame(options = {}) {
   const params = new URLSearchParams(window.location.search);
   let renderer;
   try {
-    renderer = await createRenderer(options.renderer || 'webgpu');
+    renderer = await createRenderer(options.renderer || 'webgpu', params.has('measure'));
   } catch (error) {
     status.error = String(error);
     console.error(error);
@@ -254,9 +289,11 @@ export async function startGame(options = {}) {
   window.addEventListener('resize', () => resize(game));
   const fixed = params.has('fixed');
   const due = frameCap(options.maxFps || 60);
+  const meter = params.has('measure') ? createMeter(renderer) : null;
   let last = performance.now();
   renderer.setAnimationLoop((now) => {
     if (!due(now)) return;
+    const begin = performance.now();
     const dt = fixed ? FIXED_DT : Math.min((now - last) / 1000, MAX_DT);
     last = now;
     game.input.startFrame();
@@ -264,6 +301,7 @@ export async function startGame(options = {}) {
     for (const mixer of game.mixers) mixer.update(dt);
     game.input.endFrame();
     renderer.render(game.scene, game.camera);
+    meter?.(now, performance.now() - begin);
     status.frames += 1;
     status.ready = true;
   });

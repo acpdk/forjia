@@ -2,13 +2,17 @@
 // in headless Chromium through the project's Playwright, and prints browser problems as
 // "ERROR: ..." / "WARNING: ..." lines, then one "FORJIA_RESULT {json}" line.
 //
-// node browser.mjs --project DIR --dist DIR --mode run|capture [--scene NAME] [--seconds N]
-//                  [--out PNG] [--width W] [--height H] [--frames N] [--chromium PATH]
+// node browser.mjs --project DIR --dist DIR --mode run|capture|measure [--scene NAME] [--seconds N]
+//                  [--out PNG] [--width W] [--height H] [--frames N] [--webgl 1] [--chromium PATH]
+//
+// run and capture draw in software: they prove that the game works, not how fast it is. measure opens a
+// window on the real graphics card (measure.mjs).
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { isMissing, launchChromium } from '../../play/bridges/chromium.mjs';
+import { launchMeasured, measure } from './measure.mjs';
 
 const READY_TIMEOUT_MS = 30000;
 const MIME = {
@@ -69,10 +73,13 @@ const note = (level, text) => {
 
 let browser;
 try {
-  browser = await launchChromium(playwright, {
-    headless: true,
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  }, opts.chromium);
+  if (opts.mode === 'measure') browser = await launchMeasured(playwright, { width, height, chromium: opts.chromium });
+  else {
+    browser = await launchChromium(playwright, {
+      headless: true,
+      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+    }, opts.chromium);
+  }
 } catch (error) {
   server.close();
   finish({ ok: false, missing: isMissing(error) ? 'chromium' : undefined, message: String(error).split('\n')[0] });
@@ -90,9 +97,10 @@ page.on('requestfailed', (req) => note('ERROR', `request failed ${req.url()} (${
 page.on('response', (res) => { if (res.status() >= 400) note('ERROR', `HTTP ${res.status()} ${res.url()}`); });
 
 const port = server.address().port;
-const query = new URLSearchParams({ fixed: '1', ...(opts.scene ? { scene: opts.scene } : {}) });
-const result = { ok: false, mode: opts.mode, url: `http://127.0.0.1:${port}/index.html?${query}` };
-try {
+const origin = `http://127.0.0.1:${port}`;
+const query = new URLSearchParams({ [opts.mode === 'measure' ? 'measure' : 'fixed']: '1', ...(opts.scene ? { scene: opts.scene } : {}) });
+const result = { ok: false, mode: opts.mode, url: `${origin}/index.html?${query}` };
+async function played() {
   await page.goto(result.url, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__forjia?.ready || window.__forjia?.error,
     null, { timeout: READY_TIMEOUT_MS });
@@ -113,9 +121,21 @@ try {
   result.backend = end.backend;
   if (end.error) problems.push(end.error);
   if (opts.mode !== 'capture' && end.frames <= start.frames) problems.push('the render loop stopped');
+}
+
+async function measured() {
+  Object.assign(result, await measure(page, {
+    origin, url: result.url, seconds: Number(opts.seconds), webgl: Boolean(opts.webgl), out: opts.out,
+    readyTimeout: READY_TIMEOUT_MS,
+  }, problems));
+}
+
+try {
+  await (opts.mode === 'measure' ? measured() : played());
 } catch (error) {
   problems.push(String(error.message || error).split('\n')[0]);
 } finally {
+  page.removeAllListeners(); // closing cuts what the game still waits for; that is not its error
   await browser.close();
   server.close();
 }

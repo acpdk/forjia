@@ -34,6 +34,10 @@ each level. If an engine cannot perform an operation at any level, the skill say
 | `test` | suite | passed, failed, log path | Engine test runner exit code |
 | `build` | platform, configuration | artifact path, size | Artifact exists |
 
+`measure` is an extra operation, outside the twelve: the frame, CPU and GPU times of a scene on the
+real graphics card. three.js has it as a command; the other engines answer with manual steps that lead
+to their own profiler (`gpu-profiling`).
+
 ## Output
 
 Every operation prints the `forjia` JSON envelope described in [`TOOLKIT.md`](TOOLKIT.md):

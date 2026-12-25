@@ -25,6 +25,8 @@ reading the results; soak tests.
   enabled in Player Settings.
 - **Unreal 5**: `csvprofile start` / `csvprofile stop` (or `-csvprofile` on the command line)
   writes a CSV with a `FrameTime` column under `Saved/Profiling/CSV`.
+- **three.js**: `forjia engine measure --scene bench --seconds 60 --frames run-01.csv` on the real
+  graphics card. Its frame limit stays on, so judge the headroom by `data.gpu_ms` and `data.cpu_ms`.
 - **Any engine**: the platform's frame-time overlay or capture tool (PresentMon on Windows,
   MangoHud logging on Linux and Steam Deck) writes CSVs; pass the column with `--column`.
 
