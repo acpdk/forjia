@@ -260,7 +260,8 @@ at the start; the final report has the same numbers.
 | `.forjia/decisions.json` | Every kickoff answer and every automatic decision with its reason |
 
 The steps left for you are listed at the end of the report as handoffs, for example "upload the
-build to itch.io with butler" or "record the voice lines". Bots tested the fun; watch two or
+build to itch.io with butler" or "record the voice lines". If you have never published a game, say
+"guide me to publish it" and `publish-guide` takes you through your steps one by one. Bots tested the fun; watch two or
 three people play before you spend money on the game.
 
 ## 7. Guided mode
@@ -285,6 +286,7 @@ your own words and `gamedev-router` loads the skills that own it. Some examples:
 | "It works but it is boring." | `fun-review`, `find-the-fun`, `design-lessons` |
 | "Test every menu and button before release." | `feature-qa`, `playthrough-bot` |
 | "The characters are just capsules and cubes." | `model-sourcing`, `character-modeling` |
+| "I have never published a game. Guide me." | `publish-guide`, `privacy-policy` |
 | "Prepare a build for itch.io." | `build-and-ship`, `release-checklist`, `itch-publish` |
 | "Put it on Steam, Epic and GOG." | `store-listing`, `steam-publish`, `epic-publish`, `gog-publish` |
 | "Publish it on Google Play and the App Store." | `store-listing`, `google-play-publish`, `apple-publish` |

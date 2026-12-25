@@ -1,0 +1,55 @@
+{
+  "stages": ["Ready", "Account", "Privacy policy", "Store page", "Test", "Go live", "After"],
+  "stores": {"itch": "itch-publish", "steam": "steam-publish", "google-play": "google-play-publish", "app-store": "apple-publish", "epic": "epic-publish", "gog": "gog-publish"},
+  "steps": [
+    {"stage": "Ready", "who": "agent", "text": "Close the release checklist for this store (release-checklist)"},
+    {"stage": "Ready", "who": "agent", "text": "Make the release build this store takes and check its folder (build-and-ship)"},
+    {"stage": "Ready", "who": "you", "text": "Play the release build from the title to the end on a device that never had the project"},
+
+    {"stage": "Account", "who": "you", "stores": ["itch"], "text": "Create the itch.io account and choose its public address"},
+    {"stage": "Account", "who": "you", "stores": ["steam"], "text": "Join Steamworks: legal identity, bank and tax details"},
+    {"stage": "Account", "who": "you", "stores": ["steam"], "text": "Pay the fee of this game and note the App ID and the date"},
+    {"stage": "Account", "who": "you", "stores": ["google-play"], "text": "Open the Play Console account, pay the fee and verify identity and phone"},
+    {"stage": "Account", "who": "you", "stores": ["google-play"], "text": "Gather the closed-test testers when the account is new and personal"},
+    {"stage": "Account", "who": "you", "stores": ["app-store"], "text": "Join the Apple Developer Program and pay the year"},
+    {"stage": "Account", "who": "you", "stores": ["app-store"], "text": "Accept the agreements in App Store Connect, with bank and tax details if the game earns money"},
+    {"stage": "Account", "who": "you", "stores": ["epic"], "text": "Create the organisation in the Epic Developer Portal, with payout and tax details, and pay the fee"},
+    {"stage": "Account", "who": "agent", "stores": ["gog"], "text": "Prepare the submission pack: pitch, trailer link, build or demo"},
+    {"stage": "Account", "who": "you", "stores": ["gog"], "text": "Send the game to GOG"},
+    {"stage": "Account", "who": "wait", "stores": ["gog"], "text": "GOG answers whether it takes the game"},
+    {"stage": "Account", "who": "you", "stores": ["gog"], "text": "Sign the contract and enter the Developer Portal"},
+
+    {"stage": "Privacy policy", "who": "agent", "text": "List what the game collects and write the policy, or close this stage with a reason when the store asks for none (privacy-policy)"},
+    {"stage": "Privacy policy", "who": "you", "text": "Read the policy, confirm it is true and publish it at a public address"},
+    {"stage": "Privacy policy", "who": "agent", "text": "Check the public address and put the link in the listing and in the game"},
+
+    {"stage": "Store page", "who": "agent", "text": "Write the text and capture the images, and pass the listing check (store-listing)"},
+    {"stage": "Store page", "who": "agent", "text": "Write the answers of every form of this store in its log"},
+    {"stage": "Store page", "who": "you", "stores": ["itch"], "text": "Create the page as a draft and paste the text and images"},
+    {"stage": "Store page", "who": "you", "stores": ["steam"], "text": "Fill the store page and the content survey, and send the page to review"},
+    {"stage": "Store page", "who": "wait", "stores": ["steam"], "text": "Steam reviews the store page"},
+    {"stage": "Store page", "who": "you", "stores": ["steam"], "text": "Post the page as Coming Soon and note the date"},
+    {"stage": "Store page", "who": "you", "stores": ["google-play"], "text": "Create the game in Play Console, paste the page and fill every form of App content"},
+    {"stage": "Store page", "who": "you", "stores": ["app-store"], "text": "Create the game in App Store Connect, paste the page and fill age rating and App Privacy"},
+    {"stage": "Store page", "who": "you", "stores": ["epic", "gog"], "text": "Fill the page in the portal and paste the prepared answers"},
+
+    {"stage": "Test", "who": "agent", "stores": ["itch"], "text": "Check the upload without sending it, and give the person the login step"},
+    {"stage": "Test", "who": "you", "stores": ["itch"], "text": "Sign in to the upload tool and approve the upload to the draft page"},
+    {"stage": "Test", "who": "agent", "stores": ["steam", "epic", "gog"], "text": "Prepare the upload scripts and check them without sending"},
+    {"stage": "Test", "who": "you", "stores": ["steam", "epic", "gog"], "text": "Sign in to the upload tool and approve the upload to a test branch"},
+    {"stage": "Test", "who": "you", "stores": ["google-play"], "text": "Upload the build to internal testing and install it from Play"},
+    {"stage": "Test", "who": "you", "stores": ["google-play"], "text": "Start the closed test when the account is new and personal"},
+    {"stage": "Test", "who": "wait", "stores": ["google-play"], "text": "The closed test reaches its days in a row, then Google answers the request for production"},
+    {"stage": "Test", "who": "you", "stores": ["app-store"], "text": "Upload the build from the Mac and install it with TestFlight"},
+    {"stage": "Test", "who": "you", "text": "Install the game from the store as a player would, start it, save, close it and open it again"},
+
+    {"stage": "Go live", "who": "you", "stores": ["steam", "google-play", "app-store", "epic"], "text": "Send the build to review"},
+    {"stage": "Go live", "who": "you", "stores": ["gog"], "text": "Hand the tested version over to GOG's product manager"},
+    {"stage": "Go live", "who": "wait", "stores": ["steam", "google-play", "app-store", "epic", "gog"], "text": "The store approves the game and any minimum time of the page has passed"},
+    {"stage": "Go live", "who": "you", "text": "Make the game public, or confirm the date with the store"},
+    {"stage": "Go live", "who": "you", "text": "Open the public page without signing in and install the game from it"},
+
+    {"stage": "After", "who": "agent", "text": "Write in the store's log how an update goes out and what must rise in each one"},
+    {"stage": "After", "who": "you", "text": "Choose where players report problems and put it on the page"}
+  ]
+}

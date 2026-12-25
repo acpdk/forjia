@@ -48,8 +48,8 @@ what the next update reads first. No passwords, keys or card numbers in it.
 
 Answer from the game's real content and code, never from what is typical for the genre.
 
-- **Privacy policy**: a public URL. Required when the game collects any personal or sensitive
-  data, and for apps that may reach children; have one anyway.
+- **Privacy policy**: a public URL, required for every app, also when it collects nothing, with a
+  link or the text inside the game too (`privacy-policy`).
 - **App access**: if anything needs an account, give review a working test login.
 - **Ads**: yes if any SDK shows ads, including rewarded ads.
 - **Content rating**: the IARC questionnaire. Categories: violence, fear, sexuality, language,

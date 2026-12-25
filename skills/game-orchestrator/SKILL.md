@@ -309,7 +309,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 Every task was checked by a separate reviewer, a second one threw out anything generic or out of
 style, bots proved the music and sounds play in every part of the game, and the
 report lists each decision I took for you, the steps that need your own accounts (like uploading
-to a store), and anything I had to cut. It is complete and ready to play, not perfect: say
+to a store: say "guide me to publish it" and we do them one by one), and anything I had to cut. It is complete and ready to play, not perfect: say
 "polish it" and I do a short round of improvements, as many times as you want. The fun was tested by bots playing it; watch two or three
 people play before you spend money on it."
 

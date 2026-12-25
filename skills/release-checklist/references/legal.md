@@ -19,9 +19,11 @@ with legal effect, with a lawyer when unsure.
 
 ## Privacy
 
-- Collects nothing and has no online features: say so on the store page if asked.
-- Analytics, crash reports, accounts, multiplayer or any personal data: a privacy policy is
-  needed, and consent rules depend on the players' regions. Crash reporting is opt-in unless the
+- `privacy-policy` writes, checks and helps publish the policy.
+- On Google Play and the App Store: every app needs a policy, also when it collects nothing.
+- On other stores: analytics, crash reports, accounts, multiplayer or any personal data need a
+  policy; collecting nothing, say so on the store page if asked.
+- Consent rules depend on the players' regions. Crash reporting is opt-in unless the
   person decides otherwise with advice.
 
 ## Age ratings

@@ -541,6 +541,10 @@ skills:
     layer: core
     source: forjia
     review: forjia
+  privacy-policy:
+    layer: production
+    source: forjia
+    review: forjia
   procedural-animation:
     layer: craft
     source: forjia
@@ -555,6 +559,10 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/workflows/prototype-fast
     review: adopted
+  publish-guide:
+    layer: production
+    source: forjia
+    review: forjia
   puzzle:
     layer: genres
     source: "upstream@70affc7"

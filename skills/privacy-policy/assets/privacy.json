@@ -1,0 +1,21 @@
+{
+  "game": "<game name as in the store>",
+  "developer": "<public name of the developer>",
+  "contact": "<public e-mail or contact page>",
+  "policy_date": "<YYYY-MM-DD>",
+  "policy_url": "",
+  "for_children": false,
+  "collects": [
+    {
+      "data": "<kind of data>",
+      "source": "<SDK, service or part of the game that collects it>",
+      "purpose": "<why>",
+      "shared_with": "<company that receives it, or nobody>",
+      "kept": "<how long>",
+      "deletion": "<how a player gets it deleted>"
+    }
+  ],
+  "signals": {
+    "<signal of the scan>": "<why it is not collection>"
+  }
+}

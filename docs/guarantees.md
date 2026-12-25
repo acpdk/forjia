@@ -1054,3 +1054,21 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play_touch.py::test_an_expected_error_never_hides_the_others
 - Test: tests/skills/test_find_the_fun_bot_mode.py::test_one_lucky_win_is_too_few_runs_and_not_a_strategy
 - Test: tests/test_threejs.py::test_a_broken_json_of_the_game_is_named_by_the_build
+
+## G108. The path of a first release names every step of its store, never loses the person's place, and takes no step of the person as done without a proof
+
+- Test: tests/skills/test_skill_publish_guide.py::test_every_store_gets_a_path_with_all_its_stages
+- Test: tests/skills/test_skill_publish_guide.py::test_a_path_that_exists_is_never_written_over
+- Test: tests/skills/test_skill_publish_guide.py::test_next_names_the_first_open_step_and_what_to_do_in_a_wait
+- Test: tests/skills/test_skill_publish_guide.py::test_a_step_of_the_person_needs_its_proof_and_its_turn
+- Test: tests/skills/test_skill_publish_guide.py::test_the_costs_and_waits_are_those_of_each_store_skill
+- Not tested: that a person who never published reaches the end with it (D81)
+
+## G109. A privacy policy passes only when it says what the project does: no signal left unexplained, no fact missing from the text, no blank
+
+- Test: tests/skills/test_skill_privacy_policy.py::test_the_scan_names_each_kind_of_signal
+- Test: tests/skills/test_skill_privacy_policy.py::test_a_signal_without_an_explanation_fails
+- Test: tests/skills/test_skill_privacy_policy.py::test_the_policy_says_every_fact_and_holds_no_blank
+- Test: tests/skills/test_skill_privacy_policy.py::test_the_published_address_is_a_public_page
+- Test: tests/skills/test_skill_privacy_policy.py::test_the_blank_facts_file_never_passes
+- Not tested: data collected by compiled plugins or engine modules (D82)
