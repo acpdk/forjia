@@ -555,8 +555,8 @@ def _frame_report(payload: dict) -> dict:
             "frame_ms": middle("frame_ms"), "frame_ms_p95": high(frames, 95),
             "frame_ms_p99": high(frames, 99), "cpu_ms": middle("cpu_ms"),
             "gpu_ms": middle("gpu_ms"), "gpu_ms_p95": high(card, 95),
-            "gpu_frames": len(card) if any(card) else 0, "compute_ms": middle("compute_ms"), "draw_calls": payload.get("draw_calls"),
-            "triangles": payload.get("triangles"),
+            "gpu_frames": len(card) if any(card) else 0, "compute_ms": middle("compute_ms"),
+            "draw_calls": payload.get("draw_calls"), "triangles": payload.get("triangles"),
             "frames_measured": len(frames)}
 
 
