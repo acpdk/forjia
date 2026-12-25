@@ -1117,5 +1117,6 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play_menus.py::test_a_phone_without_menu_controls_needs_a_browser
 - Test: tests/test_play_menus.py::test_other_engines_open_a_window_of_the_asked_size
 - Test: tests/test_play_menus.py::test_godot_menus_are_played_and_captured
+- Test: tests/test_play_batch.py::test_the_first_drawing_godot_run_ends_before_the_others_start
 - Test: tests/skills/test_feature_qa_qa_cases.py::test_a_steady_case_may_first_play_until_its_state_exists
 - Not tested: the capture size in Unity and Unreal (D31), and Godot where it is not installed; mechanics and flows are still written by hand (D39)
