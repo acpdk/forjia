@@ -212,6 +212,18 @@ seeing (for example "chosen-one story", "wind spirit"). The guardian rejects it 
 
 ## 5. Following and resuming a run
 
+To watch the game being made, open a terminal in the game's folder and run:
+
+```sh
+forjia watch
+```
+
+It opens a page in your browser that updates by itself: every task of every phase, what is being made
+now, the newest captures and art, what has to be fixed and, for a browser game, a Play button as soon
+as there is a build (for Godot, the command that opens the game once its prototype is accepted). It only
+reads files ForjIA already writes, so it spends no tokens, it can be opened or closed at any time, and
+nothing leaves your computer. Stop it with Ctrl+C. The page is in English or Spanish, as your browser.
+
 Read `.forjia/progress.md` at any time to see the phase, what is done and what is running. For
 the full picture:
 
