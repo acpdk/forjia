@@ -119,6 +119,15 @@ todo ──► doing ──► review ──► done
 - A phase stop goes `todo` → `doing` → `done`, with no review; `done` needs a note with the
   person's answers.
 - `skipped`, `failed` and `handoff` need a note; the final report quotes it.
+- `skipped` is not finished work: `status` and the report count it apart, and the delivery gate
+  refuses the game when an `essential` task, `fun-gate` or a `level-NN` was skipped with no finished
+  task that replaces it.
+- **Who judged.** Each verdict keeps a `proof`: the subagent whose answer it is, as the flow hook of
+  Claude Code or Codex kept it in `.forjia/judge-answers.jsonl`, or `null` in a program that does not
+  show ForjIA its subagents' answers. The delivery gate refuses a verdict that is not the judge's
+  answer and warns about each one with no proof. On a task whose `accept` runs `fun_review.py
+  verdict`, an `accept` also carries `fun`, the judge's scores, which must be those of
+  `.forjia/fun/review.json`.
 - A task whose dependency `failed` is not offered by `next` until the failure is replanned.
 
 ## Parallel slots

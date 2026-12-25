@@ -128,7 +128,7 @@ bot run stands in for the person.
 | Budgets | `forjia budget --build PATH` for each target | `data.problems` empty |
 | Licences and credits | `check_asset_list.py ... --commercial --notices THIRD_PARTY_NOTICES.md` | exit 0 |
 | Debt | `check_debt.py docs/debt.md --closing release` | exit 0 |
-| Delivery gate | `python scripts/delivery_gate.py --root . --build BUILD_PATH` for each build | exit 0: QA coverage all green, music heard, depth shown in play, the ending reached, known errors answered, the plan done, CREDITS in the root and the build |
+| Delivery gate | `python scripts/delivery_gate.py --root . --build BUILD_PATH` for each build | exit 0: QA coverage all green, music heard, depth shown in play, the ending reached, known errors answered, the fun gate passed, the plan done with nothing needed skipped, CREDITS in the root and the build |
 | Builds run | `verify` on each release build (run, capture, logs) | exit 0, captures attached |
 
 ## Gotchas
@@ -156,7 +156,7 @@ bot run stands in for the person.
 
 - [release checklist](assets/release-checklist.md): copy at step 1.
 - [legal](references/legal.md): notices, engine licences, privacy, ratings, AI disclosure. Read at step 6.
-- `scripts/delivery_gate.py`: the delivery gate (feature QA, music heard, depth in play, ending reached, known errors, plan done, CREDITS); `--help`;
+- `scripts/delivery_gate.py`: the delivery gate (feature QA, music heard, depth in play, ending reached, known errors, fun gate, plan done, CREDITS); `--help`;
   `--json`; exit 0 pass, 1 blocked, 2 bad input. `game-orchestrator` runs it before
   `final-review` is done and in its report; `build-and-ship`'s `ship_check.py` runs it on every
   build.

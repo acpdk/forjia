@@ -23,6 +23,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import judge_proof
 from code_gate import CODE_SKILL
 from plan_join import holds, parts_of
 from plan_schedule import (
@@ -510,16 +511,7 @@ def _fix(row, task: dict) -> str:
     return f"[{kind}{f' {line}' if kind == 'accept' else ''}] {said.strip()}"
 
 
-def record_verdict(plan: dict, task: dict, judge: str, raw: str) -> dict:
-    """Store a judge's JSON answer in the task; it counts for this review round only. Its notes go
-    to the plan's `polish_list`."""
-    if task["status"] != "review":
-        raise InputError(f"task {task['id']} is {task['status']}: a verdict needs a task in "
-                         "review")
-    judges = judges_of(plan, task)
-    if judge not in judges:
-        raise InputError(f"task {task['id']} has no {judge} in this round; its judges: "
-                         f"{', '.join(judges)}")
+def judge_answer(task: dict, raw: str) -> dict:
     text = raw.strip()
     fence = re.fullmatch(r"```\w*\n(.*)\n```", text, re.DOTALL)  # models often wrap their JSON
     try:
@@ -528,6 +520,44 @@ def record_verdict(plan: dict, task: dict, judge: str, raw: str) -> dict:
         raise InputError(f"the verdict is not valid JSON: {exc}") from exc
     if not isinstance(data, dict) or data.get("task") != task["id"]:
         raise InputError(f"the verdict must be a JSON object with 'task' {task['id']!r}")
+    return data
+
+
+def seen_answer(plan: dict, task: dict, judge: str, root: Path, now: str) -> dict | None:
+    """The answer the agent program saw the judge give; None where no program sees it."""
+    row = judge_proof.answer(root, plan, task["id"], judge)
+    host = judge_proof.seen_by(root, now)
+    if row is None and host and not judge_proof.unread(root, plan, task["id"], judge):
+        raise InputError(f"no `game-{judge}` subagent answered about {task['id']} in this round, "
+                         f"and {host} shows ForjIA every answer: start a fresh `game-{judge}` "
+                         f"with the text of `order PLAN {task['id']} --for {judge}`, and let it "
+                         "answer with its JSON. A verdict nobody gave is never recorded")
+    return row
+
+
+def fun_of(task: dict, data: dict, root: Path) -> dict | None:
+    """The scores the judge says it gave, which must be the ones in the fun review file."""
+    if not judge_proof.owes_fun(task) or data["verdict"] != "accept":
+        return None
+    said, kept = data.get("fun"), judge_proof.fun_scores(root)
+    if not isinstance(said, dict) or not said or said != kept:
+        raise InputError("'fun' must hold the score the judge gave to each dimension, the same as "
+                         f"in {judge_proof.REVIEW}: the judge writes both, nobody else")
+    return said
+
+
+def record_verdict(plan: dict, task: dict, judge: str, raw: str, root: Path, now: str) -> dict:
+    """Store a judge's JSON answer in the task; it counts for this review round only. Its notes go
+    to the plan's `polish_list`. The answer the agent program saw wins over the text given."""
+    if task["status"] != "review":
+        raise InputError(f"task {task['id']} is {task['status']}: a verdict needs a task in "
+                         "review")
+    judges = judges_of(plan, task)
+    if judge not in judges:
+        raise InputError(f"task {task['id']} has no {judge} in this round; its judges: "
+                         f"{', '.join(judges)}")
+    seen = seen_answer(plan, task, judge, root, now)
+    data = seen["answer"] if seen else judge_answer(task, raw)
     fixes, evidence, notes = data.get("fixes", []), data.get("evidence"), data.get("notes", [])
     if data.get("verdict") not in ("accept", "fix"):
         raise InputError("'verdict' must be accept or fix")
@@ -549,8 +579,10 @@ def record_verdict(plan: dict, task: dict, judge: str, raw: str) -> dict:
     if copied:
         raise InputError(f"'evidence' is the same as in {copied[0]}: each verdict lists what the "
                          "judge opened or ran for this task")
+    fun = fun_of(task, data, root) if judge == judges[0] else None
     task.setdefault("verdicts", {})[judge] = {
-        "verdict": data["verdict"], "evidence": evidence, "fixes": fixes}
+        "verdict": data["verdict"], "evidence": evidence, "fixes": fixes,
+        "proof": judge_proof.proof(seen) if seen else None, **({"fun": fun} if fun else {})}
     kept = plan.setdefault("polish_list", [])
     for note in notes:
         row = {"task": task["id"], "note": str(note).strip()}

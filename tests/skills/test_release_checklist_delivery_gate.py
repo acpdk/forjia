@@ -47,8 +47,8 @@ def test_a_self_approved_game_is_blocked(tmp_path):
             audio=beeps)
     code, out = gate(root)
     assert code == 1
-    assert not out["ok"] and ("feature_qa, music, depth, known_errors, completion, credits "
-                              "failed") in out["summary"]
+    assert not out["ok"] and ("feature_qa, music, depth, known_errors, fun_gate, completion, "
+                              "credits failed") in out["summary"]
     assert any("docs/qa/test-plan.json is missing" in p for p in problems(out, "feature_qa"))
     assert any("not evidence" in w for w in out["warnings"])
     assert any("audio-map.json is missing" in p for p in problems(out, "music"))
@@ -332,7 +332,37 @@ def test_nothing_is_delivered_with_the_plan_undone(tmp_path):
     assert found({**build, "status": "doing"}, soul) == []
     # statuses written by hand, as a model did with 48 tasks in seven seconds
     assert "no verdict that accepts them: soul" in found(build, {**soul, "status": "done"})[0]
+    # a skipped task is not a finished one
+    cut = {**soul, "status": "skipped", "notes": ["no time"]}
+    code, out = gate(root) if found(build, cut) == [] else (None, {})
+    assert code == 0 and "plan: skipped, so nobody made or checked it: soul (no time)" in \
+        out["warnings"]
+    assert out["data"]["checks"]["plan"]["skipped"] == ["soul"]
+    for needed in ({"essential": True}, {"id": "fun-gate"}, {"id": "level-01"},
+                   {"parts": [{"id": "level-02"}, {"id": "story"}]}):
+        row = {**cut, **needed}
+        assert "not finished without it" in found(build, row)[0], needed
+        smaller = {"id": "smaller", "status": "done", "replaces": row["id"], "verdicts": accept}
+        assert found(build, row, smaller) == []
+        assert "not finished without it" in found(build, row, {**smaller, "status": "skipped"})[0]
     (root / ".forjia/plan.json").unlink()
     assert problems(gate(root)[1], "plan") == []  # a guided game has no plan
     write(root / ".forjia/brief.json", {"deliverable": "full-game", "mode": "oneshot"})
     assert "built without its plan" in problems(gate(root)[1], "plan")[0]
+
+
+def test_a_game_whose_fun_nobody_judged_is_blocked(tmp_path):
+    root = make_project(tmp_path)
+    path = root / ".forjia/fun-gate.json"
+    passed = json.loads(path.read_text(encoding="utf-8"))
+    write(path, {**passed, "reviewer_confirmed": False})
+    code, out = gate(root)
+    assert code == 1 and any("gate not passed" in p for p in problems(out, "fun_gate"))
+    write(path, "{")
+    assert problems(gate(root)[1], "fun_gate")
+    path.unlink()
+    assert "fun-gate.json is missing" in problems(gate(root)[1], "fun_gate")[0]
+    write(root / ".forjia/brief.json", {"deliverable": "tech-demo"})
+    assert "fun_gate" not in gate(root)[1]["data"]["checks"]
+    write(root / ".forjia/brief.json", {"deliverable": "prototype"})
+    assert problems(gate(root)[1], "fun_gate")

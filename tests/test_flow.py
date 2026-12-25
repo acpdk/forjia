@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from forjia.flow import agent_hooks, guard, hooks, stages
+from forjia.flow import agent_hooks, guard, hooks, judges, stages
 
 
 def fake_stages(monkeypatch, failing: dict[str, list[str]]):
@@ -455,3 +455,69 @@ def test_guard_reads_paths_from_every_tool_shape():
     assert guard.read_call("Read", {"file_path": "a.gd"}).paths == []
     assert guard.is_game_code("scenes/level.tscn") and not guard.is_game_code("docs/x.json")
     assert not guard.is_game_code(".forjia/tools/check.js")
+
+
+# ------------------------------------------------------------------ who judged
+
+
+ANSWER = {"task": "hud", "verdict": "accept", "evidence": ["opened it"], "fixes": []}
+RECORD = {"tool_name": "Bash", "tool_input": {
+    "command": "python x/orchestrate.py verdict .forjia/plan.json hud --by reviewer < a.json"}}
+
+
+def kept(folder: Path) -> list[dict]:
+    path = folder / judges.ANSWERS
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] \
+        if path.is_file() else []
+
+
+@pytest.mark.parametrize("agent", ["claude-code", "codex"])
+def test_the_answer_of_a_judge_is_kept_as_it_gave_it(tmp_path, agent):
+    folder = game(tmp_path / "g")
+    text = f"I looked at {{it}}.\n```json\n{json.dumps(ANSWER)}\n```\nDone."
+    end = {"cwd": str(folder), "agent_id": "a1", "agent_type": "game-reviewer"}
+    assert hook(agent, "SubagentStop", {**end, "last_assistant_message": text}) is None
+    row = kept(folder)[0]
+    assert (row["judge"], row["id"], row["answer"]) == ("reviewer", "a1", ANSWER)
+    hook(agent, "SubagentStop", {**end, "last_assistant_message": "It is fine."})
+    assert kept(folder).pop()["kind"] == "unread"
+    # the builder's own subagent, or a general one, is no judge whatever it says
+    for other in ("game-programmer", "general-purpose", ""):
+        hook(agent, "SubagentStop", {**end, "agent_type": other, "last_assistant_message": text})
+    assert len(kept(folder)) == 2
+
+
+def test_an_answer_handed_back_by_tool_is_kept_too(tmp_path):
+    folder = game(tmp_path / "g")
+    assert hook("claude-code", "PreToolUse", {
+        "cwd": str(folder), "agent_id": "a2", "agent_type": "forjia:game-guardian",
+        "tool_name": "SubagentHandback", "tool_input": {"message": json.dumps(ANSWER)}}) is None
+    assert [row["judge"] for row in kept(folder)] == ["guardian"]
+
+
+def test_a_program_is_said_to_show_its_judges_only_when_it_does(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
+    folder = game(tmp_path / "g")
+    for agent in ("claude-code", "codex"):  # hooks from before this event existed
+        assert hook(agent, "PreToolUse", {"cwd": str(folder), **RECORD}) is None
+    assert kept(folder) == []
+    hook("codex", "SubagentStop", {"cwd": str(folder), "agent_type": "game-artist"})
+    hook("codex", "PreToolUse", {"cwd": str(folder), **RECORD})
+    assert [(r["kind"], r["agent"]) for r in kept(folder)] == [("seen", "codex"),
+                                                               ("asked", "codex")]
+    settings = folder / ".claude/settings.json"
+    settings.parent.mkdir()
+    settings.write_text(json.dumps(agent_hooks.merged({}, "claude-code", "forjia")),
+                        encoding="utf-8")
+    hook("claude-code", "PreToolUse", {"cwd": str(folder), **RECORD})
+    assert kept(folder)[-1]["agent"] == "claude-code"
+
+
+def test_the_agent_cannot_write_a_judges_answer(tmp_path):
+    folder = game(tmp_path / "g")
+    for call in ({"tool_name": "Write", "tool_input": {"file_path": judges.ANSWERS,
+                                                       "content": "{}"}},
+                 {"tool_name": "Bash", "tool_input": {"command": f"echo x >> {judges.ANSWERS}"}}):
+        answer = hook("claude-code", "PreToolUse", {"cwd": str(folder), **call})
+        assert answer["hookSpecificOutput"]["permissionDecision"] == "deny"

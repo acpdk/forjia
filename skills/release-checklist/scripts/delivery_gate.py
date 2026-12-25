@@ -34,15 +34,20 @@
    play rules that can be measured: first action, first success, quiet stretches, repeated
    successes, time to retry, difficulty spikes (fun_review.py play, rerun here). An error the
    person keeps on purpose is accepted in the review and does not block.
-6. The plan is done: every task of .forjia/plan.json is finished and each judged by its judges,
+6. The fun gate passed: .forjia/fun-gate.json passes check_fun_gate.py --require-passed.
+7. The plan is done: every task of .forjia/plan.json is finished and each judged by its judges,
    except this gate's own task, what comes after it and what is the person's. A brief with no
-   plan fails. While a build task runs, only the tasks it waits for count.
-7. Credits: a CREDITS file (CREDITS, CREDITS.md or CREDITS.txt) at the project root with text,
+   plan fails. While a build task runs, only the tasks it waits for count. A skipped task is not
+   a finished one: an essential task, the fun gate or a level blocks unless another task replaced
+   it or the person asked not to have it, and every other cut is a warning. A verdict that is not
+   what the judge answered blocks, and one nobody can prove (an agent program that does not show
+   ForjIA the answers of its subagents) is a warning.
+8. Credits: a CREDITS file (CREDITS, CREDITS.md or CREDITS.txt) at the project root with text,
    not only a heading; with --build, also a CREDITS file inside the build folder or zip.
 
-A tech demo or a prototype (the brief's `deliverable`) owes only 4, 6 and 7: every item it
+A tech demo or a prototype (the brief's `deliverable`) owes only 4, 7 and 8: every item it
 promised to show worked in a bot run, its plan done (which reviews what it shows and sounds
-like), and the credits.
+like), and the credits. A prototype owes 6 too.
 
 Usage:
   delivery_gate.py [--root DIR] [--runs DIR ...] [--build DIR] [--json]
@@ -57,6 +62,7 @@ import importlib.util
 import json
 import os
 import re
+import subprocess
 import sys
 import traceback
 import zipfile
@@ -75,6 +81,8 @@ AUDIO_MAP = "docs/audio-map.json"
 CORE_LOOP = "docs/core-loop.json"
 GAME_FILE = "game.yaml"
 RUN_PLAN = ".forjia/plan.json"
+FUN_GATE = ".forjia/fun-gate.json"
+SMALL = ("tech-demo", "prototype")  # as check_completion.py; a prototype owes the fun gate
 BRIEF = ".forjia/brief.json"
 REVIEW = "docs/design-review.json"
 LEVEL_REVIEW = "docs/design-review-levels.json"
@@ -469,19 +477,55 @@ def plan_problems(root: Path, _runs: list[Path]) -> tuple[list[str], list[str], 
     undone = [t["id"] for t in owed if t.get("status") not in FINISHED]
     problems = [f"{len(undone)} of {len(owed)} tasks are not done: {', '.join(undone[:12])}"
                 f"{'...' if len(undone) > 12 else ''}"] if undone else []
+    needed, spared = sibling("game-orchestrator", "plan_cuts").cuts(
+        list(tasks.values()), sibling("audio-to-engine", "check_audio_map").left_out(root))
+    owed_ids = {t["id"] for t in owed}
+    problems += [f"{t['id']} was skipped and the game is not finished without it: do it, or add "
+                 "a smaller version that replaces it" for t in needed if t["id"] in owed_ids]
+    warnings = [f"skipped, so nobody made or checked it: {t['id']} "
+                f"({(t.get('notes') or ['no reason given'])[-1]})"
+                for t in spared if t["id"] in owed_ids]
     if plan.get("checks") != "enforced":
-        return problems, ["the plan is older than the task checks: nothing proves its tasks"], {}
+        return problems, [*warnings, "the plan is older than the task checks: nothing proves "
+                          "its tasks"], {}
     unjudged = [t["id"] for t in owed if t.get("status") == "done"
                 and t.get("role") != "orchestrator" and not judged(t)]
     if unjudged:
         problems.append(f"marked done with no verdict that accepts them: {', '.join(unjudged)}")
-    return problems, [], {"tasks": len(owed)}
+    forged, unproven = sibling("game-orchestrator", "judge_proof").problems(
+        root, plan, list(tasks.values()))
+    return problems + forged, warnings + unproven, {
+        "tasks": len(owed), "skipped": [t["id"] for t in owed if t.get("status") == "skipped"]}
 
 
 def judged(task: dict) -> bool:
     verdicts = task.get("verdicts")
     return isinstance(verdicts, dict) and bool(verdicts) and all(
         isinstance(v, dict) and v.get("verdict") == "accept" for v in verdicts.values())
+
+
+# ------------------------------------------------------------------ the fun gate
+
+
+def fun_problems(root: Path, _runs: list[Path]) -> tuple[list[str], list[str], dict]:
+    """The fun gate passed, by the same check as the `fun` stage of `forjia flow`."""
+    if not (root / FUN_GATE).is_file():
+        return [f"{FUN_GATE} is missing: nobody judged whether the core loop is fun "
+                "(find-the-fun)"], [], {}
+    script = SKILLS / "find-the-fun" / "scripts" / "check_fun_gate.py"
+    if not script.is_file():
+        raise InputError(f"the delivery gate needs the find-the-fun skill installed: {script} is "
+                         "missing")
+    done = subprocess.run([sys.executable, str(script), str(root / FUN_GATE), "--require-passed",
+                           "--json"], capture_output=True, text=True, encoding="utf-8")
+    try:
+        out = json.loads(done.stdout)
+    except ValueError:
+        return [f"check_fun_gate.py broke on {FUN_GATE}: {done.stderr.strip()[-200:]}"], [], {}
+    if done.returncode == 0:
+        return [], [], {}
+    return [f"{FUN_GATE}: {p}" for p in (out.get("data") or {}).get("problems")
+            or [out.get("summary")]], [], {}
 
 
 # ------------------------------------------------------------------ completion
@@ -495,12 +539,12 @@ def completion_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[s
         return [str(exc)], [], {}
 
 
-def owes_whole_game(root: Path) -> bool:
+def deliverable(root: Path) -> str:
     completion = sibling("game-completion", "check_completion")
     try:
-        return completion.asked(root)["deliverable"] not in completion.SMALL
+        return completion.asked(root)["deliverable"]
     except completion.InputError:
-        return True  # an unreadable request is checked as the strictest
+        return "full-game"  # an unreadable request is checked as the strictest
 
 
 # ------------------------------------------------------------------ credits
@@ -551,9 +595,11 @@ def gate(root: Path, runs: list[Path] | None = None, build: Path | None = None) 
     if not root.is_dir():
         raise InputError(f"project folder not found: {root}")
     runs = runs or [root / RUNS]
+    asked = deliverable(root)
     whole = (("feature_qa", qa_problems), ("music", music_problems), ("depth", depth_problems),
              ("known_errors", error_problems))
-    found = [(name, check(root, runs)) for name, check in whole] if owes_whole_game(root) else []
+    found = [(name, check(root, runs)) for name, check in whole] if asked not in SMALL else []
+    found += [("fun_gate", fun_problems(root, runs))] if asked != "tech-demo" else []
     found += [("completion", completion_problems(root, runs)), ("plan", plan_problems(root, runs)),
               ("credits", credit_problems(root, build))]
     checks = {}

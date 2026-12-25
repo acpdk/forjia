@@ -66,6 +66,7 @@ import code_gate
 import cold_gate
 import engine_skills
 import game_tech
+import plan_cuts
 import plan_join
 import task_gate
 import work_order
@@ -93,7 +94,7 @@ from run_models import (
     guide_of,
     role_models,
 )
-from run_report import gate_markdown, progress_markdown, report_markdown
+from run_report import gate_markdown, progress_markdown, report_markdown, tally
 
 # Windows consoles default to a legacy code page; plans and notes may be in any language.
 for stream in (sys.stdout, sys.stderr):
@@ -153,8 +154,6 @@ SETTLED = ("deliverable", "scope", "dims", "genre", "style_family", "platform",
            "lowest_hardware", *CONTENT)
 SETTLED_SMALL = ("deliverable", "dims", "platform", "lowest_hardware")  # a tech demo or a prototype
 SOURCES = ("said", "implied", "asked", "delegated")
-SOUND_TASKS = {"music": {"music"}, "sfx": {"sfx"}, "audio-system": set(SOUND_PARTS),
-               "audio-mix": set(SOUND_PARTS)}  # a task goes when all its parts are left out
 SOUL_KEYS = ("seed", "core_emotion", "odd_rule")
 DIMS = ("2d", "2.5d", "3d")
 EFFORTS = ("quick", "arcade", "overdrive", "insane", "ultra")
@@ -901,9 +900,8 @@ def plan_problems(plan) -> tuple[list[str], list[str]]:
 
 def left_out(root: Path, task: dict) -> bool:
     """The task makes only music or sound the person asked, in their words, not to have."""
-    made = [SOUND_TASKS.get(part["id"]) for part in plan_join.parts_of(task)]
-    return None not in made and set().union(*made) <= sibling_script(
-        "audio-to-engine", "check_audio_map").left_out(root)
+    return plan_cuts.unwanted(task, sibling_script("audio-to-engine",
+                                                   "check_audio_map").left_out(root))
 
 
 def no_task(plan: dict, tid: str) -> InputError:
@@ -933,7 +931,7 @@ def set_status(plan: dict, tid: str, status: str, note: str | None,
         raise InputError(f"task {tid}: '{status}' needs --note saying why")
     if status == "handoff" and not task.get("human"):
         raise InputError(f"task {tid}: only a task marked human can be handed off")
-    if status == "skipped" and task.get("essential") and not unwanted and \
+    if status == "skipped" and plan_cuts.kept(task) and not unwanted and \
             not any(t.get("replaces") == tid for t in plan["tasks"]):
         raise InputError(f"task {tid} is essential (the game is not finished without it): "
                          f"never cut it; add a smaller version with `add --replaces {tid}` "
@@ -1028,12 +1026,14 @@ def summary(plan: dict) -> dict:
                                              for t in plan["tasks"] if t["phase"] == p)), None)
     total = len(plan["tasks"])
     finished = sum(t["status"] in FINISHED for t in plan["tasks"])
+    skipped = [t["id"] for t in plan["tasks"] if t["status"] == "skipped"]
     waiting, blocked = ready(plan)
     done_phases = [p for p in PHASES if phases[p]["total"]
                    and all(t["status"] in FINISHED for t in plan["tasks"] if t["phase"] == p)]
     return {"game": plan.get("game"), "current_phase": current, "milestone_reached": milestone,
             "finished_phases": done_phases,
             "finished": finished, "total": total, "complete": finished == total,
+            "skipped": skipped,
             "ready": [t["id"] for t in waiting], "blocked_by_failed": blocked,
             "failed": [t["id"] for t in plan["tasks"] if t["status"] == "failed"],
             "running": [t["id"] for t in plan["tasks"] if t["status"] in ("doing", "review")],
@@ -1105,14 +1105,17 @@ def worker_command(args, plan: dict, plan_path: Path) -> int:
         return emit(args, not found, "The reader followed every line." if not found else
                     f"{len(found)} line(s) a player would not follow.", {"problems": found},
                     next_step=step)
-    verdicts = task_gate.record_verdict(plan, task, args.by, raw)
+    verdicts = task_gate.record_verdict(plan, task, args.by, raw, root, now())
     save_plan(plan_path, plan)
     left = task_gate.missing_judges(plan, task)
+    unproven = [] if verdicts[args.by]["proof"] else [
+        "recorded with no proof: this program does not show ForjIA who gave the answer, and the "
+        "delivery gate and the report will say so"]
     fix = any(v["verdict"] == "fix" for v in verdicts.values())
     step = ("wait for: " + ", ".join(left)) if left else \
         f"set {task['id']} " + ("todo" if fix else "done")
     return emit(args, True, f"{args.by}: {verdicts[args.by]['verdict']}. Next: {step}.",
-                {"verdicts": verdicts, "missing": left}, next_step=step)
+                {"verdicts": verdicts, "missing": left}, unproven, next_step=step)
 
 
 def run(args) -> int:
@@ -1286,7 +1289,7 @@ def run(args) -> int:
         data = summary(plan)
         if args.progress:
             write_atomic(Path(args.progress), progress_markdown(plan, data, now()))
-        return emit(args, True, f"{data['finished']} of {data['total']} tasks finished; "
+        return emit(args, True, f"{tally(data)}; "
                     f"phase {data['current_phase'] or 'none left'}.", data)
     # report
     brief = read_json(Path(args.brief), "brief")

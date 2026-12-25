@@ -334,7 +334,8 @@ A task that delivers an asset
 is not a `fix` because the game does not load it yet, when its report requests that change; for
 `integration`, an asset still missing from the game, or a placeholder left on screen, is a `fix`.
 Never accept a task whose evidence you could not find or reproduce. For a fun-gate round, also
-add `"round_decision"`: `keep`, `change` (with the one change in `fixes`) or `kill`.
+add `"round_decision"`: `keep`, `change` (with the one change in `fixes`) or `kill`. When your order
+asks for `fun`, add the score you gave each dimension: an `accept` whose scores are not the file's is refused.
 
 ## guardian
 
