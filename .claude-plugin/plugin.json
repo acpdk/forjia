@@ -1,7 +1,7 @@
 {
   "name": "forjia",
   "version": "0.1.0",
-  "description": "Make games with AI from idea to release: skills for design, story, art, audio, three.js and shipping, other engines on demand, a one-shot orchestrator with eight role agents, and the forjia toolkit as an MCP server.",
+  "description": "Make games with AI from idea to release: skills for design, story, art, audio, three.js and shipping, other engines on demand, a one-shot orchestrator with nine role agents, and the forjia toolkit as an MCP server.",
   "license": "Apache-2.0",
   "keywords": ["gamedev", "godot", "unity", "unreal", "o3de", "cryengine", "threejs", "blender", "skills"],
   "mcpServers": {

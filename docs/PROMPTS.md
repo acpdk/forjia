@@ -1,23 +1,32 @@
-# Writing the first prompt
+# Your first prompt
 
-Contents: why the first message matters, what to put in it, a template to copy, a full example,
-other prompts, what to leave out.
+One sentence is enough to start:
 
-"Make me a game" works: the kickoff (`gamedev-start`) reads the message, however short, for
-what it says, what it implies and the goal behind it, and asks every doubt that is left, up to
-four cards per prompt. "You decide the rest" ends the questions whenever you like. The start card
-reads everything back, and one tap changes any answer. You decide what the game includes; a first
-message that says it gets fewer questions. The answers become
-`.forjia/brief.json`, and every task, review and the final report are judged against it.
+```text
+I want to make a game about ...
+```
 
-Write in any language. Answers do not need to follow the template's order or labels; the
-labels only make each one easy to find.
+The agent reads it, asks about whatever you left open and reads everything back before it builds, so
+nothing is lost by writing little. Say "you decide" on any question, or "you decide the rest" to end
+them. Write in any language.
+
+**No idea yet?** Say "make me a game". The agent asks for a moment you would like the game to have, or
+something true of yours, and proposes three ideas to choose from.
+
+**Just testing an idea?** Say "prototype ... quickly". You get one mechanic to try in the browser, not
+a whole game.
+
+**Know what you want?** A longer message saves questions and gives a game closer to what you have in
+mind. The rest of this page is for that: [what to put in it](#what-to-put-in-it), [a template to
+copy](#template) and [what to leave out](#what-to-leave-out).
 
 ## What to put in it
 
-In order of how much each changes the game:
+Nothing here is required. Start with the soul, the idea and the size, which change the game the most.
+The last column is the name each answer gets in `.forjia/brief.json`, the file every task and review
+is judged against; you do not need to write it.
 
-| Part | What to say | Becomes in the brief |
+| Part | What to say | Field |
 |---|---|---|
 | How to build | One shot (nothing asked after the kickoff), by phases (a few key cards after design, first playable, whole game and polish) or step by step | `mode` |
 | How much first | The whole game, one finished test level, or the first three levels | `reach` |
@@ -70,33 +79,6 @@ Never: ...
 
 Leave out any line you like: the kickoff infers it when your words settle it, and asks when they do not.
 
-## A full example
-
-```text
-I want to make a game with ForjIA, in one shot, the whole game.
-
-Seed: my grandfather kept a logbook of the weather and, in the margins, wrote the names of the
-boats that never came back.
-The player should feel: quiet grief that turns into care, keeping a light on for people you
-will never meet.
-Odd rule: the lamp only burns while you write in the logbook; exploring means leaving the light
-behind.
-Details to keep: pencil margins, boats named after saints. Never show: sea monsters.
-
-Pitch: a lighthouse keeper defends the coast from storms that carry memories.
-Core loop: explore a floor, ration lamp oil, find secrets that refill it, climb.
-Form: 3D platformer. References: <a game or work you love> (<what to take from it>).
-Look: warm lamp light against blue storms, low poly, like Edward Hopper's paintings. No captures.
-
-Size: indie. Device: PC at 1920x1080 and 2560x1440, Windows and Linux.
-Content: 5 levels, a short story, enemies but no combat, English and Spanish, no store pages.
-Engine: you decide. Polish: later. Tokens: balanced.
-Permissions: install free tools yes, asset keys no, paid tools no, screen control no.
-Finished when: it plays from the title screen to the ending; a first session lasts 20 minutes or
-more; steady 60 fps on this computer.
-Never: gore.
-```
-
 ## Other prompts
 
 | You want | Say |
@@ -117,4 +99,4 @@ Never: gore.
 - **A list of features copied from another game.** Say what you love about it and why; the
   game takes the feeling, not the content.
 - **Promises the size cannot keep.** An aaa game takes days; start with jam or indie to learn
-  the flow ([USAGE.md](USAGE.md#10-mistakes-to-avoid)).
+  the flow ([USAGE.md](USAGE.md#11-mistakes-to-avoid)).

@@ -13,7 +13,7 @@ say() { printf 'github-settings: %s\n' "$*" >&2; }
 
 say "merge options, features and description"
 gh api -X PATCH "repos/$REPO" --silent \
-    -f description="ForjIA: skills and tools so anyone can make games with any AI agent, from idea to release. Godot, Unity, Unreal, O3DE, CRYENGINE, Blender and open-source content tools." \
+    -f description="Forge your own video game with the AI agent you already use. Skills and tools to design, build, test and publish it: three.js prototypes, finished games in Godot, Unity or Unreal Engine." \
     -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
     -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=COMMIT_MESSAGES \
     -F delete_branch_on_merge=true -F allow_auto_merge=true -F allow_update_branch=true \
@@ -23,7 +23,8 @@ gh api -X PATCH "repos/$REPO" --silent \
 say "topics"
 gh api -X PUT "repos/$REPO/topics" --silent --input - <<'JSON'
 {"names": ["gamedev", "game-development", "agent-skills", "ai-agents", "mcp", "llm", "godot",
-           "unity", "unreal-engine", "o3de", "blender", "claude-code"]}
+           "unity", "unreal-engine", "threejs", "o3de", "blender", "claude-code", "codex",
+           "gemini-cli", "opencode", "game-design"]}
 JSON
 
 say "security: Dependabot alerts and fixes, private reporting, secret scanning, CodeQL"

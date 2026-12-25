@@ -1,7 +1,7 @@
 # Architecture
 
 ForjIA lets a person with no knowledge of game tools build a game with any AI agent,
-from a game-jam prototype to a AAA production run by milestones. How to use it, with examples:
+from a game-jam prototype to a AAA production run by milestones. How to use it:
 [USAGE.md](USAGE.md). It has three parts:
 
 1. **Skills** (`skills/`): Agent Skills (`SKILL.md` folders) that hold the knowledge and the
@@ -27,7 +27,7 @@ gamedev-router (guided mode, request by request)
    ├─► method      (how work is organised: sheet, PRs, audits, CI, code quality)
    ├─► production  (scope tier, milestones, asset plan, release)
    ├─► craft       (design, levels, story, characters, animation, audio, UX, ...)
-   ├─► tools       (headless: Blender, Material Maker, Inkscape, ImageMagick, Tiled, audio tools)
+   ├─► tools       (headless: Blender, Bob, Material Maker, Inkscape, ImageMagick, Tiled, audio tools)
    ├─► bridges     (tool → engine: export, import, packing, build)
    └─► engines     (engine-godot, engine-unity, engine-unreal, engine-o3de, engine-cryengine,
                     engine-threejs + engine-specific coding skills such as godot-gdscript,
@@ -126,11 +126,11 @@ before acting. The schema is [`schemas/game.schema.json`](../schemas/game.schema
 
 ```yaml
 game:
-  name: lantern-keeper
-  pitch: A lighthouse keeper defends the coast from storms that carry memories.
+  name: <game-name>
+  pitch: <one sentence>
   dims: 3d                 # 2d | 2.5d | 3d
-  genre: action-adventure
-  art_style: stylized-low-poly
+  genre: <genre>
+  art_style: <the look, in the person's words>
   scope: indie             # jam | indie | aa | aaa
   targets: [windows, linux]
   multiplayer: none        # none | local | online
@@ -158,7 +158,7 @@ budgets:
   build_size_mb: 2000
 milestone: prototype       # concept | prototype | vertical-slice | alpha | beta | release
 collaboration:
-  mode: oneshot            # oneshot (default for new games) | guided
+  mode: oneshot            # oneshot (default for new games) | phased | guided
 ```
 
 ## Scope tiers

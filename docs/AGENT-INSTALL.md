@@ -123,11 +123,11 @@ End with one short message:
 3. Only the steps that need the person:
    - **Restart the agent** (close and open it, or start a new session) so it loads the skills and
      the `forjia` MCP server.
-   - **Unreal Engine**, only for large 3D games: an Epic Games account, the EULA and Unreal
+   - **Unreal Engine**, only if they want it: an Epic Games account, the EULA and Unreal
      Engine 5 installed.
    - **Unity**, only if they want it: a Unity Hub sign-in, a licence and an editor.
    - **Optional, more free sounds:** a free Freesound key set as `FREESOUND_API_KEY` in the
      terminal before opening the agent. Never in the chat or a file.
-4. How to start: open the agent in an empty folder and say what they want, for example "I want
-   to make a small 3D game about a lighthouse keeper". The full guide is
+4. How to start: open the agent in an empty folder and say what they want, like "I want
+   to make a small game about ...". The full guide is
    [USAGE.md](USAGE.md).
