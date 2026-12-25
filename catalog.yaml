@@ -79,6 +79,10 @@ skills:
     layer: tools
     source: forjia
     review: forjia
+  bob-modeling:
+    layer: tools
+    source: forjia
+    review: forjia
   build-and-ship:
     layer: bridges
     source: forjia

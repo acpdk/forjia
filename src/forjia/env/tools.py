@@ -39,8 +39,18 @@ def _glob_newest(patterns: tuple[str, ...]) -> str | None:
 def locate(name: str) -> str | None:
     """Path of a known tool: FORJIA_<NAME> override, then PATH, then install folders."""
     tool = BY_NAME[name]
-    return (env_override(name) or which(*tool.executables)
-            or _glob_newest(tool.globs.get(os_name(), ())))
+    found = env_override(name) or which(*tool.executables)
+    if found and _is_the_tool(tool, found):
+        return found
+    return _glob_newest(tool.globs.get(os_name(), ()))
+
+
+def _is_the_tool(tool: KnownTool, path: str) -> bool:
+    """False for another program that has the same name (only checked for tools with a marker)."""
+    if not tool.marker or tool.version_args is None:
+        return True
+    output = run([path, *tool.version_args], timeout=VERSION_TIMEOUT_S).output
+    return tool.marker in output.lower()
 
 
 def require(name: str, purpose: str = "") -> str:

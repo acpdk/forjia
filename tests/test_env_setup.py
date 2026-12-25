@@ -27,9 +27,14 @@ def test_tools_yaml_is_consistent():
         for os_name, options in (entry.get("install") or {}).items():
             assert os_name in ("windows", "macos", "linux"), name
             assert options == "manual" or all(
-                isinstance(c, list) for m, c in options.items() if m not in ("archive", "github"))
+                isinstance(c, list) for m, c in options.items() if m not in plan_module.DOWNLOADS)
             if isinstance(options, dict) and "archive" in options:
                 assert options["archive"].startswith("https://"), name
+            if isinstance(options, dict) and "binary" in options:
+                for arch, source in options["binary"].items():
+                    assert arch in ("x64", "arm64"), name
+                    assert source["url"].startswith("https://"), name
+                    assert len(source["sha256"]) == 64, name
             if isinstance(options, dict) and "github" in options:
                 assert {"repo", "asset"} <= set(options["github"]), name
         for plugin in entry.get("plugins", []):

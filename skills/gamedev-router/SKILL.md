@@ -150,7 +150,7 @@ bot run stands in for the person.
 | Game text | tutorial text, item descriptions, quest journal, menu wording, achievements, loading tips | `game-text` |
 | Writing quality | "is the writing good?", flat dialogue, characters sound alike, players skip the story | `narrative-review` |
 | Characters | look, silhouette, cast, shape language | `character-design` |
-| 3D models | model, mesh, low poly, LOD | `character-modeling`, `blender-modeling` |
+| 3D models | model, mesh, low poly, LOD | `model-sourcing` (Blender or Bob), then `character-modeling`, `blender-modeling` or `bob-modeling` |
 | Rig and animate | skeleton, walk cycle, attack animation | `blender-rigging-anim`, `animation` |
 | Runtime animation | foot IK on slopes, look-at, hand on a ledge, ragdoll, hit reactions, springs, tails, motion matching | `inverse-kinematics`, `ragdoll-physics`, `procedural-animation`, `motion-matching` |
 | UV and bake | UVs, normal map, AO | `blender-uv-bake` |

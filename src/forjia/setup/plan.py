@@ -7,7 +7,7 @@ from pathlib import Path
 from forjia import yamlio
 from forjia.env.browser import find_chromium
 from forjia.env.known_tools import BY_NAME
-from forjia.env.system import os_name
+from forjia.env.system import arch, os_name
 from forjia.env.tools import locate, package_managers
 from forjia.envelope import BadInput, Envelope, ok
 from forjia.locations import data_path, find_project
@@ -21,7 +21,7 @@ ENGINE_TOOLS = {"godot": "godot", "unity": "unity-hub", "unreal": "unreal", "o3d
                 "cryengine": "cryengine"}
 TEMPLATE_ENGINES = ("godot", "unity", "unreal", "o3de", "threejs")
 BASE_TOOLS = ("git", "git-lfs")
-DOWNLOADS = ("archive", "github")  # unpacked into ~/.forjia/tools/<tool>/ by forjia itself
+DOWNLOADS = ("archive", "github", "binary")  # put in ~/.forjia/tools/<tool>/ by forjia itself
 
 
 def tools_data() -> dict:
@@ -43,7 +43,10 @@ def wanted_tools(game: dict, extra: list[str]) -> list[str]:
 
 def _install_action(name: str, entry: dict, managers: list[str], user_level: set) -> dict:
     by_os = (entry.get("install") or {}).get(os_name(), "manual")
-    options = by_os if isinstance(by_os, dict) else {}
+    options = dict(by_os) if isinstance(by_os, dict) else {}
+    if "binary" in options:  # one program per processor; none for this one means by hand
+        options["binary"] = options["binary"].get(arch())
+        options = {k: v for k, v in options.items() if v}
     manager = next((m for m in managers if m in options), None)
     if manager is None and options.keys() & DOWNLOADS:
         kind = next(k for k in DOWNLOADS if k in options)

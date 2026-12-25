@@ -2,12 +2,13 @@
 name: model-sourcing
 description: >
   Gives every character, creature and key object of a 3D game a real model, never an engine
-  capsule or cube: a model map (docs/model-map.json), one source order (CC0 bank, Blender, own
-  generators, primitive only as a placeholder), generators that write people with real anatomy,
-  animals with fur or scales, vehicles, buildings and props as .glb, a preview renderer and a
-  checker. Use for "the game uses boxes and capsules", "the characters look bad", "real models",
-  "3D characters", no Blender, placeholders or a 3D one-shot run. Not for modelling craft in
-  Blender (use blender-modeling or character-modeling) or engine import (use blender-to-engine).
+  capsule or cube: a model map (docs/model-map.json), one source order (CC0 bank, Blender or Bob,
+  own generators, primitive only as a placeholder), generators that write people with real
+  anatomy, animals with fur or scales, vehicles, buildings and props as .glb, a preview renderer
+  and a checker. Use for "the game uses boxes and capsules", "the characters look bad", "real
+  models", "3D characters", no Blender, placeholders or a 3D one-shot run. Decides Blender or Bob.
+  Not for modelling craft (use blender-modeling, bob-modeling or character-modeling) or engine
+  import (use blender-to-engine).
 ---
 
 # Model sourcing
@@ -27,7 +28,7 @@ key object from an engine primitive.
 - A one-shot run reaches the `model-map`, `characters`, `environment-art`, `integration` or
   `final-review` task of a 3D plan.
 
-**Not this skill:** how to model well in Blender (`blender-modeling`, `character-modeling`),
+**Not this skill:** how to model well (`blender-modeling`, `bob-modeling`, `character-modeling`),
 rigs and clips in Blender (`blender-rigging-anim`), finding textures and sounds (`free-assets`),
 import presets and collision (`blender-to-engine`), 2D sprites (`art-2d`).
 
@@ -36,7 +37,7 @@ import presets and collision (`blender-to-engine`), 2D sprites (`art-2d`).
 - `docs/assets.csv` (`asset-production-plan`): what the game needs.
 - `docs/style-bible.md` (`game-soul`): Palette and the art Cohesion rows; `docs/art-direction.md`.
 - `.forjia/brief.json` `allowed` (`install_tools`, `network`) and `forjia env detect`: whether a
-  bank can be reached and whether Blender is there.
+  bank can be reached and whether Blender and Bob are there.
 - `.forjia/decisions.json`. Decide yourself: file layout, generator options, triangle counts
   inside the budgets.
 
@@ -75,7 +76,11 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    2. **Blender script** (`blender`): one generator per asset (`blender-modeling` step 4;
       characters with `character-modeling` and `blender-rigging-anim`), run with
       `forjia blender run`, exported with `forjia export`.
-   3. **Generators** (`generated`), with nothing installed. A missing Blender or network is never a
+      **Or a Bob script** (`bob`): one `.pipe` per asset, built with `forjia bob build`
+      (`bob-modeling`). Blender for textures, baking, existing models, own clips and
+      open surfaces (leaves, cloth); Bob for exact solids, kit parts, sizes of one part and
+      simple plain-colour characters: [Blender or Bob](references/blender-or-bob.md).
+   3. **Generators** (`generated`), with nothing installed. A missing Blender, Bob or network is never a
       reason to keep a primitive.
       - **A realistic person or a two-legged creature** (two arms, a face):
         `python scripts/human_model.py recipe adult --out art-source/<id>/<id>.json`, change
@@ -127,7 +132,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Item | Default | Source |
 |---|---|---|
-| Source order | CC0 bank, Blender script, make_model.py or model_kit.py, primitive placeholder | ForjIA rule: reuse a free model before making one, unless the person asks for it made |
+| Source order | CC0 bank, Blender or Bob script, make_model.py or model_kit.py, primitive placeholder | ForjIA rule: reuse a free model before making one, unless the person asks for it made |
 | Model format | `.glb` (glTF 2.0), Y up, metres, front +Z, origin at the feet | Khronos glTF 2.0 specification |
 | Fewest triangles | player and characters 200, creatures 150, objects 12 | common practice |
 | Shape tolerance | 4 % of the extent, before a mesh counts as a box, sphere, cylinder, capsule or cone | common practice |
@@ -144,7 +149,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | Scope | What changes |
 |---|---|
 | jam | A CC0 base for every model that has one; the generators for the rest. |
-| indie | CC0 bases for props and for characters that fit the bible; Blender scripts, else the generators, for what has no base or the person wants made. |
+| indie | CC0 bases for props and for characters that fit the bible; Blender or Bob scripts, else the generators, for what has no base or the person wants made. |
 | aa | Every character from Blender (`character-modeling`); the generators only for props and as a stand-in that a later task replaces. |
 | aaa | Every hero model original; CC0 only for background props; the checker in CI on every asset change. |
 
@@ -197,6 +202,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
   browser. Run after every build at step 2.3, and on downloaded CC0 models.
 - [people and creatures](references/people-and-creatures.md): the person's spec, the creatures,
   what to set in each engine. Read before using either script.
+- [Blender or Bob](references/blender-or-bob.md): which of the two per asset, and what to do with
+  one or none installed. Read at step 2 before the first script.
 - [model kit spec](references/model-kit-spec.md): shapes, colours, joints, clips, and the checks
   before a model is done. Read before writing or changing a spec.
 - [model map format](assets/model-map-format.md): every field with an example. Read at step 1.

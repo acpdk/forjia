@@ -85,11 +85,11 @@ style). A 2D game starts with one composed scene that proves its style (`art-2d`
 `free-assets` before making any asset from scratch, characters included, and reuse a CC0 one
 that fits after rework; make it original only when the brief or the person asks for that, or no
 source has one, and record what was searched. In a 3D game, every model in
-`docs/model-map.json` comes from the first source that works: a CC0 bank, a Blender generator
-script, then the generators of `model-sourcing`, which need no tool: `human_model.py` and
+`docs/model-map.json` comes from the first source that works: a CC0 bank, a Blender or Bob
+script (`model-sourcing` says which), then the generators of `model-sourcing`, which need no tool: `human_model.py` and
 `creature_model.py` for anything alive, `model_kit.py` and `make_model.py` for weapons, vehicles and buildings (look at each with
 `model_preview.py`); an engine capsule, cube or sphere is never a character or a key object,
-and a missing Blender or network is never a reason to keep one. Prove it with
+and a missing Blender, Bob or network is never a reason to keep one. Prove it with
 `check_model_map.py files --final`. Characters, scenery, props, effects
 and UI share the bible's palette, shape language, line weight and detail density: a free asset
 is recoloured and reworked to those rules (one pack per asset family), and an asset that would

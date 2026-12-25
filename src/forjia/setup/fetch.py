@@ -6,6 +6,7 @@ Downloads use the standard library (urllib honours HTTPS_PROXY). Archives are zi
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import re
@@ -65,7 +66,9 @@ def latest_asset(repo: str, pattern: str, opener: Opener = http_get) -> str:
 
 def install_tool(tool: str, source: dict | str, opener: Opener = http_get,
                  home: Path = TOOLS_HOME) -> Path:
-    """Unpack an `archive` URL or a `github` release asset into home/<tool>/."""
+    """Put an `archive` URL, a `github` release asset or a pinned `binary` into home/<tool>/."""
+    if isinstance(source, dict) and "sha256" in source:
+        return install_binary(tool, source, opener, home)
     url = source if isinstance(source, str) else latest_asset(source["repo"], source["asset"],
                                                                opener)
     target = home / tool
@@ -75,6 +78,20 @@ def install_tool(tool: str, source: dict | str, opener: Opener = http_get,
     for path in target.rglob("*"):
         if path.is_file() and os_name() != "windows" and not path.suffix:
             path.chmod(path.stat().st_mode | 0o111)  # unpacked binaries lose their mode in zips
+    return target
+
+
+def install_binary(tool: str, source: dict, opener: Opener = http_get,
+                   home: Path = TOOLS_HOME) -> Path:
+    """Save one program as home/<tool>/<tool>[.exe], only when its SHA-256 is the pinned one."""
+    data = opener(source["url"])
+    if hashlib.sha256(data).hexdigest() != source["sha256"]:
+        raise ValueError(f"{source['url']} does not match its pinned SHA-256; nothing installed")
+    target = home / tool
+    target.mkdir(parents=True, exist_ok=True)
+    program = target / (f"{tool}.exe" if source["url"].endswith(".exe") else tool)
+    program.write_bytes(data)
+    program.chmod(program.stat().st_mode | 0o111)
     return target
 
 
