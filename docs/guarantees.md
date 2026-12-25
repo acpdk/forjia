@@ -1154,4 +1154,6 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_threejs_measure.py::test_the_browser_keeps_the_frame_limit_of_the_persons_screen
 - Test: tests/test_threejs_measure.py::test_a_software_renderer_is_refused_before_the_game_opens
 - Test: tests/test_threejs_measure.py::test_the_runtime_keeps_one_time_per_frame_only_when_asked
-- Not tested: a real graphics card, Windows and macOS (D87)
+- Test: tests/test_threejs_measure.py::test_a_moment_of_a_slow_card_does_not_move_its_time
+- Test: tests/test_threejs_measure.py::test_missing_times_of_the_card_are_said
+- Not tested: in CI, a real graphics card; Windows and macOS (D87)

@@ -14,6 +14,7 @@ import re
 import shutil
 import time
 from pathlib import Path
+from statistics import median
 
 from forjia.engines.base import EngineBackend, log_issues
 from forjia.engines.threejs import packaging
@@ -33,6 +34,7 @@ INSTALL_TIMEOUT_S = 900
 BUILD_TIMEOUT_S = 600
 RUN_GRACE_S = 90
 MAX_MEASURE_S = 60  # the measured card also draws the person's desktop
+GPU_SHARE = 0.9  # a card that answers for fewer frames than this gets a warning
 FPS_MARGIN = 0.97  # a screen of 60 Hz gives 59.9
 TEST_TIMEOUT_S = 900
 VITE = ("node_modules", "vite", "bin", "vite.js")
@@ -298,6 +300,9 @@ class ThreejsBackend(EngineBackend):
         if frames and found["gpu_ms"] is None:
             warnings.append("The browser gave no graphics card times; only frame and CPU times "
                             "were measured.")
+        elif frames and found["gpu_frames"] < len(frames) * GPU_SHARE:
+            warnings.append(f"The graphics card answered for {found['gpu_frames']} of "
+                            f"{len(frames)} frames: compare gpu_ms with care.")
         return checked(problems, f"{found.get('fps')} frames a second on {found['gpu']}.",
                        f"The measure reported {len(problems)} problem(s).",
                        {**envelope.data, **found}, warnings)
@@ -535,21 +540,24 @@ class ThreejsBackend(EngineBackend):
 
 def _frame_report(payload: dict) -> dict:
     """What the frame times of a measure come to, in milliseconds."""
-    def mean(key: str) -> float | None:
+    def middle(key: str) -> float | None:
+        """The median: a card that slows down to save power for a moment does not move it."""
         values = payload.get(key) or []
         # A browser that gives no graphics card times answers 0 every time.
-        return round(sum(values) / len(values), 2) if any(values) else None
+        return round(median(values), 2) if any(values) else None
 
-    frames = sorted(payload.get("frame_ms") or [])
-    report = {"fps": None, "frame_ms": mean("frame_ms"), "frame_ms_p95": None,
-              "frame_ms_p99": None, "cpu_ms": mean("cpu_ms"), "gpu_ms": mean("gpu_ms"),
-              "compute_ms": mean("compute_ms"), "draw_calls": payload.get("draw_calls"),
-              "triangles": payload.get("triangles"), "frames_measured": len(frames)}
-    if frames:
-        report["fps"] = round(1000 * len(frames) / sum(frames), 1)
-        for share in (95, 99):
-            report[f"frame_ms_p{share}"] = round(frames[-(-len(frames) * share // 100) - 1], 2)
-    return report
+    def high(values: list[float], share: int) -> float | None:
+        ordered = sorted(values)
+        return round(ordered[-(-len(ordered) * share // 100) - 1], 2) if any(values) else None
+
+    frames, card = payload.get("frame_ms") or [], payload.get("gpu_ms") or []
+    return {"fps": round(1000 * len(frames) / sum(frames), 1) if frames else None,
+            "frame_ms": middle("frame_ms"), "frame_ms_p95": high(frames, 95),
+            "frame_ms_p99": high(frames, 99), "cpu_ms": middle("cpu_ms"),
+            "gpu_ms": middle("gpu_ms"), "gpu_ms_p95": high(card, 95),
+            "gpu_frames": len(card) if any(card) else 0, "compute_ms": middle("compute_ms"), "draw_calls": payload.get("draw_calls"),
+            "triangles": payload.get("triangles"),
+            "frames_measured": len(frames)}
 
 
 def write_template(target: Path, name: str, three: str, kind: str = "3d") -> None:

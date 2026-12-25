@@ -193,9 +193,9 @@ real graphics card, waits 6 s for shaders and textures, and keeps the time of ev
 | In `data` | Meaning |
 |---|---|
 | `gpu`, `backend` | The card and the API that drew the game. A number without them compares with nothing |
-| `fps`, `frame_ms`, `frame_ms_p95`, `frame_ms_p99` | Frames drawn. Vsync and `maxFps` stay on, so a light game shows 60 and not its headroom |
-| `gpu_ms`, `compute_ms` | Mean time of the card per frame: this is the headroom. Empty with `renderer: 'webgl'` and in a browser that does not give it |
-| `cpu_ms` | Mean time of scripts, physics and draw submission per frame |
+| `fps`, `frame_ms`, `frame_ms_p95`, `frame_ms_p99` | Frames drawn (`frame_ms` is the median). Vsync and `maxFps` stay on, so a light game shows 60 and not its headroom |
+| `gpu_ms`, `gpu_ms_p95`, `compute_ms` | Time of the card per frame, the median and the slow end: this is the headroom. `gpu_frames` says for how many frames the card answered, and few of them give a warning. A light scene lets the card slow down to save power, so its small differences mean little. Empty with `renderer: 'webgl'` and in a browser that does not give it |
+| `cpu_ms` | Median time of scripts, physics and draw submission per frame |
 | `draw_calls`, `triangles` | Last frame; empty with `renderer: 'webgl'` |
 
 - It fails under 97 % of `--target` (common practice), on any browser problem, and when the browser

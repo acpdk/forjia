@@ -1,6 +1,6 @@
 """`forjia engine measure`: frame times of a three.js game on the real graphics card.
 
-The browser is replaced here. The real one was run by hand, on a software renderer (debt D87).
+The browser is replaced here. The real one was run by hand (debt D87).
 """
 
 import json
@@ -52,7 +52,7 @@ def measure(game, forjia, monkeypatch):
 
 def played(frame_ms, **more):
     return {"scene": "main", "gpu": "a card", "backend": "webgpu", "problems": [],
-            "frame_ms": frame_ms, "cpu_ms": [2, 4], "gpu_ms": [5, 7], **more}
+            "frame_ms": frame_ms, "cpu_ms": [2, 4], "gpu_ms": [6] * len(frame_ms), **more}
 
 
 def test_a_measure_reports_the_card_and_the_times_of_its_frames(measure, tmp_path):
@@ -81,6 +81,17 @@ def test_a_measure_without_graphics_card_times_says_so(measure):
     code, envelope, _ = measure(played([16.7] * 40, gpu_ms=[0, 0]))
     assert code == EXIT_OK and envelope["data"]["gpu_ms"] is None
     assert "no graphics card times" in envelope["warnings"][0]
+
+
+def test_a_moment_of_a_slow_card_does_not_move_its_time(measure):
+    _, envelope, _ = measure(played([16.7] * 40, gpu_ms=[1.2] * 36 + [5.6] * 4))
+    data = envelope["data"]
+    assert (data["gpu_ms"], data["gpu_ms_p95"], envelope["warnings"]) == (1.2, 5.6, [])
+
+
+def test_missing_times_of_the_card_are_said(measure):
+    code, envelope, _ = measure(played([16.7] * 40, gpu_ms=[1] * 23))
+    assert code == EXIT_OK and "23 of 40 frames" in envelope["warnings"][0]
 
 
 def test_a_measure_that_drew_nothing_is_never_a_pass(measure):
