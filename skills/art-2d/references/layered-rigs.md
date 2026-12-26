@@ -32,7 +32,7 @@ cd <tools>/rigby2d && npm install
 npx rigby --help
 ```
 
-Without Node, the file `rigby_file.py` in the `rigby2d` skill of that repository packs, unpacks and
+Without Node, the file `rigby_file.py` among the scripts of its `rigby2d` skill packs, unpacks and
 checks the project files; it does not rig.
 
 ## The picture
@@ -56,7 +56,7 @@ commands in the tools reference).
 
 | Step | Command |
 |---|---|
-| Layers to a project | `python <rigby2d skill>/rigby_file.py layers <layers> hero.rigby`, or `npx rigby import-psd` for a PSD |
+| Layers to a project | `python <rigby2d skill scripts>/rigby_file.py layers <layers> hero.rigby`, or `npx rigby import-psd` for a PSD |
 | See what it recognised | `npx rigby autorig hero.rigby --dry-run`; correct a part with `--role`, a side with `--side`, the view with `--facing` |
 | Make the rig | `npx rigby autorig hero.rigby --out hero-rig.rigby` |
 | Animate | `npx rigby call batch_edit --args-file edits.json`, or a Python script with `npx rigby run`; `npx rigby call <tool> --help` gives the arguments |
