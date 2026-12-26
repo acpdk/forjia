@@ -55,7 +55,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 1. **Pick the source per sound**: ask the sound-character, pickups and source cards. The sound
    world and the order of sources come from `audio_route.py` (`audio-sourcing`), recorded in
    `docs/audio-direction.md`; details in [sources and tools](references/sources-and-tools.md):
-   - chip: `python skills/audio-sfx/scripts/sfx_synth.py PRESET --out audio/source/<category>`;
+   - chip: `python skills/audio-sfx/scripts/sfx_synth.py PRESET --out audio/source/<category>`,
+     then shape the sound to the game: save a printed `spec`, change it, build it with `--spec`;
    - retro, designed, and anything a recording does not give: the sound kit. `python
      skills/audio-sfx/scripts/sfx_kit.py list`, copy the recipe of the nearest physical event with `recipe NAME --out
      art-source/audio/sfx/<thing>.json`, change its layers to the game's own sound with [the kit
@@ -159,7 +160,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
   `--distance`, `--space`, `--seed`.
 - `scripts/sfx_room.py`: the echo of a room of a given size and surface, as one WAV (`list`, `make`).
 - [kit spec](references/sfx-kit-spec.md): read before writing or changing a kit spec.
-- `scripts/sfx_synth.py`: seeded sfxr-style presets to WAV; `--list`, `--variations`, `--seed`.
+- `scripts/sfx_synth.py`: seeded sfxr-style presets and own specs to WAV; `--list`, `--spec`,
+  `--mutate`, `--variations`, `--seed`.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
