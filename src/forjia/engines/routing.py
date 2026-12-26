@@ -1,4 +1,4 @@
-"""Route contract operations to an engine's official MCP server when game.yaml asks for it.
+"""Route contract operations to an engine's MCP server when game.yaml asks for it.
 
 forjia does not implement an MCP client: it tells the agent which server to use and what to ask.
 Tool names differ between server versions, so the agent lists the server's tools and picks the
@@ -11,7 +11,7 @@ from forjia.envelope import Envelope, ok
 
 MCP_SERVERS = {
     "unity": {
-        "server": "Unity MCP (com.unity.ai.assistant)",
+        "server": "Unity MCP (com.unity.ai.assistant) or MCP for Unity (com.coplaydev.unity-mcp)",
         "operations": ("asset.import", "scene.create", "scene.add", "script.add", "capture",
                        "logs"),
     },
@@ -35,7 +35,7 @@ def mcp_route(engine: str, op: str, params: dict) -> Envelope | None:
     entry = MCP_SERVERS.get(engine)
     if not entry or op not in entry["operations"]:
         return None
-    return ok(f"Route {op} to the official MCP server: {entry['server']}.",
+    return ok(f"Route {op} to the engine's MCP server: {entry['server']}.",
               {"access": "mcp", "route": "mcp", "engine": engine, "operation": op,
                "server": entry["server"], "intent": INTENTS[op], "params": params,
                "tool": None},
