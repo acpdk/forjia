@@ -7,6 +7,7 @@ Severity: critical (breaks a guarantee or pillar), high, medium, low.
 |---|---|---|---|---|
 | D2 | No test covers the Unity, Unreal and O3DE engine operations against a real editor. The maintainer has used Unity and Unreal and reports that they work on a par with Godot (2026-12-25), but there is no report operation by operation; O3DE has never run | No editor licences or GPUs in CI; `scripts/real_engines.py` runs the operations on a person's computer and writes that report (docs/REAL-ENGINE-TESTS.md) | medium | 0.2 |
 | D3 | `scene.create`, `scene.add`, `input.map` and `capture` are manual steps for Unity, Unreal and O3DE | Needs editor scripts (`-executeMethod`, Editor Python) run through the CLI | medium | 0.3 |
+| D90 | EngineWire, the community server `engine-unreal` offers for Unreal 5.0 to 5.8, was not run: its install steps, port, token and tools were read in its documentation (0.6.0). Its authors test it on Linux only | It needs an Unreal editor | medium | first real use |
 | D4 | Agent skill and MCP config paths for Antigravity, Cursor and VS Code Copilot are unverified | Vendor documentation is incomplete; `forjia install` warns when it uses them | medium | 0.2 |
 | D5 | No mutation testing, fuzzing or chaos runs | The toolkit parses project files, glTF, PNG, WAV and TOML from the user's disk | medium | 0.3 |
 | D6 | Skills hold facts marked "(unverified)" or "common practice" | Some vendor pages could not be loaded while writing; each is labelled where it appears | low | continuous |

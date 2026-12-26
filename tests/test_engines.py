@@ -14,6 +14,11 @@ def test_mcp_route_for_unity_scene_ops():
     assert mcp_route("godot", "scene.add", {}) is None
 
 
+def test_mcp_route_for_unreal_names_the_server_for_engines_before_5_9():
+    server = mcp_route("unreal", "scene.add", {}).data["server"]
+    assert "built in from 5.9" in server and "EngineWire" in server
+
+
 def test_game_yaml_access_routes_to_mcp(tmp_path, forjia, monkeypatch):
     (tmp_path / "game.yaml").write_text("engine:\n  name: unreal\n  access: [mcp, cli]\n")
     monkeypatch.chdir(tmp_path)

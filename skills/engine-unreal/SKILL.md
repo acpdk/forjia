@@ -48,7 +48,7 @@ bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| Let the AI work inside your open Unreal editor (built-in MCP, experimental)? | No: Python scripts through UnrealEditor-Cmd with the editor closed (recommended: no window, runs alone and in CI) / yes, enable the All Toolsets plugin so levels and Blueprints change live while you watch | At step 3 in guided mode; one-shot runs never ask and use the headless route |
+| Let the AI work inside your open Unreal editor (MCP, experimental)? | No: Python scripts through UnrealEditor-Cmd with the editor closed (recommended: no window, runs alone and in CI) / yes, levels and Blueprints change live (5.9: All Toolsets plugin; before: EngineWire, community) | At step 3 in guided mode; one-shot runs never ask and use the headless route |
 | Your computer is below what Unreal needs for comfortable editing: what now? | Keep Unreal and accept a slower editor (recommended when the project already exists) / switch engine with `gamedev-start` / move the project to a stronger computer | At step 1 when the host is below 32 GB RAM or 8 GB VRAM |
 
 ## Workflow
@@ -74,7 +74,8 @@ bot run stands in for the person.
    LFS, `lockable` `.uasset`/`.umap`, One File Per Actor for shared levels.
 3. **Connect MCP** only in guided mode, when the editor is open and the editor-link card said yes (see
    [setup](references/setup.md)): enable the All
-   Toolsets plugin; the server listens on `http://127.0.0.1:8000/mcp`.
+   Toolsets plugin; the server listens on `http://127.0.0.1:8000/mcp`. Before 5.9:
+   EngineWire (same reference).
 4. **Lock before editing** a shared asset: `git lfs lock Content/Maps/Level01.umap`.
 5. **Import** through Interchange (MCP or the Python commandlet); never copy `.uasset` files
    between projects by hand (use Migrate in the editor).

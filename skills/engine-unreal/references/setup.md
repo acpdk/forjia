@@ -1,7 +1,7 @@
 # Unreal Engine 5: install, plugins, MCP and settings for AI work
 
-Contents: install · plugins · Unreal MCP · client configuration · MCP security · project settings ·
-CI machine · checks
+Contents: install · plugins · Unreal MCP · client configuration · EngineWire (5.0 to 5.8) ·
+MCP security · project settings · CI machine · checks
 
 ## Install
 
@@ -58,7 +58,34 @@ ModelContextProtocol.GenerateClientConfig ClaudeCode
 
 Clients that only speak stdio need a local stdio-to-HTTP bridge; keep it on the same machine.
 
+## EngineWire (5.0 to 5.8)
+
+The built-in server starts at 5.9. For a project that stays on an older engine, EngineWire (MIT, by
+the community, not by Epic) gives the same access. Its authors test 5.0 to 5.8 on Linux only, and
+its Beta releases move fast: take the stable release (0.6.0 on 2026-12-26). On 5.9 use Epic's, and do not
+upgrade a project only to get a server.
+
+1. Install it from Fab (Install to Engine, nothing to compile), or unpack the release zip in
+   `Plugins/EngineWire` of a project with C++ modules and build it.
+2. Enable the plugin, restart the editor, and tick Project Settings > EngineWire > Enable Native
+   MCP Server.
+3. Connect the client in one of two ways:
+   - stdio, needs Node.js; it finds the port and the token by itself: command `npx`, arguments
+     `-y unreal-engine-mcp-server@0.6.0`, environment `UE_PROJECT_PATH` with the project folder;
+   - HTTP: `http://127.0.0.1:3000/mcp` with the header `X-MCP-Capability-Token`, whose value is in
+     `Saved/MCP/capability-token`.
+4. `npx unreal-engine-mcp-server@beta doctor` checks the token, the editor and the versions.
+
+The token gives control of the editor. Keep `Saved/` out of Git, and never put the value in a
+committed client file, a log or a message. Leave Remote Access off and token authentication on.
+
+It shows a few tools and finds the rest by search: search for `data.intent`, `describe` the
+capability, then execute it. Deletes, moves and renames ask for consent; show the person what will
+change before giving it, and never answer it on your own in guided mode.
+
 ## MCP security
+
+These points are about Epic's server; EngineWire's are in its section.
 
 - The server has no authentication layer: any local process, or a browser page from an allowed
   origin, can call it.
