@@ -181,3 +181,8 @@ def test_a_godot_build_is_judged_by_its_own_artifact(tmp_path, monkeypatch, code
     monkeypatch.setattr(runtime, "run_godot", export)
     monkeypatch.setattr(GodotBackend, "require_binary", lambda *_a: "godot")
     assert GodotBackend(tmp_path).op_build({"preset": "Linux"}).ok is passes
+
+
+def test_mcp_route_for_unreal_names_the_server_for_engines_before_5_9():
+    server = mcp_route("unreal", "scene.add", {}).data["server"]
+    assert "built in from 5.9" in server and "EngineWire" in server

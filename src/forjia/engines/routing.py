@@ -16,7 +16,8 @@ MCP_SERVERS = {
                        "logs"),
     },
     "unreal": {
-        "server": "Unreal Engine MCP (built in from 5.9, with the All Toolsets plugin enabled)",
+        "server": "Unreal Engine MCP (built in from 5.9, with the All Toolsets plugin enabled) "
+                  "or EngineWire (community, 5.0 to 5.8)",
         "operations": ("asset.import", "scene.create", "scene.add", "script.add", "capture",
                        "logs"),
     },
