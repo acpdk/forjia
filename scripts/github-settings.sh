@@ -13,7 +13,7 @@ say() { printf 'github-settings: %s\n' "$*" >&2; }
 
 say "merge options, features and description"
 gh api -X PATCH "repos/$REPO" --silent \
-    -f description="Forge your own video game with the AI agent you already use. Skills and tools to design, build, test and publish it: three.js prototypes, finished games in Godot, Unity or Unreal Engine." \
+    -f description="Forge your own video game with the AI agent you already use. It guides you from start to finish, from the idea to the store: skills and tools to design, build, test and publish it in three.js, Godot, Unity or Unreal Engine." \
     -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
     -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=COMMIT_MESSAGES \
     -F delete_branch_on_merge=true -F allow_auto_merge=true -F allow_update_branch=true \
