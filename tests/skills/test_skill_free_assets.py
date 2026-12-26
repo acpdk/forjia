@@ -204,3 +204,85 @@ def test_ledger_rows_pass_the_asset_list_check(tmp_path, capsys):
                           capture_output=True, text=True)
     assert done.returncode == 0, done.stdout + done.stderr
     assert module.LEDGER_TYPE["sound"] == "sfx"
+
+
+KAYKIT = "https://raw.githubusercontent.com/KayKit-Game-Assets/"
+
+
+def test_kaykit_get_saves_the_model_with_its_buffer_and_texture(tmp_path, capsys):
+    module = load()
+    opener = opener_for({})
+    assert module.main(["search", "kaykit", "armchair"], opener) == 0
+    hits = json.loads(capsys.readouterr().out)["data"]["results"]
+    assert opener.calls == []  # the index is in the skill
+    model = next(h["id"] for h in hits if h["name"] == "armchair")
+    gltf = {"buffers": [{"uri": "armchair.bin"}], "images": [{"uri": "colours.png"}]}
+
+    def live(url: str) -> bytes:
+        assert url.startswith(KAYKIT)
+        return json.dumps(gltf).encode() if url.endswith(".gltf") else b"data"
+    ledger = tmp_path / "assets.csv"
+    assert module.main(["get", "kaykit", model, "--out", str(tmp_path / "art"),
+                        "--ledger", str(ledger)], live) == 0
+    folder = next((tmp_path / "art").iterdir())
+    assert sorted(p.name for p in folder.iterdir()) == ["armchair.bin", "armchair.gltf",
+                                                        "colours.png"]
+    row = next(csv.DictReader(ledger.open(encoding="utf-8")))
+    assert (row["type"], row["licence"], row["author"]) == ("mesh", "CC0-1.0", "Kay Lousberg")
+    capsys.readouterr()
+    assert module.main(["get", "kaykit", "no/such", "--out", str(tmp_path)], live) == 1
+
+
+MIRROR = "https://raw.githubusercontent.com/zuujis-cc0"
+MIRROR_REPO = "opengameart-music-2"
+
+
+def mirror_row(folder: str, title: str) -> str:
+    return (f'<sub><a href="https://github.com/zuujis-cc0/{MIRROR_REPO}/tree/main/{folder}">'
+            f'{title}</a> · <a href="https://opengameart.org/content/{folder}">OpenGameArt</a>')
+
+
+def mirror_opener(manifest: str):
+    return opener_for({
+        f"{MIRROR}/cc0-catalog/main/topics/music.md":
+            ("Page **1** · [2](music-2.md)\n"
+             + mirror_row("first-tune", "First &amp; tune")).encode(),
+        f"{MIRROR}/cc0-catalog/main/topics/music-2.md":
+            mirror_row("second-tune", "Second tune").encode(),
+        f"{MIRROR}/{MIRROR_REPO}/main/MANIFEST.tsv":
+            f"path\tbytes\tsha256\tmd5\tsource\n{manifest}".encode(),
+        f"{MIRROR}/{MIRROR_REPO}/main/README.md":
+            '<b><a href="first-tune">First &amp; tune</a></b><br><sub>by A &amp; B · '
+            '<a href="https://opengameart.org/content/first-tune">source</a></sub>'.encode(),
+        f"{MIRROR}/{MIRROR_REPO}/main/first-tune/": b"sound",
+    })
+
+
+def test_opengameart_search_reads_every_page_and_needs_a_type(capsys):
+    module = load()
+    opener = mirror_opener("")
+    assert module.main(["search", "opengameart", "tune", "--type", "music"], opener) == 0
+    hits = json.loads(capsys.readouterr().out)["data"]["results"]
+    assert [h["name"] for h in hits] == ["First & tune", "Second tune"]
+    assert module.main(["search", "opengameart", "tune"], opener) == 2
+
+
+def test_opengameart_get_saves_one_format_and_the_author(tmp_path, capsys):
+    module = load()
+    asset = f"{MIRROR_REPO}/first-tune"
+    ledger = tmp_path / "assets.csv"
+    manifest = ("first-tune/a.wav\t9\t\t\t\nfirst-tune/a.ogg\t5\t\t\t\n"
+                "first-tune/run.exe\t5\t\t\t\nsecond-tune/b.ogg\t5\t\t\t\n")
+    assert module.main(["get", "opengameart", asset, "--out", str(tmp_path / "art"),
+                        "--ledger", str(ledger)], mirror_opener(manifest)) == 0
+    folder = next((tmp_path / "art").iterdir())
+    assert [p.name for p in folder.iterdir()] == ["a.ogg"]
+    row = next(csv.DictReader(ledger.open(encoding="utf-8")))
+    assert (row["type"], row["author"]) == ("music", "A & B")
+    assert row["url"] == "https://opengameart.org/content/first-tune"
+    capsys.readouterr()
+    big = mirror_opener("first-tune/a.ogg\t900000000\t\t\t\n")
+    assert module.main(["get", "opengameart", asset, "--out", str(tmp_path / "big"),
+                        "--ledger", str(ledger)], big) == 1
+    assert "900 MB" in json.loads(capsys.readouterr().out)["summary"]
+    assert not (tmp_path / "big").exists()
