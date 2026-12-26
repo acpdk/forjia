@@ -46,7 +46,7 @@ them. Offer them at kickoff; use their output when the person provides it.
 | Mixamo | Adobe account and a browser | Free for games; the raw files may not be redistributed on their own |
 | AccuRIG | Desktop app with a window | Freeware; read its terms for the rigged output |
 | Sonniss GDC bundle | Many gigabytes, manual download | Royalty-free with no credit; the licence forbids AI training, so never feed it to a model |
-| TRELLIS.2, SkinTokens | Need a large GPU (`local-ai-runtime`) | MIT; the output is the game's own |
+| TRELLIS.2, UniRig, SkinTokens (picture to 3D model, automatic rig) | Download many GB and need a graphics card with 8 to 24 GB, by program: `model-sourcing`, local 3D models | MIT code and models; stores ask for AI content to be declared |
 
 ## Rules
 

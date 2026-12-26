@@ -54,6 +54,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 |---|---|---|
 | Where may the characters come from? | A CC0 base reworked to the bible when one fits (fastest; recoloured and reshaped so it is not a stock look) / Made for this game (Blender script or a changed generator spec, more work) | Before step 2, when the kickoff did not settle it (`free-assets` card); made for the game when the person asked for it |
 | How stylised are the characters? | What the style bible's family asks for / Simplified shapes and larger heads (reads at game distance, cheap) / Realistic (free scans, Blender, or the generator's realistic finish; more review) | *Taste.* Before step 3, when the art direction does not say |
+| May I make 3D models from pictures with free AI models on this computer? | No (recommended) / Yes: odd organic shapes; many GB, declared to the store | Before step 2, only when [local 3D models](references/local-3d-models.md) fits |
 
 ## Workflow
 
@@ -113,6 +114,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
         and 72,000-triangle people instead of flat colours. Use downloaded CC0 PBR folders for the
         surfaces that fill the screen, and set the mesh budgets first ([realistic
         finish](references/model-kit-spec.md)). A free scan still beats it where one fits.
+      - After a yes to the AI card: [local 3D models](references/local-3d-models.md).
       A base left as it is is a placeholder; an unchanged CC0 model is a stock look.
    4. **Primitive** (`primitive`): only in the prototype, with `"placeholder": true`, and only
       until step 2 gives the real model. No task that delivers art is done while one remains.
