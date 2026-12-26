@@ -8,15 +8,31 @@
 [![ci-full](https://github.com/acpdk/forjia/actions/workflows/ci-full.yml/badge.svg)](https://github.com/acpdk/forjia/actions/workflows/ci-full.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-ff893f)](LICENSE)
 
-**Make a video game by talking to the AI agent you already use.** ForjIA teaches your agent how
-games are made and gives it the tools to build yours, test it and get it ready for stores. You
-do not need to know any game engine.
+**Forge your own video game.** AI gives you something flashy in minutes, but that is not a game
+yet. ForjIA guides you from start to finish, from the idea to the store.
+
+You talk to the AI agent you already use. ForjIA teaches it how games are made and gives it the
+tools to build yours, test it and get it ready for stores.
 
 It is free, open source and runs on your computer, inside Claude Code, Codex, Gemini CLI,
 OpenCode, Antigravity, Cursor or GitHub Copilot.
 
-[Install](#install) · [How it works](#how-it-works) · [Engines and tools](#engines-and-tools) ·
-[Publish](#publish-your-game) · [Questions](#questions) · [Documentation](docs/README.md)
+[Why it exists](#why-it-exists) · [Install](#install) · [How it works](#how-it-works) ·
+[Engines and tools](#engines-and-tools) · [Publish](#publish-your-game) ·
+[Questions](#questions) · [Documentation](docs/README.md)
+
+## Why it exists
+
+**A wow effect is not a game.**
+
+> I like video games and I love making them. I created ForjIA so that anyone can bring the game in
+> their head to life, even without knowing any engine.
+>
+> Today you ask an AI for something and minutes later you have an impressive scene. Then you play
+> it, and the rules, the levels and the ending are missing. ForjIA stays with you all the way
+> there. It still takes work: you decide, play and ask for changes.
+>
+> [acpdk](https://github.com/acpdk), creator of ForjIA
 
 ## Install
 

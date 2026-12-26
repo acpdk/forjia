@@ -1,5 +1,7 @@
 # ForjIA documentation
 
+ForjIA guides you from start to finish, from the idea for a game to the store.
+
 New here? Read these three, in order:
 
 1. **[Installing](INSTALL.md)**: paste one prompt into your agent and check that it works.
