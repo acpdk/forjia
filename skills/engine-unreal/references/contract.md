@@ -12,7 +12,7 @@ build · MCP routing
 
 | Level | Used for | Notes |
 |---|---|---|
-| MCP | asset.import, scene.create, scene.add, script.add, capture, logs (plus Blueprints, materials, Niagara, PCG, MetaSounds, Sequencer, automation tests) | needs the editor open with the All Toolsets plugin; forjia returns `route: mcp` and an `intent` |
+| MCP | asset.import, scene.create, scene.add, script.add, capture, logs (plus Blueprints, materials, Niagara, PCG, MetaSounds, Sequencer, automation tests) | needs the editor open with the All Toolsets plugin (5.9) or EngineWire (5.0 to 5.8); forjia returns `route: mcp` and an `intent` |
 | CLI | project.create, project.info, asset.import, run, test, build, logs; anything else through Python | `UnrealEditor-Cmd` with the Python commandlet; RunUAT for builds |
 | Manual | first open of a new project, Epic account, Fab, platform SDKs | numbered steps, then a CLI check |
 
@@ -162,7 +162,8 @@ test maps, or as automation specs. Filters: test path prefix (`Project.`), `Grou
 
 With `engine.access: [mcp, cli]` forjia answers the six MCP operations with `route: mcp`:
 
-1. Make sure the editor is open and the server is running (`ModelContextProtocol.StartServer`).
+1. Make sure the editor is open and the server is running (`ModelContextProtocol.StartServer`;
+   before 5.9, EngineWire: see the setup reference).
 2. List the server's tools; pick the toolset matching `data.intent` (actor, level, asset import,
    Blueprint, material, screenshot, console/log).
 3. Call it with `data.params`; verify with a read tool (list actors, read log).
