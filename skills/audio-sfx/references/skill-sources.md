@@ -4,7 +4,7 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
 
 - ffmpeg filters (`silenceremove`, `areverse`, `volumedetect`, `asetrate`, `aresample`, `afade`, `loudnorm`): https://ffmpeg.org/ffmpeg-filters.html
 - SoX manual (`silence`, `pitch`, `fade`, `norm`, `remix`): https://sox.sourceforge.net/sox.html
-- sfxr presets and parameters (wave, frequency slide, envelope, vibrato), the model for `sfx_synth.py`: https://github.com/chr15m/jsfxr
+- sfxr presets and parameters (wave, frequency slide, envelope, punch, vibrato, arpeggio, duty, repeat, flanger, filters, mutation; Unlicense, no code copied), the model for `sfx_synth.py`: https://github.com/chr15m/jsfxr
 - SoX effects (`noiseprof`, `noisered`, `synth`, `-m`): https://sox.sourceforge.net/sox.html
 - Unreal audio import (16-bit recommended): https://dev.epicgames.com/documentation/unreal-engine/importing-audio-files
 - Recordings: Free SFX Library, commit 813cc8a (CC0 packs, one licence file per sound): https://github.com/Robj1925/free-sfx-library
