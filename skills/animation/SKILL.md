@@ -151,6 +151,7 @@ by playtesting the feel the user chose.
 
 ## Related skills
 
+- `art-2d`: 2D characters by frames, or on bones from layered pictures.
 - `character-modeling`: deformation the rig depends on.
 - `facial-animation`: expressions, lip sync, blinks and gaze on top of body acting.
 - `inverse-kinematics`, `procedural-animation`, `motion-matching`, `ragdoll-physics`: runtime

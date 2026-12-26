@@ -9,4 +9,6 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
 - Hue-shifted ramps, coloured outlines, frames as functions of a pose, look and fix in rounds:
   also the practice of https://github.com/Gamezxz/pixel-art-studio (MIT); no code copied.
 - Blob (47) and corner (16) autotile sets: https://www.redblobgames.com/articles/autotile/
-- Last verified: 2026-12-22.
+- Rigby2D 0.6.2 (MIT or Apache-2.0): layers, AutoRig, command line, export and runtimes, read in its
+  documentation and code on 2026-12-26, not run: https://github.com/jaisurya-dev-art/rigby2d
+- Last verified: 2026-12-26.
