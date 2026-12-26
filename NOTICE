@@ -11,7 +11,8 @@ notices, in every derivative work that is distributed, including closed-source o
 
 This product includes software and skills from awesome-gamedev-agent-skills
 (https://github.com/gamedev-skills/awesome-gamedev-agent-skills), licensed under the
-Apache License, Version 2.0, vendored at commit 70affc740b0922045f13f673e582c9605b3e7069.
+Apache License, Version 2.0, vendored at commit 70affc740b0922045f13f673e582c9605b3e7069
+(`game-loop` and `godot-multiplayer` at commit 2edd54a).
 The skills listed with `source: upstream@...` in catalog.yaml come from that project, with the
 changes recorded in docs/UPSTREAM-REVIEW.md. Its NOTICE file reads:
 

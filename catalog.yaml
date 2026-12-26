@@ -286,7 +286,7 @@ skills:
     review: adopted
   game-loop:
     layer: production
-    source: "upstream@70affc7"
+    source: "upstream@2edd54a"
     upstream_path: skills/workflows/game-loop
     review: adopted
   game-math:
@@ -369,7 +369,7 @@ skills:
     review: adopted
   godot-multiplayer:
     layer: engines
-    source: "upstream@70affc7"
+    source: "upstream@2edd54a"
     upstream_path: skills/godot/godot-multiplayer
     review: adopted
   godot-nodes-scenes:
