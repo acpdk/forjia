@@ -1,7 +1,9 @@
 # Upstream review
 
 ForjIA builds on [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills)
-(Apache-2.0), vendored at commit `70affc740b0922045f13f673e582c9605b3e7069` (2026-12-16). This file
+(Apache-2.0), vendored at commit `70affc740b0922045f13f673e582c9605b3e7069` (2026-12-16).
+On 2026-12-26 it was compared with upstream `2edd54a` (3.1.0): among the adopted skills only
+`game-loop` and `godot-multiplayer` had changed, and both now follow that commit. This file
 records what was done with each upstream skill. The vendored tests in `tests/upstream/` carry the same notice in their first lines. `catalog.yaml` holds the same status per skill.
 
 ## Statuses
@@ -51,7 +53,7 @@ Last verified is upstream's own date in each skill's Version notes.
 | `godot-export` | engines | 2026-12-16 | adopted | ForjIA companions added |
 | `godot-gdscript` | engines | 2026-12-16 | adopted | unchanged |
 | `godot-gdscript-headless-testing` | engines | 2026-12-16 | adopted | unchanged |
-| `godot-multiplayer` | engines | 2026-12-16 | adopted | ForjIA companions added, renamed links |
+| `godot-multiplayer` | engines | 2026-12-20 | adopted | ForjIA companions added, renamed links |
 | `godot-nodes-scenes` | engines | 2026-12-16 | adopted | unchanged |
 | `godot-physics` | engines | 2026-12-16 | adopted | unchanged |
 | `godot-resources` | engines | 2026-12-16 | adopted | unchanged |

@@ -17,6 +17,7 @@ from forjia.envelope import BadInput, Envelope, ToolMissing, checked, ok
 from forjia.proc import env_override
 
 BATCH = ["-batchmode", "-nographics"]
+MCP_PACKAGES = ("com.unity.ai", "com.coplaydev.unity-mcp")  # Unity's own, the community one
 OPEN_TIMEOUT_S = 1800
 TEST_TIMEOUT_S = 3600
 BUILD_TIMEOUT_S = 7200
@@ -84,7 +85,7 @@ class UnityBackend(EngineBackend):
             "dependencies", {})) if manifest.is_file() else []
         data = {"engine": "unity", "project": str(project), "version": self._version(),
                 "scenes": scenes, "packages": packages,
-                "mcp_package": any(p.startswith("com.unity.ai") for p in packages)}
+                "mcp_package": any(p.startswith(MCP_PACKAGES) for p in packages)}
         return ok(f"Unity {data['version']} project with {len(scenes)} scenes in the build.", data)
 
     def op_asset_import(self, p: dict) -> Envelope:

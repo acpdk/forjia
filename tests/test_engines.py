@@ -1,8 +1,11 @@
+import json
+
 import pytest
 
 from forjia.engines.godot import runtime
 from forjia.engines.godot.backend import GodotBackend
 from forjia.engines.routing import mcp_route
+from forjia.engines.unity import UnityBackend
 from forjia.envelope import EXIT_BAD_INPUT, EXIT_TOOL_MISSING
 from forjia.proc import ProcResult
 
@@ -10,8 +13,20 @@ from forjia.proc import ProcResult
 def test_mcp_route_for_unity_scene_ops():
     envelope = mcp_route("unity", "scene.add", {"primitive": "box"})
     assert envelope.ok and envelope.data["route"] == "mcp"
+    assert "com.coplaydev.unity-mcp" in envelope.data["server"]
     assert mcp_route("unity", "build", {}) is None
     assert mcp_route("godot", "scene.add", {}) is None
+
+
+@pytest.mark.parametrize(("package", "found"), [
+    ("com.unity.ai.assistant", True), ("com.coplaydev.unity-mcp", True),
+    ("com.unity.inputsystem", False)])
+def test_unity_project_info_says_if_an_mcp_package_is_installed(tmp_path, package, found):
+    (tmp_path / "ProjectSettings").mkdir()
+    (tmp_path / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 2022.3.62f1\n")
+    (tmp_path / "Packages").mkdir()
+    (tmp_path / "Packages/manifest.json").write_text(json.dumps({"dependencies": {package: "1"}}))
+    assert UnityBackend(tmp_path).dispatch("project.info", {}).data["mcp_package"] is found
 
 
 def test_game_yaml_access_routes_to_mcp(tmp_path, forjia, monkeypatch):
@@ -166,3 +181,8 @@ def test_a_godot_build_is_judged_by_its_own_artifact(tmp_path, monkeypatch, code
     monkeypatch.setattr(runtime, "run_godot", export)
     monkeypatch.setattr(GodotBackend, "require_binary", lambda *_a: "godot")
     assert GodotBackend(tmp_path).op_build({"preset": "Linux"}).ok is passes
+
+
+def test_mcp_route_for_unreal_names_the_server_for_engines_before_5_9():
+    server = mcp_route("unreal", "scene.add", {}).data["server"]
+    assert "built in from 5.9" in server and "EngineWire" in server

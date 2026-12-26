@@ -6,7 +6,8 @@ never through engine-specific steps.
 
 Each operation is reached at the best available access level, in this order:
 
-1. **MCP**: the engine's official MCP server when present (Unreal MCP, Unity MCP).
+1. **MCP**: the engine's official MCP server (Unreal MCP, Unity MCP), or the community one its
+   skill describes for the projects the official one leaves out.
 2. **CLI**: the engine's headless command line (`godot --headless`, `Unity -batchmode`,
    `UnrealEditor-Cmd`, O3DE `AssetProcessorBatch`; for three.js, Node with Vite, Vitest and
    headless Chromium through Playwright).
@@ -72,5 +73,5 @@ engine skills give those scripts: Unity editor methods run with `-executeMethod`
 Editor Python. They are candidates for CLI support in later versions.
 
 `forjia` ships a working CLI implementation for Godot and three.js and command builders for
-Unity, Unreal and O3DE. Operations marked MCP are routed to the official server when `game.yaml` lists `mcp` in
+Unity, Unreal and O3DE. Operations marked MCP are routed to that server when `game.yaml` lists `mcp` in
 `engine.access`.
