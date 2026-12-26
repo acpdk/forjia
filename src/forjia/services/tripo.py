@@ -8,13 +8,12 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import UTC, datetime
 from pathlib import Path
 
 from forjia.env.tools import BY_NAME
 from forjia.envelope import BadInput, Envelope, ToolMissing, failed, ok
 from forjia.proc import ProcResult, env_override, run, which
-from forjia.services import catalog, ledger
+from forjia.services import ledger, origin
 
 VERSION = "0.11.6"
 USD_PER_CREDIT = 0.01  # official pricing page: P2 with texture, 110 credits, 1.10 USD
@@ -125,16 +124,10 @@ def _estimate(args: list[str], rig: bool) -> tuple[float, dict] | Envelope:
 
 
 def _record(answer: dict, model: str, source: dict, usd: float | None) -> str | None:
-    """Write where the model came from beside it; the asset list and the store form need it."""
     if not answer.get("model_file"):
         return None
-    entry = catalog.get("tripo")
-    target = Path(answer["model_file"] + ".service.json")
-    target.write_text(json.dumps({
-        "service": "tripo", "source": "ai-generated", "ai_tool": f"Tripo {model}",
-        "date": datetime.now(UTC).date().isoformat(), "task_id": answer.get("task_id"),
-        "spent_usd": usd, "terms": entry["terms"], **source}, indent=2) + "\n", encoding="utf-8")
-    return str(target)
+    return origin.record(answer["model_file"], "tripo", f"Tripo {model}", usd,
+                         task_id=answer.get("task_id"), **source)
 
 
 def make(prompt: str | None, images: list[str], model: str, out: str, texture: bool = True,
