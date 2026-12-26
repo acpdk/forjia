@@ -127,5 +127,6 @@ The map is common practice (`assets/sound-worlds.json`). A model is used only wh
 ## Related skills
 
 - `art-style-profiles`: the style family this skill reads.
+- `account-services`: ElevenLabs, when the person wants to use their own account.
 - `audio-mix`: levels once everything is in the game.
 - `release-checklist`: the store's AI form.

@@ -12,15 +12,17 @@ from forjia.engines.routing import mcp_route
 from forjia.engines.threejs.backend import ThreejsBackend
 from forjia.engines.unity import UnityBackend
 from forjia.engines.unreal import UnrealBackend
-from forjia.envelope import BadInput, Envelope
+from forjia.envelope import BadInput, Envelope, failed
 from forjia.locations import find_project
 from forjia.project.game_file import load_game_or_empty
+from forjia.services import scan
 
 BACKENDS: dict[str, type[EngineBackend]] = {
     "godot": GodotBackend, "unity": UnityBackend, "unreal": UnrealBackend,
     "o3de": O3deBackend, "cryengine": CryengineBackend, "threejs": ThreejsBackend,
 }
 DEFAULT_ACCESS = ["cli", "manual"]
+KEY_FILE_BYTES = 8 * 1024 * 1024  # a key is in a script or a setting, not in a bigger file
 
 
 def _project_dir(explicit: str | None, engine_cfg: dict) -> Path | None:
@@ -41,6 +43,11 @@ def run_operation(op: str, params: dict, engine: str | None = None, project: str
                        {"engines": sorted(BACKENDS)})
     if name not in BACKENDS:
         raise BadInput(f"forjia has no backend for '{name}'.", {"engines": sorted(BACKENDS)})
+    if op == "build" and not params.get("dry_run"):
+        leaked = scan.leaks(_project_dir(project, engine_cfg), KEY_FILE_BYTES)[0]
+        if leaked:
+            return failed("Not built: a service key is inside the game.", {"problems": leaked},
+                          next="forjia services scan")
     order = [access] if access else list(engine_cfg.get("access") or DEFAULT_ACCESS)
     if order and order[0] == "mcp":
         routed = mcp_route(name, op, params)

@@ -55,7 +55,8 @@ bot run stands in for the person.
    name, version and targets. Ask the store, price and release-date cards (Decision points).
 2. **Builds.** For each target in `game.yaml`: `forjia engine build --platform P --configuration release`
    (hand to `build-and-ship` for presets, signing and packaging). Launch each on a clean machine or
-   account; record paths and sizes in the Artifacts table.
+   account; record paths and sizes in the Artifacts table. `forjia services scan . BUILD_PATH` must
+   exit 0: no service key inside the game.
 3. **Budgets and stability.** `forjia budget --build PATH` per target; performance on minimum
    reference hardware with `perf_summary.py` (in `gamedev-method`); guarantee tests in full CI;
    `check_debt.py docs/debt.md --closing release`.

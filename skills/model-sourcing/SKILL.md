@@ -116,6 +116,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
         finish](references/model-kit-spec.md)). A free scan still beats it where one fits.
       - After a yes to the AI card: [local 3D models](references/local-3d-models.md).
       A base left as it is is a placeholder; an unchanged CC0 model is a stock look.
+      - A person who has or wants a Tripo account: `account-services` (paid, never needed).
    4. **Primitive** (`primitive`): only in the prototype, with `"placeholder": true`, and only
       until step 2 gives the real model. No task that delivers art is done while one remains.
 3. **Shape it to the game.** Characters follow `character-design` (silhouette, proportions);

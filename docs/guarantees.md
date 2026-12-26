@@ -1157,3 +1157,20 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_threejs_measure.py::test_a_moment_of_a_slow_card_does_not_move_its_time
 - Test: tests/test_threejs_measure.py::test_missing_times_of_the_card_are_said
 - Not tested: in CI, a real graphics card; Windows and macOS (D87)
+
+## G115. A paid service never runs without a cap the person gave, nor above what is left of it, and a call whose end nobody saw still counts
+
+- Test: tests/test_services.py::test_nothing_is_bought_without_a_cap
+- Test: tests/test_services.py::test_nothing_is_bought_above_what_is_left
+- Test: tests/test_services.py::test_a_cap_needs_the_persons_words
+- Test: tests/test_services.py::test_a_model_is_bought_recorded_and_counted
+- Test: tests/test_services.py::test_a_refunded_call_costs_nothing_and_a_doubtful_one_counts
+- Test: tests/test_services.py::test_a_request_without_a_price_is_not_run
+- Not tested: a real account, and a cost above the estimate Tripo gave, which is reported after it happened (D89)
+
+## G116. A service key never reaches the game: the sign-in never shows it, the scan never prints it and a build with one inside is refused
+
+- Test: tests/test_services.py::test_the_sign_in_gives_a_page_and_never_a_key
+- Test: tests/test_services.py::test_a_key_in_the_game_is_found_and_never_printed
+- Test: tests/test_services.py::test_a_game_with_a_key_is_not_built
+- Not tested: keys inside compressed packs (D91)

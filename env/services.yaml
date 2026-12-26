@@ -1,0 +1,65 @@
+# Recommended services that need the person's own account, for `forjia services` and the
+# `account-services` skill. They are optional: `without` is the route that needs no account.
+# state: connected = forjia can use it; guide-only = forjia explains the account, and the person
+#   makes the files on the site and puts them in the game.
+# Prices are in US dollars without tax. `checked` is the day the linked official pages were read;
+#   `forjia services list` warns when it is old. Never quote a price without its link.
+
+services:
+  tripo:
+    label: Tripo
+    kinds: [3d]
+    use: "Text or picture to a textured 3D model, with an optional automatic rig"
+    state: connected
+    checked: "2026-12-26"
+    account: https://developers.tripo3d.ai
+    pricing: https://developers.tripo3d.ai/en/pricing
+    terms: https://www.tripo3d.ai/terms
+    price: "Prepaid balance. H3.1 with texture: 0.20 from text, 0.30 from a picture. P2, clean topology: 1.10. Rig: 0.25"
+    free: "Models made without paying are public, and anyone may use and sell them for ever, also after a later payment"
+    commercial: "Yes for models made with paid balance"
+    limits: "The balance of the developer platform is not the credit of a Tripo Studio plan"
+    without: [model-sourcing, blender-modeling, bob-modeling]
+    steps:
+      - "Open https://developers.tripo3d.ai and create the account; it is not the same balance as Tripo Studio"
+      - "Add a small balance on its billing page before making models for the game, because models made without paying are public"
+      - "Leave automatic top-up off, if the page offers it, so the balance is the most that can be spent"
+      - "Tell the agent to connect: it runs `forjia services connect tripo` and gives you a page and a code; sign in there, type the code and approve"
+  elevenlabs:
+    label: ElevenLabs
+    kinds: [voice, sound-effects, music]
+    use: "Speech in many languages, sound effects and music from a description"
+    state: guide-only
+    checked: "2026-12-26"
+    account: https://elevenlabs.io
+    pricing: https://elevenlabs.io/pricing
+    terms: https://elevenlabs.io/service-specific-terms
+    price: "Starter plan 6 a month"
+    free: "The free plan does not allow commercial use and asks for credit"
+    commercial: "Yes for what is made during a paid plan, except with its beta services"
+    limits: "Music (https://elevenlabs.io/music-terms): self-serve plans cover a game that has earned under 500,000 by a studio whose games earned under 1,000,000 last year; Starter to Pro are for individuals; no artist, song or label names in a prompt"
+    without: [audio-sourcing, audio-sfx, music-production, voice-and-dialogue-audio]
+    steps:
+      - "Open https://elevenlabs.io and create the account"
+      - "Choose a paid plan before making sounds for a game that will be sold: what is made outside one cannot be used commercially"
+      - "Make the sounds on the site, download them and put them in the audio source folder of the game"
+      - "Tell the agent which plan you had and the date, for the asset list and the store form"
+  retro-diffusion:
+    label: Retro Diffusion
+    kinds: [pixel-art]
+    use: "Pixel-art pictures, animations and tilesets"
+    state: guide-only
+    checked: "2026-12-26"
+    account: https://www.retrodiffusion.ai
+    pricing: https://retrodiffusion.ai/pricing
+    terms: https://retrodiffusion.ai/terms
+    price: "Prepaid balance. 0.05 to 0.26 a picture, by model and size"
+    free: "New accounts start with 0.50 of balance, no card needed"
+    commercial: "Yes, you own what you make while its fees stay paid"
+    limits: "A refund or a reversed payment takes away the rights to everything made with it"
+    without: [art-2d, free-assets]
+    steps:
+      - "Open https://www.retrodiffusion.ai and create the account"
+      - "Leave automatic reload off, so the balance is the most that can be spent"
+      - "Make the pictures on the site; each button shows its price before you press it"
+      - "Download them, put them in the art source folder of the game and tell the agent the model and the date"
