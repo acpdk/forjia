@@ -13,6 +13,10 @@ Sources (all CC0 unless noted):
              high-quality preview is downloaded, which needs no OAuth)
   registry   GLB models               Open Source 3D Assets JSON registry on GitHub (no key;
              licence per collection, only CC0 collections are offered)
+  kaykit     low-poly GLB and glTF models, some rigged with clips; ids from the bundled index,
+             files from the author's GitHub repositories (no key)
+  opengameart  music, sound effects, 2D art, 3D art and textures uploaded as CC0, from the
+             zuujis-cc0 copies on GitHub (no key; --type is required to search)
 
 `get` saves the files under --out/<source>-<id>/ and appends one row per asset to the
 asset-production-plan ledger (source=external, licence, author, url), so the release checks
@@ -29,8 +33,10 @@ import os
 import re
 import sys
 import traceback
-from pathlib import Path
-from urllib.parse import quote, urlencode
+from concurrent.futures import ThreadPoolExecutor
+from html import unescape
+from pathlib import Path, PurePosixPath
+from urllib.parse import quote, unquote, urlencode
 from urllib.request import Request, urlopen
 
 for stream in (sys.stdout, sys.stderr):
@@ -43,14 +49,25 @@ POLYHAVEN = "https://api.polyhaven.com"
 AMBIENTCG = "https://ambientcg.com/api/v3/assets"
 FREESOUND = "https://freesound.org/apiv2"
 REGISTRY = "https://raw.githubusercontent.com/ToxSam/open-source-3d-assets/main/data"
+KAYKIT = "https://raw.githubusercontent.com/KayKit-Game-Assets"
+KAYKIT_INDEX = Path(__file__).resolve().parents[1] / "assets" / "kaykit-index.json"
+MIRROR = "https://raw.githubusercontent.com/zuujis-cc0"
+MIRROR_TOPICS = {"music": "music", "sound": "sounds", "sprites": "art-2d", "models": "art-3d",
+                 "textures": "game-textures"}
+# The same sound in several formats is saved once; earlier is preferred (small, plays everywhere).
+AUDIO = (".ogg", ".mp3", ".flac", ".wav")
+MIRROR_FILES = {*AUDIO, ".png", ".jpg", ".jpeg", ".webp", ".tga", ".svg", ".gif", ".glb", ".gltf",
+                ".bin", ".fbx", ".obj", ".mtl", ".dae", ".blend", ".mid", ".txt"}
+MIRROR_MAX_MB = 200  # a longer download holds up the run
 LEDGER_FIELDS = ("id", "name", "type", "owner_tool", "state", "milestone", "budget", "source",
                  "licence", "author", "url", "ai_tool", "references", "notes")
 TYPES = {"polyhaven": {"textures", "hdris", "models"},
          "ambientcg": {"material", "hdri", "3d-model", "decal", "terrain", "plain-image"},
-         "freesound": {"sound"}, "registry": {"models"}}
+         "freesound": {"sound"}, "registry": {"models"}, "kaykit": {"models"},
+         "opengameart": set(MIRROR_TOPICS)}
 LEDGER_TYPE = {"textures": "texture", "hdris": "texture", "models": "mesh", "material": "texture",
                "hdri": "texture", "3d-model": "mesh", "decal": "texture", "terrain": "texture",
-               "plain-image": "texture", "sound": "sfx"}
+               "plain-image": "texture", "sound": "sfx", "music": "music", "sprites": "sprite"}
 
 
 class Problem(Exception):
@@ -250,10 +267,113 @@ def registry_files(asset_id: str, res: str, fmt: str, opener) -> tuple[dict, lis
     raise Problem(f"registry {asset_id}: no CC0 asset with that id; run search first")
 
 
+# ---------------------------------------------------------------- KayKit
+
+
+def kaykit_models() -> dict[str, tuple[dict, str]]:
+    """Every model of the bundled index by id, `<pack>/<model>`."""
+    index = json.loads(KAYKIT_INDEX.read_text(encoding="utf-8"))
+    return {f"{pack}/{PurePosixPath(path).name.split('.')[0]}": (info, path)
+            for pack, info in index["packs"].items() for path in info["models"]}
+
+
+def kaykit_search(query: str, kind: str | None, limit: int, opener) -> list[dict]:
+    words = [w.lower() for w in query.split()]
+    return [{"id": model, "name": model.split("/")[1], "type": "models", "licence": "CC0-1.0",
+             "authors": ["Kay Lousberg"], "collection": model.split("/")[0]}
+            for model, (_, path) in kaykit_models().items()
+            if all(w in f"{model} {path}".lower() for w in words)][:limit]
+
+
+def kaykit_files(asset_id: str, res: str, fmt: str, opener) -> tuple[dict, list[tuple]]:
+    found = kaykit_models().get(asset_id)
+    if not found:
+        raise Problem(f"kaykit {asset_id}: not in the index; run search first")
+    info, path = found
+    link = f"{KAYKIT}/{info['repo']}/{info['commit']}/{info['folder']}/{quote(path)}"
+    wanted = [(link, PurePosixPath(path).name)]
+    if path.endswith(".gltf"):  # its buffers and textures are files beside it
+        model = get_json(link, opener)
+        parts = [p["uri"] for p in [*model.get("buffers", []), *model.get("images", [])]
+                 if "uri" in p and not p["uri"].startswith("data:")]
+        wanted += [(f"{link.rsplit('/', 1)[0]}/{part}", unquote(part))
+                   for part in dict.fromkeys(parts)]
+    meta = {"name": asset_id.split("/")[1], "licence": "CC0-1.0", "author": "Kay Lousberg",
+            "url": f"https://github.com/KayKit-Game-Assets/{info['repo']}", "type": "models"}
+    return meta, wanted
+
+
+# ---------------------------------------------------------------- OpenGameArt (GitHub copies)
+
+
+def mirror_entries(topic: str, opener) -> list[tuple[str, str]]:
+    """(id, title) of every asset of a topic; the first page names how many pages there are."""
+    first = opener(f"{MIRROR}/cc0-catalog/main/topics/{topic}.md").decode("utf-8")
+    last = max([1, *map(int, re.findall(rf"\({topic}-(\d+)\.md\)", first))])
+    links = [f"{MIRROR}/cc0-catalog/main/topics/{topic}-{n}.md" for n in range(2, last + 1)]
+    with ThreadPoolExecutor(8) as pool:
+        pages = [first, *(page.decode("utf-8") for page in pool.map(opener, links))]
+    row = re.compile(r'<sub><a href="https://github\.com/zuujis-cc0/(opengameart-[\w-]+)'
+                     r'/tree/main/([^"]+)">(.*?)</a>')
+    return [(f"{repo}/{unquote(folder)}", unescape(title))
+            for page in pages for repo, folder, title in row.findall(page)]
+
+
+def opengameart_search(query: str, kind: str | None, limit: int, opener) -> list[dict]:
+    if not kind:
+        raise BadInput(f"--type is required for opengameart: one of {', '.join(MIRROR_TOPICS)}")
+    words = [w.lower() for w in query.split()]
+    return [{"id": asset, "name": title, "type": kind, "licence": "CC0-1.0",
+             "page": f"https://opengameart.org/content/{quote(asset.split('/')[1])}"}
+            for asset, title in mirror_entries(MIRROR_TOPICS[kind], opener)
+            if all(w in f"{asset.split('/')[1]} {title}".lower() for w in words)][:limit]
+
+
+def opengameart_type(repo: str) -> str:
+    for mark, kind in (("music", "music"), ("sound", "sound"), ("3d", "models"),
+                       ("texture", "textures")):
+        if mark in repo:
+            return kind
+    return "sprites"
+
+
+def opengameart_files(asset_id: str, res: str, fmt: str, opener) -> tuple[dict, list[tuple]]:
+    repo, _, folder = asset_id.partition("/")
+    if not re.fullmatch(r"opengameart-[\w-]+", repo) or not folder or "/" in folder:
+        raise BadInput(f"opengameart {asset_id}: use an id that search printed")
+    base = f"{MIRROR}/{repo}/main"
+    rows = [line.split("\t") for line in
+            opener(f"{base}/MANIFEST.tsv").decode("utf-8").splitlines()[1:]]
+    size = {row[0]: int(row[1]) for row in rows if row[0].startswith(folder + "/")}
+    paths = [p for p in size if PurePosixPath(p).suffix.lower() in MIRROR_FILES]
+    if fmt:
+        paths = [p for p in paths if PurePosixPath(p).suffix.lower() == f".{fmt.lower()}"]
+    best: dict[str, str] = {}
+    for path in paths:
+        suffix = PurePosixPath(path).suffix.lower()
+        key = str(PurePosixPath(path).with_suffix("")) if suffix in AUDIO else path
+        if key not in best or AUDIO.index(suffix) < AUDIO.index(
+                PurePosixPath(best[key]).suffix.lower()):
+            best[key] = path
+    megabytes = sum(size[p] for p in best.values()) / 1e6
+    if megabytes > MIRROR_MAX_MB:
+        raise Problem(f"opengameart {asset_id} is {megabytes:.0f} MB, over {MIRROR_MAX_MB} MB; "
+                      "keep one file type with --format or pick another")
+    credit = re.search(rf'<a href="{re.escape(folder)}">([^<]+)</a></b><br><sub>by (.*?) · <a',
+                       opener(f"{base}/README.md").decode("utf-8"))
+    meta = {"name": unescape(credit[1]) if credit else folder, "licence": "CC0-1.0",
+            "author": unescape(credit[2]) if credit else "see the page",
+            "url": f"https://opengameart.org/content/{quote(folder)}",
+            "type": opengameart_type(repo)}
+    return meta, [(f"{base}/{quote(p)}", p.split("/", 1)[1]) for p in best.values()]
+
+
 SEARCH = {"polyhaven": polyhaven_search, "ambientcg": ambientcg_search,
-          "freesound": freesound_search, "registry": registry_search}
+          "freesound": freesound_search, "registry": registry_search,
+          "kaykit": kaykit_search, "opengameart": opengameart_search}
 FILES = {"polyhaven": polyhaven_files, "ambientcg": ambientcg_files,
-         "freesound": freesound_files, "registry": registry_files}
+         "freesound": freesound_files, "registry": registry_files,
+         "kaykit": kaykit_files, "opengameart": opengameart_files}
 
 
 def append_ledger(ledger: Path, source: str, asset_id: str, meta: dict, saved: list[str]) -> str:
@@ -280,9 +400,10 @@ def append_ledger(ledger: Path, source: str, asset_id: str, meta: dict, saved: l
 
 
 def get(args, opener) -> dict:
-    meta, wanted = FILES[args.source](args.id, args.res, args.format, opener)
+    fmt = args.format or ("" if args.source == "opengameart" else "png")
+    meta, wanted = FILES[args.source](args.id, args.res, fmt, opener)
     if not wanted:
-        raise Problem(f"{args.source} {args.id}: no file at {args.res} {args.format}; "
+        raise Problem(f"{args.source} {args.id}: no file at {args.res} {fmt}; "
                       "try another --res or --format")
     folder = Path(args.out) / f"{args.source}-{safe_name(args.id)}"
     targets = []
@@ -319,8 +440,9 @@ def parser() -> argparse.ArgumentParser:
     fetch.add_argument("id")
     fetch.add_argument("--out", required=True)
     fetch.add_argument("--res", default="2k", help="polyhaven 1k/2k/4k, ambientcg 1K/2K/4K")
-    fetch.add_argument("--format", default="png",
-                       help="polyhaven png/jpg/exr/hdr, ambientcg png/jpg, freesound mp3/ogg")
+    fetch.add_argument("--format",
+                       help="polyhaven png/jpg/exr/hdr, ambientcg png/jpg, freesound mp3/ogg "
+                            "(default png); opengameart: keep only this file type")
     fetch.add_argument("--ledger", default="docs/assets.csv")
     fetch.add_argument("--dry-run", action="store_true")
     return main

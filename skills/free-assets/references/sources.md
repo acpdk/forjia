@@ -11,13 +11,15 @@ free API key is noted. Licences change: re-read the asset's page or API record w
 | VCSL, VSCO 2 Community Edition | Recorded instruments, note by note, to play a written score with real sound | CC0 | GitHub: `sgossner/VCSL`, `sgossner/VSCO-2-CE` |
 | ESC-50 | 2,000 clips of 5 s from Freesound: animals, weather, bells, crowds, machines | Per clip, in its `LICENSE`: use the ones marked `[CC0]` | GitHub: `karolpiczak/ESC-50`; no key |
 | Kenney | 2D sprites, UI packs, 3D kits, audio | CC0 | Direct ZIP download from each pack page on kenney.nl |
-| Quaternius | Low-poly 3D models and characters | CC0 | Direct ZIP download from quaternius.com; 80 of its animated creatures come through `creature_model.py` (`model-sourcing`) |
+| Quaternius | Low-poly 3D models and characters | CC0, except the packs under the Quaternius Asset License (its two newest on 2026-11-26: Bestiary - Dungeon Monsters Kit, Characters - Fantasy Races): free in a sold game, but the files may not be redistributed. Read the licence on the pack's page | Direct ZIP download from quaternius.com; 80 of its animated creatures come through `creature_model.py` (`model-sourcing`) |
+| KayKit | About 900 low-poly models: characters rigged with 76 to 95 clips each, dungeon, city, medieval, furniture, restaurant, space | CC0 | `fetch_free_assets.py search kaykit` and `get kaykit`; GitHub, no key |
 | MakeHuman | Realistic human body, clothes, hair, skins | CC0 | Through `human_model.py` (`model-sourcing`) |
 | Open Source 3D Assets | GLB models in a JSON registry (Polygonal Mind collections) | CC0 per collection; read `license` in `projects.json` | `fetch_free_assets.py search registry` and `get registry`; raw GitHub URLs |
 | Mesh2Motion | Animation library for human and animal skeletons, auto-rig tool | CC0 animations, MIT code | Animations from its GitHub repository; the rig tool runs in a browser or a desktop build, so a person uses it |
 | game-icons.net | 4,000+ SVG and PNG game icons | CC BY 3.0: credit "Lorc, Delapouite and contributors" | ZIP download from the site; credit in `THIRD_PARTY_NOTICES.md` |
 | EmberGen free VDBs | Smoke, fire and explosion simulations | CC0 | Download page; render to a flipbook in Blender for engines without VDB (`vfx`) |
-| OpenGameArt | 2D, 3D, music, sound | Mixed per asset | Only assets marked CC0; read the licence field on the page |
+| OpenGameArt | About 4,200 pieces of music, 900 sound effects, 8,100 2D and 2,800 3D works, 1,100 textures | CC0 only through the script; mixed on the site | `fetch_free_assets.py search opengameart --type music` and `get opengameart`: the zuujis-cc0 copies on GitHub, no key. Whoever uploaded the work declared the licence: open its page (`page` in the results) and skip one that uses a known brand, character or song |
+| Meta Open Sound | Piano, nylon and steel guitar recorded note by note, with SFZ maps | CC0 | GitHub: `facebookincubator/Meta-open-sound`; clone only the instrument with `git sparse-checkout` |
 | Godot Asset Library | Engine add-ons and demos | Mixed, mostly MIT | `forjia setup` for add-ons it lists; others by Git |
 
 ## Reusable code
@@ -38,7 +40,7 @@ the GPL, so read it as a reference only.
 
 ## Needs a person, use only when they agree
 
-These are free but need an account, a window or a large GPU, so a one-shot run never waits on
+These are free but need an account, a window, a large GPU or a very large download, so a one-shot run never waits on
 them. Offer them at kickoff; use their output when the person provides it.
 
 | Source | Why not automatic | Licence note |
@@ -46,6 +48,8 @@ them. Offer them at kickoff; use their output when the person provides it.
 | Mixamo | Adobe account and a browser | Free for games; the raw files may not be redistributed on their own |
 | AccuRIG | Desktop app with a window | Freeware; read its terms for the rigged output |
 | Sonniss GDC bundle | Many gigabytes, manual download | Royalty-free with no credit; the licence forbids AI training, so never feed it to a model |
+| 100STYLE | One 1.5 GB ZIP of BVH motion capture, to retarget in Blender | CC BY 4.0: credit the authors (zenodo.org/record/8127870) |
+| NVIDIA SimReady (`nvidia/simready-assets` on Hugging Face) | 506 GB, about 150 MB for each object, in USD with Omniverse materials: convert to GLB, rebuild the materials and shrink the textures | CC BY 4.0: credit NVIDIA. 3,285 realistic industrial, medical, workshop and household objects |
 | TRELLIS.2, UniRig, SkinTokens (picture to 3D model, automatic rig) | Download many GB and need a graphics card with 8 to 24 GB, by program: `model-sourcing`, local 3D models | MIT code and models; stores ask for AI content to be declared |
 
 ## Rules

@@ -3,11 +3,11 @@ name: free-assets
 description: >
   Finds, downloads and records free game assets with clear licences, CC0 first, before anything
   is made from scratch: textures, materials and HDRIs from Poly Haven and ambientCG, GLB models
-  from the Open Source 3D Assets registry, CC0 sounds from Freesound, CC0 packs (Kenney,
-  Quaternius) by direct download, each logged in the asset ledger with author and URL. Use when the user or a run asks
-  for "free assets", textures, a skybox, models, sounds, "placeholder art" or CC0 packs. Not
-  for making original art (use art-2d, blender-modeling or audio-sfx) or the licence policy
-  itself (use asset-production-plan).
+  from KayKit and the Open Source 3D Assets registry, CC0 music, sounds and sprites from
+  OpenGameArt, sounds from Freesound, CC0 packs (Kenney, Quaternius), each logged in the asset
+  ledger with author and URL. Use when the user or a run asks for "free assets", textures, a
+  skybox, models, sounds, music, "placeholder art" or CC0 packs. Not for making original art (use
+  art-2d, blender-modeling or audio-sfx) or the licence policy itself (use asset-production-plan).
 ---
 
 # Free assets
@@ -53,16 +53,17 @@ judged by the soul guardian and a fresh reviewer from captures, not by the perso
 1. **Split the list.** Mark each asset `free` or `original` by the card. By default every asset
    is `free`, characters included, and is reworked to the bible in step 5; mark it `original`
    only when the person asked for it to be made, the card says so, or step 3 finds nothing that
-   fits. Building from scratch what a CC0 source already has costs hours and adds no value the
-   player sees. Code counts too: start a shader, an effect or a system from MIT or CC0 code in
+   fits. Building from scratch what a CC0 source already has costs hours the player never
+   sees. Code counts too: start a shader, an effect or a system from MIT or CC0 code in
    [sources](references/sources.md) (Reusable code) when one fits, and record it like an asset.
    Original never means an engine primitive: in 3D an original model comes from a Blender
    script, `human_model.py`, `creature_model.py` or `model_kit.py` (`model-sourcing`).
 2. **Search.** `python scripts/fetch_free_assets.py search polyhaven "wood planks" --type
    textures`, `... search ambientcg "rock" --type material`, `... search freesound "door
    creak"` (needs `FREESOUND_API_KEY`, a free key), `... search registry "bench"` (CC0 GLB
-   models, no key). Packs with no API (Kenney, Quaternius, Mesh2Motion animations,
-   game-icons.net) are listed in [sources](references/sources.md) with their direct downloads.
+   models, no key), `... search kaykit "<thing>"` (low poly), `... search
+   opengameart "<thing>" --type music` (or `sound`, `sprites`, `models`, `textures`). Packs with
+   no API (Kenney, Quaternius, Mesh2Motion animations, game-icons.net) are listed in [sources](references/sources.md) with their direct downloads.
 3. **Pick by style.** Prefer assets whose palette and detail match the art direction; reject
    photo-real textures in a stylised game. Take each asset family (props, textures, UI, effects)
    from one pack or author, so mixed sources never look like a collage, and a sound only when
@@ -124,8 +125,8 @@ judged by the soul guardian and a fresh reviewer from captures, not by the perso
 
 ## Resources
 
-- `scripts/fetch_free_assets.py`: `search` and `get` for Poly Haven, ambientCG, Freesound and
-  the Open Source 3D Assets registry, with the ledger row. `--dry-run` writes nothing.
+- `scripts/fetch_free_assets.py`: `search` and `get` for the sources of step 2, with the ledger
+  row. `--dry-run` writes nothing.
 - [sources](references/sources.md): every free source, its licence, API and limits. Read at step 2.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
