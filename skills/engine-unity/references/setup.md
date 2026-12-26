@@ -1,7 +1,7 @@
 # Unity 6: install, licence, MCP and settings for AI work
 
-Contents: install · licence · packages · official Unity MCP · project
-settings · CI machine · checks
+Contents: install · licence · packages · official Unity MCP · MCP for Unity (community) · MCP security ·
+project settings · CI machine · checks
 
 ## Install
 
@@ -34,6 +34,7 @@ Add in Window > Package Manager (or `Packages/manifest.json`):
 | `com.unity.cloud.gltfast` | when importing glTF |
 | `com.unity.addressables` | aa/aaa content loading |
 | `com.unity.ai.assistant` | when using the official Unity MCP |
+| `com.coplaydev.unity-mcp` | when using MCP for Unity instead |
 
 ## Official Unity MCP
 
@@ -55,6 +56,37 @@ Unity Cloud, and an active Unity AI trial or subscription.
 
 Tools cover scenes and GameObjects, C# scripts, console, component values, build settings, and
 custom tools registered in C#.
+
+## MCP for Unity (community)
+
+MIT, made by CoplayDev, not by Unity. It needs no Unity Cloud link and no subscription, and works
+from Unity 2021.3 LTS, so it covers the projects the official one leaves out. Connect one of the
+two, not both.
+
+Requirements: Python 3.10+ with `uv`, and `git` on the PATH for the Git URL. The editor stays open.
+
+1. Window > Package Manager > + > Add package from git URL, with a release tag so the version does
+   not move: `https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.3.0`. The Asset
+   Store and OpenUPM (`openupm add com.coplaydev.unity-mcp`) carry it too.
+2. Follow its setup wizard (Python, `uv`), then Window > MCP for Unity > Configure All Detected
+   Clients. The panel reads `Connected` when it works.
+3. It sends anonymous usage data (tools used, timings, Unity version, platform) unless
+   `DISABLE_TELEMETRY=true` is set in the environment of the server. Tell the person before
+   connecting it, and set the variable if they prefer so.
+4. Only the `core` tools show at first. For tests, animation, UI or profiling, activate the group:
+   `manage_tools(action="activate", group="testing")`.
+
+| `data.intent` of forjia | Tool |
+|---|---|
+| asset.import | `manage_asset` |
+| scene.create | `manage_scene` |
+| scene.add | `manage_gameobject`, `manage_prefabs` |
+| script.add | `create_script`, then `read_console` for compile errors, then `manage_components` |
+| capture | `manage_camera` |
+| logs | `read_console` |
+
+Its `asset_gen` tools use the person's paid keys: go through `model-sourcing` and
+`audio-sourcing` first. `execute_code` runs C# with checks that are not a sandbox.
 
 ## MCP security
 
@@ -86,5 +118,5 @@ custom tools registered in C#.
 ## Checks
 
 - `forjia env detect` lists the editor and version.
-- `forjia engine project.info` shows `mcp_package: true` when `com.unity.ai*` is installed.
+- `forjia engine project.info` shows `mcp_package: true` when `com.unity.ai*` or MCP for Unity is installed.
 - `forjia engine run --method Forjia.EditorTools.Smoke` exits 0.
