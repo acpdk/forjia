@@ -50,7 +50,7 @@ bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| Work inside your open Unity editor, or with Unity closed? | Batch mode, Unity closed while the AI works (recommended: no window, runs alone and in CI) / connect the official Unity MCP package to see changes live (needs the editor open and a Unity Cloud link) | At step 3 in guided mode when no access choice is recorded; one-shot runs never ask and use batch mode |
+| Work inside your open Unity editor, or with Unity closed? | Batch mode, Unity closed while the AI works (recommended: no window, runs alone and in CI) / connect an MCP server to see changes live (needs the editor open): the official Unity MCP (Unity 6, Unity Cloud link, Unity AI trial or subscription), or MCP for Unity (free, community, Unity 2021.3 or newer) | At step 3 in guided mode when no access choice is recorded; one-shot runs never ask and use batch mode |
 | Which lighting quality fits the game? | Runs everywhere (recommended: phones and web included; Unity's URP) / richest lighting, high-end PC and consoles only (Unity's HDRP) | At step 2 on a new aa or aaa project that targets only PC or consoles |
 
 ## Workflow
@@ -142,7 +142,9 @@ bot run stands in for the person.
   split scenes additively, lock scenes with `git lfs lock`.
 - **Official MCP rejects the agent** → pending connection not accepted, Unity Cloud project not
   linked, or no AI subscription/trial → accept the connection in Project Settings > AI > Unity MCP
-  or use batch mode.
+  or use batch mode; without a subscription or on an older Unity, MCP for Unity needs neither.
+- **Two MCP servers connected** → both answer the same intent and edit the same scene → connect
+  one per project.
 - **MCP exposed** → editor bridges run arbitrary editor actions without strong auth → keep them on
   loopback, never forward the port, stop the bridge when idle.
 
@@ -150,8 +152,8 @@ bot run stands in for the person.
 
 - [contract](references/contract.md): read before any operation by hand, writing editor scripts
   (`-executeMethod`, AssetPostprocessor, capture), or when a forjia command fails.
-- [setup](references/setup.md): read when installing Unity, activating a licence, connecting the
-  official MCP, or setting project settings.
+- [setup](references/setup.md): read when installing Unity, activating a licence, connecting
+  an MCP server, or setting project settings.
 - [project structure](references/project-structure.md): read when creating a project, adding
   folders, configuring Git, LFS, locking and Smart Merge.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.

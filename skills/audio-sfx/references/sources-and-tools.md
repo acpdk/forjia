@@ -26,9 +26,29 @@ python skills/audio-sfx/scripts/sfx_synth.py coin --out audio/source/pickup --va
 
 Each preset draws wave, pitch slide, envelope and vibrato from its ranges with the seed, so the
 same command always gives the same files: put the command in the asset plan instead of the
-WAV's history. For anything beyond these eight, use `sfx_kit.py`. Pick the preset closest to the event, raise `--variations` and keep the ones
-the reviewer accepts. For a sound no preset covers, sox can synthesise it directly:
-`sox -n out.wav synth 0.3 square 440-880 fade 0 0.3 0.25 gain -3`.
+WAV's history. Raise `--variations` and keep the ones the reviewer accepts.
+
+A preset is a starting point, not the game's sound. The output prints the `spec` of every file:
+save the nearest one as JSON under `art-source/audio/sfx/`, change it and build it.
+
+```text
+python skills/audio-sfx/scripts/sfx_synth.py --spec art-source/audio/sfx/<thing>.json --out audio/source/<category>
+python skills/audio-sfx/scripts/sfx_synth.py --spec art-source/audio/sfx/<thing>.json --out audio/source/<category> --mutate 0.1 --variations 5
+```
+
+| Field of the spec | What it does to the sound |
+|---|---|
+| `step_semitones`, `step_at` | One pitch jump inside the sound: two notes from one voice, as consoles with few channels did |
+| `repeat` | Restarts the slide and the step this often: trills, alarms, engines |
+| `duty`, `duty_end` | Pulse width of a square: thin and nasal away from 0.5; moving it adds motion |
+| `lowpass_hz`, `lowpass_end_hz`, `resonance` | Closing the filter dulls the tail; high resonance makes the cutoff itself audible |
+| `highpass_hz` | Removes weight, so small sounds leave room for the big ones |
+| `flanger_ms`, `flanger_end_ms` | A delayed copy: hollow, metallic or sweeping |
+| `punch` | A louder start that settles during the hold |
+
+`--list` gives the unit and range of each field. With `--mutate` the first file is the spec itself
+and the others move every value in use, so they stay one family; without it a spec gives one file.
+For layers, materials or rooms, use `sfx_kit.py`.
 
 ## ffmpeg recipes
 
