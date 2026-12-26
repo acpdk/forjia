@@ -1166,11 +1166,24 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_services.py::test_a_model_is_bought_recorded_and_counted
 - Test: tests/test_services.py::test_a_refunded_call_costs_nothing_and_a_doubtful_one_counts
 - Test: tests/test_services.py::test_a_request_without_a_price_is_not_run
-- Not tested: a real account, and a cost above the estimate Tripo gave, which is reported after it happened (D89)
+- Test: tests/test_services_with_key.py::test_elevenlabs_needs_a_cap_and_a_key
+- Test: tests/test_services_with_key.py::test_only_a_sure_refusal_is_free
+- Test: tests/test_services_with_key.py::test_nothing_is_drawn_above_the_cap
+- Test: tests/test_services_with_key.py::test_a_lost_answer_is_asked_again_with_the_same_key_so_it_is_paid_once
+- Test: tests/test_services_with_key.py::test_a_failed_picture_is_free_and_a_lost_one_counts
+- Not tested: a real account, and a cost above the estimate Tripo gave, which is reported after it happened (D92)
+- Not tested: a real account of ElevenLabs or Retro Diffusion (D93)
 
 ## G116. A service key never reaches the game: the sign-in never shows it, the scan never prints it and a build with one inside is refused
 
 - Test: tests/test_services.py::test_the_sign_in_gives_a_page_and_never_a_key
 - Test: tests/test_services.py::test_a_key_in_the_game_is_found_and_never_printed
+- Test: tests/test_services_with_key.py::test_the_page_takes_the_key_and_the_answer_never_shows_it
+- Test: tests/test_services_with_key.py::test_the_page_answers_nobody_else
+- Test: tests/test_services_with_key.py::test_a_key_is_kept_out_of_the_game_and_only_this_user_reads_it
+- Test: tests/test_services_with_key.py::test_a_password_store_gets_the_key_by_standard_input
+- Test: tests/test_services_with_key.py::test_a_redirect_never_carries_the_key_away
+- Test: tests/test_services_with_key.py::test_a_stored_key_inside_the_game_is_found
 - Test: tests/test_services.py::test_a_game_with_a_key_is_not_built
-- Not tested: keys inside compressed packs (D91)
+- Not tested: keys inside compressed packs (D94)
+- Not tested: the real Keychain and Secret Service (D93)

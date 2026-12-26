@@ -15,7 +15,7 @@ by `forjia mcp`.
   (missing file, wrong project kind), 3 a required external tool is missing (the envelope says
   which and how to install it).
 - **Safe**: never interactive; `--dry-run` on every command that writes; idempotent; no network
-  unless the command says so (`install`, `setup apply`, `services connect`, `status` and `make`); never deletes user files.
+  unless the command says so (`install`, `setup apply`, `services connect`, `status`, `options` and `make`); never deletes user files.
 - **`--json`** is accepted and changes nothing: the skills' own scripts need it, forjia's output is
   always the envelope.
 - **Cheap**: results are cached by content hash in `.forjia/cache/` when the input has not changed.
@@ -62,9 +62,12 @@ by `forjia mcp`.
 | `forjia flow on` / `forjia flow off` | Enforce the flow in a folder before `game.yaml` exists / stop enforcing it (the person only; the hooks refuse it to the agent) |
 | `forjia watch [FOLDER] [--port N] [--no-open]` | For the person: opens a fixed local page that shows the game being made, live: the tasks of each phase, what is being made now, the newest captures and art, what has to be fixed and the game when it can be played. It reads the files ForjIA already writes, so it costs the agent nothing; it writes nothing and listens on 127.0.0.1 only |
 | `forjia services list [--kind K]` / `forjia services guide NAME` | The recommended services that need the person's own account (`env/services.yaml`): use, price, terms, the day they were read, the route without an account, and the steps to start. `state` says if forjia can use it (`connected`) or only explains it (`guide-only`) |
-| `forjia services connect NAME [--region ov\|cn]` / `forjia services status NAME` | Signs in: returns a page and a code for the person, and finishes when run again after they approve / says whether it is signed in and its balance. Both use the network |
+| `forjia services connect NAME [--region ov\|cn] [--wait SECONDS]` / `forjia services disconnect NAME` | Tripo: returns a page and a code for the person, and finishes when run again after they approve. ElevenLabs and Retro Diffusion: opens a page of this computer, waits up to 5 minutes for the key, checks it and keeps it in the system's password store (on Linux without one, in a file only the user can read) / deletes that key |
+| `forjia services status NAME` / `forjia services options NAME [--search T]` | Whether it is connected, and its balance or plan / the voices of ElevenLabs or the styles of Retro Diffusion with their limits. Both use the network |
 | `forjia services budget [--set USD --said WORDS]` | Shows or sets what this game may spend in all services together, with the person's words; kept with every cost in `.forjia/services.json` |
-| `forjia services make NAME --prompt T\|--image FILE --out DIR [--model M] [--faces N] [--no-texture] [--rig] [--dry-run]` | Makes a 3D model and **spends money**: refused without a cap or above what is left. `--dry-run` gives the price. Writes a `.service.json` beside the model that says where it came from |
+| `forjia services make tripo --prompt T\|--image FILE --out DIR [--model M] [--faces N] [--no-texture] [--rig] [--dry-run]` | Makes a 3D model and **spends money**: refused without a cap or above what is left. `--dry-run` gives the price. Writes a `.service.json` beside each file that says where it came from |
+| `forjia services make elevenlabs --kind voice\|sound-effects\|music --prompt T --out FILE [--voice ID] [--language L] [--seconds N] [--loop] [--vocals] [--format F] [--dry-run]` | The same for sound. The price comes from the length of the text or of the sound |
+| `forjia services make retro-diffusion --style S --size WxH --prompt T --out FILE [--count N] [--reference PNG] [--input PNG] [--palette PNG] [--transparent] [--tile x\|y\|xy] [--frames N] [--sheet] [--dry-run]` | The same for pixel art. The service itself gives the price, for free |
 | `forjia services scan [PATH...]` | Fails when a service key is inside the game or a build; never prints the key. `forjia engine build` looks first too, in files of up to 8 MB |
 | `forjia skills list [--engines LIST]\|path NAME\|validate\|catalog` | Lists skills (other engines' only when asked or in `game.yaml`), says where one is on disk, validates them against the authoring standard, regenerates `catalog.yaml` |
 | `forjia mcp` | Starts the MCP server on stdio |

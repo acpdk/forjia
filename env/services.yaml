@@ -2,6 +2,7 @@
 # `account-services` skill. They are optional: `without` is the route that needs no account.
 # state: connected = forjia can use it; guide-only = forjia explains the account, and the person
 #   makes the files on the site and puts them in the game.
+# key_page: where the person creates the key, in the services that work with one.
 # Prices are in US dollars without tax. `checked` is the day the linked official pages were read;
 #   `forjia services list` warns when it is old. Never quote a price without its link.
 
@@ -29,12 +30,13 @@ services:
     label: ElevenLabs
     kinds: [voice, sound-effects, music]
     use: "Speech in many languages, sound effects and music from a description"
-    state: guide-only
+    state: connected
     checked: "2026-12-26"
     account: https://elevenlabs.io
-    pricing: https://elevenlabs.io/pricing
+    key_page: https://elevenlabs.io/app/developers/api-keys
+    pricing: https://elevenlabs.io/pricing/api
     terms: https://elevenlabs.io/service-specific-terms
-    price: "Starter plan 6 a month"
+    price: "Starter plan 6 a month, with credits that pay these: speech 0.08 for 1000 characters (0.04 with the flash model), sound effects 0.12 a minute, music 0.15 a minute"
     free: "The free plan does not allow commercial use and asks for credit"
     commercial: "Yes for what is made during a paid plan, except with its beta services"
     limits: "Music (https://elevenlabs.io/music-terms): self-serve plans cover a game that has earned under 500,000 by a studio whose games earned under 1,000,000 last year; Starter to Pro are for individuals; no artist, song or label names in a prompt"
@@ -42,18 +44,20 @@ services:
     steps:
       - "Open https://elevenlabs.io and create the account"
       - "Choose a paid plan before making sounds for a game that will be sold: what is made outside one cannot be used commercially"
-      - "Make the sounds on the site, download them and put them in the audio source folder of the game"
-      - "Tell the agent which plan you had and the date, for the asset list and the store form"
+      - "Look at its usage settings: leave charges above the plan off, so the plan is the most that can be spent"
+      - "Open https://elevenlabs.io/app/developers/api-keys and create a key only for this: speech, sound effects and music, reading voices and the user, and a credit limit"
+      - "Tell the agent to connect: it runs `forjia services connect elevenlabs` and a page of your own computer opens; paste the key there, never in the chat"
   retro-diffusion:
     label: Retro Diffusion
     kinds: [pixel-art]
     use: "Pixel-art pictures, animations and tilesets"
-    state: guide-only
+    state: connected
     checked: "2026-12-26"
     account: https://www.retrodiffusion.ai
+    key_page: https://www.retrodiffusion.ai/app/devtools
     pricing: https://retrodiffusion.ai/pricing
     terms: https://retrodiffusion.ai/terms
-    price: "Prepaid balance. 0.05 to 0.26 a picture, by model and size"
+    price: "Prepaid balance. 0.03 to 0.26 a picture, by model and size; animations 0.07 to 0.25; tiles 0.06 to 0.10"
     free: "New accounts start with 0.50 of balance, no card needed"
     commercial: "Yes, you own what you make while its fees stay paid"
     limits: "A refund or a reversed payment takes away the rights to everything made with it"
@@ -61,5 +65,5 @@ services:
     steps:
       - "Open https://www.retrodiffusion.ai and create the account"
       - "Leave automatic reload off, so the balance is the most that can be spent"
-      - "Make the pictures on the site; each button shows its price before you press it"
-      - "Download them, put them in the art source folder of the game and tell the agent the model and the date"
+      - "Open https://www.retrodiffusion.ai/app/devtools and create a key only for this"
+      - "Tell the agent to connect: it runs `forjia services connect retro-diffusion` and a page of your own computer opens; paste the key there, never in the chat"

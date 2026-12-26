@@ -174,8 +174,8 @@ account and may cost money. Say "guide me to use Tripo" and your agent takes you
 | Service | For | In ForjIA |
 |---|---|---|
 | [Tripo](https://developers.tripo3d.ai) | 3D models from a text or a picture | Connected: you approve the sign-in in your browser and set how much the game may spend |
-| [ElevenLabs](https://elevenlabs.io) | Voices, sound effects and music | Guided: you make the files on its site; not connected yet |
-| [Retro Diffusion](https://www.retrodiffusion.ai) | Pixel art | Guided: you make the files on its site; not connected yet |
+| [ElevenLabs](https://elevenlabs.io) | Voices, sound effects and music | Connected: you paste a key once in a page of your own computer, never in the chat |
+| [Retro Diffusion](https://www.retrodiffusion.ai) | Pixel art | Connected, in the same way |
 
 Prices, terms and the day they were checked: `forjia services list`.
 

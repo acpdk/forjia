@@ -74,7 +74,7 @@ def test_every_service_says_price_terms_and_the_route_without_account(forjia):
     for entry in services.values():
         assert entry["price"] and entry["free"] and entry["commercial"] and entry["without"]
         assert all(entry[k].startswith("https://") for k in ("account", "pricing", "terms"))
-    assert [n for n, e in services.items() if e["state"] == "connected"] == ["tripo"]
+    assert [n for n, e in services.items() if e["state"] == "connected"] == list(services)
 
 
 def test_the_route_without_account_names_real_skills():
@@ -95,11 +95,18 @@ def test_old_prices_are_said():
     assert "91 days" in catalog.stale("x", entry, date(2026, 4, 2))[0]
 
 
-def test_a_service_that_is_only_explained_says_so(forjia):
-    code, envelope = forjia("services", "connect", "elevenlabs")
-    assert code == 2 and "guide elevenlabs" in envelope["next"]
-    assert forjia("services", "guide", "elevenlabs")[1]["next"] is None
+def test_a_service_that_is_only_explained_says_so(forjia, monkeypatch):
+    entry = {**catalog.get("tripo"), "state": "guide-only"}
+    monkeypatch.setattr(catalog, "load", lambda: {"tripo": entry})
+    assert forjia("services", "guide", "tripo")[1]["next"] is None
+    assert "directly" in forjia("services", "list")[1]["summary"]
     assert forjia("services", "guide", "nobody")[0] == 2
+
+
+def test_an_option_of_another_service_is_refused(forjia):
+    assert forjia("services", "connect", "elevenlabs", "--region", "cn")[0] == 2
+    assert forjia("services", "connect", "tripo", "--wait", "5")[0] == 2
+    assert forjia("services", "connect", "nobody")[0] == 2
 
 
 def test_the_sign_in_gives_a_page_and_never_a_key(forjia, tripo):

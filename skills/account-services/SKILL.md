@@ -52,21 +52,24 @@ the answer is no service.
    what changed. Say that Steam asks about AI content the player sees or hears (`steam-publish`).
 3. **Guide.** `forjia services guide NAME`: give one step, wait, then the next. The person creates
    the account, accepts the terms and pays; never do it for them, and never ask for a password, a
-   card or a key. For `state: guide-only`, forjia cannot generate there: they make the files on the
-   site, and you go to step 6.
-4. **Connect.** `forjia services connect tripo`. Give the person `data.verification_url` and
-   `data.user_code`; when they say it is approved, run it again. Then `forjia services status tripo`.
-   Price each asset with `forjia services make tripo ... --dry-run`, count two tries for each, and
-   add them up.
+   card or a key.
+4. **Connect.** `forjia services connect NAME`, then `forjia services status NAME`.
+   - Tripo: give the person `data.verification_url` and `data.user_code`; when they say it is
+     approved, run it again.
+   - ElevenLabs, Retro Diffusion: say first that a page of their own computer will open to paste the
+     key, and wait until they have it. The command waits 5 minutes: allow it that time, or run it in
+     the background.
+   - `forjia services options NAME --search T` lists the voices or the styles with their limits.
+   - Price each asset with `forjia services make NAME ... --dry-run`, count two tries for each, and
+     add them up.
 5. **Cap, then make.** After the card: `forjia services budget --set USD --said "<their words>"`.
-   Make **one** asset, look at its preview from every side and in the game, and show it before
-   making the rest: `forjia services make tripo --image <approved picture> --out art-source/<id>`.
-   Only the person raises the cap.
+   Make **one** asset, look at it or hear it in the game, and show it before making the rest. Only
+   the person raises the cap. The commands: `references/make.md`.
 6. **Bring it in.** A service gives a draft: finish it with the skill of its kind (scale, origin,
    topology, palette and rig in `model-sourcing` and `blender-modeling`; loudness and room in
    `audio-sfx`; grid and palette in `art-2d`). Add its row to `docs/assets.csv` with
-   `source=ai-generated`, and the service, the model and the date in `ai_tool`; for Tripo they are
-   in the `.service.json` beside the model. Save the terms as they were that day in
+   `source=ai-generated`, and the service, the model and the date in `ai_tool`: they are in the
+   `.service.json` beside each file. Save the terms as they were that day in
    `docs/licences/`.
 7. **Check for keys** before each commit and release: `forjia services scan`.
 
@@ -99,7 +102,7 @@ the answer is no service.
 ## Gotchas
 
 - **The person pastes a key in the chat** → they were not told → do not use or repeat it; ask them to
-  delete it on the site, make a new one, and use the sign-in of step 4.
+  delete it on the site, make a new one, and give it as step 4 says.
 - **Tripo's message proposes `tripo login --key`** → it is its own fallback → never use it: the key
   would stay in the chat; solve the network problem or go on without the service.
 - **They have a Tripo Studio plan and the balance is zero** → Studio credit and the developer
@@ -108,9 +111,16 @@ the answer is no service.
   balance before they enter a game that is not public.
 - **An entry says `unknown`** → the answer was lost and the model may be paid → look at the person's
   account on the site before making it again.
+- **The key page does not open** → the agent runs on another computer or with no browser → the
+  person sets `ELEVENLABS_API_KEY` or `RD_API_KEY` there themselves; never through the chat.
+- **ElevenLabs charges more than the plan** → charges above it are on → `status` says so; the person
+  turns them off or gives the key a credit limit.
+- **A voice stops being offered or has its own price** → its owner decides → `options` leaves out
+  those with their own price; keep every file made, not only the voice's id.
 - **The music cannot be used any more** → the game earned more than the plan covers → read `limits`
   before choosing it for a game that will be sold.
 
 ## Resources
 
+- `references/make.md`: what each service can make, its options and limits; read before step 5.
 - `references/skill-sources.md`: the pages behind prices and terms; only to check or update them.

@@ -119,8 +119,8 @@ API keys for asset services come only from environment variables listed in
 blocker: use the sources that need none.
 
 The one paid step a run may take is `forjia services make`, when `allowed.paid_tools` is true, the
-person signed in before the run and gave a cap (`account-services`). The command stops at the cap.
-Never raise the cap, sign in or top up during a run: take the next source and say so in the report.
+person connected it before the run and gave a cap (`account-services`). The command stops at the cap.
+Never raise the cap, connect or top up during a run: take the next source and say so in the report.
 
 ## Tokens
 

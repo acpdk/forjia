@@ -45,8 +45,9 @@ $env:FREESOUND_API_KEY = "your-key"      # Windows PowerShell
 **Recommended services** (Tripo for 3D models, ElevenLabs for sound, Retro Diffusion for pixel art)
 are optional and need your own account. Ask "guide me to use Tripo": the agent shows the price and
 the terms, gives you the steps one at a time and asks how much the game may spend. With Tripo you
-approve the sign-in in your browser and never copy a key. ForjIA cannot use the other two directly
-yet, so you make the files on their sites.
+approve the sign-in in your browser and never copy a key. The other two work with a key: a page of
+your own computer asks for it once and keeps it in the password store of the system, so it never
+goes through the chat or into the game. `forjia services disconnect elevenlabs` deletes it.
 
 You do not need to prepare anything else. `forjia setup plan` lists any missing one-time step for
 the engine you choose, and `gamedev-start` asks the account card before the run starts.

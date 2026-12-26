@@ -8,9 +8,10 @@ import re
 from pathlib import Path
 
 from forjia.envelope import BadInput, Envelope, checked
+from forjia.services import keys
 
-KEY_VARIABLES = {"TRIPO_API_KEY": "tripo", "ELEVENLABS_API_KEY": "elevenlabs",
-                 "RD_API_KEY": "retro-diffusion", "FREESOUND_API_KEY": "freesound"}
+KEY_VARIABLES = {"TRIPO_API_KEY": "tripo", "FREESOUND_API_KEY": "freesound",
+                 **{variable: service for service, variable in keys.VARIABLES.items()}}
 SHAPES = {"tripo": rb"\btsk_[A-Za-z0-9_-]{20,}", "retro-diffusion": rb"\brdpk-[A-Za-z0-9_-]{16,}",
           "elevenlabs": rb"\bsk_[0-9a-f]{40,}"}
 SKIPPED = {".git", "node_modules", ".venv", ".godot", "Library", "Temp", "Intermediate",
@@ -37,6 +38,7 @@ def patterns() -> dict[str, re.Pattern[bytes]]:
     parts: dict[str, list[bytes]] = {name: [shape] for name, shape in SHAPES.items()}
     known = [(service, os.environ.get(variable, "").strip())
              for variable, service in KEY_VARIABLES.items()]
+    known += [(service, keys.stored(service) or "") for service in keys.VARIABLES]
     try:
         stored = json.loads(tripo_config().read_text(encoding="utf-8"))
         known += [("tripo", text) for text in _strings(stored) if text.startswith("tsk_")]
