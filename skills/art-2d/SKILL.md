@@ -73,7 +73,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 3. **Choose the tool**: ask the who-makes-the-art card, then pick with
    [tools and commands](references/tools-and-commands.md): `sprite_kit.py` for anything that moves
    and for shaded icons, `pixel_tiles.py` for terrain, `pixel_fx.py` for effects,
-   `pixel_sprite.py` for small sprites drawn pixel by pixel and for retouching; SVG written by the agent and exported with Inkscape for icons, UI shapes and
+   `pixel_sprite.py` for small sprites drawn pixel by pixel and for retouching; Rigby2D for
+   painted or vector characters drawn in layers, with many clips ([layered
+   rigs](references/layered-rigs.md)); SVG written by the agent and exported with Inkscape for icons, UI shapes and
    flat vector characters; ImageMagick for batch fixes on many files; `free-assets` for CC0
    packs. Every tool runs without a window, so a one-shot run never waits on a person.
    The generators draw pixel art by default; for any other look pass `--style` with the game's
@@ -175,6 +177,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
   (`-fuzz 2% -transparent "#ffffff"`) or redraw it as a sprite spec.
 - **Tiles show lines between them** → tile bleeding with filtering or atlas without padding →
   add 1–2 px extruded padding (`--spacing`/`--margin` in Tiled) or nearest filtering.
+- **A flat picture cannot be rigged** → the parts behind others were never drawn → make the character
+  in layers from the start, with overlap at the joints ([layered
+  rigs](references/layered-rigs.md)).
 - **Text baked into UI art** → cannot be localised → keep text in the engine's UI labels.
 - **Open questions like "what look do you want?"** → a non-expert stalls → ask a card with concrete
   sizes, palettes or example games, plus "Other" for their own idea.
@@ -201,6 +206,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
   neutral base per rig in `assets/recipes/`; `list`, `recipe`, `build`.
 - [sprite kit spec](references/sprite-kit-spec.md): shapes, shading, bones, clips and the look
   checklist. Read before writing or changing a kit spec.
+- [layered rigs](references/layered-rigs.md): bones, meshes and IK on layered pictures with Rigby2D,
+  and its runtimes per engine. Read before animating a painted or vector character.
 - `scripts/sprite_styles.py`: the art styles behind `--style`; not run alone.
 - `scripts/pixel_tiles.py`: nine terrains as 47-tile blob, 16-tile corner or plain sets.
 - `scripts/pixel_fx.py`: ten effects as frames and a sheet.
