@@ -130,7 +130,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | Frame counts | Idle 4–8, walk/run 6–8, attack 4–6, hit 2–3 at 8–12 fps | common practice |
 | Transparency | Real alpha channel, straight (not premultiplied), no checkerboard | `sprite_check.py` |
 | Sheet layout | Uniform grid, no spacing, frames left to right; JSON data next to it | `pixel_sprite.py` output |
-| Image generation | Only through an API whose key and budget were given at kickoff; from the approved reference; result redrawn to the palette | common practice |
+| Image generation | Only through an API whose key and budget were given at kickoff, or pictures the person makes in a recommended service (`account-services`); from the approved reference; result redrawn to the palette | common practice |
 
 ## Depth by scope
 

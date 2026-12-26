@@ -126,7 +126,7 @@ Next: [how to write your first message](docs/PROMPTS.md) and
 
 ## What your agent gets
 
-- **195 skills**, one guide for each part of making a game: design, levels, story, characters, art,
+- **196 skills**, one guide for each part of making a game: design, levels, story, characters, art,
   animation, sound, music, menus, performance, testing and release. They use the open
   [Agent Skills](https://agentskills.io) format.
 - **The `forjia` toolkit**, a command and an MCP server that detect your computer, run the engines,
@@ -166,6 +166,19 @@ no account, and **Unreal Engine** for very large or realistic 3D.
 The agent runs them without opening a window and installs what your game needs once you agree. It
 looks for free assets first, starting with CC0, and makes its own when none fits.
 
+### Recommended services
+
+Optional, for when free assets and ForjIA's own generators are not enough. Each needs your own
+account and may cost money. Say "guide me to use Tripo" and your agent takes you through it.
+
+| Service | For | In ForjIA |
+|---|---|---|
+| [Tripo](https://developers.tripo3d.ai) | 3D models from a text or a picture | Connected: you approve the sign-in in your browser and set how much the game may spend |
+| [ElevenLabs](https://elevenlabs.io) | Voices, sound effects and music | Guided: you make the files on its site; not connected yet |
+| [Retro Diffusion](https://www.retrodiffusion.ai) | Pixel art | Guided: you make the files on its site; not connected yet |
+
+Prices, terms and the day they were checked: `forjia services list`.
+
 ## Publish your game
 
 ForjIA helps your agent prepare the build, the store page and the final checks for **Steam, itch.io,
@@ -200,7 +213,8 @@ create it before the game starts: [what to prepare](docs/USAGE.md#1-before-you-s
 <summary><b>How much does it cost?</b></summary>
 
 ForjIA is free under the Apache 2.0 license. Your AI agent, paid assets, store fees and hosting may
-have their own costs. ForjIA never uses a paid service without your permission.
+have their own costs. ForjIA never uses a paid service without your permission, and
+what it spends itself stops at the cap you give each game.
 
 </details>
 

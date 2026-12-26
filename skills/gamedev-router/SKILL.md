@@ -182,6 +182,7 @@ bot run stands in for the person.
 | Into the engine | import, export, "model looks wrong in engine" | `blender-to-engine`, `textures-to-engine`, `audio-to-engine`, `asset-conventions` |
 | Assets list | what assets we need, licences, credits | `asset-production-plan` |
 | Free assets | free textures, HDRIs, models, sounds, CC0, "don't make it, find it" | `free-assets`, then `asset-production-plan` |
+| Services with an account | Tripo, ElevenLabs, Retro Diffusion, "a paid generator", API key, what it costs | `account-services` |
 | Real 3D models | capsules, cubes or spheres instead of characters, "use real models", placeholders in 3D | `model-sourcing`, then `character-modeling` or `blender-modeling` |
 | Engine work | scenes, scripts, input, run, build | `engine-<engine>` plus coding skill |
 | Code health | "messy code", refactor, big files | `game-code-quality` |

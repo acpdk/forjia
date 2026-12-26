@@ -13,6 +13,7 @@
       "description": "ForjIA skills for three.js and every craft, and the forjia MCP server, which also serves the skills of Godot, Unity, Unreal, O3DE and CRYENGINE on demand. The MCP server needs the toolkit: uv tool install 'forjia[mcp,images] @ git+https://github.com/acpdk/forjia'.",
       "skills": [
         "./skills/accessibility",
+        "./skills/account-services",
         "./skills/adaptive-music",
         "./skills/ai-behavior-design",
         "./skills/ai-behavior-trees-utility-ai",
