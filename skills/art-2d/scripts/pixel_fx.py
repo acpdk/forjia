@@ -26,6 +26,7 @@ import sys
 from pathlib import Path
 
 import sprite_styles
+import style_console
 from pixel_sprite import rgba
 from sprite_sheet import HEX, InputError, nearest, ramp, read_allowed, save, sheet_files
 
@@ -272,7 +273,7 @@ def build(args) -> dict:
             pixels[f"{name}_{i}"] = [[tones[min(4, int(h * 5))] if h > 0.04 else (0, 0, 0, 0)
                                       for h in row] for row in canvas.heat]
     if style in sprite_styles.CONSOLE:
-        shown = sprite_styles.console({n: [["#" + bytes(p[:3]).hex() if p[3] else None for p in row]
+        shown = style_console.console({n: [["#" + bytes(p[:3]).hex() if p[3] else None for p in row]
                                            for row in rows] for n, rows in pixels.items()}, style)
         pixels = {n: [[rgba(c) for c in row] for row in rows] for n, rows in shown.items()}
     clips = {name: {"frames": list(pixels), "fps": fps, "loop": loop}}
