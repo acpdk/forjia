@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -61,6 +62,8 @@ def run_script_with_limits(script: Path, args: list, capsys: pytest.CaptureFixtu
     Size-limit tests set a small MAX_BYTES instead of writing files over 2 MB, which fail where
     the file size is capped (`ulimit -f`, small temporary disks).
     """
+    if str(script.parent) not in sys.path:  # it imports modules of its own folder
+        sys.path.append(str(script.parent))
     spec = importlib.util.spec_from_file_location(f"limited_{script.stem}", script)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
