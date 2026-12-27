@@ -1,4 +1,4 @@
-"""What this game repeats from the person's other games."""
+"""What this game repeats: ideas models give for any game, and the person's other games."""
 
 from __future__ import annotations
 

@@ -1,7 +1,9 @@
 """Scripts of several skills are loaded in one process (the delivery gate, the orchestrator), where
-two modules of the same name would replace each other without a word."""
+two modules of the same name would replace each other without a word, and one of the standard
+library would replace a module of ours."""
 
 import ast
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -24,4 +26,5 @@ def test_a_module_that_scripts_import_has_a_name_of_its_own():
     shared = {name for scripts in folders for script in scripts
               for name in imported(script) & {p.stem for p in scripts}}
     assert "delivery_files" in shared
+    assert not shared & sys.stdlib_module_names
     assert not [name for name in sorted(shared) if names[name] > 1]
