@@ -274,7 +274,7 @@ def _play(session: Session, process, route: dict, folder: Path) -> dict:
 
 
 def _error(reason: str):
-    from forjia.play.brain import Outcome
+    from forjia.play.player import Outcome
 
     return Outcome("error", reason)
 

@@ -16,8 +16,8 @@ import pytest
 
 from forjia import play as bridges
 from forjia.engines.godot.runtime import blank_check
-from forjia.engines.threejs import backend, packaging
-from forjia.engines.threejs.backend import canonical_binding, write_template
+from forjia.engines.threejs import files, packaging, scenes, vite
+from forjia.engines.threejs.bindings import canonical_binding
 from forjia.envelope import EXIT_BAD_INPUT, EXIT_TOOL_MISSING, BadInput
 from forjia.proc import ProcResult
 
@@ -28,7 +28,7 @@ needs_bun = pytest.mark.skipif(not shutil.which("bun"), reason="bun is not insta
 @pytest.fixture
 def game(tmp_path):
     project = tmp_path / "lantern"
-    write_template(project, "Lantern Keeper", "0.187.0")
+    scenes.write_template(project, "Lantern Keeper", "0.187.0")
     return project
 
 
@@ -63,7 +63,7 @@ def test_template_keeps_existing_files(tmp_path):
     (project / "src").mkdir(parents=True)
     (project / "src" / "main.js").write_text("// mine\n")
     (project / ".gitignore").write_text("mine\n")
-    write_template(project, "g", "0.187.0")
+    scenes.write_template(project, "g", "0.187.0")
     assert (project / "src" / "main.js").read_text() == "// mine\n"
     assert (project / ".gitignore").read_text() == "mine\n"
 
@@ -505,9 +505,9 @@ def test_a_build_holds_only_the_scripts_a_scene_names(game):
         out.write_text("export default () => {};\n", encoding="utf-8")
     main = scene(game)
     main["nodes"][0]["script"], main["scripts"] = "hero", ["core/player"]
-    backend.write_json(game / "src/scenes/main.json", main)
-    backend.write_json(game / "src/scenes/test/greybox.json",
-                       {**main, "scripts": ["core/greybox"]})
+    files.write_json(game / "src/scenes/main.json", main)
+    files.write_json(game / "src/scenes/test/greybox.json",
+                     {**main, "scripts": ["core/greybox"]})
     code = """
 const { default: config } = await import(process.argv[1]);
 const [src, ...asked] = process.argv.slice(2);
@@ -565,9 +565,9 @@ def test_the_tests_of_the_runs_own_folder_are_not_the_games(game):
     ("release", True, True), ("release", False, False), ("debug", True, False)])
 def test_a_release_build_says_when_it_still_holds_the_bot(game, forjia, monkeypatch,
                                                          configuration, bot_kept, warns):
-    vite = game.joinpath(*backend.VITE)
-    vite.parent.mkdir(parents=True)
-    vite.touch()
+    tool = game.joinpath(*vite.VITE)
+    tool.parent.mkdir(parents=True)
+    tool.touch()
     asked = {}
 
     def fake_vite(args, timeout=0, cwd=None, env=None):
@@ -579,7 +579,7 @@ def test_a_release_build_says_when_it_still_holds_the_bot(game, forjia, monkeypa
             "window.forjia_bot={}" if bot_kept else "", encoding="utf-8")
         return ProcResult(args, 0, "", "")
 
-    monkeypatch.setattr(backend, "run", fake_vite)
+    monkeypatch.setattr(vite, "run", fake_vite)
     code, envelope = engine(forjia, game, "build", "--configuration", configuration)
     assert code == 0, envelope
     assert (asked.get("VITE_RELEASE") == "1") is (configuration == "release")
@@ -592,9 +592,9 @@ def test_a_web_game_that_does_not_use_the_template_is_built_too(tmp_path, forjia
     (tmp_path / "package.json").write_text('{"devDependencies": {"vite": "*"}}', encoding="utf-8")
     code, envelope = engine(forjia, tmp_path, "build")
     assert code == EXIT_TOOL_MISSING and "bun install" in json.dumps(envelope)
-    vite = tmp_path.joinpath(*backend.VITE)
-    vite.parent.mkdir(parents=True)
-    vite.touch()
+    tool = tmp_path.joinpath(*vite.VITE)
+    tool.parent.mkdir(parents=True)
+    tool.touch()
 
     def fake_vite(args, timeout=0, cwd=None, env=None):
         out = Path(args[args.index("--outDir") + 1])
@@ -603,7 +603,7 @@ def test_a_web_game_that_does_not_use_the_template_is_built_too(tmp_path, forjia
                                         encoding="utf-8")
         return ProcResult(args, 0, "", "")
 
-    monkeypatch.setattr(backend, "run", fake_vite)
+    monkeypatch.setattr(vite, "run", fake_vite)
     code, envelope = engine(forjia, tmp_path, "build")
     assert code == 0, envelope
     assert any("base: './'" in w for w in envelope["warnings"]) is warns

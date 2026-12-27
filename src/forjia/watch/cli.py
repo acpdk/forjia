@@ -9,7 +9,7 @@ from pathlib import Path
 
 from forjia.cli_common import leaf
 from forjia.envelope import BadInput, ForjiaError, emit, ok
-from forjia.flow.stages import find_root
+from forjia.flow.context import find_root
 from forjia.locations import GAME_FILE, STATE_DIR_NAME
 from forjia.watch.server import open_server
 

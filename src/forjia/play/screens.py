@@ -20,7 +20,7 @@ from forjia.assets.png import read_header
 from forjia.engines.godot.runtime import blank_check
 from forjia.envelope import BadInput, Envelope, checked, ok
 from forjia.locations import STATE_DIR_NAME, find_project
-from forjia.play import menus, ui_dumps
+from forjia.play import menu_design, menus, ui_dumps
 from forjia.play import route as routes
 from forjia.play.batch import play_many
 from forjia.play.run import BROWSER, engine_and_project
@@ -37,7 +37,7 @@ def _wanted(plan: dict, only: list[str] | None, device: str | None) -> tuple[lis
         raise BadInput("platform.json has no valid 'screens' list.",
                        next="check_platform.py plan docs/platform.json (platform-profile)")
     if not isinstance(profiles, list) or not all(
-            isinstance(p, dict) and p.get("device") in menus.DEVICES
+            isinstance(p, dict) and p.get("device") in menu_design.DEVICES
             and isinstance(p.get("resolutions"), list)
             and all(re.fullmatch(routes.RESOLUTION_RE, str(r)) for r in p["resolutions"])
             for p in profiles):
@@ -53,16 +53,16 @@ def _wanted(plan: dict, only: list[str] | None, device: str | None) -> tuple[lis
     return only or screens, sizes
 
 
-def _trail(maker: menus.Routes, flow: menus.Flow, spec: dict, screen: str) -> menus.Trail:
+def _trail(maker: menus.Routes, flow: menu_design.Flow, spec: dict, screen: str) -> menus.Trail:
     """How to get to a screen of platform.json: one of the menu flow, or one of `captures`."""
     own = (spec.get("captures") or {}).get(screen)
     if own is None:
         if screen not in flow.screens and screen == HUD:
             screen = next((s for s in flow.screens if flow.kind(s) == "gameplay"), screen)
         if screen not in flow.screens:
-            raise menus.ByHand(f"{screen} is not in the menu flow: add it to 'captures' in "
-                               "menu-input.json")
-        if flow.kind(screen) in menus.AUTO_KINDS:
+            raise menu_design.ByHand(f"{screen} is not in the menu flow: add it to 'captures' in "
+                                     "menu-input.json")
+        if flow.kind(screen) in menu_design.AUTO_KINDS:
             return menus.Trail(spec["start"], {}, screen, steps=[
                 {"wait": {"ui.screen": screen}, "timeout_s": menus.OPEN_S * 2}])
         return maker.reach(screen)
@@ -82,20 +82,22 @@ def _route(maker: menus.Routes, trail: menus.Trail, screen: str, settles: bool) 
         trail.steps.append({"sequence": [[[], SETTLE_S]]})
     trail.steps.append({"capture": screen})
     if not any("wait" in step for step in trail.steps):
-        raise menus.ByHand(f"captures.{screen}: end its steps with a 'wait' for what is on screen")
+        raise menu_design.ByHand(f"captures.{screen}: end its steps with a 'wait' for what is "
+                                 "on screen")
     route = maker.route(f"screen.{screen}", trail)
     if not route["controls"]:  # the first screen needs no press, and a route names a control
         route["controls"] = {"back": maker.controls["back"]}
     return route
 
 
-def capture(platform: str = PLATFORM, menu_flow: str = menus.MENUS, spec_path: str = menus.INPUT,
+def capture(platform: str = PLATFORM, menu_flow: str = menu_design.MENUS,
+            spec_path: str = menu_design.INPUT,
             only: str | None = None, device: str | None = None, out: str | None = None,
             engine: str | None = None, project: str | None = None, build: str | None = None,
             jobs: int | None = None, dry_run: bool = False) -> Envelope:
-    plan = menus.read(platform, "Platform plan", "Write it with platform-profile")
+    plan = menu_design.read(platform, "Platform plan", "Write it with platform-profile")
     screens, sizes = _wanted(plan, [s.strip() for s in only.split(",")] if only else None, device)
-    flow, spec = menus.load(menu_flow, spec_path)
+    flow, spec = menu_design.load(menu_flow, spec_path)
     name, _ = engine_and_project(engine, project)
     state = (find_project() or Path.cwd()) / STATE_DIR_NAME / "platform"
     folder = Path(out) if out else state / "captures"
@@ -108,10 +110,10 @@ def capture(platform: str = PLATFORM, menu_flow: str = menus.MENUS, spec_path: s
                            f"{spec_path} the actions that move through the menus.")
         for screen in screens:
             try:
-                settles = flow.kind(screen) not in menus.AUTO_KINDS \
+                settles = flow.kind(screen) not in menu_design.AUTO_KINDS \
                     if screen in flow.screens else True
                 route = _route(maker, _trail(maker, flow, spec, screen), screen, settles)
-            except menus.ByHand as why:
+            except menu_design.ByHand as why:
                 missing[f"{kind} {screen}"] = str(why)
                 continue
             for size in (r for d, r in sizes if d == kind):
