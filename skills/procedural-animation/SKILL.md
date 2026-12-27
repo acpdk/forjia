@@ -58,7 +58,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 1. **List every procedural motion** in `docs/procedural-animation.json` from
    `assets/procedural-animation.json`: name, frequency (Hz), damping ratio, response, and the
    lowest frame rate.
-2. **Check**: `python scripts/spring_check.py docs/procedural-animation.json`. Unstable
+2. **Check**: `forjia run procedural-animation/spring_check.py docs/procedural-animation.json`. Unstable
    springs at the lowest frame rate are fixed before they ship.
 3. **Springs**: use second-order dynamics (frequency f, damping z, response r) so artists tune
    three numbers with meaning; integrate with the stable form in
@@ -98,7 +98,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Stability** (always): `python scripts/spring_check.py docs/procedural-animation.json
+- **Stability** (always): `forjia run procedural-animation/spring_check.py docs/procedural-animation.json
   --json` exits 0.
 - **Low frame rate** (always): a capture at the lowest frame rate shows no spring flying off
   or vibrating; judged by a reviewer agent or the person.

@@ -54,7 +54,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 1. **Write `docs/vehicles/<name>.json`** from `assets/vehicle.json`: mass, wheelbase, track,
    centre of mass height and position, spring and damper rates per axle, tyre friction, physics
    tick, top speed and feel.
-2. **Check it**: `python scripts/vehicle_check.py docs/vehicles/<name>.json`. Fix bounce,
+2. **Check it**: `forjia run vehicle-physics/vehicle_check.py docs/vehicles/<name>.json`. Fix bounce,
    overdamping, rollover risk and step-size problems before touching the engine.
 3. **Body**: one rigid body with the real mass; lower the centre of mass explicitly (engines
    compute it from colliders, which puts it too high); collider slightly above the ground.
@@ -94,7 +94,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Setup** (always): `python scripts/vehicle_check.py docs/vehicles/<name>.json --json` exits 0
+- **Setup** (always): `forjia run vehicle-physics/vehicle_check.py docs/vehicles/<name>.json --json` exits 0
   for every vehicle.
 - **Track run** (indie and up): a telemetry log from step 8 shows no wheel losing contact on
   flat ground, no flip in the hairpin at the intended speed, and the car settling within two

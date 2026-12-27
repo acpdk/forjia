@@ -56,7 +56,7 @@ judges the capture.
    circles, figure eights, starts and stops in eight directions, 90 and 180 degree turns,
    strafes and plants. List clips and tags in `docs/motion-matching.json` from
    `assets/motion-matching.json`.
-2. **Check**: `python scripts/mm_database_check.py docs/motion-matching.json`. Fill missing
+2. **Check**: `forjia run motion-matching/mm_database_check.py docs/motion-matching.json`. Fill missing
    tags and fix root motion before importing.
 3. **Prepare clips**: root motion extracted to the ground plane, consistent facing, mirrored
    copies to double coverage, trimmed bad frames marked as excluded.
@@ -95,7 +95,7 @@ judges the capture.
 
 ## Review gate
 
-- **Database** (always): `python scripts/mm_database_check.py docs/motion-matching.json --json`
+- **Database** (always): `forjia run motion-matching/mm_database_check.py docs/motion-matching.json --json`
   exits 0.
 - **Test path** (always): a capture of step 9 with the debug drawing shows the matched
   trajectory following the predicted one through every manoeuvre; judged by a reviewer agent

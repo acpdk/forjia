@@ -73,9 +73,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    (under about 24 mm full-frame) exaggerate depth and speed and distort faces up close; normal
    (about 35 to 50 mm) feel natural; long (85 mm and up) compress space, isolate the subject and
    flatter faces. Same shot size at different focal lengths means different camera distances.
-   Convert with `python scripts/lens_calc.py fov --focal 35` or `focal --vfov 60`.
+   Convert with `forjia run cinematography/lens_calc.py fov --focal 35` or `focal --vfov 60`.
 4. **Set focus and aperture** with the blur card: focus on the eyes in close-ups; check the
-   depth of field with `python scripts/lens_calc.py dof --focal 85 --fstop 2 --focus-m 1.5`. When
+   depth of field with `forjia run cinematography/lens_calc.py dof --focal 85 --fstop 2 --focus-m 1.5`. When
    characters move, keep the depth of field deeper than their motion or plan a focus pull.
 5. **Set shutter and exposure** with the motion-blur card: 180-degree shutter is the film norm
    (exposure 1/(2 × fps)); exposure follows the lighting brief, in the engine's physical units
@@ -85,7 +85,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    (`composition-and-framing`). Ease in and out; avoid moving and zooming at once unless it is a
    deliberate dolly zoom.
 7. **Write the lens plan** from `assets/lens-plan.csv` (moment, scene, shot, focal_mm, fstop,
-   focus_m, shutter_angle, notes) and check it: `python scripts/lens_calc.py plan
+   focus_m, shutter_angle, notes) and check it: `forjia run cinematography/lens_calc.py plan
    docs/lens-plan.csv --preset ff --min-dof-m 0.1 --moments title,explore,ending` (name the
    moments this game has). Use the engine's sensor (`--sensor WxH`) when it is not full
    frame.
@@ -124,7 +124,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Lens plan check** (always): `python scripts/lens_calc.py --json plan
+- **Lens plan check** (always): `forjia run cinematography/lens_calc.py --json plan
   docs/lens-plan.csv --min-dof-m 0.1 --moments <the game's moments>`. Pass: exit 0.
 - **The plan is in the game** (always): the field of view logged by the play camera equals the
   `explore` row's vertical angle within 1 degree.

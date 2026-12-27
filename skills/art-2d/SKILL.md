@@ -38,8 +38,8 @@ engine. Exports are always scripted so a change in the source file rebuilds ever
 - The asset plan list (names, frame counts, sizes), style guide, references.
 - `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that are
   still open; for pixel art the reference card always comes first (Codixel method).
-- The style family's profile for this stage: `docs/art-direction.md`, or `python
-  <skills>/art-style-profiles/scripts/style_profile.py show STYLE_FAMILY --device DEVICE` before it
+- The style family's profile for this stage: `docs/art-direction.md`, or `forjia run
+  art-style-profiles/style_profile.py show STYLE_FAMILY --device DEVICE` before it
   exists (`art-style-profiles`). Follow its rules and budgets; record any change with its reason.
 
 ## Decision points
@@ -89,32 +89,32 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    on a fixed canvas with the pivot at the same pixel in every frame (feet at the bottom centre).
    Set frame counts from the animation-smoothness card.
 6. **Export by command, never by hand**:
-   - Characters, creatures, icons: `python skills/art-2d/scripts/sprite_kit.py recipe biped --out
+   - Characters, creatures, icons: `forjia run art-2d/sprite_kit.py recipe biped --out
      art-source/hero.kit.json` (a grey base with the right joints, no design), draw the game's own shapes on it with [the spec
      format](references/sprite-kit-spec.md), then `sprite_kit.py build art-source/hero.kit.json
      --out art/sprites/hero --palette docs/style-bible.md --preview hero.png`. Look at the
      preview, fix the spec, repeat two or three rounds. `--grid` gives text grids to retouch.
-   - Scenes: `python skills/art-2d/scripts/pixel_scene.py build art-source/level1.scene.json --out
+   - Scenes: `forjia run art-2d/pixel_scene.py build art-source/level1.scene.json --out
      art/scenes/level1 --preview level1.png`, or `vector_scene.py build ... --png`: one image per
      parallax layer and a `scene.json` with their scroll factors.
-   - Terrain: `python skills/art-2d/scripts/pixel_tiles.py grass --view side --body dirt --out
+   - Terrain: `forjia run art-2d/pixel_tiles.py grass --view side --body dirt --out
      art/tiles/ground --palette docs/style-bible.md --preview map.png` (47 autotiles and a JSON
      with their masks).
-   - Effects: `python skills/art-2d/scripts/pixel_fx.py explosion --size 48 --out art/fx/explosion
+   - Effects: `forjia run art-2d/pixel_fx.py explosion --size 48 --out art/fx/explosion
      --preview fx.png`; ten kinds, `list` shows them.
-   - Pixel sprites and sheets: `python skills/art-2d/scripts/pixel_sprite.py art-source/hero.json
+   - Pixel sprites and sheets: `forjia run art-2d/pixel_sprite.py art-source/hero.json
      --out art/sprites/hero --scale 1` (frames, plus `hero.png` and `hero.json` when the spec has
      a `sheet`).
-   - Inkscape icons: `python skills/art-2d/scripts/export_icons.py ui/icons/*.svg --sizes 32,64 --out art/ui/icons`.
-   - Generated pictures ([generated pictures](references/generated-pictures.md)): `python
-     skills/art-2d/scripts/cut_out.py picture.png --out art/sprites/ID.png --trim --preview look.png`
+   - Inkscape icons: `forjia run art-2d/export_icons.py ui/icons/*.svg --sizes 32,64 --out art/ui/icons`.
+   - Generated pictures ([generated pictures](references/generated-pictures.md)): `forjia run
+     art-2d/cut_out.py picture.png --out art/sprites/ID.png --trim --preview look.png`
      for painted art, `read_pixels.py picture.png --out art/sprites/ID.png --preview look.png` for
      pixel art. Look at the preview, on its three grounds.
    - Batch edits: `magick mogrify -path out -resize 50% -filter point *.png` (nearest for pixel
      art); sheets from loose frames: `magick montage frames/*.png -tile 8x -geometry +0+0
      -background none sheet.png`.
 7. **Check** every output:
-   `python skills/art-2d/scripts/sprite_check.py art/sprites/hero/run --expect-count 8` for
+   `forjia run art-2d/sprite_check.py art/sprites/hero/run --expect-count 8` for
    frames, `... sheet.png --frame 32x32` for sheets, `... tiles.png --frame 16x16 --tileset --opaque`
    for ground tiles. Then `forjia asset check art/sprites --strict`.
 8. **Preview in context** before calling it done: import (`forjia engine asset.import`) and

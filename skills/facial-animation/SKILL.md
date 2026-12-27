@@ -66,7 +66,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 3. **Generate lip sync** with the detail card: `rhubarb -f json -o line.json line.wav`, adding
    `--dialogFile line.txt` (the written line) for better accuracy, and
    `--extendedShapes` set to the optional shapes that exist (for example `GX`, or `""` for none).
-4. **Check each track**: `python scripts/lipsync_check.py line.json --fps 30 --shapes
+4. **Check each track**: `forjia run facial-animation/lipsync_check.py line.json --fps 30 --shapes
    A,B,C,D,E,F,X`. Fix gaps, flicker (too many one-frame shapes) and open endings before import.
 5. **Import** into the engine: 2D swaps a mouth sprite per cue; 3D keys blend shapes with short
    blends (about 1 to 3 frames, common practice) instead of hard switches. Offset the mouth a frame
@@ -103,7 +103,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Lip-sync check** (indie and up, every voiced line): `python scripts/lipsync_check.py
+- **Lip-sync check** (indie and up, every voiced line): `forjia run facial-animation/lipsync_check.py
   line.json --shapes LIST --json`. Pass: exit 0.
 - **Expression read** (indie and up): show each expression capture without context to a fresh
   reviewer agent or the person. Pass: they name the intended emotion for each core expression.

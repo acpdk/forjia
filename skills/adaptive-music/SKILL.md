@@ -70,7 +70,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    most cases, phrase ends for big changes.
 5. **Write the brief** for whoever composes (the who-makes card): tempo, meter, key, segment lengths
    in bars, stems per layer, exits, tails, file format, using the cue sheet.
-6. **Check every loopable segment**: `python scripts/check_loop.py segment.wav --bpm 90
+6. **Check every loopable segment**: `forjia run adaptive-music/check_loop.py segment.wav --bpm 90
    --beats-per-bar 4 [--tail-ms N]`. It checks the loop is a whole number of bars and that its
    edges sit on zero crossings with no jump at the seam.
 7. **Handle tails**: reverb and release after the loop end either live in a separate tail file
@@ -103,7 +103,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Loop check** (always, for every looping segment and stem): `python scripts/check_loop.py
+- **Loop check** (always, for every looping segment and stem): `forjia run adaptive-music/check_loop.py
   FILE.wav --bpm BPM --beats-per-bar N [--tail-ms MS] [--json]`. Pass: exit 0; length within
   2 ms of a whole number of bars, edges near zero and no jump at the seam.
 - **Cue sheet coverage** (indie and up): every game state in the design has a row in

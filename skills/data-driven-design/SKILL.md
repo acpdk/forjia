@@ -55,7 +55,7 @@ record it with `"auto": true`, and run the lint in CI instead of a person's revi
 3. **Schema**: write `data/schema.json` from `assets/schema.json`: per table the file, key,
    fields with type (string, number, integer, bool, list, ref), required, min, max, enum,
    and the table a ref points to.
-4. **Lint**: `python scripts/data_lint.py data/schema.json --data data/`. Fix every problem;
+4. **Lint**: `forjia run data-driven-design/data_lint.py data/schema.json --data data/`. Fix every problem;
    add it to CI so a broken table never merges.
 5. **Pipeline**: spreadsheet → CSV or JSON export script → lint → engine import (Godot
    `Resource` generation, Unity ScriptableObjects via an editor importer, Unreal DataTable
@@ -88,7 +88,7 @@ record it with `"auto": true`, and run the lint in CI instead of a person's revi
 
 ## Review gate
 
-- **Lint** (always): `python scripts/data_lint.py data/schema.json --data data/ --json` exits 0
+- **Lint** (always): `forjia run data-driven-design/data_lint.py data/schema.json --data data/ --json` exits 0
   in CI.
 - **No hard-coded content** (indie and up): a search of the code for the moved constants finds
   none outside the registry (record the search command in `docs/data.md`).

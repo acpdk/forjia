@@ -39,8 +39,8 @@ combat timing design (`combat-design`), pixel-art animation (`art-2d`), cutscene
    control-return frame and the animation principles.
 5. `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that are
    still open.
-6. The style family's profile for this stage: `docs/art-direction.md`, or `python
-   <skills>/art-style-profiles/scripts/style_profile.py show STYLE_FAMILY --device DEVICE` before
+6. The style family's profile for this stage: `docs/art-direction.md`, or `forjia run
+   art-style-profiles/style_profile.py show STYLE_FAMILY --device DEVICE` before
    it exists (`art-style-profiles`). Follow its rules and budgets; record any change with its
    reason.
 
@@ -84,7 +84,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 7. **Work pose to pose**: key poses first, review timing with the user, then breakdowns and
    polish. Gameplay animations change often during development; Cooper prefers pose to pose for
    that reason.
-8. **Check the table**: `python scripts/check_frame_data.py frame-data.csv`.
+8. **Check the table**: `forjia run animation/check_frame_data.py frame-data.csv`.
 9. **Test in game**: capture the action with input display; compare real timing with the table.
 10. **Hand off** implementation (state machine, root motion, cancel windows as animation
     events) to the engine skill and impact feedback to `game-feel`.
@@ -117,7 +117,7 @@ by playtesting the feel the user chose.
 ## Review gate
 
 - **Frame data** (always for actions with gameplay timing):
-  `python scripts/check_frame_data.py frame-data.csv [--json]`. Pass: exit 0; every action's
+  `forjia run animation/check_frame_data.py frame-data.csv [--json]`. Pass: exit 0; every action's
   `control_return` lies between the end of the active frames and the end of the action; every
   enemy attack names its answer and telegraphs longer than that answer's startup.
 - **In-game capture** (indie and up): a video or frame capture per gameplay action (use

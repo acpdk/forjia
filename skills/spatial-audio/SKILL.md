@@ -83,7 +83,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    priority and steal rule from [voices and middleware](references/voices-and-middleware.md).
 7. **Write the spec.** Copy [the example](assets/spatial-audio.json) to
    `docs/spatial-audio.json`; the format is in [the format guide](assets/spatial-audio-format.md).
-8. **Run the checker**: `python scripts/check_spatial_audio.py docs/spatial-audio.json`. Fix
+8. **Run the checker**: `forjia run spatial-audio/check_spatial_audio.py docs/spatial-audio.json`. Fix
    every problem; read every warning.
 9. **Apply in the engine** with [engine mapping](references/engine-mapping.md): players or
    sources per category, attenuation assets or properties, listener node, reverb areas, ray
@@ -133,7 +133,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Spec is complete | `python scripts/check_spatial_audio.py docs/spatial-audio.json --json` | exit 0; every critical category has an indicator |
+| Spec is complete | `forjia run spatial-audio/check_spatial_audio.py docs/spatial-audio.json --json` | exit 0; every critical category has an indicator |
 | Direction and distance | recording of the circle, walk-away and turn tests per 3D category | smooth pan, no level jump, silent where the spec says; the person confirms |
 | Walls and rooms | recording of the wall test and a walk through every reverb zone | muffle eases in and out; no click or gap at doors |
 | Voice budget | `forjia engine logs` from a 60 s run of the busiest scene with the voice counter | peak real voices ≤ global limit; no category above its limit |

@@ -55,7 +55,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 1. **Perception numbers** in `docs/stealth.json` from `assets/stealth.json`: vision range and
    cone, peripheral cone and its factor, light levels and their factors, stance factors,
    suspicion fill rate, thresholds, decay, and the fairness targets.
-2. **Check**: `python scripts/detection_check.py docs/stealth.json`. Detection close in the
+2. **Check**: `forjia run stealth/detection_check.py docs/stealth.json`. Detection close in the
    light must give time to react; crouching in the dark at mid range must be safe.
 3. **Alert states**: unaware → suspicious (looks, approaches the last noise) → searching
    (checks nearby spots for a set time) → alert (combat or chase) → returning (back to patrol,
@@ -96,7 +96,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Perception** (always): `python scripts/detection_check.py docs/stealth.json --json`
+- **Perception** (always): `forjia run stealth/detection_check.py docs/stealth.json --json`
   exits 0.
 - **Bot routes** (indie and up): the safe route is never detected and the unsafe route is
   detected in every run (5 runs each), from the log.

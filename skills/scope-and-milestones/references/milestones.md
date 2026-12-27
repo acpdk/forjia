@@ -21,7 +21,7 @@ the title to the ending), beta after `polish`, release after `release`.
 - The biggest design risk has a keep / kill / retune decision written (upstream `prototype-fast`
   `BRIEF.md`).
 - At least one playtest with someone who did not build it; notes saved.
-- The fun gate passes: `python <skills>/find-the-fun/scripts/check_fun_gate.py
+- The fun gate passes: `forjia run find-the-fun/check_fun_gate.py
   .forjia/fun-gate.json --require-passed` exits 0 (jam: unless the person chose to skip it).
 - Code that will survive is identified; throwaway code stays in `prototypes/`.
 

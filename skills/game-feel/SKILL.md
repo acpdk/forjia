@@ -76,7 +76,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    motion when anything moves the camera. With all reduced and sound muted, every medium and large event
    must still read.
 7. **Write the feel spec** from [the template](assets/feel-spec.json) to `docs/feel-spec.json` and run
-   `python scripts/check_feel.py docs/feel-spec.json`.
+   `forjia run game-feel/check_feel.py docs/feel-spec.json`.
 8. **Implement through the engine skill**, then **test**: an automated test that presses jump N
    steps before landing and asserts the jump fires; one that presses jump N steps after leaving a
    ledge; two hits 2 steps apart restore normal speed after the longer stop (`forjia engine test`).
@@ -111,7 +111,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Spec complete and proportional | `python scripts/check_feel.py docs/feel-spec.json --json` | exit 0 |
+| Spec complete and proportional | `forjia run game-feel/check_feel.py docs/feel-spec.json --json` | exit 0 |
 | Windows work | `forjia engine test --suite feel` log | buffer, coyote and overlapping hit-stop tests pass |
 | Controls answer at once | `forjia play run` on a route with a `response` step per action (`playthrough-bot`) | exit 0: 3 frames or fewer each |
 | Large event reads | `forjia engine capture` mid-effect and at rest | the hit is visible mid-effect; the rest frame is identical to the pre-hit frame (no drift) |

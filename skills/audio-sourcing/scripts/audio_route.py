@@ -36,10 +36,10 @@ if hasattr(sys.stdout, "reconfigure"):
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 SCOPES = ("jam", "indie", "aa", "aaa")
 PARTS = ("sfx", "ambience", "music", "voice")
-KIT = "python <skills>/audio-sfx/scripts/sfx_kit.py build"
-SONG = "python <skills>/music-production/scripts/midi_song.py"
-AI = "python <skills>/audio-sourcing/scripts/ai_audio.py"
-BABBLE = "python <skills>/voice-and-dialogue-audio/scripts/voice_babble.py lines"
+KIT = "forjia run audio-sfx/sfx_kit.py build"
+SONG = "forjia run music-production/midi_song.py"
+AI = "forjia run audio-sourcing/ai_audio.py"
+BABBLE = "forjia run voice-and-dialogue-audio/voice_babble.py lines"
 
 
 class InputError(Exception):
@@ -91,7 +91,7 @@ def source(name: str, why: str, command: str, needs: str = "nothing") -> dict:
 
 def cc0(what: str) -> dict:
     return source("cc0", f"real recordings of {what}, free for any use; rework them to the sound "
-                  "world", "python <skills>/free-assets/scripts/fetch_free_assets.py search "
+                  "world", "forjia run free-assets/fetch_free_assets.py search "
                   'freesound "<thing>"', "network; FREESOUND_API_KEY for Freesound, none for "
                   "Kenney packs")
 
@@ -128,7 +128,7 @@ def sources(world: str, scope: str, network: bool, models: dict[str, list[str]])
           for part in PARTS}
     if world == "chip":
         synth = source("chip-synth", "jumps, coins, hits and blips as the consoles made them",
-                       "python <skills>/audio-sfx/scripts/sfx_synth.py PRESET ...")
+                       "forjia run audio-sfx/sfx_synth.py PRESET ...")
         return {"sfx": [synth, kit], "ambience": [kit], "music": [chip_song], "voice": [babble]}
     if world == "retro":
         return {"sfx": [kit, *free], "ambience": [kit, *free], "music": [studio, chip_song],

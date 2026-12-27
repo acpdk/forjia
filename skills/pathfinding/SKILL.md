@@ -56,7 +56,7 @@ playthrough.
    routes.
 2. **Export a test map** of each level as text (`#` blocked, `.` floor, `~` costly, `S` starts,
    `G` goals) or from the engine's grid.
-3. **Check it**: `python scripts/path_check.py level.txt --max-expanded 5000`. Every start must
+3. **Check it**: `forjia run pathfinding/path_check.py level.txt --max-expanded 5000`. Every start must
    reach every goal; unreachable floor islands are reported.
 4. **Costs**: terrain weights (mud 3, road 0.5) and hazard costs; keep the heuristic admissible
    (scaled by the cheapest cost) so A* stays optimal.
@@ -94,7 +94,7 @@ playthrough.
 
 ## Review gate
 
-- **Connectivity and cost** (always): `python scripts/path_check.py <level>.txt --max-expanded
+- **Connectivity and cost** (always): `forjia run pathfinding/path_check.py <level>.txt --max-expanded
   N --json` exits 0 for every level map.
 - **In game** (indie and up): a bot orders units between the level's farthest points; a log
   shows each arrives and no unit is stuck for more than 2 s.

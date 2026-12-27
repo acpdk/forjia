@@ -36,8 +36,8 @@ the person approves, and the theme applied once in the engine so every menu inhe
 - `docs/hud-spec.csv` and the screen list from `ui-hud-design`.
 - `.forjia/decisions.json`: read it first. If `ui-hud-design` already recorded the UI style
   card, reuse it. Decide token names, spacing units, file layout and engine wiring yourself.
-- The style family's profile for this stage: `docs/art-direction.md`, or `python
-  <skills>/art-style-profiles/scripts/style_profile.py show STYLE_FAMILY --device DEVICE` before it
+- The style family's profile for this stage: `docs/art-direction.md`, or `forjia run
+  art-style-profiles/style_profile.py show STYLE_FAMILY --device DEVICE` before it
   exists (`art-style-profiles`). Follow its rules and budgets; record any change with its reason.
 
 ## Decision points
@@ -85,7 +85,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    See [motion and sound](references/motion-and-sound.md).
 8. **Write the theme spec** `docs/ui-theme.json` from
    [the example](assets/ui-theme.example.json) and run
-   `python scripts/check_ui_theme.py docs/ui-theme.json --languages en,es,ja --min-px 18`
+   `forjia run ui-art-direction/check_ui_theme.py docs/ui-theme.json --languages en,es,ja --min-px 18`
    (use `--min-px 26` when a console or TV is a target). Fix until exit 0.
 9. **Render the mock-up** with `--mockup docs/ui-mockup.svg` for a sheet of every component
    state, and mock up the main menu and one dense screen in Penpot (open source) or Figma.
@@ -130,7 +130,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Theme spec | `python scripts/check_ui_theme.py docs/ui-theme.json --languages L --min-px N --json` per platform | exit 0 |
+| Theme spec | `forjia run ui-art-direction/check_ui_theme.py docs/ui-theme.json --languages L --min-px N --json` per platform | exit 0 |
 | Mock-up approved | `docs/ui-mockup.svg` plus Penpot/Figma export; decision log entry | the person chose it on a card |
 | Engine matches mock-up | `forjia engine capture --resolution 1920x1080` and `1280x720` of the UI zoo | same colours, borders and focus; no engine-default styles |
 | Focus visible | gamepad-only capture of each menu | the focused element is obvious in every capture |

@@ -67,7 +67,8 @@ Use these sections in this order. Omit a section only when it cannot apply.
    option of it as recommended, and add the *Taste* sentence of the other skills above the table:
    the model then decides from the game, not from the order (`decision-cards`, Taste).
 5. `## Workflow`: numbered steps. Each step is an action, not an essay. Give the `forjia` command or
-   the script path wherever one exists.
+   the script (`forjia run <skill>/<script>.py`, never `python <path>`: the interpreter's name and
+   the skills folder change from computer to computer) wherever one exists.
 6. `## Defaults`: concrete numbers and choices a professional would start from (timings, budgets,
    ratios, sizes, loudness targets), each with its source when it comes from a published
    reference.

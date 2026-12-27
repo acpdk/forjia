@@ -12,7 +12,7 @@ and re-timed like any other.
 
 ## Where clips come from
 
-- `python <skills>/free-assets/scripts/fetch_free_assets.py search mesh2motion "<move>"`: CC0
+- `forjia run free-assets/fetch_free_assets.py search mesh2motion "<move>"`: CC0
   clips for people, foxes, horses, birds and other bodies, with their skeleton, length, `loop` and
   `root_motion`. `get mesh2motion <id> --out art-source/free` downloads one and records it.
 - Rigged CC0 characters with clips (`free-assets`): their clips move to another character too.

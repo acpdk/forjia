@@ -54,7 +54,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 1. **Track plan**: a centreline as points with width, written to `docs/tracks/<name>.json` from
    `assets/track.json`; mix fast sweepers, medium corners, one or two hairpins, a long straight
    before a heavy braking zone; landmarks for each sector.
-2. **Check**: `python scripts/track_check.py docs/tracks/<name>.json`. Fix corners tighter
+2. **Check**: `forjia run racing/track_check.py docs/tracks/<name>.json`. Fix corners tighter
    than the car can turn, narrow sections, crossings and checkpoint gaps.
 3. **Build** from the centreline: a spline road mesh (engine spline tools, Blender curves),
    kerbs, run-off and barriers that slide cars along instead of stopping them.
@@ -97,7 +97,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Track** (always): `python scripts/track_check.py docs/tracks/<name>.json --json` exits 0
+- **Track** (always): `forjia run racing/track_check.py docs/tracks/<name>.json --json` exits 0
   for every track.
 - **AI race** (always): 10 AI-only laps; a log shows every AI finishes, no AI stuck over 3 s,
   and lap times within 5 % of each other at equal skill.

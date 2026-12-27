@@ -73,7 +73,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 4. **Set the pause rules.** Ask the pause card. Single-player: pause the world on Start/Esc,
    window focus loss and controller loss. Online: open the menu over the running game and set
    `"online": true`, `"pauses_world": false`.
-5. **Run the checker**: `python scripts/check_menu_flow.py docs/menu-flow.json`. Fix every
+5. **Run the checker**: `forjia run menu-system/check_menu_flow.py docs/menu-flow.json`. Fix every
    problem; it reports the presses from boot to gameplay (default limit 3).
 6. **Build the stack in the engine** with [engine mapping](references/engine-mapping.md): one
    stack owner, only the top screen takes input, focus set on open and on return, Back handled
@@ -120,11 +120,11 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Flow is complete | `python scripts/check_menu_flow.py docs/menu-flow.json --json` | exit 0; `presses_to_gameplay` within the limit |
+| Flow is complete | `forjia run menu-system/check_menu_flow.py docs/menu-flow.json --json` | exit 0; `presses_to_gameplay` within the limit |
 | Every screen focused | automated UI test opening each screen (`forjia engine test --suite ui`) | a focused control on open and after each dialog closes |
 | Works with each device | `forjia engine capture` of every screen after keyboard, gamepad, mouse and touch input | correct glyphs in each PNG; focus ring visible only after directional input |
 | Back never exits | test log pressing Back repeatedly from gameplay | ends on the quit confirm or the main menu, never the desktop |
-| Every button works in the game | `python <skills>/feature-qa/scripts/qa_cases.py check docs/qa/test-plan.json --only screen,item,undo,flow` on the bot runs of each case (`feature-qa`) | exit 0: every screen opens with its focus and back target, every item does what the flow says, every cancel changes nothing |
+| Every button works in the game | `forjia run feature-qa/qa_cases.py check docs/qa/test-plan.json --only screen,item,undo,flow` on the bot runs of each case (`feature-qa`) | exit 0: every screen opens with its focus and back target, every item does what the flow says, every cancel changes nothing |
 | Load budget | timing log of launch → main menu and Continue → gameplay on the slowest target | within the project's budget; no static screen over 20 s |
 
 ## Gotchas

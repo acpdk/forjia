@@ -12,7 +12,7 @@ from pathlib import Path
 CODE_SKILL = "game-code-quality"  # a task that loads it writes code, and this gate checks it
 CHECK = Path(__file__).resolve().parents[2] / CODE_SKILL / "scripts" / "check_code_size.py"
 BASELINE = ".forjia/code-size-baseline.json"
-ACCEPT = (f"python <skills>/{CODE_SKILL}/scripts/check_code_size.py <owned paths> --baseline "
+ACCEPT = (f"forjia run {CODE_SKILL}/check_code_size.py <owned paths> --baseline "
           f"{BASELINE} exits 0; the plan refuses `review` until it does")
 
 

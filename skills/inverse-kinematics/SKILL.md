@@ -52,7 +52,7 @@ step 8.
 
 1. **Write `docs/ik/<character>.json`** from `assets/ik.json`: thigh and shin lengths, hip
    height, knee flexion limit, pelvis drop limit, ankle limit, largest step, steepest slope.
-2. **Check reach**: `python scripts/ik_check.py docs/ik/<character>.json`. If a step is out of
+2. **Check reach**: `forjia run inverse-kinematics/ik_check.py docs/ik/<character>.json`. If a step is out of
    reach, raise the pelvis drop limit, lower the level's step height, or use step-up animations.
 3. **Pick solvers**: two-bone (analytic) for legs and arms; look-at or aim chains with weights
    spread down the spine; FABRIK or CCD for tails and tentacles (iterative, needs limits).
@@ -91,7 +91,7 @@ step 8.
 
 ## Review gate
 
-- **Reach** (always): `python scripts/ik_check.py docs/ik/<character>.json --json` exits 0.
+- **Reach** (always): `forjia run inverse-kinematics/ik_check.py docs/ik/<character>.json --json` exits 0.
 - **Captures** (indie and up): stairs and slope captures from step 8 show both feet in contact
   on every stair; judged by a reviewer agent or the person.
 - **Pops** (indie and up): a recorded walk up and down stairs shows no knee snap (no frame

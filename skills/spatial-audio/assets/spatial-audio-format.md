@@ -1,7 +1,7 @@
 # Spatial audio spec format
 
 Copy [spatial-audio.json](spatial-audio.json) to `docs/spatial-audio.json` in the game project,
-edit it, and run `python scripts/check_spatial_audio.py docs/spatial-audio.json`. One JSON
+edit it, and run `forjia run spatial-audio/check_spatial_audio.py docs/spatial-audio.json`. One JSON
 object, UTF-8 (a byte-order mark is accepted). Distances are in the engine's world units
 (metres in Godot, Unity and O3DE; centimetres in Unreal: write the number you will type).
 

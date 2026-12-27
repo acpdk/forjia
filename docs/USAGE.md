@@ -209,7 +209,7 @@ Read `.forjia/progress.md` at any time to see the phase, what is done and what i
 the full picture:
 
 ```sh
-python <skills>/game-orchestrator/scripts/orchestrate.py status .forjia/plan.json
+forjia run game-orchestrator/orchestrate.py status .forjia/plan.json
 # 12 of 39 tasks finished; phase prototype.
 ```
 
@@ -236,7 +236,7 @@ limit to reset). It stops when the game is finished, or after three sessions in 
 finished nothing, and leaves one line per session in `.forjia/supervisor.jsonl`. Set your
 agent's tool permissions once before (its own settings): the supervisor never skips them.
 
-`forjia tokens report` shows how many tokens each phase has spent against the budget you chose
+`forjia tokens report` shows how many tokens each phase and task has spent against the budget you chose
 at the start; the final report has the same numbers.
 
 ## 6. What you get at the end

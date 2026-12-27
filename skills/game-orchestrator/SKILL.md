@@ -89,9 +89,9 @@ recommended option and records with `"auto": true` (`decision-cards`).
 ## Workflow
 
 1. **Check the start.** `forjia project validate`, then
-   `python scripts/orchestrate.py check-brief .forjia/brief.json`. A problem goes back to
+   `forjia run game-orchestrator/orchestrate.py check-brief .forjia/brief.json`. A problem goes back to
    `gamedev-start`, the only place that asks the person.
-2. **Plan or resume.** No plan: `python scripts/orchestrate.py init --brief .forjia/brief.json
+2. **Plan or resume.** No plan: `forjia run game-orchestrator/orchestrate.py init --brief .forjia/brief.json
    --out .forjia/plan.json` ([plan format](references/plan-format.md)), then skip each task that only
    makes something the brief's `constraints` rule out, with their words as the note. A plan exists: run
    `orchestrate.py status .forjia/plan.json`, set each `doing` task back to `todo` (its worker
@@ -191,19 +191,19 @@ recommended option and records with `"auto": true` (`decision-cards`).
    skipped` is refused until a smaller version replaces it, and that version is essential too.
 7. **Checkpoint.** Run `forjia flow next` before the first dispatch and at every checkpoint:
    it checks the game's files and names the stage the run is really at; a stage the plan marks
-   done but the flow still fails becomes fix tasks. Each time a worker, reviewer or guardian returns, record what it spent:
+   done but the flow still fails becomes fix tasks. In Claude Code `forjia tokens report` reads what each task spent by itself. In any
+   other program, each time a worker, reviewer or guardian returns, record it:
    `forjia tokens add --task ID --role ROLE --input N --output N --cache-read N --cache-write N`
-   from the report's `usage` or the host's own figure (Claude Code shows it on the Agent
-   result), else `--estimate-from` the prompt and report files. Each time a task reaches
+   from the report's `usage` or the host's own figure, else `--estimate-from` the prompt and report files. Each time a task reaches
    `done`, `skipped` or `handoff`: `forjia tokens report`, and on a phase `over` apply the
    Tokens rule of the [run rules](references/run-rules.md); then
    `orchestrate.py status .forjia/plan.json --progress .forjia/progress.md`, then commit only
    that task's owned paths, the shared ledgers and `.forjia/` with message `checkpoint: <task id>`, since other
    workers are still writing theirs (a task with no `owns` ran alone: commit everything). When
    `milestone_reached` is past the milestone in `game.yaml`, run
-   `python <skills>/scope-and-milestones/scripts/set_milestone.py --to NEXT` one step at a time
-   until `game.yaml` matches, where
-   `<skills>` is the folder that holds this skill's folder. When `status` lists a phase in
+   `forjia run scope-and-milestones/set_milestone.py --to NEXT` one step at a time
+   until `game.yaml` matches (`forjia run SKILL/SCRIPT.py` runs a script of any skill from the
+   game's folder). When `status` lists a phase in
    `finished_phases` for the first time, tag it: `git tag forjia/phase-<phase>`, and save
    `forjia tokens report > .forjia/checkpoints/<phase>-tokens.json`; a later session can go
    back to that tag. Keep going from step 3 until `next` says the plan is complete.
@@ -274,21 +274,21 @@ recommended option and records with `"auto": true` (`decision-cards`).
 
 | Check | Command | Pass |
 |---|---|---|
-| Brief valid | `python scripts/orchestrate.py check-brief .forjia/brief.json` | exit 0 |
-| Plan valid | `python scripts/orchestrate.py check .forjia/plan.json` | exit 0: every phase present, no cycle |
-| Plan finished | `python scripts/orchestrate.py status .forjia/plan.json --json` | `data.complete` true, `data.failed` empty |
-| Fun gate | `python <skills>/find-the-fun/scripts/check_fun_gate.py .forjia/fun-gate.json --require-passed` | exit 0 |
+| Brief valid | `forjia run game-orchestrator/orchestrate.py check-brief .forjia/brief.json` | exit 0 |
+| Plan valid | `forjia run game-orchestrator/orchestrate.py check .forjia/plan.json` | exit 0: every phase present, no cycle |
+| Plan finished | `forjia run game-orchestrator/orchestrate.py status .forjia/plan.json --json` | `data.complete` true, `data.failed` empty |
+| Fun gate | `forjia run find-the-fun/check_fun_gate.py .forjia/fun-gate.json --require-passed` | exit 0 |
 | Acceptance | `docs/final-review.md` from the reviewer | every criterion in the brief has evidence that passes |
-| Soul | `python <skills>/game-soul/scripts/check_soul.py screenshots .forjia/soul/screenshot-test.json` and the guardian on `soul-review` | exit 0 and `accept` |
-| Music and sound heard | `python <skills>/audio-to-engine/scripts/check_audio_map.py play docs/audio-map.json <full bot run logs>` | exit 0: every state visited with its music, every sound played |
-| Built for each device | `python <skills>/platform-profile/scripts/check_platform.py plan docs/platform.json --brief .forjia/brief.json`, then `ui` and `captures` on `.forjia/platform/` | exit 0: every profile planned on every axis, every screen at every resolution |
-| Real models (3D) | `python <skills>/model-sourcing/scripts/check_model_map.py files docs/model-map.json --final`, then `scenes docs/model-map.json --root .` | exit 0: no character or key object is an engine primitive |
-| One style | `python <skills>/game-soul/scripts/check_soul.py cohesion .forjia/soul/cohesion.json --bible docs/style-bible.md --levels docs/levels/progression.json` | exit 0 |
+| Soul | `forjia run game-soul/check_soul.py screenshots .forjia/soul/screenshot-test.json` and the guardian on `soul-review` | exit 0 and `accept` |
+| Music and sound heard | `forjia run audio-to-engine/check_audio_map.py play docs/audio-map.json <full bot run logs>` | exit 0: every state visited with its music, every sound played |
+| Built for each device | `forjia run platform-profile/check_platform.py plan docs/platform.json --brief .forjia/brief.json`, then `ui` and `captures` on `.forjia/platform/` | exit 0: every profile planned on every axis, every screen at every resolution |
+| Real models (3D) | `forjia run model-sourcing/check_model_map.py files docs/model-map.json --final`, then `scenes docs/model-map.json --root .` | exit 0: no character or key object is an engine primitive |
+| One style | `forjia run game-soul/check_soul.py cohesion .forjia/soul/cohesion.json --bible docs/style-bible.md --levels docs/levels/progression.json` | exit 0 |
 | Style target (AAA with `visual_target: aaa`) | `forjia review visual-verdict` on the art direction's style test and on each level, run with `--target` the brief's `visual_target`, else its `style_family` (and `--references docs/style-references` when it holds images) | exit 0: every pillar scored with evidence and gap; `docs/final-review.md` gives the percent per level and the widest gaps |
-| Played to its end | `python <skills>/game-completion/scripts/check_completion.py play --root .` | exit 0: the bot reached the ending from the title; a tech demo or prototype showed each promised item |
-| Code stays maintainable | `python <skills>/game-code-quality/scripts/check_code_size.py . --baseline .forjia/code-size-baseline.json` (also run by `set ID review` on each code task) | exit 0: no file over 500 lines, no function over 120 |
-| Delivery gate | `python <skills>/release-checklist/scripts/delivery_gate.py --root .` (also run by `set final-review done` and `report`) | exit 0: every feature-qa case this delivery asks for green, music heard by the bot, the ending reached, CREDITS |
-| Report | `python scripts/orchestrate.py report ... --out docs/one-shot-report.md` | exit 0 |
+| Played to its end | `forjia run game-completion/check_completion.py play --root .` | exit 0: the bot reached the ending from the title; a tech demo or prototype showed each promised item |
+| Code stays maintainable | `forjia run game-code-quality/check_code_size.py . --baseline .forjia/code-size-baseline.json` (also run by `set ID review` on each code task) | exit 0: no file over 500 lines, no function over 120 |
+| Delivery gate | `forjia run release-checklist/delivery_gate.py --root .` (also run by `set final-review done` and `report`) | exit 0: every feature-qa case this delivery asks for green, music heard by the bot, the ending reached, CREDITS |
+| Report | `forjia run game-orchestrator/orchestrate.py report ... --out docs/one-shot-report.md` | exit 0 |
 
 ## Gotchas
 

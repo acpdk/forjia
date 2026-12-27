@@ -72,23 +72,23 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    camera must show, how its state is seen and heard, what the story says through it without
    stopping the player, which panel it makes unnecessary. A domain with nothing to do says why.
    Then a fresh agent, which did not write the file, plays it in its head without the rule and
-   fills `verdict`. `python scripts/signature.py card docs/signature-rule.json --judged`; with the
+   fills `verdict`. `forjia run signature-rule/signature.py card docs/signature-rule.json --judged`; with the
    sheet written, add `--mechanics docs/mechanics.json`. In a run the guardian is that judge, and the
    reviewer when there is none.
    The `look` line is where the art direction starts: what the player must see to decide, before
    any style ([the rule in the look](references/the-rule-in-the-look.md)). It is proven with
-   captures that a judge reads before knowing what they show: `python scripts/signature.py seen
+   captures that a judge reads before knowing what they show: `forjia run signature-rule/signature.py seen
    docs/signature-rule.json .forjia/soul/rule-seen.json --judged`.
 6. **Place it in the levels.** In `docs/levels/progression.json` each level lists in `rule` the
    consequences it plays. A level grows from its consequence: start from what the player will find
-   out, and build backwards the place that needs it. `python scripts/signature.py levels
+   out, and build backwards the place that needs it. `forjia run signature-rule/signature.py levels
    docs/signature-rule.json docs/levels/progression.json`.
 7. **Prove it in play.** The game logs `{"event": "rule", "id": <consequence id>}` when each one
    happens because of the player, and has a test start with the rule switched off (`off`), never
    in the shipped menus. Copy the routes of the greybox and of the levels, give each the level
    `off.<level>` and that start, and play them with `forjia play run <routes> --out
    .forjia/rule-off`; one that gets stuck there is the best answer.
-   `python scripts/signature.py play docs/signature-rule.json --on .forjia/bot-runs --off
+   `forjia run signature-rule/signature.py play docs/signature-rule.json --on .forjia/bot-runs --off
    .forjia/rule-off`, with `--greybox` before there are levels (two consequences are enough) and
    `--levels docs/levels/progression.json` once some are built. When the routes go the same, go
    back to step 2. Never write differences into the log to pass: fix the game.
@@ -118,10 +118,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Check | Command | Pass |
 |---|---|---|
-| The rule on paper | `python scripts/signature.py card docs/signature-rule.json --mechanics docs/mechanics.json --judged` | exit 0 |
-| The rule in the levels | `python scripts/signature.py levels docs/signature-rule.json docs/levels/progression.json` | exit 0 |
-| The rule in the look | `python scripts/signature.py seen docs/signature-rule.json .forjia/soul/rule-seen.json --judged` | exit 0 |
-| The rule in play | `python scripts/signature.py play docs/signature-rule.json --on .forjia/bot-runs --off .forjia/rule-off --levels docs/levels/progression.json` | exit 0 |
+| The rule on paper | `forjia run signature-rule/signature.py card docs/signature-rule.json --mechanics docs/mechanics.json --judged` | exit 0 |
+| The rule in the levels | `forjia run signature-rule/signature.py levels docs/signature-rule.json docs/levels/progression.json` | exit 0 |
+| The rule in the look | `forjia run signature-rule/signature.py seen docs/signature-rule.json .forjia/soul/rule-seen.json --judged` | exit 0 |
+| The rule in play | `forjia run signature-rule/signature.py play docs/signature-rule.json --on .forjia/bot-runs --off .forjia/rule-off --levels docs/levels/progression.json` | exit 0 |
 
 No check says that people will be surprised: only people can. Say it so in the report.
 

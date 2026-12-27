@@ -52,7 +52,7 @@ person.
 2. **Manifest**: each mod is a folder with `mod.json` (`assets/mods/` has a blank one): id
    (reverse-domain style), name, version (semantic versioning), game version range,
    dependencies with version ranges, load after, and the files it adds or overrides.
-3. **Check**: `python scripts/mod_check.py <mods-folder> --game-version X.Y.Z`. It reports
+3. **Check**: `forjia run modding-support/mod_check.py <mods-folder> --game-version X.Y.Z`. It reports
    bad manifests, incompatible versions, missing dependencies, load-order cycles, unordered
    file conflicts and native code in sandboxed mods; it prints the load order.
 4. **Loader**: discover mods, validate manifests, resolve load order (dependencies and
@@ -92,7 +92,7 @@ person.
 
 ## Review gate
 
-- **Example mods** (always): `python scripts/mod_check.py <example-mods> --game-version
+- **Example mods** (always): `forjia run modding-support/mod_check.py <example-mods> --game-version
   CURRENT --json` exits 0 in CI.
 - **Bad mod** (always): a test loads a mod with a broken table and a mod with a missing
   dependency; the game starts, disables both, and shows why.

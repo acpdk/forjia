@@ -67,10 +67,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    fill it from the `dialogue-writing` line table: same ids, plus `voice` (`none`, `actor`,
    `tts`, `babble`), direction columns and `placeholder`. Format:
    [line list format](assets/vo-lines-format.md).
-   Run `python scripts/check_vo_lines.py docs/vo-lines.csv` until it passes.
+   Run `forjia run voice-and-dialogue-audio/check_vo_lines.py docs/vo-lines.csv` until it passes.
    For invented syllables set `voice` to `babble`, write each character's pitch, size and speed in
-   `docs/voices.json` (`python scripts/voice_babble.py example --out docs/voices.json`), then
-   `python scripts/voice_babble.py lines docs/vo-lines.csv --voices docs/voices.json --out
+   `docs/voices.json` (`forjia run voice-and-dialogue-audio/voice_babble.py example --out docs/voices.json`), then
+   `forjia run voice-and-dialogue-audio/voice_babble.py lines docs/vo-lines.csv --voices docs/voices.json --out
    audio/vo/<lang>`, or `blips` for one short syllable per few letters of a text box. They need no
    licence, actor or lip sync: go to step 7.
 3. **Cast and direct.** Ask the who and voice-style cards; play samples with the style card.
@@ -91,7 +91,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    dialogue working level `audio-mix` owns (-18 LUFS unless its mix sheet says otherwise).
    Listen to every line.
 7. **Run the checker on the audio and write cues:**
-   `python scripts/check_vo_lines.py docs/vo-lines.csv --audio-dir audio/vo/en --write-cues
+   `forjia run voice-and-dialogue-audio/check_vo_lines.py docs/vo-lines.csv --audio-dir audio/vo/en --write-cues
    audio/vo/en/cues.json`. Fix every problem: missing or orphan WAVs, stereo, wrong rate,
    silence, clipping, clips too short for their subtitle. Whether subtitles start on is
    `accessibility`'s card; hand it over if it is not recorded.
@@ -141,7 +141,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Line list sound | `python scripts/check_vo_lines.py docs/vo-lines.csv --json` | exit 0 |
+| Line list sound | `forjia run voice-and-dialogue-audio/check_vo_lines.py docs/vo-lines.csv --json` | exit 0 |
 | Audio matches the list | same with `--audio-dir audio/vo/<lang>`, per language | exit 0; no orphan, silent, clipped or short files |
 | Cues from real durations | `cues.json` written by `--write-cues` per language | one cue per voiced line; regenerated after the last audio change |
 | Release voices | the checker's `data.placeholders` and `data.ai_disclosure` | no placeholders; each AI line in the store disclosure |

@@ -97,7 +97,7 @@ the answer is no service.
 |---|---|---|
 | Inside the cap | `forjia services budget` | `data.left_usd` is zero or more, and no entry is `started` |
 | No key in the game | `forjia services scan . <build folder>` | exit 0 |
-| Origin written down | `python <skills>/asset-production-plan/scripts/check_asset_list.py docs/assets.csv --commercial` | exit 0, with a row for every file from a service |
+| Origin written down | `forjia run asset-production-plan/check_asset_list.py docs/assets.csv --commercial` | exit 0, with a row for every file from a service |
 
 ## Gotchas
 

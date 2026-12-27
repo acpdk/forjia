@@ -70,7 +70,7 @@ bot run stands in for the person.
    card; Play takes a YouTube link, the other stores take an uploaded video.
 5. **Translate** if the language card says so: put the strings through `localization`, then
    re-run the check, since translations run longer.
-6. **Check:** `python skills/store-listing/scripts/check_listing.py store/listing.json` and fix
+6. **Check:** `forjia run store-listing/check_listing.py store/listing.json` and fix
    every problem. Epic, GOG and consoles are not checked by the script: open their portal's
    current asset page and record each size it asks for in the block's `notes`.
 7. **Preview with the person**: lay out a contact sheet (one image grid) of the icon, capsules
@@ -105,7 +105,7 @@ bot run stands in for the person.
 
 | Check | Command | Pass |
 |---|---|---|
-| Limits and sizes | `python skills/store-listing/scripts/check_listing.py store/listing.json --json` | exit 0, `data.problems` empty |
+| Limits and sizes | `forjia run store-listing/check_listing.py store/listing.json --json` | exit 0, `data.problems` empty |
 | Captured from the shipping game | the capture commands, the commit of the release build | every screenshot path in the listing comes from a logged capture at that commit |
 | Readable at store size | contact sheet from step 7 | the person (or a reviewer agent in a one-shot run) confirms the name reads on the smallest capsule |
 | Disclosure ready | `docs/assets.csv` AI rows | every AI-made image or text on the page is listed |

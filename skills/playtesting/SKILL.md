@@ -74,7 +74,7 @@ bot run stands in for the person.
    bridge?"), then a short survey tied to the target aesthetics.
 6. **Log every issue** in [the issue log](assets/issue-log.csv) as an observation with evidence
    (recording timestamp, capture, log, quote), count how many participants hit it, assign severity.
-7. **Rank**: `python scripts/check_report.py docs/playtests/ROUND/issues.csv`. Priority = severity ×
+7. **Rank**: `forjia run playtesting/check_report.py docs/playtests/ROUND/issues.csv`. Priority = severity ×
    share of participants affected.
 8. **Report to the user**: top five issues with evidence, what worked (with evidence too), and the
    proposed fixes. Fix, then test again with new participants.
@@ -106,7 +106,7 @@ bot run stands in for the person.
 |---|---|---|
 | Build is testable | `forjia engine run` and `forjia engine logs` envelopes in `.forjia/verify/` | exit 0, zero errors |
 | Key views render | captures in `captures/playtest/` | non-blank; one-line description each |
-| Issue log valid and ranked | `python scripts/check_report.py docs/playtests/ROUND/issues.csv --json` | exit 0; every issue has evidence |
+| Issue log valid and ranked | `forjia run playtesting/check_report.py docs/playtests/ROUND/issues.csv --json` | exit 0; every issue has evidence |
 | Enough participants | same envelope | no "only N participant(s)" warning (or the user accepted fewer) |
 
 ## Gotchas

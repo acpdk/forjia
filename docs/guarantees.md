@@ -1243,3 +1243,23 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_task_gate.py::test_the_guardian_reads_the_notes_without_opening_the_plan
 - Test: tests/skills/test_task_gate.py::test_the_rules_only_the_orchestrator_acts_on_stay_in_its_own_file
 - Not tested: the tokens of a whole game before and after (D99)
+
+## G122. The scripts of every skill run with one command wherever ForjIA is installed, and no page asks for a Python the machine may not have
+
+- Test: tests/test_skill_run.py::test_the_script_keeps_its_output_options_and_exit_code
+- Test: tests/test_skill_run.py::test_the_longer_ways_to_name_it_work_too
+- Test: tests/test_skill_run.py::test_an_unknown_script_is_bad_input
+- Test: tests/test_skill_run.py::test_a_game_with_a_folder_called_skills_does_not_hide_forjia
+- Test: tests/test_skill_run.py::test_no_page_of_forjia_calls_python_by_name
+- Test: tests/test_skill_run.py::test_a_page_kept_as_its_author_wrote_it_is_read_with_the_command_that_works
+- Test: tests/skills/test_task_gate.py::test_every_command_the_plan_runs_exists
+
+## G123. In Claude Code the token report counts what each task spent by itself, once, and keeps nothing of the conversation
+
+- Test: tests/test_tokens_transcripts.py::test_each_agent_counts_for_its_task_and_a_reply_counts_once
+- Test: tests/test_tokens_transcripts.py::test_a_task_done_in_the_main_session_is_its_own
+- Test: tests/test_tokens_transcripts.py::test_a_session_of_the_folder_above_counts_only_while_it_works_on_this_game
+- Test: tests/test_tokens_transcripts.py::test_reading_again_adds_nothing_and_a_deleted_transcript_keeps_its_rows
+- Test: tests/test_tokens_transcripts.py::test_a_row_added_by_hand_is_not_counted_twice
+- Test: tests/test_tokens_transcripts.py::test_without_transcripts_the_report_is_the_log_as_before
+- Not tested: transcripts of a real run (D30)

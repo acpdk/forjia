@@ -36,7 +36,7 @@ needs (`survival-crafting`); the A* or flow-field code itself (`game-ai`).
    so small changes matter: in the script's example, HP growth 1.15 holds for 30 waves while
    1.25 walls by wave 2.
 4. **Run the curve check** (path relative to this skill folder):
-   `python3 scripts/td_curve_check.py waves.json`. It buys a reference tower with all gold
+   `forjia run tower-defense/td_curve_check.py waves.json`. It buys a reference tower with all gold
    before each wave and prints each wave's pressure (needed DPS / owned DPS x efficiency).
    Errors are walls (pressure above 1.0); warnings are runs of trivial waves. Aim for 0.6-0.95
    with breathers between spikes. `--help` shows the spec format; `--json` for tooling.

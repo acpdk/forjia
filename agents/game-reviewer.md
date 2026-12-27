@@ -34,7 +34,7 @@ change that removed either is a `fix`. A button on screen that is missing from `
 exists (`feature-qa` has played the cases), for a task that touches mechanics, menus, settings, save or
 the flow between screens re-run `qa_cases.py check` with `--only` the kinds it touches: a failing
 or never-run case, or a case route whose expectation was weakened to match the game, is a `fix`;
-before that no case has been played, so ask for none. For `release-build`, run `python <skills>/release-checklist/scripts/delivery_gate.py --root .
+before that no case has been played, so ask for none. For `release-build`, run `forjia run release-checklist/delivery_gate.py --root .
 --build <folder>` on each build: any problem is a `fix`. For a task that writes code, judge its structure with the audit checklist of `game-code-quality`:
 one object that owns everything, rules that only run inside the engine, a file split by moving
 lines to a `utils` file, or an entry added to `.forjia/code-size-baseline.json` for code this run

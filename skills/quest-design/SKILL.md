@@ -71,7 +71,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 8. **Write the journal entry**: who asked for what, where things stand and what to do next, in whole
    sentences of the game's language, readable in a few seconds by somebody who comes back after a
    month. The protagonist's voice comes after that. Proofread it (`dialogue-writing`, step 9).
-9. **Fill and check** the sheet: `python scripts/check_quests.py quest-sheet.json`.
+9. **Fill and check** the sheet: `forjia run quest-design/check_quests.py quest-sheet.json`.
 10. Hand dialogue to `dialogue-writing`, spaces to `level-design`, implementation to the engine
     skill and `save-systems` for quest state.
 
@@ -97,7 +97,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Quest sheet** (indie and up): `python scripts/check_quests.py quest-sheet.json [--json]`.
+- **Quest sheet** (indie and up): `forjia run quest-design/check_quests.py quest-sheet.json [--json]`.
   Pass: exit 0; unique ids, known prerequisites, no prerequisite cycles, every quest has a giver,
   journal, reward and objectives, objectives ≤ 80 characters, side quests name a theme from the
   sheet's `themes`.

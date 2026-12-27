@@ -65,7 +65,7 @@ bot run stands in for the person.
    `captures/accessibility/` and write `evidence: captures/accessibility/NAME.png` on the line.
 5. **Check colour independence** by simulating protanopia, deuteranopia and tritanopia on key
    captures (image tools or the engine's post-process) and confirming each signal still reads.
-6. **Run the gate** before every build: `python scripts/check_checklist.py
+6. **Run the gate** before every build: `forjia run accessibility/check_checklist.py
    docs/accessibility-checklist.md --tier basic --root .`.
 7. **Raise the tier** with scope (Depth by scope), or as the how-far card chose, and add the
    accessibility features to the store page and in-game (XAG 121).
@@ -101,7 +101,7 @@ bot run stands in for the person.
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Tier complete with evidence | `python scripts/check_checklist.py docs/accessibility-checklist.md --tier TIER --root . --json` | exit 0 |
+| Tier complete with evidence | `forjia run accessibility/check_checklist.py docs/accessibility-checklist.md --tier TIER --root . --json` | exit 0 |
 | Contrast and text size | the `ui-hud-design` review gate (its `check_hud.py` on `docs/hud-spec.csv`, with `--scope`) | exit 0 for every target platform |
 | Subtitles on screen | `forjia engine capture` during speech | two lines max, speaker named, readable plate |
 | Colour independence | captures through three colour-blind simulations | each critical signal still distinguishable |

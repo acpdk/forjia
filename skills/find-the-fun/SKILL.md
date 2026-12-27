@@ -89,7 +89,7 @@ with `"auto": true` ([bot fun gate](references/bot-fun-gate.md)).
    [deciding keep, change, kill](references/deciding-keep-change-kill.md).
    In every round, also run `fun-review` steps 5–7 on the same build: its play rules and a fresh
    reviewer's scores name the weakest dimension, which is the best candidate for the one change.
-9. **Run the checker:** `python scripts/check_fun_gate.py .forjia/fun-gate.json`. Fix every
+9. **Run the checker:** `forjia run find-the-fun/check_fun_gate.py .forjia/fun-gate.json`. Fix every
    problem; read every warning. Change rounds loop back to step 4 with new first-time testers.
 10. **Ask the verdict card.** Show the hypothesis, the last round's measures and one quote per
     finding. Write `verdict` (`passed` or `killed`), `verdict_reason` and `owner_confirmed: true`
@@ -98,7 +98,7 @@ with `"auto": true` ([bot fun gate](references/bot-fun-gate.md)).
     8.** Set `"mode": "bot"` in the gate. The success signal is the bot bands and the round
     limit is the scope's; at step 8 the reviewer's `round_decision` (keep, change, kill) is the
     decision, and at the round limit without a keep it is kill. Each round: the bot plays the greybox at least the scope minimum of times, then
-    `python scripts/summarize_bot_runs.py .forjia/bot-runs/<round>/ --json` gives the measures,
+    `forjia run find-the-fun/summarize_bot_runs.py .forjia/bot-runs/<round>/ --json` gives the measures,
     and one change per round as usual. The task runs alone in the plan, so a change may edit the
     core code and must update `docs/mechanics.json` (and rerun its checker) in the same round.
     The verdict comes from a fresh reviewer agent:
@@ -107,7 +107,7 @@ with `"auto": true` ([bot fun gate](references/bot-fun-gate.md)).
 12. **Take the rule out.** When `docs/signature-rule.json` exists, play the same greybox routes
     without it and run `signature.py play` (`signature-rule`, step 7). A loop that plays the same is
     not kept, however smooth it is: the change of the round is to make the player need the rule.
-13. **Confirm the gate:** `python scripts/check_fun_gate.py .forjia/fun-gate.json
+13. **Confirm the gate:** `forjia run find-the-fun/check_fun_gate.py .forjia/fun-gate.json
     --require-passed`. Exit 0 lets `scope-and-milestones` move to the vertical slice. A kill
     goes back to `design-pillars` or `mechanics-design` with the lesson.
 
@@ -140,12 +140,12 @@ with `"auto": true` ([bot fun gate](references/bot-fun-gate.md)).
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Gate file valid | `python scripts/check_fun_gate.py .forjia/fun-gate.json --json` | exit 0 |
+| Gate file valid | `forjia run find-the-fun/check_fun_gate.py .forjia/fun-gate.json --json` | exit 0 |
 | Build runs (digital tests) | `forjia engine run` and `forjia engine logs` envelopes | exit 0, zero errors |
 | Evidence per round | observer notes or recordings in `docs/fun-tests/ROUND/` | every measure traces to notes |
 | Person confirmed (people mode) | `.forjia/decisions.json` entry for the verdict card | choice matches `verdict` |
 | Reviewer confirmed (bot mode) | `reviewer_confirmed: true` and an `auto` entry in `.forjia/decisions.json` | verdict matches the reviewer's |
-| Ready for production | `python scripts/check_fun_gate.py .forjia/fun-gate.json --require-passed` | exit 0 |
+| Ready for production | `forjia run find-the-fun/check_fun_gate.py .forjia/fun-gate.json --require-passed` | exit 0 |
 
 ## Gotchas
 

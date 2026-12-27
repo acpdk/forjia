@@ -144,7 +144,7 @@ the guide wins.
    `deleted` the ones you removed; each `evidence` row gives the number of an `accept` line and
    its artifact; each `decisions` row has `skill`, `question`, `choice`, `recommended` and
    `reason`. Add `"usage": {"input": N, "output": N, "cache_read": N, "cache_write": N}` when
-   your host shows what you spent.
+   your host shows what you spent (Claude Code is counted without it).
 
 Keep context small, because every token you read is paid again on each later turn:
 
@@ -300,7 +300,7 @@ change that removed either is a `fix`. A button on screen that is missing from `
 exists (`feature-qa` has played the cases), for a task that touches mechanics, menus, settings, save or
 the flow between screens re-run `qa_cases.py check` with `--only` the kinds it touches: a failing
 or never-run case, or a case route whose expectation was weakened to match the game, is a `fix`;
-before that no case has been played, so ask for none. For `release-build`, run `python <skills>/release-checklist/scripts/delivery_gate.py --root .
+before that no case has been played, so ask for none. For `release-build`, run `forjia run release-checklist/delivery_gate.py --root .
 --build <folder>` on each build: any problem is a `fix`. For a task that writes code, judge its structure with the audit checklist of `game-code-quality`:
 one object that owns everything, rules that only run inside the engine, a file split by moving
 lines to a `utils` file, or an entry added to `.forjia/code-size-baseline.json` for code this run
@@ -375,7 +375,7 @@ read that file and the brief's words, take the rule out, and write its `verdict`
 same without it, or a decision a known game already asks for, is a `fix` of kind `request`; when the
 person asked for the plain genre there is nothing to judge.
 Then read the worker's report and the changed files and captures. Run
-`python <skills>/game-soul/scripts/check_soul.py text --bible docs/style-bible.md <changed text
+`forjia run game-soul/check_soul.py text --bible docs/style-bible.md <changed text
 files>` on any player-facing text. On art, run `forjia review palette` on the
 captures: below 70 % on the bible palette is a `fix`. Ask of every creative choice: is it the first thing anyone
 would do (`blind.md`), is it on an obvious list or the clichés reference, does it contradict the bible, can

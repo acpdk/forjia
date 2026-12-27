@@ -58,7 +58,7 @@ judged by the soul guardian and a fresh reviewer from captures, not by the perso
    [sources](references/sources.md) (Reusable code) when one fits, and record it like an asset.
    Original never means an engine primitive: in 3D an original model comes from a Blender
    script, `human_model.py`, `creature_model.py` or `model_kit.py` (`model-sourcing`).
-2. **Search.** `python scripts/fetch_free_assets.py search polyhaven "wood planks" --type
+2. **Search.** `forjia run free-assets/fetch_free_assets.py search polyhaven "wood planks" --type
    textures`, `... search ambientcg "rock" --type material`, `... search freesound "door
    creak"` (needs `FREESOUND_API_KEY`, a free key), `... search registry "bench"` (CC0 GLB
    models, no key), `... search kaykit "<thing>"` (low poly), `... search
@@ -69,7 +69,7 @@ judged by the soul guardian and a fresh reviewer from captures, not by the perso
    photo-real textures in a stylised game. Take each asset family (props, textures, UI, effects)
    from one pack or author, so mixed sources never look like a collage, and a sound only when
    it fits the bible's sound world. Note the pick and the reason in the task report.
-4. **Download.** `python scripts/fetch_free_assets.py get polyhaven wood_planks --res 2k
+4. **Download.** `forjia run free-assets/fetch_free_assets.py get polyhaven wood_planks --res 2k
    --format png --out art-source/free --ledger docs/assets.csv`. It saves the files and appends
    the ledger row (source `external`, licence, author, URL).
 5. **Adapt.** Resize, recolour toward the palette and pack channels with `forjia texture` or
@@ -80,7 +80,7 @@ judged by the soul guardian and a fresh reviewer from captures, not by the perso
    and a model gets the palette atlas (`blender-modeling` step 7), then both pass
    `forjia review palette`: a stock CC0 look is the first thing players recognise.
    Keep the original download in `art-source/free/`.
-6. **Check.** `python <skills>/asset-production-plan/scripts/check_asset_list.py
+6. **Check.** `forjia run asset-production-plan/check_asset_list.py
    docs/assets.csv --commercial`.
 
 ## Defaults
@@ -106,7 +106,7 @@ judged by the soul guardian and a fresh reviewer from captures, not by the perso
 
 | Check | Command | Pass |
 |---|---|---|
-| Ledger complete | `python <skills>/asset-production-plan/scripts/check_asset_list.py docs/assets.csv --commercial` | exit 0 |
+| Ledger complete | `forjia run asset-production-plan/check_asset_list.py docs/assets.csv --commercial` | exit 0 |
 | Files present | `fetch_free_assets.py get ...` output `data.files` | every file exists |
 | Files readable | `forjia asset check art/ --strict` (glTF, PNG, WAV and HDR skies natively; other formats through ffprobe) | exit 0 |
 | On the bible palette | `forjia review palette art/textures` and on a capture | exit 0 |

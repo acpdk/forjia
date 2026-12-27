@@ -10,9 +10,9 @@ read with ffmpeg.
 ## Commands
 
 ```bash
-python scripts/sfx_kit.py list
-python scripts/sfx_kit.py recipe door_wood --out art-source/audio/sfx/<door>.json
-python scripts/sfx_kit.py build art-source/audio/sfx/<door>.json --out audio/sfx/env \
+forjia run audio-sfx/sfx_kit.py list
+forjia run audio-sfx/sfx_kit.py recipe door_wood --out art-source/audio/sfx/<door>.json
+forjia run audio-sfx/sfx_kit.py build art-source/audio/sfx/<door>.json --out audio/sfx/env \
     --name sfx_env_<door>_open --variations 4 --finish realistic --size 1.8 --space cave
 ```
 
@@ -77,7 +77,7 @@ bright one for detail. One take alone is stock; three pitched and filtered ones 
 ## The echo of a place
 
 Recordings from ten sources become one place when they share one echo. Build them with `--dry`, then
-`python scripts/sfx_room.py make --box 3.4 3.1 32 --surface plaster --out audio/room.wav` computes
+`forjia run audio-sfx/sfx_room.py make --box 3.4 3.1 32 --surface plaster --out audio/room.wav` computes
 the echo of a corridor of that size in metres (`list` shows places and surfaces). Play every placed
 sound dry, falling with distance, and send it to the echo at a constant level, with the `gain` the
 command prints: near things are clear and far things are washed, as in a real corridor.

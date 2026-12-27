@@ -25,7 +25,7 @@ bible does not need it. The decision cards are in `SKILL.md`.
    ending of a game with a story (`content.narrative`), write the five obvious options, discard them, choose from beyond them and explain the choice
    from the seed. Save as `.forjia/soul/obvious.json` ([blank](../assets/obvious.json)) with your
    name in `author`, leave the judge's fields empty and run
-   `python scripts/check_soul.py obvious .forjia/soul/obvious.json`.
+   `forjia run game-soul/check_soul.py obvious .forjia/soul/obvious.json`.
    Another agent judges: in a run the guardian of `soul-bible`, in its review; in a guided game a
    fresh agent, before step 3. Before it reads the choices or the author's report it writes its own
    five obvious options per decision in `.forjia/evidence/soul-bible/guardian/blind.md`, then copies
@@ -42,7 +42,7 @@ bible does not need it. The decision cards are in `SKILL.md`.
    `style_family` profile from `art-style-profiles`), at least four references from three
    media outside video games (never one from `assets/repeated-ideas.json`, nor one another game of the person used), the neighbours (best-known games of the genre and look, never
    copied), a seed trace for every system, the person's banned phrases. Run
-   `python scripts/check_soul.py bible docs/style-bible.md`.
+   `forjia run game-soul/check_soul.py bible docs/style-bible.md`.
 4. **Hand it to every creative task.** Workers read the bible before any creative choice and
    name their first idea before using a later one ([methods](methods.md),
    specificity).
@@ -50,19 +50,19 @@ bible does not need it. The decision cards are in `SKILL.md`.
    the guardian's verdict list in [methods](methods.md), and its cohesion: the rules
    of its domain, and whether it sits beside the finished work of the other domains as one game. A
    line is never a `fix` for being plain; one a player cannot follow is, however well it fits the bible. Run
-   `python scripts/check_soul.py text --bible docs/style-bible.md <changed text files>` and read
+   `forjia run game-soul/check_soul.py text --bible docs/style-bible.md <changed text files>` and read
    [clichés](cliches.md) against the changed design, art and sound.
 6. **Fix or allow.** A flagged cliché is replaced, or, when it serves the seed, listed under
    "Allowed on purpose" with its id and reason (one-shot: the guardian decides and records it).
 7. **Screenshot test.** On the style test render (`.forjia/soul/style-test.json`), and again
    before release on the title screen, one capture per level, the ending, one text excerpt and
    one music clip (`.forjia/soul/screenshot-test.json`), run the screenshot test and
-   `python scripts/check_soul.py screenshots <file>`. Each failed item becomes a fix task for the
+   `forjia run game-soul/check_soul.py screenshots <file>`. Each failed item becomes a fix task for the
    task that owns the artifact.
 8. **Cohesion review.** Before release, list the title, every level, HUD, menus and ending
    captures, every music cue and the effects as artifacts in `.forjia/soul/cohesion.json`
    ([blank](../assets/cohesion.json)), judge each against every cohesion rule of its domains with
-   the evidence seen, and run `python scripts/check_soul.py cohesion .forjia/soul/cohesion.json
+   the evidence seen, and run `forjia run game-soul/check_soul.py cohesion .forjia/soul/cohesion.json
    --bible docs/style-bible.md --levels docs/levels/progression.json`. Each broken rule becomes a
    fix task for the task that owns the artifact.
 9. **Report.** The final report opens with the seed, the core emotion and the odd rule, and
@@ -95,12 +95,12 @@ bible does not need it. The decision cards are in `SKILL.md`.
 
 | Check | Command | Pass |
 |---|---|---|
-| The idea is searched and chosen | `python scripts/ideas.py check .forjia/soul/ideas.json` | exit 0 |
-| Past the obvious | `python scripts/check_soul.py obvious .forjia/soul/obvious.json`; after the judge, with `--judged` | exit 0 |
-| Style bible | `python scripts/check_soul.py bible docs/style-bible.md` | exit 0 |
-| No clichés in text | `python scripts/check_soul.py text --bible docs/style-bible.md <every existing folder or file with player-facing text>` | exit 0, `data.hits` empty; a missing path is exit 2 |
-| Not a look-alike | `python scripts/check_soul.py screenshots .forjia/soul/style-test.json`, then `.forjia/soul/screenshot-test.json` | exit 0 |
-| One game, one style | `python scripts/check_soul.py cohesion .forjia/soul/cohesion.json --bible docs/style-bible.md --levels docs/levels/progression.json` | exit 0 |
+| The idea is searched and chosen | `forjia run game-soul/ideas.py check .forjia/soul/ideas.json` | exit 0 |
+| Past the obvious | `forjia run game-soul/check_soul.py obvious .forjia/soul/obvious.json`; after the judge, with `--judged` | exit 0 |
+| Style bible | `forjia run game-soul/check_soul.py bible docs/style-bible.md` | exit 0 |
+| No clichés in text | `forjia run game-soul/check_soul.py text --bible docs/style-bible.md <every existing folder or file with player-facing text>` | exit 0, `data.hits` empty; a missing path is exit 2 |
+| Not a look-alike | `forjia run game-soul/check_soul.py screenshots .forjia/soul/style-test.json`, then `.forjia/soul/screenshot-test.json` | exit 0 |
+| One game, one style | `forjia run game-soul/check_soul.py cohesion .forjia/soul/cohesion.json --bible docs/style-bible.md --levels docs/levels/progression.json` | exit 0 |
 | Guardian | the `game-guardian` verdict JSON for each creative task | `accept` |
 
 ## Gotchas

@@ -74,7 +74,7 @@ here too.
    and `clips()` first in the script. In Godot end the repeating clips in `_loop`. Look at the
    shoulders and hips in a moving clip, not at rest: weights are automatic, and a dent there is
    fixed by the shape or a part of its own, never by painting.
-9. **Look at it:** `python <skills>/model-sourcing/scripts/model_preview.py <path>.glb --out
+9. **Look at it:** `forjia run model-sourcing/model_preview.py <path>.glb --out
    <id>.png` (`--clips` when it moves). Judge that, never Bob's own render: its wood, brick, fur,
    weather and window patterns do not exist in the `.glb`.
 10. **Check and hand off.** `forjia review mesh <path>.glb`; `source: "bob"` and the `script` in

@@ -70,7 +70,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    [LMMS guide](references/lmms-guide.md).
 3. **Loop-ready arrangement**: the last bar leads into the first; the tails that ring past the
    last bar start the loop. `midi_song.py` does it with either synth; in LMMS write them yourself.
-4. **Render the full mix.** `python skills/music-production/scripts/midi_song.py
+4. **Render the full mix.** `forjia run music-production/midi_song.py
    music/src/level1.json --out music/src/level1.mid --render music/render/level1_loop.wav
    --soundfont SOUNDFONT.sf2` (every track ends on the loop end, from `bars`). Without
    `--soundfont` it looks for `FORJIA_SOUNDFONT` and the usual system paths; with no FluidSynth
@@ -84,7 +84,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    same length as the mix, and a warning for an instrument too low to be heard); LMMS:
    `lmms rendertracks ...` (the output folder must exist).
 6. **Check every loop and stem.**
-   `python skills/music-production/scripts/loop_check.py music/render/level1_loop.wav --bpm 120 --bars 16`.
+   `forjia run music-production/loop_check.py music/render/level1_loop.wav --bpm 120 --bars 16`.
    Fix seam jumps (crossfade end into start, cut on zero crossings) and length errors (song
    end marker on the bar line), then render again.
 7. **Loudness for delivery.** `forjia audio normalize music/render/level1_loop.wav --target -18 --peak -1 --out music/level1_loop.wav --no-trim`

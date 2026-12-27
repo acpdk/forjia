@@ -70,7 +70,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    the first level still teaches what a familiar gesture does here. Every core mechanic gets a
    level; each is used again later. `rule`: the consequences of
    `docs/signature-rule.json` it plays, never those of the level before; build the level from them.
-   Difficulty rises in waves to the last level. Run `python scripts/check_progression.py
+   Difficulty rises in waves to the last level. Run `forjia run level-design/check_progression.py
    docs/levels/progression.json --mechanics docs/mechanics.json`. Each level's brief starts
    from its entry here, so levels built in parallel stay one game.
 1. **Write the brief** with [the level brief](assets/level-brief.md), after the purpose and mood
@@ -91,7 +91,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 5. **Plan the pacing** from the intensity card: an intensity value 0–1 per beat, rising in a
    sawtooth, with a rest before each spike and before the climax.
 6. **Write the spec** from [the level spec template](assets/level-spec.json) as
-   `docs/levels/<level id>.json` and run `python scripts/check_level.py docs/levels/<id>.json`.
+   `docs/levels/<level id>.json` and run `forjia run level-design/check_level.py docs/levels/<id>.json`.
    Fix the plan until it passes.
 7. **Greybox at true scale** with primitives only (`forjia engine scene.create`,
    `forjia engine scene.add --primitive box --position x,y,z`), one material colour per meaning
@@ -104,13 +104,13 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 10. **Play it with bots, then people.** Write the level's route and run it
     (`playthrough-bot`: `forjia play run docs/levels/routes/<id>.json`): a level the bot
     cannot finish through the controls goes back to step 6. Run the harness bots on the greybox
-    with `room` on fail and stuck events, then `python scripts/check_level.py docs/levels/<id>.json --bot-log
+    with `room` on fail and stuck events, then `forjia run level-design/check_level.py docs/levels/<id>.json --bot-log
     .forjia/bot-runs/<level id>/`: it fails a calm room where bots die often and a room where
     they get stuck, and warns on a planned peak nobody fails. Neither an opening
     learned by heart nor a loss on purpose may beat a player who reads the level: play `rote` and
     `fail-first` runs (`find-the-fun`, bot fun gate). Then playtest (`playtesting`),
     fix, re-run step 6 after every geometry change, and only then hand to art for dressing.
-11. **Check against the progression and the lessons:** `python scripts/check_progression.py
+11. **Check against the progression and the lessons:** `forjia run level-design/check_progression.py
     docs/levels/progression.json --levels docs/levels/` and the level anti-patterns
     (`design-lessons`: `lessons.py review docs/design-review-levels.json --areas
     level-design,pacing`).
@@ -146,11 +146,11 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Progression | `python scripts/check_progression.py docs/levels/progression.json --mechanics docs/mechanics.json --levels docs/levels/ --json` | exit 0: one new mechanic per level, taught before use, every core mechanic placed, difficulty in waves |
-| Structure, pacing, teaching, metrics | `python scripts/check_level.py docs/levels/<id>.json --json` | exit 0: goal reachable with keys in order, no soft-lock state, teach before test, pacing rules, gaps within metrics |
+| Progression | `forjia run level-design/check_progression.py docs/levels/progression.json --mechanics docs/mechanics.json --levels docs/levels/ --json` | exit 0: one new mechanic per level, taught before use, every core mechanic placed, difficulty in waves |
+| Structure, pacing, teaching, metrics | `forjia run level-design/check_level.py docs/levels/<id>.json --json` | exit 0: goal reachable with keys in order, no soft-lock state, teach before test, pacing rules, gaps within metrics |
 | Metrics are real | log line from the measurement run (`forjia engine logs`) | values in the spec match the log; `measured: true` |
 | Guidance reads | `forjia engine capture` of start view, forks and landmark reveals | for each PNG the brightest, highest-contrast or moving element is the intended way |
-| Pacing holds in play | `python scripts/check_level.py docs/levels/<id>.json --bot-log .forjia/bot-runs/<id>/ --json` | exit 0: no unplanned spike, no stuck room |
+| Pacing holds in play | `forjia run level-design/check_level.py docs/levels/<id>.json --bot-log .forjia/bot-runs/<id>/ --json` | exit 0: no unplanned spike, no stuck room |
 | Plays as greybox | `playtesting` issue log for this level | no open severity 3–4 issue about getting lost or stuck |
 
 ## Gotchas

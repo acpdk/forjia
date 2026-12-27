@@ -69,10 +69,10 @@ bot run stands in for the person.
 5. **Credits.** Keep `THIRD_PARTY_NOTICES.md` (template: [notices](assets/third-party-notices.md))
    with every attribution the licences require; the build ships it.
 6. **Check** after every change to the list:
-   `python scripts/check_asset_list.py docs/assets.csv --commercial --notices THIRD_PARTY_NOTICES.md`
+   `forjia run asset-production-plan/check_asset_list.py docs/assets.csv --commercial --notices THIRD_PARTY_NOTICES.md`
    (drop `--commercial` only for a free game the person confirmed; in a one-shot run, only when
    the brief says the game is free).
-7. **Milestone review.** `python scripts/check_asset_list.py docs/assets.csv --milestone CURRENT --files ENGINE_ASSET_DIR`:
+7. **Milestone review.** `forjia run asset-production-plan/check_asset_list.py docs/assets.csv --milestone CURRENT --files ENGINE_ASSET_DIR`:
    every asset due by the milestone is `verified` and present, or cut on record.
 8. **Report** counts by state and what blocks the milestone, in plain words.
 
@@ -105,7 +105,7 @@ A new list has only `brief` rows and no files: planning passes on the first chec
 
 | Check | From when | Command | Pass |
 |---|---|---|---|
-| List valid, licences complete | always | `python scripts/check_asset_list.py docs/assets.csv --commercial` | exit 0 |
+| List valid, licences complete | always | `forjia run asset-production-plan/check_asset_list.py docs/assets.csv --commercial` | exit 0 |
 | Credits complete | the first asset whose licence asks for its author | same with `--notices THIRD_PARTY_NOTICES.md` | exit 0 |
 | Milestone targets met | the review of a milestone | same with `--milestone CURRENT --files ASSET_DIR` | exit 0 |
 | Verified assets really pass | the first `integrated` row | `forjia asset check ASSET_DIR --strict` | exit 0 |

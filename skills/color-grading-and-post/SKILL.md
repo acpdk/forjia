@@ -72,10 +72,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    palette still passes (`color-theory`).
 4. **Grades per scene** from the story card and the colour script: each grade gets a mood line in
    the stack file. Shift at story turns; neighbouring areas differ by intention, not by accident.
-5. **Author LUTs**: `python scripts/neutral_lut.py neutral.png --size 32` (or `--size 16` for
+5. **Author LUTs**: `forjia run color-grading-and-post/neutral_lut.py neutral.png --size 32` (or `--size 16` for
    Unreal's 256 × 16 strip, or `neutral.cube --size 33` for .cube tools). Paste the strip into a
    capture, grade the whole image in an image editor, crop the strip back out, and check it with
-   `python scripts/neutral_lut.py --verify graded.png`. Import as the engine's LUT
+   `forjia run color-grading-and-post/neutral_lut.py --verify graded.png`. Import as the engine's LUT
    (`references/post-recipes.md`).
 6. **Add post effects** with the lens-character card, in this order of value: bloom (subtle,
    from true highlights only), vignette (light), then grain, chromatic aberration and lens
@@ -91,7 +91,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 7. **Give toggles**: motion blur, depth of field, chromatic aberration, film grain, lens
    distortion, screen flashes and strong vignette each get a player option
    (`settings-and-options`, `accessibility`). Record `player_toggle` in the stack file.
-8. **Check the stack**: `python scripts/post_stack_check.py post-stack.json`.
+8. **Check the stack**: `forjia run color-grading-and-post/post_stack_check.py post-stack.json`.
 9. **Capture graded views** and rerun the value check (`lighting-and-mood`'s
    `value_report.py`) and the composition check: grading must not clip highlights, crush the
    path or move the focal point.
@@ -121,9 +121,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Stack check** (always): `python scripts/post_stack_check.py post-stack.json --json`. Pass:
+- **Stack check** (always): `forjia run color-grading-and-post/post_stack_check.py post-stack.json --json`. Pass:
   exit 0.
-- **LUT read back** (when LUTs are used): `python scripts/neutral_lut.py --verify graded.png`.
+- **LUT read back** (when LUTs are used): `forjia run color-grading-and-post/neutral_lut.py --verify graded.png`.
   Pass: exit 0 and the mean shift matches the intended tint.
 - **Post-grade captures** (indie and up): `value_report.py` and `focal_check.py` pass on the
   graded key views.

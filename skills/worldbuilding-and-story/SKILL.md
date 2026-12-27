@@ -91,7 +91,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    [environmental storytelling](references/environmental-storytelling.md). Fill the bible's
    Environmental stories table and hand it to `set-dressing`.
 9. **Write the bible** from `assets/story-bible.md` (`docs/story.md` in a one-shot run). Delete sections the scope does not need.
-10. **Check it**: `python scripts/check_bible.py story-bible.md` (scope from `game.yaml`). Fix and
+10. **Check it**: `forjia run worldbuilding-and-story/check_bible.py story-bible.md` (scope from `game.yaml`). Fix and
    rerun until it passes.
 11. **Hand off**: branching to `narrative-structure`, the finale to `endings`, missions to
     `quest-design`, voice and lines to `dialogue-writing`, looks to `character-design`.
@@ -118,7 +118,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Bible complete for scope** (always): `python scripts/check_bible.py story-bible.md
+- **Bible complete for scope** (always): `forjia run worldbuilding-and-story/check_bible.py story-bible.md
   [--scope jam|indie|aa|aaa] [--json]`. Pass: exit 0, every required section present, no
   TODO/TBD/placeholder left, one ludonarrative row per theme, every row has a mechanic and every
   risk has a resolution.

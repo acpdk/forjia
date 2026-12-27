@@ -76,7 +76,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    that `dialogue/lines.csv` already holds stays there: pass that table too, with a second
    `--lines`. The others go to `cinematics/lines.csv`, with ids prefixed with the scene. Run
    `dialogue-writing`'s `check_lines.py` on it too.
-6. **Check**: `python scripts/check_script.py cinematics/scripts/act1.fountain --lines
+6. **Check**: `forjia run cutscene-script/check_script.py cinematics/scripts/act1.fountain --lines
    cinematics/lines.csv`. Fix and rerun. Ask the long-scene card when it reports a long stretch.
 7. **Hand off** the script to `storyboard-and-previs` (shots and animatic),
    `cinematics-and-camera` (in-engine sequence), `voice-and-dialogue-audio` (recording) and
@@ -105,7 +105,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Script check** (always): `python scripts/check_script.py SCRIPT.fountain --lines
+- **Script check** (always): `forjia run cutscene-script/check_script.py SCRIPT.fountain --lines
   cinematics/lines.csv [--wpm 150] [--max-no-control 120] [--json]`. Pass: exit 0; every scene has
   a goal and a skip note, every line has a unique id found in the line table with the same speaker
   and text, no stretch without control over the limit, control returned before the end.

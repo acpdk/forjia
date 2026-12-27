@@ -68,14 +68,14 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    `docs/mechanics.json`. No pillars yet: run `design-pillars` first.
 2. **Write the core-loop card before any code.** Copy [the blank card](assets/core-loop.json) to
    `docs/core-loop.json` and fill it as [the card guide](references/core-loop-card.md) says.
-   Find references with `python <skills>/design-lessons/scripts/lessons.py find --area
+   Find references with `forjia run design-lessons/lessons.py find --area
    core-loop --genre GENRE` (also `pacing`, `game-feel`). Ask the reference-games card.
-3. **Check the card.** `python scripts/fun_review.py loop docs/core-loop.json --scope SCOPE --curiosity`
+3. **Check the card.** `forjia run fun-review/fun_review.py loop docs/core-loop.json --scope SCOPE --curiosity`
    (`--curiosity`: a question open at every step; a card made before it existed passes without).
    Exit 0 lets the `core-loop` task start; fix every problem first.
 4. **Build and play the smallest loop.** The greybox comes from `prototype-fast` or the
    `core-loop` task; the bot plays it as `find-the-fun` says, into `.forjia/bot-runs/<round>/`.
-5. **Measure play.** `python scripts/fun_review.py play .forjia/bot-runs/<round>/ --out
+5. **Measure play.** `forjia run fun-review/fun_review.py play .forjia/bot-runs/<round>/ --out
    .forjia/fun/review.json`. Each failed rule names its lessons and caps a dimension at 2. Ask
    the exception card when a failure looks intended; an accepted exception goes in
    `docs/design-lessons.md` with its reason and the rule stays failed for that round.
@@ -83,7 +83,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    one-shot run, otherwise a new subagent with only this skill, the rubric, the card, the logs
    and the captures. It writes its name in `reviewer`, plays or watches a run, and scores every
    dimension with `score`, `evidence`, `gap` and `lessons`. Ask the floor card the first time.
-7. **Check the verdict.** `python scripts/fun_review.py verdict .forjia/fun/review.json --floor
+7. **Check the verdict.** `forjia run fun-review/fun_review.py verdict .forjia/fun/review.json --floor
    2`. The three widest gaps become the candidates for the round's single change
    (`find-the-fun`, one change per round).
 8. **Iterate on the loop before expanding.** Change one thing, replay, repeat from step 5 with a
@@ -95,7 +95,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
     step, `{"event": "context", "id": ...}` when each variation first appears, `{"event":
     "question", "id": ..., "state": "open"}` (then `"closed"`) for each question, and `{"event":
     "choice", "group": <choice id>, "option": ...}` (`playthrough-bot` hooks). On the full-game
-    bot runs: `python scripts/fun_review.py depth docs/core-loop.json .forjia/bot-runs`. The
+    bot runs: `forjia run fun-review/fun_review.py depth docs/core-loop.json .forjia/bot-runs`. The
     delivery gate (`release-checklist`) and `forjia flow` run it too.
 
 ## Defaults
@@ -130,10 +130,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Check | Command | Pass |
 |---|---|---|
-| Card before code | `python scripts/fun_review.py loop docs/core-loop.json --scope SCOPE --curiosity` | exit 0 |
-| Play rules | `python scripts/fun_review.py play .forjia/bot-runs/<round>/ --out .forjia/fun/review.json` | exit 0 |
-| Depth in play | `python scripts/fun_review.py depth docs/core-loop.json .forjia/bot-runs` | exit 0 |
-| Scores complete and honest | `python scripts/fun_review.py verdict .forjia/fun/review.json --floor 2` | exit 0, `reviewer` is not the builder |
+| Card before code | `forjia run fun-review/fun_review.py loop docs/core-loop.json --scope SCOPE --curiosity` | exit 0 |
+| Play rules | `forjia run fun-review/fun_review.py play .forjia/bot-runs/<round>/ --out .forjia/fun/review.json` | exit 0 |
+| Depth in play | `forjia run fun-review/fun_review.py depth docs/core-loop.json .forjia/bot-runs` | exit 0 |
+| Scores complete and honest | `forjia run fun-review/fun_review.py verdict .forjia/fun/review.json --floor 2` | exit 0, `reviewer` is not the builder |
 
 ## Gotchas
 

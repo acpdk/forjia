@@ -18,15 +18,15 @@ Contents: principles, common steps, Godot, Unity, Unreal, O3DE, what CI cannot c
 | Step | Command | Level |
 |---|---|---|
 | `game.yaml` valid | `forjia project validate` | fast |
-| Asset names | `python <skills>/asset-conventions/scripts/check_names.py ASSET_DIRS --engine ENGINE` | fast |
+| Asset names | `forjia run asset-conventions/check_names.py ASSET_DIRS --engine ENGINE` | fast |
 | Asset content | `forjia asset check ASSET_DIRS --strict` | fast |
-| Code size limits | `python <skills>/game-code-quality/scripts/check_code_size.py SRC --baseline .forjia/code-size-baseline.json` | fast |
-| Debt list | `python <skills>/gamedev-method/scripts/check_debt.py docs/debt.md` | fast |
+| Code size limits | `forjia run game-code-quality/check_code_size.py SRC --baseline .forjia/code-size-baseline.json` | fast |
+| Debt list | `forjia run gamedev-method/check_debt.py docs/debt.md` | fast |
 | Budgets | `forjia budget` (add `--build PATH` after a build) | full |
 | Build for each target | `forjia engine build --platform P --configuration release` | full |
 | Secrets scan | a secret scanner such as gitleaks | full |
 
-`<skills>` is where the ForjIA skills are installed (or copy the scripts into `tools/`).
+The runner installs ForjIA first; `forjia run SKILL/SCRIPT.py` runs a script of a skill.
 
 ## Godot
 

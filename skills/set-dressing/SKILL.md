@@ -76,14 +76,14 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    already in the level, and `rest` areas that stay empty on purpose (around the goal, the fight,
    the landmark).
 6. **Lay it out**: copy `assets/dressing.json` to `docs/dressing/<place>.json`, fill it and run
-   `python scripts/dress_place.py place docs/dressing/PLACE.json --seed 1 --out
+   `forjia run set-dressing/dress_place.py place docs/dressing/PLACE.json --seed 1 --out
    .forjia/dressing/PLACE.placed.json`. Problems "no room for": try another seed, then fewer things.
    `map` draws it from above.
 7. **Build it in the engine** from that file (`references/engine-placement.md`): models from
    `docs/model-map.json`, instances for repeated ones, decals for wear, simple colliders only on
    what the player can touch.
 8. **Adjust by eye from the game's camera**, then export the positions in the same format and run
-   `python scripts/dress_place.py check SPEC.json EXPORTED.json`. Fix the spec, not the check.
+   `forjia run set-dressing/dress_place.py check SPEC.json EXPORTED.json`. Fix the spec, not the check.
 9. **Capture** one wide view and one near view of the trace. A reviewer who has not read the spec
    says who uses the place and what happened. On open land capture every 5 s of play along the
    path instead, and look at the emptiest one. Wrong or "nothing" → fewer, clearer things in the
@@ -118,7 +118,7 @@ In the first, playable delivery dress what the main path shows. Side areas wait 
 
 ## Review gate
 
-- **Rules** (always in 3D, top-down and isometric): `python scripts/dress_place.py --json check
+- **Rules** (always in 3D, top-down and isometric): `forjia run set-dressing/dress_place.py --json check
   SPEC.json PLACED.json`. Pass: exit 0.
 - **Reads without words** (indie and up): from the captures of step 9, a fresh reviewer names the
   user and the event. Pass: both match the spec's story.

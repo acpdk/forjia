@@ -1,7 +1,7 @@
 # Style bible: <game name>
 
 <!-- Copy to docs/style-bible.md in the game project and fill every section from the brief's
-soul. Check: python <skills>/game-soul/scripts/check_soul.py bible docs/style-bible.md -->
+soul. Check: forjia run game-soul/check_soul.py bible docs/style-bible.md -->
 
 ## Seed
 

@@ -52,7 +52,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 1. **Write `docs/crowd.json`** from `assets/crowd.json`: agents, play area, agent and
    neighbour radius, update rate tiers, measured nanoseconds per neighbour test, budget.
-2. **Check**: `python scripts/crowd_budget.py docs/crowd.json`. Fix fit, density and cost
+2. **Check**: `forjia run crowd-simulation/crowd_budget.py docs/crowd.json`. Fix fit, density and cost
    problems before building.
 3. **Neighbours**: uniform grid or spatial hash with cells about the neighbour radius; rebuild
    or update each tick; query only the 9 (2D) cells around an agent; cap neighbours at 6 to 10.
@@ -91,7 +91,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Plan** (always): `python scripts/crowd_budget.py docs/crowd.json --json` exits 0.
+- **Plan** (always): `forjia run crowd-simulation/crowd_budget.py docs/crowd.json --json` exits 0.
 - **Stress test** (indie and up): log from step 8 on the weakest device holds the frame budget,
   shows overlaps under 5 % of agents at any time, and no agent stuck for over 3 s.
 

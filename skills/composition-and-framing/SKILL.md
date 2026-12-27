@@ -74,7 +74,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 7. **Check silhouettes and negative space**: characters and threats read as a clear shape against
    their background; the HUD sits in negative space, not on the focal point.
 8. **Capture and check**: `forjia engine capture --scene SCENE --camera CAMERA --out view.png`,
-   then `python scripts/focal_check.py view.png --focus X,Y,W,H --out view-check.png` with the
+   then `forjia run composition-and-framing/focal_check.py view.png --focus X,Y,W,H --out view-check.png` with the
    focus box on the intended focal point (left, top, width, height as fractions 0-1 of the image). Fix until it passes.
 9. **Frame for every aspect ratio** in `targets` (16:9, 16:10, 21:9, phones): keep the focal
    point and HUD inside the safe area of all of them.
@@ -104,7 +104,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Attention check** (always, every key view): `python scripts/focal_check.py view.png --focus
+- **Attention check** (always, every key view): `forjia run composition-and-framing/focal_check.py view.png --focus
   X,Y,W,H --json`. Pass: exit 0 (peak inside the focus, density ratio met, no competing spot). The
   script measures contrast, not meaning. When it fails on a focus that is a face or a figure, or on
   a frame that follows an approved concept, the thumbnail read decides: write the script's result

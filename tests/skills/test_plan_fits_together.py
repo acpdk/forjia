@@ -258,6 +258,12 @@ def test_every_forjia_command_in_the_docs_exists():
     for path in documents():
         for command in quoted(path):
             parser = root
+            if "SKILL/SCRIPT.py" in command:
+                continue
+            if script := re.match(r"forjia run ([\w-]+)/(\w+\.py)", command):
+                if not (SKILLS / script[1] / "scripts" / script[2]).is_file():
+                    wrong.append(f"{path.relative_to(ROOT)}: {command[:80]}")
+                continue
             for word in command.split(" -- ")[0].split()[1:]:
                 word = word.strip(".,()[]")
                 choices = children(parser)

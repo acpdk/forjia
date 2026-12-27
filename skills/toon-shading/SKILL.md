@@ -58,10 +58,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Workflow
 
-1. **Read the profile** (`python <skills>/art-style-profiles/scripts/style_profile.py show
+1. **Read the profile** (`forjia run art-style-profiles/style_profile.py show
    toon --device pc --engine ENGINE`) and copy its shader and outline rules into the shader
    plan in `docs/art-direction.md`.
-2. **Author the ramp**: `python scripts/toon_ramp.py art-source/shaders/toon_ramp.png --bands 3
+2. **Author the ramp**: `forjia run toon-shading/toon_ramp.py art-source/shaders/toon_ramp.png --bands 3
    --shadow 0.45`. Import it with nearest (point) filtering, clamp, no mipmaps, no sRGB
    conversion: it holds data, not colour.
 3. **Write the lit shader** for the engine from `references/toon-recipes.md`: N·L times the
@@ -80,7 +80,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    width per area (thin at fingertips, zero inside the mouth).
 6. **Rim and specular**: a hard-stepped fresnel rim on the lit side only, and a stepped
    Blinn-Phong highlight; both off on matte materials.
-7. **Check the ramp and compile**: `python scripts/toon_ramp.py --check
+7. **Check the ramp and compile**: `forjia run toon-shading/toon_ramp.py --check
    art-source/shaders/toon_ramp.png`, then compile every shader (`godot-shaders` headless check,
    Unity's console, Unreal's material compile, `glslangValidator` for raw GLSL).
 8. **Capture** the character at near, mid and far distance with
@@ -110,7 +110,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Ramp** (always): `python scripts/toon_ramp.py --check RAMP.png --json`. Pass: exit 0, the
+- **Ramp** (always): `forjia run toon-shading/toon_ramp.py --check RAMP.png --json`. Pass: exit 0, the
   band count chosen on the card.
 - **Compile** (always): the engine's compile check reports no shader errors.
 - **Distance captures** (indie and up): captures at near, mid and far show the same outline

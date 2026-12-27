@@ -71,7 +71,7 @@ send any look review to a fresh reviewer agent (autonomy contract in `game-orche
    small and comment the inputs.
 7. **Measure**: open each master's Stats (base pass pixel and vertex instructions, samplers)
    and the Platform Stats window per target; write a row per material in `materials.csv` and
-   run `python scripts/material_budget.py materials.csv`.
+   run `forjia run unreal-materials/material_budget.py materials.csv`.
 8. **View the scene** in the Shader Complexity and Quad Overdraw view modes; capture with
    `forjia engine capture`, then a GPU capture (`ProfileGPU` or Unreal Insights,
    `gpu-profiling`).
@@ -101,7 +101,7 @@ send any look review to a fresh reviewer agent (autonomy contract in `game-orche
 
 ## Review gate
 
-- **Budgets** (indie and up): `python scripts/material_budget.py materials.csv --json`.
+- **Budgets** (indie and up): `forjia run unreal-materials/material_budget.py materials.csv --json`.
   Pass: exit 0.
 - **Compile** (always): the packaged build log has no material errors
   (`engine-unreal`'s cook command).

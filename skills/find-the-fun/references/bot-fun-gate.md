@@ -72,7 +72,7 @@ times of `fun-review` are wrong. `run_start` also carries `policy`, and in a `si
    common practice), split between `scripted`, `random` and `greedy`, plus at least ten `single` runs
    per available action, ten `rote` and ten `fail-first` runs (common practice). These last three do not
    count toward the minimum.
-2. `python scripts/summarize_bot_runs.py .forjia/bot-runs/<round>/ --json` gives the measures.
+2. `forjia run find-the-fun/summarize_bot_runs.py .forjia/bot-runs/<round>/ --json` gives the measures.
    `action_variety_rate` needs `actions_available` on `run_start`, and
    `median_seconds_to_first_success` needs `success` events; without them the gate cannot pass,
    so the harness must log both. Keep each round in its own folder so logs never mix.

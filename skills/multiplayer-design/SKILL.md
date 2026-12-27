@@ -73,7 +73,7 @@ bot run stands in for the person.
 6. **Design social safety** with the chat card: mute, block, report, text chat with filters, voice
    optional, party with friends, no forced voice; for children's audiences, stricter defaults.
 7. **Write the table** from [the template](assets/net-systems.csv) to `docs/net-systems.csv` and run
-   `python scripts/check_net_design.py docs/net-systems.csv`.
+   `forjia run multiplayer-design/check_net_design.py docs/net-systems.csv`.
 8. **Hand off** to the engine's networking skill with the table and the session design; ask for a
    lag simulator (100–200 ms, packet loss) in the test build.
 9. **Test under bad conditions**: two clients with simulated latency and loss
@@ -106,7 +106,7 @@ bot run stands in for the person.
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Design consistent | `python scripts/check_net_design.py docs/net-systems.csv --json` | exit 0: authority set, delay hidden where sensitive, every trusted value checked |
+| Design consistent | `forjia run multiplayer-design/check_net_design.py docs/net-systems.csv --json` | exit 0: authority set, delay hidden where sensitive, every trusted value checked |
 | Works under lag | two-client run with a lag simulator, `forjia engine logs` | no desync errors; captures of both clients show consistent state |
 | Feels fair under lag | `playtesting` issue log from remote sessions | no open severity 3–4 issue of type "hit on my screen didn't count" or rubber-banding |
 

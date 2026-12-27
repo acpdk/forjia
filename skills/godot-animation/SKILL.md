@@ -25,7 +25,7 @@ headless test. Targets **Godot 4.8**; check `config/features` in `project.godot`
 4. **Events:** `animation_finished` for non-looping clips, Call Method tracks for frame-exact
    hits and footsteps.
 5. **Verify before you finish** (paths are relative to this skill's folder):
-   - If `godot-nodes-scenes` is installed, run `python3 ../godot-nodes-scenes/scripts/check_godot_project.py <project>`
+   - If `godot-nodes-scenes` is installed, run `forjia run godot-nodes-scenes/check_godot_project.py <project>`
      after editing `.tscn` files; it catches broken resource paths and `parent=` node paths.
      The headless test below covers `anim_player`.
    - Run the scene headless and read the log, because Godot exits 0 after these errors:

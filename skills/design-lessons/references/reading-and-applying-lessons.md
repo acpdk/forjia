@@ -43,7 +43,7 @@ the citation and the trust level, nothing more.
 
 1. Read the decision the other skill is about to ask (level guidance, difficulty,
    monetisation...). Map it to one or two areas.
-2. Run `python scripts/lessons.py find --area AREA --genre GENRE --kind pattern`.
+2. Run `forjia run design-lessons/lessons.py find --area AREA --genre GENRE --kind pattern`.
    Add `--text WORDS` to narrow, `--verified-only` when the stakes are high (money,
    accessibility, legal).
 3. Pick 2-4 patterns that lead to really different options. Two patterns that say the
@@ -71,7 +71,7 @@ Every known error that can happen in the game gets an answer, so none is passed 
 
 1. Write `docs/design-review.json` with only `genres`: the nearest names of the catalogue
    (`lessons.py find --help`), several when it mixes them, `["any"]` when none fits (then every
-   error counts). Run `python scripts/lessons.py review docs/design-review.json`: it prints each
+   error counts). Run `forjia run design-lessons/lessons.py review docs/design-review.json`: it prints each
    error this game owes, its signs and one way out.
 2. Answer each in one sentence that says what this game does about it, with the place, number or
    rule: "<room or moment> does <this> with <number>". "Avoided" is not an
@@ -170,4 +170,4 @@ sources are press reports of talks: the summary only says what the report says.
    `"verified": false`.
 3. An anti-pattern needs signs in `triggers` that a reader can find in a design or a capture. If
    you cannot write how a game would show it, it is too vague for the catalogue.
-4. Drop or merge a lesson that repeats another. Run `python scripts/lessons.py check`.
+4. Drop or merge a lesson that repeats another. Run `forjia run design-lessons/lessons.py check`.

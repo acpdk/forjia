@@ -72,7 +72,7 @@ Save every envelope to `.forjia/verify/` so the report is built from files.
 8. **Tests.** `forjia engine test > .forjia/verify/06-test.json`. When the runner writes a
    JUnit, NUnit or Unreal report, `forjia digest tests REPORT` gives the counts and each failure
    with its file and line. A change to logic without a test is not done (see `gamedev-method`).
-9. **Summarise.** `python scripts/summarize_envelopes.py .forjia/verify/*.json --require-artifacts`.
+9. **Summarise.** `forjia run verify/summarize_envelopes.py .forjia/verify/*.json --require-artifacts`.
    Exit 0 means every step passed and every file named in the envelopes exists. On exit 1 with a
    fix outside this task, ask the block-or-debt card.
 10. **Report** to the user with the template in [report template](assets/report-template.md).
@@ -129,7 +129,7 @@ Every `forjia` command prints one JSON object:
 | Assets valid | `forjia asset check PATH --strict` | exit 0 |
 | Within budget | `forjia budget` | `data.problems` empty |
 | Tests pass | `forjia engine test` | exit 0, failed = 0 |
-| Report backed by files | `python scripts/summarize_envelopes.py .forjia/verify/*.json --require-artifacts` | exit 0 |
+| Report backed by files | `forjia run verify/summarize_envelopes.py .forjia/verify/*.json --require-artifacts` | exit 0 |
 
 ## Gotchas
 

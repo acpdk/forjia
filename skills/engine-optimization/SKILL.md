@@ -77,7 +77,7 @@ one, and record it with `"auto": true`. A reviewer agent or a bot run stands in 
    less work over doing the same work faster.
 6. **Change one thing.** One setting, one asset batch or one code path. Note it in a sentence.
 7. **Re-measure** with the `performance-budgets` protocol: ≥ 10 runs, same route, build and
-   device, then `python ../performance-budgets/scripts/frame_stats.py runs/<route-date>/*.csv
+   device, then `forjia run performance-budgets/frame_stats.py runs/<route-date>/*.csv
    --json`. Capture before and after images when the look may change.
 8. **Log it.** Add an entry to `docs/perf-log.json`
    ([log format](assets/perf-log-format.md), [blank log](assets/perf-log.json)). Keep only if
@@ -85,7 +85,7 @@ one, and record it with `"auto": true`. A reviewer agent or a bot run stands in 
 9. **Soak memory and heat** once the route passes, per the soak card, with
    [memory and soak](references/memory-and-soak.md); handhelds and phones also follow
    [mobile and handheld](references/mobile-and-handheld.md). Record the result in `soak`.
-10. **Run the checker:** `python scripts/check_perf_log.py docs/perf-log.json`. Fix every
+10. **Run the checker:** `forjia run engine-optimization/check_perf_log.py docs/perf-log.json`. Fix every
     problem; read every warning.
 11. **Repeat steps 3–10** until `frame_stats.py` passes. Then run `forjia budget`, and hand
     the per-preset values you changed to `settings-and-options` and, for asset fixes, to
@@ -134,8 +134,8 @@ rate; fixing the other side changes nothing (upstream `performance-optimization`
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Route passes | `python ../performance-budgets/scripts/frame_stats.py runs/<route>/*.csv --json` | exit 0 on every target device |
-| Log is honest | `python scripts/check_perf_log.py docs/perf-log.json --json` | exit 0; every kept entry improved or held both numbers |
+| Route passes | `forjia run performance-budgets/frame_stats.py runs/<route>/*.csv --json` | exit 0 on every target device |
+| Log is honest | `forjia run engine-optimization/check_perf_log.py docs/perf-log.json --json` | exit 0; every kept entry improved or held both numbers |
 | Bottleneck shown | profiler capture or screenshot per log entry, saved next to the runs | the named cost is visible in it |
 | Look kept | `forjia engine capture` before and after for visible changes | the person approved each visible loss (one-shot run: a fresh reviewer accepted it against the art direction) |
 | Memory stable | `soak` section in the log | growth within `allowed_growth_pct` |

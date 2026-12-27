@@ -18,7 +18,7 @@ to a finished plan does not need it. The decision cards are in `SKILL.md`.
 
 ## Workflow
 
-1. **Read the profiles.** `python scripts/check_platform.py brief .forjia/brief.json` (guided:
+1. **Read the profiles.** `forjia run platform-profile/check_platform.py brief .forjia/brief.json` (guided:
    `.forjia/answers.json`; `forjia project validate` also checks `game.platform`). A phone target
    needs a mobile profile, never a port of the PC one; a game for phone browsers is a mobile
    profile with the `web` target.
@@ -42,7 +42,7 @@ to a finished plan does not need it. The decision cards are in `SKILL.md`.
    levels into rooms that end at an autosave, and pause and save when the app leaves the screen.
 7. **Performance.** Set the per-device budget and hand it to `performance-budgets`; mobile uses
    the soak and headroom rules of `engine-optimization` (mobile-and-handheld reference).
-8. **Check the plan.** `python scripts/check_platform.py plan docs/platform.json --brief
+8. **Check the plan.** `forjia run platform-profile/check_platform.py plan docs/platform.json --brief
    .forjia/brief.json` (guided: `--brief .forjia/answers.json`, the answers `game.yaml` was
    written from). Fix every problem; read the warnings.
 9. **Prove it in the engine** once screens exist: `forjia play screens` captures every planned
@@ -82,10 +82,10 @@ to a finished plan does not need it. The decision cards are in `SKILL.md`.
 
 | Check | Command | Pass |
 |---|---|---|
-| Profiles valid | `python scripts/check_platform.py brief .forjia/brief.json` | exit 0 |
-| Plan complete and device-true | `python scripts/check_platform.py plan docs/platform.json --brief .forjia/brief.json` | exit 0 |
-| UI sizes and safe area | `python scripts/check_platform.py ui .forjia/platform/ui/ --plan docs/platform.json` | exit 0 |
-| Every screen at every resolution | `python scripts/check_platform.py captures .forjia/platform/captures/ --plan docs/platform.json` | exit 0, and a reviewer finds no clipped or stretched element in the PNGs |
+| Profiles valid | `forjia run platform-profile/check_platform.py brief .forjia/brief.json` | exit 0 |
+| Plan complete and device-true | `forjia run platform-profile/check_platform.py plan docs/platform.json --brief .forjia/brief.json` | exit 0 |
+| UI sizes and safe area | `forjia run platform-profile/check_platform.py ui .forjia/platform/ui/ --plan docs/platform.json` | exit 0 |
+| Every screen at every resolution | `forjia run platform-profile/check_platform.py captures .forjia/platform/captures/ --plan docs/platform.json` | exit 0, and a reviewer finds no clipped or stretched element in the PNGs |
 | Plays on its device | a full `playthrough-bot` run per profile; browser games: one route per profile with `"profile"` and, on mobile, `touch:<target id>` controls | `run_end` reached in each; in a browser game `result.json` `screen` names the profile |
 
 ## Gotchas

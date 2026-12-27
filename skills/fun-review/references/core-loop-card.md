@@ -39,7 +39,7 @@ The core anti-patterns are `same-loop-same-context`, `obvious-best-choice`, `fla
    the `choices`: a loop without it is the genre's.
 3. `why_fun` names the feeling, not the feature. "Players enjoy the double jump" is a feature;
    "players enjoy saving themselves at the last moment" is a feeling.
-4. Find references with `python <skills>/design-lessons/scripts/lessons.py find --area core-loop`
+4. Find references with `forjia run design-lessons/lessons.py find --area core-loop`
    (also `pacing`, `game-feel` and the genre). Each reference names the lesson it proves.
    A reference teaches how well a part is done; it never gives the loop its idea.
 5. For each choice, if `best_when` is "always", it is not a choice: give it a cost or cut it.
@@ -48,7 +48,7 @@ The core anti-patterns are `same-loop-same-context`, `obvious-best-choice`, `fla
 7. Write `questions` from what the player sees, not from the plot: people wonder about a gap in
    something they half understand, so show enough to make them ask, and answer at a later step. A
    question may be about a rule ("what does this lever undo?") as well as a story.
-8. Run `python scripts/fun_review.py loop docs/core-loop.json --scope SCOPE --curiosity` until it
+8. Run `forjia run fun-review/fun_review.py loop docs/core-loop.json --scope SCOPE --curiosity` until it
    exits 0.
 
 ## A weak and a strong card

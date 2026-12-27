@@ -65,7 +65,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    that allows it.
 2. **Take each model from the first source that works**, and record in `tried` why the earlier
    ones did not:
-   1. **CC0 bank** (`cc0`): `python <skills>/free-assets/scripts/fetch_free_assets.py search
+   1. **CC0 bank** (`cc0`): `forjia run free-assets/fetch_free_assets.py search
       polyhaven "<thing>" --type models`, then `get polyhaven <id> --res 1k --out art-source/free`
       (props, nature, furniture; glTF), `search registry "<thing>"` (CC0 GLB props and scenery)
       and `search kaykit "<thing>"` (low-poly characters with clips, kits). Kenney and Quaternius
@@ -84,29 +84,29 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    3. **Generators** (`generated`), with nothing installed. A missing Blender, Bob or network is never a
       reason to keep a primitive.
       - **A realistic person or a two-legged creature** (two arms, a face):
-        `python scripts/human_model.py recipe adult --out art-source/<id>/<id>.json`, change
+        `forjia run model-sourcing/human_model.py recipe adult --out art-source/<id>/<id>.json`, change
         it to the character sheet, `uv run --with pillow --with numpy python
         scripts/human_model.py build <spec> --out <path>.glb`. Real anatomy, skin with pores, worn
         clothes with folds, strands of hair, a face that blinks, hand-made clips. Never ship
         `--finish plain` for anyone the camera comes near. In three.js also use `threejs-tsl`'s
         `realistic-characters.js`: without it skin is clay and hair is a helmet.
-      - **An animal, a dinosaur, a monster, a robot, or a stylised person**: `python
-        scripts/creature_model.py list`, then `build <name> --out <path>.glb --height <m>
+      - **An animal, a dinosaur, a monster, a robot, or a stylised person**: `forjia run
+        model-sourcing/creature_model.py list`, then `build <name> --out <path>.glb --height <m>
         --colours "..."`, with `--finish realistic` for fur, scales or skin.
       - Both read [people and creatures](references/people-and-creatures.md) first, and download
         free CC0 packs once (97 and 34 MB). With no network and no copy they stop with exit 2:
         use the next two. A character in a game that is not blocky, tiny or abstract comes from
         these two whenever the packs are there; tubes and blobs never look like a person.
-      - With no packs, a plain person or animal; and always a barrel, lantern, bottle, mushroom, tree or rock: `python
-        scripts/make_model.py humanoid|quadruped|... --out <path>.glb --bible
+      - With no packs, a plain person or animal; and always a barrel, lantern, bottle, mushroom, tree or rock: `forjia run
+        model-sourcing/make_model.py humanoid|quadruped|... --out <path>.glb --bible
         docs/style-bible.md` with `--height`, `--build`, `--head`, `--top` and `--seed` set from
         the character sheet.
       - Anything else (a weapon, vehicle, building, prop, or a body no pack has: a spider, a
-        snake, wings on four legs): `python scripts/model_kit.py list`, copy the base of its rig (grey masses, no design) with `model_kit.py
+        snake, wings on four legs): `forjia run model-sourcing/model_kit.py list`, copy the base of its rig (grey masses, no design) with `model_kit.py
         recipe <name> --out art-source/<id>/<id>.json`, change its parts to the game's own design
         with [the spec format](references/model-kit-spec.md), then `model_kit.py build <spec>
         --out <path>.glb --bible docs/style-bible.md`.
-      - Look at every result before it goes on: `python scripts/model_preview.py <path>.glb --out
+      - Look at every result before it goes on: `forjia run model-sourcing/model_preview.py <path>.glb --out
         <id>.png`, and with `--clips` for anything animated. Fix the spec and repeat, two or
         three rounds: parts that do not touch, a silhouette that does not read (`--silhouette`),
         proportions, colours.
@@ -127,7 +127,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    imported asset), plays its clips (`idle` and the one it moves with, then `attack`, `hit`,
    `jump` and `death` on their events; the clips stay in place and the game moves the body), and keeps its collision shape (a capsule
    *collider* is fine; only the visible mesh must be the model).
-5. **Check.** `python scripts/check_model_map.py plan docs/model-map.json`, then `files
+5. **Check.** `forjia run model-sourcing/check_model_map.py plan docs/model-map.json`, then `files
    docs/model-map.json --final`, then `scenes docs/model-map.json --root .`; capture each model
    in the engine (`forjia engine capture`).
 
@@ -160,9 +160,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Check | Command | Pass |
 |---|---|---|
-| Map complete | `python scripts/check_model_map.py plan docs/model-map.json --final` | exit 0: a player, every source with what it needs, no primitive |
-| Real models | `python scripts/check_model_map.py files docs/model-map.json --root . --final` | exit 0: every file there, enough triangles, not only primitive shapes, characters rigged and animated |
-| Used in the game | `python scripts/check_model_map.py scenes docs/model-map.json --root .` | exit 0: no engine primitive outside `allowed_primitives`, every model referenced |
+| Map complete | `forjia run model-sourcing/check_model_map.py plan docs/model-map.json --final` | exit 0: a player, every source with what it needs, no primitive |
+| Real models | `forjia run model-sourcing/check_model_map.py files docs/model-map.json --root . --final` | exit 0: every file there, enough triangles, not only primitive shapes, characters rigged and animated |
+| Used in the game | `forjia run model-sourcing/check_model_map.py scenes docs/model-map.json --root .` | exit 0: no engine primitive outside `allowed_primitives`, every model referenced |
 | Game-ready | `forjia review mesh <model>.glb` | exit 0 |
 | Seen in the game | `forjia engine capture` of each model | the reviewer and the guardian accept |
 

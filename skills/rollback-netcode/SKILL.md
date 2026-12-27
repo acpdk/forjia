@@ -52,7 +52,7 @@ record it with `"auto": true`, and let two bot clients run the latency test in s
 1. **Write `docs/rollback.json`** from `assets/rollback.json`: frame rate, input delay, the
    worst round trip supported, the maximum prediction window, measured step, save, load and
    render times.
-2. **Check it**: `python scripts/rollback_budget.py docs/rollback.json`. If the worst
+2. **Check it**: `forjia run rollback-netcode/rollback_budget.py docs/rollback.json`. If the worst
    rollback does not fit, speed up the step or the save first, then raise input delay.
 3. **Make the simulation deterministic** with `deterministic-simulation` before any network
    code: fixed frame, ordered updates, seeded random, no wall-clock time in game logic.
@@ -95,7 +95,7 @@ record it with `"auto": true`, and let two bot clients run the latency test in s
 
 ## Review gate
 
-- **Budget** (always): `python scripts/rollback_budget.py docs/rollback.json --json` exits 0.
+- **Budget** (always): `forjia run rollback-netcode/rollback_budget.py docs/rollback.json --json` exits 0.
 - **Determinism** (always): two runs of the same input log give identical checksum logs;
   `desync_check.py` (from `deterministic-simulation`) exits 0.
 - **Latency test** (indie and up): log from step 8 at 200 ms round trip shows no desync over

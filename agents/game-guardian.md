@@ -33,7 +33,7 @@ read that file and the brief's words, take the rule out, and write its `verdict`
 same without it, or a decision a known game already asks for, is a `fix` of kind `request`; when the
 person asked for the plain genre there is nothing to judge.
 Then read the worker's report and the changed files and captures. Run
-`python <skills>/game-soul/scripts/check_soul.py text --bible docs/style-bible.md <changed text
+`forjia run game-soul/check_soul.py text --bible docs/style-bible.md <changed text
 files>` on any player-facing text. On art, run `forjia review palette` on the
 captures: below 70 % on the bible palette is a `fix`. Ask of every creative choice: is it the first thing anyone
 would do (`blind.md`), is it on an obvious list or the clichés reference, does it contradict the bible, can

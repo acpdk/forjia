@@ -2,7 +2,7 @@
 
 The gate lives at `.forjia/fun-gate.json` in the game project. Copy
 [fun-gate.json](fun-gate.json) (blank), fill every value, and run
-`python scripts/check_fun_gate.py .forjia/fun-gate.json`. The router runs the same script with
+`forjia run find-the-fun/check_fun_gate.py .forjia/fun-gate.json`. The router runs the same script with
 `--require-passed` before any content production. One JSON object, UTF-8 (a byte-order mark is
 accepted), at most 2 MB.
 

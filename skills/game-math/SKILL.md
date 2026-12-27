@@ -57,7 +57,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    it per engine, with the axis that points forward. Write your own only when the row is empty.
 3. **Solve every shot.** Copy `assets/aim.json` to `docs/aim.json`, give one row per weapon or
    throw at its worst case (farthest, fastest target), and run
-   `python scripts/aim_solver.py docs/aim.json`. When a row is out of reach, raise the speed to
+   `forjia run game-math/aim_solver.py docs/aim.json`. When a row is out of reach, raise the speed to
    the figure it prints or shorten the range. In code, use `assets/aim.gd` in Godot or port it
    (`references/projectiles-and-aiming.md`).
 4. **Smooth and turn by time, never by frame**: `1 - exp(-k dt)` to approach, a speed times `dt`
@@ -88,7 +88,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Shots** (when anything is aimed): `python scripts/aim_solver.py docs/aim.json --json` exits
+- **Shots** (when anything is aimed): `forjia run game-math/aim_solver.py docs/aim.json --json` exits
   0. Pass: every shot passes inside its hit radius at the game's tick rate.
 - **In the engine** (when anything is aimed): a bot log where each weapon hits a target that
   moves at constant speed, with the aim error set to 0.

@@ -33,7 +33,7 @@ would have to change, go back to question 1.
    that explain it, at the size it is played. In the art direction it is the style test; later,
    captures of the built levels. Files are named by number.
 2. The worker copies `assets/rule-seen.json` to `.forjia/soul/rule-seen.json` and fills `capture`
-   and `shows`. `python scripts/signature.py seen docs/signature-rule.json
+   and `shows`. `forjia run signature-rule/signature.py seen docs/signature-rule.json
    .forjia/soul/rule-seen.json`.
 3. The judge did not make them. It runs the command with `--blind`, which lists the captures only,
    opens each and writes what is going on, what the player could do and which part of the picture

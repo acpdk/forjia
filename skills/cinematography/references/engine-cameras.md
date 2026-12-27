@@ -61,8 +61,8 @@ three.js has no physical camera. `assets/threejs-cine-camera.js` gives it one:
 
 ## Converting FOV
 
-- `python scripts/lens_calc.py focal --vfov 75` → focal length on the reference sensor.
-- `python scripts/lens_calc.py fov --focal 35 --sensor 23.76x13.365` → horizontal and vertical
+- `forjia run cinematography/lens_calc.py focal --vfov 75` → focal length on the reference sensor.
+- `forjia run cinematography/lens_calc.py fov --focal 35 --sensor 23.76x13.365` → horizontal and vertical
   FOV for that sensor.
 - When porting between engines, convert through focal length and sensor, never by copying the
   FOV number, because engines lock different axes.

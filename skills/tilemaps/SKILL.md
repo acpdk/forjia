@@ -64,11 +64,11 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    the terrain brush, not tile by tile.
 4. **Place entities** (player start, enemies, pickups, doors, triggers) as objects in an object
    layer with a `type`/class and properties, never as tiles.
-5. **Check the map.** `python skills/tilemaps/scripts/tmx_check.py levels/*.tmx` (tile sizes,
+5. **Check the map.** `forjia run tilemaps/tmx_check.py levels/*.tmx` (tile sizes,
    missing tilesets or images, unknown tile ids, collision present, size). Add
    `--require-layers ground,collision,entities` to enforce the project's stack.
 6. **Export.**
-   `python skills/tilemaps/scripts/tiled_export.py levels/*.tmx --out game/levels --format tscn`
+   `forjia run tilemaps/tiled_export.py levels/*.tmx --out game/levels --format tscn`
    for Godot 4 (the map's folder tree must sit inside the Godot project so `res://` paths
    resolve); `--format json` for Unity or custom loaders. Headless Linux uses `xvfb-run`
    automatically.

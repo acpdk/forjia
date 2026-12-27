@@ -72,7 +72,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    cover), and barks that announce group intent.
 7. **Write the spec** from [the template](assets/ai-spec.json) to `docs/ai/ai-spec.json` (all
    archetypes of the game, plus the group rules) and run
-   `python scripts/check_ai_spec.py docs/ai/ai-spec.json`.
+   `forjia run ai-behavior-design/check_ai_spec.py docs/ai/ai-spec.json`.
 8. **Hand off** to `game-ai` (choose FSM, behaviour tree or utility) and the engine skill; the spec
    is the acceptance criteria.
 9. **Verify in the engine**: `forjia engine run` a test scene where the player approaches from each
@@ -105,7 +105,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Readable and fair on paper | `python scripts/check_ai_spec.py docs/ai/ai-spec.json --json` | exit 0 |
+| Readable and fair on paper | `forjia run ai-behavior-design/check_ai_spec.py docs/ai/ai-spec.json --json` | exit 0 |
 | States visible in game | `forjia engine capture` of each state in the test scene | every state's cue is visible in its PNG (one line per image saying what shows it) |
 | Behaviour runs | `forjia engine run --seconds 30` of the scenario scene, `forjia engine logs` | no errors; state transitions logged in the expected order |
 | Players understand it | `playtesting` issue log | no open severity 3–4 issue of type "didn't know why it saw me / attacked" |

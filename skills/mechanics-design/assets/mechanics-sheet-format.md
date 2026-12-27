@@ -1,7 +1,7 @@
 # Mechanics sheet format
 
 Copy [mechanics-sheet.json](mechanics-sheet.json) to `docs/mechanics.json` in the game project,
-edit it, and run `python scripts/check_mechanics.py docs/mechanics.json`. One JSON object, UTF-8
+edit it, and run `forjia run mechanics-design/check_mechanics.py docs/mechanics.json`. One JSON object, UTF-8
 (a byte-order mark is accepted), under 2 MB. Unknown keys are ignored, so add `notes` anywhere.
 
 ## Top level

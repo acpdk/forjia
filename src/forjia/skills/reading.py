@@ -10,6 +10,7 @@ gives them; the file on disk is never changed.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from forjia.envelope import BadInput, Envelope, ok
 from forjia.lean.estimate import saving, text_tokens
@@ -21,6 +22,7 @@ from forjia.skills.listing import read_file
 SCOPES = ("jam", "indie", "aa", "aaa")
 CHOOSING = ("When to use", "Related skills")
 DEPTH = "Depth by scope"
+OWN_SCRIPT = re.compile(r"(?<![\w.-])python3? +scripts/(\w+\.py)")
 
 
 def _heading(section: str) -> str:
@@ -70,6 +72,15 @@ def _target(name: str) -> tuple[str, str]:
     return skill, relative or SKILL_FILE
 
 
+def _runnable(text: str, folder: Path) -> str:
+    """Pages kept as their authors wrote them call `python scripts/x.py`, which works only in the
+    skill's folder and where `python` exists; the reader gets the command that always works."""
+    def command(match: re.Match) -> str:
+        found = (folder / "scripts" / match[1]).is_file()
+        return f"forjia run {folder.name}/{match[1]}" if found else match[0]
+    return OWN_SCRIPT.sub(command, text)
+
+
 def read(names: list[str], path: str | None = None, full: bool = False,
          page: int = 1) -> Envelope:
     """Each NAME is a skill, or a file of one (`game-soul/references/ideas.md`)."""
@@ -80,6 +91,7 @@ def read(names: list[str], path: str | None = None, full: bool = False,
         skill, relative = _target(name)
         text = read_file(skill, relative, path).data["content"]
         raw += text_tokens(text)
+        text = _runnable(text, root / skill)
         if relative == SKILL_FILE and not full:
             text, left = lean(text, scope)
             if left:

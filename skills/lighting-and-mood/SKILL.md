@@ -36,8 +36,8 @@ APIs (engine skills).
 3. The scene's story beat and mood words (story bible, shot list).
 4. `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that
    are still open, plus one reference image or game. Decide techniques yourself.
-5. The style family's profile for this stage: `docs/art-direction.md`, or `python
-   <skills>/art-style-profiles/scripts/style_profile.py show STYLE_FAMILY --device DEVICE` before
+5. The style family's profile for this stage: `docs/art-direction.md`, or `forjia run
+   art-style-profiles/style_profile.py show STYLE_FAMILY --device DEVICE` before
    it exists (`art-style-profiles`). Follow its rules and budgets; record any change with its
    reason.
 6. The brief's `visual_target`. When it is `aaa`, the person asked for a AAA look: read the
@@ -94,7 +94,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    values common practice.
 9. **Capture** each key view: `forjia engine capture --scene SCENE --camera CAMERA --out
    view.png`.
-10. **Check values**: `python scripts/value_report.py view.png --out view-gray.png --focus
+10. **Check values**: `forjia run lighting-and-mood/value_report.py view.png --out view-gray.png --focus
    X,Y,W,H --min-focus-delta 20`, with the focus region on the goal: left, top, width and height
    as fractions 0-1 of the image, never pixels (the report prints the pixels it used). Show the grayscale image to
    the user.
@@ -126,7 +126,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Value check** (always for key views): `python scripts/value_report.py CAPTURE.png --out
+- **Value check** (always for key views): `forjia run lighting-and-mood/value_report.py CAPTURE.png --out
   CAPTURE-gray.png [--focus X,Y,W,H --min-focus-delta 20] [--json]`. Pass: exit 0; clipped and
   crushed shares under the limits and, when a goal is set, the goal region stands out.
 - **Grayscale review** (indie and up): show the grayscale images to the user; they point at where

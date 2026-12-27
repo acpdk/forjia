@@ -58,7 +58,9 @@ BLOCKERS = {
 REGRESSION = "regression"  # later rounds only: this round's change broke something that worked
 TIMEOUT_S = 300  # a check reads files; one that takes longer is stuck (common practice)
 MAX_LINES = 8  # lines of a failed check shown to the worker
-COMMAND = re.compile(r"(?:python (?P<script><skills>/[\w-]+/scripts/\w+\.py)|"
+# A plan written by an older ForjIA names the script by its path.
+COMMAND = re.compile(r"(?:forjia run (?P<named>[\w-]+/\w+\.py)|"
+                     r"python <skills>/(?P<skill>[\w-]+)/scripts/(?P<script>\w+\.py)|"
                      r"(?P<forjia>forjia (?:project validate|play check|review visual-verdict)))"
                      r"(?P<args>(?: [^\s:;]+)*?) exits 0(?P<after>.*)", re.DOTALL)
 # The words after "exits 0" that leave the command complete. "exits 0 on each file" does not.
@@ -83,7 +85,8 @@ def commands(line: str) -> list[list[str]]:
     found, rest = [], line
     while match := COMMAND.search(rest):
         rest = match["after"]
-        words = [*(match["script"] or match["forjia"]).split(), *match["args"].split()]
+        script = match["named"] or (match["script"] and f"{match['skill']}/{match['script']}")
+        words = [*([script] if script else match["forjia"].split()), *match["args"].split()]
         if words[-1] == "visual-verdict":  # named without its review file
             continue
         if COMPLETE.match(rest) and not any(PROSE.search(w) for w in words[1:]):
@@ -116,7 +119,7 @@ def left_to_judges(line: str) -> bool:
 
 
 def shown(command: list[str]) -> str:
-    return " ".join((["python"] if command[0].endswith(".py") else []) + command)
+    return " ".join((["forjia run"] if command[0].endswith(".py") else []) + command)
 
 
 def run_command(command: list[str], root: Path) -> tuple[str | None, str | None]:
@@ -127,7 +130,8 @@ def run_command(command: list[str], root: Path) -> tuple[str | None, str | None]
             return None, f"not run, `forjia` is not on the PATH: {shown(command)}"
         argv = [exe, *command[1:]]
     else:
-        script = SKILLS / command[0].removeprefix("<skills>/")
+        skill, name = command[0].split("/")
+        script = SKILLS / skill / "scripts" / name
         if not script.is_file():
             return f"{shown(command)}: the script is not installed next to this skill", None
         argv = [sys.executable, str(script), *command[1:]]

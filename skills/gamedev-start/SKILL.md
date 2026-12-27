@@ -134,7 +134,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    recommended option. Explain scope tiers with the table in the script, then confirm the tier.
    Record each answer in `.forjia/decisions.json` (`decision-cards`).
 4. **Recommend the engine.** Run
-   `python scripts/recommend_engine.py --env .forjia/env.json --dims 3d --scope indie --targets windows,linux --paid-ok yes --style low-poly --deliverable full-game`
+   `forjia run gamedev-start/recommend_engine.py --env .forjia/env.json --dims 3d --scope indie --targets windows,linux --paid-ok yes --style low-poly --deliverable full-game`
    (fill in their answers, the brief's `deliverable` included; add `--prefer ENGINE` when they
    named one and `--knows ENGINE` when their words say they or their team already work in one).
    `--style` takes the look card's family. three.js comes first only for a prototype: take it without
@@ -181,9 +181,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
     the source and words of each choice, the `soul` object (seed verbatim, core emotion, odd rule, the person's
     details and banned clichés, `seed_source`) and the `platform` profiles from the device and
     screen cards, then
-    `python <skills>/game-orchestrator/scripts/orchestrate.py check-brief .forjia/brief.json`
-    (`<skills>` is the folder that holds this skill's folder) and
-    `python <skills>/game-soul/scripts/ideas.py check .forjia/soul/ideas.json`, and fix every problem. Commit, say
+    `forjia run game-orchestrator/orchestrate.py check-brief .forjia/brief.json` and
+    `forjia run game-soul/ideas.py check .forjia/soul/ideas.json`, and fix every problem. Commit, say
     in one sentence that the build starts now and what will be asked (nothing more in one shot;
     a few key cards at the end of each phase when phased), add in one line that `forjia watch` in a
     terminal in the game's folder shows the work live (never start it yourself: it keeps
@@ -230,11 +229,11 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
 | Check | Command | Pass |
 |---|---|---|
 | `game.yaml` valid | `forjia project validate` | exit 0 |
-| Engine choice reasoned | `python scripts/recommend_engine.py ... --json` saved to `.forjia/engine-choice.json` | chosen engine is first or the reason it is not is written in the report |
+| Engine choice reasoned | `forjia run gamedev-start/recommend_engine.py ... --json` saved to `.forjia/engine-choice.json` | chosen engine is first or the reason it is not is written in the report |
 | Project opens headless | `forjia engine run --seconds 5` | exit 0, no errors in `forjia engine logs` |
 | Tools respond | `forjia doctor` | `data.problems` empty, or each remaining problem is an install the person declined |
 | Repository ready | `git lfs ls-files` after the first commit with a binary | binaries listed as LFS |
-| Brief valid (one shot) | `python <skills>/game-orchestrator/scripts/orchestrate.py check-brief .forjia/brief.json` | exit 0 |
+| Brief valid (one shot) | `forjia run game-orchestrator/orchestrate.py check-brief .forjia/brief.json` | exit 0 |
 
 ## Gotchas
 

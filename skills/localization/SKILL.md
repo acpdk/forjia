@@ -64,9 +64,9 @@ bot run stands in for the person.
    maximum characters the layout allows (`max_chars`).
 5. **Design layouts for expansion**: containers that size to content, at least ~30 % spare width
    for long text and more for short labels (W3C/IBM table in the reference).
-6. **Run the checker**: `python scripts/check_strings.py data/strings.csv`; fix duplicates, fragments,
+6. **Run the checker**: `forjia run localization/check_strings.py data/strings.csv`; fix duplicates, fragments,
    placeholder mismatches and overflows.
-7. **Pseudo-localise**: `python scripts/check_strings.py data/strings.csv --pseudo >
+7. **Pseudo-localise**: `forjia run localization/check_strings.py data/strings.csv --pseudo >
    data/strings_pseudo.csv`, load it as a test locale, play every screen and capture them
    (`forjia engine capture`). Text without brackets or accents is hard-coded; cut brackets mean
    clipping.
@@ -106,7 +106,7 @@ bot run stands in for the person.
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Table valid | `python scripts/check_strings.py data/strings.csv --json` (add `--require-complete` before release) | exit 0 |
+| Table valid | `forjia run localization/check_strings.py data/strings.csv --json` (add `--require-complete` before release) | exit 0 |
 | No hard-coded or clipped text | `forjia engine capture` of every screen with the pseudo-locale | every visible string has brackets and accents; no cut-off bracket |
 | Each language fits | captures of every screen per language | no overflow, no missing glyph boxes |
 | Native review | LQA notes from a native speaker per language | no open severity 3–4 issue |

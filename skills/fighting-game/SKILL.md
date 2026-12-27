@@ -56,7 +56,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    a weakness written in one line.
 2. **Move list** in `docs/moves/<character>.json` from `assets/moves.json`: startup, active,
    recovery, hitstun, blockstun, damage, guard (high, mid, low, throw), cancels.
-3. **Check**: `python scripts/frame_advantage.py docs/moves/<character>.json`. Fix infinite
+3. **Check**: `forjia run fighting-game/frame_advantage.py docs/moves/<character>.json`. Fix infinite
    loops, check that every character has a safe option and that big moves are punishable.
 4. **Boxes**: hurtboxes follow the body and extend with attacking limbs (so pokes can be
    whiffed and punished); hitboxes only on active frames; throw boxes separate; pushboxes keep
@@ -96,7 +96,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Move lists** (always): `python scripts/frame_advantage.py docs/moves/<character>.json
+- **Move lists** (always): `forjia run fighting-game/frame_advantage.py docs/moves/<character>.json
   --json` exits 0 for every character.
 - **Punish test** (indie and up): a bot blocks each move marked punishable and punishes it with
   the fastest move in training mode; a log shows the punish lands every time.

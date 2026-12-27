@@ -66,10 +66,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 4. **Write the balanced and flavour rungs**: quest log, items, achievements, tips, codex. Ask the
    lore card. Information first, then voice; jokes only in flavour rungs. Keep a change of voice only
    when the plain text still says the same.
-5. **Check**: `python scripts/check_game_text.py text/game-text.csv`. Then proofread every text in the
+5. **Check**: `forjia run game-text/check_game_text.py text/game-text.csv`. Then proofread every text in the
    game's language (`dialogue-writing`, step 9). A text over its limit loses an idea, never its
    grammar. Fix and rerun.
-6. **Hand off**: `python scripts/check_game_text.py text/game-text.csv --strings >
+6. **Hand off**: `forjia run game-text/check_game_text.py text/game-text.csv --strings >
    text/game-text.strings.csv` for `localization`; the table to `narrative-review` (dimension
    `systems_text`) and to the UI tasks that show it.
 
@@ -94,7 +94,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Text table** (always): `python scripts/check_game_text.py text/game-text.csv [--expansion
+- **Text table** (always): `forjia run game-text/check_game_text.py text/game-text.csv [--expansion
   1.3] [--json]`. Pass: exit 0; unique ids, known kinds, every text within its limit, no
   hard-coded input, only named placeholders.
 - **Voice** (indie and up): `narrative-review` scores `systems_text` at 2 or more, from the table

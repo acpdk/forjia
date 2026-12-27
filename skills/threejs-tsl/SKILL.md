@@ -76,7 +76,7 @@ contract in `game-orchestrator`).
    stochastic reflections, volumetric fog, temporal anti-aliasing, bloom, grade) and read
    [realistic rendering](references/realistic-rendering.md) for tuning and for path-traced stills.
    Every person in it goes through `assets/realistic-characters.js` (skin, hair, blinking, breath).
-7. **Scan**: `python scripts/tsl_check.py src/`.
+7. **Scan**: `forjia run threejs-tsl/tsl_check.py src/`.
 8. **Capture both backends**: run the game in a browser with WebGPU and once with
    `new THREE.WebGPURenderer({ forceWebGL: true })`; capture the same view from each
    (`web-game-playtest`) and compare. Check the browser console for node build errors.
@@ -103,7 +103,7 @@ contract in `game-orchestrator`).
 
 ## Review gate
 
-- **Scan** (always): `python scripts/tsl_check.py src/ --json`. Pass: exit 0.
+- **Scan** (always): `forjia run threejs-tsl/tsl_check.py src/ --json`. Pass: exit 0.
 - **Builds** (always): the page loads with no node build errors or warnings in the console on
   WebGPU and on the WebGL 2 fallback.
 - **Captures** (always): the same view from both backends; differences are explained (colour

@@ -76,7 +76,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    (must, should, could, cut). A feature that serves no pillar: ask the cut card.
    Every pillar needs at least one must or should feature, or the game does not deliver it.
 7. **Copy [the template](assets/gdd-design-section.md)** to `docs/design.md` in the game project,
-   fill it, and run `python scripts/check_pillars.py docs/design.md`.
+   fill it, and run `forjia run design-pillars/check_pillars.py docs/design.md`.
 8. **Show the user** the fantasy, aesthetics, pillars and loop in plain words (see Explain to the
    user) and ask the approval card. Vision decisions are theirs.
 9. **Hand off.** Record the pillars in the game sheet; tell `scope-and-milestones` the must list.
@@ -106,7 +106,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Section complete | `python scripts/check_pillars.py docs/design.md --json` | exit 0: known aesthetics (≤ 3), three pillars with ids, loop of 3 to 5 steps, every feature mapped, every pillar served, no placeholders |
+| Section complete | `forjia run design-pillars/check_pillars.py docs/design.md --json` | exit 0: known aesthetics (≤ 3), three pillars with ids, loop of 3 to 5 steps, every feature mapped, every pillar served, no placeholders |
 | User approved the vision | the user's reply quoted in the game sheet | a yes, or changes applied and re-checked |
 | Loop proven (indie and above, at prototype) | `forjia engine capture` of the loop running and `playtesting` issue log | players repeat the loop unprompted; observations name the target aesthetic |
 

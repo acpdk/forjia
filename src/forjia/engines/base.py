@@ -89,7 +89,7 @@ class EngineBackend:
             "Read the frame and GPU times of one repeatable view with the engine's profiler "
             "(skill gpu-profiling, references/tools.md).",
             "Write one row per pass and frame to timings.csv."],
-            "python scripts/gpu_frame_check.py timings.csv --budget gpu-budget.json "
+            "forjia run gpu-profiling/gpu_frame_check.py timings.csv --budget gpu-budget.json "
             "(skill gpu-profiling)")
 
     def manual_steps(self, op: str, params: dict) -> Envelope:
