@@ -13,7 +13,7 @@ from forjia.yamlio import load
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILLS = ROOT / "skills"
-READS = re.compile(r"json\.load|csv\.|read_text|read_bytes")
+READS = re.compile(r"json\.load|csv\.|read_text|read_bytes|read_json|sibling\(")
 GUARD = "TypeError,\n            ValueError) as exc:"
 # These answer in their own main().
 OWN = {"orchestrate.py", "check_soul.py"}

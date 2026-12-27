@@ -9,6 +9,7 @@ import functools
 import importlib.util
 import posixpath
 import re
+import sys
 from pathlib import Path
 
 FINISHED = {"done", "skipped", "handoff"}  # a dependency on these is satisfied
@@ -222,6 +223,8 @@ def sibling_script(skill: str, name: str):
     if not script.is_file():
         raise InputError(f"the orchestrator needs the {skill} skill installed next to this "
                          f"one: its scripts/{name}.py is missing")
+    if str(script.parent) not in sys.path:  # it imports modules of its own folder
+        sys.path.append(str(script.parent))
     spec = importlib.util.spec_from_file_location(name, script)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

@@ -125,6 +125,8 @@ def gate_result(project: Path | None, build: Path) -> dict:
     if not GATE.is_file():
         return {"ok": False, "warnings": [],
                 "problems": [f"the delivery gate is missing: install release-checklist ({GATE})"]}
+    if str(GATE.parent) not in sys.path:  # it imports modules of its own folder
+        sys.path.append(str(GATE.parent))
     spec = importlib.util.spec_from_file_location("delivery_gate", GATE)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
