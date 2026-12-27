@@ -29,7 +29,8 @@ Answer each item in the PR: yes, not applicable, or a debt row ID.
 ## Readability
 - [ ] Names say what things are; one word per concept.
 - [ ] Comments explain why, not what; no commented-out or dead code.
-- [ ] Nothing duplicated that the engine or project already provides.
+- [ ] Nothing duplicated that the engine or project already provides, and nothing added "just in
+      case": every option, layer and parameter is used today.
 
 ## Tests and docs
 - [ ] Tests for the change and its limits; a fixed bug has the test that failed before, its root

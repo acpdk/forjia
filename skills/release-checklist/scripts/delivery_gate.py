@@ -44,10 +44,12 @@
    ForjIA the answers of its subagents) is a warning.
 8. Credits: a CREDITS file (CREDITS, CREDITS.md or CREDITS.txt) at the project root with text,
    not only a heading; with --build, also a CREDITS file inside the build folder or zip.
+9. The code of the whole project passes game-code-quality's check_code_size.py, with or without a
+   plan: a game built outside the plan had no other check of its code.
 
-A tech demo or a prototype (the brief's `deliverable`) owes only 4, 7 and 8: every item it
+A tech demo or a prototype (the brief's `deliverable`) owes only 4, 7, 8 and 9: every item it
 promised to show worked in a bot run, its plan done (which reviews what it shows and sounds
-like), and the credits. A prototype owes 6 too.
+like), the credits and its code. A prototype owes 6 too.
 
 Usage:
   delivery_gate.py [--root DIR] [--runs DIR ...] [--build DIR] [--json]
@@ -613,6 +615,19 @@ def credit_problems(root: Path, build: Path | None) -> tuple[list[str], list[str
                           "in_build": str(shipped) if shipped else None}
 
 
+# ------------------------------------------------------------------ code
+
+
+def maintainable_problems(root: Path, build: Path | None) -> tuple[list[str], list[str], dict]:
+    code = sibling("game-orchestrator", "code_gate")
+    whole_project = {"skills": [code.CODE_SKILL], "owns": []}
+    problems = code.code_problems(whole_project, root)
+    if build is not None and build.is_relative_to(root) and build != root:  # an engine wrote it
+        shipped = f"{build.relative_to(root).as_posix()}/"
+        problems = [p for p in problems if not p.startswith(shipped)]
+    return problems, [], {}
+
+
 # ------------------------------------------------------------------ main
 
 
@@ -627,7 +642,8 @@ def gate(root: Path, runs: list[Path] | None = None, build: Path | None = None) 
     found = [(name, check(root, runs)) for name, check in whole] if asked not in SMALL else []
     found += [("fun_gate", fun_problems(root, runs))] if asked != "tech-demo" else []
     found += [("completion", completion_problems(root, runs)), ("plan", plan_problems(root, runs)),
-              ("credits", credit_problems(root, build))]
+              ("credits", credit_problems(root, build)),
+              ("code", maintainable_problems(root, build))]
     checks = {}
     for name, (problems, warnings, data) in found:
         checks[name] = {"ok": not problems, "problems": problems, "warnings": warnings, **data}

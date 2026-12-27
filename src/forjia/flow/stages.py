@@ -16,7 +16,7 @@ Stages, in order (mode: which collaboration modes include it):
 | plan | oneshot, phased | .forjia/plan.json passes orchestrate.py check |
 | design | all | completion contract, style bible, core-loop card, mechanics, menus, audio, device |
 | fun | all | find-the-fun gate passed and confirmed |
-| played | all | the bot finished every level and the whole game (forjia play check --full-game) |
+| played | all | the bot finished every level and the whole game; check_code_size.py passes |
 | depth | all | fun_review.py depth: progression, variations and choices met in play |
 | ending | all | check_completion.py play: the bot reached the ending the person's request owes |
 | delivery | all | release-checklist's delivery gate |
@@ -49,6 +49,7 @@ CORE_LOOP = "docs/core-loop.json"
 LEVELS = "docs/levels/progression.json"
 REPORT = "docs/one-shot-report.md"
 COMPLETION = "docs/completion.json"
+CODE_BASELINE = f"{STATE_DIR_NAME}/code-size-baseline.json"  # as code_gate.py
 PLATFORM_CHECK = ["plan", "docs/platform.json", "--brief", BRIEF, "--json"]
 MODES = ("oneshot", "phased", "guided")
 DELIVERABLES = ("full-game", "demo", "tech-demo", "prototype")
@@ -315,8 +316,16 @@ def check_played(ctx: Context) -> list[str]:
                          TRIAL_LEVELS.get(ctx.reach), True)
     except ForjiaError as exc:
         return [exc.summary]
-    return [] if envelope.ok else [str(p) for p in envelope.data.get("problems", [])] or [
+    unplayed = [] if envelope.ok else [str(p) for p in envelope.data.get("problems", [])] or [
         envelope.summary]
+    return unplayed + _code(ctx)
+
+
+def _code(ctx: Context) -> list[str]:
+    """The code can still be changed, asked before the feature QA: splitting a file after it
+    means playing every case again."""
+    return run_script(ctx, "game-code-quality", "check_code_size.py",
+                      [".", "--baseline", CODE_BASELINE, "--json"])
 
 
 def check_depth(ctx: Context) -> list[str]:
@@ -406,7 +415,8 @@ STAGES: tuple[Stage, ...] = (
     Stage("played", "Every level finished by the bot, and the whole game", "playthrough-bot",
           f"Write the levels in {LEVELS}, build them, and play each one and the whole game with "
           "`forjia play run` until `forjia play check .forjia/bot-runs --levels "
-          f"{LEVELS} --full-game` passes.", ALL, check_played, deliverables=WHOLE),
+          f"{LEVELS} --full-game` passes. Split the code that game-code-quality refuses "
+          "now: later every case must be played again.", ALL, check_played, deliverables=WHOLE),
     Stage("depth", "Depth in play: progression, variations and choices met by the bot",
           "fun-review",
           "Make the game log a `progress` event at each progression step, a `context` event "

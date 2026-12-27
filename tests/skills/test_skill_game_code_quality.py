@@ -3,7 +3,10 @@
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
+
+import pytest
 
 SCRIPT = (Path(__file__).resolve().parents[2]
           / "skills/game-code-quality/scripts/check_code_size.py")
@@ -154,3 +157,66 @@ def test_generated_web_code_is_skipped_and_fast(tmp_path):
     assert (code, report["files"]) == (0, 0)
     (tmp_path / "src/bundle.js").write_text("function a(b){if(b){c()}}" * 20_000)
     assert run(tmp_path)[0] == 0
+
+
+def problems_of(tmp_path, name, source):
+    (tmp_path / name).write_text(source, encoding="utf-8")
+    code, report = run(tmp_path / name)
+    assert code == (1 if report["problems"] else 0)
+    return [p.split(": ")[1] for p in report["problems"]]
+
+
+@pytest.mark.parametrize("name, source, lines", [
+    ("a.js", "try { save(); } catch {}\nload().catch(() => {});\n", ["line 1", "line 2"]),
+    ("a.ts", "try {\n  save();\n} catch (error: unknown) {\n\n}\n", ["line 3"]),
+    ("a.mjs", "load()\n  .catch(async (error) => { });\nplay().catch(e => {});\n",
+     ["line 2", "line 3"]),
+    ("a.cs", "try { Save(); }\ncatch (IOException e) when (e.HResult == 1)\n{\n}\n", ["line 2"]),
+    ("a.cs", 'Get("http://host/x"); try { Save(); } catch { }\n', ["line 1"]),
+    ("a.cpp", "try { Save(); } catch (...) {}\n", ["line 1"]),
+    ("a.ts", "try { a(); } catch ({ code }) {}\nb().catch((e: unknown): void => {;});\n"
+             "c().catch(function (e) {});\n", ["line 1", "line 2", "line 3"]),
+    ("a.py", "try:\n    save()\nexcept (OSError,\n        ValueError):\n\n    ...\n", ["line 3"]),
+    ("a.py", "try:\n    save()\nexcept OSError: pass  # noqa: S110\n", ["line 3"]),
+    ("a.py", "try:\n    save()\nexcept (OSError, ValueError):\n    pass\n", ["line 3"]),
+])
+def test_an_error_dropped_with_no_reason_fails(tmp_path, name, source, lines):
+    assert problems_of(tmp_path, name, source) == lines
+
+
+@pytest.mark.parametrize("name, source", [
+    ("a.js", "try { save(); } catch { /* private window: play on without saving */ }\n"
+             "load().catch(() => {\n  // the browser retries on the next touch\n});\n"),
+    ("a.ts", "load().catch((error) => show(error));\nfind().catch(() => null);\n"),
+    ("a.mjs", "const text = 'catch {}'; // catch {}\n/* .catch(() => {}) */\n"),
+    ("a.cs", "try { Save(); } catch (IOException) { // the next autosave retries\n}\n"
+             "// try { Save(); } catch {}\n"),
+    ("a.js", "load().catch(show);\nfunction onPause() {}\nsave().catch(show);\n"
+             "while (step()) {}\n"),
+    ("a.cs", "/*\ntry { Save(); } catch { }\n*/\nvar s = \"catch {}\";\n"),
+    ("a.gd", 'var help = """\ntry:\n\tx()\nexcept E:\n\tpass\n"""\n'),
+    ("a.py", "try:\n    save()\nexcept OSError:\n    pass\n    # the next autosave retries\n"),
+    ("a.py", "try:\n    save()\nexcept OSError:\n    pass\n    log()\n"),
+    ("a.py", "try:\n    save()\nexcept OSError:\n    pass  # the next autosave retries\n"
+             "class Quiet(Exception):\n    pass\n"),
+])
+def test_a_handled_or_explained_error_passes(tmp_path, name, source):
+    assert problems_of(tmp_path, name, source) == []
+
+
+def test_an_old_silent_error_can_be_explained_in_more_lines(tmp_path):
+    old, baseline = tmp_path / "old.js", tmp_path / "baseline.json"
+    old.write_text("try { save(); } catch {}\n")
+    subprocess.run([sys.executable, str(SCRIPT), str(old), "--baseline", str(baseline),
+                    "--write-baseline"], check=True, capture_output=True)
+    assert run(old, "--baseline", baseline)[0] == 0
+    old.write_text("try { save(); } catch {\n  // private window\n}\n")
+    assert run(old, "--baseline", baseline)[0] == 0
+
+
+def test_many_handlers_are_read_fast(tmp_path):
+    (tmp_path / "calls.js").write_text("load().catch(fail);\n" * 20000)
+    (tmp_path / "packed.js").write_text("try{a()}catch(e){}" * 20000)
+    started = time.monotonic()
+    run(tmp_path)
+    assert time.monotonic() - started < 20  # it took minutes when each one read the whole file
