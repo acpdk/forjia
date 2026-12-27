@@ -378,3 +378,29 @@ def test_a_rule_that_decorates_the_game_is_not_delivered(tmp_path):
     assert "'steps' never happened in play" in found and "rule-off is missing" in found
     write(root / "docs/signature-rule.json", {"none": "just a plain stacking game"})
     assert gate(root)[0] == 0
+
+
+def test_code_nobody_can_change_is_not_delivered(tmp_path):
+    """Two finished games built outside a plan had files of 586 and 2,818 lines: only the plan
+    checked the code."""
+    root = make_project(tmp_path)
+    assert not (root / ".forjia/plan.json").exists()
+    write(root / "src/game.js", "step();\n" * 501)
+    write(root / "node_modules/three/three.js", "step();\n" * 9000)
+    code, out = gate(root)
+    assert code == 1
+    assert problems(out, "code") == ["src/game.js: 501 lines exceed the limit 500"]
+    for small in ("tech-demo", "prototype"):
+        write(root / ".forjia/brief.json", {"deliverable": small})
+        assert problems(gate(root)[1], "code"), small
+    write(root / ".forjia/code-size-baseline.json", {"src/game.js": 501})
+    assert problems(gate(root)[1], "code") == []
+
+
+def test_the_code_an_engine_exports_is_not_the_games_code(tmp_path):
+    root = make_project(tmp_path)
+    for build in ("builds/web", "out/web"):
+        write(root / build / "index.js", "step();\n" * 3000)
+        write(root / build / "CREDITS.md", "Made by the team.\n")
+    code, out = gate(root, "--build", root / "out/web")
+    assert code == 0, out["data"]["problems"]

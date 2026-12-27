@@ -39,7 +39,8 @@ def code_problems(task: dict, root: Path) -> list[str]:
                              *paths], cwd=root, capture_output=True, text=True, encoding="utf-8",
                             check=False)
     if result.returncode not in (0, 1):
-        return [f"check_code_size.py could not run: {result.stderr.strip()}"]
+        return [f"check_code_size.py could not run: "
+                f"{(result.stderr or result.stdout).strip()}"]
     report = json.loads(result.stdout)["report"]
     return [f"{path}: {problem}" for path, row in report.items() for problem in row["problems"]]
 

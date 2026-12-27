@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Check game code for size limits and per-frame hot-path smells.
+"""Check game code for size limits, silenced errors and per-frame hot-path smells.
 
 Scans GDScript, JavaScript, TypeScript, C#, C++ and Python files. Reports:
   problems: files over --max-file lines (default 500) and functions over --max-function lines
-            (default 120), unless the baseline lists the file and it has not grown;
+            (default 120), and errors caught and dropped with no comment that says why, unless
+            the baseline lists the file and it has not grown;
   warnings: files over 300 lines, functions over 40 lines, and lookups or allocations inside
             per-frame functions (_process, _physics_process, Update, FixedUpdate, LateUpdate, Tick;
             in JavaScript update, animate, render, tick, loop and requestAnimationFrame callbacks).
@@ -25,7 +26,8 @@ import sys
 import traceback
 from pathlib import Path
 
-from js_functions import FRAME_CALLBACKS, functions_js
+from js_functions import FRAME_CALLBACKS, blank_text, functions_js
+from silent_errors import silent_in_braces, silent_in_python
 
 # Windows consoles default to a legacy code page; the JSON and CSV output is UTF-8.
 if hasattr(sys.stdout, "reconfigure"):
@@ -36,8 +38,8 @@ EXTENSIONS = {".gd": "indent", ".py": "indent", ".cs": "brace", ".cpp": "brace",
               **dict.fromkeys((".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts"), "js")}
 GENERATED = (".min.js", ".min.mjs", ".d.ts", ".d.mts", ".d.cts")
 SKIP_DIRS = {"addons", "Library", "Intermediate", "Binaries", "DerivedDataCache", "ThirdParty",
-             "node_modules", "Plugins", "Packages", "Temp", "obj", "bin", "dist", "build", "vendor",
-             "coverage"}  # and every folder that starts with a dot
+             "node_modules", "Plugins", "Packages", "Temp", "obj", "bin", "dist", "build",
+             "builds", "vendor", "coverage", "venv", "site-packages"}  # and dot folders
 SOFT_FILE, SOFT_FUNCTION = 300, 40
 INDENT_DEF_RE = re.compile(r"^(\s*)(?:static\s+)?(?:func|def)\s+(\w+)")
 BRACE_DEF_RE = re.compile(
@@ -132,12 +134,21 @@ def find_functions(kind: str, text: str) -> tuple[list[tuple[str, int, int, int]
     return [(name, start, end, end - start + 1) for name, start, end in finder(lines)], lines
 
 
+def silent_errors(suffix: str, text: str, code: list[str]) -> list[str]:
+    if suffix == ".py":
+        return silent_in_python(text)
+    if EXTENSIONS[suffix] == "indent":  # GDScript has no exceptions
+        return []
+    return silent_in_braces("\n".join(code) if EXTENSIONS[suffix] == "js" else blank_text(text),
+                            text)
+
+
 def check_file(path: Path, max_function: int) -> dict:
     text = path.read_text(encoding="utf-8", errors="replace")
     kind, total = EXTENSIONS[path.suffix], len(text.splitlines())
     functions, code = find_functions(kind, text)
     hot = JS_HOT_FUNCTIONS if kind == "js" else HOT_FUNCTIONS
-    result = {"lines": total, "problems": [], "warnings": []}
+    result = {"lines": total, "problems": silent_errors(path.suffix, text, code), "warnings": []}
     for name, start, end, length in functions:
         where = f"{name} (line {start + 1}, {length} lines)"
         if length > max_function:
@@ -196,8 +207,9 @@ def apply_limits(report: dict, baseline: dict, max_file: int) -> None:
         if allowed is None:
             if lines > max_file:
                 result["problems"].append(f"{lines} lines exceed the limit {max_file}")
-        elif lines > allowed:
-            result["problems"].append(f"{lines} lines exceed the baseline {allowed}")
+        elif lines > allowed:  # a small file may grow: its own problems are no longer excused
+            if lines > max_file:
+                result["problems"].append(f"{lines} lines exceed the baseline {allowed}")
         else:  # an old file that has not grown: its long functions are known
             result["warnings"] = result["problems"] + result["warnings"]
             result["problems"] = []
@@ -206,7 +218,9 @@ def apply_limits(report: dict, baseline: dict, max_file: int) -> None:
 def print_report(report: dict, failing: dict, as_json: bool) -> None:
     if as_json:
         flagged = {p: r for p, r in report.items() if r["problems"] or r["warnings"]}
-        print(json.dumps({"ok": not failing, "files": len(report), "report": flagged}, indent=2))
+        problems = [f"{path}: {p}" for path, row in failing.items() for p in row["problems"]]
+        print(json.dumps({"ok": not failing, "files": len(report), "problems": problems,
+                          "report": flagged}, indent=2))
         return
     for path, result in report.items():
         for line in result["problems"]:

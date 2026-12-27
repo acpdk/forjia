@@ -64,9 +64,11 @@ bot run stands in for the person.
 5. **Write the tests** with the change (see `gamedev-method`), including limits: empty, one,
    maximum, maximum + 1.
 6. **Run the size check:** `forjia run game-code-quality/check_code_size.py SRC_DIRS --baseline .forjia/code-size-baseline.json`.
-   It fails on a file over 500 lines or a function over 120: split it now, by responsibility
+   It fails on a file over 500 lines, a function over 120, or an error caught and dropped with no
+   comment that says why. Split a big one now, by responsibility
    (cheapest while the code is fresh), never by moving lines to a `utils` file. In a one-shot or
-   phased run the plan runs this check itself and keeps the task out of review until it passes.
+   phased run the plan runs this check itself and keeps the task out of review until it passes;
+   the delivery gate runs it on the whole project, with or without a plan.
    First run on a project whose code is older than ForjIA: ask the old-code card; on the
    recommended option add `--write-baseline` once, so old large files may only shrink. Never
    write or raise a baseline to let new code pass.
@@ -81,6 +83,7 @@ bot run stands in for the person.
 
 | Rule | Limit or default | Why |
 |---|---|---|
+| Only what the task needs | no option, layer or parameter that nothing uses yet; the obvious solution over the clever one | less code to read, test and break |
 | One responsibility per file | guide < 300 lines; the check fails above 500; old files may only shrink (baseline) | common practice |
 | Functions do one thing | guide < 40 lines, the check fails above 120; ≤ 3 parameters, early returns over nesting | common practice |
 | Names say what it is | no abbreviations; one word per concept across the project | readability |
@@ -92,7 +95,7 @@ bot run stands in for the person.
 | No per-frame allocations or searches in hot paths | cache references at start; pool bullets, particles, enemies | garbage collection spikes and frame-time hitches |
 | Frame-rate independence | movement and timers scaled by delta or in fixed-step physics | same feel at 30 and 144 fps |
 | Bounded growth | every list, pool, queue, log declares its limit | no slow memory leaks over long sessions |
-| Errors never silent | handle or propagate with context; a failed load shows a message, not a crash | safe saves pillar |
+| Errors never silent | handle or propagate with context; a failed load shows a message, not a crash; an empty handler fails the check unless a comment in it says why | safe saves pillar |
 | Comments explain why | public API docs, non-obvious reasons, invariants of risky code; no commented-out code | git keeps history |
 | A TODO has a debt row | `TODO(D-012): reason` or it is not written | nothing forgotten |
 | Dependencies earn their place | maintained, widely used, compatible licence, pinned; large ones wrapped behind an interface | each is code you maintain |
@@ -121,7 +124,7 @@ bot run stands in for the person.
 
 | Check | Command | Pass |
 |---|---|---|
-| Size and hot paths | `forjia run game-code-quality/check_code_size.py SRC --baseline .forjia/code-size-baseline.json` | exit 0; every warning fixed or explained in the PR |
+| Size, silent errors, hot paths | `forjia run game-code-quality/check_code_size.py SRC --baseline .forjia/code-size-baseline.json` | exit 0; every warning fixed or explained in the PR |
 | Logic tested | `forjia engine test` | new tests run, failed = 0 |
 | Checklist | [audit checklist](assets/audit-checklist.md) answered in the PR | every item yes or a debt row |
 | Lint | GDScript `gdlint`, C# analyzers, C++ compile with warnings as errors | zero errors |
@@ -151,7 +154,7 @@ bot run stands in for the person.
 - [audit checklist](assets/audit-checklist.md): copy into the PR at step 8.
 - `scripts/check_code_size.py`: file and function size, ratchet baseline, per-frame smells in
   GDScript, JavaScript, TypeScript, C# and C++ (`js_functions.py` is its JavaScript and
-  TypeScript reader). `--help`, `--json`, `--strict`; exit 0 pass, 1 problems, 2 bad input.
+  TypeScript reader, `silent_errors.py` finds the dropped errors). `--help`, `--json`, `--strict`; exit 0 pass, 1 problems, 2 bad input.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills

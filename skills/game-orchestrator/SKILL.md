@@ -286,7 +286,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | One style | `forjia run game-soul/check_soul.py cohesion .forjia/soul/cohesion.json --bible docs/style-bible.md --levels docs/levels/progression.json` | exit 0 |
 | Style target (AAA with `visual_target: aaa`) | `forjia review visual-verdict` on the art direction's style test and on each level, run with `--target` the brief's `visual_target`, else its `style_family` (and `--references docs/style-references` when it holds images) | exit 0: every pillar scored with evidence and gap; `docs/final-review.md` gives the percent per level and the widest gaps |
 | Played to its end | `forjia run game-completion/check_completion.py play --root .` | exit 0: the bot reached the ending from the title; a tech demo or prototype showed each promised item |
-| Code stays maintainable | `forjia run game-code-quality/check_code_size.py . --baseline .forjia/code-size-baseline.json` (also run by `set ID review` on each code task) | exit 0: no file over 500 lines, no function over 120 |
+| Code stays maintainable | `forjia run game-code-quality/check_code_size.py . --baseline .forjia/code-size-baseline.json` (also run by `set ID review` on each code task) | exit 0: no file over 500 lines, no function over 120, no error dropped with no reason |
 | Delivery gate | `forjia run release-checklist/delivery_gate.py --root .` (also run by `set final-review done` and `report`) | exit 0: every feature-qa case this delivery asks for green, music heard by the bot, the ending reached, CREDITS |
 | Report | `forjia run game-orchestrator/orchestrate.py report ... --out docs/one-shot-report.md` | exit 0 |
 

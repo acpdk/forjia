@@ -454,7 +454,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_art_style_profiles_style_profile.py::test_the_threejs_pipeline_starts_light_and_frees_its_memory
 - Not tested: that each engine reaches the look; only the three.js frame was rendered, without a GPU (D49)
 
-## G41. Game code written in a run stays in small files: every task that writes code gets the code rules, and none reaches review with a file over 500 lines or a function over 120, three.js games included
+## G41. Game code written in a run stays in small files: every task that writes code gets the code rules, and none reaches review with a file over 500 lines, a function over 120 or an error dropped with no reason, three.js games included; and no game is delivered with one, built by the plan or not
 
 - Test: tests/skills/test_code_gate.py::test_every_code_task_gets_the_rules_in_every_plan
 - Test: tests/skills/test_code_gate.py::test_a_huge_file_keeps_the_task_out_of_review
@@ -464,7 +464,11 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_game_code_quality.py::test_javascript_and_typescript_are_measured
 - Test: tests/skills/test_skill_game_code_quality.py::test_shaders_strings_and_regexes_are_not_code
 - Test: tests/skills/test_skill_game_code_quality.py::test_file_cap_and_baseline_ratchet
-- Not tested: whether the split a model makes is a good one, and whether the root cause it writes is the real one; the reviewer agent judges both (D50)
+- Test: tests/skills/test_skill_game_code_quality.py::test_an_error_dropped_with_no_reason_fails
+- Test: tests/skills/test_skill_game_code_quality.py::test_a_handled_or_explained_error_passes
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_code_nobody_can_change_is_not_delivered
+- Test: tests/test_flow.py::test_a_played_game_still_owes_code_that_can_be_changed
+- Not tested: whether the split a model makes is a good one, and whether the root cause or the reason it writes is the real one; the reviewer agent judges them (D50)
 
 ## G42. Places are dressed from a story without repeated copies, and one lens plan covers the whole game: every 3D plan checks both, and a play moment stays sharp
 
