@@ -11,4 +11,7 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
 - Blob (47) and corner (16) autotile sets: https://www.redblobgames.com/articles/autotile/
 - Rigby2D 0.6.2 (MIT or Apache-2.0): layers, AutoRig, command line, export and runtimes, read in its
   documentation and code on 2026-12-26, not run: https://github.com/jaisurya-dev-art/rigby2d
-- Last verified: 2026-12-26.
+- agent-sprite-forge (MIT), read on 2026-12-27: the method of `cut_out.py` and `read_pixels.py`, and
+  what its author saw image models do (`prompt-rules.md`, `pixel-looks.md`):
+  https://github.com/0x0funky/agent-sprite-forge
+- Last verified: 2026-12-27.
