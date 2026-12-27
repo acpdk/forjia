@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import tempfile
 import time
 from pathlib import Path
 
@@ -121,8 +122,8 @@ def capture(platform: str = PLATFORM, menu_flow: str = menus.MENUS, spec_path: s
                   {"captures": sorted(todo), "missing": missing, "out": str(folder),
                    "dry_run": True})
     problems = [f"{who}: {why}" for who, why in missing.items()]
-    taken = _take(todo, state / "runs" / time.strftime("%Y%m%d-%H%M%S"), folder, engine, project,
-                  build, jobs, problems, name not in BROWSER) if todo else []
+    taken = _take(todo, state / "runs", folder, engine, project, build, jobs, problems,
+                  name not in BROWSER) if todo else []
     return checked(problems, f"Took {len(taken)} captures of {len(screens)} screens.",
                    f"{len(taken)} of {len(screens) * len(sizes)} captures taken; "
                    f"{len(problems)} problems.",
@@ -130,12 +131,15 @@ def capture(platform: str = PLATFORM, menu_flow: str = menus.MENUS, spec_path: s
                    next=f"check_platform.py captures {folder} --plan {platform}, then look at them")
 
 
-def _take(todo: dict, work: Path, folder: Path, engine: str | None, project: str | None,
+def _take(todo: dict, runs: Path, folder: Path, engine: str | None, project: str | None,
           build: str | None, jobs: int | None, problems: list[str], render: bool) -> list[str]:
     """Play the routes and move each picture to its place. An old picture of a screen that could
     not be reached now is removed, or it would pass for a new one."""
     paths = []
-    (work / "routes").mkdir(parents=True)
+    runs.mkdir(parents=True, exist_ok=True)
+    # the name alone would be the same for two calls in one second
+    work = Path(tempfile.mkdtemp(prefix=time.strftime("%Y%m%d-%H%M%S-"), dir=runs))
+    (work / "routes").mkdir()
     folder.mkdir(parents=True, exist_ok=True)
     for name, route in todo.items():
         path = work / "routes" / f"{name}.json"
