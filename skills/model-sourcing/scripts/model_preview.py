@@ -26,8 +26,8 @@ import traceback
 import zlib
 from pathlib import Path
 
-from make_model import InputError, add, cross, dot, mul, norm, sub
 from model_clips import qmul, turn
+from model_math import InputError, add, cross, dot, mul, norm, sub
 
 VIEWS = {"front": (0, 0), "side": (90, 0), "back": (180, 0), "three-quarter": (35, 18),
          "top": (0, 89)}
@@ -491,7 +491,8 @@ if __name__ == "__main__":
         sys.exit(main())
     except (ArithmeticError, AttributeError, LookupError, RecursionError, TypeError,
             ValueError) as exc:  # a value of the wrong type, or a file that is not UTF-8
-        line = traceback.extract_tb(exc.__traceback__)[-1].lineno
-        said = f"bad input: {type(exc).__name__}: {exc} (line {line} of the script)"
+        frame = traceback.extract_tb(exc.__traceback__)[-1]
+        where = f"line {frame.lineno} of {Path(frame.filename).name}"
+        said = f"bad input: {type(exc).__name__}: {exc} ({where})"
         print(json.dumps({"ok": False, "summary": said}) if "--json" in sys.argv else said)
         sys.exit(2)

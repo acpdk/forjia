@@ -1,7 +1,7 @@
 """Skinned meshes with four joints per vertex for human_model.py and creature_model.py.
 
 A Surface is welded geometry (points, texture corners, weights) that can be smoothed, thickened and
-subdivided; Sheet collects surfaces and materials into one .glb with make_model.py's writer.
+subdivided; Sheet collects surfaces and materials into one .glb with the writer of model_gltf.py.
 retarget() moves hand-made clips from one two-legged skeleton to another. Not a command.
 """
 
@@ -10,9 +10,9 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 
-import make_model as base
 import model_clips
-from make_model import FLOAT, add, cross, dot, mul, norm, sub
+from model_gltf import ARRAY_BUFFER, ELEMENT_ARRAY_BUFFER, FLOAT, UBYTE, UINT, USHORT, Builder
+from model_math import add, cross, dot, mul, norm, sub
 
 TURN = tuple[float, float, float, float]
 STILL: TURN = (0.0, 0.0, 0.0, 1.0)
@@ -124,7 +124,7 @@ class Sheet:
     """The materials, pictures and primitives of one model."""
 
     def __init__(self, name: str, generator: str) -> None:
-        self.name, self.out = name, base.Builder()
+        self.name, self.out = name, Builder()
         self.doc = {
             "asset": {"version": "2.0", "generator": f"forjia model-sourcing {generator}"},
             "scene": 0, "scenes": [{"name": name, "nodes": [0]}],
@@ -196,20 +196,20 @@ class Sheet:
         self.write(material, order, points, bends, uvs, shades, joints, weights)
 
     def write(self, material, order, points, bends, uvs, shades, joints, weights) -> None:
-        out, buffer = self.out, base.ARRAY_BUFFER
+        out, buffer = self.out, ARRAY_BUFFER
         attributes = {"POSITION": out.accessor(points, "VEC3", FLOAT, buffer, bounds=True),
                       "NORMAL": out.accessor(bends, "VEC3", FLOAT, buffer),
-                      "JOINTS_0": out.accessor(joints, "VEC4", base.UBYTE, buffer),
+                      "JOINTS_0": out.accessor(joints, "VEC4", UBYTE, buffer),
                       "WEIGHTS_0": out.accessor(weights, "VEC4", FLOAT, buffer)}
         if uvs:
             attributes["TEXCOORD_0"] = out.accessor(uvs, "VEC2", FLOAT, buffer)
         if shades:
-            attributes["COLOR_0"] = out.accessor(shades, "VEC4", base.USHORT, buffer,
+            attributes["COLOR_0"] = out.accessor(shades, "VEC4", USHORT, buffer,
                                                  normalized=True)
-        kind = base.USHORT if len(points) < 65536 else base.UINT
+        kind = USHORT if len(points) < 65536 else UINT
         self.primitives.append({"attributes": attributes, "material": material,
                                 "indices": out.accessor(order, "SCALAR", kind,
-                                                        base.ELEMENT_ARRAY_BUFFER)})
+                                                        ELEMENT_ARRAY_BUFFER)})
 
     def tidy(self) -> dict:
         if not self.doc["textures"]:
