@@ -286,3 +286,26 @@ def test_opengameart_get_saves_one_format_and_the_author(tmp_path, capsys):
                         "--ledger", str(ledger)], big) == 1
     assert "900 MB" in json.loads(capsys.readouterr().out)["summary"]
     assert not (tmp_path / "big").exists()
+
+
+def test_mesh2motion_offers_its_clips_and_never_its_models(tmp_path, capsys):
+    module = load()
+    base = "https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/main/static/assets"
+    clip = {"name": "Walk", "file": "fox/animations/walk.glb", "tags": ["locomotion"],
+            "loop": True, "root_motion": False, "duration": 0.9}
+    opener = opener_for({
+        f"{base}/manifest.json": {"rigs": {"fox": {
+            "model": {"file": "fox/model-fox.glb"}, "animations": [clip],
+            "variations": [{"name": "Walking cat", "file": "fox/variations/cat.glb"}]}}},
+        f"{base}/fox/animations/walk.glb": b"glTF"})
+    assert module.main(["search", "mesh2motion", "walk"], opener) == 0
+    hits = json.loads(capsys.readouterr().out)["data"]["results"]
+    assert [(h["id"], h["skeleton"], h["loop"]) for h in hits] == [("fox/walk", "fox", True)]
+    ledger = tmp_path / "assets.csv"
+    assert module.main(["get", "mesh2motion", "fox/walk", "--out", str(tmp_path / "art"),
+                        "--ledger", str(ledger)], opener) == 0
+    assert (tmp_path / "art/mesh2motion-fox_walk/walk.glb").read_bytes() == b"glTF"
+    row = next(csv.DictReader(ledger.open(encoding="utf-8")))
+    assert (row["type"], row["licence"]) == ("animation", "CC0-1.0")
+    capsys.readouterr()
+    assert module.main(["get", "mesh2motion", "fox/cat", "--out", str(tmp_path)], opener) == 1
