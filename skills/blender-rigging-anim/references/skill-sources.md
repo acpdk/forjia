@@ -15,6 +15,9 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
   (https://github.com/mrdoob/three.js/blob/dev/src/animation/AnimationClip.js, `resetDuration`).
 - Moving clips between skeletons and the seam check: retarget.py, loop_check.py and
   check_export.py of https://github.com/EL4CTEO/blender-skills (MIT), rewritten; read 2026-12-27.
+- Kimodo: commands, memory, access to the text model, skeleton and `.bvh` export from its README and
+  `docs/source` (https://github.com/nv-tlabs/kimodo), limits and licence from the model card
+  (https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2); read 2026-12-27, not run.
 - Mesh2Motion clips leave out the repeated last frame: read in `manifest.json`
   (`frame_count` / `fps` against `duration`) and measured on `human/walk` with `clip_check.py`.
 - `retarget_clips.py` and `clip_check.py` were run with the bpy 5.0.1 module on Mesh2Motion, Quaternius,

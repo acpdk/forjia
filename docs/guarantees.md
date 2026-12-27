@@ -1221,5 +1221,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_blender_rigging_anim.py::test_an_animal_is_not_taken_for_a_person
 - Test: tests/skills/test_blender_rigging_anim.py::test_a_clip_is_found_under_the_name_an_exporter_gives_it
 - Test: tests/skills/test_blender_rigging_anim.py::test_real_blender_moves_a_walk_to_another_body_and_checks_it
+- Test: tests/skills/test_blender_rigging_anim.py::test_a_bad_cut_is_refused
+- Test: tests/skills/test_blender_rigging_anim.py::test_real_blender_cuts_a_loop_out_of_a_long_take
 - Test: tests/skills/test_skill_free_assets.py::test_mesh2motion_offers_its_clips_and_never_its_models
 - Not tested: hands and feet that touch something (D97)
+- Not tested: a motion made by the real Kimodo (D98)

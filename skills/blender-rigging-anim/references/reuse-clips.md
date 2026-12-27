@@ -18,6 +18,8 @@ and re-timed like any other.
 - Rigged CC0 characters with clips (`free-assets`): their clips move to another character too.
 - Any `.glb`, `.gltf`, `.fbx` or `.bvh` file whose licence allows it: record it in the ledger.
   Motion capture usually comes as `.bvh`.
+- A sentence, with a model on the person's own computer, only after a yes to its card:
+  [generated motion](generated-motion.md).
 
 ## What the two skeletons need
 
@@ -60,6 +62,11 @@ arms inside the body. The hips move in proportion to leg length, or short legs w
 Many library clips end one frame before the first pose returns. An engine jumps from the last key
 to the first in no time, so that frame is lost at every turn. Name repeating clips in `--loops`: the
 missing key is added.
+
+A capture or a generated motion is a long take with no exact cycle in it. `clip_check.py --file TAKE
+--fps 30 --find-loop TAKE_NAME` lists the stretches whose end is closest to their start in pose and
+speed; pass one to `retarget_clips.py --cut first:last --loops TAKE_NAME` at the same `--fps`. The
+difference that is left (`gap`, a share of the body's height) is spread over the whole clip.
 
 ## Check
 

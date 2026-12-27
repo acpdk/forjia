@@ -51,6 +51,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | How should the motion look? | Follow the feel chosen in `animation` (keeps the game consistent) / Snappy and cartoony / Grounded and realistic | *Taste.* *Always*, before step 7, when `animation` has not decided it; show one test clip when cheap |
 | How detailed should the skeleton be? | Body rig, about 35 bones (lighter, enough for gameplay) / Body plus face, about 160 bones (for close-up cameras and talking) / A few bones for a prop (doors, chests, turrets) | Before step 2 |
 | Which animations first? | Starter set: idle, walk, run, jump, attack, hit, death / Only 3–5 core clips (fastest, fine for a jam) | *Always*, before step 7, when `animation` gave no clip list |
+| May I make movements from a sentence with a free AI model on this computer? | No: free clips and keyed ones (recommended) / Yes: realistic human moves no library has; many GB, a free Hugging Face account, declared to the store | Before step 7, only when [generated motion](references/generated-motion.md) fits |
 | Reuse Unreal's ready-made animations? | Yes, match the Unreal mannequin skeleton (Epic's animations work as they are) / No, own Rigify rig (more freedom, every clip made here) | Before step 2, for Unreal humanoids |
 
 ## Workflow
@@ -156,6 +157,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
   loop and root motion per engine).
 - [clips from another skeleton](references/reuse-clips.md): read at step 7 when a clip comes from a
   library, a capture or another character.
+- [generated motion](references/generated-motion.md): read only after a yes to the AI card.
 - `scripts/retarget_clips.py`: moves clips to this character; `--show-map` first.
 - `scripts/clip_check.py`: loop seam, and the exported file against the original.
 - `scripts/anim_report.py`: weights, clips, NLA; run at steps 5 and before export.
