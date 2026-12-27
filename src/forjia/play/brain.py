@@ -29,7 +29,13 @@ import random
 import statistics
 from pathlib import Path
 
-from forjia.play.route import RESPONSE_FRAMES, WALK_OPS, held_controls, touch_controls
+from forjia.play.route import (
+    ADVISED,
+    RESPONSE_FRAMES,
+    WALK_OPS,
+    held_controls,
+    touch_controls,
+)
 from forjia.play.session import BridgeError
 
 CALIBRATE_S = 0.3
@@ -43,6 +49,7 @@ SCREEN_FRAMES = (0.0162, 0.0171, 0.0169, 0.0159, 0.0174, 2 / 144, 3 / 144, 2 / 1
 SMOOTH_SETTLE_S = 0.5      # the player reaches full speed first
 SMOOTH_LIMIT = 0.25        # a frame this far from the usual speed is seen as a tremble
 SETTLE_S = 3.0
+LOSS_LANDS_S = 3.0         # a death this soon after the plan belongs to it (common practice)
 STILL_FRAMES = 6           # a state key that changes by itself in these measures no control
 AUDIO_KEYS = ("peak", "max_peak", "audible_s", "longest_s", "sources")
 BRIDGE_ONLY_EVENTS = {"audio_out"}  # measured by the bridge; a game may not report them
@@ -115,6 +122,8 @@ class Bot:
         self.targets: dict = {}
         self.t = 0.0
         self.deaths = 0
+        # The fail-first player loses on purpose, and a fall or a delayed blow lands a bit later.
+        self.losing, self.loss_lands_by, self.planned_deaths = False, -1.0, 0
         self.cheats = False
         self.audio: dict = {"measured": False}
         self.audio_states: dict[str, dict[str, float]] = {}
@@ -229,13 +238,18 @@ class Bot:
             self._dead = True
             self.deaths += 1
             self.log("fail", what="death", room=self.state.get("room.id"))
-            if self.deaths > int(self.route["allow_deaths"]):
+            if self.losing or self.t <= self.loss_lands_by:  # the point of this player
+                self.planned_deaths += 1
+            if self.deaths - self.planned_deaths > int(self.route["allow_deaths"]):
                 raise Outcome("lose", "the player died", position=self.position())
         elif self.state.get("player.dead") is not True:
             self._dead = False
         if self.goal_armed and matches(self.state, self.route["goal"]):
             raise Outcome("win", "goal reached")
         if self.t >= float(self.route["timeout_s"]):
+            if self.losing:
+                raise Outcome("error", "bot.fail never ended: the planned failure took the whole "
+                              "run, so nothing after it was measured")
             raise Outcome("timeout", f"the goal was not reached in {self.route['timeout_s']} s")
 
     def ticks(self, seconds: float) -> int:
@@ -503,7 +517,38 @@ class Bot:
             for _ in range(self.ticks(0.5)):
                 self.tick(hold=hold, axes=axes)
 
+    def advised(self, key: str) -> list[str] | str:
+        """The controls the game's hook advises now: a name to tap, a list to hold for one tick, or
+        an empty text or list for none."""
+        advice = self.state.get(key)
+        names = advice if isinstance(advice, list) else [advice] if advice else []
+        if not isinstance(advice, str | list) or not all(isinstance(n, str) for n in names):
+            raise Outcome("error", f"the game's hooks report no {key}: the control that player "
+                          "presses now, a list to hold, or an empty text to wait")
+        unknown = [n for n in names if n not in self._control_names()]
+        if unknown:
+            raise Outcome("error", f"{key} advises {unknown[0]!r}, which is not a control of the "
+                          "route")
+        return advice
+
+    def greedy(self, key: str = "bot.greedy") -> None:
+        """Press what the hook advises; now and then slip and press another control (or none, in a
+        game with a single one), so that each seed is another player."""
+        while True:
+            advice = self.advised(key)
+            if self.losing and advice == "":
+                return
+            if advice and self.rng.random() < float(self.route["slips"]):
+                others = sorted(self._control_names().difference(
+                    [advice] if isinstance(advice, str) else advice))
+                advice = self.rng.choice(others) if others else []
+            if advice and isinstance(advice, str):
+                self.press(advice)
+            else:
+                self.tick(hold=one_finger(dict.fromkeys(advice or [], 1.0)))
+
     def single(self, action: str) -> None:
+        self.idle(self.rng.random())  # each seed starts at another moment
         while True:
             self.press(action)
 
@@ -560,7 +605,7 @@ class Bot:
         policy = self.route["policy"]
         self.tick()
         # A game that is only touched has no move controls and nothing to learn.
-        if policy != "scripted" and "move" in self.route["controls"]:
+        if policy not in ("scripted", *ADVISED) and "move" in self.route["controls"]:
             self.calibrate()
         if policy == "scripted":
             self.run_steps()
@@ -568,8 +613,19 @@ class Bot:
             self.explore(["npc:*"], [], float(self.route["reach"]))
         elif policy == "random":
             self.random_play()
-        else:
+        elif policy == "single":
             self.single(self.route["action"])
+        else:
+            if policy == "rote":
+                self.sequence(self.route["opening"])
+            elif policy == "fail-first":
+                if self.advised("bot.fail") == "":
+                    raise Outcome("error", "bot.fail is empty from the start: the game plans no "
+                                  "failure, so this run would measure the greedy player")
+                self.losing = True
+                self.greedy("bot.fail")
+                self.losing, self.loss_lands_by = False, self.t + LOSS_LANDS_S
+            self.greedy()
 
     # -- the whole run --------------------------------------------------------------------
 
@@ -579,7 +635,8 @@ class Bot:
         outcome: Outcome
         with events.open("w", encoding="utf-8") as handle:
             self.log_handle = handle
-            self.log("run_start", policy=self.route["policy"], level=self.route["level"],
+            repeats = {"repeats": self.route["action"]} if self.route["policy"] == "single" else {}
+            self.log("run_start", policy=self.route["policy"], level=self.route["level"], **repeats,
                      actions_available=sorted(self._control_names()))
             try:
                 self.play()
@@ -595,7 +652,8 @@ class Bot:
                 with contextlib.suppress(Outcome, Stuck, BridgeError):
                     self.capture("_failure")
             self.log("audio_out", source="bridge", **self.audio)
-            self.log("run_end", result=RESULTS[outcome.result], reason=outcome.reason)
+            broken = {"error": True} if outcome.result == "error" else {}
+            self.log("run_end", result=RESULTS[outcome.result], reason=outcome.reason, **broken)
         return self.result(outcome, events)
 
     def result(self, outcome: Outcome, events: Path) -> dict:

@@ -148,6 +148,17 @@ def test_random_runs_do_not_make_a_game_of_skill_look_unreadable(tmp_path):
     assert measures["stuck_rate"] == 1.0, "with nobody reading, the random runs are the measure"
 
 
+def test_runs_that_broke_are_named_and_not_measured_as_losses(tmp_path):
+    logs = tmp_path / "logs.jsonl"
+    runs = [events(f"g{i}", "win", ["jump"], policy="greedy") for i in range(3)]
+    broken = [events(f"f{i}", "quit", ["jump"], policy="fail-first").replace(
+        '"result": "quit"', '"result": "quit", "error": true') for i in range(3)]
+    logs.write_text("\n".join(runs + broken), encoding="utf-8")
+    data = json.loads(run(SUMMARY, logs, "--json")[1])["data"]
+    assert data["errored_runs"] == 3 and "3 run(s) ended in an error" in data["problems"][0]
+    assert "exploit_gain" not in data["measures"] and data["measures"]["bot_runs"] == 3
+
+
 def test_summarizer_measures_pass_the_gate_checker(tmp_path):
     logs = tmp_path / "logs.jsonl"
     runs = [events(f"r{i}", "win" if i % 3 else "lose", ["jump", "dash", "lamp"],

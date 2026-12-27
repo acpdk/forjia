@@ -30,12 +30,14 @@ from pathlib import Path
 
 from forjia.envelope import BadInput
 
-POLICIES = ("scripted", "explore", "random", "single")
+POLICIES = ("scripted", "explore", "random", "single", "greedy", "rote", "fail-first")
+# These press what the game advises (`bot.greedy`, `bot.fail`), so they need no move controls.
+ADVISED = ("greedy", "rote", "fail-first")
 STEP_OPS = ("go", "talk", "press", "hold", "sequence", "smooth", "response",
             "wait", "expect", "capture", "explore")
 TOP_KEYS = {"level", "start", "policy", "controls", "goal", "goal_at", "timeout_s", "stuck_s",
             "reach", "steps", "seed", "action", "frames_per_tick", "fps", "notes", "allow_deaths",
-            "sound", "profile", "resolution", "expected_errors", "generated"}
+            "sound", "profile", "resolution", "expected_errors", "generated", "opening", "slips"}
 # "any": the run wins the first tick the goal holds (levels). "end": the goal is checked only
 # after every step passed, so a test case cannot win before its checks ran (feature-qa).
 GOAL_AT = ("any", "end")
@@ -75,7 +77,7 @@ PROFILES = ("pc", "mobile")
 RESOLUTION_RE = r"[1-9][0-9]{2,4}x[1-9][0-9]{2,4}"  # as in game.schema.json
 NAME_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 DEFAULTS = {"policy": "scripted", "timeout_s": 300.0, "stuck_s": 8.0, "reach": 1.5, "seed": 1,
-            "frames_per_tick": 6, "fps": 60, "allow_deaths": 0, "goal_at": "any"}
+            "frames_per_tick": 6, "fps": 60, "allow_deaths": 0, "goal_at": "any", "slips": 0.1}
 RESPONSE_FRAMES = 3  # frames of the game from a press to its first change (common practice)
 MAX_RESPONSE_FRAMES = 60
 GAME_LEVEL = "game"  # the title-to-ending route
@@ -265,7 +267,7 @@ def problems(route) -> list[str]:
     raw_steps = route.get("steps", [])
     # A game played by touch may have nothing to walk with, whatever the policy presses.
     touches = isinstance(controls, dict) and bool(touch_controls(control_names(controls)))
-    presses = policy == "scripted" or (policy in ("random", "single") and touches)
+    presses = policy in ("scripted", *ADVISED) or (policy in ("random", "single") and touches)
     walks = not presses or not isinstance(raw_steps, list) or any(
         isinstance(step, dict) and any(op in step for op in WALK_OPS) for step in raw_steps)
     found += _controls_problems(controls, walks)
@@ -279,7 +281,7 @@ def problems(route) -> list[str]:
         found.append("goal_at 'end' needs a scripted route: it waits for the steps")
     limits = {"timeout_s": (1, MAX_TIMEOUT_S), "stuck_s": (0.5, 600), "reach": (0.01, 1e6),
               "frames_per_tick": (1, 120), "fps": (10, 240), "seed": (0, 2**31),
-              "allow_deaths": (0, 1000)}
+              "allow_deaths": (0, 1000), "slips": (0, 0.5)}
     for key, (low, high) in limits.items():
         if key in route and not _number(route[key], low, high):
             found.append(f"{key} must be a number from {low} to {high}")
@@ -298,6 +300,13 @@ def problems(route) -> list[str]:
         found.append("a scripted route needs steps")
     if policy == "single" and route.get("action") not in control_names(controls or {}):
         found.append("a single-action route needs 'action', one of its controls")
+    if policy == "rote" and not (isinstance(controls, dict) and route.get("opening")
+                                 and _step_problems(0, {"sequence": route["opening"]},
+                                                    controls) == []):
+        found.append("a rote route needs 'opening': the fixed first moves, written as a sequence "
+                     'step, e.g. [[["jump"], 0.1], [[], 0.1]]')
+    if policy != "rote" and "opening" in route:
+        found.append("only a rote route has an 'opening'")
     if isinstance(controls, dict):
         for index, step in enumerate(steps):
             found += _step_problems(index, step, controls)

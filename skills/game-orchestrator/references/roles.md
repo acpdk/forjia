@@ -256,8 +256,8 @@ a capture and a UI dump at every resolution (`forjia play screens` makes both; t
 ## qa
 
 You own evidence: the playtest harness, bot runs, the fun gate and the issue log. The bot plays
-with six policies (`scripted`, `random` and `single` through `forjia play run`; `greedy`, `rote` and
-`fail-first`, only for the fun gate, written by the harness) and writes `.forjia/bot-runs/<task id>/*.jsonl` events
+with six policies (`scripted`, `random`, `single`, `greedy`, `rote` and `fail-first`) through
+`forjia play run` (the last three advised by the game's hooks, only for the fun gate) and writes `.forjia/bot-runs/<task id>/*.jsonl` events
 (`find-the-fun`, bot mode), with state and audio events so `check_audio_map.py play` can prove
 the music and sounds are heard; a full run goes from the title to the ending, once per device
 profile with that profile's input scheme. Report numbers, not

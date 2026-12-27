@@ -1248,6 +1248,19 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_task_gate.py::test_the_rules_only_the_orchestrator_acts_on_stay_in_its_own_file
 - Not tested: the tokens of a whole game before and after (D99)
 
+## G121. Every player of the fun gate is played by ForjIA's own bot, which writes its log; the game only advises the next control
+
+- Test: tests/test_play.py::test_a_greedy_player_presses_what_the_game_advises
+- Test: tests/test_play.py::test_an_opening_and_a_planned_failure_come_before_the_greedy_play
+- Test: tests/test_play.py::test_advice_that_is_missing_or_unknown_is_an_error
+- Test: tests/test_play.py::test_a_planned_death_that_pays_is_played_to_the_end
+- Test: tests/test_play.py::test_a_planned_death_that_lands_later_is_still_the_plan
+- Test: tests/test_play.py::test_a_failure_nobody_planned_is_not_measured_as_one
+- Test: tests/skills/test_find_the_fun_bot_mode.py::test_runs_that_broke_are_named_and_not_measured_as_losses
+- Test: tests/test_play.py::test_a_slip_is_never_the_advised_control
+- Test: tests/test_play_batch.py::test_seeds_play_every_player_that_measures_fun
+- Not tested: that the advice is good, or reads only what the screen shows (D75)
+
 ## G122. The scripts of every skill run with one command wherever ForjIA is installed, and no page asks for a Python the machine may not have
 
 - Test: tests/test_skill_run.py::test_the_script_keeps_its_output_options_and_exit_code
@@ -1267,6 +1280,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_tokens_transcripts.py::test_a_row_added_by_hand_is_not_counted_twice
 - Test: tests/test_tokens_transcripts.py::test_without_transcripts_the_report_is_the_log_as_before
 - Not tested: transcripts of a real run (D30)
+
 ## G124. The captures of the screens come with a measure of their UI: what the player sees and can press, in the pixels of the capture, and never over a measure the game wrote
 
 - Test: tests/test_play_ui_dumps.py::test_a_page_is_measured_in_the_pixels_of_the_capture

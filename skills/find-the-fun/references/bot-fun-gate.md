@@ -36,13 +36,11 @@ The `playtest-harness` task of the plan builds it before the core loop:
     When either wins more often than `greedy`, the best plan is not to play the game.
   Each run has a time limit; reaching it is a `timeout`.
 - Headless runs: `forjia play run ROUTE` (`playthrough-bot`) plays any engine through its
-  controls with the `scripted`, `random` or `single` policy and writes this log format; `--seeds
-  16` plays a random route 16 times, each with its own seed, side by side. Routes
-  have no `greedy`, `rote` or `fail-first` policy: those players need the game's own knowledge, so the
-  harness writes them, through the same controls. They are the only players a harness may write (`playthrough-bot`): they
-  measure the skill gap and the exploits and never prove that a level can be finished. `forjia engine run
-  --scene <scene> --seconds N` with an in-game bot, or Playwright (`web-game-playtest`), also
-  work.
+  controls with any of the six policies and writes this log format; `--seeds
+  16` plays a route 16 times, each with its own seed, side by side. `greedy`, `rote` and `fail-first`
+  need the game's own knowledge, so the game's hooks advise the next control in `bot.greedy` and
+  `bot.fail` (`playthrough-bot`, routes, Policies) and the bot presses it. Never write a player that
+  writes this log by itself: `forjia flow` refuses evidence that its tools did not write.
 
 ## The log format
 
@@ -56,7 +54,7 @@ One JSON object per line in `.forjia/bot-runs/<round>/*.jsonl`:
 | `success` | `run`, `t`, `what` | A goal moment: secret found, enemy beaten, level part cleared. |
 | `fail` | `run`, `t`, `what` | A setback: death, resource out, puzzle reset. Add `room` (a room id of the level spec) so `level-design` can compare deaths with the planned intensity. |
 | `stuck` | `run`, `t`, `where` | No progress for the harness's stuck time (common practice: 20 s). |
-| `run_end` | `run`, `t`, `result` | `win`, `lose`, `quit` or `timeout`. |
+| `run_end` | `run`, `t`, `result` | `win`, `lose`, `quit` or `timeout`; `error: true` when the run broke, so it is not measured. |
 | `state` | `run`, `t`, `state` | A game state begins (title, a level id, pause, ending); the audio map names the states. |
 | `audio` | `run`, `t`, `kind`, `file` | `kind` `music` (with `playing` false when it stops) or `sfx` (with the `trigger` event). `check_audio_map.py` (`audio-to-engine`) proves music and sound from these. |
 

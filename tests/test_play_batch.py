@@ -107,6 +107,17 @@ def test_pending_replays_only_what_has_not_passed_and_keeps_the_history(tmp_path
     assert player.played == []
 
 
+def test_pending_replays_a_player_whose_play_changed(tmp_path, player):
+    first = {"policy": "rote", "steps": [], "opening": [[["Enter"], 0.1]]}
+    for extra, plays in ((first, 1), (first, 0), ({**first, "slips": 0.3}, 1),
+                         ({**first, "opening": [[["Enter"], 0.5]]}, 1),
+                         ({"policy": "greedy", "steps": []}, 1)):
+        player.played = []
+        path = _route(tmp_path, "fun", **extra)
+        batch.play_many([str(path)], "web", str(tmp_path), str(tmp_path / "runs"), pending=True)
+        assert len(player.played) == plays, extra
+
+
 def test_a_name_with_a_number_is_not_the_history_of_another_route(tmp_path, player):
     paths = [str(_route(tmp_path, name)) for name in ("level", "level-2")]
     out = tmp_path / "runs"
@@ -125,6 +136,15 @@ def test_seeds_play_a_random_route_many_times_and_losing_is_a_result(tmp_path, p
     done = batch.play_many([str(path)], "web", str(tmp_path), str(tmp_path / "runs"), seeds=4)
     assert done.ok, done.data
     assert sorted(seed for _, seed in player.played) == [10, 11, 12, 13]
+
+
+@pytest.mark.parametrize("extra", [{"policy": "greedy"}, {"policy": "fail-first"},
+                                   {"policy": "rote", "opening": [[["KeyA"], 0.1]]},
+                                   {"policy": "single", "action": "KeyA"}])
+def test_seeds_play_every_player_that_measures_fun(tmp_path, player, extra):
+    path = _route(tmp_path, "fun", steps=[], controls={"move": ["KeyA", "KeyD"]}, **extra)
+    batch.play_many([str(path)], "web", str(tmp_path), str(tmp_path / "runs"), seeds=3)
+    assert sorted(seed for _, seed in player.played) == [1, 2, 3]
 
 
 def test_a_broken_route_stops_the_batch_before_anything_is_played(tmp_path, player):
