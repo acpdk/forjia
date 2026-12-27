@@ -16,8 +16,7 @@ import itertools
 import math
 import re
 
-import make_model as base
-from make_model import add, mul, sub
+from model_math import InputError, add, cross, mul, sub
 
 RIGS = ("biped", "quadruped", "spider", "flyer", "chain", "swimmer", "blob", "float", "vehicle",
         "none")
@@ -40,8 +39,8 @@ def quat(degrees) -> tuple[float, float, float, float]:
 def turn(q, p):
     """The point p rotated by the unit quaternion q."""
     u, w = q[:3], q[3]
-    t = mul(base.cross(u, p), 2)
-    return add(add(p, mul(t, w)), base.cross(u, t))
+    t = mul(cross(u, p), 2)
+    return add(add(p, mul(t, w)), cross(u, t))
 
 
 def qmul(a, b):
@@ -109,7 +108,7 @@ def bake(clips: dict, rig, mesh, height: float) -> dict:
         for part in ("rot", "move", "scale"):
             for joint in clip.get(part, {}):
                 if joint not in rig.names:
-                    raise base.InputError(f"clip {name}: no joint {joint!r} in the rig")
+                    raise InputError(f"clip {name}: no joint {joint!r} in the rig")
         baked = {"length": float(clip["length"]), "keys": KEYS, "rot": {}, "move": {}, "scale": {}}
         for k in range(KEYS):
             t = k / (KEYS - 1)
@@ -450,10 +449,10 @@ NEEDS = {"biped": ("hips", "spine", "chest", "head", "thigh_L", "thigh_R", "shin
 def presets(kind: str, rig) -> dict:
     """Every ready clip for a rig kind; the rig must have the joints the clips move."""
     if kind not in RIGS:
-        raise base.InputError(f"rig must be one of {', '.join(RIGS)}")
+        raise InputError(f"rig must be one of {', '.join(RIGS)}")
     missing = [n for n in NEEDS.get(kind, ()) if n not in rig.names]
     if missing:
-        raise base.InputError(f"a {kind} rig needs the joints {', '.join(missing)}")
+        raise InputError(f"a {kind} rig needs the joints {', '.join(missing)}")
     makers = {"biped": lambda _: biped(), "quadruped": quadruped, "spider": spider,
               "flyer": flyer, "chain": chain, "swimmer": lambda r: chain(r, True), "blob": blob,
               "float": floating, "vehicle": vehicle, "none": lambda _: {}}

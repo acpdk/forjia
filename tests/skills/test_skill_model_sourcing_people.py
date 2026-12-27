@@ -10,6 +10,7 @@ import io
 import json
 import math
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -24,7 +25,10 @@ from forjia.review.asset_gates import gltf_problems, mesh_limits
 SKILL = Path(__file__).resolve().parents[2] / "skills/model-sourcing"
 SCRIPTS = SKILL / "scripts"
 sys.path.insert(0, str(SCRIPTS))
+import human_body  # noqa: E402
 import make_model  # noqa: E402
+import model_math  # noqa: E402
+import model_mesh  # noqa: E402
 import model_packs  # noqa: E402
 import model_skin  # noqa: E402
 
@@ -112,7 +116,7 @@ def test_a_checked_copy_is_unpacked_once(tmp_path, monkeypatch):
 def test_a_pack_never_writes_outside_its_folder(tmp_path, name):
     folder = tmp_path / "in"
     folder.mkdir()
-    with pytest.raises(make_model.InputError, match="unsafe path"):
+    with pytest.raises(model_math.InputError, match="unsafe path"):
         model_packs.unpack(tarball({name: b"x"}), folder)
     assert not list(tmp_path.rglob("out.txt"))
 
@@ -199,7 +203,7 @@ def test_a_clip_keeps_its_direction_on_another_skeleton(tmp_path):
     source = tmp_path / "man.glb"
     make_model.main(["humanoid", "--out", str(source)])
     player = model_skin.Player(model_packs.Glb(source))
-    rig = make_model.Rig()
+    rig = model_mesh.Rig()
     for name, place, parent in (("hips", (0, 1, 0), None), ("arm", (0.2, 1.4, 0), "hips"),
                                 ("fore", (0.5, 1.4, 0), "arm"), ("foot", (0.1, 0.1, 0), "hips")):
         rig.joint(name, place, parent)
@@ -210,7 +214,7 @@ def test_a_clip_keeps_its_direction_on_another_skeleton(tmp_path):
     for k in (0, clip["keys"] // 2):
         pose = player.pose("run", clip["length"] * k / (clip["keys"] - 1))
         a, b = (pose[names[n]][12:15] for n in ("upperarm_L", "forearm_L"))
-        want = make_model.norm(make_model.sub(b, a))
+        want = model_math.norm(model_math.sub(b, a))
         whole = model_skin.model_clips.qmul(clip["rot"][rig["hips"]][k], clip["rot"][rig["arm"]][k])
         got = model_skin.model_clips.turn(whole, (1.0, 0.0, 0.0))
         assert math.dist(got, want) < 0.02
@@ -301,5 +305,22 @@ def test_bad_close_specs_are_refused(tmp_path, spec, words):
 def test_without_its_libraries_the_close_finish_stops_and_says_how_to_run(monkeypatch):
     import model_close
     monkeypatch.setattr(model_close, "np", None)
-    with pytest.raises(make_model.InputError, match="--with pillow --with numpy"):
+    with pytest.raises(model_math.InputError, match="--with pillow --with numpy"):
         model_close.ready()
+
+
+def test_the_joints_of_a_person_are_complete_without_the_command():
+    joints = [name for name, _, _ in human_body.JOINTS]
+    assert len(joints) == len(set(joints)) == 54
+    assert all(parent is None or parent in joints for _, parent, _ in human_body.JOINTS)
+
+
+def test_a_value_of_the_wrong_type_names_the_file_and_line_that_choked(tmp_path):
+    spec = json.loads((SKILL / "assets/recipes/stone.json").read_text(encoding="utf-8"))
+    spec["parts"][0]["paint"] = [{"axis": "q", "above": 0.5, "colour": "top"}]
+    path = tmp_path / "stone.json"
+    path.write_text(json.dumps(spec), encoding="utf-8")
+    run = subprocess.run([sys.executable, str(SCRIPTS / "model_kit.py"), "build", str(path),
+                          "--out", str(tmp_path / "stone.glb")], capture_output=True, text=True)
+    assert run.returncode == 2, run.stderr
+    assert re.search(r"\(line \d+ of kit_\w+\.py\)", run.stdout), run.stdout

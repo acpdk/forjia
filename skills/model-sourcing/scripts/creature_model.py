@@ -30,14 +30,14 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-import make_model as base
 import model_clips
 import model_fur
 import model_packs as packs
 import model_real
 import model_skin
 import model_surface
-from make_model import FLOAT, InputError
+from model_gltf import FLOAT, Builder, pack_glb
+from model_math import InputError, mul, norm
 from model_skin import Surface
 
 FOLDER = "library/lowpoly"
@@ -155,7 +155,7 @@ class Creature:
         above = rest[player.parent[top]] if top in player.parent else model_skin.matrix(
             (0, 0, 0), model_skin.STILL, (1, 1, 1))
         self.stretch = math.dist((0, 0, 0), above[:3]) * big  # centimetres and the like, undone
-        self.lift = base.mul(above[12:15], big)
+        self.lift = mul(above[12:15], big)
         spread = model_skin.matrix((0, 0, 0), model_skin.STILL, (self.stretch,) * 3)
         self.bind = [model_skin.times(model_skin.times(spread, bind[j]), undo)
                      for j in self.joints]
@@ -240,7 +240,7 @@ class Creature:
         if not piece.given:
             return None
         turn = model_clips.qmul(self.stand, model_skin.turn_of(piece.turn))
-        return [base.norm(model_clips.turn(turn, n)) for n in piece.given]
+        return [norm(model_clips.turn(turn, n)) for n in piece.given]
 
     def realistic(self, sheet: model_skin.Sheet, colours: dict, args) -> None:
         coat, hair = NATURAL.get(self.name, ("skin", 0))
@@ -321,7 +321,7 @@ class Creature:
             for key in ("rotation", "scale"):
                 if key in source:
                     node[key] = list(source[key])
-            node["translation"] = list(base.mul(source.get("translation", (0, 0, 0)), self.stretch))
+            node["translation"] = list(mul(source.get("translation", (0, 0, 0)), self.stretch))
             doc["nodes"].append(node)
             parent = doc["nodes"][new.get(player.parent.get(old), 1)]
             parent.setdefault("children", []).append(new[old])
@@ -333,9 +333,9 @@ class Creature:
         doc["meshes"] = [{"name": name, "primitives": sheet.primitives}]
         doc["nodes"][0]["children"].append(len(doc["nodes"]))
         doc["nodes"].append({"name": f"{name}_mesh", "mesh": 0, "skin": 0})
-        return base.pack_glb(doc, out)
+        return pack_glb(doc, out)
 
-    def animation(self, clip: str, new: dict, out: base.Builder) -> dict:
+    def animation(self, clip: str, new: dict, out: Builder) -> dict:
         samplers, channels, times = [], [], {}
         for old, paths in self.player.track(self.clips[clip]).items():
             for path, (keys, rows, how) in paths.items():
@@ -344,7 +344,7 @@ class Creature:
                 if tuple(keys) not in times:
                     times[tuple(keys)] = out.accessor(keys, "SCALAR", FLOAT, bounds=True)
                 if path == "translation":
-                    rows = [base.mul(r, self.stretch) for r in rows]
+                    rows = [mul(r, self.stretch) for r in rows]
                 samplers.append({"input": times[tuple(keys)], "interpolation": how,
                                  "output": out.accessor(rows, "VEC4" if path == "rotation"
                                                         else "VEC3", FLOAT)})

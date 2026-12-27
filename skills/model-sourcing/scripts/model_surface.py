@@ -15,7 +15,7 @@ import struct
 import zlib
 from pathlib import Path
 
-from make_model import InputError
+from model_math import InputError
 
 # surface: (metres one tile covers, metallic, bump strength in metres)
 SURFACES = {

@@ -14,9 +14,19 @@ import random
 import zlib
 from pathlib import Path
 
-import make_model as base
 import model_surface
-from make_model import FLOAT, InputError, add, cross, dot, mul, norm, sub
+from model_gltf import (
+    ARRAY_BUFFER,
+    ELEMENT_ARRAY_BUFFER,
+    FLOAT,
+    GLOW,
+    UBYTE,
+    UINT,
+    USHORT,
+    Builder,
+    finish_gltf,
+)
+from model_math import InputError, add, cross, dot, mul, norm, sub
 
 AO_CELLS = 44         # cells of the occlusion grid along the longest side
 AO_RAYS = 14
@@ -275,7 +285,7 @@ def build_gltf(name: str, mesh, rig, cells: dict, animations: dict, materials: M
         own = stem if glow or surface == "gem" else ""
         merged.setdefault((surface, json.dumps(materials.entries[key], sort_keys=True), own),
                           []).append((key, tris))
-    out = base.Builder()
+    out = Builder()
     doc = {"asset": {"version": "2.0", "generator": "forjia model-sourcing model_kit.py"},
            "scene": 0, "scenes": [{"name": name, "nodes": [0]}],
            "nodes": [{"name": name, "children": []}], "materials": [], "textures": [],
@@ -322,25 +332,25 @@ def build_gltf(name: str, mesh, rig, cells: dict, animations: dict, materials: M
                         column.append(value)
                 order.append(index_of[vertex])
         attributes = {
-            "POSITION": out.accessor(store[0], "VEC3", FLOAT, base.ARRAY_BUFFER, bounds=True),
-            "NORMAL": out.accessor(store[1], "VEC3", FLOAT, base.ARRAY_BUFFER),
-            "COLOR_0": out.accessor(store[3], "VEC4", base.USHORT, base.ARRAY_BUFFER,
+            "POSITION": out.accessor(store[0], "VEC3", FLOAT, ARRAY_BUFFER, bounds=True),
+            "NORMAL": out.accessor(store[1], "VEC3", FLOAT, ARRAY_BUFFER),
+            "COLOR_0": out.accessor(store[3], "VEC4", USHORT, ARRAY_BUFFER,
                                     normalized=True)}
         if surface not in ("plain", "glass"):
-            attributes["TEXCOORD_0"] = out.accessor(store[2], "VEC2", FLOAT, base.ARRAY_BUFFER)
+            attributes["TEXCOORD_0"] = out.accessor(store[2], "VEC2", FLOAT, ARRAY_BUFFER)
         if rig:
-            attributes["JOINTS_0"] = out.accessor(store[4], "VEC4", base.UBYTE, base.ARRAY_BUFFER)
-            attributes["WEIGHTS_0"] = out.accessor(store[5], "VEC4", FLOAT, base.ARRAY_BUFFER)
-        kind = base.USHORT if len(store[0]) < 65536 else base.UINT
+            attributes["JOINTS_0"] = out.accessor(store[4], "VEC4", UBYTE, ARRAY_BUFFER)
+            attributes["WEIGHTS_0"] = out.accessor(store[5], "VEC4", FLOAT, ARRAY_BUFFER)
+        kind = USHORT if len(store[0]) < 65536 else UINT
         primitives.append({"attributes": attributes, "material": len(doc["materials"]),
                            "indices": out.accessor(order, "SCALAR", kind,
-                                                   base.ELEMENT_ARRAY_BUFFER)})
+                                                   ELEMENT_ARRAY_BUFFER)})
         doc["materials"].append(material(f"M_{name}_{stem.strip('#')}", surface, entry, factor,
                                          glow, metal, materials, doc, out, pictures))
     if not doc["textures"]:
         for unused in ("textures", "images", "samplers"):
             del doc[unused]
-    return base.finish_gltf(name, doc, out, primitives, rig, animations, lift)
+    return finish_gltf(name, doc, out, primitives, rig, animations, lift)
 
 
 def material(title, surface, entry, colour, glow, metal, materials, doc, out, pictures):
@@ -350,7 +360,7 @@ def material(title, surface, entry, colour, glow, metal, materials, doc, out, pi
     made = {"name": title, "pbrMetallicRoughness": pbr}
     if glow:
         pbr["roughnessFactor"] = 0.6
-        made["emissiveFactor"] = [round(c * base.GLOW, 5) for c in colour]
+        made["emissiveFactor"] = [round(c * GLOW, 5) for c in colour]
         return made
     if surface in ("plain", "glass"):
         pbr["roughnessFactor"] = float(entry.get("rough", 0.06 if surface == "glass" else 0.35))

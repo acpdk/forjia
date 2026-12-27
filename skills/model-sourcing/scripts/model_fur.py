@@ -14,7 +14,7 @@ import re
 import struct
 import zlib
 
-from make_model import add, dot, mul, norm, sub
+from model_math import add, dot, mul, norm, sub
 from model_skin import Surface
 
 STRANDS = 256          # pixels of the strand texture

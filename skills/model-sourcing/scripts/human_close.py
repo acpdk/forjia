@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
-import human_model
-import make_model as base
+import close_cloth
+import close_hair
+import close_shade
+import close_skin
+import human_body
+import human_clothes
+import human_person
 import model_close as close
 import model_packs as packs
 import numpy as np
-from make_model import FLOAT, InputError
+from model_gltf import ARRAY_BUFFER, FLOAT
+from model_math import InputError
 from model_skin import Surface
 
 LIDS = {"eye-left-closure": 1.0, "eye-right-closure": 1.0}
@@ -15,7 +21,7 @@ FACES = {"blink": LIDS, "talk": {"mouth-open": 0.45, "mouth-part-later": 0.3}}
 STYLE = {"count", "length", "lift", "veil"}
 
 
-class ClosePerson(human_model.Person):
+class ClosePerson(human_person.Person):
     """Collects every surface first, because the shade of each one depends on all the others."""
 
     def __init__(self, spec: dict, name: str, texture: int = 512, detail: int = 1024) -> None:
@@ -33,7 +39,7 @@ class ClosePerson(human_model.Person):
         given = spec.get(key, {})
         if not isinstance(given, dict) or set(given) - set(usual):
             raise InputError(f"{key} has {', '.join(usual)}")
-        return {k: human_model.number(given, k, v, 0, 2) for k, v in usual.items()}
+        return {k: human_body.number(given, k, v, 0, 2) for k, v in usual.items()}
 
     # ------------------------------------------------ surfaces, kept until all are known
 
@@ -54,7 +60,7 @@ class ClosePerson(human_model.Person):
         finally:
             del self.sheet.add
         solid = [s for s, _, _, shade, _ in self.later if shade]
-        light = iter(close.sky(solid, 0.009 * self.height / 1.75))
+        light = iter(close_shade.sky(solid, 0.009 * self.height / 1.75))
         for surface, material, normals, shade, moves in self.later:
             if shade:
                 open_ = 0.22 + 0.78 * np.clip(next(light) * 1.25, 0, 1) ** shade
@@ -81,7 +87,7 @@ class ClosePerson(human_model.Person):
                     [tuple(float(c) for c in moved[i]) for i in rows],
                     "VEC3",
                     FLOAT,
-                    base.ARRAY_BUFFER,
+                    ARRAY_BUFFER,
                     bounds=True,
                 )
             }
@@ -168,7 +174,7 @@ class ClosePerson(human_model.Person):
             rgb = photo[..., :3]
             if colour:
                 rgb = close.srgb(
-                    np.broadcast_to(human_model.linear(self.palette.hex(colour)), rgb.shape) * 1.0
+                    np.broadcast_to(human_body.linear(self.palette.hex(colour)), rgb.shape) * 1.0
                 )
             self.later_add(
                 surface,
@@ -195,8 +201,8 @@ class ClosePerson(human_model.Person):
         shoes = kind != "outfits"
         size = self.detail // 2 if shoes else self.detail
         if self.look["loose"] and not shoes:
-            close.loosen(surface, self, self.look["loose"])
-        middle, edge = close.parts(surface), close.hem(surface)
+            close_cloth.loosen(surface, self, self.look["loose"])
+        middle, edge = close_cloth.parts(surface), close_cloth.hem(surface)
         canvas = close.Canvas(surface, (size, size), np.stack([middle, edge], 1))
         photo = close.load(self.path(look["diffuse"]), (size, size))
         normal = close.load(self.path(look["normal"]), (size, size)) if look.get("normal") else None
@@ -204,7 +210,7 @@ class ClosePerson(human_model.Person):
         if set(colours) - {"top", "bottom"}:
             raise InputError('outfit_colour is a colour, or {"top": colour, "bottom": colour}')
         colours = {
-            k: human_model.linear(self.palette.hex(v)) if v else None for k, v in colours.items()
+            k: human_body.linear(self.palette.hex(v)) if v else None for k, v in colours.items()
         }
         ys = [p[1] for p in surface.points]
         rig = self.rig
@@ -215,7 +221,7 @@ class ClosePerson(human_model.Person):
             and not self.trousers(surface)
         )
         rough = {"outfits": 0.88, "hats": 0.9}.get(kind, 0.5)
-        maps = close.cloth_maps(
+        maps = close_cloth.cloth_maps(
             canvas,
             photo,
             normal,
@@ -242,12 +248,12 @@ class ClosePerson(human_model.Person):
 
     def hair(self, name: str, surface: Surface, look: dict, colour) -> None:
         if self.band is not None:
-            surface = human_model.under(surface, self.band)
+            surface = human_clothes.under(surface, self.band)
         if not surface.faces:
             return
-        tint = human_model.linear(self.palette.hex(colour)) if colour else None
-        maps = close.hair_picture(self.path(look["diffuse"]), self.detail, tint)
-        cards = close.hair_cards(
+        tint = human_body.linear(self.palette.hex(colour)) if colour else None
+        maps = close_hair.hair_picture(self.path(look["diffuse"]), self.detail, tint)
+        cards = close_hair.hair_cards(
             surface,
             self.body.skin_surface(set()),
             self,
@@ -278,7 +284,7 @@ class ClosePerson(human_model.Person):
         tone = tone * white * np.array([1.0, 1 - red, 1 - red])
         more = {}
         if self.spec.get("eye_glow"):
-            more["glow"] = human_model.linear(self.palette.hex(self.spec["eye_glow"]))
+            more["glow"] = human_body.linear(self.palette.hex(self.spec["eye_glow"]))
         points = np.asarray(surface.points)
         eye = np.array(
             [self.rig.world[self.rig[f"eye_{'L' if x > 0 else 'R'}"]] for x in points[:, 0]]
@@ -328,7 +334,7 @@ class ClosePerson(human_model.Person):
             if is_face:
                 part.uvs = [((a - u0) / (u1 - u0), (b - v0) / (v1 - v0)) for a, b in whole.uvs]
             canvas = close.Canvas(part, size)
-            maps = close.skin_maps(
+            maps = close_skin.skin_maps(
                 canvas,
                 close.srgb(
                     close.linear(close.load(photo, size, close.HEAD if is_face else None))
