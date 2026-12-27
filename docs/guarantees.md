@@ -1200,6 +1200,9 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_signature_rule_signature.py::test_the_plan_carries_the_rule
 - Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_rule_that_decorates_the_game_is_not_delivered
 - Test: tests/test_flow.py::test_a_searched_idea_needs_its_rule_before_code
+- Test: tests/skills/test_signature_rule_signature.py::test_captures_must_show_the_rule_to_a_stranger
+- Test: tests/skills/test_signature_rule_signature.py::test_the_judge_sees_the_captures_and_not_what_they_mean
+- Test: tests/skills/test_signature_rule_signature.py::test_a_rule_the_look_does_not_serve_needs_no_captures
 - Not tested: whether people find the game new or surprising (D95)
 
 ## G118. A generated picture becomes a clean sprite: no rim of its background on any ground, one pixel for each painted square, and a doubtful result says so

@@ -1,0 +1,11 @@
+{
+  "_comment": "Blank: copy to .forjia/soul/rule-seen.json, one entry per state of the rule. The worker fills 'capture' and 'shows'; the judge, who looks at the captures first, fills 'read', 'told_by' and 'same'. How: references/the-rule-in-the-look.md.",
+  "moments": [
+    {"capture": "<path from the project's folder; a number for a name, so that it gives nothing away>",
+     "shows": "<what the player must know here to decide, from the rule>",
+     "read": "<what the judge believed was going on, from the picture alone>",
+     "told_by": "<the part of the picture that said it>", "same": null}
+  ],
+  "author": "<who made the captures>",
+  "judge": "<who read them; not the author>"
+}
