@@ -75,6 +75,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    fills `verdict`. `python scripts/signature.py card docs/signature-rule.json --judged`; with the
    sheet written, add `--mechanics docs/mechanics.json`. In a run the guardian is that judge, and the
    reviewer when there is none.
+   The `look` line is where the art direction starts: what the player must see to decide, before
+   any style ([the rule in the look](references/the-rule-in-the-look.md)). It is proven with
+   captures that a judge reads before knowing what they show: `python scripts/signature.py seen
+   docs/signature-rule.json .forjia/soul/rule-seen.json --judged`.
 6. **Place it in the levels.** In `docs/levels/progression.json` each level lists in `rule` the
    consequences it plays. A level grows from its consequence: start from what the player will find
    out, and build backwards the place that needs it. `python scripts/signature.py levels
@@ -97,6 +101,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | Options of the decision | 2 or more, each with a cost | Meier, GDC 2012 (`mechanics-design`) |
 | Consequences | jam 3, indie 5, aa 7, aaa 9 | common practice |
 | Domains that serve the rule | 3 or more, levels among them | common practice |
+| States of the rule told apart in captures | 2 or more | common practice |
 | Reversal | in the second half | common practice |
 | Routes that must change without the rule | half or more | common practice |
 
@@ -115,6 +120,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 |---|---|---|
 | The rule on paper | `python scripts/signature.py card docs/signature-rule.json --mechanics docs/mechanics.json --judged` | exit 0 |
 | The rule in the levels | `python scripts/signature.py levels docs/signature-rule.json docs/levels/progression.json` | exit 0 |
+| The rule in the look | `python scripts/signature.py seen docs/signature-rule.json .forjia/soul/rule-seen.json --judged` | exit 0 |
 | The rule in play | `python scripts/signature.py play docs/signature-rule.json --on .forjia/bot-runs --off .forjia/rule-off --levels docs/levels/progression.json` | exit 0 |
 
 No check says that people will be surprised: only people can. Say it so in the report.
@@ -132,6 +138,8 @@ No check says that people will be surprised: only people can. Say it so in the r
   a consequence nobody has met yet.
 - **The rule is explained in a text** → no place needs it → build a first room that cannot be left
   without it.
+- **The art is good and would fit any game of the genre** → the style was chosen before asking what
+  the player must see → start from the `look` line and draw what the decision needs.
 - **It is a known game after all** → the closest game was not looked for → search the rule itself,
   not the theme; keep only what the player decides here and cannot decide there.
 
@@ -142,6 +150,9 @@ No check says that people will be surprised: only people can. Say it so in the r
 - [how shipped games got there](references/how-shipped-games-got-there.md): the way of working
   behind known new rules, with sources. Read at steps 1 and 3 when nothing comes; never take their
   rules.
-- [the blank file](assets/signature-rule.json): copy at step 1.
-- `scripts/signature.py`: `card`, `levels`, `play`. `--json`; exit 0 pass, 1 problems, 2 bad input.
+- [the rule in the look](references/the-rule-in-the-look.md): questions for the art direction, the
+  blind reading of captures and how shipped games did it. Read when you direct or judge the art.
+- [the blank file](assets/signature-rule.json): copy at step 1;
+  [the captures' file](assets/rule-seen.json): copy when there are captures of the rule.
+- `scripts/signature.py`: `card`, `levels`, `seen`, `play`. `--json`; exit 0 pass, 1 problems, 2 bad input.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.

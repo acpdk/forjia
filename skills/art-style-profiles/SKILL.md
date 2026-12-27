@@ -73,7 +73,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    every engine ([the look in every engine](references/engine-fidelity.md)).
    `gamedev-start` passes `--style FAMILY` to `recommend_engine.py`, which
    uses it only to suggest a first engine when the person has none; it never lowers the look.
-3. **Write the art direction from the profile.** Read the family's section in the reference
+3. **Write the art direction from the profile.** First answer what the look
+   must show for the player to decide (`signature-rule`, the rule in the look): those answers win
+   over the profile's defaults. Then read the family's section in the reference
    below and `show` its budgets for every device in the brief. Copy into `docs/art-direction.md`
    one rule per stage (modelling, textures, shaders, lighting, animation, UI, post-processing)
    and the budgets, then adjust each to the bible and record every change with its reason.
@@ -206,11 +208,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
   the technique for each part of the look in Unreal, Unity, Godot, three.js and O3DE, and what to
   do when the engine or the device has none.
 - `references/style-targets.md`: read at step 3 and before every scored review: each family's
-  target, six pillars with what a 2 and a 4 look like, the caps, and how the person's own
-  references replace the defaults.
+  target, its caps, and how the person's own references replace them.
 - `references/aaa-target.md`: read when the brief sets `visual_target: aaa` or the person asks
-  for a AAA look: six reference scenes in words, eight pillars with rules, scoring.
-- `references/skill-sources.md`: where the numbers come from; only to check or update one.
+  for a AAA look: six reference scenes in words, eight pillars.
+- `references/skill-sources.md`: only to check or update a number.
 
 ## Related skills
 

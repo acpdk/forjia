@@ -159,6 +159,64 @@ def test_what_must_have_happened_depends_on_what_is_built(tmp_path, rule):
     assert run("play", rule, "--on", tmp_path / "on", "--greybox")[0] == 0
 
 
+SEEN = {"moments": [
+    {"capture": "1.png", "shows": "the way back is open for now", "told_by": "the light floor",
+     "read": "one can return through there", "same": True},
+    {"capture": "2.png", "shows": "what was dropped closed that way", "told_by": "the dark pile",
+     "read": "something heavy blocks the passage", "same": True}],
+    "author": "artist", "judge": "reviewer"}
+
+
+@pytest.fixture
+def captures(tmp_path):
+    for name in ("1.png", "2.png"):
+        (tmp_path / name).write_bytes(name.encode())
+    return tmp_path
+
+
+def look(folder, rule, sheet, *flags):
+    return run("seen", rule, write(folder / "seen.json", sheet), "--root", folder, *flags)
+
+
+@pytest.mark.parametrize("breaks, problem", [
+    (change(["moments"], SEEN["moments"][:1]), "2 or more states"),
+    (change(["moments", 1, "shows"], SEEN["moments"][0]["shows"]), "another state of the rule"),
+    (change(["moments", 1, "capture"], "1.png"), "the look does not change"),
+    (change(["moments", 1, "capture"], "3.png"), "'3.png' is missing"),
+    (change(["moments", 0, "read"], ""), "'read' there"),
+    (change(["moments", 0, "read"], SEEN["moments"][0]["shows"]), "is a copy of 'shows'"),
+    (change(["moments", 0, "same"], False), "a stranger does not read"),
+    (change(["judge"], "Artist"), "two different agents")])
+def test_captures_must_show_the_rule_to_a_stranger(captures, rule, breaks, problem):
+    code, found, _ = look(captures, rule, SEEN, "--judged")
+    assert code == 0, found
+    data = copy.deepcopy(SEEN)
+    breaks(data)
+    code, found, _ = look(captures, rule, data, "--judged")
+    assert code == 1 and problem in found
+    (captures / "2.png").write_bytes((captures / "1.png").read_bytes())
+    assert "the look does not change" in look(captures, rule, SEEN)[1]
+
+
+def test_the_judge_sees_the_captures_and_not_what_they_mean(captures, rule):
+    unread = {"moments": [{k: m[k] for k in ("capture", "shows")} for m in SEEN["moments"]]}
+    assert look(captures, rule, unread)[0] == 0
+    assert look(captures, rule, unread, "--judged")[0] == 1
+    code, _, out = look(captures, rule, unread, "--blind")
+    assert code == 0 and out["data"]["captures"] == ["1.png", "2.png"]
+    assert SEEN["moments"][0]["shows"] not in json.dumps(out)
+
+
+def test_a_rule_the_look_does_not_serve_needs_no_captures(tmp_path, rule):
+    nothing = tmp_path / "none.json"
+    assert run("seen", rule, nothing, "--judged")[0] == 2
+    data = copy.deepcopy(RULE)
+    data["serves"]["look"] = {"unused": "the rule is only heard"}
+    assert run("seen", write(tmp_path / "heard.json", data), nothing, "--judged")[0] == 0
+    plain = write(tmp_path / "plain.json", {"none": "just a plain falling blocks game"})
+    assert run("seen", plain, nothing, "--judged")[0] == 0
+
+
 def test_only_the_person_gives_up_the_rule(tmp_path):
     plain = write(tmp_path / "rule.json", {"none": "just a plain falling blocks game"})
     asked = write(tmp_path / "asked.json", {"soul": {"odd_rule": "none"}})
@@ -174,6 +232,7 @@ def test_a_broken_file_never_crashes(tmp_path, content):
     path.write_text(content, encoding="utf-8")
     assert run("card", path, "--judged")[0] in (1, 2)
     assert run("play", path, "--on", tmp_path / "nothing")[0] == 2
+    assert run("seen", path, path, "--judged")[0] in (1, 2)
 
 
 def test_the_plan_carries_the_rule():
@@ -182,6 +241,8 @@ def test_the_plan_carries_the_rule():
     checks = {t["id"]: json.dumps(t["accept"]) for t in plan["tasks"] if "accept" in t}
     for task, command in (("pillars", "card docs/signature-rule.json --judged"),
                           ("mechanics", "--mechanics docs/mechanics.json"),
-                          ("fun-gate", "--greybox"), ("level-progression", "signature.py levels"),
+                          ("fun-gate", "--greybox"), ("art-direction", "rule-seen.json --judged"),
+                          ("environment-art", "rule-seen-levels.json --judged"),
+                          ("level-progression", "signature.py levels"),
                           ("integration", "--off .forjia/rule-off/")):
         assert command in checks[task], task

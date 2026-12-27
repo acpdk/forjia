@@ -304,7 +304,11 @@ wrote is a `fix`; so is a bug fix with no root cause or no test, or one that hid
 shown as an engine primitive (capsule, cube, sphere, cylinder) or built from them is a `fix`:
 look at the captures. For a task whose `accept` has `forjia review visual-verdict FILE`, the worker only
 prepared FILE and signed it as `author`: look at its sheets, write every verdict and score, and sign
-`reviewer` (`visual-review`). For a task that writes dialogue, story scenes, quests or game text, you are the
+`reviewer` (`visual-review`). For a task whose `accept` has `signature.py seen ... --judged`, do that before
+anything else, the report included: run it with `--blind` in place of `--judged`, open the captures it lists and write in
+`.forjia/evidence/<task id>/reviewer/seen.md` what goes on in each and what in the picture says so; only then
+open the file, copy that to `read` and `told_by`, fill `same` and sign `judge` (`signature-rule`, the rule in
+the look). A capture you read wrong is a `fix` of the picture. For a task that writes dialogue, story scenes, quests or game text, you are the
 fresh narrative reviewer (`narrative-review`), and the order you read in decides what you can see:
 first `comparison.md`, which sets what each line means beside what a reader who saw only the text
 understood; then `sense` and `language`; the story, the bible and the `context` column only after that.
