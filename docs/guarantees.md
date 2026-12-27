@@ -1202,7 +1202,19 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_flow.py::test_a_searched_idea_needs_its_rule_before_code
 - Not tested: whether people find the game new or surprising (D95)
 
-## G118. A clip moves to the game's own character with each limb where the source has it, whatever the bones are called, and a loop or an export that breaks it is found
+## G118. A generated picture becomes a clean sprite: no rim of its background on any ground, one pixel for each painted square, and a doubtful result says so
+
+- Test: tests/skills/test_skill_art_2d_generated.py::test_a_cut_figure_has_no_rim_on_any_ground
+- Test: tests/skills/test_skill_art_2d_generated.py::test_white_inside_the_figure_stays_on_a_white_background
+- Test: tests/skills/test_skill_art_2d_generated.py::test_cut_out_warns_about_the_colour_and_the_edge
+- Test: tests/skills/test_skill_art_2d_generated.py::test_cut_out_refuses_what_it_cannot_cut
+- Test: tests/skills/test_skill_art_2d_generated.py::test_painted_squares_come_back_as_the_same_sprite
+- Test: tests/skills/test_skill_art_2d_generated.py::test_two_dark_materials_of_another_hue_stay_two
+- Test: tests/skills/test_skill_art_2d_generated.py::test_a_transparent_picture_and_the_colours_of_the_game
+- Test: tests/skills/test_skill_art_2d_generated.py::test_a_smooth_picture_is_not_taken_for_pixel_art
+- Not tested: pictures of many generators (D96)
+
+## G119. A clip moves to the game's own character with each limb where the source has it, whatever the bones are called, and a loop or an export that breaks it is found
 
 - Test: tests/skills/test_blender_rigging_anim.py::test_a_bone_name_gives_its_part_and_side
 - Test: tests/skills/test_blender_rigging_anim.py::test_skeletons_with_other_names_and_spines_are_paired_by_body_part
@@ -1210,4 +1222,4 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_blender_rigging_anim.py::test_a_clip_is_found_under_the_name_an_exporter_gives_it
 - Test: tests/skills/test_blender_rigging_anim.py::test_real_blender_moves_a_walk_to_another_body_and_checks_it
 - Test: tests/skills/test_skill_free_assets.py::test_mesh2motion_offers_its_clips_and_never_its_models
-- Not tested: hands and feet that touch something (D96)
+- Not tested: hands and feet that touch something (D97)

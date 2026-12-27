@@ -5,7 +5,8 @@ description: >
   backgrounds in pixel art and vector, animated characters built from parts on bones, autotile
   terrain and effects in pixel art or ten more styles (cartoon, painterly, papercraft, noir, 8 and
   16-bit...), SVG icons and UI, batch edits, CC0 packs and optional image generation through an
-  API; pixel art follows the reference-first Codixel method. Use when the user asks for sprites, a
+  API, with generated pictures cut out and read on their real pixel grid; pixel art follows the
+  reference-first Codixel method. Use when the user asks for sprites, a
   background, a character sheet, tiles, icons, a HUD or menu art. Not for laying out levels from
   tiles (use tilemaps) or 3D textures (use texture-painting).
 ---
@@ -105,6 +106,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
      --out art/sprites/hero --scale 1` (frames, plus `hero.png` and `hero.json` when the spec has
      a `sheet`).
    - Inkscape icons: `python skills/art-2d/scripts/export_icons.py ui/icons/*.svg --sizes 32,64 --out art/ui/icons`.
+   - Generated pictures ([generated pictures](references/generated-pictures.md)): `python
+     skills/art-2d/scripts/cut_out.py picture.png --out art/sprites/ID.png --trim --preview look.png`
+     for painted art, `read_pixels.py picture.png --out art/sprites/ID.png --preview look.png` for
+     pixel art. Look at the preview, on its three grounds.
    - Batch edits: `magick mogrify -path out -resize 50% -filter point *.png` (nearest for pixel
      art); sheets from loose frames: `magick montage frames/*.png -tile 8x -geometry +0+0
      -background none sheet.png`.
@@ -130,7 +135,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | Frame counts | Idle 4–8, walk/run 6–8, attack 4–6, hit 2–3 at 8–12 fps | common practice |
 | Transparency | Real alpha channel, straight (not premultiplied), no checkerboard | `sprite_check.py` |
 | Sheet layout | Uniform grid, no spacing, frames left to right; JSON data next to it | `pixel_sprite.py` output |
-| Image generation | Only through an API whose key and budget were given at kickoff, or a recommended service the person connected (`account-services`); from the approved reference; result redrawn to the palette | common practice |
+| Image generation | Only through an API whose key and budget were given at kickoff, or a recommended service the person connected (`account-services`); from the approved reference; result cleaned with `cut_out.py` or `read_pixels.py` and brought to the palette | common practice |
 
 ## Depth by scope
 
@@ -173,8 +178,12 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
   → export with straight alpha and fill transparent RGB with the edge colour (ImageMagick
   `-alpha extract` and dilation in the tools reference), or use nearest filtering.
 - **"Transparent" background is a checkerboard** → generated or screenshotted image →
-  `sprite_check.py` reports no alpha; remove the background with ImageMagick
-  (`-fuzz 2% -transparent "#ffffff"`) or redraw it as a sprite spec.
+  `sprite_check.py` reports no alpha; generate it again on one flat strong colour and use
+  `cut_out.py`, or redraw it as a sprite spec.
+- **A rim of the background colour around a generated figure** → a colour was made transparent and
+  the mixed edge pixels stayed → `cut_out.py`, which takes the background out of each edge pixel.
+- **Generated pixel art turns to mud when resized** → its squares are uneven and on no exact grid →
+  `read_pixels.py`, never a resize.
 - **Tiles show lines between them** → tile bleeding with filtering or atlas without padding →
   add 1–2 px extruded padding (`--spacing`/`--margin` in Tiled) or nearest filtering.
 - **A flat picture cannot be rigged** → the parts behind others were never drawn → make the character
@@ -212,6 +221,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 - `scripts/pixel_tiles.py`: nine terrains as 47-tile blob, 16-tile corner or plain sets.
 - `scripts/pixel_fx.py`: ten effects as frames and a sheet.
 - `scripts/pixel_sprite.py`: text grids and a palette to PNG frames and a sheet with its JSON.
+- [generated pictures](references/generated-pictures.md): read before generating a sprite with an
+  image model, or when the person brings one.
+- `scripts/cut_out.py`, `scripts/read_pixels.py`: generated picture to clean sprite; need Pillow
+  (`uv run` installs it).
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
