@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from test_play import ROUTE, FakeGame, _global_playwright, events, play
+from play_games import ROUTE, FakeGame, events, global_playwright, play
 
 BRIDGES = Path(__file__).resolve().parents[1] / "src/forjia/play/bridges"
 
@@ -122,7 +122,7 @@ window.forjia_bot = {
 </script>"""
 
 
-@pytest.mark.skipif(_global_playwright() is None, reason="node and Playwright not installed")
+@pytest.mark.skipif(global_playwright() is None, reason="node and Playwright not installed")
 @pytest.mark.parametrize(("mode", "at_least", "at_most"), [("music", 2.0, 60.0),
                                                            ("busy", 2.0, 60.0),
                                                            ("beep", 0.0, 0.5)])
@@ -132,7 +132,7 @@ def test_the_web_probe_tells_music_from_beeps(tmp_path, forjia, mode, at_least, 
     page = AUDIO_GAME.replace("MODE", json.dumps(mode))
     (project / "dist" / "index.html").write_text(page, encoding="utf-8")
     (project / "node_modules").mkdir()
-    (project / "node_modules" / "playwright").symlink_to(_global_playwright())
+    (project / "node_modules" / "playwright").symlink_to(global_playwright())
     route = project / "route.json"
     route.write_text(json.dumps({
         "level": "level-01", "start": "index.html", "goal": {"level.complete": True},
@@ -173,7 +173,7 @@ def test_godot_and_unity_bridges_send_their_measure():
     assert "AudioListener.GetOutputData" in unity and "AudioJson()" in unity
 
 
-@pytest.mark.skipif(_global_playwright() is None or shutil.which("ffmpeg") is None,
+@pytest.mark.skipif(global_playwright() is None or shutil.which("ffmpeg") is None,
                     reason="node, Playwright or ffmpeg not installed")
 def test_a_recorded_web_run_leaves_the_sound_the_player_heard(tmp_path, forjia):
     project = tmp_path / "web"
@@ -181,7 +181,7 @@ def test_a_recorded_web_run_leaves_the_sound_the_player_heard(tmp_path, forjia):
     page = AUDIO_GAME.replace("MODE", '"music"')
     (project / "dist" / "index.html").write_text(page, encoding="utf-8")
     (project / "node_modules").mkdir()
-    (project / "node_modules" / "playwright").symlink_to(_global_playwright())
+    (project / "node_modules" / "playwright").symlink_to(global_playwright())
     route = project / "route.json"
     route.write_text(json.dumps({
         "level": "level-01", "start": "index.html", "goal": {"level.complete": True},

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 from delivery_project import AUDIO_MAP, gate, make_project, write
-from test_game_orchestrator import by_part
+from plan_runs import by_part
 
 ROOT = Path(__file__).resolve().parents[2]
 ORCHESTRATE = ROOT / "skills/game-orchestrator/scripts/orchestrate.py"

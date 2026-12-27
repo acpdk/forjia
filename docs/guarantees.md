@@ -10,9 +10,9 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_install.py::test_install_and_uninstall_restore_state
 - Test: tests/test_install.py::test_foreign_skill_folder_is_never_replaced
 - Test: tests/test_install.py::test_preexisting_link_is_not_owned
-- Test: tests/test_install.py::test_foreign_role_agent_is_never_replaced
-- Test: tests/test_install.py::test_role_agent_replaced_by_the_user_survives_reinstall
-- Test: tests/test_install.py::test_broken_role_briefs_warn_and_keep_the_manifest
+- Test: tests/test_install_roles.py::test_foreign_role_agent_is_never_replaced
+- Test: tests/test_install_roles.py::test_role_agent_replaced_by_the_user_survives_reinstall
+- Test: tests/test_install_roles.py::test_broken_role_briefs_warn_and_keep_the_manifest
 - Test: tests/test_install.py::test_project_uninstall_keeps_user_scope_mcp
 - Test: tests/test_install.py::test_instructions_block_is_added_refreshed_and_removed
 - Test: tests/test_install.py::test_no_instructions_flag_and_codex_override_warning
@@ -38,7 +38,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 - Test: tests/test_project.py::test_init_dry_run_writes_nothing
 - Test: tests/test_install.py::test_copy_mode_and_dry_run
-- Test: tests/test_install.py::test_role_agents_dry_run_writes_nothing
+- Test: tests/test_install_roles.py::test_role_agents_dry_run_writes_nothing
 - Test: tests/test_engines.py::test_dry_run_does_not_launch
 - Test: tests/test_lean.py::test_shot_reduce_dry_run_writes_nothing
 - Test: tests/test_lean.py::test_map_dry_run_writes_nothing
@@ -85,7 +85,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 - Test: tests/skills/test_game_orchestrator.py::test_batches_never_share_owned_paths
 - Test: tests/skills/test_game_orchestrator.py::test_ownerless_task_runs_alone
-- Test: tests/skills/test_game_orchestrator.py::test_owned_paths_are_normalised_and_checked
+- Test: tests/skills/test_plan_refusals.py::test_owned_paths_are_normalised_and_checked
 
 ## G10. A one-shot run asks nothing after the kickoff, and every skill says so
 
@@ -103,8 +103,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 ## G12. A one-shot run cannot start without the person's soul, and generic work is caught
 
-- Test: tests/skills/test_game_orchestrator.py::test_brief_without_a_soul_is_refused
-- Test: tests/skills/test_game_orchestrator.py::test_every_plan_guards_the_soul
+- Test: tests/skills/test_plan_refusals.py::test_brief_without_a_soul_is_refused
+- Test: tests/skills/test_plan_contents.py::test_every_plan_guards_the_soul
 - Test: tests/skills/test_game_soul_check_soul.py::test_choice_on_the_obvious_list_fails
 - Test: tests/skills/test_game_soul_check_soul.py::test_text_scan_finds_cliches_and_respects_the_bible
 - Test: tests/skills/test_game_soul_check_soul.py::test_lookalike_fails_the_screenshot_test
@@ -112,7 +112,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 ## G13. A one-shot game's levels follow one progression, and the bot gate measures depth
 
-- Test: tests/skills/test_game_orchestrator.py::test_designs_live_where_their_skills_write_them
+- Test: tests/skills/test_plan_contents.py::test_designs_live_where_their_skills_write_them
 - Test: tests/skills/test_level_design_check_progression.py::test_one_new_mechanic_per_level_taught_before_use
 - Test: tests/skills/test_level_design_check_progression.py::test_core_mechanics_must_each_get_a_level
 - Test: tests/skills/test_level_design_check_progression.py::test_difficulty_rises_in_waves
@@ -143,8 +143,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 ## G16. A one-shot game has music in every state, sound for every event, and one style
 
-- Test: tests/skills/test_game_orchestrator.py::test_every_plan_makes_music_and_sound_and_proves_them_in_game
-- Test: tests/skills/test_game_orchestrator.py::test_essential_tasks_are_replaced_never_cut
+- Test: tests/skills/test_plan_contents.py::test_every_plan_makes_music_and_sound_and_proves_them_in_game
+- Test: tests/skills/test_plan_contents.py::test_essential_tasks_are_replaced_never_cut
 - Test: tests/skills/test_skill_audio_to_engine_audio_map.py::test_complete_map_passes_and_holes_are_named
 - Test: tests/skills/test_skill_audio_to_engine_audio_map.py::test_files_must_exist_be_audible_and_long_enough
 - Test: tests/skills/test_skill_audio_to_engine_audio_map.py::test_silent_states_gaps_wrong_cues_and_unheard_sounds_fail
@@ -174,25 +174,25 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 ## G18. `forjia install` gives Claude Code, OpenCode, Codex and Gemini CLI the role subagents of a one-shot run, for the chosen token budget
 
-- Test: tests/test_install.py::test_opencode_gets_the_role_agents_as_subagents
-- Test: tests/test_install.py::test_claude_code_install_matches_the_plugin_agents
-- Test: tests/test_install.py::test_source_without_role_briefs_warns
-- Test: tests/test_install.py::test_fast_model_must_name_a_provider
-- Test: tests/test_install.py::test_strong_model_must_name_a_provider
-- Test: tests/test_install.py::test_codex_and_gemini_get_role_agents_for_the_chosen_budget
-- Test: tests/test_install.py::test_max_budget_effort_is_capped_for_codex
-- Test: tests/test_install.py::test_model_flag_needs_host_and_tier
+- Test: tests/test_install_roles.py::test_opencode_gets_the_role_agents_as_subagents
+- Test: tests/test_install_roles.py::test_claude_code_install_matches_the_plugin_agents
+- Test: tests/test_install_roles.py::test_source_without_role_briefs_warns
+- Test: tests/test_install_roles.py::test_fast_model_must_name_a_provider
+- Test: tests/test_install_roles.py::test_strong_model_must_name_a_provider
+- Test: tests/test_install_roles.py::test_codex_and_gemini_get_role_agents_for_the_chosen_budget
+- Test: tests/test_install_roles.py::test_max_budget_effort_is_capped_for_codex
+- Test: tests/test_install_roles.py::test_model_flag_needs_host_and_tier
 - Test: tests/test_agents.py::test_bad_model_cell_is_refused
 - Test: tests/skills/test_game_orchestrator.py::test_token_budget_sets_models_rounds_and_escalation
-- Test: tests/skills/test_game_orchestrator.py::test_brief_without_budget_runs_balanced_and_a_bad_budget_is_refused
+- Test: tests/skills/test_plan_refusals.py::test_brief_without_budget_runs_balanced_and_a_bad_budget_is_refused
 - Test: tests/test_agents.py::test_every_agent_runs_on_the_model_its_role_needs
 - Test: tests/test_agents.py::test_orchestrator_dispatches_to_subagents_in_every_host
 - Not tested: a model in OpenCode, Codex or Gemini CLI starting the subagents in parallel during a real run; Antigravity, Cursor and Copilot get general subagents (D15); the model ids per tier go stale (D27)
 
 ## G19. A game is designed for each device it ships on, and every screen is proved at every resolution
 
-- Test: tests/skills/test_game_orchestrator.py::test_brief_without_a_device_design_is_refused
-- Test: tests/skills/test_game_orchestrator.py::test_every_plan_designs_for_each_device_and_proves_every_screen
+- Test: tests/skills/test_plan_refusals.py::test_brief_without_a_device_design_is_refused
+- Test: tests/skills/test_plan_contents.py::test_every_plan_designs_for_each_device_and_proves_every_screen
 - Test: tests/skills/test_platform_profile_check_platform.py::test_mobile_rules_refuse_a_pc_design
 - Test: tests/skills/test_platform_profile_check_platform.py::test_mobile_copy_of_pc_is_refused
 - Test: tests/skills/test_platform_profile_check_platform.py::test_touch_bindings_and_mechanics_must_be_designed_for_touch
@@ -205,21 +205,21 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 ## G20. A phased run asks only at its phase stops, and a trial grows into the full game without rework
 
-- Test: tests/skills/test_game_orchestrator.py::test_one_shot_plans_have_no_phase_stops
-- Test: tests/skills/test_game_orchestrator.py::test_phased_run_stops_after_key_phases_and_waits_for_the_answers
-- Test: tests/skills/test_game_orchestrator.py::test_stop_without_questions_breaks_the_plan
-- Test: tests/skills/test_game_orchestrator.py::test_trial_designs_the_whole_game_but_builds_a_few_levels
-- Test: tests/skills/test_game_orchestrator.py::test_extend_grows_a_finished_trial_without_redoing_it
-- Test: tests/skills/test_game_orchestrator.py::test_mode_and_reach_are_checked
-- Test: tests/skills/test_game_orchestrator.py::test_extend_needs_a_trial
-- Test: tests/skills/test_game_orchestrator.py::test_extend_keeps_a_replaced_level_and_a_cut_task
+- Test: tests/skills/test_plan_modes.py::test_one_shot_plans_have_no_phase_stops
+- Test: tests/skills/test_plan_modes.py::test_phased_run_stops_after_key_phases_and_waits_for_the_answers
+- Test: tests/skills/test_plan_modes.py::test_stop_without_questions_breaks_the_plan
+- Test: tests/skills/test_plan_modes.py::test_trial_designs_the_whole_game_but_builds_a_few_levels
+- Test: tests/skills/test_plan_modes.py::test_extend_grows_a_finished_trial_without_redoing_it
+- Test: tests/skills/test_plan_refusals.py::test_mode_and_reach_are_checked
+- Test: tests/skills/test_plan_modes.py::test_extend_needs_a_trial
+- Test: tests/skills/test_plan_modes.py::test_extend_keeps_a_replaced_level_and_a_cut_task
 - Test: tests/skills/test_decision_cards_scripts.py::test_one_shot_run_asks_nothing_after_the_kickoff
 - Not tested: whether the levels a model builds after `extend` fit the trial's look and feel; the guardian and the soul review judge that in a real run (D13)
 
 ## G21. Every art task follows one style family, and a capture that drifts from it is caught
 
-- Test: tests/skills/test_game_orchestrator.py::test_brief_without_a_fitting_style_family_is_refused
-- Test: tests/skills/test_game_orchestrator.py::test_every_art_task_follows_the_style_profile
+- Test: tests/skills/test_plan_refusals.py::test_brief_without_a_fitting_style_family_is_refused
+- Test: tests/skills/test_plan_contents.py::test_every_art_task_follows_the_style_profile
 - Test: tests/skills/test_art_style_profiles_style_profile.py::test_every_profile_is_complete
 - Test: tests/skills/test_art_style_profiles_style_profile.py::test_smoothed_pixel_art_fails_the_grid
 - Test: tests/skills/test_art_style_profiles_style_profile.py::test_washed_out_cartoon_fails_saturation
@@ -251,14 +251,14 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play.py::test_check_needs_every_level_from_its_start
 - Test: tests/test_play.py::test_check_refuses_cheats_and_engine_errors
 - Test: tests/test_play.py::test_godot_bot_finishes_the_fixture_level
-- Test: tests/test_play.py::test_web_bot_finishes_a_browser_level
+- Test: tests/test_play_web.py::test_web_bot_finishes_a_browser_level
 - Not tested: in CI, the Unity and Unreal bridges against a real editor or player build (D31)
 
 ## G24. A visual review fails until every capture has a verdict on pose, proportions, lighting, style, world and effects, and every failure says where
 
-- Test: tests/test_play.py::test_visual_review_measures_against_concept_and_keeps_verdicts
-- Test: tests/test_play.py::test_an_empty_place_or_a_game_without_effects_cannot_pass_in_silence
-- Test: tests/test_play.py::test_the_author_of_the_art_never_scores_it
+- Test: tests/test_visual_review.py::test_visual_review_measures_against_concept_and_keeps_verdicts
+- Test: tests/test_visual_review.py::test_an_empty_place_or_a_game_without_effects_cannot_pass_in_silence
+- Test: tests/test_visual_review.py::test_the_author_of_the_art_never_scores_it
 - Test: tests/skills/test_plan_fits_together.py::test_a_visual_review_waits_for_a_judge_who_is_not_the_author
 - Not tested: whether the reviewer's eye is right; the measures are proxies and the verdict is an agent's (D32)
 
@@ -273,7 +273,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 ## G26. A 3D game never ships an engine primitive as a character or a key object
 
-- Test: tests/skills/test_game_orchestrator.py::test_3d_plans_refuse_engine_primitives_for_models
+- Test: tests/skills/test_plan_contents.py::test_3d_plans_refuse_engine_primitives_for_models
 - Test: tests/skills/test_skill_model_sourcing.py::test_every_kind_is_a_game_ready_gltf
 - Test: tests/skills/test_skill_model_sourcing.py::test_files_refuses_a_capsule_character_and_accepts_a_generated_one
 - Test: tests/skills/test_skill_model_sourcing.py::test_placeholders_pass_the_prototype_and_fail_final
@@ -283,18 +283,18 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 ## G27. A game asked to look AAA is scored against the AAA target, and no score claims more than the capture shows
 
-- Test: tests/test_play.py::test_visual_target_scores_need_gaps_and_respect_measured_caps
-- Test: tests/skills/test_game_orchestrator.py::test_aaa_target_is_scored_in_art_levels_and_final_review
-- Test: tests/skills/test_game_orchestrator.py::test_a_bad_visual_target_is_refused
+- Test: tests/test_visual_review.py::test_visual_target_scores_need_gaps_and_respect_measured_caps
+- Test: tests/skills/test_plan_contents.py::test_aaa_target_is_scored_in_art_levels_and_final_review
+- Test: tests/skills/test_plan_refusals.py::test_a_bad_visual_target_is_refused
 - Not tested: whether a reviewer's 0 to 4 scores match a person's judgement on real captures (D32)
 
 ## G28. Every style family has a quality target, and its scores follow the person's references
 
 - Test: tests/skills/test_art_style_profiles_style_profile.py::test_every_family_has_a_written_target_with_its_pillars
 - Test: tests/skills/test_art_style_profiles_style_profile.py::test_noir_fails_when_colour_leaks_past_the_accent
-- Test: tests/test_play.py::test_every_style_family_is_a_target_with_its_own_caps
-- Test: tests/test_play.py::test_the_persons_references_replace_the_default_caps
-- Test: tests/skills/test_game_orchestrator.py::test_every_run_is_scored_against_its_style_target
+- Test: tests/test_visual_review.py::test_every_style_family_is_a_target_with_its_own_caps
+- Test: tests/test_visual_review.py::test_the_persons_references_replace_the_default_caps
+- Test: tests/skills/test_plan_contents.py::test_every_run_is_scored_against_its_style_target
 - Test: tests/skills/test_skill_gamedev_start.py::test_new_style_families_reach_the_engine_choice
 - Not tested: whether the default pillars and caps match what people judge as the best of each style, and the shader recipes for the new families compiled in an engine (D35)
 
@@ -321,7 +321,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_feature_qa_qa_cases.py::test_only_a_winning_run_of_the_current_route_counts
 - Test: tests/test_play.py::test_a_menu_route_presses_every_button_and_catches_a_dead_one
 - Test: tests/test_play.py::test_goal_at_end_never_wins_before_the_steps_ran
-- Test: tests/skills/test_game_orchestrator.py::test_every_plan_tests_every_mechanic_and_menu_before_release
+- Test: tests/skills/test_plan_contents.py::test_every_plan_tests_every_mechanic_and_menu_before_release
 - Test: tests/skills/test_feature_qa_qa_cases.py::test_items_shown_in_some_states_get_their_case_in_that_state
 - Test: tests/skills/test_feature_qa_qa_cases.py::test_the_flow_cases_name_nothing_a_game_may_not_have
 - Test: tests/skills/test_menu_system_check_menu_flow.py::test_an_item_shown_only_in_some_states_never_leaves_the_screen_without_focus
@@ -361,14 +361,14 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_flow.py::test_the_hold_ends_after_three_stops_with_no_progress
 - Test: tests/test_flow.py::test_stopping_is_allowed_where_the_person_decides
 - Test: tests/test_flow.py::test_the_kickoff_may_stop_to_ask_but_not_to_skip
-- Test: tests/test_flow.py::test_evidence_files_are_refused_to_every_agent
-- Test: tests/test_flow.py::test_game_code_waits_for_the_design
-- Test: tests/test_flow.py::test_a_game_request_marks_the_folder
-- Test: tests/test_flow.py::test_a_session_about_something_else_is_not_held_to_a_game_below
-- Test: tests/test_flow.py::test_the_session_that_asked_for_the_game_is_still_held
-- Test: tests/test_flow.py::test_a_session_is_held_to_the_game_it_writes_in_not_to_the_newest
-- Test: tests/test_flow.py::test_evidence_stays_protected_from_every_session
-- Test: tests/test_flow.py::test_a_broken_event_fails_open
+- Test: tests/test_flow_guard.py::test_evidence_files_are_refused_to_every_agent
+- Test: tests/test_flow_guard.py::test_game_code_waits_for_the_design
+- Test: tests/test_flow_sessions.py::test_a_game_request_marks_the_folder
+- Test: tests/test_flow_sessions.py::test_a_session_about_something_else_is_not_held_to_a_game_below
+- Test: tests/test_flow_sessions.py::test_the_session_that_asked_for_the_game_is_still_held
+- Test: tests/test_flow_sessions.py::test_a_session_is_held_to_the_game_it_writes_in_not_to_the_newest
+- Test: tests/test_flow_guard.py::test_evidence_stays_protected_from_every_session
+- Test: tests/test_flow_sessions.py::test_a_broken_event_fails_open
 - Test: tests/test_flow.py::test_hooks_merge_with_the_persons_own_and_come_out_cleanly
 - Test: tests/test_install.py::test_install_and_uninstall_restore_state
 - Test: tests/skills/test_flow_real_checks.py::test_depth_and_delivery_pass_on_a_finished_game
@@ -393,8 +393,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_completion_check_completion.py::test_a_genre_with_no_list_names_its_own_pieces
 - Test: tests/skills/test_flow_real_checks.py::test_a_game_that_never_ends_is_held_at_the_ending_stage
 - Test: tests/skills/test_flow_real_checks.py::test_a_tech_demo_owes_only_what_it_shows
-- Test: tests/skills/test_game_orchestrator.py::test_the_brief_says_what_was_asked_for
-- Test: tests/skills/test_game_orchestrator.py::test_a_small_request_gets_a_small_plan_that_finishes
+- Test: tests/skills/test_plan_refusals.py::test_the_brief_says_what_was_asked_for
+- Test: tests/skills/test_plan_contents.py::test_a_small_request_gets_a_small_plan_that_finishes
 - Test: tests/skills/test_plan_fits_together.py::test_the_routes_that_prove_the_whole_game_have_an_owner
 - Not tested: whether the ending satisfies a player, and a real run with a model (D43)
 
@@ -423,10 +423,10 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 ## G38. The first delivery is a complete, playable game without open-ended QA: each case is played in one task, improvement passes and the finest cases wait for a polish round the person asks for, and that round is repeatable and asks for every case
 
-- Test: tests/skills/test_game_orchestrator.py::test_the_first_delivery_is_playable_and_leaves_polish_for_later
-- Test: tests/skills/test_game_orchestrator.py::test_every_plan_tests_every_mechanic_and_menu_before_release
-- Test: tests/skills/test_game_orchestrator.py::test_a_polish_round_improves_a_delivered_game_and_repeats
-- Test: tests/skills/test_game_orchestrator.py::test_extending_a_playable_trial_adds_no_passes
+- Test: tests/skills/test_plan_modes.py::test_the_first_delivery_is_playable_and_leaves_polish_for_later
+- Test: tests/skills/test_plan_contents.py::test_every_plan_tests_every_mechanic_and_menu_before_release
+- Test: tests/skills/test_plan_modes.py::test_a_polish_round_improves_a_delivered_game_and_repeats
+- Test: tests/skills/test_plan_modes.py::test_extending_a_playable_trial_adds_no_passes
 - Test: tests/skills/test_release_checklist_delivery_gate.py::test_the_first_delivery_may_leave_rapid_input_for_the_polish_round
 - Test: tests/skills/test_feature_qa_qa_cases.py::test_a_playable_delivery_leaves_only_the_finer_cases_for_later
 - Test: tests/skills/test_release_checklist_delivery_gate.py::test_the_first_delivery_still_needs_every_mechanic_screen_and_button
@@ -479,7 +479,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_set_dressing_dress_place.py::test_a_wide_or_fast_path_sees_further
 - Test: tests/skills/test_cinematography_lens_calc.py::test_the_plan_covers_the_moments_of_the_game
 - Test: tests/skills/test_cinematography_lens_calc.py::test_blur_while_playing_is_refused
-- Test: tests/skills/test_game_orchestrator.py::test_every_plan_dresses_its_places_and_films_the_whole_game
+- Test: tests/skills/test_plan_contents.py::test_every_plan_dresses_its_places_and_films_the_whole_game
 - Not tested: whether the place reads as lived in or the game looks like a film, and any engine but three.js (D51)
 
 ## G43. A game's sound fits its look and size, and never depends on a download: every style family has a sound world, every part ends in a generator that needs nothing installed, and AI models are used only with the person's yes and are listed for the store
@@ -567,8 +567,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_plan_fits_together.py::test_the_store_page_uses_the_stores_of_its_targets
 - Test: tests/skills/test_plan_fits_together.py::test_every_forjia_command_in_the_docs_exists
 - Test: tests/skills/test_plan_fits_together.py::test_every_script_a_skill_names_exists
-- Test: tests/test_flow.py::test_a_folder_with_code_is_never_locked_by_a_prompt
-- Test: tests/test_flow.py::test_a_game_request_marks_the_folder
+- Test: tests/test_flow_sessions.py::test_a_folder_with_code_is_never_locked_by_a_prompt
+- Test: tests/test_flow_sessions.py::test_a_game_request_marks_the_folder
 - Not tested: whether the skills a task loads give a better game in a real run, and flags of skill scripts, which the tests do not read (D58)
 
 ## G50. No task makes its worker read more skill text than its budget, a skill's sources stay out of `SKILL.md`, and the tasks that make a plan are sent to its full workflow
@@ -632,16 +632,16 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 ## G56. Every model gets the same task, checks and report; only how closed its steps are follows its tier, and a model nobody knows works as before
 
-- Test: tests/skills/test_task_gate.py::test_the_guide_follows_the_tier_and_an_unknown_model_gets_the_standard_one
-- Test: tests/skills/test_task_gate.py::test_every_guide_gives_the_same_task_checks_and_report
-- Test: tests/skills/test_task_gate.py::test_a_brief_with_an_unknown_guidance_is_refused
+- Test: tests/skills/test_work_orders.py::test_the_guide_follows_the_tier_and_an_unknown_model_gets_the_standard_one
+- Test: tests/skills/test_work_orders.py::test_every_guide_gives_the_same_task_checks_and_report
+- Test: tests/skills/test_work_orders.py::test_a_brief_with_an_unknown_guidance_is_refused
 - Test: tests/test_flow.py::test_an_agent_stuck_on_the_same_problems_gets_only_the_first
 - Not tested: which guide gives each model the best game for its tokens (D67)
 
 ## G57. In a one-shot or phased run, the plan, the work order and the flow each name the subagent that does the work, in every host; a phase stop stays with the orchestrator
 
-- Test: tests/skills/test_task_gate.py::test_every_step_of_a_task_names_the_subagent_that_does_it
-- Test: tests/skills/test_task_gate.py::test_a_phase_stop_is_never_given_to_a_subagent
+- Test: tests/skills/test_work_orders.py::test_every_step_of_a_task_names_the_subagent_that_does_it
+- Test: tests/skills/test_work_orders.py::test_a_phase_stop_is_never_given_to_a_subagent
 - Test: tests/test_flow.py::test_a_run_is_told_to_give_each_stage_to_subagents
 - Not tested: how often a model obeys, in any host (D67)
 
@@ -665,7 +665,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_known_error_with_no_answer_or_shown_in_play_blocks
 - Test: tests/skills/test_release_checklist_delivery_gate.py::test_nothing_is_delivered_with_the_plan_undone
 - Test: tests/skills/test_task_gate.py::test_a_verdict_copied_from_another_task_is_refused
-- Test: tests/skills/test_game_orchestrator.py::test_a_small_request_gets_a_small_plan_that_finishes
+- Test: tests/skills/test_plan_contents.py::test_a_small_request_gets_a_small_plan_that_finishes
 - Test: tests/skills/test_game_soul_check_soul.py::test_a_reference_every_model_gives_needs_a_reason
 - Test: tests/skills/test_game_soul_check_soul.py::test_an_idea_of_another_game_of_the_person_is_refused
 - Test: tests/skills/test_game_soul_check_soul.py::test_a_choice_of_another_game_is_refused_unless_it_is_on_purpose
@@ -678,11 +678,11 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 - Test: tests/test_play.py::test_a_sequence_never_lets_go_of_a_control_it_keeps
 - Test: tests/test_play.py::test_a_sequence_is_a_list_of_known_controls_and_seconds
-- Test: tests/test_play.py::test_the_web_bot_sees_a_player_that_trembles
+- Test: tests/test_play_web.py::test_the_web_bot_sees_a_player_that_trembles
 - Test: tests/test_play.py::test_a_smooth_step_needs_the_frame_hook
 - Test: tests/test_play.py::test_the_bot_counts_the_frames_a_control_takes_to_answer
 - Test: tests/test_play.py::test_a_key_that_proves_no_control_measures_no_response
-- Test: tests/test_play.py::test_the_web_bot_finds_a_game_that_answers_late
+- Test: tests/test_play_web.py::test_the_web_bot_finds_a_game_that_answers_late
 - Test: tests/test_threejs.py::test_a_gamepad_press_is_seen_in_the_frame_that_reads_it
 - Test: tests/skills/test_plan_fits_together.py::test_every_plan_with_a_core_loop_measures_how_fast_it_answers
 - Test: tests/test_play_audio.py::test_the_web_probe_tells_music_from_beeps
@@ -724,8 +724,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 ## G64. A command never destroys or hides the person's work: a build empties only an earlier build, a copied skill whose scripts ran is still updated, and a second unattended run keeps the first one's logs
 
-- Test: tests/test_threejs.py::test_a_build_never_empties_a_folder_that_is_not_a_build
-- Test: tests/test_threejs.py::test_a_build_replaces_an_earlier_build_or_an_empty_folder
+- Test: tests/test_threejs_build.py::test_a_build_never_empties_a_folder_that_is_not_a_build
+- Test: tests/test_threejs_build.py::test_a_build_replaces_an_earlier_build_or_an_empty_folder
 - Test: tests/test_install.py::test_a_copy_whose_scripts_ran_is_still_refreshed
 - Test: tests/test_install.py::test_uninstall_refuses_an_agent_it_does_not_know
 - Test: tests/test_config_files.py::test_json_set_says_when_the_file_holds_something_else
@@ -736,17 +736,17 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 - Test: tests/test_play.py::test_only_the_newest_run_of_a_level_counts
 - Test: tests/test_lean.py::test_cache_run_runs_again_when_its_script_or_its_record_changes
-- Test: tests/test_flow.py::test_reading_the_evidence_is_allowed
-- Test: tests/test_flow.py::test_writing_the_evidence_is_refused_however_it_is_written
+- Test: tests/test_flow_guard.py::test_reading_the_evidence_is_allowed
+- Test: tests/test_flow_guard.py::test_writing_the_evidence_is_refused_however_it_is_written
 - Not tested: a program that hides its write behind its own code, since the guard reads the command and not what it runs (D72)
 
 ## G66. The plan's order holds: a task starts only when what it needs is finished and nobody else works on its files, and no task is added already done
 
 - Test: tests/skills/test_task_gate.py::test_a_task_cannot_start_before_what_it_needs
-- Test: tests/skills/test_task_gate.py::test_two_running_tasks_never_share_a_path
+- Test: tests/skills/test_task_requests.py::test_two_running_tasks_never_share_a_path
 - Test: tests/skills/test_task_gate.py::test_a_task_is_never_added_already_done
 - Test: tests/skills/test_task_gate.py::test_a_report_of_the_wrong_shape_is_a_problem_not_a_crash
-- Test: tests/skills/test_task_gate.py::test_a_new_folder_of_the_task_is_not_a_strangers_file
+- Test: tests/skills/test_task_requests.py::test_a_new_folder_of_the_task_is_not_a_strangers_file
 
 ## G67. A skill script that cannot read its file says so and exits 2, never 1 with a traceback
 
@@ -802,8 +802,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 ## G74. The flow and the task gate do not refuse or blame a running worker for what the plan gives it or another running worker
 
-- Test: tests/test_flow.py::test_the_setup_task_writes_its_project_files_during_the_design
-- Test: tests/skills/test_task_gate.py::test_the_files_of_a_running_task_and_the_installed_skills_are_no_strangers
+- Test: tests/test_flow_guard.py::test_the_setup_task_writes_its_project_files_during_the_design
+- Test: tests/skills/test_task_requests.py::test_the_files_of_a_running_task_and_the_installed_skills_are_no_strangers
 
 ## G75. game.yaml accepts every style family that has a profile, and no other
 
@@ -849,7 +849,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 ## G83. A visual review can be committed: it holds no path of the computer, and its sheets stay out of Git
 
-- Test: tests/test_play.py::test_a_visual_review_is_committed_without_paths_of_the_computer
+- Test: tests/test_visual_review.py::test_a_visual_review_is_committed_without_paths_of_the_computer
 - Test: tests/test_threejs.py::test_a_new_project_commits_its_plan_and_not_what_a_command_makes_again
 
 ## G84. A design is judged on what can exist before code, and each design file holds what the next one reads
@@ -865,7 +865,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 ## G85. A request of one task reaches the task that waits for it or is named as lost, and a fix round asks only for the fixes
 
 - Test: tests/skills/test_task_gate.py::test_a_request_reaches_the_notes_of_every_task_it_names
-- Test: tests/skills/test_task_gate.py::test_a_fix_round_loads_only_the_skills_its_fixes_need
+- Test: tests/skills/test_work_orders.py::test_a_fix_round_loads_only_the_skills_its_fixes_need
 
 ## G86. A route may start on a title screen, and its log is read by the fun gate without false problems
 
@@ -888,28 +888,28 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 ## G89. A three.js build keeps the game's code in one file, and a release build leaves out the bot's hooks or says that it still holds them
 
-- Test: tests/test_threejs.py::test_the_code_of_the_game_is_built_into_one_file
-- Test: tests/test_threejs.py::test_a_release_build_says_when_it_still_holds_the_bot
+- Test: tests/test_threejs_build.py::test_the_code_of_the_game_is_built_into_one_file
+- Test: tests/test_threejs_build.py::test_a_release_build_says_when_it_still_holds_the_bot
 - Not tested: a real Vite build with this grouping, checked by hand only (D74)
 
 ## G90. A task changes a file outside its own only with a recorded reason, and a change to finished work reaches the task that joins the game
 
-- Test: tests/skills/test_task_gate.py::test_a_granted_path_passes_the_report_and_its_reason_is_kept
-- Test: tests/skills/test_task_gate.py::test_a_grant_is_refused_without_reason_or_over_running_work
-- Test: tests/skills/test_task_gate.py::test_a_finished_task_is_never_granted_more
-- Test: tests/skills/test_task_gate.py::test_a_request_about_finished_work_goes_to_the_task_that_joins_the_game
-- Test: tests/skills/test_task_gate.py::test_the_integration_shows_every_finished_asset
+- Test: tests/skills/test_task_requests.py::test_a_granted_path_passes_the_report_and_its_reason_is_kept
+- Test: tests/skills/test_task_requests.py::test_a_grant_is_refused_without_reason_or_over_running_work
+- Test: tests/skills/test_task_requests.py::test_a_finished_task_is_never_granted_more
+- Test: tests/skills/test_task_requests.py::test_a_request_about_finished_work_goes_to_the_task_that_joins_the_game
+- Test: tests/skills/test_task_requests.py::test_the_integration_shows_every_finished_asset
 
 ## G91. What a worker cannot prove is left openly to the reviewer, who must prove it, and the guardian's first order carries no note of the worker
 
-- Test: tests/skills/test_task_gate.py::test_a_line_left_to_the_reviewer_is_accepted_only_when_the_reviewer_proves_it
+- Test: tests/skills/test_work_orders.py::test_a_line_left_to_the_reviewer_is_accepted_only_when_the_reviewer_proves_it
 - Test: tests/skills/test_task_gate.py::test_a_line_is_left_open_only_with_a_reason_and_never_a_command
-- Test: tests/skills/test_task_gate.py::test_the_first_order_of_the_guardian_carries_no_note_of_the_worker
+- Test: tests/skills/test_work_orders.py::test_the_first_order_of_the_guardian_carries_no_note_of_the_worker
 
 ## G92. Every line of the plan can pass when its task runs: a gate it names exists, a screen task proves its own screens, and small text is judged by the scope
 
-- Test: tests/skills/test_task_gate.py::test_every_review_gate_the_plan_asks_for_exists
-- Test: tests/skills/test_task_gate.py::test_a_screen_task_is_judged_on_its_own_screens_and_dialogue_before_the_wiring
+- Test: tests/skills/test_work_orders.py::test_every_review_gate_the_plan_asks_for_exists
+- Test: tests/skills/test_work_orders.py::test_a_screen_task_is_judged_on_its_own_screens_and_dialogue_before_the_wiring
 - Test: tests/skills/test_platform_profile_check_platform.py::test_a_task_proves_the_screens_it_owns_while_others_are_not_built
 - Test: tests/skills/test_ui_hud_design_check_hud.py::test_text_scaling_follows_the_scope
 
@@ -941,7 +941,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 - Test: tests/test_asset_gates.py::test_images_inside_the_runs_own_folder_are_judged_when_named
 - Test: tests/test_asset_gates.py::test_half_length_figures_are_told_apart_by_their_heads
-- Test: tests/test_play.py::test_a_portrait_capture_keeps_its_height_and_a_sheet_is_never_a_capture
+- Test: tests/test_visual_review.py::test_a_portrait_capture_keeps_its_height_and_a_sheet_is_never_a_capture
 
 ## G97. A small game gets a short plan that keeps every check, and only a blocker sends a task back
 
@@ -960,16 +960,16 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 ## G98. A web build holds the game and nothing else, and a build that cannot start says why
 
-- Test: tests/test_threejs.py::test_a_build_holds_only_the_scripts_a_scene_names
+- Test: tests/test_threejs_build.py::test_a_build_holds_only_the_scripts_a_scene_names
 - Test: tests/test_threejs.py::test_a_script_that_never_loads_is_named_in_the_log
-- Test: tests/test_threejs.py::test_the_tests_of_the_runs_own_folder_are_not_the_games
-- Test: tests/test_play.py::test_a_page_that_breaks_before_its_hooks_says_what_broke
+- Test: tests/test_threejs_build.py::test_the_tests_of_the_runs_own_folder_are_not_the_games
+- Test: tests/test_play_web.py::test_a_page_that_breaks_before_its_hooks_says_what_broke
 - Not tested: the real Vite bundle (D74)
 
 ## G99. A work order says how to report a removed file, a line only a judge can score and a path not granted yet, and a new picture starts from the last round's scores
 
-- Test: tests/skills/test_task_gate.py::test_the_order_says_how_to_report_what_is_not_plain_work
-- Test: tests/test_play.py::test_visual_review_measures_against_concept_and_keeps_verdicts
+- Test: tests/skills/test_work_orders.py::test_the_order_says_how_to_report_what_is_not_plain_work
+- Test: tests/test_visual_review.py::test_visual_review_measures_against_concept_and_keeps_verdicts
 
 ## G100. The craft checks do not fail or warn about what a game does right
 
@@ -989,16 +989,16 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 ## G101. The sound of a browser game can be recorded and measured as the player hears it, and a route with no build says how to make one
 
 - Test: tests/test_play_audio.py::test_a_recorded_web_run_leaves_the_sound_the_player_heard
-- Test: tests/test_play.py::test_a_web_route_without_a_build_says_how_to_make_one
+- Test: tests/test_play_web.py::test_a_web_route_without_a_build_says_how_to_make_one
 - Not tested: a capture of 30 minutes, and the sound inside Godot's video (D78)
 
 ## G102. The plan never loses finished work, and joining work starts while its parts are judged but is done only after them
 
 - Test: tests/skills/test_task_gate.py::test_work_finished_before_anyone_said_it_started_is_never_lost
-- Test: tests/skills/test_task_gate.py::test_a_task_starts_early_only_on_work_that_is_with_its_judges
-- Test: tests/skills/test_task_gate.py::test_an_early_task_is_done_only_after_what_it_was_built_on
-- Test: tests/skills/test_task_gate.py::test_nothing_starts_early_past_the_fun_gate_or_for_a_phase_stop
-- Test: tests/skills/test_task_gate.py::test_paths_the_notes_name_are_asked_for_before_the_work_not_after_it
+- Test: tests/skills/test_task_requests.py::test_a_task_starts_early_only_on_work_that_is_with_its_judges
+- Test: tests/skills/test_task_requests.py::test_an_early_task_is_done_only_after_what_it_was_built_on
+- Test: tests/skills/test_task_requests.py::test_nothing_starts_early_past_the_fun_gate_or_for_a_phase_stop
+- Test: tests/skills/test_work_orders.py::test_paths_the_notes_name_are_asked_for_before_the_work_not_after_it
 
 ## G103. What characters say is understood and correct before anybody judges its style: a reader who saw only the text as the player meets it answers for every line, at every scope
 
@@ -1010,20 +1010,20 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_cold_gate.py::test_the_judge_reads_what_was_understood_before_the_story
 - Test: tests/skills/test_cold_gate.py::test_the_only_judge_of_a_small_game_reads_it_after_its_blind_list
 - Test: tests/skills/test_cold_gate.py::test_a_game_whose_scenes_say_nothing_needs_no_reader
-- Test: tests/skills/test_narrative_review_narrative_review.py::test_the_page_of_the_cold_read_holds_only_what_the_player_meets
-- Test: tests/skills/test_narrative_review_narrative_review.py::test_a_scene_nobody_set_and_a_line_nobody_explained_are_not_exported
-- Test: tests/skills/test_narrative_review_narrative_review.py::test_an_answer_counts_only_when_it_is_whole_and_from_somebody_else
-- Test: tests/skills/test_narrative_review_narrative_review.py::test_what_the_reader_did_not_follow_goes_back_by_the_id_of_the_line
-- Test: tests/skills/test_narrative_review_narrative_review.py::test_changed_words_need_a_new_reader_and_the_same_words_do_not
-- Test: tests/skills/test_narrative_review_narrative_review.py::test_verdict_refuses_without_a_complete_cold_read
-- Test: tests/skills/test_narrative_review_narrative_review.py::test_verdict_needs_a_judge_who_compared_the_meaning
-- Test: tests/skills/test_narrative_review_narrative_review.py::test_sense_and_language_pass_only_at_three_whatever_the_floor
-- Test: tests/skills/test_narrative_review_narrative_review.py::test_no_measure_reads_the_words_of_one_language
-- Test: tests/skills/test_narrative_review_narrative_review.py::test_lines_nobody_would_say_go_back_when_they_are_many_and_are_told_when_few
-- Test: tests/skills/test_narrative_review_narrative_review.py::test_a_reason_to_talk_like_a_book_is_left_to_the_judge
-- Test: tests/skills/test_narrative_review_narrative_review.py::test_a_reply_may_wait_for_a_choice_of_an_earlier_scene
-- Test: tests/skills/test_narrative_review_narrative_review.py::test_one_scene_is_read_with_the_names_hidden
-- Test: tests/skills/test_narrative_review_narrative_review.py::test_no_name_is_hidden_before_two_people_were_heard
+- Test: tests/skills/test_cold_read.py::test_the_page_of_the_cold_read_holds_only_what_the_player_meets
+- Test: tests/skills/test_cold_read.py::test_a_scene_nobody_set_and_a_line_nobody_explained_are_not_exported
+- Test: tests/skills/test_cold_read.py::test_an_answer_counts_only_when_it_is_whole_and_from_somebody_else
+- Test: tests/skills/test_cold_read.py::test_what_the_reader_did_not_follow_goes_back_by_the_id_of_the_line
+- Test: tests/skills/test_cold_read.py::test_changed_words_need_a_new_reader_and_the_same_words_do_not
+- Test: tests/skills/test_cold_read.py::test_verdict_refuses_without_a_complete_cold_read
+- Test: tests/skills/test_cold_read.py::test_verdict_needs_a_judge_who_compared_the_meaning
+- Test: tests/skills/test_cold_read.py::test_sense_and_language_pass_only_at_three_whatever_the_floor
+- Test: tests/skills/test_cold_read.py::test_no_measure_reads_the_words_of_one_language
+- Test: tests/skills/test_cold_read.py::test_lines_nobody_would_say_go_back_when_they_are_many_and_are_told_when_few
+- Test: tests/skills/test_cold_read.py::test_a_reason_to_talk_like_a_book_is_left_to_the_judge
+- Test: tests/skills/test_cold_read.py::test_a_reply_may_wait_for_a_choice_of_an_earlier_scene
+- Test: tests/skills/test_cold_read.py::test_one_scene_is_read_with_the_names_hidden
+- Test: tests/skills/test_cold_read.py::test_no_name_is_hidden_before_two_people_were_heard
 - Test: tests/test_agents.py::test_the_cold_reader_is_told_nothing_of_the_run_and_can_open_little
 - Not tested: whether a reader finds every fault that a person would, in every language (D79)
 
@@ -1065,12 +1065,12 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_plan_join.py::test_the_parts_of_a_join_come_in_the_order_the_full_plan_needs
 - Test: tests/skills/test_plan_join.py::test_a_check_that_several_parts_share_says_that_it_is_about_all_of_them
 - Test: tests/skills/test_plan_join.py::test_a_part_that_may_change_every_scene_does_not_leave_the_task_without_paths
-- Test: tests/skills/test_task_gate.py::test_a_grant_is_refused_without_reason_or_over_running_work
-- Test: tests/skills/test_task_gate.py::test_a_request_never_opens_the_repository_or_the_evidence
-- Test: tests/skills/test_narrative_review_narrative_review.py::test_a_table_in_a_subfolder_is_read_and_one_with_another_header_is_named
+- Test: tests/skills/test_task_requests.py::test_a_grant_is_refused_without_reason_or_over_running_work
+- Test: tests/skills/test_task_requests.py::test_a_request_never_opens_the_repository_or_the_evidence
+- Test: tests/skills/test_cold_read.py::test_a_table_in_a_subfolder_is_read_and_one_with_another_header_is_named
 - Test: tests/test_play_touch.py::test_an_expected_error_never_hides_the_others
 - Test: tests/skills/test_find_the_fun_bot_mode.py::test_one_lucky_win_is_too_few_runs_and_not_a_strategy
-- Test: tests/test_threejs.py::test_a_broken_json_of_the_game_is_named_by_the_build
+- Test: tests/test_threejs_build.py::test_a_broken_json_of_the_game_is_named_by_the_build
 
 ## G108. The path of a first release names every step of its store, never loses the person's place, and takes no step of the person as done without a proof
 
@@ -1131,21 +1131,21 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 - Test: tests/skills/test_release_checklist_delivery_gate.py::test_nothing_is_delivered_with_the_plan_undone
 - Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_game_whose_fun_nobody_judged_is_blocked
-- Test: tests/skills/test_game_orchestrator.py::test_essential_tasks_are_replaced_never_cut
+- Test: tests/skills/test_plan_contents.py::test_essential_tasks_are_replaced_never_cut
 - Not tested: whether the reason given for another skipped task is a good one; the gate only shows it (D86)
 
 ## G113. In Claude Code and Codex a verdict is the answer a review subagent gave: one nobody gave is refused, one changed later blocks the delivery, and in any other program each verdict is marked as unproven
 
-- Test: tests/skills/test_task_gate.py::test_a_verdict_nobody_gave_is_refused_where_the_program_shows_the_judges
-- Test: tests/skills/test_task_gate.py::test_the_judges_own_answer_is_recorded_whatever_text_is_given
-- Test: tests/skills/test_task_gate.py::test_where_no_program_shows_the_judges_the_verdict_says_it_is_unproven
-- Test: tests/skills/test_task_gate.py::test_a_judge_whose_answer_could_not_be_read_leaves_the_verdict_unproven
-- Test: tests/skills/test_task_gate.py::test_a_verdict_changed_after_the_judge_gave_it_blocks_the_delivery
-- Test: tests/skills/test_task_gate.py::test_the_fun_scores_are_the_ones_the_judge_gave
-- Test: tests/test_flow.py::test_the_answer_of_a_judge_is_kept_as_it_gave_it
-- Test: tests/test_flow.py::test_an_answer_handed_back_by_tool_is_kept_too
-- Test: tests/test_flow.py::test_a_program_is_said_to_show_its_judges_only_when_it_does
-- Test: tests/test_flow.py::test_the_agent_cannot_write_a_judges_answer
+- Test: tests/skills/test_judge_answers.py::test_a_verdict_nobody_gave_is_refused_where_the_program_shows_the_judges
+- Test: tests/skills/test_judge_answers.py::test_the_judges_own_answer_is_recorded_whatever_text_is_given
+- Test: tests/skills/test_judge_answers.py::test_where_no_program_shows_the_judges_the_verdict_says_it_is_unproven
+- Test: tests/skills/test_judge_answers.py::test_a_judge_whose_answer_could_not_be_read_leaves_the_verdict_unproven
+- Test: tests/skills/test_judge_answers.py::test_a_verdict_changed_after_the_judge_gave_it_blocks_the_delivery
+- Test: tests/skills/test_judge_answers.py::test_the_fun_scores_are_the_ones_the_judge_gave
+- Test: tests/test_flow_sessions.py::test_the_answer_of_a_judge_is_kept_as_it_gave_it
+- Test: tests/test_flow_sessions.py::test_an_answer_handed_back_by_tool_is_kept_too
+- Test: tests/test_flow_sessions.py::test_a_program_is_said_to_show_its_judges_only_when_it_does
+- Test: tests/test_flow_sessions.py::test_the_agent_cannot_write_a_judges_answer
 - Not tested: a real Claude Code or Codex session, whether the judge got an impartial order, and the programs with no such hook (D85)
 
 ## G114. `forjia engine measure` never calls a game smooth without having drawn it on a graphics card, and keeps the frame limit on
@@ -1203,7 +1203,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_signature_rule_signature.py::test_only_the_person_gives_up_the_rule
 - Test: tests/skills/test_signature_rule_signature.py::test_the_plan_carries_the_rule
 - Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_rule_that_decorates_the_game_is_not_delivered
-- Test: tests/test_flow.py::test_a_searched_idea_needs_its_rule_before_code
+- Test: tests/test_flow_guard.py::test_a_searched_idea_needs_its_rule_before_code
 - Test: tests/skills/test_signature_rule_signature.py::test_captures_must_show_the_rule_to_a_stranger
 - Test: tests/skills/test_signature_rule_signature.py::test_the_judge_sees_the_captures_and_not_what_they_mean
 - Test: tests/skills/test_signature_rule_signature.py::test_a_rule_the_look_does_not_serve_needs_no_captures
@@ -1243,21 +1243,21 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_lean_reading.py::test_the_context_keeps_every_decision
 - Test: tests/test_lean_reading.py::test_a_long_log_is_read_whole_in_pages
 - Test: tests/test_lean_reading.py::test_a_program_gets_one_line_and_a_person_an_indented_answer
-- Test: tests/skills/test_task_gate.py::test_the_orchestrator_hands_out_a_command_and_never_the_text_of_an_order
-- Test: tests/skills/test_task_gate.py::test_the_guardian_reads_the_notes_without_opening_the_plan
-- Test: tests/skills/test_task_gate.py::test_the_rules_only_the_orchestrator_acts_on_stay_in_its_own_file
+- Test: tests/skills/test_judge_answers.py::test_the_orchestrator_hands_out_a_command_and_never_the_text_of_an_order
+- Test: tests/skills/test_work_orders.py::test_the_guardian_reads_the_notes_without_opening_the_plan
+- Test: tests/skills/test_work_orders.py::test_the_rules_only_the_orchestrator_acts_on_stay_in_its_own_file
 - Not tested: the tokens of a whole game before and after (D99)
 
 ## G121. Every player of the fun gate is played by ForjIA's own bot, which writes its log; the game only advises the next control
 
-- Test: tests/test_play.py::test_a_greedy_player_presses_what_the_game_advises
-- Test: tests/test_play.py::test_an_opening_and_a_planned_failure_come_before_the_greedy_play
-- Test: tests/test_play.py::test_advice_that_is_missing_or_unknown_is_an_error
-- Test: tests/test_play.py::test_a_planned_death_that_pays_is_played_to_the_end
-- Test: tests/test_play.py::test_a_planned_death_that_lands_later_is_still_the_plan
-- Test: tests/test_play.py::test_a_failure_nobody_planned_is_not_measured_as_one
+- Test: tests/test_play_policies.py::test_a_greedy_player_presses_what_the_game_advises
+- Test: tests/test_play_policies.py::test_an_opening_and_a_planned_failure_come_before_the_greedy_play
+- Test: tests/test_play_policies.py::test_advice_that_is_missing_or_unknown_is_an_error
+- Test: tests/test_play_policies.py::test_a_planned_death_that_pays_is_played_to_the_end
+- Test: tests/test_play_policies.py::test_a_planned_death_that_lands_later_is_still_the_plan
+- Test: tests/test_play_policies.py::test_a_failure_nobody_planned_is_not_measured_as_one
 - Test: tests/skills/test_find_the_fun_bot_mode.py::test_runs_that_broke_are_named_and_not_measured_as_losses
-- Test: tests/test_play.py::test_a_slip_is_never_the_advised_control
+- Test: tests/test_play_policies.py::test_a_slip_is_never_the_advised_control
 - Test: tests/test_play_batch.py::test_seeds_play_every_player_that_measures_fun
 - Not tested: that the advice is good, or reads only what the screen shows (D75)
 
@@ -1294,5 +1294,5 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 ## G125. A web game that does not use ForjIA's template is built like any other, and is told when it would only work at the root of a site
 
-- Test: tests/test_threejs.py::test_a_web_game_that_does_not_use_the_template_is_built_too
-- Test: tests/test_threejs.py::test_a_project_without_vite_is_told_so_and_not_to_install_it_again
+- Test: tests/test_threejs_build.py::test_a_web_game_that_does_not_use_the_template_is_built_too
+- Test: tests/test_threejs_build.py::test_a_project_without_vite_is_told_so_and_not_to_install_it_again

@@ -12,6 +12,13 @@ import pytest
 from forjia.cli import main
 from forjia.env import tools
 
+# their failed asserts show the values, as in a test file
+pytest.register_assert_rewrite("flow_games", "play_games", "threejs_games", "gate_runs",
+                               "plan_runs", "story_reviews")
+
+CODEX_CONFIG = 'model = "o3"\n\n[mcp_servers.other]\ncommand = "foo"\n'
+GEMINI_SETTINGS = {"theme": "Dark", "mcpServers": {"other": {"command": "bar"}}}
+
 
 @pytest.fixture(autouse=True)
 def isolated_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
@@ -40,6 +47,19 @@ def forjia(capsys: pytest.CaptureFixture):
         return code, json.loads(out)
 
     return run
+
+
+@pytest.fixture
+def agents_home(isolated_home: Path, tmp_path: Path) -> tuple[Path, Path]:
+    """Codex and Gemini CLI with settings of their own, and a source with two skills."""
+    (isolated_home / ".codex").mkdir()
+    (isolated_home / ".codex" / "config.toml").write_text(CODEX_CONFIG, encoding="utf-8")
+    (isolated_home / ".gemini").mkdir()
+    (isolated_home / ".gemini" / "settings.json").write_text(json.dumps(GEMINI_SETTINGS))
+    source = tmp_path / "src-skills"
+    write_skill(source, "alpha")
+    write_skill(source, "beta")
+    return isolated_home, source
 
 
 def write_skill(root: Path, name: str, description: str | None = None, body: str = "") -> Path:

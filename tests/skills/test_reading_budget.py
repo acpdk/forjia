@@ -7,7 +7,7 @@ import statistics
 import plan_build
 import plan_files
 import pytest
-from test_game_orchestrator import ROOT
+from plan_runs import ROOT
 from test_plan_fits_together import EVALS, TEMPLATE, tasks_of
 
 SKILLS = ROOT / "skills"

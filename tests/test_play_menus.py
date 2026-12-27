@@ -15,13 +15,13 @@ from forjia.env.tools import locate
 from forjia.envelope import BadInput
 from forjia.play import menu_design, menus
 from forjia.play import run as playing
-from test_play import _global_playwright
+from play_games import global_playwright
 
 FIXTURES = Path(__file__).parent / "fixtures"
 QA_CASES = Path(__file__).parents[1] / "skills" / "feature-qa" / "scripts" / "qa_cases.py"
 PLATFORM_CHECK = (Path(__file__).parents[1] / "skills" / "platform-profile" / "scripts"
                   / "check_platform.py")
-needs_browser = pytest.mark.skipif(_global_playwright() is None,
+needs_browser = pytest.mark.skipif(global_playwright() is None,
                                    reason="node and Playwright not installed")
 needs_godot = pytest.mark.skipif(locate("godot") is None,
                                  reason="Godot not found (set FORJIA_GODOT)")
@@ -51,9 +51,9 @@ def web(tmp_path, monkeypatch) -> Path:
     root = _project(tmp_path, monkeypatch, "web_menus")
     (root / "dist").mkdir()
     shutil.copy(FIXTURES / "web_menus" / "index.html", root / "dist" / "index.html")
-    if _global_playwright():
+    if global_playwright():
         (root / "node_modules").mkdir()
-        (root / "node_modules" / "playwright").symlink_to(_global_playwright())
+        (root / "node_modules" / "playwright").symlink_to(global_playwright())
     return root
 
 
