@@ -5,15 +5,15 @@ capture · measure · test · build · logs · raw commands
 
 Every operation runs at CLI level through `forjia engine <op> --engine threejs` (or with
 `engine.name: threejs` in `game.yaml`). There is no MCP level: the browser is the editor.
-Manual steps are only for installing Node and Chromium.
+Manual steps are only for installing Bun and Chromium.
 
 ## Access levels
 
 | Level | When | How |
 |---|---|---|
 | MCP | Not used | — |
-| CLI | Every operation | `forjia engine <op>`; it calls Node, Vite, Vitest and Playwright from the project |
-| Manual | Installing Node.js or Chromium | Numbered steps, then `forjia engine project.info` |
+| CLI | Every operation | `forjia engine <op>`; it calls Bun, Vite, Vitest and Playwright from the project |
+| Manual | Installing Bun or Chromium | Numbered steps, then `forjia engine project.info` |
 
 ## Operation table
 

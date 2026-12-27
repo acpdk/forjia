@@ -4,7 +4,7 @@
 
 | Tool | Why | How |
 |---|---|---|
-| Bun 1.3 or newer | installs the packages and runs Vite, Vitest and the browser driver | https://bun.sh/ or `forjia setup plan` |
+| Bun 1.4 or newer | installs the packages and runs Vite, Vitest and the browser driver | https://bun.sh/ or `forjia setup plan` |
 | Chromium for Playwright | `run` and `capture` | `bunx playwright install chromium` in the project, once per machine; not needed when `forjia setup plan` does not list it |
 
 Check: `forjia engine project.info` shows `installed: true`, then `forjia engine run` passes.

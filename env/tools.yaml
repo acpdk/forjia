@@ -399,13 +399,13 @@ tools:
       macos:
         brew: ["brew install oven-sh/bun/bun"]
       linux:
-        github: {repo: oven-sh/bun, asset: "^bun-linux-x64\\.zip$"}
+        github: {repo: oven-sh/bun, asset: {x64: "^bun-linux-x64\\.zip$", arm64: "^bun-linux-aarch64\\.zip$"}}
     plugins:
       - name: Chromium for Playwright
         source: https://playwright.dev/docs/browsers
         when: engine:threejs
         purpose: Headless browser that `forjia engine run` and `capture` open the game in.
-        commands: ["bunx playwright install chromium"]
+        commands: ["bun x playwright install chromium"]
       - name: glTF Transform
         source: https://gltf-transform.dev/cli
         when: engine:threejs

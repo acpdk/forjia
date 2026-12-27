@@ -134,7 +134,7 @@ bot run stands in for the person.
 | Tooling | Vite 8 dev server and build, Vitest 5 tests, Playwright 1.66 Chromium for run and capture | npm registry, 2026-12-18 |
 | Renderer | `WebGPURenderer` with its WebGL 2 fallback, antialias on, pixel ratio capped at 2; `data.backend` of `run` says which one drew | three.js source, `WebGPURenderer`; common practice |
 | When to use `WebGLRenderer` | The look needs GLSL (`ShaderMaterial`, `onBeforeCompile`) or `EffectComposer`, such as the ready kits in `art-style-profiles/assets/threejs/`: set `renderer: 'webgl'` in `src/main.js` | `threejs-scene-setup` |
-| Desktop, phones | Electron 45 with electron-builder 26, Capacitor 9 (needs Node.js 24) | npm registry, 2026-12-22 |
+| Desktop, phones | Electron 45 with electron-builder 26, Capacitor 9, run by Bun | npm registry, 2026-12-22 |
 | Units and axes | 1 unit = 1 m, +Y up, glTF 2.0 binary for models | glTF 2.0 specification; three.js uses +Y up |
 | Frame step | Variable delta capped at 0.1 s; `run` and `capture` use a fixed 1/60 s step | common practice |
 | Rules at a fixed step | Draw everything that moves between its last two steps (`last + (now - last) * owed / step`), never the last step as it is: one frame holds one step, the next three, and the player trembles. Prove it with a `smooth` step (`playthrough-bot`) | common practice; found by a player on a real screen |
@@ -196,7 +196,7 @@ bot run stands in for the person.
 
 - [contract](references/contract.md): read before editing a scene JSON or a script by hand,
   writing a test, or when a forjia command fails.
-- [project and setup](references/project-and-setup.md): read when installing Node and Chromium,
+- [project and setup](references/project-and-setup.md): read when installing Bun and Chromium,
   creating a project, setting up Git, or publishing the build.
 - [packaging](references/packaging.md): read before a desktop or phone build.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.

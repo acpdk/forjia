@@ -167,6 +167,9 @@ def test_script_add_attaches_and_keeps_last_good_file(game, forjia):
                             "export default function( {")
     assert code == 1
     assert (game / "src" / "scripts" / "spin.js").read_text() == good
+    code, _ = engine(forjia, game, "script.add", "--name", "tag", "--code",
+                     "export default () => <a/>;")
+    assert code == 1, "JSX is not JavaScript"
     code, _ = engine(forjia, game, "script.add", "--name", "broken", "--code", "let x = ;")
     assert code == 1
     assert not (game / "src" / "scripts" / "broken.js").exists()

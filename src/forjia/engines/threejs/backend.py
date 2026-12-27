@@ -1,4 +1,4 @@
-"""three.js backend: a Vite project whose scenes are JSON data, driven by Node and Playwright.
+"""three.js backend: a Vite project whose scenes are JSON data, driven by Bun and Playwright.
 
 The project's runtime (template/src/forjia/runtime.js) builds each scene from
 src/scenes/NAME.json, so scene.create, scene.add and input.map are plain file edits that the
@@ -19,8 +19,10 @@ from statistics import median
 from forjia.engines.base import EngineBackend, log_issues
 from forjia.engines.threejs import packaging
 from forjia.env.browser import downloaded_chromium
+from forjia.env.known_tools import BUN_HINT
+from forjia.env.tools import require_bun
 from forjia.envelope import BadInput, Envelope, ToolMissing, checked, failed, ok
-from forjia.proc import run, which
+from forjia.proc import run
 from forjia.setup.repo_files import compose, templates
 
 HERE = Path(__file__).resolve().parent
@@ -66,10 +68,13 @@ CODE_RE = re.compile(r"^(Key[A-Z]|Digit[0-9]|Arrow(Left|Right|Up|Down)|F\d{1,2}|
                      r"(Shift|Control|Alt|Meta)(Left|Right)|Space|Enter|Escape|Tab|Backspace)$")
 
 
+BUN_THEN = ", then `bun install` in the project"
+
+
 class ThreejsBackend(EngineBackend):
     name = "threejs"
     tool = "bun"
-    install_hint = "https://bun.sh/ (1.3 or newer), then `bun install` in the project"
+    install_hint = BUN_HINT + BUN_THEN
 
     # ------------------------------------------------------------------ project
 
@@ -81,9 +86,7 @@ class ThreejsBackend(EngineBackend):
         if p.get("dry_run"):
             return ok(f"Would create a three.js {three} project (Vite) in {target} and run "
                       "bun install.", {"project": str(target), "three": three})
-        bun = which("bun")
-        if not bun:
-            raise ToolMissing("bun", self.install_hint, "create a three.js project")
+        bun = self._bun("create a three.js project")
         write_template(target, p.get("name") or target.name, three, p.get("template") or "3d")
         self.project = target
         result = run([bun, "install"], timeout=INSTALL_TIMEOUT_S, cwd=target)
@@ -189,13 +192,12 @@ class ThreejsBackend(EngineBackend):
         scene_path = self._scene_path(project, p["scene"]) if p.get("scene") else None
         if p.get("dry_run"):
             return ok(f"Would write {rel} and check its syntax.")
-        bun = which("bun")
-        if not bun:
-            raise ToolMissing("bun", self.install_hint, "check a script")
+        bun = self._bun("check a script")
         previous = target.read_text(encoding="utf-8") if target.is_file() else None
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(code, encoding="utf-8")
-        result = run([bun, "build", "--no-bundle", str(target)], timeout=60, cwd=project)
+        result = run([bun, "build", "--no-bundle", "--loader", ".js:js", str(target)],
+                     timeout=60, cwd=project)
         problems = _error_lines(result.output) if not result.ok else []
         if "export default" not in code:
             problems.append("the module has no `export default function (node, game)`")
@@ -389,9 +391,7 @@ class ThreejsBackend(EngineBackend):
         if p.get("dry_run"):
             return ok(f"Would build the web game and wrap it for {platform} with "
                       f"{packaging.wrapper(platform)}.", {"platform": platform})
-        bun = which("bun")
-        if not bun:
-            raise ToolMissing("bun", self.install_hint, f"build for {platform}")
+        bun = self._bun(f"build for {platform}")
         built = self._vite_build(project / "dist", "build", release=_is_release(p))
         if not built.ok:
             return built
@@ -429,8 +429,8 @@ class ThreejsBackend(EngineBackend):
         path.write_text(text, encoding="utf-8", errors="replace")
         return str(path)
 
-    def _bun(self) -> str:
-        return self.require_binary("run Bun")
+    def _bun(self, purpose: str = "run the project's tools") -> str:
+        return require_bun(purpose, BUN_THEN)
 
     def _scene_path(self, project: Path, scene: str | None) -> Path:
         path = _named_file(project, scene or "main", "scenes", ".json", "--scene")
@@ -515,7 +515,7 @@ class ThreejsBackend(EngineBackend):
             raise ToolMissing("playwright", "Run `bun install` in the project (it is a dev "
                               "dependency).", f"{mode} the game in a browser")
         if payload.get("missing") == "chromium":
-            raise ToolMissing("Chromium for Playwright", "Run `bunx playwright install chromium` "
+            raise ToolMissing("Chromium for Playwright", "Run `bun x playwright install chromium` "
                               "in the project, or set FORJIA_CHROMIUM to a Chrome binary.",
                               f"{mode} the game in a browser")
         problems = list(payload.get("problems") or [])
@@ -573,8 +573,8 @@ def write_template(target: Path, name: str, three: str, kind: str = "3d") -> Non
         out.write_text(text.replace("{{TITLE}}", name), encoding="utf-8")
     package = {"name": _package_name(name), "private": True, "version": "0.1.0",
                "type": "module",
-               "scripts": {"dev": "bunx --bun vite", "build": "bunx --bun vite build",
-                           "preview": "bunx --bun vite preview", "test": "bunx --bun vitest run"},
+               "scripts": {"dev": "bun x --bun vite", "build": "bun x --bun vite build",
+                           "preview": "bun x --bun vite preview", "test": "bun x --bun vitest run"},
                "dependencies": {"three": f"~{three}"}, "devDependencies": DEV_PACKAGES}
     write_json(target / "package.json", package)
     main_scene = target / "src" / "scenes" / "main.json"

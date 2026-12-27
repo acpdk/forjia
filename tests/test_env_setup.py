@@ -37,6 +37,8 @@ def test_tools_yaml_is_consistent():
                     assert len(source["sha256"]) == 64, name
             if isinstance(options, dict) and "github" in options:
                 assert {"repo", "asset"} <= set(options["github"]), name
+                assets = options["github"]["asset"]
+                assert isinstance(assets, str) or set(assets) <= {"x64", "arm64"}, name
         for plugin in entry.get("plugins", []):
             assert {"name", "source", "when", "purpose"} <= set(plugin), (name, plugin)
             assert ("action" in plugin) != ("commands" in plugin), (name, plugin)
@@ -95,7 +97,7 @@ def test_the_plan_lists_nothing_already_done_or_not_needed(tmp_path, forjia, mon
     monkeypatch.setenv("PLAYWRIGHT_BROWSERS_PATH", str(tmp_path / "browsers"))
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(tmp_path / "gitconfig"))
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
-    chromium, lfs, gltf = ("bunx playwright install chromium", "git lfs install",
+    chromium, lfs, gltf = ("bun x playwright install chromium", "git lfs install",
                            "bun add -d @gltf-transform/cli@4")
     flat, solid = (f"engine: {{name: threejs}}\ngame: {{dims: {d}}}\n" for d in ("2d", "3d"))
     assert {chromium, lfs, gltf} <= set(plan_of(tmp_path, monkeypatch, forjia, solid))

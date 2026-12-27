@@ -25,12 +25,13 @@ KEEP_AUTHORED = ["--flatten", "false", "--join", "false", "--simplify", "false",
 
 
 def gltf_transform(project: Path) -> list[str] | None:
-    """The project's own glTF Transform (bun add -d) run by Bun, else one on PATH."""
-    bun = shutil.which("bun")
+    """The project's own glTF Transform run by Bun, or by Node where there is no Bun, else one
+    on PATH."""
+    runtime = locate("bun") or shutil.which("node")
     for folder in (project, *project.parents):
         local = folder / "node_modules" / "@gltf-transform" / "cli" / "bin" / "cli.js"
-        if bun and local.is_file():
-            return [bun, str(local)]
+        if runtime and local.is_file():
+            return [runtime, str(local)]
     found = shutil.which("gltf-transform")
     return [found] if found else None
 
