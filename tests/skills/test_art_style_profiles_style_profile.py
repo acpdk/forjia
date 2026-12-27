@@ -145,6 +145,12 @@ def test_the_threejs_pipeline_starts_light_and_frees_its_memory():
     assert "disposeNodes(display)" in end and "pipeline.dispose()" in end
 
 
+def test_the_threejs_pipeline_takes_a_sky_before_the_anti_aliasing():
+    code = (ROOT / "skills/threejs-tsl/assets/realistic-pipeline.js").read_text(encoding="utf-8")
+    assert "air = null" in code  # a game without it gets the same frame as before
+    assert code.index("if (air) lit = air(") < code.index("const stable = traa(")
+
+
 def test_realistic_in_threejs_is_the_same_goal_with_a_recipe(tmp_path):
     path = tmp_path / "brief.json"
     path.write_text(json.dumps({"dims": "3d", "style_family": "realistic",

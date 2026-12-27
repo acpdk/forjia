@@ -36,7 +36,8 @@ The pipeline adds light transport, not detail. The same alley looked real only a
    build it again; a resize is followed by the passes.
 5. For lenses, depth of field and motion blur pass `lens` (the
    `cinematography` skill's `assets/threejs-cine-camera.js`).
-6. Keep `renderer.toneMapping` out of it: the pipeline applies ACES once.
+6. For a real sky, sunsets and haze over distance pass `air` ([open sky](open-sky.md)).
+7. Keep `renderer.toneMapping` out of it: the pipeline applies ACES once.
 
 ## Tuning
 
