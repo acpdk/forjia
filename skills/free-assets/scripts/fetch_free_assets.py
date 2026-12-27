@@ -15,6 +15,9 @@ Sources (all CC0 unless noted):
              licence per collection, only CC0 collections are offered)
   kaykit     low-poly GLB and glTF models, some rigged with clips; ids from the bundled index,
              files from the author's GitHub repositories (no key)
+  mesh2motion  animation clips for its own skeletons (human, fox, horse, bird, dragon, kaiju,
+             snake, spider, shark), one small GLB each (no key); put them on the game's character
+             with retarget_clips.py (blender-rigging-anim)
   opengameart  music, sound effects, 2D art, 3D art and textures uploaded as CC0, from the
              zuujis-cc0 copies on GitHub (no key; --type is required to search)
 
@@ -51,6 +54,7 @@ FREESOUND = "https://freesound.org/apiv2"
 REGISTRY = "https://raw.githubusercontent.com/ToxSam/open-source-3d-assets/main/data"
 KAYKIT = "https://raw.githubusercontent.com/KayKit-Game-Assets"
 KAYKIT_INDEX = Path(__file__).resolve().parents[1] / "assets" / "kaykit-index.json"
+MESH2MOTION = "https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/main/static/assets"
 MIRROR = "https://raw.githubusercontent.com/zuujis-cc0"
 MIRROR_TOPICS = {"music": "music", "sound": "sounds", "sprites": "art-2d", "models": "art-3d",
                  "textures": "game-textures"}
@@ -64,10 +68,12 @@ LEDGER_FIELDS = ("id", "name", "type", "owner_tool", "state", "milestone", "budg
 TYPES = {"polyhaven": {"textures", "hdris", "models"},
          "ambientcg": {"material", "hdri", "3d-model", "decal", "terrain", "plain-image"},
          "freesound": {"sound"}, "registry": {"models"}, "kaykit": {"models"},
+         "mesh2motion": {"animations"},
          "opengameart": set(MIRROR_TOPICS)}
 LEDGER_TYPE = {"textures": "texture", "hdris": "texture", "models": "mesh", "material": "texture",
                "hdri": "texture", "3d-model": "mesh", "decal": "texture", "terrain": "texture",
-               "plain-image": "texture", "sound": "sfx", "music": "music", "sprites": "sprite"}
+               "plain-image": "texture", "sound": "sfx", "music": "music", "sprites": "sprite",
+               "animations": "animation"}
 
 
 class Problem(Exception):
@@ -303,6 +309,37 @@ def kaykit_files(asset_id: str, res: str, fmt: str, opener) -> tuple[dict, list[
     return meta, wanted
 
 
+# ---------------------------------------------------------------- Mesh2Motion
+
+
+def mesh2motion_clips(opener) -> dict[str, tuple[str, dict]]:
+    """{'human/walk': (rig, clip)}. The models of the same list are left out: some are CC-BY."""
+    rigs = get_json(f"{MESH2MOTION}/manifest.json", opener)["rigs"]
+    return {f"{rig}/{PurePosixPath(clip['file']).stem}": (rig, clip)
+            for rig, entry in rigs.items() for clip in entry["animations"]}
+
+
+def mesh2motion_search(query: str, kind: str | None, limit: int, opener) -> list[dict]:
+    words = [w.lower() for w in query.split()]
+    return [{"id": asset, "name": clip["name"], "type": "animations", "licence": "CC0-1.0",
+             "authors": ["Mesh2Motion"], "skeleton": rig, "seconds": clip.get("duration"),
+             "loop": clip.get("loop"), "root_motion": clip.get("root_motion")}
+            for asset, (rig, clip) in mesh2motion_clips(opener).items()
+            if all(w in " ".join([asset, clip["name"], *clip.get("tags", [])]).lower()
+                   for w in words)][:limit]
+
+
+def mesh2motion_files(asset_id: str, res: str, fmt: str, opener) -> tuple[dict, list[tuple]]:
+    found = mesh2motion_clips(opener).get(asset_id)
+    if not found:
+        raise Problem(f"mesh2motion {asset_id}: no such clip; run search first")
+    file = found[1]["file"]
+    meta = {"name": f"{found[1]['name']} ({found[0]})", "licence": "CC0-1.0",
+            "author": "Mesh2Motion", "url": "https://github.com/Mesh2Motion/mesh2motion-app",
+            "type": "animations"}
+    return meta, [(f"{MESH2MOTION}/{quote(file)}", PurePosixPath(file).name)]
+
+
 # ---------------------------------------------------------------- OpenGameArt (GitHub copies)
 
 
@@ -370,10 +407,12 @@ def opengameart_files(asset_id: str, res: str, fmt: str, opener) -> tuple[dict, 
 
 SEARCH = {"polyhaven": polyhaven_search, "ambientcg": ambientcg_search,
           "freesound": freesound_search, "registry": registry_search,
-          "kaykit": kaykit_search, "opengameart": opengameart_search}
+          "kaykit": kaykit_search, "mesh2motion": mesh2motion_search,
+          "opengameart": opengameart_search}
 FILES = {"polyhaven": polyhaven_files, "ambientcg": ambientcg_files,
          "freesound": freesound_files, "registry": registry_files,
-         "kaykit": kaykit_files, "opengameart": opengameart_files}
+         "kaykit": kaykit_files, "mesh2motion": mesh2motion_files,
+         "opengameart": opengameart_files}
 
 
 def append_ledger(ledger: Path, source: str, asset_id: str, meta: dict, saved: list[str]) -> str:

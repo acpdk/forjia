@@ -3,7 +3,7 @@ name: free-assets
 description: >
   Finds, downloads and records free game assets with clear licences, CC0 first, before anything
   is made from scratch: textures, materials and HDRIs from Poly Haven and ambientCG, GLB models
-  from KayKit and the Open Source 3D Assets registry, CC0 music, sounds and sprites from
+  from KayKit and the Open Source 3D Assets registry, CC0 animation clips, music, sounds and sprites from
   OpenGameArt, sounds from Freesound, CC0 packs (Kenney, Quaternius), each logged in the asset
   ledger with author and URL. Use when the user or a run asks for "free assets", textures, a
   skybox, models, sounds, music, "placeholder art" or CC0 packs. Not for making original art (use
@@ -62,8 +62,9 @@ judged by the soul guardian and a fresh reviewer from captures, not by the perso
    textures`, `... search ambientcg "rock" --type material`, `... search freesound "door
    creak"` (needs `FREESOUND_API_KEY`, a free key), `... search registry "bench"` (CC0 GLB
    models, no key), `... search kaykit "<thing>"` (low poly), `... search
+   mesh2motion "<move>"` (clips, for `blender-rigging-anim` step 7), `... search
    opengameart "<thing>" --type music` (or `sound`, `sprites`, `models`, `textures`). Packs with
-   no API (Kenney, Quaternius, Mesh2Motion animations, game-icons.net) are listed in [sources](references/sources.md) with their direct downloads.
+   no API (Kenney, Quaternius, game-icons.net) are in [sources](references/sources.md) with their direct downloads.
 3. **Pick by style.** Prefer assets whose palette and detail match the art direction; reject
    photo-real textures in a stylised game. Take each asset family (props, textures, UI, effects)
    from one pack or author, so mixed sources never look like a collage, and a sound only when

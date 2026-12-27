@@ -1213,3 +1213,16 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_art_2d_generated.py::test_a_transparent_picture_and_the_colours_of_the_game
 - Test: tests/skills/test_skill_art_2d_generated.py::test_a_smooth_picture_is_not_taken_for_pixel_art
 - Not tested: pictures of many generators (D96)
+
+## G119. A clip moves to the game's own character with each limb where the source has it, whatever the bones are called, and a loop or an export that breaks it is found
+
+- Test: tests/skills/test_blender_rigging_anim.py::test_a_bone_name_gives_its_part_and_side
+- Test: tests/skills/test_blender_rigging_anim.py::test_skeletons_with_other_names_and_spines_are_paired_by_body_part
+- Test: tests/skills/test_blender_rigging_anim.py::test_an_animal_is_not_taken_for_a_person
+- Test: tests/skills/test_blender_rigging_anim.py::test_a_clip_is_found_under_the_name_an_exporter_gives_it
+- Test: tests/skills/test_blender_rigging_anim.py::test_real_blender_moves_a_walk_to_another_body_and_checks_it
+- Test: tests/skills/test_blender_rigging_anim.py::test_a_bad_cut_is_refused
+- Test: tests/skills/test_blender_rigging_anim.py::test_real_blender_cuts_a_loop_out_of_a_long_take
+- Test: tests/skills/test_skill_free_assets.py::test_mesh2motion_offers_its_clips_and_never_its_models
+- Not tested: hands and feet that touch something (D97)
+- Not tested: a motion made by the real Kimodo (D98)
