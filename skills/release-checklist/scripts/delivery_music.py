@@ -52,7 +52,7 @@ def screen_problems(data: dict, root: Path) -> list[str]:
     return problems
 
 
-def heard_problems(data: dict, measured: list[dict], audio) -> list[str]:
+def heard_problems(data: dict, measured: list[dict], start_within_s: float) -> list[str]:
     """Each music state sounded for at least half of the time the bot spent on it."""
     problems = []
     for state in data["states"]:
@@ -65,10 +65,10 @@ def heard_problems(data: dict, measured: list[dict], audio) -> list[str]:
                 if name in names or (state.get("kind") == "title" and name == "title"):
                     seen += float(row.get("seen_s") or 0)
                     heard += float(row.get("audible_s") or 0)
-        if seen < audio.START_WITHIN_S:
+        if seen < start_within_s:
             problems.append(f"state {state['state']} was on screen for {seen:.1f} s in the "
                             f"measured bot runs: hold the bot on it for at least "
-                            f"{audio.START_WITHIN_S:.0f} s (a hold or wait step, in a route with "
+                            f"{start_within_s:.0f} s (a hold or wait step, in a route with "
                             '"sound": true) so its music is heard')
         elif heard < MIN_HEARD_SHARE * seen:
             problems.append(f"state {state['state']}: the bridge heard sound for {heard:.1f} of "
@@ -113,7 +113,7 @@ def music_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], 
     measured = [r for r in played if isinstance(r.get("audio_out"), dict)
                 and r["audio_out"].get("measured") is True]
     longest = max((float(r["audio_out"].get("longest_s") or 0) for r in measured), default=0.0)
-    need = audio.MIN_MUSIC_S
+    need = sibling("audio-to-engine", "sound_files").MIN_MUSIC_S
     engines = {str(r.get("engine")) for r in played if r.get("engine")}
     if measured and longest < need:
         problems.append(f"the bridge heard sound for at most {longest:.1f} s in a row in any "
@@ -127,5 +127,6 @@ def music_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], 
                         "game with `forjia play run` (its bridge measures the audio output of the "
                         'route whose level is "game" and of any route with "sound": true)')
     if measured:
-        problems += heard_problems(data, measured, audio)
+        problems += heard_problems(
+            data, measured, sibling("audio-to-engine", "sound_runs").START_WITHIN_S)
     return problems, warnings, {"measured_runs": len(measured), "longest_audible_s": longest}

@@ -9,25 +9,26 @@ what no player can. Python 3.10+, standard library only.
 
 from __future__ import annotations
 
-import csv
-import hashlib
 import json
 import re
-from collections import Counter
 from pathlib import Path
 
+from cold_answer import aloud, answer_problems, correction, notes, open_items, voices
+from cold_text import (
+    SCREEN_TEXT,
+    InputError,
+    fingerprint,
+    in_play,
+    kind_of,
+    speaker_of,
+    tables_of,
+    unnamed_lines,
+    unnamed_scene,
+)
+
 EXPORT, STATE, COMPARISON = "cold-read.md", "cold-read.json", "comparison.md"
-SCENES = "scenes.csv"  # beside each line table: scene, order, on_screen, known, purpose
-SCREEN_TEXT = "T"  # the label of the text no one speaks: prompts, objectives, menus
-MAX_ON_SCREEN = 160  # one neutral sentence; a longer one explains the scene (common practice)
-MAX_BYTES = 50_000_000
-STIFF_SHARE = 0.1  # more lines than this that nobody would say go back; common practice
 VOICES_SHARE = 0.75  # with the names hidden, lines given to who says them; common practice
 HIDDEN = "[hidden]"  # the speaker of a line whose name the page hides
-BLANK_ANSWER = {"says": "", "refers_to": "", "follows": True, "correction": "", "aloud": ""}
-UNCLEAR = re.compile(r"\W*unclear\b", re.IGNORECASE)
-PLACEHOLDER = re.compile(r"^<[^<>]+>$")
-
 INSTRUCTIONS = """# Cold read
 
 You are a player who knows nothing about this game. This page is all you read: open no file, brief,
@@ -73,203 +74,6 @@ every number of the page in it, and nothing else:
 """
 
 
-class InputError(Exception):
-    pass
-
-
-def read_table(path: Path, needed: tuple[str, ...] = ("id", "text")) -> list[dict]:
-    if not path.is_file():
-        raise InputError(f"file not found: {path}")
-    if path.stat().st_size > MAX_BYTES:
-        raise InputError(f"{path}: larger than 50 MB")
-    try:
-        with path.open(encoding="utf-8-sig", newline="") as handle:
-            reader = csv.DictReader(handle)
-            if not set(needed) <= set(reader.fieldnames or []):
-                raise InputError(f"{path}: needs at least the columns {' and '.join(needed)}")
-            rows = []
-            for row in reader:
-                row = {k: (v or "").strip() for k, v in row.items()
-                       if isinstance(k, str) and isinstance(v, str | None)}
-                rows.append({**dict.fromkeys(needed, ""), **row})
-            return rows
-    except UnicodeDecodeError as exc:
-        raise InputError(f"{path}: not UTF-8 text") from exc
-
-
-def tables_of(names: list[str]) -> tuple[list[Path], list[str]]:
-    """The tables named, with every table of a named folder and its subfolders, and the folders that
-    do not exist yet: a story scene may be written after the conversations. A missing .csv is an
-    error, and so is one in a folder that is no line table: its lines would reach no reader."""
-    found, absent, strange = [], [], []
-    for name in names:
-        path = Path(name)
-        if path.is_dir():
-            inside = [p for p in sorted(path.rglob("*")) if p.is_file()
-                      and p.suffix.lower() == ".csv" and p.name != SCENES]
-            strange += [p.as_posix() for p in inside if not {"id", "text"} <= set(_header(p))]
-            found += inside
-        elif path.suffix.lower() == ".csv":
-            found.append(path)
-        else:
-            absent.append(name)
-    if strange:
-        raise InputError(f"no columns id and text in {', '.join(strange)}: give a line table its "
-                         "header, or keep what no player reads in another folder")
-    if not found:
-        raise InputError(f"no table with the columns id and text in: {', '.join(names)}")
-    return list(dict.fromkeys(found)), absent
-
-
-def _header(path: Path) -> list[str]:
-    try:
-        with path.open(encoding="utf-8-sig", newline="") as handle:
-            return next(csv.reader(handle), [])
-    except UnicodeDecodeError as exc:
-        raise InputError(f"{path}: not UTF-8 text") from exc
-
-
-def _order(row: dict) -> float | None:
-    try:
-        return float(row.get("order", ""))
-    except ValueError:
-        return None
-
-
-def scene_rows(tables: list[Path]) -> tuple[list[dict], list[str]]:
-    """Every scene in order of play: by `order` when the tables give one, else as written."""
-    rows, problems = [], []
-    for folder in dict.fromkeys(t.parent for t in tables):
-        if (folder / SCENES).is_file():
-            rows += read_table(folder / SCENES, ("scene",))
-    names = [r["scene"] for r in rows]
-    problems += [f"scene {n}: two rows in {SCENES}" for n in sorted({n for n in names
-                                                                    if names.count(n) > 1})]
-    given = [_order(r) for r in rows]
-    if any(o is not None for o in given):
-        problems += [f"scene {r['scene']}: give its 'order' in play as a number, like the others"
-                     for r, o in zip(rows, given) if o is None]
-        rows = [r for _, r in sorted(zip(given, rows), key=lambda p: (p[0] is None, p[0] or 0))]
-    return rows, problems
-
-
-def in_play(tables: list[Path]) -> tuple[list[dict], list[str]]:
-    """The scenes in order of play, each with its lines and their labels, and what the writer left
-    out. The last one holds the text no one speaks. A line belongs to the scene whose name is the
-    longest start of its id."""
-    scenes, problems = scene_rows(tables)
-    by_name = {s["scene"]: {**s, "lines": []} for s in scenes}
-    loose = {"scene": "", "on_screen": "", "lines": []}
-    lost: dict[str, str] = {}
-    for table in tables:
-        for row in read_table(table):
-            if not row["text"]:
-                continue
-            if not row.get("speaker"):
-                loose["lines"].append(row)
-                continue
-            parts = row["id"].split(".")
-            name = next((n for n in (".".join(parts[:k]) for k in range(len(parts), 0, -1))
-                         if n in by_name), None)
-            if name is None:
-                lost.setdefault(row["id"].rsplit(".", 1)[0], row["id"])
-            else:
-                by_name[name]["lines"].append(row)
-    problems += [f"scene {name}: no row in {SCENES} (first line {first}): write its on_screen, "
-                 "known and purpose" for name, first in lost.items()]
-    ordered = [s for s in by_name.values() if s["lines"]]
-    for number, scene in enumerate(ordered, 1):
-        scene["label"] = str(number)
-        problems += _scene_problems(scene)
-    problems += _reply_problems(ordered)
-    ordered += [{**loose, "label": SCREEN_TEXT}] if loose["lines"] else []
-    for scene in ordered:
-        for number, row in enumerate(scene["lines"], 1):
-            row["label"] = f"{scene['label']}.{number}"
-    return ordered, problems
-
-
-def _scene_problems(scene: dict) -> list[str]:
-    where, found = f"scene {scene['scene']}", []
-    for key, what in (("on_screen", "who is there and what just happened in play"),
-                      ("known", "what the player already knows that its lines use"),
-                      ("purpose", "what happens in it, in one plain sentence")):
-        said = scene.get(key, "")
-        if not said or PLACEHOLDER.match(said):
-            found.append(f"{where}: no '{key}' in {SCENES}: {what}")
-    if len(scene.get("on_screen", "")) > MAX_ON_SCREEN:
-        found.append(f"{where}: on_screen is over {MAX_ON_SCREEN} characters: say who is there and "
-                     "what just happened, never what the lines mean")
-    for row in scene["lines"]:
-        meaning = row.get("meaning", "")
-        if not meaning or PLACEHOLDER.match(meaning):
-            found.append(f"{row['id']}: no 'meaning': what the player must understand, plainly")
-        elif _plain(meaning) == _plain(row["text"]) and len(meaning.split()) > 3:
-            found.append(f"{row['id']}: 'meaning' repeats the line: say it in plain words")
-    return found
-
-
-def _reply_problems(scenes: list[dict]) -> list[str]:
-    """`after` names a line of the same scene, or a choice the player has met in an earlier one."""
-    found, met = [], set()
-    for scene in scenes:
-        here = {row["id"] for row in scene["lines"]}
-        found += [f"{row['id']}: 'after' names {row['after']}, no line of its scene and no choice "
-                  "of an earlier one" for row in scene["lines"]
-                  if row.get("after") and row["after"] not in here | met]
-        met |= {row["id"] for row in scene["lines"] if _kind(row) == "choice"}
-    return found
-
-
-def _talk(scene: dict) -> list[dict]:
-    return [r for r in scene["lines"] if _kind(r) not in ("choice", "bark")]
-
-
-def unnamed_scene(scenes: list[dict]) -> str:
-    """The label of the scene to read with its names hidden: the last one where two people already
-    heard under their names say two lines or more each. Empty when there is none."""
-    heard, found = set(), ""
-    for scene in scenes:
-        if scene["label"] == SCREEN_TEXT:
-            continue
-        counts = Counter(_speaker(r) for r in _talk(scene))
-        if sum(n > 1 for who, n in counts.items() if who in heard) > 1:
-            found = scene["label"]
-        heard |= set(counts)
-    return found
-
-
-def unnamed_lines(scenes: list[dict], label: str) -> list[dict]:
-    """Its lines with a hidden name. Somebody who speaks there for the first time keeps the name."""
-    heard: set[str] = set()
-    for scene in scenes:
-        if scene["label"] == label:
-            return [r for r in _talk(scene) if _speaker(r) in heard]
-        heard |= {_speaker(r) for r in _talk(scene)}
-    return []
-
-
-def _plain(text: str) -> str:
-    return " ".join(re.findall(r"\w+", text.casefold()))
-
-
-def fingerprint(scenes: list[dict]) -> str:
-    """Of what the reader sees, so an answer never passes to other words."""
-    seen = [[s["on_screen"], [[_speaker(r), _kind(r), r["text"], r.get("after", "")]
-                              for r in s["lines"]]] for s in scenes]
-    return hashlib.sha256(json.dumps(seen, ensure_ascii=False).encode()).hexdigest()
-
-
-def _speaker(row: dict) -> str:
-    """The name on the player's screen: the column `name` when it is not the speaker's id."""
-    return row.get("name") or row.get("speaker", "")
-
-
-def _kind(row: dict) -> str:
-    kind = row.get("kind", "").lower()
-    return "bark" if row["id"].startswith("bark.") else kind
-
-
 def page(scenes: list[dict], language: str | None, unnamed: str = "") -> str:
     """What the reader gets, and all of it."""
     lines = [INSTRUCTIONS.format(language=f", in this language: {language}" if language else "")]
@@ -287,12 +91,12 @@ def page(scenes: list[dict], language: str | None, unnamed: str = "") -> str:
                       "is never a reason for `unclear` or for `false`.", ""]
         last = None
         for row in scene["lines"]:
-            kind, after = _kind(row), labels.get(row.get("after", ""))
+            kind, after = kind_of(row), labels.get(row.get("after", ""))
             if kind != last and kind in ("choice", "bark"):
                 lines.append("The player picks one of:" if kind == "choice" else
                              "Heard one at a time during play, never one after another:")
             last = kind
-            who = HIDDEN if row["label"] in hidden else _speaker(row) or f"({kind or 'text'})"
+            who = HIDDEN if row["label"] in hidden else speaker_of(row) or f"({kind or 'text'})"
             branch = f" (only when the player picked {after})" if after else ""
             lines.append(f"- `{row['label']}`{branch} {who}: {row['text']}")
         lines.append("")
@@ -351,40 +155,6 @@ def _tables(state: dict, root: Path) -> list[Path]:
     return [root / n for n in names]
 
 
-def same_person(name: str, others: list) -> bool:
-    return _plain(name) in {_plain(str(o)) for o in others}
-
-
-def answer_problems(state: dict, scenes: list[dict], answer: dict) -> list[str]:
-    """Why an answer is not a complete reading by somebody else."""
-    reader = str(answer.get("reader") or "").strip()
-    found = [] if reader and not PLACEHOLDER.match(reader) else \
-        ["the answer names no 'reader': the agent that read"]
-    if reader and same_person(reader, state.get("writers", [])):
-        found.append(f"the reader, {reader}, wrote the text: a writer reads what it meant. Start "
-                     "somebody else")
-    told, lines = answer.get("scenes"), answer.get("lines")
-    if not isinstance(told, dict) or not isinstance(lines, dict):
-        return [*found, "'scenes' and 'lines' must be objects with every number of the page"]
-    hidden = {r["label"] for r in unnamed_lines(scenes, state.get("unnamed", ""))}
-    for scene in scenes:
-        if scene["label"] != SCREEN_TEXT and not str(told.get(scene["label"]) or "").strip():
-            found.append(f"scene {scene['label']}: not answered")
-        for row in scene["lines"]:
-            given = lines.get(row["label"])
-            given = given if isinstance(given, dict) else {}
-            said = str(given.get("says") or "").strip()
-            if not said or not str(given.get("refers_to") or "").strip():
-                found.append(f"line {row['label']}: 'says' and 'refers_to' not answered")
-            elif _plain(said) == _plain(row["text"]) and len(said.split()) > 3:
-                found.append(f"line {row['label']}: 'says' repeats the line: say it in other words")
-            if not isinstance(given.get("follows"), bool):
-                found.append(f"line {row['label']}: 'follows' must be true or false")
-            if row["label"] in hidden and not str(given.get("who") or "").strip():
-                found.append(f"line {row['label']}: 'who' not answered: its name is hidden")
-    return found
-
-
 def record(path: Path, raw: str, root: Path = Path()) -> tuple[list[str], dict]:
     """Keep a reader's JSON answer. (problems, data): nothing is kept while it is incomplete."""
     state = _load(path)
@@ -411,70 +181,6 @@ def record(path: Path, raw: str, root: Path = Path()) -> tuple[list[str], dict]:
     _save(path, state)
     return [], {"open": open_items(state, scenes), "readings": state["readings"],
                 "notes": notes(state, scenes)}
-
-
-def open_items(state: dict, scenes: list[dict]) -> list[str]:
-    """What goes back to the writer, by the id of the line. A correction the writer answered with a
-    reason in the column `keep` is left to the judge."""
-    found = []
-    for scene in scenes:
-        said = str(state["scenes"].get(scene["label"], ""))
-        if UNCLEAR.match(said):
-            found.append(f"scene {scene['scene']}: {said}")
-        for row in scene["lines"]:
-            given = {**BLANK_ANSWER, **state["lines"][row["label"]]}
-            for key in ("says", "refers_to"):
-                if UNCLEAR.match(str(given[key])):
-                    found.append(f"{row['id']}: {key} {given[key]}")
-            if not given["follows"]:
-                found.append(f"{row['id']}: does not follow from what was just said")
-            if (right := correction(row, given)) and not row.get("keep"):
-                found.append(f"{row['id']}: language fault; correct: {right}")
-    stiff = stiff_lines(state, scenes)
-    return found + stiff if _too_stiff(stiff, scenes) else found
-
-
-def stiff_lines(state: dict, scenes: list[dict]) -> list[str]:
-    """Lines that are correct and that nobody would say so, unless the writer gave a reason in
-    `keep`."""
-    return [f"{row['id']}: nobody would say it so; aloud: {said}"
-            for scene in scenes if scene["label"] != SCREEN_TEXT for row in scene["lines"]
-            if (said := aloud(row, state["lines"][row["label"]])) and not row.get("keep")]
-
-
-def _too_stiff(stiff: list[str], scenes: list[dict]) -> bool:
-    """A line or two may stay as they are; a way of writing goes back to the writer."""
-    spoken = sum(len(s["lines"]) for s in scenes if s["label"] != SCREEN_TEXT)
-    return len(stiff) > max(1, STIFF_SHARE * spoken)
-
-
-def aloud(row: dict, given: dict) -> str:
-    said = str(given.get("aloud") or "").strip()
-    return said if _plain(said) != _plain(row["text"]) else ""
-
-
-def notes(state: dict, scenes: list[dict]) -> list[str]:
-    """What the reader found that does not send the text back by itself."""
-    stiff = stiff_lines(state, scenes)
-    told = [] if _too_stiff(stiff, scenes) else stiff
-    right, lines, mixed = voices(state, scenes)
-    return told + ([f"names hidden: {right} of {lines} lines given to who says them"
-                    + (f"; not {', '.join(mixed)}" if mixed else "")] if lines else [])
-
-
-def voices(state: dict, scenes: list[dict]) -> tuple[int, int, list[str]]:
-    """With the names hidden: (lines given to who says them, lines, the others). (0, 0, []) when no
-    scene could be read so."""
-    rows = unnamed_lines(scenes, state.get("unnamed", ""))
-    said = {r["id"]: str(state["lines"][r["label"]].get("who") or "") for r in rows}
-    mixed = [f"{r['id']} (taken for {said[r['id']]})" for r in rows
-             if not same_person(said[r["id"]], [_speaker(r), r["speaker"]])]
-    return len(rows) - len(mixed), len(rows), mixed
-
-
-def correction(row: dict, given: dict) -> str:
-    right = str(given.get("correction") or "").strip()
-    return right if right != row["text"] else ""
 
 
 def status(path: Path, root: Path = Path()) -> dict:
