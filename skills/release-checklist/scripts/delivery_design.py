@@ -28,27 +28,27 @@ def game_scope(root: Path) -> str:
 
 
 def depth_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], dict]:
-    fun = sibling("fun-review", "fun_review")
+    cards, played = sibling("fun-review", "fun_card"), sibling("fun-review", "fun_depth")
     path = root / CORE_LOOP
     if not path.is_file():
         return [f"{CORE_LOOP} is missing: fun-review's core-loop card plans the loop, its "
                 "progression, variations and choices before any code"], [], {}
     try:
-        card = fun.read_json(path, "core-loop card")
+        card = cards.read_json(path, "core-loop card")
         if not isinstance(card, dict):
-            raise fun.InputError(f"{CORE_LOOP}: must be a JSON object")
+            raise cards.InputError(f"{CORE_LOOP}: must be a JSON object")
         problems = [f"{CORE_LOOP}: {p}" for p in
-                    fun.check_loop(card, game_scope(root), fun.lesson_ids(fun.CATALOGUE))]
-    except fun.InputError as exc:
+                    cards.check_loop(card, game_scope(root), cards.lesson_ids())]
+    except cards.InputError as exc:
         return [str(exc)], [], {}
     existing = [str(r) for r in runs if r.exists()]
     try:
-        logs = fun.read_events(existing) if existing else {}
-    except fun.InputError as exc:
+        logs = played.read_events(existing) if existing else {}
+    except played.InputError as exc:
         return [*problems, f"bot logs: {exc}"], [], {}
     if not logs:
         return [*problems, "no bot logs: play the whole game with the bot"], [], {}
-    found, data = fun.depth_problems(card, logs)
+    found, data = played.depth_problems(card, logs)
     return problems + found, [], data
 
 
@@ -99,7 +99,7 @@ def error_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], 
 
 def played_errors(runs: list[Path], accepted: set[str]) -> tuple[list[str], list[str]]:
     """The play rules the whole-game runs break; an accepted error only warns."""
-    fun = sibling("fun-review", "fun_review")
+    fun = sibling("fun-review", "fun_play")
     logs = sorted({str(log) for r in results([r for r in runs if r.exists()])
                    if r.get("level") == "game" for log in Path(r["_file"]).parent.glob("*.jsonl")})
     if not logs:

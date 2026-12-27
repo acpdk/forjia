@@ -7,6 +7,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import task_accept
+
 SKILLS = Path(__file__).resolve().parents[2] / "skills"
 
 
@@ -28,3 +30,9 @@ def test_a_module_that_scripts_import_has_a_name_of_its_own():
     assert "delivery_files" in shared
     assert not shared & sys.stdlib_module_names
     assert not [name for name in sorted(shared) if names[name] > 1]
+
+
+def test_a_part_of_a_script_never_passes_as_a_check(tmp_path):
+    """Run by itself it prints nothing and exits 0."""
+    problem, _ = task_accept.run_command(["feature-qa/qa_check.py", "docs/plan.json"], tmp_path)
+    assert "checks nothing" in problem
