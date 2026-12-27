@@ -10,22 +10,22 @@ from pathlib import Path
 
 import pytest
 
-from forjia.engines.threejs import backend
-from forjia.engines.threejs.backend import write_template
+from forjia.engines.threejs import backend, vite
+from forjia.engines.threejs.scenes import write_template
 from forjia.envelope import EXIT_BAD_INPUT, EXIT_FAILED, EXIT_OK, ok
 from forjia.proc import ProcResult
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
-DRIVER = Path(backend.__file__).parent / "measure.mjs"
+DRIVER = Path(vite.__file__).parent / "measure.mjs"
 
 
 @pytest.fixture
 def game(tmp_path):
     project = tmp_path / "game"
     write_template(project, "game", "0.187.0")
-    vite = project.joinpath(*backend.VITE)
-    vite.parent.mkdir(parents=True)
-    vite.write_text("")
+    tool = project.joinpath(*vite.VITE)
+    tool.parent.mkdir(parents=True)
+    tool.write_text("")
     return project
 
 
@@ -40,8 +40,8 @@ def measure(game, forjia, monkeypatch):
             text = f"FORJIA_RESULT {json.dumps(result)}\n" if result else ""
             return ProcResult(command, 0, text, "")
 
-        monkeypatch.setattr(backend, "run", run)
-        monkeypatch.setattr(backend, "require_bun", lambda *_: "bun")
+        monkeypatch.setattr(vite, "run", run)
+        monkeypatch.setattr(vite, "require_bun", lambda *_: "bun")
         monkeypatch.setattr(backend.ThreejsBackend, "_vite_build",
                             lambda *_, **__: ok("built", {}))
         code, envelope = forjia("engine", "measure", "--engine", "threejs", "--project", game,

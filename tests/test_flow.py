@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from forjia.envelope import ok
-from forjia.flow import agent_hooks, guard, hooks, judges, stages
+from forjia.flow import agent_hooks, checks, context, guard, hooks, judges, stages
 
 
 def fake_stages(monkeypatch, failing: dict[str, list[str]]):
@@ -39,27 +39,27 @@ def hook(agent: str, event: str, payload: dict) -> dict | None:
 
 def test_first_failing_stage_is_current_and_later_ones_wait(tmp_path, monkeypatch):
     fake_stages(monkeypatch, {"fun": ["fun gate not passed"], "delivery": ["no CREDITS"]})
-    result = stages.evaluate(stages.load_context(game(tmp_path / "g")))
+    result = stages.evaluate(context.load_context(game(tmp_path / "g")))
     states = {row["id"]: row["state"] for row in result["stages"]}
     assert result["current"]["id"] == "fun"
     assert states["design"] == "passed" and states["delivery"] == "pending"
     assert result["code_unlocked"] is True
-    every = stages.evaluate(stages.load_context(tmp_path / "g"), every=True)
+    every = stages.evaluate(context.load_context(tmp_path / "g"), every=True)
     assert {r["id"]: r["state"] for r in every["stages"]}["delivery"] == "failing"
 
 
 def test_a_played_game_still_owes_code_that_can_be_changed(tmp_path, monkeypatch):
     folder = game(tmp_path / "g", "guided")
     (folder / "docs/levels").mkdir(parents=True)
-    (folder / stages.LEVELS).write_text("{}", encoding="utf-8")
-    (folder / stages.RUNS).mkdir(parents=True)
+    (folder / checks.LEVELS).write_text("{}", encoding="utf-8")
+    (folder / checks.RUNS).mkdir(parents=True)
     (folder / "src").mkdir()
     (folder / "src/main.js").write_text("step();\n" * 501, encoding="utf-8")
     monkeypatch.setattr("forjia.play.check.check", lambda *_: ok("every level finished", {}))
-    ctx = stages.load_context(folder)
-    assert stages.check_played(ctx) == ["src/main.js: 501 lines exceed the limit 500"]
-    (folder / stages.CODE_BASELINE).write_text('{"src/main.js": 501}', encoding="utf-8")
-    assert stages.check_played(ctx) == []
+    ctx = context.load_context(folder)
+    assert checks.check_played(ctx) == ["src/main.js: 501 lines exceed the limit 500"]
+    (folder / checks.CODE_BASELINE).write_text('{"src/main.js": 501}', encoding="utf-8")
+    assert checks.check_played(ctx) == []
 
 
 def test_guided_games_have_no_plan_or_report_stage(tmp_path):
@@ -72,16 +72,16 @@ def test_kickoff_needs_game_yaml_and_a_checked_brief(tmp_path):
     folder = tmp_path / "g"
     folder.mkdir()
     assert hooks.mark(folder, "test")
-    ctx = stages.load_context(folder)
-    assert ctx.tracked and stages.check_kickoff(ctx)[0].startswith("no game.yaml")
+    ctx = context.load_context(folder)
+    assert ctx.tracked and checks.check_kickoff(ctx)[0].startswith("no game.yaml")
     game(folder)
-    problems = stages.check_kickoff(stages.load_context(folder))
+    problems = checks.check_kickoff(context.load_context(folder))
     assert any(".forjia/brief.json is missing" in p for p in problems)
 
 
 def test_code_stays_locked_until_design_passes(tmp_path, monkeypatch):
     fake_stages(monkeypatch, {"design": ["docs/core-loop.json is missing"]})
-    result = stages.evaluate(stages.load_context(game(tmp_path / "g")))
+    result = stages.evaluate(context.load_context(game(tmp_path / "g")))
     assert result["code_unlocked"] is False and result["current"]["id"] == "design"
 
 
@@ -90,7 +90,7 @@ def test_code_stays_locked_until_design_passes(tmp_path, monkeypatch):
     ("oneshot", "kickoff", False), ("guided", "design", False)])
 def test_a_run_is_told_to_give_each_stage_to_subagents(tmp_path, monkeypatch, mode, stage, told):
     fake_stages(monkeypatch, {stage: ["a file is missing"]})
-    text = stages.brief_text(stages.evaluate(stages.load_context(game(tmp_path / "g", mode))))
+    text = stages.brief_text(stages.evaluate(context.load_context(game(tmp_path / "g", mode))))
     assert ("game-<role>" in text) is told
 
 
@@ -98,7 +98,7 @@ def test_flow_off_stops_tracking(tmp_path):
     folder = game(tmp_path / "g")
     (folder / ".forjia").mkdir()
     (folder / ".forjia/flow.json").write_text('{"enforce": false}', encoding="utf-8")
-    assert stages.load_context(folder).tracked is False
+    assert context.load_context(folder).tracked is False
 
 
 # ------------------------------------------------------------------ stop hook
@@ -378,7 +378,7 @@ def games_folder(tmp_path, monkeypatch) -> tuple[Path, Path, Path]:
     hook("claude-code", "UserPromptSubmit", {"cwd": str(parent), "session_id": "maker",
                                              "prompt": "Make me a small game"})
     first, second = game(parent / "first"), game(parent / "second")
-    now = (parent / stages.MARKER).stat().st_mtime
+    now = (parent / context.MARKER).stat().st_mtime
     os.utime(first / "game.yaml", (now + 10, now + 10))
     os.utime(second / "game.yaml", (now + 20, now + 20))
     return parent, first, second
@@ -544,7 +544,7 @@ def test_a_searched_idea_needs_its_rule_before_code(tmp_path):
     ideas.parent.mkdir(parents=True)
 
     def about_the_rule():
-        found = stages.check_design(stages.load_context(folder))
+        found = checks.check_design(context.load_context(folder))
         return [p for p in found if "signature-rule.json" in p or "decision" in p]
 
     ideas.write_text('{"starts": []}', encoding="utf-8")

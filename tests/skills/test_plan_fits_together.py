@@ -104,7 +104,7 @@ DESIGN_FILES = {"docs/completion.json": plan_brief.DELIVERABLES,
 
 
 def test_the_list_above_is_the_flow_design_stage():
-    source = (ROOT / "src/forjia/flow/stages.py").read_text(encoding="utf-8")
+    source = (ROOT / "src/forjia/flow/checks.py").read_text(encoding="utf-8")
     body = source[source.index("def check_design"):source.index("def check_fun")]
     names = set(re.findall(r'"(docs/[\w-]+\.\w+)"', body))
     assert names | {"docs/completion.json", "docs/core-loop.json"} == set(DESIGN_FILES)
