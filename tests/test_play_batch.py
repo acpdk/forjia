@@ -107,6 +107,17 @@ def test_pending_replays_only_what_has_not_passed_and_keeps_the_history(tmp_path
     assert player.played == []
 
 
+def test_pending_replays_a_player_whose_play_changed(tmp_path, player):
+    first = {"policy": "rote", "steps": [], "opening": [[["Enter"], 0.1]]}
+    for extra, plays in ((first, 1), (first, 0), ({**first, "slips": 0.3}, 1),
+                         ({**first, "opening": [[["Enter"], 0.5]]}, 1),
+                         ({"policy": "greedy", "steps": []}, 1)):
+        player.played = []
+        path = _route(tmp_path, "fun", **extra)
+        batch.play_many([str(path)], "web", str(tmp_path), str(tmp_path / "runs"), pending=True)
+        assert len(player.played) == plays, extra
+
+
 def test_a_name_with_a_number_is_not_the_history_of_another_route(tmp_path, player):
     paths = [str(_route(tmp_path, name)) for name in ("level", "level-2")]
     out = tmp_path / "runs"

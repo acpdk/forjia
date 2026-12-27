@@ -1028,11 +1028,47 @@ def test_an_opening_and_a_planned_failure_come_before_the_greedy_play(tmp_path, 
     assert _taps(tmp_path) == first + ["a"] * (5 + len(first))
 
 
-@pytest.mark.parametrize("advice", [{"bot.greedy": "jump"}, {"bot.greedy": 3}])
+@pytest.mark.parametrize("advice", [{"bot.greedy": "jump"}, {"bot.greedy": 3},
+                                    {"bot.greedy": None}, {"bot.greedy": [["a"]]}])
 def test_advice_that_is_missing_or_unknown_is_an_error(tmp_path, advice):
     game = type("Bad", (FakeAdvice,), {"advice": advice})
     result = play(tmp_path, {**ADVISED, "policy": "greedy"}, game)
     assert result["outcome"] == "error" and "bot.greedy" in result["reason"]
+
+
+class DeathPays(FakeAdvice):
+    """Dying by the second `b` gives a refill worth the whole game."""
+
+    def step(self, hold: dict) -> None:
+        super().step(hold)
+        self.dead = self.lines <= -2
+        if self.dead:
+            self.lines, self.paid = 4, True
+
+    def state(self) -> dict:
+        return {**super().state(), "player.dead": getattr(self, "dead", False),
+                "bot.fail": "" if getattr(self, "paid", False) else "b"}
+
+
+def test_a_planned_death_that_pays_is_played_to_the_end(tmp_path):
+    result = play(tmp_path, {**ADVISED, "policy": "fail-first"}, DeathPays)
+    assert result["outcome"] == "win", result
+    assert _taps(tmp_path) == ["b", "b", "a"]
+
+
+def test_a_failure_nobody_planned_is_not_measured_as_one(tmp_path):
+    game = type("NoPlan", (FakeAdvice,), {"advice": {"bot.fail": ""}})
+    result = play(tmp_path, {**ADVISED, "policy": "fail-first"}, game)
+    assert result["outcome"] == "error" and "plans no failure" in result["reason"]
+
+
+@pytest.mark.parametrize(("controls", "slip"), [({"yes": "a", "no": "b"}, "b"),
+                                                ({"yes": "a"}, None)])
+def test_a_slip_is_never_the_advised_control(tmp_path, monkeypatch, controls, slip):
+    monkeypatch.setattr("random.Random.random", lambda self: 0.0)  # every press is a slip
+    route = {**ADVISED, "policy": "greedy", "controls": controls, "slips": 0.5, "timeout_s": 2}
+    assert play(tmp_path, route, FakeAdvice)["outcome"] == "timeout"
+    assert set(_taps(tmp_path)) == ({slip} if slip else set())
 
 
 @pytest.mark.parametrize("extra", [{"policy": "rote"}, {"policy": "greedy", "slips": 2},

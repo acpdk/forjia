@@ -121,6 +121,7 @@ class Bot:
         self.targets: dict = {}
         self.t = 0.0
         self.deaths = 0
+        self.losing, self.planned_deaths = False, 0  # the fail-first player loses on purpose
         self.cheats = False
         self.audio: dict = {"measured": False}
         self.audio_states: dict[str, dict[str, float]] = {}
@@ -235,7 +236,9 @@ class Bot:
             self._dead = True
             self.deaths += 1
             self.log("fail", what="death", room=self.state.get("room.id"))
-            if self.deaths > int(self.route["allow_deaths"]):
+            if self.losing:  # a planned death is the point of this player, not its result
+                self.planned_deaths += 1
+            if self.deaths - self.planned_deaths > int(self.route["allow_deaths"]):
                 raise Outcome("lose", "the player died", position=self.position())
         elif self.state.get("player.dead") is not True:
             self._dead = False
@@ -510,8 +513,8 @@ class Bot:
     def advised(self, key: str) -> list[str] | str:
         """The controls the game's hook advises now: a name to tap, a list to hold for one tick."""
         advice = self.state.get(key)
-        names = [advice] if isinstance(advice, str) and advice else advice or []
-        if key not in self.state or not isinstance(names, list):
+        names = advice if isinstance(advice, list) else [advice] if advice else []
+        if not isinstance(advice, str | list) or not all(isinstance(n, str) for n in names):
             raise Outcome("error", f"the game's hooks report no {key}: the control that player "
                           "presses now, a list to hold, or an empty text to wait")
         unknown = [n for n in names if n not in self._control_names()]
@@ -521,15 +524,16 @@ class Bot:
         return advice or []
 
     def greedy(self, key: str = "bot.greedy") -> None:
-        """Press what the hook advises; now and then slip and press another control, so that each
-        seed is another player. With `bot.fail`, stop at the first empty advice."""
-        names = sorted(self._control_names())
+        """Press what the hook advises; now and then slip and press another control (or none, in a
+        game with a single one), so that each seed is another player."""
         while True:
             advice = self.advised(key)
-            if not advice and key == "bot.fail":
+            if self.losing and not advice:
                 return
             if advice and self.rng.random() < float(self.route["slips"]):
-                advice = self.rng.choice(names)
+                others = sorted(self._control_names().difference(
+                    [advice] if isinstance(advice, str) else advice))
+                advice = self.rng.choice(others) if others else []
             if isinstance(advice, str):
                 self.press(advice)
             else:
@@ -607,7 +611,12 @@ class Bot:
             if policy == "rote":
                 self.sequence(self.route["opening"])
             elif policy == "fail-first":
+                if not self.advised("bot.fail"):
+                    raise Outcome("error", "bot.fail is empty from the start: the game plans no "
+                                  "failure, so this run would measure the greedy player")
+                self.losing = True
                 self.greedy("bot.fail")
+                self.losing = False
             self.greedy()
 
     # -- the whole run --------------------------------------------------------------------
