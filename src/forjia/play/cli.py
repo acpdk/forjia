@@ -95,7 +95,8 @@ def register(sub) -> None:
     parser.add_argument("--jobs", type=int, help="runs at the same time (default: half the "
                         "processors, at most 4)")
     parser.add_argument("--seeds", type=int, default=1,
-                        help="play each random route this many times, each with its own seed")
+                        help="play each route that measures fun (random, single, greedy, rote, "
+                        "fail-first) this many times, each with its own seed")
     parser = leaf(play, "cases", "Write the bot routes of the screens, buttons and cancels of the "
                   "test plan from the menu flow.", _cases, dry_run=True)
     parser.add_argument("plan", nargs="?", default="docs/qa/test-plan.json",

@@ -7,7 +7,8 @@ reads as one problem with its cases, not as one problem per case.
 Each route gets its own folder under --out, named after its file; a folder that already holds a
 run is kept and the new run goes to `<name>-2`, `<name>-3`, so the history of a fix stays.
 `--pending` skips the routes whose newest run passed with the same route. `--seeds N` plays each
-random route N times with N seeds, for a find-the-fun round.
+route that measures fun (any policy but scripted and explore) N times with N seeds, for a
+find-the-fun round.
 """
 
 from __future__ import annotations
@@ -69,9 +70,10 @@ def _proven(runs: list[tuple[int, Path]], route: dict) -> bool:
         return False
     newest = runs[-1][1]
     result, played = _read(newest / "result.json"), _read(newest / "route.json")
-    return result.get("passed") is True and \
-        all(played.get(k) == route.get(k) for k in
-            ("start", "goal", "steps", "controls", "profile", "resolution"))
+    keys = ["start", "goal", "steps", "controls", "profile", "resolution", "policy"]
+    if route["policy"] not in PROVING:
+        keys += ["opening", "slips", "action"]
+    return result.get("passed") is True and all(played.get(k) == route.get(k) for k in keys)
 
 
 def _plan(paths: list[str], base: Path, seeds: int, pending: bool) -> tuple[list, list[str]]:
@@ -84,7 +86,7 @@ def _plan(paths: list[str], base: Path, seeds: int, pending: bool) -> tuple[list
             broken += [f"{raw}: {p}" for p in exc.data.get("problems") or [exc.summary]]
             continue
         stem = Path(raw).stem
-        many = seeds > 1 and route["policy"] == "random"
+        many = seeds > 1 and route["policy"] not in PROVING
         for offset in range(seeds if many else 1):
             name = f"{stem}-seed{route['seed'] + offset}" if many else stem
             if name in names:

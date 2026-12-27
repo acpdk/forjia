@@ -90,8 +90,8 @@ bot run stands in for the person.
    `_failure` capture say where and why; `data.log_errors` lists engine errors in one line each.
    Look at the failure capture through `forjia shot reduce`. Fix the level (or the route when
    the reviewer agrees it was wrong), then replay into a new folder. Never write a player of
-   your own (a Playwright script, a simulation in Node) to prove a level: it costs more than the
-   game's code and the delivery gate does not count it, nor the players of `find-the-fun`.
+   your own (a Playwright script, a simulation in Node): it costs more than the game's code and the
+   delivery gate does not count it. The players of `find-the-fun` are route policies.
 6. **Prove the game.** Run an `explore` route per level too: it visits every target, talks to
    every `npc:*` and reports what it could not reach. Then
    `forjia play check .forjia/bot-runs --levels docs/levels/progression.json` (add `--first N`
