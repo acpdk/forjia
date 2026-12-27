@@ -12,7 +12,10 @@ from pathlib import Path
 
 import sprite_kit
 from pixel_canvas import Canvas, dither, shade_of
+from sprite_draw import draw
+from sprite_poses import poses_of
 from sprite_sheet import InputError
+from sprite_spec import read_spec
 
 # ---------------------------------------------------------------- ground
 
@@ -296,9 +299,9 @@ def sprite(c: Canvas, scene, *, kit, at, clip="idle", frame=0, flip=False) -> No
     path = scene.folder / kit
     if not path.is_file():
         path = sprite_kit.RECIPES / f"{Path(kit).stem.split('.')[0]}.json"
-    spec = sprite_kit.read_spec(path)
+    spec = read_spec(path)
     spec.setdefault("name", path.stem)
-    poses = [(pose, name) for _, pose, name, n in sprite_kit.poses_of(spec)[0]
+    poses = [(pose, name) for _, pose, name, n in poses_of(spec)[0]
              if n == frame and name in (clip, None)]
     if not poses:
         raise InputError(f"{kit} has no frame {frame} of a clip {clip!r}")
@@ -306,7 +309,7 @@ def sprite(c: Canvas, scene, *, kit, at, clip="idle", frame=0, flip=False) -> No
     c.ramps.update({names[n]: shades for n, shades in spec["ramps"].items()})
     wide, tall = spec["size"]
     piece = c.new(wide, tall)
-    for y, row in enumerate(sprite_kit.draw(spec, *poses[0])):
+    for y, row in enumerate(draw(spec, *poses[0])):
         for x, cell in enumerate(row):
             if cell:
                 piece.set(x, y, names[cell[0]], cell[1])

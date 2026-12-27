@@ -101,10 +101,11 @@ def test_missing_fluidsynth_still_renders_music_that_loops(tmp_path):
 def test_every_built_in_instrument_is_in_tune():
     """The strongest period of a held A3 is 220 Hz within 1 % (17 cents), for every voice."""
     sys.path.insert(0, str(SCRIPT.parent))
-    import synth_voices
+    import synth_notes
+    import synth_tones
 
-    kit, lag = synth_voices.Kit(), synth_voices.RATE / 220
-    for name in synth_voices.INSTRUMENTS:
+    kit, lag = synth_notes.Kit(), synth_notes.RATE / 220
+    for name in synth_tones.INSTRUMENTS:
         part = kit.note(name, 57, 9000, 6)[0][1500:7500]
         scores = {k: sum(a * b for a, b in zip(part, part[k:]))
                   for k in range(int(lag * 0.8), int(lag * 1.2))}
@@ -168,27 +169,28 @@ def test_a_fluidsynth_loop_wraps_its_tail_like_the_built_in_one(tmp_path):
         assert frames[2 * 44100] == pytest.approx(frames[0] / 2, abs=2) and frames[1] == -frames[0]
 
 
-def timbre(kit, voices, program):
+def timbre(kit, name, rate, program):
     """Strength of eight overtones of a held A3 and the shape of its loudness."""
-    name = voices.instrument({"program": program})
     left = kit.note(name, 57, 11025, 6, program)[0]
     held, overtones = left[2000:6410], []
     for h in range(1, 9):
-        w = math.tau * 220 * h / voices.RATE
+        w = math.tau * 220 * h / rate
         overtones.append(math.hypot(sum(v * math.cos(w * i) for i, v in enumerate(held)),
                                     sum(v * math.sin(w * i) for i, v in enumerate(held))))
     level = [math.hypot(*left[k:k + 400]) for k in range(0, len(left) - 400, 400)]
-    return name, [v / math.hypot(*overtones) for v in overtones] + [
-        level[k] / max(level) for k in (0, 2, 7, 25)] + [min(1, len(left) / voices.RATE)]
+    return [v / math.hypot(*overtones) for v in overtones] + [
+        level[k] / max(level) for k in (0, 2, 7, 25)] + [min(1, len(left) / rate)]
 
 
 def test_no_two_general_midi_programs_sound_the_same():
     sys.path.insert(0, str(SCRIPT.parent))
-    import synth_voices
+    import synth_notes
+    import synth_tones
 
-    kit, heard = synth_voices.Kit(), {}
+    kit, heard = synth_notes.Kit(), {}
     for program in range(128):
-        name, found = timbre(kit, synth_voices, program)
+        name = synth_tones.instrument({"program": program})
+        found = timbre(kit, name, synth_notes.RATE, program)
         for other, before in heard.setdefault(name, {}).items():
             assert math.dist(found, before) > 0.1, (name, other, program)
         heard[name][program] = found

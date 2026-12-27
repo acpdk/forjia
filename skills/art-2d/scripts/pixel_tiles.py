@@ -35,6 +35,7 @@ import sys
 from pathlib import Path
 
 import sprite_styles
+import style_console
 from pixel_sprite import png_bytes, rgba
 from sprite_sheet import HEX, InputError, enlarge, nearest, ramp, read_allowed, save
 
@@ -341,7 +342,7 @@ def build(args) -> dict:
     else:
         drawn = map(tile_job, jobs)
     if style in sprite_styles.CONSOLE:
-        shown = sprite_styles.console({i: [["#" + bytes(colours[c][:3]).hex() if c else None
+        shown = style_console.console({i: [["#" + bytes(colours[c][:3]).hex() if c else None
                                             for c in row] for row in rows]
                                        for i, rows in enumerate(drawn)}, style)
         drawn = ([[rgba(c) for c in row] for row in rows] for rows in shown.values())
