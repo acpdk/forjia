@@ -42,7 +42,7 @@ There has been no external security audit. Reports go through [SECURITY.md](../S
 | Check | Where | Covers |
 |---|---|---|
 | `ruff` | `ci-fast` | Lint, imports, Python 3.11 idioms (vendored upstream code excluded) |
-| `scripts/check_size.py` | `ci-fast` | No code file over 1,500 lines; files listed in `size-baseline.json` may only shrink |
+| `scripts/check_size.py` | `ci-fast` | No code file over 500 lines, as in the games; older ones, listed in `size-baseline.json`, may only shrink |
 | `scripts/check_guarantees.py` | `ci-fast` | Every guarantee names tests that exist, or a debt row |
 | `forjia skills validate --strict` | `ci-fast` | Every skill follows [AUTHORING.md](AUTHORING.md) |
 | `scripts/check_catalog.py` | `ci-fast` | `catalog.yaml` matches the skill folders, no unknown layer |
@@ -57,7 +57,9 @@ There has been no external security audit. Reports go through [SECURITY.md](../S
 ## Code size
 
 Functions stay short and do one thing; files hold one responsibility (aim under 300 lines,
-split above 500). The hard cap enforced in CI is 1,500 lines per code file.
+split above 500). CI refuses a code file over 500 lines, the limit a game has too
+(`game-code-quality`). The files that were longer when the rule arrived are listed in
+`scripts/size-baseline.json`: they may only shrink. Split a new file instead of adding it to the list.
 
 ## Repository
 

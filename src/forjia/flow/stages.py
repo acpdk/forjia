@@ -57,7 +57,7 @@ SMALL = ("tech-demo", "prototype")  # owe what they show, not a whole game (game
 FINISHED = ("done", "skipped", "handoff")  # as plan_schedule.py
 # Files under src/ that the three.js template writes before any design (engines/threejs/template)
 TEMPLATE_CODE = ("src/main.js", "src/forjia/")
-TRIAL_LEVELS = {"one-level": 1, "few-levels": 3}  # as orchestrate.py: the levels a trial builds
+TRIAL_LEVELS = {"one-level": 1, "few-levels": 3}  # as plan_brief.py: the levels a trial builds
 DEFAULT_MODE = "oneshot"  # game-orchestrator: the mode when the brief names none
 CHECK_TIMEOUT_S = 180
 MAX_PROBLEMS = 8  # problems shown per stage; the check's own command prints them all

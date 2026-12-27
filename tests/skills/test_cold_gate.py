@@ -5,11 +5,15 @@ import json
 import subprocess
 import sys
 
+import cold_gate
 import pytest
+import run_models
+import task_gate
+import work_order
 from test_code_gate import put
 from test_game_orchestrator import SCRIPT, run
 from test_narrative_review_narrative_review import answer, scored, written
-from test_plan_fits_together import EVALS, orchestrate, tasks_of
+from test_plan_fits_together import EVALS, tasks_of
 from test_task_gate import game, plan_of, small, verdict, write  # noqa: F401 - fixtures
 
 NARRATIVE = "python <skills>/narrative-review/scripts/narrative_review.py"
@@ -140,13 +144,13 @@ def test_every_task_that_writes_lines_owes_the_cold_read_and_the_verdict(path):
     brief = json.loads(path.read_text(encoding="utf-8"))
     brief["content"] = {**brief["content"], "narrative": True, "cinematics": "short"}
     tasks = [t for t in tasks_of(brief).values()
-             if orchestrate.work_order.run_models.writes_text(t)]
+             if work_order.run_models.writes_text(t)]
     assert tasks
-    cold = orchestrate.cold_gate
+    cold = cold_gate
     for task in tasks:
         assert cold.page_of(task).as_posix() == PAGE, task["id"]
         assert cold.tables_of(task).endswith("cinematics/") and "dialogue/" in cold.tables_of(task)
-        named = [c[2] for line in task["accept"] for c in orchestrate.task_gate.commands(line)
+        named = [c[2] for line in task["accept"] for c in task_gate.commands(line)
                  if c[0].endswith("narrative_review.py") and len(c) > 2]
         assert len(named) == len(set(named)), "a joined task asks for each command once"
         assert "narrative-review" not in task["skills"]  # the writer never judges its own lines
@@ -155,10 +159,10 @@ def test_every_task_that_writes_lines_owes_the_cold_read_and_the_verdict(path):
 def test_the_model_that_writes_or_judges_text_is_never_a_weak_one():
     plan = {"budget": "min"}
     task = {"role": "artist", "attempts": 0, "skills": ["cutscene-script"]}
-    assert "strong tier" in orchestrate.guide_of(plan, task, "claude-code")[1]
-    assert "fast tier" in orchestrate.guide_of(plan, {**task, "skills": []}, "claude-code")[1]
+    assert "strong tier" in run_models.guide_of(plan, task, "claude-code")[1]
+    assert "fast tier" in run_models.guide_of(plan, {**task, "skills": []}, "claude-code")[1]
     for budget in ("min", "balanced", "max"):
-        roles = orchestrate.role_models({"budget": budget})["roles"]
+        roles = run_models.role_models({"budget": budget})["roles"]
         assert roles["reader"]["tier"] in ("strong", "strongest"), budget
 
 

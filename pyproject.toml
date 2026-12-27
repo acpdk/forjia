@@ -35,7 +35,8 @@ packages = ["src/forjia"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+# The scripts of game-orchestrator are modules that several test files import.
+pythonpath = ["src", "skills/game-orchestrator/scripts"]
 
 [tool.ruff]
 line-length = 100
