@@ -228,19 +228,29 @@ def fewer_colours(rows, most: int) -> dict:
     count = {}
     for colour in (c for row in rows for c in row if c):
         count[colour] = count.get(colour, 0) + 1
-    groups = []  # [place in OKLab, commonest colour, all its colours]
+    groups = []  # [place in OKLab, cells, colour]: the middle of the colours that joined it
+
+    def join(group, place, cells, colour) -> None:
+        total = group[1] + cells
+        for part, other in ((0, place), (2, colour)):
+            group[part] = tuple((a * group[1] + b * cells) / total
+                                for a, b in zip(group[part], other))
+        group[1] = total
+
     for colour in sorted(count, key=lambda c: (-count[c], c)):
         place = oklab(colour)
         near = min(groups, key=lambda g: math.dist(g[0], place), default=None)
         if near and math.dist(near[0], place) < MERGE:
-            near[2].append(colour)
+            join(near, place, count[colour], colour)
         else:
-            groups.append([place, colour, [colour]])
+            groups.append([place, count[colour], colour])
     while len(groups) > most:
         a, b = min(((a, b) for a in range(len(groups)) for b in range(a)),
                    key=lambda p: math.dist(groups[p[0]][0], groups[p[1]][0]))
-        groups[b][2] += groups.pop(a)[2]  # b comes first: it is the commoner of the two
-    return {colour: kept for _, kept, members in groups for colour in members}
+        join(groups[b], *groups.pop(a))
+    palette = [(oklab(kept), kept) for kept in (tuple(map(round, g[2])) for g in groups)]
+    return {colour: min(palette, key=lambda p: math.dist(p[0], oklab(colour)))[1]
+            for colour in count}
 
 
 def to_palette(colours, allowed: list[str]) -> dict:

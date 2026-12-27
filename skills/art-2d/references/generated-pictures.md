@@ -33,7 +33,7 @@ picture that can be cleaned, and cleaning it. What the figure looks like comes f
 - Keep the generated picture in `art-source/`; both scripts refuse to write over it.
 - `cut_out.py` keeps the canvas without `--trim`: use it so for frames that share a pivot.
 - `read_pixels.py` takes `--palette docs/style-bible.md` to use only the game's colours, and
-  `--colours N` for fewer. It also reads a picture that is already transparent.
+  `--colours N` for another limit: raise it when two dark materials come out as one. It also reads a picture that is already transparent.
 - The sprite's height is what the model painted. When it is not the height of the plan, generate
   again with bigger or smaller squares; resizing breaks the pixels.
 
