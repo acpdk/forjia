@@ -1070,10 +1070,13 @@ def load_plan(path: Path) -> dict:
 
 
 def worker_command(args, plan: dict, plan_path: Path) -> int:
-    """order, grant, verify and verdict: the commands around one worker and its judges."""
+    """order, notes, grant, verify and verdict: the commands around one worker and its judges."""
     task = next((t for t in plan["tasks"] if t["id"] == args.id), None)
     if task is None:
         raise no_task(plan, args.id)
+    if args.command == "notes":
+        return emit(args, True, "\n".join(work_order.notes(task)).rstrip() or
+                    f"{task['id']} has no notes.", {"notes": task["notes"]})
     root = project_root(plan_path, args.root) if args.command != "grant" else None
     if args.command == "order" and args.judge == cold_gate.READER:
         page = cold_gate.order(task, root)
@@ -1206,7 +1209,7 @@ def run(args) -> int:
                                     "failed ones."),
                     {"batch": chosen, "running": data["running"], "early": early(plan),
                      "blocked_by_failed": data["blocked_by_failed"], "complete": data["complete"]},
-                    next_step=work_order.dispatch(chosen))
+                    next_step=work_order.dispatch(chosen, args.plan))
     if args.command == "set":
         target = next((t for t in plan["tasks"] if t["id"] == args.id), {})
         gated = target if target.get("gate") == "delivery" else None
@@ -1277,9 +1280,9 @@ def run(args) -> int:
                                f"`grant PLAN {args.id} PATH --note WHY` before you give the order")
         return emit(args, True, f"{task['id']} is now {task['status']}.", data, notices,
                     next_step="replan" if task["status"] == "failed" else
-                    work_order.dispatch([task]) if task["status"] == "doing" else
-                    work_order.judging(task, data.get("judges")))
-    if args.command in ("order", "grant", "verify", "verdict"):
+                    work_order.dispatch([task], args.plan) if task["status"] == "doing" else
+                    work_order.judging(task, data.get("judges"), args.plan))
+    if args.command in ("order", "notes", "grant", "verify", "verdict"):
         return worker_command(args, plan, plan_path)
     if args.command == "add":
         task = add_task(plan, args.task, args.replaces, args.feeds)
@@ -1338,7 +1341,7 @@ def parser() -> argparse.ArgumentParser:
     init.add_argument("--force", action="store_true", help="replace an existing plan")
     init.add_argument("--dry-run", action="store_true", help="build and check, write nothing")
     for name in ("check", "next", "set", "add", "extend", "polish", "models", "order",
-                 "grant", "verify", "verdict", "status", "report"):
+                 "notes", "grant", "verify", "verdict", "status", "report"):
         cmd = sub.add_parser(name)
         cmd.add_argument("plan")
         if name == "next":
@@ -1378,7 +1381,7 @@ def parser() -> argparse.ArgumentParser:
         elif name == "models":
             cmd.add_argument("--host", choices=sorted(HOST_COLUMNS),
                              help="also name the host's model for each tier")
-        elif name in ("order", "grant", "verify", "verdict"):
+        elif name in ("order", "notes", "grant", "verify", "verdict"):
             cmd.add_argument("id")
             if name == "grant":
                 cmd.add_argument("path", help="file or folder, from the project root")

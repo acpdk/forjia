@@ -69,6 +69,8 @@ by `forjia mcp`.
 | `forjia services make elevenlabs --kind voice\|sound-effects\|music --prompt T --out FILE [--voice ID] [--language L] [--seconds N] [--loop] [--vocals] [--format F] [--dry-run]` | The same for sound. The price comes from the length of the text or of the sound |
 | `forjia services make retro-diffusion --style S --size WxH --prompt T --out FILE [--count N] [--reference PNG] [--input PNG] [--palette PNG] [--transparent] [--tile x\|y\|xy] [--frames N] [--sheet] [--dry-run]` | The same for pixel art. The service itself gives the price, for free |
 | `forjia services scan [PATH...]` | Fails when a service key is inside the game or a build; never prints the key. `forjia engine build` looks first too, in files of up to 8 MB |
+| `forjia skills read NAME... [--full] [--page N]` | Several skills, or files of a skill (`game-soul/references/ideas.md`), in one call. A SKILL.md comes without the sections for choosing it and the depth rows of bigger games; `left_out` names them and `--full` gives them |
+| `forjia project context [--task ID] [--skill NAME] [--full] [--page N]` | What a worker must know, in one read: `game.yaml`, the brief and every decision. Those of the person and of the named skills come with their reasons, the others as question and choice |
 | `forjia skills list [--engines LIST]\|path NAME\|validate\|catalog` | Lists skills (other engines' only when asked or in `game.yaml`), says where one is on disk, validates them against the authoring standard, regenerates `catalog.yaml` |
 | `forjia mcp` | Starts the MCP server on stdio |
 
@@ -82,6 +84,9 @@ model only the result, the same way `blender run` hides Blender's console:
   the result) so savings are measured, not assumed.
 - Nothing is lost: `--full` returns every group, case, entry or line number, and the raw file is
   never changed. A summary that hides something is a bug.
+- An answer longer than an agent's shell shows (Claude Code cuts at 30,000 characters) comes in
+  pages, and `next` is the command for the following one, so its end is never lost in silence.
+- Every envelope is one line of JSON for a program and indented on a terminal.
 - Errors are never folded away: every error group is counted, and a digest with an error fails
   (exit 1) like the check it summarises.
 - Text is estimated at four characters per token (common practice) and images with Claude's

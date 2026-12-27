@@ -106,6 +106,8 @@ check or update a number. How to tell the person what was done is one rule for e
 - A script that reads a file ends like the others: bad input is exit 2 with a message, never a
   traceback (`tests/skills/test_malformed_input.py`).
 - Keep project data out: no personal names, machines, paths or private project details.
+- `forjia skills read` gives a worker the skill without `When to use`, `Related skills` and the
+  `Depth by scope` rows of bigger games. Never put a rule or a step only there.
 - Say each rule once. A rule that every task needs lives in the role briefs or in one skill; the
   others name that skill.
 - When only some tasks need a part (making a plan, not building to it), put it in a reference and

@@ -161,7 +161,7 @@ def report(budget: str | None = None, allowance: int | None = None,
     if over:
         data["advice"] = ("Over the allowance: finish the phase on digests and the map, send "
                           "no full logs or full-size captures, and apply the over-budget rule "
-                          "of the autonomy contract.")
+                          "of the run rules.")
         return failed(f"Phases over the {budget} allowance: {', '.join(over)} "
                       f"({total:,} weighted tokens so far).", data)
     if warn:

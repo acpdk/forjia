@@ -14,7 +14,10 @@ several parts (Parts in the order): what this file says of a task by its id hold
 (open, standard or closed) says how much of the method is yours; where it and step 2 differ,
 the guide wins.
 
-1. Read `game.yaml`, `.forjia/brief.json`, `.forjia/decisions.json` and the order. Notes
+1. Read the order, then run the `forjia project context --task ID` it names, every page: `game.yaml`,
+   the brief and every decision, those of your skills with their reasons. It stands for those
+   three files wherever a skill says to read them; add `--skill NAME` or `--full` for the reasons
+   of the others. Notes
    from an earlier review are the fix list: do those first, each from its root
    cause (ask "why" until the answer is something you can change), never by hiding the symptom. A
    note `request from <task>` is a change another task needs from yours: do it with your work.
@@ -33,11 +36,12 @@ the guide wins.
    domain: the game's one new rule is seen, heard and needed in every part, and a part that would sit
    as well in any other game of the genre is not done.
 2. Load the order's skills, in order, and follow their workflows; when a review sent the task
-   back, load only what its fixes need. A skill your skill tool
-   does not list, or lists without a description, is still installed: read its `SKILL.md`
-   with `skill_read` on the `forjia` MCP server, or from the folder that holds the
-   `game-orchestrator` skill. The skills of engines other than three.js are never listed; when
-   they are not in that folder, `forjia skills path NAME` prints where they are. Where a skill has a
+   back, load only what its fixes need. Load them with `forjia skills read NAME NAME ...`, all those
+   you need in one call, and read every page: it works for every skill, listed by your skill tool or
+   not, and leaves out only the parts for choosing a skill or for a bigger game (`left_out` names
+   them, `--full` gives them). It takes their reference files too (`NAME/references/FILE.md`): read
+   together the ones a step names. With no shell, use `skill_read` on the `forjia` MCP server.
+   `forjia skills path NAME` prints the folder of a skill. Where a skill has a
    decision point, do not ask: take the option the brief already implies, else the recommended
    one (a *Taste* row has none: decide it from the seed and the style bible), and list it in your report under `decisions`; the plan copies them to
    `.forjia/decisions.json`, so never write that file (`decision-cards`).
