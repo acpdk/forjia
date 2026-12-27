@@ -25,14 +25,21 @@ OpenCode, Antigravity, Cursor or GitHub Copilot.
 
 **A wow effect is not a game.**
 
-> I like video games and I love making them. I created ForjIA so that anyone can bring the game in
-> their head to life, even without knowing any engine.
+> Since I was a child I have dreamed of creating my own video games. I started several projects,
+> but I lacked the time, the budget and the knowledge, and I could not finish them or get them
+> noticed.
 >
-> Today you ask an AI for something and minutes later you have an impressive scene. Then you play
-> it, and the rules, the levels and the ending are missing. ForjIA stays with you all the way
-> there. It still takes work: you decide, play and ask for changes.
+> With AI I have found tools that let me build incredible things. It is good at almost everything,
+> but turning a simple tech demo into a real game, ready to publish, is a whole job. And you need
+> to know very well how to direct it. That is why ForjIA was born.
 >
-> [acpdk](https://github.com/acpdk), creator of ForjIA
+> I created it so that anyone can bring the game in their head to life, even without knowing any
+> engine. The AI does the work and you bring the judgement: you decide, play and ask for changes.
+>
+> It is open source, like everything I publish. Anyone can read it, use it and improve it without
+> paying anything.
+>
+> [acpdk](https://acpdk.com/en/), creator of ForjIA · [adkos.dev](https://adkos.dev/)
 
 ## Install
 
