@@ -14,9 +14,9 @@ from forjia.envelope import failed, ok
 from forjia.play import batch
 from forjia.play import route as routes
 from forjia.play import run as runner
-from test_play import _global_playwright
+from play_games import global_playwright
 
-needs_browser = pytest.mark.skipif(_global_playwright() is None,
+needs_browser = pytest.mark.skipif(global_playwright() is None,
                                    reason="node and Playwright not installed")
 
 
@@ -188,7 +188,7 @@ def _web(tmp_path: Path, page: str, **extra) -> list:
     (project / "dist").mkdir(parents=True)
     (project / "dist" / "index.html").write_text(page, encoding="utf-8")
     (project / "node_modules").mkdir()
-    (project / "node_modules" / "playwright").symlink_to(_global_playwright())
+    (project / "node_modules" / "playwright").symlink_to(global_playwright())
     route = _route(project, "slow", goal={"level.complete": True}, **extra)
     return ["play", "run", route, "--engine", "web", "--project", project,
             "--out", tmp_path / "run"]

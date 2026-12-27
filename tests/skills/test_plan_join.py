@@ -13,20 +13,18 @@ import pytest
 import task_accept
 import task_gate
 import work_order
-from test_game_orchestrator import BRIEFS, brief_of, by_part, drive, init, load, run
+from gate_runs import SCOPE, accept, add, blocker, good_report, plan_of, project, verdict
+from plan_runs import BRIEFS, brief_of, by_part, drive, init, load, run
 from test_plan_fits_together import TEMPLATE, before, rich, tasks_of
-from test_task_gate import (  # noqa: F401 - small is a fixture
-    accept,
-    add,
-    blocker,
-    good_report,
-    plan_of,
-    small,
-    verdict,
-)
 
 JOINS = TEMPLATE["joins"]["tasks"]
 schedule = plan_schedule.batch
+
+
+@pytest.fixture
+def small(tmp_path):
+    """A project whose plan was made by `init` at jam scope: joined tasks and one judge."""
+    return project(tmp_path, brief_of(SCOPE))
 
 
 def jam_briefs():
@@ -176,7 +174,7 @@ def in_review(root):
     assert code == 0, out
 
 
-def test_the_sole_judge_is_named_and_owes_the_lines_left_to_the_reviewer(small):  # noqa: F811
+def test_the_sole_judge_is_named_and_owes_the_lines_left_to_the_reviewer(small):
     add(small)
     good_report(small, evidence=[{"accept": 2, "for": "reviewer", "why": "only fresh eyes can"}])
     code, out = run("set", plan_of(small), "extra", "review")
@@ -191,7 +189,7 @@ def test_the_sole_judge_is_named_and_owes_the_lines_left_to_the_reviewer(small):
     assert run("set", plan_of(small), "extra", "done")[0] == 0
 
 
-def test_a_note_sends_nothing_back_and_is_kept_for_the_polish_round(small, tmp_path):  # noqa: F811
+def test_a_note_sends_nothing_back_and_is_kept_for_the_polish_round(small, tmp_path):
     in_review(small)
     answer = {**accept(), "notes": ["the loop could fade out", "the loop could fade out"]}
     code, out = verdict(small, "guardian", answer)
@@ -205,7 +203,7 @@ def test_a_note_sends_nothing_back_and_is_kept_for_the_polish_round(small, tmp_p
         encoding="utf-8")
 
 
-def test_a_second_round_is_judged_only_on_the_blockers(small):  # noqa: F811
+def test_a_second_round_is_judged_only_on_the_blockers(small):
     in_review(small)
     fix = {**accept(), "verdict": "fix", "fixes": [blocker("no sound on the title", "broken"),
                                                    blocker("too short", "accept", accept=2)]}

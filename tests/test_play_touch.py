@@ -11,9 +11,9 @@ import pytest
 from forjia.envelope import BadInput
 from forjia.play import route as routes
 from forjia.play.screen import screen_of
-from test_play import ROUTE, FakeGame, _global_playwright, events, play
+from play_games import ROUTE, FakeGame, events, global_playwright, play
 
-needs_browser = pytest.mark.skipif(_global_playwright() is None,
+needs_browser = pytest.mark.skipif(global_playwright() is None,
                                    reason="node and Playwright not installed")
 PHONE = {"device": "mobile", "orientation": "portrait", "resolutions": ["1080x2400", "1536x2048"]}
 PC = {"device": "pc", "resolutions": ["1920x1080", "1280x720"]}
@@ -169,7 +169,7 @@ def played(tmp_path: Path, forjia, page: str, profile: dict, plan: dict) -> dict
     (project / "dist").mkdir()
     (project / "dist" / "index.html").write_text(page, encoding="utf-8")
     (project / "node_modules").mkdir()
-    (project / "node_modules" / "playwright").symlink_to(_global_playwright())
+    (project / "node_modules" / "playwright").symlink_to(global_playwright())
     route = project / "route.json"
     route.write_text(json.dumps(plan), encoding="utf-8")
     code, envelope = forjia("play", "run", route, "--engine", "web", "--project", project,

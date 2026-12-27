@@ -6,7 +6,7 @@ import json
 import re
 
 import pytest
-from test_game_orchestrator import ROOT, SKILL_NAMES, brief_of, by_part, init
+from plan_runs import ROOT, SKILL_NAMES, brief_of, by_part, init
 
 from forjia import cli
 from forjia.flow import guard

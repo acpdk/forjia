@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from test_game_orchestrator import ROOT, SKILL_NAMES, brief_of, init, load, run
+from plan_runs import ROOT, SKILL_NAMES, brief_of, init, load, run
 
 DATA = json.loads((ROOT / "skills/game-orchestrator/assets/technology.json")
                   .read_text(encoding="utf-8"))

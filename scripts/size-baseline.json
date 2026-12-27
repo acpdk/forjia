@@ -4,13 +4,6 @@
   "skills/steam-publish/scripts/check_steam_build.py": 996,
   "skills/unity-build-size/scripts/check_unity_build_size.py": 916,
   "skills/unity-csharp-scripting/scripts/check_unity_project.py": 915,
-  "tests/skills/test_game_orchestrator.py": 1116,
-  "tests/skills/test_narrative_review_narrative_review.py": 524,
-  "tests/skills/test_task_gate.py": 838,
-  "tests/test_flow.py": 556,
-  "tests/test_install.py": 509,
-  "tests/test_play.py": 1114,
-  "tests/test_threejs.py": 617,
   "tests/upstream/test_check_godot_project.py": 630,
   "tests/upstream/test_check_steam_build.py": 665,
   "tests/upstream/test_godot_examples.py": 553
