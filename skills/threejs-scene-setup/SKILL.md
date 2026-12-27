@@ -57,7 +57,7 @@ the installed `three` version first; addons, defaults and deprecations move ever
 <script type="module" src="./main.js"></script>
 ```
 
-With Vite or webpack, `npm i three` and the same imports resolve without a map.
+With Vite or webpack, `bun add three` and the same imports resolve without a map.
 
 ### 2. Scene, camera and renderer
 
@@ -151,10 +151,10 @@ and `RenderPipeline` (`PostProcessing` before r183), or stay on `WebGLRenderer`.
 
 ## Verify
 
-1. `npm run build` (or `npx tsc --noEmit` with `@types/three` matching the `three` version)
+1. `bun run build` (or `bunx tsc --noEmit` with `@types/three` matching the `three` version)
    passes.
-2. Using `WebGLRenderer` in Pattern 2, run `node smoke.mjs <url>` against the dev server
-   after `npm i -D playwright` and `npx playwright install chromium`. Use a disposable
+2. Using `WebGLRenderer` in Pattern 2, run `bun smoke.mjs <url>` against the dev server
+   after `bun add -d playwright` and `bunx playwright install chromium`. Use a disposable
    session for context loss. Without a browser driver, run the available build and logic
    checks and identify the unverified rendering steps.
 

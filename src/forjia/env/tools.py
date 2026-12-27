@@ -9,7 +9,14 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 from pathlib import Path
 
-from forjia.env.known_tools import BY_NAME, PACKAGE_MANAGERS, TOOLS, KnownTool
+from forjia.env.known_tools import (
+    BUN_HINT,
+    BUN_MINIMUM,
+    BY_NAME,
+    PACKAGE_MANAGERS,
+    TOOLS,
+    KnownTool,
+)
 from forjia.env.system import os_name
 from forjia.envelope import ToolMissing
 from forjia.proc import env_override, run, which
@@ -69,6 +76,18 @@ def _version(tool: KnownTool, path: str) -> str | None:
     if match:
         return match.group(1)
     return from_path.group(1) if from_path else None
+
+
+def require_bun(purpose: str, then: str = "") -> str:
+    """Bun, new enough to drive a browser on every system; `then` ends the install hint."""
+    path, hint = locate("bun"), BUN_HINT + then
+    if not path:
+        raise ToolMissing("bun", hint, purpose)
+    version = _version(BY_NAME["bun"], path)
+    if version and tuple(int(n) for n in version.split(".")[:2]) < BUN_MINIMUM:
+        raise ToolMissing(f"bun {BUN_MINIMUM[0]}.{BUN_MINIMUM[1]} or newer", hint,
+                          f"{purpose} (this one is {version}; `bun upgrade` updates it)")
+    return path
 
 
 def probe(tool: KnownTool) -> dict:

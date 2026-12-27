@@ -24,18 +24,20 @@ KEEP_AUTHORED = ["--flatten", "false", "--join", "false", "--simplify", "false",
                  "--palette", "false"]
 
 
-def gltf_transform(project: Path) -> str | None:
-    """The project's own glTF Transform (npm install -D), else one on PATH."""
+def gltf_transform(project: Path) -> list[str] | None:
+    """The project's own glTF Transform run by Bun, or by Node where there is no Bun, else one
+    on PATH."""
+    runtime = locate("bun") or shutil.which("node")
     for folder in (project, *project.parents):
-        for name in ("gltf-transform", "gltf-transform.cmd"):
-            local = folder / "node_modules" / ".bin" / name
-            if local.is_file():
-                return str(local)
-    return shutil.which("gltf-transform")
+        local = folder / "node_modules" / "@gltf-transform" / "cli" / "bin" / "cli.js"
+        if runtime and local.is_file():
+            return [runtime, str(local)]
+    found = shutil.which("gltf-transform")
+    return [found] if found else None
 
 
-def web_optimize_command(tool: str, target: Path, ktx2: bool) -> list[str]:
-    return [tool, "optimize", str(target), str(target), "--compress", "meshopt",
+def web_optimize_command(tool: list[str], target: Path, ktx2: bool) -> list[str]:
+    return [*tool, "optimize", str(target), str(target), "--compress", "meshopt",
             "--texture-compress", "ktx2" if ktx2 else "false", *KEEP_AUTHORED]
 
 
@@ -44,7 +46,7 @@ def optimize_for_web(target: Path, envelope: Envelope) -> None:
     if not tool:
         envelope.warnings.append(
             f"{target.name} is not compressed: install glTF Transform in the game folder "
-            f"(npm install -D {GLTF_TRANSFORM}) and export again")
+            f"(bun add -d {GLTF_TRANSFORM}) and export again")
         return
     ktx2 = locate("toktx") is not None
     result = run(web_optimize_command(tool, target, ktx2), timeout=OPTIMIZE_TIMEOUT_S)

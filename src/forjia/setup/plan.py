@@ -17,7 +17,7 @@ from forjia.setup import repo_files
 
 TOOLS_FILE = "env/tools.yaml"
 ENGINE_TOOLS = {"godot": "godot", "unity": "unity-hub", "unreal": "unreal", "o3de": "o3de",
-                "threejs": "node",
+                "threejs": "bun",
                 "cryengine": "cryengine"}
 TEMPLATE_ENGINES = ("godot", "unity", "unreal", "o3de", "threejs")
 BASE_TOOLS = ("git", "git-lfs")
@@ -47,6 +47,10 @@ def _install_action(name: str, entry: dict, managers: list[str], user_level: set
     if "binary" in options:  # one program per processor; none for this one means by hand
         options["binary"] = options["binary"].get(arch())
         options = {k: v for k, v in options.items() if v}
+    if isinstance((options.get("github") or {}).get("asset"), dict):  # one archive per processor
+        asset = options["github"]["asset"].get(arch())
+        options["github"] = {**options["github"], "asset": asset}
+        options = {k: v for k, v in options.items() if k != "github" or asset}
     manager = next((m for m in managers if m in options), None)
     if manager is None and options.keys() & DOWNLOADS:
         kind = next(k for k in DOWNLOADS if k in options)
@@ -65,7 +69,7 @@ def _lfs_active() -> bool:
 
 
 # Commands that need no second run, with the check that says they are done.
-DONE = {"git lfs install": _lfs_active, "npx playwright install chromium": find_chromium}
+DONE = {"git lfs install": _lfs_active, "bun x playwright install chromium": find_chromium}
 
 
 def _pending(commands: list[str]) -> bool:

@@ -86,7 +86,7 @@ def test_web_glb_must_be_compressed(tmp_path):
 
 def test_export_web_command_keeps_names():
     from forjia.blender.export import web_optimize_command
-    command = web_optimize_command("gltf-transform", __import__("pathlib").Path("a.glb"), True)
+    command = web_optimize_command(["gltf-transform"], __import__("pathlib").Path("a.glb"), True)
     assert command[:4] == ["gltf-transform", "optimize", "a.glb", "a.glb"]
     for flag in ("--flatten", "--join", "--simplify", "--palette"):
         assert command[command.index(flag) + 1] == "false"

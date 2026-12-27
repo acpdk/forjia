@@ -26,7 +26,7 @@ to: OBJ has no scene graph or animation, and FBX is heavy to parse in a browser.
 ## Workflow
 
 1. **Inspect the file before writing loader code** when `gltf-transform` is available:
-   `npx @gltf-transform/cli inspect model.glb` lists meshes, extensions (for example
+   `bunx @gltf-transform/cli inspect model.glb` lists meshes, extensions (for example
    `KHR_draco_mesh_compression`, `EXT_meshopt_compression`, `KHR_texture_basisu`), clips and
    texture sizes. Each listed compression extension needs its decoder attached.
 2. **Load with `GLTFLoader`** (`loadAsync` in async code). The result has `gltf.scene`, the
@@ -120,10 +120,10 @@ gltf.scene.traverse((node) => {
 
 ```bash
 # Meshopt, WebP textures at most 1024 px; no flattening, named joins or instancing.
-npx @gltf-transform/cli optimize in.glb out.glb \
+bunx @gltf-transform/cli optimize in.glb out.glb \
   --compress meshopt --texture-compress webp --texture-size 1024 \
   --flatten false --join-named false --instance false
-npx @gltf-transform/cli validate out.glb
+bunx @gltf-transform/cli validate out.glb
 ```
 
 `optimize` flattens the hierarchy and joins meshes, named ones included, by default. In a
@@ -138,9 +138,9 @@ The output needs `setMeshoptDecoder` (Pattern 4).
 
 ## Verify
 
-1. **File check**: `npx @gltf-transform/cli validate model.glb` for each new or changed
+1. **File check**: `bunx @gltf-transform/cli validate model.glb` for each new or changed
    file; fix reported errors before debugging loader code.
-2. **Build**: `npm run build` (or `npx tsc --noEmit`) passes.
+2. **Build**: `bun run build` (or `bunx tsc --noEmit`) passes.
 3. **Runtime probe**. In a test entry point, expose `scene` and `mixer` on `window`
    (`Object.assign(window, { scene, mixer })`). Wait for the asset to load, then run the
    expression below through Playwright `page.evaluate`. Compare the result to a capture
@@ -218,4 +218,4 @@ Last verified: 2026-11-30 against three r187 (npm `three@0.187.0`, published 202
 - Sources: [r187 release notes](https://github.com/mrdoob/three.js/releases/tag/r187),
   [r187 DRACOLoader.js](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/loaders/DRACOLoader.js),
   [r187 GLTFLoader.js](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/loaders/GLTFLoader.js),
-  [glTF Transform CLI](https://gltf-transform.dev/cli), `npx @gltf-transform/cli optimize --help`.
+  [glTF Transform CLI](https://gltf-transform.dev/cli), `bunx @gltf-transform/cli optimize --help`.

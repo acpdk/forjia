@@ -1,5 +1,5 @@
 // Paths for enemies and allies in a 3D level (Recast navigation mesh). Copy to src/lib/nav-map.js.
-// npm install recast-navigation@~0.44.0 @recast-navigation/three@~0.44.0
+// bun add recast-navigation@~0.44.0 @recast-navigation/three@~0.44.0
 import { NavMeshQuery, init } from 'recast-navigation';
 import { threeToSoloNavMesh } from '@recast-navigation/three';
 import { Vector3 } from 'three';
