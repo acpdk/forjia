@@ -182,7 +182,8 @@ def test_every_screen_is_captured_at_every_resolution(web, forjia):
 
 
 @needs_browser
-def test_a_screen_that_does_not_open_leaves_no_old_picture(web, forjia):
+def test_a_screen_that_does_not_open_leaves_no_old_picture(web, forjia, monkeypatch):
+    monkeypatch.setattr("forjia.play.screens.time.strftime", lambda form: "one-second-")
     old = Path(".forjia/platform/captures/pc-1280x720-settings.png")
     ask = ("play", "screens", "--engine", "web", "--project", web, "--profile", "pc",
            "--screens", "settings")
