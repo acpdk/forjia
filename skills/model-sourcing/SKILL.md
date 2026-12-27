@@ -70,8 +70,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
       (props, nature, furniture; glTF), `search registry "<thing>"` (CC0 GLB props and scenery)
       and `search kaykit "<thing>"` (low-poly characters with clips, kits). Kenney and Quaternius
       packs (characters, animals, kits) by direct download (`free-assets`, sources reference). A CC0
-      character with no clips gets CC0 clips from the Mesh2Motion library, retargeted in Blender
-      (`blender-rigging-anim`) or made by `make_model.py` when Blender is missing.
+      character with no clips gets CC0 clips (`search mesh2motion`), moved to it by
+      `blender-rigging-anim` (step 7), or made by `make_model.py` when Blender is missing.
       Rework it to the palette (`free-assets` step 5). Characters too, unless the card or the
       person asked for them made for the game.
    2. **Blender script** (`blender`): one generator per asset (`blender-modeling` step 4;
@@ -203,13 +203,14 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
   for PBR materials (`model_real.py`, `model_surface.py`). Run at step 2.3.
 - `scripts/model_preview.py`: a `.glb` as a PNG sheet (views, clips, silhouette) with no engine or
   browser. Run after every build at step 2.3, and on downloaded CC0 models.
-- [people and creatures](references/people-and-creatures.md): the person's spec, the creatures,
-  what to set in each engine. Read before using either script.
+- [people and creatures](references/people-and-creatures.md): specs and engine settings. Read
+  before using either script.
 - [Blender or Bob](references/blender-or-bob.md): which of the two per asset, and what to do with
   one or none installed. Read at step 2 before the first script.
 - [model kit spec](references/model-kit-spec.md): shapes, colours, joints, clips, and the checks
   before a model is done. Read before writing or changing a spec.
-- [model map format](assets/model-map-format.md): every field with an example. Read at step 1.
+- [model map format](assets/model-map-format.md): every field. Read at step 1.
+- [scans, maps, generators](references/scans-maps-generators.md): shapes from the real world.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills

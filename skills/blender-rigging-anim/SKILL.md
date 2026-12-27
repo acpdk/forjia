@@ -2,10 +2,10 @@
 name: blender-rigging-anim
 description: >
   Rigs and animates game characters and props in Blender: Rigify for humanoids, simple bone
-  chains for props, weight checks, one action per clip, NLA tracks for named clips, root motion
-  decisions and per-engine clip export. Use when the user asks to rig a character, "make it
-  walk", add idle, run or attack animations, fix "the mesh stretches" or "the animations are
-  missing in the engine". Not for what the motion should feel like (use animation) or model
+  chains for props, weight checks, one action per clip, free or captured clips moved from another
+  skeleton (retargeting), NLA tracks, root motion decisions, loop and export checks. Use when the
+  user asks to rig a character, "make it walk", add idle, run or attack animations, reuse a
+  Mixamo, BVH or library clip, fix "the mesh stretches" or "the animations are missing in the engine". Not for what the motion should feel like (use animation) or model
   topology (use blender-modeling or character-modeling).
 ---
 
@@ -21,6 +21,7 @@ them real in Blender and gets them out intact.
 - Rigging a humanoid, creature or mechanical prop (doors, turrets, chests).
 - Weight painting checks and fixes; "vertices stay behind", "the elbow collapses".
 - Authoring or cleaning clips: idle, walk, run, jump, attack, hit, death; loops.
+- Putting a ready-made clip (free library, motion capture, another character) on this character.
 - Getting clips into the engine with the right names, loops and root motion.
 
 **Not this skill:** the motion design, timing charts and game feel (`animation`), modeling the
@@ -50,6 +51,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | How should the motion look? | Follow the feel chosen in `animation` (keeps the game consistent) / Snappy and cartoony / Grounded and realistic | *Taste.* *Always*, before step 7, when `animation` has not decided it; show one test clip when cheap |
 | How detailed should the skeleton be? | Body rig, about 35 bones (lighter, enough for gameplay) / Body plus face, about 160 bones (for close-up cameras and talking) / A few bones for a prop (doors, chests, turrets) | Before step 2 |
 | Which animations first? | Starter set: idle, walk, run, jump, attack, hit, death / Only 3–5 core clips (fastest, fine for a jam) | *Always*, before step 7, when `animation` gave no clip list |
+| May I make movements from a sentence with a free AI model on this computer? | No: free clips and keyed ones (recommended) / Yes: realistic human moves no library has; many GB, a free Hugging Face account, declared to the store | Before step 7, only when [generated motion](references/generated-motion.md) fits |
 | Reuse Unreal's ready-made animations? | Yes, match the Unreal mannequin skeleton (Epic's animations work as they are) / No, own Rigify rig (more freedom, every clip made here) | Before step 2, for Unreal humanoids |
 
 ## Workflow
@@ -73,17 +75,21 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 6. **Pose test.** Key an extreme pose (arms up, deep squat, twist) on a scratch action, render
    it with `skills/blender-modeling/scripts/contact_sheet.py`, look for collapsing joints. Delete the
    scratch action.
-7. **Animate: one action per clip.** Ask the motion and first-animations cards if still open. Name
+7. **Animate: one action per clip.** Ask the motion and first-animations cards if still open. A
+   clip that already exists is moved from its skeleton with `scripts/retarget_clips.py`
+   ([clips from another skeleton](references/reuse-clips.md)); key the ones no source has. Name
    actions `<Character>_<Clip>`; loops end in `_loop`. Set each action's frame range to the clip
-   only; for loops the last frame equals the first pose and is excluded from playback (key frame 1
-   and frame N+1 identical, range 1..N).
+   only. The last key of a loop is the first pose again, and it stays in the range: engines go from
+   the last key to the first in no time, so without it one frame of the motion is lost.
 8. **Push to NLA.** `forjia blender run skills/blender-rigging-anim/scripts/actions_to_nla.py --blend FILE.blend -- --loop Hero_Run,Hero_Idle`.
    Each action gets its own muted NLA track and a fake user, so no clip is lost or merged.
 9. **Root motion decision** (table in Defaults). In-place clips keep the root bone at the
    origin; root-motion clips move the root bone, never the armature object.
 10. **Export and check.** `forjia export FILE.blend --engine ENGINE` (see `blender-to-engine` for
     deform-only and clip settings), then `forjia asset check export/ENGINE/FILE.glb`: the
-    envelope's `animations` count must equal the number of clips.
+    envelope's `animations` count must equal the number of clips. Then `forjia blender run
+    skills/blender-rigging-anim/scripts/clip_check.py --blend FILE.blend -- --loops NAMES --exported
+    export/ENGINE/FILE.glb`: loops join up and the exported skin moves like the original.
 11. **Engine import.** `forjia engine asset.import --file ...`; set loop and root motion per clip
     with the per-engine steps in [clip export](references/clip-export.md). Then `verify`.
 
@@ -117,6 +123,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | Armature scale | `anim_report.py` | `scale_applied: true` for every rig |
 | Clips named and kept | `anim_report.py` | every action `safe_name: true`, has a fake user or NLA track |
 | Clips exported | `forjia asset check export/...glb` | `animations` equals the clip count |
+| Loops join | `clip_check.py --loops ...` | no `pops`; each hitch is meant |
+| Export moves the same | `clip_check.py --exported ...` | every clip `same: true` |
 | Deformation | contact sheet of extreme poses | no collapsed elbows, knees, shoulders (describe the PNG) |
 | In engine | `forjia engine capture` mid-clip | the character is posed, not in T-pose |
 
@@ -130,8 +138,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
   rotation not applied → apply on the armature too, re-export with `forjia export`.
 - **Extra bones (`ORG-`, `MCH-`, widgets) in the engine** → control bones exported → deform-only
   export (`blender-to-engine`).
-- **Loop pops on the first frame** → first and last frames both played → range 1..N with the
-  pose of frame N+1 equal to frame 1.
+- **Loop pops when it starts again** → the last key is not the first pose → copy the first pose to
+  the end and keep it in the range; `clip_check.py --loops` names the bones.
 - **Clip does not loop in Godot** → name lacks `loop`/`cycle` at the start or end → rename with
   `--loop` in `actions_to_nla.py`, or set the loop mode in the import dock.
 - **Character slides or snaps back** → root motion clip played in place, or vice versa →
@@ -147,6 +155,11 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
   deform-only hierarchy, UE mannequin compatibility, props).
 - [clip export](references/clip-export.md): read at steps 10–11 (glTF and FBX clip settings,
   loop and root motion per engine).
+- [clips from another skeleton](references/reuse-clips.md): read at step 7 when a clip comes from a
+  library, a capture or another character.
+- [generated motion](references/generated-motion.md): read only after a yes to the AI card.
+- `scripts/retarget_clips.py`: moves clips to this character; `--show-map` first.
+- `scripts/clip_check.py`: loop seam, and the exported file against the original.
 - `scripts/anim_report.py`: weights, clips, NLA; run at steps 5 and before export.
 - `scripts/actions_to_nla.py`: one NLA track per action; `--loop`, `--prefix`.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.

@@ -15,7 +15,7 @@ free API key is noted. Licences change: re-read the asset's page or API record w
 | KayKit | About 900 low-poly models: characters rigged with 76 to 95 clips each, dungeon, city, medieval, furniture, restaurant, space | CC0 | `fetch_free_assets.py search kaykit` and `get kaykit`; GitHub, no key |
 | MakeHuman | Realistic human body, clothes, hair, skins | CC0 | Through `human_model.py` (`model-sourcing`) |
 | Open Source 3D Assets | GLB models in a JSON registry (Polygonal Mind collections) | CC0 per collection; read `license` in `projects.json` | `fetch_free_assets.py search registry` and `get registry`; raw GitHub URLs |
-| Mesh2Motion | Animation library for human and animal skeletons, auto-rig tool | CC0 animations, MIT code | Animations from its GitHub repository; the rig tool runs in a browser or a desktop build, so a person uses it |
+| Mesh2Motion | About 340 animation clips: 250 for people, the rest for a fox, horse, bird, dragon, kaiju, snake, spider and shark; auto-rig tool | CC0 animations, MIT code; some of its models are CC-BY, so the script offers clips only | `fetch_free_assets.py search mesh2motion` and `get mesh2motion`; GitHub, no key. The rig tool runs in a browser or a desktop build, so a person uses it |
 | game-icons.net | 4,000+ SVG and PNG game icons | CC BY 3.0: credit "Lorc, Delapouite and contributors" | ZIP download from the site; credit in `THIRD_PARTY_NOTICES.md` |
 | EmberGen free VDBs | Smoke, fire and explosion simulations | CC0 | Download page; render to a flipbook in Blender for engines without VDB (`vfx`) |
 | OpenGameArt | About 4,200 pieces of music, 900 sound effects, 8,100 2D and 2,800 3D works, 1,100 textures | CC0 only through the script; mixed on the site | `fetch_free_assets.py search opengameart --type music` and `get opengameart`: the zuujis-cc0 copies on GitHub, no key. Whoever uploaded the work declared the licence: open its page (`page` in the results) and skip one that uses a known brand, character or song |
@@ -50,7 +50,7 @@ them. Offer them at kickoff; use their output when the person provides it.
 | Sonniss GDC bundle | Many gigabytes, manual download | Royalty-free with no credit; the licence forbids AI training, so never feed it to a model |
 | 100STYLE | One 1.5 GB ZIP of BVH motion capture, to retarget in Blender | CC BY 4.0: credit the authors (zenodo.org/record/8127870) |
 | NVIDIA SimReady (`nvidia/simready-assets` on Hugging Face) | 506 GB, about 150 MB for each object, in USD with Omniverse materials: convert to GLB, rebuild the materials and shrink the textures | CC BY 4.0: credit NVIDIA. 3,285 realistic industrial, medical, workshop and household objects |
-| TRELLIS.2, UniRig, SkinTokens (picture to 3D model, automatic rig) | Download many GB and need a graphics card with 8 to 24 GB, by program: `model-sourcing`, local 3D models | MIT code and models; stores ask for AI content to be declared |
+| TRELLIS.2, TripoSG, UniRig, SkinTokens (picture to 3D model, automatic rig) | Download many GB and need a graphics card with 8 to 24 GB, by program: `model-sourcing`, local 3D models | MIT code and models; stores ask for AI content to be declared |
 
 ## Rules
 

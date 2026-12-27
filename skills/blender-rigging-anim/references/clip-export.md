@@ -51,8 +51,10 @@ with the default animation bake. Use the `rigged` presets in
 
 ## Loops
 
-- Range: frame 1 to N; key frame N+1 identical to frame 1 (copy keys), so the cycle wraps
-  without a duplicate frame.
+- The last key repeats the first pose (copy the keys) and stays in the exported range. A clip is as
+  long as its last key, and the engine goes on from the first: two equal poses with no time between
+  are not seen, a missing one is a jump of one frame.
+- `clip_check.py --loops NAMES` finds bones that jump or change speed there.
 - Cyclic F-curve modifiers in Blender do not export; bake the cycle into keys.
 - Name loops `<Char>_<Clip>_loop`; Godot reads the suffix, others ignore it harmlessly.
 
@@ -72,4 +74,6 @@ armature object only for things that are not characters.
 
 - `forjia asset check export/godot/hero.glb`: `animations` equals the number of clips, `skins` ≥ 1.
 - glTF clip names: open the `.gltf` (or `forjia asset check` data) and compare to the action names.
+- `clip_check.py --exported FILE`: same clips, same length, and the skin within 0.5 % of the
+  character's height at sampled frames.
 - In engine: `forjia engine logs --since 10m` has no skeleton or bone warnings.
