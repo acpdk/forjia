@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MAX_LINES = 1500
+MAX_LINES = 500
 CODE_SUFFIXES = {".py", ".gd", ".sh", ".ps1", ".mjs", ".js", ".cs", ".go", ".luau", ".lua"}
 BASELINE = ROOT / "scripts" / "size-baseline.json"
 

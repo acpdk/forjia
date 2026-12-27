@@ -6,13 +6,18 @@ import subprocess
 import sys
 from pathlib import Path
 
+import plan_build
+import plan_files
+import plan_schedule
 import pytest
+import run_models
+import task_gate
+import work_order
 from test_code_gate import put, task
 from test_game_orchestrator import BRIEFS, SCRIPT, brief_of, load, run
-from test_plan_fits_together import orchestrate
 
 SCOPE = "jam-3d-web"
-gate, models = orchestrate.task_gate, orchestrate.guide_of
+gate, models = task_gate, run_models.guide_of
 
 
 @pytest.fixture
@@ -204,8 +209,8 @@ def test_the_worker_of_the_bible_never_waits_for_its_judge(game):
 
 @pytest.mark.parametrize("brief", BRIEFS, ids=lambda p: p.stem)
 def test_every_command_the_plan_runs_exists(brief):
-    plan = orchestrate.build_plan(json.loads(brief.read_text(encoding="utf-8")),
-                                  orchestrate.read_json(orchestrate.TEMPLATE, "template"))
+    plan = plan_build.build_plan(json.loads(brief.read_text(encoding="utf-8")),
+                                  plan_files.read_json(plan_files.TEMPLATE, "template"))
     found = [c for t in plan["tasks"] for line in t["accept"] for c in gate.commands(line)]
     assert len(found) > 30
     for command in found:
@@ -343,7 +348,7 @@ def test_a_fix_round_loads_only_the_skills_its_fixes_need(game, tier):
 
 def test_a_work_order_names_scripts_by_a_path_that_can_be_pasted():
     line = "run python <skills>/a/scripts/b.py x.json exits 0."
-    full = orchestrate.work_order.real_paths
+    full = work_order.real_paths
     assert "python /opt/skills/a/scripts/b.py x.json" in full(line, Path("/opt/skills"))
     assert '"/my games/a/scripts/b.py" x.json' in full(line, Path("/my games"))
 
@@ -375,8 +380,8 @@ def test_every_step_of_a_task_names_the_subagent_that_does_it(game):
 
 
 def test_a_phase_stop_is_never_given_to_a_subagent():
-    assert orchestrate.work_order.dispatch([{"id": "ask-design", "role": "orchestrator"}]) is None
-    assert orchestrate.work_order.dispatch([]) is None
+    assert work_order.dispatch([{"id": "ask-design", "role": "orchestrator"}]) is None
+    assert work_order.dispatch([]) is None
 
 
 def test_a_verdict_copied_from_another_task_is_refused(game):
@@ -575,7 +580,7 @@ def test_the_first_order_of_the_guardian_carries_no_note_of_the_worker(game):
 
 
 def test_every_review_gate_the_plan_asks_for_exists():
-    template = json.loads(orchestrate.TEMPLATE.read_text(encoding="utf-8"))
+    template = json.loads(plan_files.TEMPLATE.read_text(encoding="utf-8"))
     skills = SCRIPT.parents[2]
     for row in template["tasks"]:
         for line in row["accept"]:
@@ -587,7 +592,7 @@ def test_every_review_gate_the_plan_asks_for_exists():
 
 
 def test_a_screen_task_is_judged_on_its_own_screens_and_dialogue_before_the_wiring(game):
-    template = json.loads(orchestrate.TEMPLATE.read_text(encoding="utf-8"))
+    template = json.loads(plan_files.TEMPLATE.read_text(encoding="utf-8"))
     rows = {t["id"]: json.dumps(t["accept"]) for t in template["tasks"]}
     for tid in ("hud", "menus", "touch-controls"):
         assert "check_platform.py" in rows[tid] and "--screens" in rows[tid], tid
@@ -699,7 +704,7 @@ def test_nothing_starts_early_past_the_fun_gate_or_for_a_phase_stop():
     later = row("later", "production", "artist", "todo", ["fun"])
     stop = row("ask", "design", "orchestrator", "todo", ["built"])
     fine = row("fine", "design", "artist", "todo", ["built"])
-    assert orchestrate.early({"tasks": [gate_row, built, later, stop, fine]}) == ["fine"]
+    assert plan_schedule.early({"tasks": [gate_row, built, later, stop, fine]}) == ["fine"]
 
 
 # ---------------------------------------------------------------- who judged
@@ -712,7 +717,7 @@ FUN_LINE = ("python <skills>/fun-review/scripts/fun_review.py verdict .forjia/fu
 
 def host(root, *rows):
     """What `forjia flow hook` keeps in a program that shows its subagents' answers."""
-    now = orchestrate.now()
+    now = plan_files.now()
     lines = [json.dumps({"at": now, "agent": "claude-code", **row}) for row in rows]
     write(root, ANSWERS, "\n".join([*lines, json.dumps({"kind": "asked", "at": now,
                                                        "agent": "claude-code"})]) + "\n")
@@ -800,7 +805,7 @@ def test_the_fun_scores_are_the_ones_the_judge_gave(game):
 
 def test_the_orchestrator_hands_out_a_command_and_never_the_text_of_an_order(game):
     """An order read by the orchestrator is written again and stays in its context to the end."""
-    order = orchestrate.work_order
+    order = work_order
     job = task(plan_of(game), "core-loop")
     said = order.dispatch([job], "p.json")
     assert "order p.json ID --host <host>" in said and "autonomy-contract.md" in said

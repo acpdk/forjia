@@ -2,9 +2,18 @@
 
 import json
 
+import plan_brief
+import plan_build
+import plan_check
+import plan_files
+import plan_join
+import plan_rounds
+import plan_schedule
 import pytest
+import task_gate
+import work_order
 from test_game_orchestrator import BRIEFS, brief_of, by_part, drive, init, load, run
-from test_plan_fits_together import TEMPLATE, before, orchestrate, rich, tasks_of
+from test_plan_fits_together import TEMPLATE, before, rich, tasks_of
 from test_task_gate import (  # noqa: F401 - small is a fixture
     accept,
     add,
@@ -16,7 +25,7 @@ from test_task_gate import (  # noqa: F401 - small is a fixture
 )
 
 JOINS = TEMPLATE["joins"]["tasks"]
-gate, schedule = orchestrate.task_gate, orchestrate.batch
+gate, schedule = task_gate, plan_schedule.batch
 
 
 def jam_briefs():
@@ -36,9 +45,9 @@ def test_every_part_of_a_join_is_a_task_of_the_template_and_has_one_place():
 
 def test_joining_keeps_every_check_path_and_skill_of_the_full_plan():
     for brief in jam_briefs():
-        full = orchestrate.build_plan(brief, TEMPLATE, joined=False)["tasks"]
-        short = orchestrate.build_plan(brief, TEMPLATE)
-        assert orchestrate.plan_problems(short) == ([], [])
+        full = plan_build.build_plan(brief, TEMPLATE, joined=False)["tasks"]
+        short = plan_build.build_plan(brief, TEMPLATE)
+        assert plan_check.plan_problems(short) == ([], [])
         kept = {name: t for t in short["tasks"]
                 for name in (t["id"], *(p["id"] for p in t.get("parts", [])))}
         for task in full:
@@ -54,8 +63,8 @@ def test_joining_keeps_every_check_path_and_skill_of_the_full_plan():
 
 def test_the_parts_of_a_join_come_in_the_order_the_full_plan_needs():
     for brief in jam_briefs():
-        full = {t["id"]: t for t in orchestrate.build_plan(brief, TEMPLATE, joined=False)["tasks"]}
-        for task in orchestrate.build_plan(brief, TEMPLATE)["tasks"]:
+        full = {t["id"]: t for t in plan_build.build_plan(brief, TEMPLATE, joined=False)["tasks"]}
+        for task in plan_build.build_plan(brief, TEMPLATE)["tasks"]:
             names = [p["id"] for p in task.get("parts", [])]
             for place, name in enumerate(names):
                 assert not before(full, name) & set(names[place + 1:]), (task["id"], names)
@@ -68,7 +77,7 @@ def test_a_check_that_several_parts_share_says_that_it_is_about_all_of_them():
     parts = [{"id": name, "accept": ["a capture.", "check_x.py exits 0", f"only {name}"]}
              for name in ("one", "two")]
     said = "; the evidence covers every joined part: one, two"
-    assert orchestrate.plan_join._accept(parts) == [
+    assert plan_join._accept(parts) == [
         f"a capture{said}", f"check_x.py exits 0{said}", "only one", "only two"]
     line = f"python <skills>/x/scripts/y.py docs/a.json exits 0{said}"
     assert gate.commands(line) and gate.proves_all(line)  # the plan still runs it
@@ -86,7 +95,7 @@ def test_a_small_game_gets_a_short_plan_with_something_playable_early():
         tasks = tasks_of(brief_of(name))
         assert 15 <= len(tasks) <= 18, (name, len(tasks))
         assert before(tasks, "core-loop") == {"setup-project", "direction", "game-design"}
-        assert len(orchestrate.critical_path({"tasks": list(tasks.values())})) <= 10
+        assert len(plan_schedule.critical_path({"tasks": list(tasks.values())})) <= 10
         more = tasks_of({**brief_of(name), "content": {**brief_of(name)["content"], "levels": 3}})
         assert len(more) == len(tasks) + 2  # one per extra level, nothing else grows
     for dims in ("2d", "3d"):  # everything at once: every technology, story, voice, online play
@@ -98,7 +107,7 @@ def test_a_larger_game_and_a_small_request_keep_their_own_tasks():
     for brief in ({**brief_of("jam-2d-web"), "scope": "indie"}, brief_of("aaa-3d-unreal"),
                   {**brief_of("jam-2d-web"), "deliverable": "prototype",
                    "deliverable_asked": "a prototype"}):
-        plan = orchestrate.build_plan(brief, TEMPLATE)
+        plan = plan_build.build_plan(brief, TEMPLATE)
         assert not plan["joined"] and not any(t.get("parts") for t in plan["tasks"])
 
 
@@ -129,21 +138,21 @@ def test_a_short_plan_is_extended_and_polished_in_its_own_form(tmp_path):
 def test_a_plan_made_before_the_joins_grows_without_them():
     brief = {**brief_of("jam-2d-web"), "reach": "one-level"}
     brief["content"]["levels"] = 2
-    plan = orchestrate.build_plan(brief, TEMPLATE, joined=False)
+    plan = plan_build.build_plan(brief, TEMPLATE, joined=False)
     del plan["joined"]
     for task in plan["tasks"]:
         task["status"] = "done"
-    assert "art" not in orchestrate.extend_plan(plan, brief, TEMPLATE)["added"]
+    assert "art" not in plan_rounds.extend_plan(plan, brief, TEMPLATE)["added"]
     for task in plan["tasks"]:
         task["status"] = "done"
-    assert "game-review" not in orchestrate.polish_plan(plan, brief, TEMPLATE, "quick")["added"]
+    assert "game-review" not in plan_rounds.polish_plan(plan, brief, TEMPLATE, "quick")["added"]
 
 
 # ---------------------------------------------------------------- one judge, blockers and notes
 
 
 def test_each_task_of_a_short_plan_has_one_judge_who_does_both_checks():
-    plan = orchestrate.build_plan(brief_of("jam-3d-web"), TEMPLATE)
+    plan = plan_build.build_plan(brief_of("jam-3d-web"), TEMPLATE)
     judges = {t["id"]: gate.judges_of(plan, t) for t in plan["tasks"]}
     assert all(len(j) == 1 for j in judges.values())
     # what a guardian saw in the full plan is still judged by one
@@ -151,10 +160,10 @@ def test_each_task_of_a_short_plan_has_one_judge_who_does_both_checks():
         "guardian",)
     assert judges["core-loop"] == judges["release-build"] == ("reviewer",)
     task = next(t for t in plan["tasks"] if t["id"] == "game-design")
-    text = orchestrate.work_order.judge_order(plan, task, "guardian", "plan.json")
+    text = work_order.judge_order(plan, task, "guardian", "plan.json")
     assert "only judge" in text and "section `reviewer`" in text and "blind.md` first" in text
     assert all(line.split("<skills>")[0] in text for line in task["accept"])
-    big = orchestrate.build_plan({**brief_of("jam-3d-web"), "scope": "indie"}, TEMPLATE)
+    big = plan_build.build_plan({**brief_of("jam-3d-web"), "scope": "indie"}, TEMPLATE)
     hud = next(t for t in big["tasks"] if t["id"] == "hud")
     assert gate.judges_of(big, hud) == ("reviewer", "guardian")
 
@@ -230,19 +239,19 @@ def test_a_host_that_waits_for_the_batch_gets_tasks_of_one_length():
     assert [t["id"] for t in schedule(plan, 4, together=True)] == ["quick", "after"]
 
 
-@pytest.mark.parametrize("scope", orchestrate.SCOPES)
+@pytest.mark.parametrize("scope", plan_brief.SCOPES)
 def test_a_search_for_numbers_has_a_budget_the_order_states(scope):
-    plan = orchestrate.build_plan({**brief_of("jam-2d-web"), "scope": scope}, TEMPLATE)
+    plan = plan_build.build_plan({**brief_of("jam-2d-web"), "scope": scope}, TEMPLATE)
     limit = plan["search_budget"]
-    skill = (orchestrate.TEMPLATE.parents[1] / "SKILL.md").read_text(encoding="utf-8")
+    skill = (plan_files.TEMPLATE.parents[1] / "SKILL.md").read_text(encoding="utf-8")
     assert f"{scope} {limit['runs']:,}" in skill
     task = next(t for t in plan["tasks"] if t["id"] == "core-loop")
-    text = orchestrate.work_order.order(task, "open", "", "plan.json", limit)
+    text = work_order.order(task, "open", "", "plan.json", limit)
     assert f"{limit['runs']} runs and {limit['minutes']} minutes" in text
 
 
 def test_the_order_of_a_joined_task_says_its_parts_and_their_roles():
     task = tasks_of(brief_of("jam-2d-web"))["audio"]
-    text = orchestrate.work_order.order(task, "standard", "", "plan.json")
+    text = work_order.order(task, "standard", "", "plan.json")
     assert "## Parts" in text and "`programmer` of" in text
     assert text.index("1. `sfx`") < text.index("2. `music`") < text.index("3. `audio-system`")

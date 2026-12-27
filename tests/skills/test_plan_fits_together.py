@@ -4,7 +4,6 @@ part makes, in time, with commands and files that exist."""
 import argparse
 import json
 import re
-import sys
 
 import pytest
 from test_game_orchestrator import ROOT, SKILL_NAMES, brief_of, by_part, init
@@ -13,13 +12,18 @@ from forjia import cli
 from forjia.flow import guard
 
 SKILLS = ROOT / "skills"
-sys.path.insert(0, str(SKILLS / "game-orchestrator/scripts"))
 import engine_skills  # noqa: E402
-import orchestrate  # noqa: E402
+import plan_brief  # noqa: E402
+import plan_build  # noqa: E402
+import plan_check  # noqa: E402
+import plan_files  # noqa: E402
+import plan_rounds  # noqa: E402
+import plan_steps  # noqa: E402
+import task_gate  # noqa: E402
 
-TEMPLATE = json.loads(orchestrate.TEMPLATE.read_text(encoding="utf-8"))
+TEMPLATE = json.loads(plan_files.TEMPLATE.read_text(encoding="utf-8"))
 TABLE = engine_skills.table()
-ENGINES = [e for e in orchestrate.ENGINES if e != "other"]
+ENGINES = [e for e in plan_brief.ENGINES if e != "other"]
 EVALS = sorted((ROOT / "evals/one-shot").glob("*.json"))
 LEDGERS = ("docs/assets.csv", "docs/licences/", "art-source/free/", "docs/debt.md",
            "docs/style-references")  # any worker appends, or the person fills it
@@ -64,7 +68,7 @@ GENRES = json.loads((SKILLS / "game-completion/assets/genre-pieces.json")
 
 
 def tasks_of(brief):
-    return {t["id"]: t for t in orchestrate.build_plan(brief, TEMPLATE)["tasks"]}
+    return {t["id"]: t for t in plan_build.build_plan(brief, TEMPLATE)["tasks"]}
 
 
 def loaded(brief):
@@ -89,14 +93,14 @@ def covers(owned, path):
 # ------------------------------------------------------------------ the design unlocks the code
 
 
-DESIGN_FILES = {"docs/completion.json": orchestrate.DELIVERABLES,
+DESIGN_FILES = {"docs/completion.json": plan_brief.DELIVERABLES,
                 "docs/core-loop.json": ("full-game", "demo", "prototype"),
-                "docs/platform.json": orchestrate.DELIVERABLES,
-                "docs/style-bible.md": orchestrate.WHOLE,
-                "docs/signature-rule.json": (*orchestrate.WHOLE, "prototype"),
-                "docs/mechanics.json": orchestrate.WHOLE,
-                "docs/menu-flow.json": orchestrate.WHOLE,
-                "docs/audio-map.json": orchestrate.WHOLE}
+                "docs/platform.json": plan_brief.DELIVERABLES,
+                "docs/style-bible.md": plan_build.WHOLE,
+                "docs/signature-rule.json": (*plan_build.WHOLE, "prototype"),
+                "docs/mechanics.json": plan_build.WHOLE,
+                "docs/menu-flow.json": plan_build.WHOLE,
+                "docs/audio-map.json": plan_build.WHOLE}
 
 
 def test_the_list_above_is_the_flow_design_stage():
@@ -106,7 +110,7 @@ def test_the_list_above_is_the_flow_design_stage():
     assert names | {"docs/completion.json", "docs/core-loop.json"} == set(DESIGN_FILES)
 
 
-@pytest.mark.parametrize("deliverable", orchestrate.DELIVERABLES)
+@pytest.mark.parametrize("deliverable", plan_brief.DELIVERABLES)
 def test_every_design_file_is_made_before_the_first_code(deliverable):
     for brief in briefs():
         tasks = tasks_of({**brief, "deliverable": deliverable})
@@ -137,12 +141,12 @@ def test_what_setup_and_design_write_is_never_refused_as_game_code():
 
 def test_an_older_trial_grows_without_reopening_its_design():
     brief = rich(reach="one-level", scope="indie")
-    plan = orchestrate.build_plan(brief, TEMPLATE)
+    plan = plan_build.build_plan(brief, TEMPLATE)
     plan["tasks"] = [t for t in plan["tasks"] if t["id"] != "menu-flow"]  # an older template
     for task in plan["tasks"]:
         task["depends"] = [d for d in task["depends"] if d != "menu-flow"]
         task["status"] = "done"
-    orchestrate.extend_plan(plan, brief, TEMPLATE)
+    plan_rounds.extend_plan(plan, brief, TEMPLATE)
     design = [t for t in plan["tasks"] if t["phase"] in ("setup", "design")]
     assert design and all(t["status"] == "done" for t in design)
 
@@ -199,7 +203,7 @@ def test_every_skill_reaches_a_plan_or_has_a_reason():
         for dims in ("2d", "2.5d", "3d"):
             for look in ("pixel-art", *TABLE["looks"]):
                 reached |= loaded(rich(engine=engine, dims=dims, style_family=look))
-    for deliverable in orchestrate.DELIVERABLES:
+    for deliverable in plan_brief.DELIVERABLES:
         reached |= loaded(rich(deliverable=deliverable, targets=sorted(TABLE["stores"]),
                                polish="now"))
     for genre in GENRES:
@@ -233,7 +237,7 @@ def documents():
     yield from sorted(SKILLS.glob("*/SKILL.md"))
     yield from sorted(SKILLS.glob("*/references/*.md"))
     yield ROOT / "docs/USAGE.md"
-    yield orchestrate.TEMPLATE
+    yield plan_files.TEMPLATE
 
 
 def quoted(path):
@@ -306,7 +310,7 @@ def test_a_task_waits_for_the_plans_its_checks_read_and_names_only_its_own_engin
         assert ("bridge files" in harness) is (engine in ("unity", "unreal")), engine
         # The first run of the plan's own check, not a line a reader has to believe.
         checks = [c for a in tasks["mechanics"]["accept"] for c in
-                  orchestrate.task_gate.commands(a)]
+                  task_gate.commands(a)]
         assert any("check_mechanics.py" in c[0] and "--platform" in c for c in checks)
 
 
@@ -332,8 +336,8 @@ def test_a_visual_review_waits_for_a_judge_who_is_not_the_author():
             for line in task["accept"]:
                 if "visual-verdict" in line and task["id"] != "final-review":
                     seen += 1
-                    found = orchestrate.task_gate.commands(line)
-                    assert found and orchestrate.task_gate.is_judged(found[0]), line
+                    found = task_gate.commands(line)
+                    assert found and task_gate.is_judged(found[0]), line
     assert seen >= 6
 
 
@@ -351,25 +355,25 @@ def test_the_routes_that_prove_the_whole_game_have_an_owner():
 
 def test_a_milestone_closes_after_the_task_that_proves_it():
     """Alpha is a game playable from start to end, and only `integration` plays it so."""
-    plan = orchestrate.build_plan(brief_of(), TEMPLATE)
-    closes = {milestone: phase for phase, milestone in orchestrate.PHASE_MILESTONE.items()}
+    plan = plan_build.build_plan(brief_of(), TEMPLATE)
+    closes = {milestone: phase for phase, milestone in plan_steps.PHASE_MILESTONE.items()}
     text = " ".join((SKILLS / "scope-and-milestones/references/milestones.md")
                     .read_text(encoding="utf-8").split())
     for milestone, phase in closes.items():
         assert f"{milestone.replace('-', ' ')} after `{phase}`" in text
-    order = orchestrate.PHASES
+    order = plan_check.PHASES
     ends = order.index(closes["alpha"])
     for task in plan["tasks"]:
         task["status"] = "done" if order.index(task["phase"]) <= ends else "todo"
-    assert orchestrate.summary(plan)["milestone_reached"] == "alpha"
+    assert plan_steps.summary(plan)["milestone_reached"] == "alpha"
     next(t for t in plan["tasks"] if t["id"] == "integration")["status"] = "todo"
-    assert orchestrate.summary(plan)["milestone_reached"] == "vertical-slice"
+    assert plan_steps.summary(plan)["milestone_reached"] == "vertical-slice"
 
 
 # ------------------------------------------------------------------ the first round of each file
 
 
-@pytest.mark.parametrize("scope", orchestrate.SCOPES)
+@pytest.mark.parametrize("scope", plan_brief.SCOPES)
 def test_an_asset_list_with_no_asset_yet_passes_its_planning_task(tmp_path, scope):
     header = (SKILLS / "asset-production-plan/assets/assets.csv").read_text(
         encoding="utf-8").splitlines()[0]
@@ -381,8 +385,8 @@ def test_an_asset_list_with_no_asset_yet_passes_its_planning_task(tmp_path, scop
         encoding="utf-8")
     task = by_part(init(tmp_path / ".forjia", {**brief_of(), "scope": scope})[1])["production-plan"]
     task["accept"] = [a for a in task["accept"] if "docs/assets.csv" in a]
-    assert any(orchestrate.task_gate.commands(a) for a in task["accept"])
-    assert orchestrate.task_gate.accept_problems(task, tmp_path, judged=True) == ([], [])
+    assert any(task_gate.commands(a) for a in task["accept"])
+    assert task_gate.accept_problems(task, tmp_path, judged=True) == ([], [])
 
 
 def test_the_core_loop_owns_an_aim_file_only_when_something_aims():
@@ -397,7 +401,7 @@ def test_the_input_map_needs_proof_that_the_running_game_reads_it():
     line = next(n for n, a in enumerate(task["accept"], 1)
                 if "the running game reads those bindings" in a)
     assert "touch:<target id>" in task["accept"][line - 1]
-    assert line in orchestrate.task_gate.manual(task)  # the worker owes an artifact for it
+    assert line in task_gate.manual(task)  # the worker owes an artifact for it
 
 
 def test_no_skill_of_the_production_plan_asks_for_less_than_the_brief():
