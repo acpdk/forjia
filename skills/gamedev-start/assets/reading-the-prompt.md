@@ -63,6 +63,8 @@ voices, combat, enemies, economy, multiplayer, music, sound effects, languages, 
 is answered, inferred with a quote, asked, or left to you by the person in so many words. The
 brief's `settled` object records which, and `orchestrate.py check-brief` refuses a brief with a
 gap. A recommended option is a suggestion on a card, not an answer.
+No story because it is a jam, voices because it is big, this computer as the target: each gives the
+person a game they did not choose.
 
 **What they rule out stays out.** "No music", "no story", "no HUD", "without cutscenes" is an
 answer like any other: record it, build without it, and never add it back because the genre or a

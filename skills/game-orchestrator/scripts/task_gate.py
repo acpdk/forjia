@@ -530,7 +530,7 @@ def seen_answer(plan: dict, task: dict, judge: str, root: Path, now: str) -> dic
     if row is None and host and not judge_proof.unread(root, plan, task["id"], judge):
         raise InputError(f"no `game-{judge}` subagent answered about {task['id']} in this round, "
                          f"and {host} shows ForjIA every answer: start a fresh `game-{judge}` "
-                         f"with the text of `order PLAN {task['id']} --for {judge}`, and let it "
+                         f"that runs `order PLAN {task['id']} --for {judge}`, and let it "
                          "answer with its JSON. A verdict nobody gave is never recorded")
     return row
 

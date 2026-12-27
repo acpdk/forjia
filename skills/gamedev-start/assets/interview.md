@@ -72,9 +72,23 @@ and 10. Phased mode asks the same round; its only later cards are the phase stop
    said on the start card and not asked. For a finished game (full game, demo, tech demo) with no
    engine named, propose the first two that fit, saying which are already installed here, which need
    an account, and that "Other" may be any engine, three.js included. The tools answer becomes
-   `allowed.install_tools`; money becomes `allowed.paid_tools`. Then the online asset services
-   card (`allowed.asset_keys`, keys only as environment variables) and, when the engine is Unreal
-   or Unity, the one-time account steps card (gamedev-start Decision points).
+   `allowed.install_tools`; money becomes `allowed.paid_tools`. Then these four, each when its row in
+   gamedev-start's Decision points says so:
+   - Online asset services: "Free sources with no account only (recommended): Poly Haven,
+     ambientCG, Kenney" / "Also services that need your free key, set now as environment
+     variables" (Freesound: `FREESOUND_API_KEY`) / "Also recommended services with your own
+     account (3D, sound, pixel art), up to an amount you give" / Other. `forjia services list` names
+     them; `account-services` connects each one and records the cap before the run. Keys are never
+     written to any file.
+   - AI-made sound: "No (recommended): free recordings and ForjIA's own generators, nothing to
+     declare" / "Yes: free AI models on this computer for realistic music, places and voices;
+     several GB to download, and the store page must say it" / Other.
+   - Steps with no command line: "Turn them into steps for you, listed in the report
+     (recommended)" / "Let me do them on your screen with computer use, only in the engine
+     editor and Blender" / Other.
+   - One-time account steps (Unreal, Unity): "Done now, before the run (recommended)": an Epic
+     Games account and Unreal installed, or a Unity licence activated, as `forjia setup plan`
+     lists them / "Choose an engine that needs no account" / Other.
 4. Content card: "What should the game have?" It covers only what the message left open: levels,
    story, cinematics, voices, combat, enemies, shop or upgrades, playing together, music, sound
    effects, languages, store pages. Build complete sets from the pitch and the size, for example
@@ -146,8 +160,11 @@ strategy, role-playing, simulation, horror, visual novel." Accept a mix ("puzzle
 "How should it look? For example: pixel art, hand-drawn, cartoon, low poly, anime,
 watercolour, paper diorama, black and white noir, stylised or full realism. Name two or three films, paintings, photos, places or objects you love the look of,
 and any game too." Offer three style families from `art-style-profiles` that fit the idea
-(`python <skills>/art-style-profiles/scripts/style_profile.py list`), each with one sentence of
-traits ("bright saturated colours, soft round shapes, everything readable at a glance"), never
+(`python <skills>/art-style-profiles/scripts/style_profile.py list`: pixel art, faithful 8 or 16-bit,
+HD-2D, vector and flat, illustrated 2D, silhouette, low poly, colourful cartoon, toon, anime 3D,
+hand-painted, painterly 3D, papercraft, noir, voxel, retro 3D, stylised realism, realistic), none the
+genre's default look, each with a reference from outside games (a film, a painter, a craft) and one
+sentence of traits ("bright saturated colours, soft round shapes, everything readable at a glance"), never
 another game's characters or art. Store their words as `game.art_style` and the family as
 `game.style_family`. If they ask for realistic, say plainly what a run can reach (one small,
 dense space at indie or aa quality, not a large studio's open world). Record the references in
