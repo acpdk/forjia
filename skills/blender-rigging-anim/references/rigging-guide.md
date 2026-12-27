@@ -49,8 +49,10 @@ available, fitting is the one step worth doing by hand:
 Rigify parents `DEF-` bones under `ORG-` and `MCH-` bones. Engines need a deform hierarchy
 alone. Exporters can drop non-deform bones:
 
-- glTF: `export_def_bones=True` ("Deformation Bones Only"). The exporter rebuilds parenting
-  through the nearest deforming ancestor.
+- glTF: `export_def_bones=True` ("Deformation Bones Only"). A deform bone
+  whose parents are all control bones becomes a root of its own: with Rigify Basic Human the
+  spine, each arm and each leg come out as separate pieces (seen with bpy 5.0.1). The skin still
+  moves well, but an engine that wants one root needs them parented to the spine first.
 - FBX: `use_armature_deform_only=True` ("Only Deform Bones"), `add_leaf_bones=False`.
 
 `forjia export` does not set these flags. For Rigify rigs, export with a script that does, or

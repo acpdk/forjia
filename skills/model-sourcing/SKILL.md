@@ -70,8 +70,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
       (props, nature, furniture; glTF), `search registry "<thing>"` (CC0 GLB props and scenery)
       and `search kaykit "<thing>"` (low-poly characters with clips, kits). Kenney and Quaternius
       packs (characters, animals, kits) by direct download (`free-assets`, sources reference). A CC0
-      character with no clips gets CC0 clips from the Mesh2Motion library, retargeted in Blender
-      (`blender-rigging-anim`) or made by `make_model.py` when Blender is missing.
+      character with no clips gets CC0 clips (`search mesh2motion`), moved to it by
+      `blender-rigging-anim` (step 7), or made by `make_model.py` when Blender is missing.
       Rework it to the palette (`free-assets` step 5). Characters too, unless the card or the
       person asked for them made for the game.
    2. **Blender script** (`blender`): one generator per asset (`blender-modeling` step 4;
