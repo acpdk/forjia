@@ -58,11 +58,11 @@ def godot_command(project: Path, route: dict, address: str, render: bool, record
 
 def web_command(project: Path, route: dict, address: str, render: bool, record: Path | None,
                 build: str | None) -> list[str]:
-    node = which("node")
-    if not node:
-        raise ToolMissing("node", "https://nodejs.org/ (LTS), then `npm install -D playwright` "
+    bun = which("bun")
+    if not bun:
+        raise ToolMissing("bun", "https://bun.sh/ (1.3 or newer), then `bun add -d playwright` "
                           "in the project", "let the bot play a web game")
-    args = [node, str(HERE / "bridges" / "web_bridge.mjs"), "--project", str(project),
+    args = [bun, str(HERE / "bridges" / "web_bridge.mjs"), "--project", str(project),
             "--start", route["start"], "--address", address, "--fps", str(route["fps"]),
             "--pace", "real" if route.get("sound") or record else "fast",
             "--draw", "yes" if render or record else "no",

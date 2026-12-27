@@ -389,15 +389,26 @@ tools:
       macos:
         brew: ["brew install node"]
       linux: manual
+
+  bun:
+    label: Bun
+    download: https://bun.sh/docs/installation
+    install:
+      windows:
+        winget: ["winget install -e --id Oven-sh.Bun --accept-source-agreements --accept-package-agreements --disable-interactivity"]
+      macos:
+        brew: ["brew install oven-sh/bun/bun"]
+      linux:
+        github: {repo: oven-sh/bun, asset: "^bun-linux-x64\\.zip$"}
     plugins:
       - name: Chromium for Playwright
         source: https://playwright.dev/docs/browsers
         when: engine:threejs
         purpose: Headless browser that `forjia engine run` and `capture` open the game in.
-        commands: ["npx playwright install chromium"]
+        commands: ["bunx playwright install chromium"]
       - name: glTF Transform
         source: https://gltf-transform.dev/cli
         when: engine:threejs
         purpose: Compresses every .glb that `forjia export --engine threejs` writes (meshopt geometry, KTX2 textures with toktx).
         dims: ["2.5d", "3d"]
-        commands: ["npm install -D @gltf-transform/cli@4"]
+        commands: ["bun add -d @gltf-transform/cli@4"]

@@ -104,6 +104,7 @@ TOOLS: tuple[KnownTool, ...] = (
     KnownTool("git-lfs", ("git-lfs",), ("version",), install_hint="https://git-lfs.com"),
     KnownTool("python", ("python3", "python"), install_hint="https://www.python.org/downloads/"),
     KnownTool("uv", ("uv",), install_hint="https://docs.astral.sh/uv/"),
+    KnownTool("bun", ("bun",), install_hint="https://bun.sh/"),
     KnownTool("node", ("node",), install_hint="https://nodejs.org/"),
     KnownTool("dotnet", ("dotnet",), install_hint="https://dotnet.microsoft.com/download"),
 )

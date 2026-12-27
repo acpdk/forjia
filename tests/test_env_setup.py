@@ -55,7 +55,7 @@ def test_every_tool_runs_without_a_window_or_a_person():
     for name, entry in data["tools"].items():
         assert "settings" not in entry, name
         if name not in ("o3de", "cryengine", "git", "git-lfs", "toktx", "basisu", "dotnet",
-                        "uv", "node", "godot-mono"):
+                        "uv", "node", "bun", "godot-mono"):
             assert entry.get("headless"), f"{name}: say how agents run it without a window"
         for plugin in entry.get("plugins", []):
             assert "steps" not in plugin, (name, plugin["name"])
@@ -95,8 +95,8 @@ def test_the_plan_lists_nothing_already_done_or_not_needed(tmp_path, forjia, mon
     monkeypatch.setenv("PLAYWRIGHT_BROWSERS_PATH", str(tmp_path / "browsers"))
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(tmp_path / "gitconfig"))
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
-    chromium, lfs, gltf = ("npx playwright install chromium", "git lfs install",
-                           "npm install -D @gltf-transform/cli@4")
+    chromium, lfs, gltf = ("bunx playwright install chromium", "git lfs install",
+                           "bun add -d @gltf-transform/cli@4")
     flat, solid = (f"engine: {{name: threejs}}\ngame: {{dims: {d}}}\n" for d in ("2d", "3d"))
     assert {chromium, lfs, gltf} <= set(plan_of(tmp_path, monkeypatch, forjia, solid))
     assert gltf not in plan_of(tmp_path, monkeypatch, forjia, flat)

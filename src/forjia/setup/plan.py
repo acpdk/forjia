@@ -17,7 +17,7 @@ from forjia.setup import repo_files
 
 TOOLS_FILE = "env/tools.yaml"
 ENGINE_TOOLS = {"godot": "godot", "unity": "unity-hub", "unreal": "unreal", "o3de": "o3de",
-                "threejs": "node",
+                "threejs": "bun",
                 "cryengine": "cryengine"}
 TEMPLATE_ENGINES = ("godot", "unity", "unreal", "o3de", "threejs")
 BASE_TOOLS = ("git", "git-lfs")
@@ -65,7 +65,7 @@ def _lfs_active() -> bool:
 
 
 # Commands that need no second run, with the check that says they are done.
-DONE = {"git lfs install": _lfs_active, "npx playwright install chromium": find_chromium}
+DONE = {"git lfs install": _lfs_active, "bunx playwright install chromium": find_chromium}
 
 
 def _pending(commands: list[str]) -> bool:

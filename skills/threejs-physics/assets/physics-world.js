@@ -1,7 +1,7 @@
 // Rapier 3D for a ForjIA three.js game: fixed step, interpolated meshes, a character that walks
 // slopes and steps, and fast picking on detailed meshes (three-mesh-bvh).
 // Copy to src/lib/physics-world.js.
-// npm install @dimforge/rapier3d-compat@~0.21.0 three-mesh-bvh@~0.10.1
+// bun add @dimforge/rapier3d-compat@~0.21.0 three-mesh-bvh@~0.10.1
 import RAPIER from '@dimforge/rapier3d-compat';
 import { Box3, Quaternion, Raycaster, Vector3 } from 'three';
 import { MeshBVH, acceleratedRaycast } from 'three-mesh-bvh';

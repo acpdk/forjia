@@ -4,8 +4,8 @@
 
 | Tool | Why | How |
 |---|---|---|
-| Node.js LTS (22 or newer) and npm | runs Vite, Vitest and the browser driver | https://nodejs.org/ or `forjia setup plan` |
-| Chromium for Playwright | `run` and `capture` | `npx playwright install chromium` in the project, once per machine; not needed when `forjia setup plan` does not list it |
+| Bun 1.3 or newer | installs the packages and runs Vite, Vitest and the browser driver | https://bun.sh/ or `forjia setup plan` |
+| Chromium for Playwright | `run` and `capture` | `bunx playwright install chromium` in the project, once per machine; not needed when `forjia setup plan` does not list it |
 
 Check: `forjia engine project.info` shows `installed: true`, then `forjia engine run` passes.
 
@@ -42,7 +42,7 @@ checked by its `check_names.py --engine threejs`.
 - `.gitattributes`: `env/gitattributes/common.gitattributes` followed by
   `threejs.gitattributes`; `forjia setup apply` writes both. Models, images and audio go through
   Git LFS.
-- Commit `package-lock.json` so every machine installs the same versions; CI uses `npm ci`.
+- Commit `bun.lock` so every machine installs the same versions; CI uses `bun ci`.
 
 ## Publishing
 

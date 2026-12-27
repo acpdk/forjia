@@ -1,6 +1,6 @@
 """The three.js engine backend: file operations, input bindings and refusals.
 
-run, capture, test and build need Node, npm packages and Chromium; they are proved by hand (see
+run, capture, test and build need Bun, npm packages and Chromium; they are proved by hand (see
 skills/engine-threejs) and by the browser driver's own checks, not in the fast suite.
 """
 
@@ -22,6 +22,7 @@ from forjia.envelope import EXIT_BAD_INPUT, EXIT_TOOL_MISSING, BadInput
 from forjia.proc import ProcResult
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+needs_bun = pytest.mark.skipif(not shutil.which("bun"), reason="bun is not installed")
 
 
 @pytest.fixture
@@ -74,7 +75,7 @@ def test_create_refuses_a_folder_with_package_json(tmp_path, forjia):
     assert json.loads((tmp_path / "package.json").read_text()) == {"name": "mine"}
 
 
-def test_create_dry_run_and_missing_node(tmp_path, forjia, monkeypatch):
+def test_create_dry_run_and_missing_bun(tmp_path, forjia, monkeypatch):
     target = tmp_path / "web"
     code, envelope = forjia("engine", "project.create", "--engine", "threejs", "--path", target,
                             "--version", "r187", "--dry-run")
@@ -153,7 +154,7 @@ def test_canonical_binding_rejects_unknown_names():
         canonical_binding("key:Nonsense")
 
 
-@needs_node
+@needs_bun
 def test_script_add_attaches_and_keeps_last_good_file(game, forjia):
     engine(forjia, game, "scene.add", "--primitive", "box", "--name", "crate")
     good = ("export default function spin(node) {\n"
@@ -176,7 +177,7 @@ def test_build_refuses_consoles_and_needs_packages(game, forjia):
     assert code == EXIT_BAD_INPUT and "Consoles" in envelope["summary"]
     code, envelope = engine(forjia, game, "build")
     assert code == EXIT_TOOL_MISSING
-    assert "npm install" in json.dumps(envelope)
+    assert "bun install" in json.dumps(envelope)
 
 
 def test_threejs_dry_run_does_not_launch(game, forjia):
@@ -201,8 +202,8 @@ def test_a_platform_dry_run_names_its_wrapper_and_writes_nothing(game, forjia, p
     assert sorted(game.rglob("*")) == before
 
 
-class FakeNpm:
-    """Stands in for npm: records each call and makes what the real command would write."""
+class FakeBun:
+    """Stands in for Bun: records each call and makes what the real command would write."""
 
     def __init__(self, project, fail=None):
         self.project, self.fail, self.calls = project, fail, []
@@ -222,26 +223,27 @@ class FakeNpm:
 
 
 def pack(monkeypatch, project, platform, fail=None):
-    npm = FakeNpm(project, fail)
-    monkeypatch.setattr(packaging, "run", npm)
-    return packaging.package(project, platform, "npm", lambda label, text: label), npm
+    bun = FakeBun(project, fail)
+    monkeypatch.setattr(packaging, "run", bun)
+    return packaging.package(project, platform, "bun", lambda label, text: label), bun
 
 
 def test_a_desktop_build_wraps_dist_and_keeps_the_persons_files(game, monkeypatch):
     (game / "desktop").mkdir()
     (game / "desktop" / "main.cjs").write_text("// mine")
-    envelope, npm = pack(monkeypatch, game, "linux")
+    envelope, bun = pack(monkeypatch, game, "linux")
     assert envelope.ok and envelope.data["artifact"].endswith("linux-unpacked")
-    assert "electron@~" in npm.calls[0] and "electron-builder --linux" in npm.calls[1]
+    assert "electron@~" in bun.calls[0] and "electron-builder --linux" in bun.calls[1]
     config = json.loads((game / "electron-builder.json").read_text())
     assert config["appId"] == "com.example.lanternkeeper"
     assert (game / "desktop" / "main.cjs").read_text() == "// mine"
 
 
 def test_a_phone_build_leaves_a_native_project_and_the_steps_to_compile(game, monkeypatch):
-    envelope, npm = pack(monkeypatch, game, "android")
+    envelope, bun = pack(monkeypatch, game, "android")
     assert not envelope.ok and "gradlew" in " ".join(envelope.data["steps"])
-    assert [c.split("-- ")[-1] for c in npm.calls[1:]] == ["cap add android", "cap sync android"]
+    assert [c.split("--no-install ")[-1] for c in bun.calls[1:]] == [
+        "cap add android", "cap sync android"]
     assert json.loads((game / "capacitor.config.json").read_text())["webDir"] == "dist"
 
 
