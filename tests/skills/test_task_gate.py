@@ -819,12 +819,12 @@ def test_the_guardian_reads_the_notes_without_opening_the_plan(game):
 
 
 def test_the_rules_only_the_orchestrator_acts_on_stay_in_its_own_file():
-    pages = ROOT / "skills/game-orchestrator/references"
+    pages = Path(gate.SKILLS) / "game-orchestrator/references"
     contract = (pages / "autonomy-contract.md").read_text(encoding="utf-8")
     rules = (pages / "run-rules.md").read_text(encoding="utf-8")
     for title in ("Tokens", "Blockers", "Milestones", "Scope", "The delivery gate",
                   "The enforced flow"):
         assert f"## {title}\n" in rules and f"## {title}\n" not in contract
     assert "Never write your own check script" in contract
-    skill = (ROOT / "skills/game-orchestrator/SKILL.md").read_text(encoding="utf-8")
+    skill = (Path(gate.SKILLS) / "game-orchestrator/SKILL.md").read_text(encoding="utf-8")
     assert "references/run-rules.md" in skill

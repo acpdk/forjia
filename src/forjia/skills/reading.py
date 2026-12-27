@@ -55,7 +55,7 @@ def lean(text: str, scope: str | None) -> tuple[str, list[str]]:
     kept, left = [], ["frontmatter"] if start else []
     for section in sections(body):
         heading = _heading(section)
-        if heading in CHOOSING:
+        if heading in CHOOSING and "](" not in section:  # a link to a page of the skill stays
             left.append(heading)
             continue
         if heading == DEPTH and scope in SCOPES:

@@ -26,7 +26,8 @@ def every_page(forjia, *command):
         if not envelope["next"]:
             return "".join(texts), envelope
         page += 1
-        assert envelope["next"].endswith(f"--page {page}") and "read the rest" in envelope["summary"]
+        assert envelope["next"].endswith(f"--page {page}")
+        assert "read the rest" in envelope["summary"]
 
 
 @pytest.mark.parametrize("scope", [None, "jam", "indie", "aa", "aaa"])

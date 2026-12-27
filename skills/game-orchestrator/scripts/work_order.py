@@ -38,7 +38,8 @@ SEARCHERS = ("designer", "programmer", "qa")
 HOME = f"{task_gate.SKILLS.as_posix()}/game-orchestrator"
 ROLES = f"{HOME}/references/roles.md"
 CONTRACT = f"{HOME}/references/autonomy-contract.md"
-ORCHESTRATE = f'"{HOME}/scripts/orchestrate.py"' if " " in HOME else f"{HOME}/scripts/orchestrate.py"
+ORCHESTRATE = f"{HOME}/scripts/orchestrate.py"
+ORCHESTRATE = f'"{ORCHESTRATE}"' if " " in ORCHESTRATE else ORCHESTRATE
 
 
 def parts(task: dict) -> list[str]:
@@ -229,7 +230,8 @@ def steps(task: dict, plan_path: str) -> list[str]:
                       "first and load only the skills that fix needs.")
         result.append("Run again the review gate of each skill those fixes touch, and no other.")
     else:
-        result += [f"Load the skill `{skill}` with `forjia skills read {skill}`. Do its Workflow step by step for this task, then "
+        result += [f"Load the skill `{skill}` with `forjia skills read {skill}`. Do its Workflow "
+                   "step by step for this task, then "
                    "its Review gate." for skill in task["skills"]]
     result += [f"Prove accept {n}: do what it says and save the log, capture or report as a file "
                f"under `.forjia/evidence/{task['id']}/`." for n in task_gate.manual(task)]
