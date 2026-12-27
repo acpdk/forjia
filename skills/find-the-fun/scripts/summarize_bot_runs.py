@@ -132,7 +132,7 @@ def read_runs(paths: list[Path]) -> tuple[dict[str, dict], list[str], Counter]:
             run = runs.setdefault(key, {"start": None, "end": None, "result": None,
                                         "available": set(), "used": set(), "first_success":
                                         None, "fails": 0, "stuck": [], "policy": None,
-                                        "choices": [], "repeats": None})
+                                        "choices": [], "repeats": None, "error": False})
             kind, when = event["event"], float(event["t"])
             if kind == "run_start":
                 run["start"] = when
@@ -166,6 +166,7 @@ def read_runs(paths: list[Path]) -> tuple[dict[str, dict], list[str], Counter]:
                 run["stuck"].append(str(event.get("where", "unknown")))
             elif kind == "run_end":
                 run["end"] = when
+                run["error"] = event.get("error") is True
                 result = event.get("result")
                 run["result"] = result if result in RESULTS else None
                 if result not in RESULTS:
@@ -240,10 +241,11 @@ def stuck_rate(runs: list[dict]) -> float:
 
 
 def measures(runs: dict[str, dict]) -> dict:
-    every = [r for r in runs.values() if r["start"] is not None and r["end"] is not None]
+    ended = [r for r in runs.values() if r["start"] is not None and r["end"] is not None]
+    every = [r for r in ended if not r["error"]]  # a run that broke measured nothing
     complete = [r for r in every if r["policy"] not in PROBES]
     if not complete:
-        return {"bot_runs": 0}
+        return {"bot_runs": 0, "errored_runs": len(ended) - len(every)}
     count = len(complete)
     firsts = [r["first_success"] - r["start"] for r in complete
               if r["first_success"] is not None]
@@ -273,7 +275,8 @@ def measures(runs: dict[str, dict]) -> dict:
             "single_actions": single_actions([r for r in every if r["policy"] == "single"]),
             "policies": dict(sorted(Counter(
                 r["policy"] or "unset" for r in every).items())),
-            "incomplete_runs": len(runs) - len(every)}
+            "errored_runs": len(ended) - len(every),
+            "incomplete_runs": len(runs) - len(ended)}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -294,6 +297,9 @@ def main(argv: list[str] | None = None) -> int:
     problems = [f"single action {name}: {rate}, so it is not judged; play it with other seeds"
                 for name, rate in data.get("single_actions", {}).items()
                 if isinstance(rate, str)] + problems
+    if data["errored_runs"]:
+        problems.insert(0, f"{data['errored_runs']} run(s) ended in an error and are left out: "
+                        "fix the cause in `reason` of run_end and play them again")
     data["problems"] = problems[:50]
     data["other_events"] = dict(sorted(others.items()))
     if args.json:

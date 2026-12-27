@@ -90,7 +90,8 @@ that step, `note` is free text.
 - `rote`: plays the route's `opening` (written as a `sequence` step) whatever the screen shows,
   then plays as `greedy`.
 - `fail-first`: presses what the key `bot.fail` advises, the way to lose or waste on purpose, until
-  it is empty; then plays as `greedy`. Deaths of the planned part do not count for `allow_deaths`.
+  it is empty; then plays as `greedy`. Deaths of the planned part do not count for
+  `allow_deaths`, nor one that lands within 3 s of its end; `[]` waits for a later one.
   An advice that is empty from the start is an error: nothing was lost on purpose.
 
 `slips` (0 to 0.5, default 0.1, common practice) is how often these three press another control by

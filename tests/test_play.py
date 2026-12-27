@@ -1056,6 +1056,35 @@ def test_a_planned_death_that_pays_is_played_to_the_end(tmp_path):
     assert _taps(tmp_path) == ["b", "b", "a"]
 
 
+class FallPays(FakeAdvice):
+    """The plan is over after one `b`. The death lands a second later, and then it pays."""
+
+    jumped: int | None = None
+
+    def step(self, hold: dict) -> None:
+        super().step(hold)
+        if self.jumped is None and self.lines < 0:
+            self.jumped = self.frame
+        self.complete = self.jumped is not None and self.frame > self.jumped + 90
+
+    def state(self) -> dict:
+        fell = 0 if self.jumped is None else self.frame - self.jumped
+        return {**super().state(), "player.dead": 60 <= fell <= 90,
+                "bot.fail": "b" if self.jumped is None else ""}
+
+
+def test_a_planned_death_that_lands_later_is_still_the_plan(tmp_path):
+    result = play(tmp_path, {**ADVISED, "policy": "fail-first"}, FallPays)
+    assert result["deaths"] == 1 and result["outcome"] == "win", result
+
+
+def test_a_run_that_broke_says_so_in_its_log(tmp_path):
+    game = type("NoPlan", (FakeAdvice,), {"advice": {"bot.fail": ""}})
+    assert events(play(tmp_path, {**ADVISED, "policy": "fail-first"}, game))[-1]["error"] is True
+    assert "error" not in events(play(tmp_path / "2", {**ADVISED, "policy": "greedy"},
+                                      FakeAdvice))[-1]
+
+
 def test_a_failure_nobody_planned_is_not_measured_as_one(tmp_path):
     game = type("NoPlan", (FakeAdvice,), {"advice": {"bot.fail": ""}})
     result = play(tmp_path, {**ADVISED, "policy": "fail-first"}, game)
