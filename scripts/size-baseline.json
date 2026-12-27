@@ -1,11 +1,6 @@
 {
-  "skills/audio-to-engine/scripts/check_audio_map.py": 574,
-  "skills/free-assets/scripts/fetch_free_assets.py": 523,
-  "skills/game-completion/scripts/check_completion.py": 526,
   "skills/game-docs/scripts/check_docs.py": 650,
   "skills/godot-nodes-scenes/scripts/check_godot_project.py": 1273,
-  "skills/narrative-review/scripts/cold_read.py": 536,
-  "skills/narrative-review/scripts/narrative_review.py": 569,
   "skills/steam-publish/scripts/check_steam_build.py": 996,
   "skills/unity-build-size/scripts/check_unity_build_size.py": 916,
   "skills/unity-csharp-scripting/scripts/check_unity_project.py": 915,

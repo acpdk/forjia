@@ -51,15 +51,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import re
-import statistics
 import sys
 import traceback
-from collections import Counter, defaultdict
 from pathlib import Path
 
 import cold_read
-from cold_read import InputError, read_table
+from cold_answer import same_person, voices
+from cold_text import InputError, read_table, scene_rows, tables_of
+from story_runs import play
+from text_measures import measure
 
 for stream in (sys.stdout, sys.stderr):
     if hasattr(stream, "reconfigure"):
@@ -71,101 +71,11 @@ REQUIRED = {"sense": 3, "language": 3}  # at every scope: text nobody follows ha
 MAX_NA = 3
 FLOOR = 2  # 2 is "competent"; below it the writing reads as a prototype (rubric scale)
 CAP = 2  # a dimension with a measured flag scores at most "competent" until it is fixed
-LONG_LINE_WORDS = 25  # a spoken line longer than this is a speech; common practice
-LONG_SHARE = 0.10  # more than this share of long lines caps brevity; common practice
-MONOLOGUE_RUN = 4  # this many lines in a row by one speaker is a wall of text; common practice
-MIN_BARK_VARIANTS = 3  # dialogue-writing default (common practice)
-VOICE_MIN_LINES = 5  # a speaker needs this many lines to be measured
-VOICE_SPREAD = 0.15  # mean words per line of speakers within 15% of each other; common practice
-CHOICE_RATIO = 2.0  # longest choice more than twice the shortest reads as the "right" one
 REPEAT_WINDOW_S = 60.0  # the same line twice inside a minute is noticed; common practice
 MAX_NO_CONTROL_S = 120.0  # common practice; long cutscenes are split by a playable beat
 MAX_NO_CONTROL_SHARE = 0.25  # common practice: story scenes take at most a quarter of play
 MAX_NO_OBJECTIVE_S = 60.0  # common practice: a player in control always knows what to do next
-PACE_WPM = 180  # dialogue-writing: the upper end of the BBC subtitle guideline
-MAX_PACE_WPM = 250  # readers average 200 to 250 (visual-novel); faster is skipping
 MAX_OBJECTIVE_CHARS = 80  # same limit as quest-design: one HUD line; common practice
-MAX_BYTES = 50_000_000
-
-WORD_RE = re.compile(r"[\w']+")
-
-
-def words(text: str) -> list[str]:
-    return WORD_RE.findall(text)
-
-
-def bark_set(row: dict) -> str | None:
-    """bark.<who>.<situation>.<n> or kind=bark; the set is everything before the last part."""
-    line_id = row.get("id", "")
-    if row.get("kind", "").lower() == "bark" or line_id.startswith("bark."):
-        return line_id.rsplit(".", 1)[0] if "." in line_id else line_id
-    return None
-
-
-def measure(rows: list[dict]) -> tuple[dict, dict[str, list[str]], list[str]]:
-    """(measures, flags, hints). A flag caps its dimension; a hint only says where to look. Every
-    measure counts words, lines or options, so it holds in any language that writes spaces."""
-    spoken = [r for r in rows if r.get("speaker")]
-    flags: dict[str, list[str]] = defaultdict(list)
-    long_lines = [r["id"] for r in spoken if len(words(r["text"])) > LONG_LINE_WORDS]
-    count = max(len(spoken), 1)
-    if spoken and len(long_lines) / count > LONG_SHARE:
-        flags["brevity"].append(f"{len(long_lines)} of {len(spoken)} spoken lines have more "
-                                f"than {LONG_LINE_WORDS} words: {', '.join(long_lines[:5])}")
-
-    walls, run_speaker, run_ids = [], None, []
-    for row in [*spoken, {"speaker": None, "id": ""}]:
-        if row["speaker"] == run_speaker and bark_set(row) is None:
-            run_ids.append(row["id"])
-            continue
-        if len(run_ids) >= MONOLOGUE_RUN:
-            walls.append(f"{run_ids[0]}..{run_ids[-1]} ({len(run_ids)} lines by {run_speaker})")
-        run_speaker, run_ids = row["speaker"], [row["id"]]
-    if walls:
-        flags["flow"].append("walls of text: " + "; ".join(walls[:5]))
-
-    sets = Counter(s for s in (bark_set(r) for r in rows) if s)
-    thin = sorted(s for s, n in sets.items() if n < MIN_BARK_VARIANTS)
-    if thin:
-        flags["barks"].append(f"bark sets with fewer than {MIN_BARK_VARIANTS} variants: "
-                              + ", ".join(thin[:8]))
-    texts = Counter(" ".join(words(r["text"].lower())) for r in rows if bark_set(r))
-    repeated = [t for t, n in texts.items() if n > 1 and t]
-    if repeated:
-        flags["barks"].append(f"{len(repeated)} bark text(s) used under more than one id")
-
-    per_speaker: dict[str, list[int]] = defaultdict(list)
-    for row in spoken:
-        if row["speaker"].lower() != "player" and bark_set(row) is None:
-            per_speaker[row["speaker"]].append(len(words(row["text"])))
-    means = {s: statistics.mean(v) for s, v in per_speaker.items() if len(v) >= VOICE_MIN_LINES}
-    spread, hints = None, []
-    if len(means) >= 2:
-        values = list(means.values())
-        spread = (max(values) - min(values)) / max(statistics.mean(values), 1)
-        if spread < VOICE_SPREAD:
-            hints.append(f"voice: speakers {', '.join(sorted(means))} use the same sentence length "
-                         f"(spread {spread:.2f} < {VOICE_SPREAD}): read them with the names hidden")
-
-    choices: dict[str, list[int]] = defaultdict(list)
-    for row in rows:
-        if row.get("kind", "").lower() == "choice" and "." in row["id"]:
-            choices[row["id"].rsplit(".", 1)[0]].append(len(row["text"]))
-    lopsided = [g for g, lengths in choices.items()
-                if len(lengths) > 1 and max(lengths) > CHOICE_RATIO * max(min(lengths), 1)]
-    if lopsided:
-        flags["choices"].append("choice options of very different length (the long one reads "
-                                "as the right one): " + ", ".join(sorted(lopsided)[:5]))
-
-    measures = {"lines": len(rows), "spoken_lines": len(spoken),
-                "speakers": len({r["speaker"] for r in spoken}),
-                "long_line_share": round(len(long_lines) / count, 3) if spoken else 0.0,
-                "walls_of_text": len(walls), "bark_sets": len(sets),
-                "thin_bark_sets": len(thin),
-                "voice_spread": None if spread is None else round(spread, 3),
-                "mean_words_per_speaker": {s: round(m, 1) for s, m in sorted(means.items())},
-                "choice_groups": len(choices)}
-    return measures, dict(flags), hints
 
 
 def export(args) -> tuple[bool, str, dict, list[str]]:
@@ -214,9 +124,9 @@ def read(args) -> tuple[bool, str, dict, list[str]]:
 def judged_text(names: list[str]) -> tuple[list[dict], list[str], str]:
     """(rows, tables, hash): the hash covers every column and the scenes, the meaning included, so
     a score belongs to the text it judged."""
-    tables, _ = cold_read.tables_of(names)
+    tables, _ = tables_of(names)
     rows = [row for table in tables for row in read_table(table)]
-    scenes = cold_read.scene_rows(tables)[0]
+    scenes = scene_rows(tables)[0]
     digest = hashlib.sha256(json.dumps([rows, scenes], sort_keys=True).encode()).hexdigest()
     return rows, [t.as_posix() for t in tables], digest
 
@@ -243,7 +153,7 @@ def prepare(args) -> tuple[bool, str, dict, list[str]]:
     except InputError as exc:
         warnings.append(f"no cold read yet, so `verdict` will refuse: {exc}")
     if found and found["state"] in ("open", "clean"):
-        right, lines, mixed = cold_read.voices(found["answers"], found["scenes"])
+        right, lines, mixed = voices(found["answers"], found["scenes"])
         if right < cold_read.VOICES_SHARE * lines:
             flags["voice"] = [f"with the names hidden, the reader gave {right} of {lines} lines to "
                               f"who says them; not {', '.join(mixed[:5])}"]
@@ -285,7 +195,7 @@ def compared_problems(path: Path, review: dict) -> list[str]:
     judge, different = str(held.get("judge") or "").strip(), held.get("different")
     if not judge:
         problems.append("comparison: sign 'judge' once every line of comparison.md is compared")
-    elif cold_read.same_person(judge, [found["reader"], *found["writers"]]):
+    elif same_person(judge, [found["reader"], *found["writers"]]):
         problems.append(f"comparison: {judge} wrote the text or read it cold; a third one judges")
     if not isinstance(different, dict):
         return [*problems, "comparison: 'different' must be an object: line id -> the difference"]
@@ -363,141 +273,6 @@ def verdict(args) -> tuple[bool, str, dict, list[str]]:
     return ok, summary, {"percent": percent, "widest_gaps": widest, "problems": problems}, []
 
 
-def read_events(paths: list[str]) -> dict[str, list[dict]]:
-    found: list[Path] = []
-    for raw in paths:
-        path = Path(raw)
-        if path.is_dir():
-            found += sorted(path.rglob("*.jsonl"))
-        elif path.is_file():
-            found.append(path)
-        else:
-            raise InputError(f"not found: {path}")
-    if not found:
-        raise InputError("no .jsonl bot logs found")
-    runs: dict[str, list[dict]] = defaultdict(list)
-    for path in found:
-        if path.stat().st_size > MAX_BYTES:
-            raise InputError(f"{path}: larger than 50 MB")
-        try:
-            text = path.read_text(encoding="utf-8")
-        except UnicodeDecodeError as exc:
-            raise InputError(f"{path}: not UTF-8 text") from exc
-        for number, line in enumerate(text.splitlines(), 1):
-            if not line.strip():
-                continue
-            try:
-                event = json.loads(line)
-            except json.JSONDecodeError as exc:
-                raise InputError(f"{path}:{number}: not JSON ({exc})") from exc
-            t = event.get("t") if isinstance(event, dict) else None
-            if isinstance(t, bool) or not isinstance(t, int | float):
-                raise InputError(f"{path}:{number}: event needs a numeric t")
-            runs[f"{path}:{event.get('run', '?')}"].append(event)
-    for events in runs.values():
-        events.sort(key=lambda e: e["t"])
-    return runs
-
-
-def play_run(name: str, events: list[dict], args) -> tuple[list[str], dict]:
-    problems = []
-    last_heard: dict[str, float] = {}
-    repeats = 0
-    for event in events:
-        if event.get("event") != "line" or not event.get("id"):
-            continue
-        line_id, t = str(event["id"]), float(event["t"])
-        if line_id in last_heard and t - last_heard[line_id] < args.repeat_window:
-            repeats += 1
-            if repeats <= 5:
-                problems.append(f"{name}: line {line_id} repeated after "
-                                f"{t - last_heard[line_id]:.0f}s (window "
-                                f"{args.repeat_window:g}s)")
-        last_heard[line_id] = t
-    start, end = float(events[0]["t"]), float(events[-1]["t"])
-    control, since, longest, without = True, start, 0.0, 0.0
-    active: set[str] = set()
-    idle_since: float | None = start  # in control with no active objective since this time
-    longest_idle = 0.0
-    for event in events:
-        t, kind = float(event["t"]), event.get("event")
-        if kind == "control":
-            player = bool(event.get("player"))
-            if not control and player:
-                without += t - since
-                longest = max(longest, t - since)
-            if control and not player:
-                since = t
-            control = player
-        elif kind == "objective":
-            objective = str(event.get("id"))
-            text = str(event.get("text") or "")
-            if event.get("state") == "active":
-                active.add(objective)
-                if not text:
-                    problems.append(f"{name}: objective {objective} shown with no text")
-                elif len(text) > args.max_objective_chars:
-                    problems.append(f"{name}: objective {objective} text has {len(text)} "
-                                    f"characters (max {args.max_objective_chars})")
-            elif event.get("state") in ("done", "failed", "removed"):
-                active.discard(objective)
-        idle = control and not active
-        if idle and idle_since is None:
-            idle_since = t
-        elif not idle and idle_since is not None:
-            longest_idle = max(longest_idle, t - idle_since)
-            idle_since = None
-    if not control:
-        without += end - since
-        longest = max(longest, end - since)
-    if idle_since is not None:
-        longest_idle = max(longest_idle, end - idle_since)
-    duration = max(end - start, 1e-9)
-    if longest > args.max_no_control:
-        problems.append(f"{name}: {longest:.0f}s without player control (max "
-                        f"{args.max_no_control:g}s); split the scene with a playable beat")
-    if without / duration > args.max_no_control_share:
-        problems.append(f"{name}: {100 * without / duration:.0f}% of the run without control "
-                        f"(max {100 * args.max_no_control_share:.0f}%)")
-    if longest_idle > args.max_no_objective:
-        problems.append(f"{name}: {longest_idle:.0f}s in control with no active objective (max "
-                        f"{args.max_no_objective:g}s)")
-    lines = sum(1 for e in events if e.get("event") == "line")
-    paces = [e["wpm"] for e in events if e.get("event") == "pace"
-             and isinstance(e.get("wpm"), (int, float)) and not isinstance(e["wpm"], bool)]
-    if paces and max(paces) > MAX_PACE_WPM:
-        problems.append(f"{name}: the bot read at {max(paces):g} words per minute; nobody reads "
-                        f"over {MAX_PACE_WPM}, so its times are not a player's: play at {PACE_WPM}")
-    return problems, {"lines_heard": lines, "reading_wpm": max(paces, default=None),
-                      "repeats": repeats,
-                      "longest_no_control_s": round(longest, 1),
-                      "no_control_share": round(without / duration, 3),
-                      "longest_no_objective_s": round(longest_idle, 1)}
-
-
-def play(args) -> tuple[bool, str, dict, list[str]]:
-    runs = read_events(args.logs)
-    problems, per_run = [], {}
-    for name, events in sorted(runs.items()):
-        run_problems, stats = play_run(name, events, args)
-        problems += run_problems
-        per_run[name] = stats
-    if not any(s["lines_heard"] for s in per_run.values()):
-        problems.append("no line events in the logs; the harness must log every line it plays "
-                        "(playthrough-bot bridge)")
-    silent = [name for name, s in per_run.items() if s["lines_heard"] and not s["reading_wpm"]]
-    warnings = [f"{name}: no reading pace in the log, so its times without control may be those of "
-                f"a bot that skips text: log {{\"event\": \"pace\", \"wpm\": {PACE_WPM}}} and keep "
-                "every line on screen that long" for name in silent]
-    pace = max((s["reading_wpm"] for s in per_run.values() if s["reading_wpm"]), default=None)
-    ok = not problems
-    read_at = f"{pace:g} words per minute" if pace and not silent else "an unknown pace"
-    summary = (f"{len(runs)} run(s): no repeated lines, control and objectives within limits, "
-               f"read at {read_at}"
-               if ok else f"{len(problems)} problem(s) in play")
-    return ok, summary, {"runs": per_run, "problems": problems}, warnings
-
-
 def emit(as_json: bool, ok: bool, summary: str, data: dict, warnings: list[str],
          code: int) -> int:
     if as_json:
@@ -563,7 +338,8 @@ if __name__ == "__main__":
         sys.exit(main())
     except (ArithmeticError, AttributeError, LookupError, RecursionError, TypeError,
             ValueError) as exc:  # a value of the wrong type, or a file that is not UTF-8
-        line = traceback.extract_tb(exc.__traceback__)[-1].lineno
-        said = f"bad input: {type(exc).__name__}: {exc} (line {line} of the script)"
+        frame = traceback.extract_tb(exc.__traceback__)[-1]
+        where = f"line {frame.lineno} of {Path(frame.filename).name}"
+        said = f"bad input: {type(exc).__name__}: {exc} ({where})"
         print(json.dumps({"ok": False, "summary": said}) if "--json" in sys.argv else said)
         sys.exit(2)
