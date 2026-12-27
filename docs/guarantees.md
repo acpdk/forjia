@@ -1209,6 +1209,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_art_2d_generated.py::test_cut_out_warns_about_the_colour_and_the_edge
 - Test: tests/skills/test_skill_art_2d_generated.py::test_cut_out_refuses_what_it_cannot_cut
 - Test: tests/skills/test_skill_art_2d_generated.py::test_painted_squares_come_back_as_the_same_sprite
+- Test: tests/skills/test_skill_art_2d_generated.py::test_two_dark_materials_of_another_hue_stay_two
 - Test: tests/skills/test_skill_art_2d_generated.py::test_a_transparent_picture_and_the_colours_of_the_game
 - Test: tests/skills/test_skill_art_2d_generated.py::test_a_smooth_picture_is_not_taken_for_pixel_art
 - Not tested: pictures of many generators (D96)

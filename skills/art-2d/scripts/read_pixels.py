@@ -38,7 +38,8 @@ NOISE = 10          # a channel step below this is no edge
 BACK = 70           # channel steps from the key that are still background in a soft picture
 STRETCH = 0.35      # a square may be this much smaller or larger than the others
 STIFF = 2.0         # what it costs a line to leave the even spacing
-MERGE = 0.035       # OKLab distance under which two colours are one
+MERGE = 0.02        # OKLab distance under which two colours are one
+HUE = 2             # hue counts this much more than light: dark blue and dark brown stay two
 PURE = 32           # channel steps from a cell's colour that still count as it
 DOUBT = 0.75        # below this purity the grid is probably wrong
 ON_GRID = 0.25      # or below this: smooth pictures gave 0.07 to 0.11, squares 0.38 up
@@ -219,8 +220,8 @@ def oklab(colour) -> tuple[float, float, float]:
     two = math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
     three = math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
     return (0.2104542553 * one + 0.7936177850 * two - 0.0040720468 * three,
-            1.9779984951 * one - 2.4285922050 * two + 0.4505937099 * three,
-            0.0259040371 * one + 0.7827717662 * two - 0.8086757660 * three)
+            HUE * (1.9779984951 * one - 2.4285922050 * two + 0.4505937099 * three),
+            HUE * (0.0259040371 * one + 0.7827717662 * two - 0.8086757660 * three))
 
 
 def fewer_colours(rows, most: int) -> dict:

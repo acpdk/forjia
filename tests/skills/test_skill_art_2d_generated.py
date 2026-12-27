@@ -152,6 +152,19 @@ def test_painted_squares_come_back_as_the_same_sprite(tmp_path, cell):
         assert any(p[2] > 150 and p[0] < 90 for p in got.get_flattened_data())  # the rare eye
 
 
+def test_two_dark_materials_of_another_hue_stay_two():
+    sys.path.insert(0, str(SCRIPTS))
+    try:
+        import read_pixels
+    finally:
+        sys.path.remove(str(SCRIPTS))
+    blue, brown = (48, 46, 68), (62, 48, 44)
+    many = [(v, v - 6, v - 10) for v in range(90, 250, 4)]
+    final = read_pixels.fewer_colours([[blue, brown, *many]], 16)
+    assert final[blue][2] > final[blue][0] and final[brown][0] > final[brown][2]
+    assert len(set(final.values())) <= 16
+
+
 def test_a_transparent_picture_and_the_colours_of_the_game(tmp_path):
     sprite = pixel_figure()
     big = sprite.resize((sprite.width * 8, sprite.height * 8), Image.Resampling.NEAREST)
