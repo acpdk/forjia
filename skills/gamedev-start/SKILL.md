@@ -54,8 +54,9 @@ offers "you decide" on every card.
 
 ## Decision points
 
-Decision cards (`decision-cards`). The full wording and examples are in [the
-interview](assets/interview.md).
+Decision cards (`decision-cards`). The table says which cards exist, when each is asked and where its
+answer goes. What each option means, in the words for the person, is in [the
+interview](assets/interview.md): never show a card from the table alone.
 
 *Always* means the answer is always needed, not that the card is always shown. The card plan
 ([reading the prompt](assets/reading-the-prompt.md)) shows a card whenever the opening message
@@ -72,43 +73,45 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How do you want to build it? | one shot: you answer everything now and I build the whole game without stopping / by phases: I build each phase alone and at its end ask you only the key choices, as cards / step by step: I ask at each creative choice | *Always*, first; store in `game.yaml` `collaboration.mode` (`oneshot`, `phased` or `guided`) and the brief's `mode` |
-| How much should I build first? | the whole game, every level start to finish / one test level, finished with art, music and polish, so you see if it convinces you / a few levels (the first 3) that show the progression | *Always* in one shot and by phases, right after the mode card; store as the brief's `reach` (`full`, `one-level`, `few-levels`) |
-| What do you want to have at the end? | a full game: it starts, grows and ends, at the size you chose / a demo: one part, polished, that closes by inviting to the rest / a tech demo: one technical thing shown working, no story or levels / a prototype: a rough test of whether an idea works | When the person's words leave it open ("a demo" alone does); with no hint it is a full game. Store as the brief's `deliverable` (`full-game`, `demo`, `tech-demo`, `prototype`), their words as `deliverable_asked`, and `game.deliverable` in `game.yaml` (`game-completion`) |
-| How involved do you want to be? | normal: a card at each creative choice / many: also details and visible trade-offs / few: only the big choices | *Always* in step-by-step (`guided`) mode, second; store in `collaboration.questions`. Not asked in one shot or by phases |
-| Which moment of this game would you tell a friend about? | open answer; if nothing comes: something you lived / something you are obsessed with / a real place you know well | *Always*, before showing any idea or option; store as the brief's `soul.seed` in their words |
-| Which of these would you play? | three ideas found as `game-soul` says (finding the idea reference), each with its rule and its feeling, in the order `ideas.py card` gives and none recommended / Other: mix them or tell me yours | *Always*, after the seed, unless their words already hold the idea and its rule; store the line as the pitch, `soul.core_emotion` and `soul.odd_rule` |
-| 2D, 3D or 2.5D? | 2D (cheapest for a first game) / 3D / 2.5D (3D seen from a fixed angle) | *Always* |
+| How do you want to build it? | one shot / by phases / step by step | *Always*, first; `collaboration.mode` and the brief's `mode` (`oneshot`, `phased`, `guided`) |
+| How much should I build first? | the whole game / one test level / a few levels (the first 3) | *Always* in one shot and by phases, right after the mode; the brief's `reach` (`full`, `one-level`, `few-levels`) |
+| What do you want to have at the end? | a full game / a demo / a tech demo / a prototype | When their words leave it open ("a demo" alone does); with no hint, a full game. The brief's `deliverable` (`full-game`, `demo`, `tech-demo`, `prototype`), their words in `deliverable_asked`, and `game.deliverable` in `game.yaml` (`game-completion`) |
+| How involved do you want to be? | normal / many / few | *Always* in step-by-step mode, second; `collaboration.questions`. Not asked in one shot or by phases |
+| Which moment of this game would you tell a friend about? | open answer; if nothing comes: something you lived / something you are obsessed with / a real place you know well | *Always*, before showing any idea or option; the brief's `soul.seed`, in their words |
+| Which of these would you play? | three ideas found as `game-soul` says (finding the idea reference), each with its rule and its feeling, in the order `ideas.py card` gives and none recommended / Other: mix them or tell me yours | *Always*, after the seed, unless their words already hold the idea and its rule; the pitch, `soul.core_emotion` and `soul.odd_rule` |
+| 2D, 3D or 2.5D? | 2D / 3D / 2.5D | *Always* |
 | Genre | 3 genres closest to their pitch, each with an example game | *Taste.* *Always* |
-| Look | 3 styles that fit the pitch, the seed and 2D/3D, each a style family from `art-style-profiles` (pixel art, faithful 8 or 16-bit, HD-2D, vector and flat, illustrated 2D, silhouette, low poly, colourful cartoon, toon, anime 3D, hand-painted, painterly 3D, papercraft, noir, voxel, retro 3D, stylised realism, realistic) with one trait sentence and a reference from outside games (a film, a painter, a craft), and none the genre's default look | *Taste.* *Always*; store the person's words as `art_style` and the family as `style_family` |
-| Do you have captures of the look you want? | yes: three to eight in `docs/style-references/`, and the style's target follows them / no: aim at the style's typical best (its six pillars in `art-style-profiles`) / Other | *Always*, after the look card; say in one line that every level is scored against the style's target |
-| Size of the project | indie / jam / aa / aaa, using the size table | *Always* |
-| You asked for a AAA look: aim at it? | aim at the full AAA target (realistic 3D: dense dressing, worn materials, volumetric light and fog, layered plants, a lit sky, depth, wet surfaces and particles, film framing) and report honestly how far each level gets / realistic without the AAA target: lighter scenes, faster / Other | *Always* when the person's words say AAA, triple A or "like a big-studio game", or they pick realistic at aaa size; the first option sets the brief's `visual_target: aaa` with `dims: 3d` and `style_family: realistic` |
-| Which device is it for? | PC: a computer with a 1920x1080 screen, keyboard, mouse and gamepad (recommended unless the pitch is a phone game) / mobile: phones and tablets, played by touch / both, each designed for its own device (two control schemes, UI sizes and level lengths: more work) | *Always*, after the size; store as `platform.profiles` (`platform-profile`) |
-| Which screens must it support? | PC: 1920x1080 / 1080p plus 1440p, 4K and ultrawide; mobile: tall phones and tablets / phones only | *Always*, right after the device; the first resolution is the base the UI is laid out at |
-| What is the most modest machine it must run well on? | PC: a normal laptop with no graphics card / this computer, as `env detect` describes it / a gaming PC; mobile: a mid-range phone a few years old / recent phones only | *Always*, with the screens, unless their words say it; store as the profile's `lowest_hardware`. Never assume this computer |
-| How is the phone held? | portrait, one hand (puzzle, casual) / landscape, two thumbs (action, racing) | *Always* when a mobile profile is chosen |
-| Where will people get it? | PC: their own OS + Windows / also a web browser / also Steam Deck; mobile: Android and iPhone / Android only; consoles later | *Always*, after the screens; store as `targets` |
+| Look | 3 style families that fit the pitch, the seed and 2D/3D, none the genre's default look | *Taste.* *Always*; their words as `art_style`, the family as `style_family` |
+| Do you have captures of the look you want? | yes / no / Other | *Always*, after the look |
+| Size of the project | indie / jam / aa / aaa | *Always* |
+| You asked for a AAA look: aim at it? | aim at the full AAA target / realistic without it / Other | *Always* when their words say AAA, triple A or "like a big-studio game", or they pick realistic at aaa size; the first sets `visual_target: aaa` |
+| Which device is it for? | PC (recommended unless the pitch is a phone game) / mobile / both, each designed for its own device | *Always*, after the size; `platform.profiles` (`platform-profile`) |
+| Which screens must it support? | PC: 1920x1080 / also 1440p, 4K and ultrawide; mobile: tall phones and tablets / phones only | *Always*, right after the device; the first resolution is the base the UI is laid out at |
+| What is the most modest machine it must run well on? | PC: a normal laptop with no graphics card / this computer / a gaming PC; mobile: a mid-range phone a few years old / recent phones only | *Always*, with the screens, unless their words say it; the profile's `lowest_hardware`. Never assume this computer |
+| How is the phone held? | portrait, one hand / landscape, two thumbs | *Always* when a mobile profile is chosen |
+| Where will people get it? | PC: their own OS + Windows / also a web browser / also Steam Deck; mobile: Android and iPhone / Android only; consoles later | *Always*, after the screens; `targets` |
 | Playing together | single-player / local co-op / online | *Always* |
 | Paid tools | only free and open / free to start, pay if it earns | When the engine choice depends on it |
-| Engine | the first two unblocked engines of `recommend_engine.py`, each with one reason, whether it is installed and the account it needs / Other: any engine they prefer, three.js included | For a full game, a demo or a tech demo when the person named no engine; joined with the tools card. A prototype uses three.js, read back on the start card |
+| Engine | the first two unblocked engines of `recommend_engine.py` / Other: any engine they prefer, three.js included | For a full game, a demo or a tech demo when they named no engine; joined with the tools card. A prototype uses three.js, read back on the start card |
 | Tools to install | install all now / only the essentials now / show me each one | *Always*, before any install; in one shot the answer is `allowed.install_tools` for the whole run |
-| Online asset services? | free sources with no account only (Poly Haven, ambientCG, Kenney) / also services that need your free key, set now as environment variables (Freesound: `FREESOUND_API_KEY`) / also recommended services with your own account (`forjia services list`: 3D, sound, pixel art), up to an amount you give | *Always* in one shot; `allowed.asset_keys` and `allowed.paid_tools`; for a service, `account-services` connects it and records the cap before the run; keys are never written to any file |
-| AI-made sound? | no: free recordings and ForjIA's own generators, nothing to declare / yes: free AI models on this computer for realistic music, places and voices; several GB to download, and the store page must say it | Only when `audio_route.py` (`audio-sourcing`) returns an `offer` for the look, scope and computer; never for pixel or retro games; store as `allowed.ai_audio` |
-| Steps with no command line (editor-only operations in Unity, Unreal, O3DE) | turn them into steps for you, listed in the report (recommended) / let me do them on your screen with computer use, only in the engine editor and Blender | *Always* in one shot when the host offers computer use and `forjia setup plan` or the engine's support matrix shows manual operations; yes sets `allowed.computer_use` and adds `computer-use` to `engine.access` |
-| One-time account steps | done now, before the run: Epic Games account and Unreal installed, or a Unity licence activated, as `forjia setup plan` lists them / choose an engine that needs no account | *Always* in one shot when the engine is Unreal or Unity |
-| What goes in the game? | content sets built from the pitch, naming only what is open: levels, story, a short intro and ending or full cinematics, voices, enemies, combat, economy, music, sound effects, languages | *Always* in one shot, unless their words settle every part; store in `content`, and where each came from in `settled` |
-| When do I polish it? | first a complete game you can play, then polish rounds when you ask / polish it before delivering, takes much longer (the effort for the scope: jam arcade, indie overdrive, aa insane, aaa ultra) | *Always* in one shot; store as the brief's `polish` (`later`, `now`), and `effort` with `now` |
-| How many tokens should I spend? | balanced: a stronger model for design, code and the soul check, a faster one for the rest / maximum: the best models and more review rounds, about twice the cost / minimum: faster models and fewer rounds, about half the cost, more small flaws (estimates from Claude list prices) | *Always* in one shot and by phases, after the polish card; store as the brief's `budget` (`max`, `balanced`, `min`) |
-| What does "finished" mean? | three measurable criteria proposed from the pitch (runs start to end, session length, frame rate) / add your own | *Always* in one shot; store as the brief's `acceptance` |
-| Prepare store pages? | yes, prepare Steam or itch.io pages and builds; you upload / no, just the builds | *Always* in one shot; store as `content.publish` |
-| Start building? | build the whole game now (or the trial, or the first phase) / change an answer first | *Always* in one shot and by phases, last card of the round |
+| Online asset services? | free sources with no account only / also services with your free key / also services with your own account, up to an amount you give | *Always* in one shot; `allowed.asset_keys` and `allowed.paid_tools` |
+| AI-made sound? | no / yes | Only when `audio_route.py` (`audio-sourcing`) returns an `offer` for the look, scope and computer; never for pixel or retro games; `allowed.ai_audio` |
+| Steps with no command line (editor-only operations in Unity, Unreal, O3DE) | steps for you, listed in the report / on your screen with computer use | *Always* in one shot when the host offers computer use and `forjia setup plan` or the engine's support matrix shows manual operations; yes sets `allowed.computer_use` and adds `computer-use` to `engine.access` |
+| One-time account steps | done now, before the run / an engine that needs no account | *Always* in one shot when the engine is Unreal or Unity |
+| What goes in the game? | content sets built from the pitch, naming only what is open | *Always* in one shot, unless their words settle every part; `content`, and where each came from in `settled` |
+| When do I polish it? | first a complete game, then polish when you ask / polish before delivering | *Always* in one shot; the brief's `polish` (`later`, `now`), and `effort` with `now` |
+| How many tokens should I spend? | balanced / maximum / minimum | *Always* in one shot and by phases, after the polish card; the brief's `budget` (`balanced`, `max`, `min`) |
+| What does "finished" mean? | three measurable criteria from the pitch / add your own | *Always* in one shot; the brief's `acceptance` |
+| Prepare store pages? | yes, prepare Steam or itch.io pages and builds; you upload / no, just the builds | *Always* in one shot; `content.publish` |
+| Start building? | build it now / change an answer first | *Always* in one shot and by phases, last card of the round |
 
 ## Workflow
 
 1. **Detect.** Run `forjia env detect > .forjia/env.json` (create `.forjia/` first). Read OS,
    `ram_gb`, `gpus` (empty list means no dedicated GPU found), installed tools and package managers.
-2. **Read the prompt.** Before any card, read the whole opening message as in
+2. **Read the prompt.** Read the pages of the kickoff in one call: `forjia skills read
+   gamedev-start/assets/reading-the-prompt.md gamedev-start/assets/interview.md decision-cards`
+   (every page). With forjia not installed yet, open the files. Before any card, read the whole opening message as in
    [reading the prompt](assets/reading-the-prompt.md) and write the card plan: said, implied
    (with quoted evidence), decided, asked. Keep any personal seed verbatim. Where a literal ask
    works against the person's goal, make the version that serves the goal the recommended
@@ -235,6 +238,10 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
 
 ## Gotchas
 
+Mistakes of reading and asking (gaps filled alone, too many cards, parts they ruled out added back,
+asks that defeat their goal, guesses without a quote) are in [reading the
+prompt](assets/reading-the-prompt.md).
+
 - **Asking the person which engine version, renderer or file format** → they cannot judge →
   decide with Defaults and say what you chose.
 - **Open questions like "what style do you want?"** → a non-expert stalls → ask a card with three
@@ -243,21 +250,6 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
   `ram_gb` from `env detect`; the script applies the rule.
 - **Installing tools as soon as they are found missing** → the person did not agree → show the plan,
   wait for yes.
-- **Filling a gap instead of asking** (no story because it is a jam, voices because it is big, this
-  computer as the target) → the person gets a game they did not choose → ask every doubt;
-  `check-brief` refuses a choice with no source in their words.
-- **Twenty separate cards because the prompt was short** → the person tires → infer what the
-  words settle, join the content doubts in one card, let each answer settle later ones, and offer
-  "you decide the rest" ([reading the prompt](assets/reading-the-prompt.md)).
-- **Adding back what they ruled out** ("every game needs music") → their game, their choice → build
-  without it.
-- **Obeying a literal ask that defeats the person's goal** (an MMO alone, AAA on a weak
-  laptop, a copy of a named game) → the run fails or makes a game they did not want → make the
-  version that serves the goal the recommended option, keep theirs second, one sentence why.
-- **Inferring without evidence** → the start card reads like a stranger's game → infer only
-  what you can quote from the message, and decide the rest from the goal you read.
-- **Asking again what the opening message already said** → the person repeats themselves and
-  stops trusting the round → record it as `from_prompt` and read it back in the start card.
 - **`project.create` uses a different version than `game.yaml`** → the default version may lag →
   always pass `--version`.
 - **"AAA" heard as "make it realistic"** → the run aims at tidy, empty scenes → ask the AAA look
@@ -270,9 +262,6 @@ Hardware from Epic's published recommendation for the Unreal Editor on Windows: 
 - **Building a generic game from a generic kickoff** → every card offered the genre's usual
   options → ask the soul questions first and build every later option from the seed; list the
   five obvious options in your head and offer past them (`game-soul`).
-- **Accepting "you decide" for the seed at once** → the game loses its only personal source →
-  ask once more with the narrowest prompt; only then write one from the pitch with
-  `seed_source: agent`.
 - **Asking more questions after the kickoff in one shot** → the person expects no stops → put
   every question in the round; after the start card, `game-orchestrator` decides and records.
   By phases, the only later cards are the key ones at each phase stop.

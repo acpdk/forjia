@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from forjia.envelope import BadInput, Envelope, ok
 from forjia.project.game_file import load_game_or_empty
 from forjia.skills import engine_groups
@@ -9,6 +11,7 @@ from forjia.skills.catalog import catalog_path, read_entries
 from forjia.skills.discovery import SKILL_FILE, list_skill_dirs, read_skill, require_skills_dir
 
 MAX_READ_BYTES = 200_000
+MAX_LISTED = 40
 
 
 def list_skills(path: str | None = None, layer: str | None = None,
@@ -47,6 +50,18 @@ def skill_path(name: str, path: str | None = None) -> Envelope:
                                           "file": str(folder / SKILL_FILE)})
 
 
+def _files(folder: Path) -> list[str]:
+    """Every file of the skill; a folder of many (a sound library) is one line with its count."""
+    by_folder: dict[str, list[str]] = {}
+    for item in sorted(folder.rglob("*")):
+        if item.is_file() and "__pycache__" not in item.parts:
+            name = item.relative_to(folder).as_posix()
+            by_folder.setdefault(name.rpartition("/")[0], []).append(name)
+    return [line for parent, names in sorted(by_folder.items())
+            for line in (names if len(names) <= MAX_LISTED else
+                         [f"{parent}/ ({len(names)} files)"])]
+
+
 def read_file(name: str, relative: str = SKILL_FILE, path: str | None = None) -> Envelope:
     """Read SKILL.md or a file inside one skill; paths cannot leave the skill folder."""
     root = require_skills_dir(path)
@@ -62,8 +77,7 @@ def read_file(name: str, relative: str = SKILL_FILE, path: str | None = None) ->
         content = target.read_text(encoding="utf-8")
     except UnicodeDecodeError as exc:
         raise BadInput(f"'{relative}' is not a text file.") from exc
-    files = sorted(str(p.relative_to(folder)).replace("\\", "/")
-                   for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+    files = _files(folder)
     return ok(f"Read {name}/{relative}.",
               {"skill": name, "file": relative, "content": content,
                "files": files})

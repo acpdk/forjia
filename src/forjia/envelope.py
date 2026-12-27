@@ -36,8 +36,9 @@ class Envelope:
             "next": self.next,
         }
 
-    def to_json(self) -> str:
-        return json.dumps(self.to_dict(), indent=2, default=str)
+    def to_json(self, indent: int | None = 2, ascii_only: bool = True) -> str:
+        return json.dumps(self.to_dict(), indent=indent, default=str, ensure_ascii=ascii_only,
+                          separators=None if indent else (",", ":"))
 
 
 def ok(summary: str, data: dict | None = None, warnings: list[str] | None = None,
@@ -91,6 +92,9 @@ class ToolMissing(ForjiaError):
 
 
 def emit(envelope: Envelope, stream=None) -> int:
-    """Print the envelope as JSON and return its exit code."""
-    print(envelope.to_json(), file=stream or sys.stdout)
+    """Print the envelope as JSON and return its exit code: indented on a terminal, for a person,
+    and on one line for a program, because a model pays for every space it reads."""
+    out = stream or sys.stdout
+    unicode_ok = (getattr(out, "encoding", None) or "").lower().replace("-", "") == "utf8"
+    print(envelope.to_json(2 if out.isatty() else None, not unicode_ok), file=out)
     return envelope.code()

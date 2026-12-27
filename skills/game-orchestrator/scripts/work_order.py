@@ -35,7 +35,11 @@ FIX_ROUND = [
 
 
 SEARCHERS = ("designer", "programmer", "qa")
-ROLES = f"{task_gate.SKILLS.as_posix()}/game-orchestrator/references/roles.md"
+HOME = f"{task_gate.SKILLS.as_posix()}/game-orchestrator"
+ROLES = f"{HOME}/references/roles.md"
+CONTRACT = f"{HOME}/references/autonomy-contract.md"
+ORCHESTRATE = f"{HOME}/scripts/orchestrate.py"
+ORCHESTRATE = f'"{ORCHESTRATE}"' if " " in ORCHESTRATE else ORCHESTRATE
 
 
 def parts(task: dict) -> list[str]:
@@ -53,7 +57,13 @@ def parts(task: dict) -> list[str]:
                f"`{ROLES}`.", ""] if others else [])]
 
 
-def dispatch(tasks: list[dict]) -> str | None:
+def prompt(command: str) -> str:
+    """The whole prompt of a subagent that reads its own order: the text of an order passed through
+    the orchestrator is read there, written again and kept in its context to the end of the run."""
+    return f"`Run python {ORCHESTRATE} {command} and do what it prints.`"
+
+
+def dispatch(tasks: list[dict], plan_path: str = "PLAN") -> str | None:
     """Who does these tasks, said each time the plan hands them out: a long run forgets the
     skill text, and a model with no reminder builds every task in its own session."""
     workers = [t for t in tasks if t.get("role") != "orchestrator"]
@@ -64,29 +74,35 @@ def dispatch(tasks: list[dict]) -> str | None:
     strong = (f" {', '.join(texts)} writes what characters say: its worker, reader and judges run "
               "on the strong tier or better in every budget, so pass that model when the table "
               "gives a role less.") if texts else ""
-    return ("start one subagent per task, all in one message, each with its `orchestrate.py "
-            f"order` text as the prompt: {names}. Do not do a task in this session unless the "
-            "host has no subagent tool." + strong)
+    ask = prompt(f"order {plan_path} ID --host <host>")
+    return (f"start one subagent per task, all in one message: {names}. Its whole prompt, with its "
+            f"task's id: {ask} and the path {CONTRACT}. "
+            "Do not run `order` here. Do not do a task in this session unless the host has no "
+            "subagent tool." + strong)
 
 
-def judging(task: dict, judges: list[str] | None) -> str | None:
+def judging(task: dict, judges: list[str] | None, plan_path: str = "PLAN") -> str | None:
     """Who judges a task that just reached review: said here, because it depends on the plan and on
     the round."""
     if not judges:
         return None
-    return ("start fresh, never the worker: " + ", ".join(
-        f"game-{j} with `orchestrate.py order PLAN {task['id']} --for {j}`" for j in judges)
-        + ". Meanwhile call `next` for the free slot.")
+    asks = {j: prompt(f"order {plan_path} {task['id']} --for {j}") for j in judges}
+    return ("start fresh, never the worker, each with this whole prompt: "
+            + ", ".join(f"game-{judge} {ask}" for judge, ask in asks.items())
+        + ". Do not run `order` here. Meanwhile call `next` for the free slot.")
 
 
 def order(task: dict, guide: str, why: str, plan_path: str, search: dict | None = None) -> str:
     lines = [f"# Work order: {task['id']}", "",
-             f"For the subagent `game-{task['role']}`. If you run the plan, start that subagent "
-             "with this text as its prompt; do not do the work yourself.", "",
+             f"For the subagent `game-{task['role']}`, which runs this command itself. If you run "
+             "the plan, start that subagent; do not do the work yourself.", "",
              f"Task: {task['title']}", f"Guide: {guide} ({why})",
              "Owned paths: " + (", ".join(f"`{p}`" for p in task["owns"]) or
                                 "none: you run alone and may change any file"),
-             "Skills: " + (", ".join(f"`{s}`" for s in task["skills"]) or "none"), ""]
+             "Skills: " + (", ".join(f"`{s}`" for s in task["skills"]) or "none"), "",
+             f"The game: `{context(task)}`, every page. The skills: `forjia skills read NAME ...`, "
+             "several in one call, every page. Several files read in one call cost less than one "
+             "call each.", ""]
     lines += parts(task)
     lines += [*(FIX_ROUND if task["attempts"] else []),
               *(HOW[guide] if guide == "closed" or not task["attempts"] else []), ""]
@@ -134,7 +150,9 @@ def judge_order(plan: dict, task: dict, judge: str, plan_path: str) -> str:
         lines += [f"1. Write `{own}blind.md` first, from the title above and the brief's `pitch`, "
                   "`genre`, `art_style` and `soul.seed`, with nothing else open.",
                   f"2. {then} open `{task_gate.REPORTS}/{tid}.json`, the files it lists and the "
-                  f"task's `notes` in `{plan_path}` ({len(task['notes'])} left out of this order).",
+                  f"task's notes ({len(task['notes'])} left out of this order) with "
+                  f"`python {ORCHESTRATE} notes {plan_path} {tid}`; do not open the plan, which "
+                  "holds every other task.",
                   "", *cold]
     else:
         lines += [f"Report: `{task_gate.REPORTS}/{tid}.json`", "Owned paths: " +
@@ -175,6 +193,10 @@ def answer(past: list[str]) -> list[str]:
             "is kept for a polish round and sends nothing back."]
 
 
+def context(task: dict) -> str:
+    return f"forjia project context --task {task['id']}"
+
+
 def notes(task: dict) -> list[str]:
     return ["## Notes, oldest first", "",
             *[f"- {line}" for note in task["notes"] for line in note.splitlines()], ""] \
@@ -201,14 +223,15 @@ def checks(task: dict, by_hand: str = " [you prove it: save an artifact]") -> li
 
 
 def steps(task: dict, plan_path: str) -> list[str]:
-    result = ["Read `game.yaml`, `.forjia/brief.json` and `.forjia/decisions.json`, then "
-              "`docs/style-bible.md` and `docs/platform.json` when they exist."]
+    result = [f"Run `{context(task)}` and read every page. Then read `docs/style-bible.md` and "
+              "`docs/platform.json` when they exist."]
     if task["attempts"]:
         result.append("Do every fix the notes list, one by one. For each, write down its cause "
                       "first and load only the skills that fix needs.")
         result.append("Run again the review gate of each skill those fixes touch, and no other.")
     else:
-        result += [f"Load the skill `{skill}`. Do its Workflow step by step for this task, then "
+        result += [f"Load the skill `{skill}` with `forjia skills read {skill}`. Do its Workflow "
+                   "step by step for this task, then "
                    "its Review gate." for skill in task["skills"]]
     result += [f"Prove accept {n}: do what it says and save the log, capture or report as a file "
                f"under `.forjia/evidence/{task['id']}/`." for n in task_gate.manual(task)]
