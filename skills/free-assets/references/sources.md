@@ -50,7 +50,7 @@ them. Offer them at kickoff; use their output when the person provides it.
 | Sonniss GDC bundle | Many gigabytes, manual download | Royalty-free with no credit; the licence forbids AI training, so never feed it to a model |
 | 100STYLE | One 1.5 GB ZIP of BVH motion capture, to retarget in Blender | CC BY 4.0: credit the authors (zenodo.org/record/8127870) |
 | NVIDIA SimReady (`nvidia/simready-assets` on Hugging Face) | 506 GB, about 150 MB for each object, in USD with Omniverse materials: convert to GLB, rebuild the materials and shrink the textures | CC BY 4.0: credit NVIDIA. 3,285 realistic industrial, medical, workshop and household objects |
-| TRELLIS.2, UniRig, SkinTokens (picture to 3D model, automatic rig) | Download many GB and need a graphics card with 8 to 24 GB, by program: `model-sourcing`, local 3D models | MIT code and models; stores ask for AI content to be declared |
+| TRELLIS.2, TripoSG, UniRig, SkinTokens (picture to 3D model, automatic rig) | Download many GB and need a graphics card with 8 to 24 GB, by program: `model-sourcing`, local 3D models | MIT code and models; stores ask for AI content to be declared |
 
 ## Rules
 
