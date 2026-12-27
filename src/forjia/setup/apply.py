@@ -9,7 +9,7 @@ import shlex
 from pathlib import Path
 
 from forjia.env.system import os_name
-from forjia.env.tools import require
+from forjia.env.tools import locate, require
 from forjia.envelope import BadInput, Envelope, ToolMissing, checked
 from forjia.locations import find_project
 from forjia.proc import run
@@ -58,6 +58,7 @@ def _perform(action: dict) -> str | None:
     try:
         if action.get("manager") in DOWNLOADS:
             fetch.install_tool(action["tool"], action["source"])
+            locate.cache_clear()  # the next actions may run this tool
             return None
         if action["kind"] == "plugin" and "action" in action:
             _plugin_action(action)
@@ -66,7 +67,10 @@ def _perform(action: dict) -> str | None:
         return f"{action['tool']}: {exc}"
     cwd = find_project() if action["kind"] == "plugin" else None
     for command in action.get("commands", []):
-        result = run(_split(command), timeout=INSTALL_TIMEOUT_S, cwd=cwd)
+        argv = _split(command)
+        if argv[0] == "bun":  # it may be the one forjia unpacked, which is not on PATH
+            argv[0] = locate("bun") or "bun"
+        result = run(argv, timeout=INSTALL_TIMEOUT_S, cwd=cwd)
         if not result.ok:
             return f"'{command}' failed: {result.output.strip()[-300:]}"
     return None

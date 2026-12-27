@@ -21,7 +21,7 @@ linked pages before quoting them to a person, and never quote prices or royalty 
 | Unreal | yes | yes | yes | Windows through the Epic Games Launcher; Linux and macOS have their own setup pages |
 | O3DE | yes | no | yes | Builds from source or installers per the O3DE site |
 | CryEngine | yes | no | no | Windows only |
-| three.js | yes | yes | yes | No editor: Node.js and a browser; any code editor |
+| three.js | yes | yes | yes | No editor: Bun and a browser; any code editor |
 
 ## Hardware rule (common practice)
 

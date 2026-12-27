@@ -80,7 +80,7 @@ bot run stands in for the person.
 | Unity rigged | FBX, as above without baked space transform, deform bones only, all actions | Humanoid/Generic rig set in Unity | `unity-rigged` preset |
 | Unreal | FBX, scale none (metres in; Unreal converts to cm), forward −Z, up Y, tangent space, no leaf bones | 1 Blender m = 100 Unreal cm | `forjia export` preset |
 | Unreal rigged | FBX, as above, deform bones only, all actions | root bone at origin | `unreal-rigged` preset |
-| Web / three.js / Babylon | GLB with meshopt geometry and KTX2 textures | 1 unit = 1 m | `forjia export --engine threejs` (runs glTF Transform when installed: `npm install -D @gltf-transform/cli@4`, KTX2 needs `toktx`); `gltf-web` preset for Draco only |
+| Web / three.js / Babylon | GLB with meshopt geometry and KTX2 textures | 1 unit = 1 m | `forjia export --engine threejs` (runs glTF Transform when installed: `bun add -d @gltf-transform/cli@4`, KTX2 needs `toktx`); `gltf-web` preset for Draco only |
 | Smoothing | Face smoothing written in FBX (`mesh_smooth_type="FACE"`) | avoids "no smoothing group" warnings | common practice |
 | Names | ASCII, `_` and `-`; prefixes `SM_`, `SK_` for Unreal | Unreal asset naming | Epic FBX pipeline docs |
 

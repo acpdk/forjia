@@ -20,6 +20,9 @@ class KnownTool:
     marker: str = ""  # text its version output must hold, for a name other programs use too
 
 
+# Bun 1.3 on Windows hangs when Playwright starts Chromium (github.com/oven-sh/bun/issues/27977).
+BUN_MINIMUM = (1, 4)
+BUN_HINT = "https://bun.sh/ (1.4 or newer)"
 WIN_PF = "{programfiles}"
 UNPACKED = "{home}/.forjia/tools/"
 
@@ -104,6 +107,7 @@ TOOLS: tuple[KnownTool, ...] = (
     KnownTool("git-lfs", ("git-lfs",), ("version",), install_hint="https://git-lfs.com"),
     KnownTool("python", ("python3", "python"), install_hint="https://www.python.org/downloads/"),
     KnownTool("uv", ("uv",), install_hint="https://docs.astral.sh/uv/"),
+    KnownTool("bun", ("bun",), globs=unpacked("bun", "bun", "bun.exe"), install_hint=BUN_HINT),
     KnownTool("node", ("node",), install_hint="https://nodejs.org/"),
     KnownTool("dotnet", ("dotnet",), install_hint="https://dotnet.microsoft.com/download"),
 )

@@ -980,7 +980,7 @@ def test_random_play_moves_a_game_that_only_has_a_stick(tmp_path):
 
 
 def test_a_web_route_without_a_build_says_how_to_make_one(tmp_path, monkeypatch):
-    monkeypatch.setattr("forjia.play.run.which", lambda name: name)
+    monkeypatch.setattr("forjia.play.run.require_bun", lambda purpose, then: "bun")
     route = {**ROUTE, "start": "index.html?level=1", "fps": 60}
     with pytest.raises(BadInput) as refused:
         web_command(tmp_path, route, "address", False, None, None)

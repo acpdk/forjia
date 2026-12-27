@@ -133,7 +133,7 @@ const [host, port, token] = (opts.address || '').split(':');
 if (!token) fail('expected --address HOST:PORT:TOKEN');
 const fps = Number(opts.fps || 60);
 const playwright = playwrightFrom(opts.project || '.');
-if (!playwright) fail('Playwright is not installed in the project (npm install -D playwright).');
+if (!playwright) fail('Playwright is not installed in the project (bun add -d playwright).');
 
 let url = opts.start;
 let server = null;

@@ -23,7 +23,7 @@ in the project the first time. Files it writes once are yours to edit; it never 
 
 ## Phones (Capacitor)
 
-1. Install Node.js 24 or newer; Capacitor 9 refuses older ones.
+1. Install Bun 1.4 or newer; it runs Capacitor 9, so Node.js is not needed.
 2. `forjia engine build --platform android` (or `ios`) writes `android/` or `ios/` and copies the
    game in. It answers `ok: false` with `data.steps`, because compiling needs the vendor's tools.
 3. Android: Android Studio or an Android SDK in `ANDROID_HOME`, then the Gradle command in the

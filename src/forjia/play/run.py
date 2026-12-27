@@ -18,7 +18,8 @@ from pathlib import Path
 from forjia.engines.godot.common import GD_DIR
 from forjia.engines.godot.runtime import _display_prefix
 from forjia.env.browser import downloaded_chromium
-from forjia.envelope import BadInput, Envelope, ToolMissing, checked, ok
+from forjia.env.tools import require_bun
+from forjia.envelope import BadInput, Envelope, checked, ok
 from forjia.lean.logdigest import digest_lines, severity
 from forjia.locations import STATE_DIR_NAME, find_project
 from forjia.play import route as routes
@@ -26,7 +27,6 @@ from forjia.play.brain import Bot
 from forjia.play.check import PROVING
 from forjia.play.screen import screen_of
 from forjia.play.session import BridgeError, Session
-from forjia.proc import which
 from forjia.project.game_file import load_game_or_empty
 
 HERE = Path(__file__).resolve().parent
@@ -58,11 +58,9 @@ def godot_command(project: Path, route: dict, address: str, render: bool, record
 
 def web_command(project: Path, route: dict, address: str, render: bool, record: Path | None,
                 build: str | None) -> list[str]:
-    node = which("node")
-    if not node:
-        raise ToolMissing("node", "https://nodejs.org/ (LTS), then `npm install -D playwright` "
-                          "in the project", "let the bot play a web game")
-    args = [node, str(HERE / "bridges" / "web_bridge.mjs"), "--project", str(project),
+    bun = require_bun("let the bot play a web game",
+                      ", then `bun add -d playwright` in the project")
+    args = [bun, str(HERE / "bridges" / "web_bridge.mjs"), "--project", str(project),
             "--start", route["start"], "--address", address, "--fps", str(route["fps"]),
             "--pace", "real" if route.get("sound") or record else "fast",
             "--draw", "yes" if render or record else "no",

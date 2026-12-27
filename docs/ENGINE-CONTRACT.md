@@ -9,7 +9,7 @@ Each operation is reached at the best available access level, in this order:
 1. **MCP**: the engine's official MCP server (Unreal MCP, Unity MCP), or the community one its
    skill describes for the projects the official one leaves out.
 2. **CLI**: the engine's headless command line (`godot --headless`, `Unity -batchmode`,
-   `UnrealEditor-Cmd`, O3DE `AssetProcessorBatch`; for three.js, Node with Vite, Vitest and
+   `UnrealEditor-Cmd`, O3DE `AssetProcessorBatch`; for three.js, Bun with Vite, Vitest and
    headless Chromium through Playwright).
 3. **Computer use** (optional): when `engine.access` in `game.yaml` lists `computer-use` and the
    agent's host can see and control the screen, the agent performs the manual steps itself in
