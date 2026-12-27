@@ -9,6 +9,7 @@
 //   const frame = createRealisticPipeline(renderer, scene, camera, {
 //     lights: [sun, lamp], fog: { min: [-9, 0, -26], max: [9, 9, 3] },
 //     lens: (image, buffers) => lensEffects(image, cine, buffers), // optional film camera
+//     air: (image, depth) => ..., // optional sky and haze: references/open-sky.md
 //   });
 //   renderer.setAnimationLoop(() => frame.render()); // cap it: references/realistic-rendering.md, Cost
 //   frame.dispose(); // before building another one, for example to change quality
@@ -69,7 +70,7 @@ function fogVolume({ min, max }, steps, depth, frame) {
 export function createRealisticPipeline(renderer, scene, camera, {
   lights = [], fog = null, fogAmount = 0.1, bounce = 5, occlusion = 1.3, reach = 6,
   reflectionDistance = 22, bloomStrength = 0.22, vignette = 0.42, quality = 'low',
-  lens = null,
+  lens = null, air = null,
 } = {}) {
   const q = QUALITY[quality];
   const frame = uniform(0);
@@ -131,6 +132,9 @@ export function createRealisticPipeline(renderer, scene, camera, {
     fogPass.setResolutionScale(q.fogScale);
     lit = lit.add(gaussianBlur(fogPass.getTextureNode(), vec2(1), 4).rgb.mul(uniforms.fogAmount));
   }
+
+  // Sky and distant haze: references/open-sky.md. Before the anti-aliasing, which cleans its noise.
+  if (air) lit = air(vec4(lit, 1), depth);
 
   const stable = traa(vec4(lit, 1), depth, scenePass.getTextureNode('velocity'), camera);
   // Depth of field and motion blur: lensEffects() of cinematography's threejs-cine-camera.js.

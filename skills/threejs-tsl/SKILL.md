@@ -138,8 +138,9 @@ contract in `game-orchestrator`).
 - `assets/realistic-characters.js`: `dressCharacter()` and `Life` for the people of
   `model-sourcing`'s `human_model.py`; copy it into the game. Runs on three.js 0.187.0.
 - `scripts/tsl_check.py`: run on the source folder after shader changes and before a release.
-- `references/realistic-rendering.md`: read for a realistic or AAA look in three.js: what the scene
-  must bring, wiring, tuning, path tracing, large levels, captures without a GPU, known traps.
+- `references/realistic-rendering.md`: read for a realistic or AAA look: what the scene must
+  bring, wiring, tuning, path tracing, large levels, known traps.
+- `references/open-sky.md`: real sky, sunsets and distant haze.
 - `references/tsl-guide.md`: read when porting GLSL to TSL, writing compute or post nodes, or
   looking up node names.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.
