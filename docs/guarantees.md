@@ -1201,3 +1201,14 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_rule_that_decorates_the_game_is_not_delivered
 - Test: tests/test_flow.py::test_a_searched_idea_needs_its_rule_before_code
 - Not tested: whether people find the game new or surprising (D95)
+
+## G118. A generated picture becomes a clean sprite: no rim of its background on any ground, one pixel for each painted square, and a doubtful result says so
+
+- Test: tests/skills/test_skill_art_2d_generated.py::test_a_cut_figure_has_no_rim_on_any_ground
+- Test: tests/skills/test_skill_art_2d_generated.py::test_white_inside_the_figure_stays_on_a_white_background
+- Test: tests/skills/test_skill_art_2d_generated.py::test_cut_out_warns_about_the_colour_and_the_edge
+- Test: tests/skills/test_skill_art_2d_generated.py::test_cut_out_refuses_what_it_cannot_cut
+- Test: tests/skills/test_skill_art_2d_generated.py::test_painted_squares_come_back_as_the_same_sprite
+- Test: tests/skills/test_skill_art_2d_generated.py::test_a_transparent_picture_and_the_colours_of_the_game
+- Test: tests/skills/test_skill_art_2d_generated.py::test_a_smooth_picture_is_not_taken_for_pixel_art
+- Not tested: pictures of many generators (D96)
