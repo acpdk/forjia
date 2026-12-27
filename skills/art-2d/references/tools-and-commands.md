@@ -63,14 +63,14 @@ inkscape in.svg --export-id=hand --export-id-only --export-type=png --export-fil
 | Sheet to frames | `magick sheet.png -crop 32x32 +repage f_%02d.png` |
 | Force the game palette | `magick in.png -dither None -remap palette.png out.png` |
 | Count colours | `magick in.png -unique-colors -format %w info:` |
-| Remove a flat background | `magick in.png -fuzz 2% -transparent "#ffffff" out.png` |
+| Remove a flat background | not with ImageMagick: it leaves a rim; `python scripts/cut_out.py in.png --out out.png` |
 | Fill colour under transparent pixels | `magick in.png -background "#3a2a1a" -alpha background out.png` |
 
 ## Image generation through an API
 
 Only when the kickoff gave a key and a budget (`allowed` in the brief). Generate from the
-approved reference, one image first; then quantise to the palette with `-remap`, clean the
-outline by hand in the sprite spec if it is pixel art, and record the tool and model in the
+approved reference, one image first; clean it with `cut_out.py` (painted) or `read_pixels.py`
+(pixel art, `--palette docs/style-bible.md` for the game's colours), and record the tool and model in the
 asset ledger (`ai_tool`). Never paste a person's or a studio's style name into a prompt.
 
 ## What not to use
