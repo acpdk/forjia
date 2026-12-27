@@ -29,7 +29,13 @@ import random
 import statistics
 from pathlib import Path
 
-from forjia.play.route import RESPONSE_FRAMES, WALK_OPS, held_controls, touch_controls
+from forjia.play.route import (
+    ADVISED,
+    RESPONSE_FRAMES,
+    WALK_OPS,
+    held_controls,
+    touch_controls,
+)
 from forjia.play.session import BridgeError
 
 CALIBRATE_S = 0.3
@@ -501,7 +507,36 @@ class Bot:
             for _ in range(self.ticks(0.5)):
                 self.tick(hold=hold, axes=axes)
 
+    def advised(self, key: str) -> list[str] | str:
+        """The controls the game's hook advises now: a name to tap, a list to hold for one tick."""
+        advice = self.state.get(key)
+        names = [advice] if isinstance(advice, str) and advice else advice or []
+        if key not in self.state or not isinstance(names, list):
+            raise Outcome("error", f"the game's hooks report no {key}: the control that player "
+                          "presses now, a list to hold, or an empty text to wait")
+        unknown = [n for n in names if n not in self._control_names()]
+        if unknown:
+            raise Outcome("error", f"{key} advises {unknown[0]!r}, which is not a control of the "
+                          "route")
+        return advice or []
+
+    def greedy(self, key: str = "bot.greedy") -> None:
+        """Press what the hook advises; now and then slip and press another control, so that each
+        seed is another player. With `bot.fail`, stop at the first empty advice."""
+        names = sorted(self._control_names())
+        while True:
+            advice = self.advised(key)
+            if not advice and key == "bot.fail":
+                return
+            if advice and self.rng.random() < float(self.route["slips"]):
+                advice = self.rng.choice(names)
+            if isinstance(advice, str):
+                self.press(advice)
+            else:
+                self.tick(hold=one_finger(dict.fromkeys(advice, 1.0)))
+
     def single(self, action: str) -> None:
+        self.idle(self.rng.random())  # each seed starts at another moment
         while True:
             self.press(action)
 
@@ -558,7 +593,7 @@ class Bot:
         policy = self.route["policy"]
         self.tick()
         # A game that is only touched has no move controls and nothing to learn.
-        if policy != "scripted" and "move" in self.route["controls"]:
+        if policy not in ("scripted", *ADVISED) and "move" in self.route["controls"]:
             self.calibrate()
         if policy == "scripted":
             self.run_steps()
@@ -566,8 +601,14 @@ class Bot:
             self.explore(["npc:*"], [], float(self.route["reach"]))
         elif policy == "random":
             self.random_play()
-        else:
+        elif policy == "single":
             self.single(self.route["action"])
+        else:
+            if policy == "rote":
+                self.sequence(self.route["opening"])
+            elif policy == "fail-first":
+                self.greedy("bot.fail")
+            self.greedy()
 
     # -- the whole run --------------------------------------------------------------------
 
@@ -577,7 +618,8 @@ class Bot:
         outcome: Outcome
         with events.open("w", encoding="utf-8") as handle:
             self.log_handle = handle
-            self.log("run_start", policy=self.route["policy"], level=self.route["level"],
+            repeats = {"repeats": self.route["action"]} if self.route["policy"] == "single" else {}
+            self.log("run_start", policy=self.route["policy"], level=self.route["level"], **repeats,
                      actions_available=sorted(self._control_names()))
             try:
                 self.play()

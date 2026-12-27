@@ -1226,3 +1226,11 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_free_assets.py::test_mesh2motion_offers_its_clips_and_never_its_models
 - Not tested: hands and feet that touch something (D97)
 - Not tested: a motion made by the real Kimodo (D98)
+
+## G120. Every player of the fun gate is played by ForjIA's own bot, which writes its log; the game only advises the next control
+
+- Test: tests/test_play.py::test_a_greedy_player_presses_what_the_game_advises
+- Test: tests/test_play.py::test_an_opening_and_a_planned_failure_come_before_the_greedy_play
+- Test: tests/test_play.py::test_advice_that_is_missing_or_unknown_is_an_error
+- Test: tests/test_play_batch.py::test_seeds_play_every_player_that_measures_fun
+- Not tested: that the advice is good, or reads only what the screen shows (D75)

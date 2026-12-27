@@ -985,3 +985,59 @@ def test_a_web_route_without_a_build_says_how_to_make_one(tmp_path, monkeypatch)
     with pytest.raises(BadInput) as refused:
         web_command(tmp_path, route, "address", False, None, None)
     assert "forjia engine build" in refused.value.summary
+
+
+class FakeAdvice(FakeGame):
+    """Finished by five taps of `a`; `b` takes one back. Its hooks advise a player what to tap."""
+
+    actions: ClassVar[list[str]] = ["a", "b"]
+    advice: ClassVar[dict] = {}
+
+    def step(self, hold: dict) -> None:
+        fresh = set(hold) - self.pressed
+        self.pressed = set(hold)
+        self.lines += ("a" in fresh) - ("b" in fresh)
+        self.complete = self.lines >= 5
+        self.frame += 1
+
+    def state(self) -> dict:
+        return {"level.complete": self.complete, "bot.greedy": "a",
+                "bot.fail": "b" if self.lines > -2 else "", **self.advice}
+
+
+ADVISED = {"level": "l", "start": "s", "controls": {"yes": "a", "no": "b"}, "slips": 0,
+           "goal": {"level.complete": True}, "timeout_s": 20}
+
+
+def _taps(tmp_path) -> list[str]:
+    rows = [json.loads(line) for line in next(tmp_path.rglob("events.jsonl")).read_text(
+        encoding="utf-8").splitlines()]
+    return [row["action"] for row in rows if row["event"] == "action"]
+
+
+def test_a_greedy_player_presses_what_the_game_advises(tmp_path):
+    assert play(tmp_path, {**ADVISED, "policy": "greedy"}, FakeAdvice)["outcome"] == "win"
+    assert _taps(tmp_path) == ["a"] * 5
+
+
+@pytest.mark.parametrize(("extra", "first"), [
+    ({"policy": "rote", "opening": [[["b"], 0.1], [[], 0.1]]}, ["b"]),
+    ({"policy": "fail-first"}, ["b", "b"])])
+def test_an_opening_and_a_planned_failure_come_before_the_greedy_play(tmp_path, extra, first):
+    assert play(tmp_path, {**ADVISED, **extra}, FakeAdvice)["outcome"] == "win"
+    assert _taps(tmp_path) == first + ["a"] * (5 + len(first))
+
+
+@pytest.mark.parametrize("advice", [{"bot.greedy": "jump"}, {"bot.greedy": 3}])
+def test_advice_that_is_missing_or_unknown_is_an_error(tmp_path, advice):
+    game = type("Bad", (FakeAdvice,), {"advice": advice})
+    result = play(tmp_path, {**ADVISED, "policy": "greedy"}, game)
+    assert result["outcome"] == "error" and "bot.greedy" in result["reason"]
+
+
+@pytest.mark.parametrize("extra", [{"policy": "rote"}, {"policy": "greedy", "slips": 2},
+                                   {"policy": "rote", "opening": [[["c"], 0.1]]},
+                                   {"policy": "greedy", "opening": [[["a"], 0.1]]}])
+def test_a_route_of_an_advised_player_is_checked(extra):
+    assert routes.problems({**ADVISED, "policy": "greedy"}) == []
+    assert routes.problems({**ADVISED, **extra})

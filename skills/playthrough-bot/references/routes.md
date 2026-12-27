@@ -82,6 +82,18 @@ that step, `note` is free text.
 - `random`: random controls half the time and steering to a random target the other half; for
   `find-the-fun` rounds, not for completion.
 - `single`: one control over and over (`action`); a win is a degenerate strategy.
+- `greedy`: a simple player that reads the screen. The hook `forjia_state()` answers what that
+  player would press now in the key `bot.greedy`: a control name to tap it, a list to hold those
+  controls for one tick, or an empty text to wait. Only the game knows it, so the game says it; the
+  bot presses it and writes the log. The hook reads only what the screen shows and changes nothing.
+- `rote`: plays the route's `opening` (written as a `sequence` step) whatever the screen shows,
+  then plays as `greedy`.
+- `fail-first`: presses what the key `bot.fail` advises, the way to lose or waste on purpose, until
+  it is empty; then plays as `greedy`.
+
+`slips` (0 to 0.5, default 0.1, common practice) is how often these three press another control by
+mistake, so that each seed is another player. `--seeds N` plays every policy but `scripted` and
+`explore` N times.
 
 Only `scripted` and `explore` runs count in `forjia play check`.
 

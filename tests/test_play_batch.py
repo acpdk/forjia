@@ -127,6 +127,15 @@ def test_seeds_play_a_random_route_many_times_and_losing_is_a_result(tmp_path, p
     assert sorted(seed for _, seed in player.played) == [10, 11, 12, 13]
 
 
+@pytest.mark.parametrize("extra", [{"policy": "greedy"}, {"policy": "fail-first"},
+                                   {"policy": "rote", "opening": [[["KeyA"], 0.1]]},
+                                   {"policy": "single", "action": "KeyA"}])
+def test_seeds_play_every_player_that_measures_fun(tmp_path, player, extra):
+    path = _route(tmp_path, "fun", steps=[], controls={"move": ["KeyA", "KeyD"]}, **extra)
+    batch.play_many([str(path)], "web", str(tmp_path), str(tmp_path / "runs"), seeds=3)
+    assert sorted(seed for _, seed in player.played) == [1, 2, 3]
+
+
 def test_a_broken_route_stops_the_batch_before_anything_is_played(tmp_path, player):
     good, bad = _route(tmp_path, "a"), _route(tmp_path, "b", steps=[{"teleport": [0, 0]}])
     with pytest.raises(batch.BadInput) as caught:
