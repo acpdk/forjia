@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from forjia.envelope import ok
 from forjia.flow import agent_hooks, guard, hooks, judges, stages
 
 
@@ -45,6 +46,20 @@ def test_first_failing_stage_is_current_and_later_ones_wait(tmp_path, monkeypatc
     assert result["code_unlocked"] is True
     every = stages.evaluate(stages.load_context(tmp_path / "g"), every=True)
     assert {r["id"]: r["state"] for r in every["stages"]}["delivery"] == "failing"
+
+
+def test_a_played_game_still_owes_code_that_can_be_changed(tmp_path, monkeypatch):
+    folder = game(tmp_path / "g", "guided")
+    (folder / "docs/levels").mkdir(parents=True)
+    (folder / stages.LEVELS).write_text("{}", encoding="utf-8")
+    (folder / stages.RUNS).mkdir(parents=True)
+    (folder / "src").mkdir()
+    (folder / "src/main.js").write_text("step();\n" * 501, encoding="utf-8")
+    monkeypatch.setattr("forjia.play.check.check", lambda *_: ok("every level finished", {}))
+    ctx = stages.load_context(folder)
+    assert stages.check_played(ctx) == ["src/main.js: 501 lines exceed the limit 500"]
+    (folder / stages.CODE_BASELINE).write_text('{"src/main.js": 501}', encoding="utf-8")
+    assert stages.check_played(ctx) == []
 
 
 def test_guided_games_have_no_plan_or_report_stage(tmp_path):

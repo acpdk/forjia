@@ -101,7 +101,7 @@ object is the model from `docs/model-map.json` (a simple collider stays), and
 Write code the next worker can change (`game-code-quality`): small files grouped by feature,
 short functions, rules in modules the engine does not own, tuning in data, no manager that owns
 everything. Run `check_code_size.py` on your files while you write: the plan refuses the task at
-more than 500 lines in a file or 120 in a function. For every bug: a failing test first, the root
+more than 500 lines in a file 120 in a function, or an error caught and dropped with no reason. For every bug: a failing test first, the root
 cause, a defence that stops the whole class (impossible by design, else an automatic check), then
 a search for the same pattern in the code you own; matches elsewhere go in `requests`. List each
 one in your report as `"fixed": [{"bug": "...", "cause": "...", "defence": "...", "test": "..."}]`.
