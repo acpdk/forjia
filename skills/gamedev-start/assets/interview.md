@@ -267,7 +267,7 @@ answers are what makes the game theirs and not the genre's average. Read
    pitch and store `soul.seed_source: agent`.
 2. **Idea** (card): search as `game-soul` says (finding the idea reference), then "Which of these
    would you play?" with the three ideas of `ideas.py card`, in its order, each one sentence with
-   what you do, its rule and how it feels. None is recommended, and nothing is said about how hard
+   what you do, what you have to decide because of its rule and how it feels. None is recommended, and nothing is said about how hard
    it is. Other: "mix them or tell me yours". Store the line as the pitch, its feeling as
    `soul.core_emotion` and its rule as `soul.odd_rule` (`"none"` when they want it closer to its
    genre). Skip the card when their own words already hold the idea and its rule.

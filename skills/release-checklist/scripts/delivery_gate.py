@@ -79,6 +79,8 @@ MENUS = "docs/menu-flow.json"
 COVERAGE = "docs/qa/coverage.md"
 AUDIO_MAP = "docs/audio-map.json"
 CORE_LOOP = "docs/core-loop.json"
+SIGNATURE = "docs/signature-rule.json"
+RULE_OFF = ".forjia/rule-off"
 GAME_FILE = "game.yaml"
 RUN_PLAN = ".forjia/plan.json"
 FUN_GATE = ".forjia/fun-gate.json"
@@ -394,6 +396,30 @@ def depth_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], 
     return problems + found, [], data
 
 
+def rule_problems(root: Path, runs: list[Path]) -> tuple[list[str], list[str], dict]:
+    """The game's own rule happens in play. A game begun before the file existed has none."""
+    path = root / SIGNATURE
+    if not path.is_file():
+        return [], [f"{SIGNATURE} is missing: nothing shows that the game's own rule is played"], {}
+    signature = sibling("signature-rule", "signature")
+    levels = root / "docs/levels/progression.json"
+    try:
+        data = signature.read_json(path, "the signature rule")
+        if signature.plain_genre(data):
+            return [], [], {}
+        logs = signature.read_runs([str(r) for r in runs if r.exists()] or [str(root / RUNS)])
+        off = root / RULE_OFF
+        found, facts = signature.play(
+            data, logs, signature.read_runs([str(off)]) if off.is_dir() else None,
+            progression=signature.read_json(levels, "the progression") if levels.is_file()
+            else None)
+    except signature.InputError as exc:
+        return [str(exc)], [], {}
+    missing = [] if off.is_dir() else [f"{RULE_OFF} is missing: play the level routes with the "
+                                       "rule switched off (signature-rule, step 7)"]
+    return found + missing, [], facts
+
+
 # ------------------------------------------------------------------ known errors
 
 
@@ -597,7 +623,7 @@ def gate(root: Path, runs: list[Path] | None = None, build: Path | None = None) 
     runs = runs or [root / RUNS]
     asked = deliverable(root)
     whole = (("feature_qa", qa_problems), ("music", music_problems), ("depth", depth_problems),
-             ("known_errors", error_problems))
+             ("signature_rule", rule_problems), ("known_errors", error_problems))
     found = [(name, check(root, runs)) for name, check in whole] if asked not in SMALL else []
     found += [("fun_gate", fun_problems(root, runs))] if asked != "tech-demo" else []
     found += [("completion", completion_problems(root, runs)), ("plan", plan_problems(root, runs)),

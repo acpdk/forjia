@@ -256,10 +256,24 @@ def check_design(ctx: Context) -> list[str]:
             ["loop", CORE_LOOP, "--scope", ctx.scope, "--json"])
     if ctx.deliverable not in SMALL:
         problems += _whole_game_design(ctx)
+    if ctx.deliverable != "tech-demo":
+        problems += _signature_rule(ctx)
     if ctx.has(BRIEF):
         problems += needs(ctx, "docs/platform.json") or run_script(
             ctx, "platform-profile", "check_platform.py", [*PLATFORM_CHECK, *_built(ctx)])
     return problems
+
+
+def _signature_rule(ctx: Context) -> list[str]:
+    """The rule of the idea is played. Asked of a game whose idea was searched with habits: one
+    begun before the rule file existed keeps its plan."""
+    path, ideas = "docs/signature-rule.json", _json(ctx.root / ".forjia/soul/ideas.json")
+    if not ctx.has(path) and not (isinstance(ideas, dict) and "habits" in ideas):
+        return []
+    brief = ["--brief", BRIEF] if ctx.has(BRIEF) else []
+    return needs(ctx, path) or run_script(
+        ctx, "signature-rule", "signature.py",
+        ["card", path, "--judged", "--scope", ctx.scope, *brief, "--json"])
 
 
 def _built(ctx: Context) -> list[str]:
@@ -381,7 +395,9 @@ STAGES: tuple[Stage, ...] = (
           "(core-loop card with progression, variation and choice ids), mechanics-design, "
           "menu-system, audio-to-engine and platform-profile; a tech demo or a prototype needs "
           "only the files listed below). Each file must pass its own "
-          "check. Game code is refused until this stage passes.", ALL, check_design),
+          "check, docs/signature-rule.json included (signature-rule: what the player decides "
+          "because of the game's one new rule). Game code is refused until this stage passes.",
+          ALL, check_design),
     Stage("fun", "The fun gate: a greybox the bot plays, judged before content",
           "find-the-fun",
           "Build the greybox of the core loop, play it with the bot and run find-the-fun's "

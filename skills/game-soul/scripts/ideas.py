@@ -2,21 +2,25 @@
 """Find the idea of a game before the genre's average does: draw, card, check.
 
 A model that is asked for ideas gives the same few to everybody. So the obvious ones are written
-first by an agent that sees only the prompt, this program (not the model) draws where each idea
-starts from, a judge compares each idea with the obvious ones, and the person chooses.
+first by an agent that sees only the prompt, with the habits every game of that kind shares. This
+program (not the model) pairs each habit with a question that doubts it, the model reasons an idea
+out of each pair, a judge compares them with the obvious ones and says whether the game is still
+the same without its rule, and the person chooses.
 
 Subcommands (each prints one JSON object with --json):
   draw FIRST --out FILE   write FILE (.forjia/soul/ideas.json) with twelve starting points drawn
-                          at random: an ordinary person's eyes, a limit on play and something
-                          that worked in shipped games, with no names. FIRST
-                          (.forjia/soul/first-ideas.json) holds the prompt and the ten or more
-                          ideas anyone would have: {"written_by", "prompt", "ideas": [...]}
+                          at random: a habit of the genre, a question that doubts it and
+                          something that worked in shipped games, with no names. FIRST
+                          (.forjia/soul/first-ideas.json) holds the prompt, the ten or more ideas
+                          anyone would have and six or more habits: {"written_by", "prompt",
+                          "ideas": [...], "habits": [{"does", "why", "now"}]}
   card FILE               check the ideas and print the three to show, in a random order and
                           with none recommended
   check FILE              the ideas come from the points drawn, differ in what the player does,
                           against what and where, none shown is an obvious one in other words,
-                          each has one or two new things and the shipped game closest to it, and
-                          the person chose
+                          each makes the player decide something new, the judge says the game is
+                          not the same without its rule, each has one or two new things and the
+                          shipped game closest to it, and the person chose
 
 A person whose own words already hold the idea and its rule skips the search: FILE is then
 {"prompt": ..., "own_idea": "<their words, copied from the prompt>"}.
@@ -47,6 +51,7 @@ MAX_BYTES = 2_000_000
 # Sizes are common practice: enough ideas for the last ones to leave the first ones behind, few
 # enough to compare one by one, and three to choose from.
 MIN_FIRST = 10
+MIN_HABITS = 6
 DRAWN = 12
 SHOWN = 3
 SPREAD = {"verb": 8, "conflict": 6, "place": 6}  # different values among the ideas
@@ -54,6 +59,8 @@ MIN_KNOWN = 2
 MAX_NEW = 2  # interest grows with novelty only while the thing is understood (skill-sources.md)
 PARTS = ("mechanic", "look", "structure", "social", "story")
 MIN_WORDS = 6
+TURNS = 3  # situations only the rule can create, before anybody builds it
+SAME_TEXT = 0.8  # share of words two fields may have in common before one is a copy
 MIN_OWN_WORDS = 8
 
 
@@ -104,13 +111,28 @@ def principles() -> list[str]:
         raise InputError(str(error)) from None
 
 
-def draw_starts(number: int) -> list[dict]:
+def draw_starts(number: int, habits: list[dict]) -> list[dict]:
     """The same number always gives the same points, so `check` can prove nobody chose them."""
     pool, rng = read_json(STARTS, "the starting points"), random.Random(number)
-    picks = (rng.sample(source, DRAWN) for source in (pool["people"], pool["limits"],
-                                                      principles()))
-    return [{"id": f"s{i:02}", "eyes": eyes, "limit": limit, "worked": worked}
-            for i, (eyes, limit, worked) in enumerate(zip(*picks, strict=True), 1)]
+    does = [text(h.get("does")) for h in habits]
+    rng.shuffle(does)  # every habit is used before one repeats
+    asks, worked = rng.sample(pool["asks"], DRAWN), rng.sample(principles(), DRAWN)
+    return [{"id": f"s{i + 1:02}", "habit": does[i % len(does)], "ask": asks[i],
+             "worked": worked[i]} for i in range(DRAWN)]
+
+
+def habit_problems(habits) -> list[str]:
+    listed = [h for h in rows(habits)
+              if all(len(words(h.get(k))) >= 3 for k in ("does", "why", "now"))]
+    if len({plain(h["does"]) for h in listed}) < MIN_HABITS or len(listed) != len(rows(habits)):
+        return [f"at least {MIN_HABITS} different 'habits' are needed, each with what every game "
+                "of this kind 'does', 'why' it began and what it costs the player 'now'"]
+    return []
+
+
+def older(data: dict) -> bool:
+    """A search drawn before habits existed: a game already being made keeps its idea."""
+    return "habits" not in data and any("eyes" in s for s in rows(data.get("starts")))
 
 
 def first_problems(prompt, ideas) -> list[str]:
@@ -127,6 +149,7 @@ def first_problems(prompt, ideas) -> list[str]:
 def draw(args) -> tuple[list[str], dict, str]:
     first = read_json(Path(args.first), "the first ideas")
     found = first_problems(first.get("prompt"), first.get("ideas"))
+    found += habit_problems(first.get("habits"))
     if not text(first.get("written_by")):
         found.append("'written_by' must name the agent that wrote the first ideas")
     if found:
@@ -136,9 +159,10 @@ def draw(args) -> tuple[list[str], dict, str]:
         raise InputError(f"{out} already exists. Drawing again until the points please is "
                          "choosing: delete it only when the person changes the prompt")
     number = secrets.randbelow(2**32)
-    data = {"prompt": first["prompt"], "first_ideas": first["ideas"], "number": number,
-            "starts": draw_starts(number), "fixed": {}, "author": "", "judge": "", "ideas": [],
-            "shown": [], "chosen": {}}
+    data = {"prompt": first["prompt"], "first_ideas": first["ideas"],
+            "habits": first["habits"], "number": number,
+            "starts": draw_starts(number, first["habits"]), "fixed": {},
+            "author": "", "judge": "", "ideas": [], "shown": [], "chosen": {}}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return [], {"starts": data["starts"]}, f"{DRAWN} starting points drawn into {out}."
@@ -172,8 +196,11 @@ def pool_problems(data: dict) -> list[str]:
     first = data.get("first_ideas") if isinstance(data.get("first_ideas"), list) else []
     number = data.get("number")
     found = first_problems(data.get("prompt"), first)
-    if isinstance(number, bool) or not isinstance(number, int) \
-            or data.get("starts") != draw_starts(number):
+    habits = [] if older(data) else habit_problems(data.get("habits"))
+    found += habits
+    if not habits and not older(data) and (
+            isinstance(number, bool) or not isinstance(number, int)
+            or data.get("starts") != draw_starts(number, rows(data["habits"]))):
         found.append("'starts' are not the points this program drew: run ideas.py draw and leave "
                      "'number' and 'starts' as they are")
     fixed = data.get("fixed") or {}
@@ -217,6 +244,50 @@ def market_problems(name: str, market) -> list[str]:
             "when the network is off)"]
 
 
+def copies(texts: dict[str, str]) -> list[str]:
+    """The names of the fields that say what an earlier field said, in the same words."""
+    seen, found = [], []
+    for name, value in texts.items():
+        mine = set(words(value))
+        if any(mine and len(mine & other) >= SAME_TEXT * max(len(mine), len(other))
+               for other in seen):
+            found.append(name)
+        elif mine:
+            seen.append(mine)
+    return found
+
+
+def play_problems(name: str, entry: dict) -> list[str]:
+    """What the player does with the rule, and what the judge says is left without it."""
+    found = []
+    decision = entry.get("decision") if isinstance(entry.get("decision"), dict) else {}
+    between = decision.get("between") if isinstance(decision.get("between"), list) else []
+    if len(words(decision.get("when"))) < MIN_WORDS or \
+            len({plain(b) for b in between if len(words(b)) >= 3}) < 2:
+        found.append(f"{name}: 'decision' needs 'when' the rule makes the player choose, and the "
+                     "two or more things it is 'between', each with what it gives and costs")
+    turns = [t for t in entry["turns"] if len(words(t)) >= MIN_WORDS] \
+        if isinstance(entry.get("turns"), list) else []
+    if len(turns) < TURNS:
+        found.append(f"{name}: 'turns' needs {TURNS} situations that only this rule can create; "
+                     "if they do not come, the rule is a decoration")
+    if len(words(entry.get("fits"))) < MIN_WORDS:
+        found.append(f"{name}: 'fits' must say why this place and this hero need this rule")
+    said = {"rule": entry.get("rule"), "first_minute": entry.get("first_minute"),
+            "decision.when": decision.get("when"),
+            **{f"turns[{i}]": t for i, t in enumerate(turns)}, "fits": entry.get("fits")}
+    if same := copies(said):
+        found.append(f"{name}: {', '.join(same)} repeat the words of another field; each answers "
+                     "a different question")
+    without = entry.get("without") if isinstance(entry.get("without"), dict) else {}
+    if len(words(without.get("left"))) < MIN_WORDS or without.get("same_game") is not False \
+            or without.get("holds_together") is not True:
+        found.append(f"{name}: the judge must write in 'without' what is 'left' to play when the "
+                     "rule is taken out, with 'same_game' false and 'holds_together' true; when "
+                     "the hands would do the same, show another idea")
+    return found
+
+
 def shown_problems(data: dict) -> list[str]:
     ideas = {text(i.get("id")): i for i in rows(data.get("ideas"))}
     shown = rows(data.get("shown"))
@@ -248,6 +319,7 @@ def shown_problems(data: dict) -> list[str]:
                          "new play sells, a new kind of story alone does not (market.json)")
         if "recommended" in entry:
             found.append(f"{name}: no idea is recommended; the person chooses")
+        found += [] if older(data) else play_problems(name, entry)
         found += market_problems(name, entry.get("market"))
     fixed = data.get("fixed") if isinstance(data.get("fixed"), dict) else {}
     for key in SPREAD:
@@ -266,6 +338,10 @@ def chosen_problems(data: dict) -> list[str]:
     if chosen.get("by") not in ("person", "delegated") or not words(chosen.get("words")):
         found.append("'chosen' needs 'by' (person, or delegated when they said 'you decide') and "
                      "the 'words' they answered")
+    if chosen.get("by") == "delegated" and len(words(chosen.get("why"))) < MIN_WORDS \
+            and not older(data):
+        found.append("'chosen.why' must say which idea gives the player the most new decisions, as "
+                     "the judge compared them: nobody chose it by taste")
     return found
 
 
@@ -283,7 +359,8 @@ def card(data: dict) -> list[dict]:
     ideas = {i["id"]: i for i in rows(data["ideas"])}
     options = [{"idea": s["idea"], "line": ideas[s["idea"]]["line"], "rule": s["rule"],
                 "first_minute": s["first_minute"], "feeling": s["feeling"],
-                "known": s["known"], "new": s["new"], "market": s["market"]} for s in data["shown"]]
+                "decision": s.get("decision"), "known": s["known"], "new": s["new"],
+                "market": s["market"]} for s in data["shown"]]
     random.Random(data["number"]).shuffle(options)
     return options
 
@@ -327,7 +404,7 @@ def main(argv: list[str] | None = None) -> int:
         for line in found:
             print(f"  problem: {line}")
         for start in payload.get("starts", []):
-            print(f"  {start['id']}: seen by {start['eyes']} | {start['limit']} | "
+            print(f"  {start['id']}: {start['habit']} | {start['ask']} | "
                   f"{start['worked']}")
         for option in payload.get("options", []):
             print(f"  - {option['line']} Rule: {option['rule']} Feels: {option['feeling']}")

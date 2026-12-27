@@ -366,3 +366,15 @@ def test_a_game_whose_fun_nobody_judged_is_blocked(tmp_path):
     assert "fun_gate" not in gate(root)[1]["data"]["checks"]
     write(root / ".forjia/brief.json", {"deliverable": "prototype"})
     assert problems(gate(root)[1], "fun_gate")
+
+
+def test_a_rule_that_decorates_the_game_is_not_delivered(tmp_path):
+    root = make_project(tmp_path)
+    assert any("signature-rule.json is missing" in w for w in gate(root)[1]["warnings"])
+    write(root / "docs/signature-rule.json", {"consequences": [{"id": "steps"}]})
+    code, out = gate(root)
+    assert code == 1
+    found = "\n".join(problems(out, "signature_rule"))
+    assert "'steps' never happened in play" in found and "rule-off is missing" in found
+    write(root / "docs/signature-rule.json", {"none": "just a plain stacking game"})
+    assert gate(root)[0] == 0

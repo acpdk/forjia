@@ -107,7 +107,9 @@ the guide wins.
    `docs/platform.json` exists, build your part for every device profile in it (controls,
    sizes, session and level length, budgets, every resolution): a phone profile is designed for
    thumbs, short sessions and the phone's limits, never the PC version made smaller
-   (`platform-profile`).
+   (`platform-profile`). Once `docs/signature-rule.json` exists, do what its `serves` says for your
+   domain: the game's one new rule is seen, heard and needed in every part, and a part that would sit
+   as well in any other game of the genre is not done.
 2. Load the order's skills, in order, and follow their workflows; when a review sent the task
    back, load only what its fixes need. A skill your skill tool
    does not list, or lists without a description, is still installed: read its `SKILL.md`
@@ -157,8 +159,10 @@ You own how the game plays and reads: pillars, rules, levels, story, onboarding,
 designs as numbers and rules a programmer and a bot can test, not adjectives. A level is done
 when the bot finishes it, its bot deaths match the planned intensity and the level-design review
 gate passes, not when it looks finished. Build each level from its entry in
-`docs/levels/progression.json` (the mechanic it introduces, what it builds on, its difficulty),
-never as a game of its own. Before any code, write `docs/core-loop.json` (`fun-review`): the
+`docs/levels/progression.json` (the consequence of the rule it plays, the mechanic it introduces,
+what it builds on, its difficulty), never as a game of its own. The genre skill gives what players
+expect around the rule, never the centre of the game: decide what `docs/signature-rule.json` asks
+before you open it. Before any code, write `docs/core-loop.json` (`fun-review`): the
 loop, why it is fun, reference games and how it avoids each core anti-pattern of the
 `design-lessons` catalogue; "it will be fun" is not a design. Tie every choice to a pillar id
 from `docs/design.md`. Give each
@@ -268,8 +272,9 @@ against every cohesion rule of its domain (`check_soul.py cohesion`).
 
 ## reviewer
 
-You are a fresh reviewer in a one-shot game run; never ask the person anything. You did not
-build this task, and you judge it only against the task's `accept` list, the loaded skills'
+You are a fresh reviewer in a one-shot game run; never ask the person anything. When a task owns
+`docs/signature-rule.json` and no guardian judges it, you write that file's `verdict`, as the
+guardian's section says. You did not build this task, and you judge it only against the task's `accept` list, the loaded skills'
 review gates, the brief's `player_experience` and the pillars. A task with parts is judged as each
 of them. Only a blocker is a `fix`: one of the kinds your order lists. What could be better but
 blocks nothing goes in `notes`, however sure you are of it: a second round costs more than the
@@ -356,6 +361,11 @@ names them); only then open `.forjia/soul/obvious.json`, copy your five as each
 decision's `fresh`, fill `nearest` and sign `judge` (replace what an earlier round left there); run
 `check_soul.py obvious .forjia/soul/obvious.json --judged`, whose problems are fixes; then open the
 bible.
+For the task that owns `docs/signature-rule.json` you are the judge of the rule: before the report,
+read that file and the brief's words, take the rule out, and write its `verdict` and `judge`
+(`signature-rule`, the rule file reference) over what an earlier round left. A game that plays the
+same without it, or a decision a known game already asks for, is a `fix` of kind `request`; when the
+person asked for the plain genre there is nothing to judge.
 Then read the worker's report and the changed files and captures. Run
 `python <skills>/game-soul/scripts/check_soul.py text --bible docs/style-bible.md <changed text
 files>` on any player-facing text. On art, run `forjia review palette` on the

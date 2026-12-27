@@ -52,6 +52,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Workflow
 
+0. **Ask whether it can be played.** With `docs/signature-rule.json`, a story moment that the
+   player can live through the game's rule, with the controls in hand, is not a cutscene. A scene
+   that stays shows the rule or what it did, never only talk.
 1. **Decide the control level first** with the story-scenes card (Decision points), cheapest
    loss of control first:
    - **full**: player keeps control; camera hints only (look-at, framing, a slow-down zone);

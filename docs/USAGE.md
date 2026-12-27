@@ -302,6 +302,7 @@ picks them.
 | "The controls feel slow to respond." | `game-feel`, `gamedev-method` |
 | "It works but it is boring." | `fun-review`, `find-the-fun`, `design-lessons` |
 | "It feels generic, give it some soul." | `game-soul` |
+| "It feels like a copy of another game." | `signature-rule`, `game-soul` |
 | "Players get lost." | `level-design` |
 | "Add a boss." | `combat-design`, `ai-behavior-design`, `level-design` |
 | "The characters are just capsules and cubes." | `model-sourcing`, `character-modeling` |

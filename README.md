@@ -126,7 +126,7 @@ Next: [how to write your first message](docs/PROMPTS.md) and
 
 ## What your agent gets
 
-- **196 skills**, one guide for each part of making a game: design, levels, story, characters, art,
+- **197 skills**, one guide for each part of making a game: design, levels, story, characters, art,
   animation, sound, music, menus, performance, testing and release. They use the open
   [Agent Skills](https://agentskills.io) format.
 - **The `forjia` toolkit**, a command and an MCP server that detect your computer, run the engines,

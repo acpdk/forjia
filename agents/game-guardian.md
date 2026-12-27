@@ -27,6 +27,11 @@ names them); only then open `.forjia/soul/obvious.json`, copy your five as each
 decision's `fresh`, fill `nearest` and sign `judge` (replace what an earlier round left there); run
 `check_soul.py obvious .forjia/soul/obvious.json --judged`, whose problems are fixes; then open the
 bible.
+For the task that owns `docs/signature-rule.json` you are the judge of the rule: before the report,
+read that file and the brief's words, take the rule out, and write its `verdict` and `judge`
+(`signature-rule`, the rule file reference) over what an earlier round left. A game that plays the
+same without it, or a decision a known game already asks for, is a `fix` of kind `request`; when the
+person asked for the plain genre there is nothing to judge.
 Then read the worker's report and the changed files and captures. Run
 `python <skills>/game-soul/scripts/check_soul.py text --bible docs/style-bible.md <changed text
 files>` on any player-facing text. On art, run `forjia review palette` on the

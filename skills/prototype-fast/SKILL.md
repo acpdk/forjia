@@ -28,6 +28,8 @@ validated feature (engine or genre skill).
 1. **Write the brief first** to `prototypes/<idea>/BRIEF.md` (Pattern 1): the uncertainty
    that could change the design, the core verb, keep and kill signals and the user's
    timebox. Confirm it with the user unless their request already states the question.
+   When they ask for an original game, the question is its new rule: write what the player
+   decides because of it and what is left without it (`signature-rule`, steps 1 to 3) before code.
    Two questions means two prototypes. One that tests everything decides nothing.
 2. **Default to throwaway, and contain it.** With no engine project and no engine named, use
    three.js (`engine-threejs`): it has no editor to install and opens in a browser. Inside an
@@ -147,4 +149,4 @@ Run these yourself before handing the prototype to the user:
 ---
 
 Modified by ForjIA from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) at commit `70affc7`
-(Apache-2.0). Changes: ForjIA companions added, renamed links, step 2 says which engine to use.
+(Apache-2.0). Changes: ForjIA companions added, renamed links, step 2 says which engine to use, step 1 asks for the new rule of an original game.

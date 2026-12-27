@@ -29,7 +29,9 @@ the guide wins.
    `docs/platform.json` exists, build your part for every device profile in it (controls,
    sizes, session and level length, budgets, every resolution): a phone profile is designed for
    thumbs, short sessions and the phone's limits, never the PC version made smaller
-   (`platform-profile`).
+   (`platform-profile`). Once `docs/signature-rule.json` exists, do what its `serves` says for your
+   domain: the game's one new rule is seen, heard and needed in every part, and a part that would sit
+   as well in any other game of the genre is not done.
 2. Load the order's skills, in order, and follow their workflows; when a review sent the task
    back, load only what its fixes need. A skill your skill tool
    does not list, or lists without a description, is still installed: read its `SKILL.md`

@@ -33,6 +33,8 @@ characters and lore (`narrative-structure`, `worldbuilding-and-story`); numbers 
   `forjia project validate`.
 - Any existing `docs/design.md`, reference games the user named, and the game sheet from
   `game-sheet-template` if it exists.
+- The idea chosen (`.forjia/soul/ideas.json`) and the brief's `soul.odd_rule`: one pillar protects
+  the decision that rule creates, and the core loop passes through it (`signature-rule`).
 - `.forjia/decisions.json`: read it first; ask only the cards in Decision points not recorded
   there. Reference games the person names go into the feeling card's options.
 - Decide the rest yourself (loop shape, priorities) and say what you chose.

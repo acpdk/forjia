@@ -694,11 +694,13 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_level_design_check_progression.py::test_a_core_mechanic_may_be_a_basic
 - Test: tests/skills/test_skill_audio_to_engine_audio_map.py::test_a_pause_that_keeps_the_music_of_any_level
 
-## G62. The idea of a game starts from random points and from what worked in real games, is not one of the first anybody has, and is chosen by the person; no skill where ideas are born tells an invented game
+## G62. The idea of a game is reasoned from habits of its genre, paired at random with questions that doubt them, and from what worked in real games; it makes the player decide something, is not one of the first anybody has, and is chosen by the person; no skill where ideas are born tells an invented game
 
 - Test: tests/skills/test_game_soul_ideas.py::test_a_search_that_follows_the_steps_passes
 - Test: tests/skills/test_game_soul_ideas.py::test_the_points_are_the_ones_the_program_drew
 - Test: tests/skills/test_game_soul_ideas.py::test_a_bad_search_is_refused
+- Test: tests/skills/test_game_soul_ideas.py::test_every_habit_is_doubted
+- Test: tests/skills/test_game_soul_ideas.py::test_a_search_made_before_the_habits_keeps_its_idea
 - Test: tests/skills/test_game_soul_ideas.py::test_the_card_recommends_nothing
 - Test: tests/skills/test_game_soul_ideas.py::test_what_the_person_said_holds
 - Test: tests/skills/test_game_soul_ideas.py::test_the_first_ideas_come_before_the_draw
@@ -1187,3 +1189,15 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_services.py::test_a_game_with_a_key_is_not_built
 - Not tested: keys inside compressed packs (D94)
 - Not tested: the real Keychain and Secret Service (D93)
+
+## G117. The new rule of a game reaches the hands of the player: it creates a decision, each level plays another consequence of it, and a game that a bot plays the same with the rule taken out is not delivered
+
+- Test: tests/skills/test_signature_rule_signature.py::test_a_rule_the_player_decides_with_passes
+- Test: tests/skills/test_signature_rule_signature.py::test_a_rule_that_is_only_told_is_refused
+- Test: tests/skills/test_signature_rule_signature.py::test_levels_develop_the_rule
+- Test: tests/skills/test_signature_rule_signature.py::test_a_game_that_plays_the_same_without_its_rule_fails
+- Test: tests/skills/test_signature_rule_signature.py::test_only_the_person_gives_up_the_rule
+- Test: tests/skills/test_signature_rule_signature.py::test_the_plan_carries_the_rule
+- Test: tests/skills/test_release_checklist_delivery_gate.py::test_a_rule_that_decorates_the_game_is_not_delivered
+- Test: tests/test_flow.py::test_a_searched_idea_needs_its_rule_before_code
+- Not tested: whether people find the game new or surprising (D95)

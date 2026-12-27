@@ -347,7 +347,7 @@ def test_engine_content_folder_prefixes_game_content(tmp_path):
     assert tasks["level-01"]["owns"] == ["Content/IronMeridian/levels/level-01/",
                                          "docs/levels/level-01.json",
                                          "docs/levels/routes/level-01.json"]
-    assert tasks["pillars"]["owns"] == ["docs/design.md"]
+    assert tasks["pillars"]["owns"] == ["docs/design.md", "docs/signature-rule.json"]
     assert tasks["playtest-harness"]["owns"] == ["tests/", "tools/bot/"]
 
 

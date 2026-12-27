@@ -521,3 +521,21 @@ def test_the_agent_cannot_write_a_judges_answer(tmp_path):
                  {"tool_name": "Bash", "tool_input": {"command": f"echo x >> {judges.ANSWERS}"}}):
         answer = hook("claude-code", "PreToolUse", {"cwd": str(folder), **call})
         assert answer["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+
+def test_a_searched_idea_needs_its_rule_before_code(tmp_path):
+    folder = game(tmp_path / "g")
+    ideas = folder / ".forjia/soul/ideas.json"
+    ideas.parent.mkdir(parents=True)
+
+    def about_the_rule():
+        found = stages.check_design(stages.load_context(folder))
+        return [p for p in found if "signature-rule.json" in p or "decision" in p]
+
+    ideas.write_text('{"starts": []}', encoding="utf-8")
+    assert about_the_rule() == []
+    ideas.write_text('{"habits": []}', encoding="utf-8")
+    assert "docs/signature-rule.json is missing" in about_the_rule()[0]
+    (folder / "docs").mkdir()
+    (folder / "docs/signature-rule.json").write_text('{"rule": "things stay"}', encoding="utf-8")
+    assert any("'decision.when'" in p for p in about_the_rule())

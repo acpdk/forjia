@@ -4,8 +4,13 @@ Contents: why, what is needed first, the steps, the idea card, when to skip it, 
 
 ## Why
 
-- A model that is asked for ideas gives everybody the same few. Different points to start from
-  widen them; asking it to be "more creative" or "bolder" does not.
+- A model that is asked for ideas gives everybody the same few. Asking it to be "more creative" or
+  "bolder" does not widen them; making it reason from different points does.
+- A random theme gives variety and little sense. The ideas grow here from the request itself: from
+  what every game of that kind does without asking why. Known new rules were found that way
+  (`signature-rule`, how shipped games got there).
+- A new theme on the same hands is a copy. An idea counts when the player decides something they
+  do not decide in other games.
 - Seeing a finished example pulls every idea toward it. So nothing here shows one, and the names
   of shipped games come after the ideas, not before.
 - What worked in shipped games is the base: `design-lessons` keeps what was new in games that sold
@@ -22,38 +27,51 @@ search fills what they left open and never changes what they asked for.
 
 ## The steps
 
-1. **The first ideas.** Start a fresh agent and give it only the person's words: "Write the
-   ten ideas anybody would have for this, one sentence each." Save
-   `.forjia/soul/first-ideas.json`: `{"written_by", "prompt", "ideas"}`. No subagents in this
-   tool: write them yourself before anything else and say so in `written_by`.
+1. **The first ideas and the habits.** Start a fresh agent and give it only the person's words:
+   "Write the ten ideas anybody would have for this, one sentence each. Then write eight habits:
+   things every game of this kind does. For each, why it began (a limit of the machine, a cost, a
+   belief about players, a custom) and what it costs the player today." Habits are about what is
+   done, shown or told in play, never about themes; with no genre in the words, about games of that
+   size and device. Save `.forjia/soul/first-ideas.json`: `{"written_by", "prompt", "ideas",
+   "habits": [{"does", "why", "now"}]}`. No subagents in this tool: write them yourself before
+   anything else and say so in `written_by`.
 2. **Draw.** `python scripts/ideas.py draw .forjia/soul/first-ideas.json --out
-   .forjia/soul/ideas.json` gives twelve starting points. Never draw again to get nicer ones.
-3. **Write twelve ideas**, one per point, all in the same turn. A point is a spark, not a list of
-   parts: take the one part of it that makes you see somebody playing, and drop the other two. An
-   idea that holds all three is a riddle. The eyes are a way to look, so the hero is seldom
-   somebody with that job. What the person asked for stays the centre: a racing game is about
-   racing. One rule only, and it must be possible to do it with the hands in the first minute. Fill
+   .forjia/soul/ideas.json` gives twelve starting points: a habit, a question that doubts it and
+   something that worked in the market. Never draw again to get nicer ones.
+3. **Reason twelve ideas out**, one per point, all in the same turn. Answer the question about the
+   habit: if that were so, what would the player do, what would they have to decide, and what kind
+   of place and hero would need it? The place and the hero come last and from the rule, so that
+   they belong together. What worked is a hint, not a part: use it only when it fits. When a
+   question makes no sense for its habit, answer the nearest one that does. What the person asked
+   for stays the centre: a racing game is about racing. One rule only, and it must be possible to
+   do it with the hands in the first minute. Fill
    `line` (one sentence a stranger understands), `keeps` (their words it holds on to), `verb`,
    `conflict`, `place`. What they already decided goes in `fixed` with their words
    (`{"place": "in my town"}`) and may repeat.
 4. **Compare.** Another agent, which did not write them, fills every `nearest`: the first idea
    closest in meaning, whether the player would do the same thing (`same`), and what is
    different. Other words for the same thing are `same: true`.
-5. **Take three** that are not `same` and differ in verb, conflict and place. Choose by how
-   clearly you can picture playing them and how much of the person they hold, never by how easy
+5. **Take three** that are not `same` and differ in verb, conflict and place. Choose by how much
+   the player decides because of the rule and how much of the person they hold, never by how easy
    they are to build or how strange they sound. Write `first_minute` (what the hands do and what
    answers on the screen; if you cannot, the idea is not clear: take another), the `rule`, the
-   `feeling`, what is `known` (two or more things) and
-   the one or two `new` ones.
+   `feeling`, the `decision` (`when` the rule makes the player choose, and `between` what), three
+   `turns` (situations only this rule can create), why the place and the hero `fits` the rule, what
+   is `known` (two or more things) and the one or two `new` ones. Every field answers its own
+   question: the script refuses a sentence used twice. Then the judge takes the rule out of each
+   and writes in `without` what is `left` to play. When the hands would do the same
+   (`same_game`), or the parts do not need each other (`holds_together` false), take another idea.
 6. **Look at the market.** For each of the three, find the shipped game closest to it
    (`python <skills>/design-lessons/scripts/market.py games`, then a web search): what people
    praised, what they complained about, and the page that says so. Keep the good part, change the
-   part that failed. If that game is the same idea, take another idea.
+   part that failed. Search the rule too, without its theme ("game where the player ..."): if that
+   game asks the player for the same decision, take another idea, however new its theme is.
 7. **Show the card.** `python scripts/ideas.py card .forjia/soul/ideas.json` checks everything and
    gives the three in a random order.
 8. **Record** the answer in `chosen` and run `python scripts/ideas.py check
    .forjia/soul/ideas.json`. The chosen line becomes the pitch, its feeling `soul.core_emotion`
-   and its rule `soul.odd_rule`.
+   and its rule `soul.odd_rule`. `signature-rule` then carries the rule into play: the `pillars`
+   task starts from its `decision` and its `turns`.
 
 ## The idea card
 
@@ -65,7 +83,9 @@ say which is hard to build; look at that after they choose, and tell them then w
 last option is "Other: mix them or tell me yours".
 
 - They mix two or change one: restate it in one sentence, record `idea: own` with their words.
-- "You decide": take the first of the card, record `by: delegated` with their words.
+- "You decide": the judge puts first the idea whose rule gives the player the most different
+  decisions and holds together best. Take it, record `by: delegated` with their words and the
+  judge's reason in `why`.
 - None convinces them: ask what is missing, and write three more from the ideas left. Do not draw
   again unless their answer changes the prompt.
 
@@ -82,9 +102,12 @@ last option is "Other: mix them or tell me yours".
 | Rule | Value | Source |
 |---|---|---|
 | First ideas before the draw | 10 | common practice |
+| Habits | 6 or more, each with why it began and what it costs now | common practice |
 | Starting points, ideas | 12, one idea each | common practice |
 | Spread among the twelve | 8 verbs, 6 conflicts, 6 places, except what the person fixed | common practice |
 | Shown | 3, different in verb, conflict and place | common practice |
 | First minute | told in a sentence for each shown | common practice |
+| Decision, turns | 2 or more things to choose between; 3 situations only the rule creates | common practice |
+| Without the rule | the judge says it is not the same game, and that the parts need each other | `signature-rule` |
 | Known things | 2 or more | interest needs the new thing to be understood (Silvia 2005) |
 | New things | 1 or 2, at least one in play, look, structure or company, not only in the story | `design-lessons` `market.json`, fact `new-in-play` |

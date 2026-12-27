@@ -41,6 +41,10 @@ dialogue or objectives:
 | `control` | `player` (true or false) | when a cutscene or conversation takes control away and when it gives it back |
 | `objective` | `id`, `state` (`active`, `done`, `failed`, `removed`), `text` on `active` | when an objective is shown, finished or dropped |
 
+Event the game logs for its own rule (`signature-rule`): `rule`, with `id`, a consequence id of
+`docs/signature-rule.json`, each time that consequence happens because of the player. None is
+logged when a test starts the game with the rule off; those routes have the level `off.<level>`.
+
 Events the game logs for the completion check (`game-completion`):
 
 | Event | Fields | When |
