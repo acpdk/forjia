@@ -15,7 +15,7 @@
   "serves": {
     "levels": "<how the places are built to need it>",
     "camera": "<what the view must show for the rule to be read>",
-    "look": "<how its state is seen>",
+    "look": "<what the player must see to decide, and what changes in the picture with the rule>",
     "sound": "<how its state is heard>",
     "story": "<what the story says through the rule, while the player plays>",
     "ui": "<what no longer needs a panel or a text>"

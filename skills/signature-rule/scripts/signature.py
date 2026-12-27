@@ -51,6 +51,7 @@ SERVES = ("levels", "camera", "look", "sound", "story", "ui")
 GREYBOX = 2  # consequences met before any level exists: the rule and what follows from it
 MIN_SERVES = 3  # domains that work for the rule, levels always among them
 SAME_TEXT = 0.8  # share of words two fields may have in common before one is a copy
+MOMENTS = 2  # states of the rule a capture must tell apart: with one, nothing is compared
 QUIET = {"rest", "story"}
 OFF = "off."
 TOLD = {"success", "fail", "choice", "progress", "context", "stuck"}  # what a run went through
@@ -249,6 +250,48 @@ def levels(data: dict, progression: dict) -> list[str]:
     return found
 
 
+# ---------------------------------------------------------------- seen
+
+
+def seen(sheet: dict, root: Path, judged: bool) -> list[str]:
+    """The captures show the rule. Only the judge's half says whether a stranger read it there."""
+    listed = rows(sheet.get("moments"))
+    good = [m for m in listed if isinstance(m.get("capture"), str) and says(m.get("shows"))]
+    found = []
+    if len(good) != len(listed) or len(good) < MOMENTS:
+        found.append(f"'moments' needs {MOMENTS} or more states of the rule, each with its "
+                     "'capture' and what it 'shows' the player")
+    found += [f"'{m['capture']}' shows the same as an earlier one: take another state of the rule"
+              for m in (good[int(i)] for i in copies({str(i): m["shows"]
+                                                      for i, m in enumerate(good)}))]
+    pictures = {}
+    for name in dict.fromkeys(m["capture"] for m in good):
+        path = root / name
+        if not path.is_file():
+            found.append(f"'{name}' is missing")
+        elif path.stat().st_size > MAX_BYTES:
+            raise InputError(f"{path} is too large for a capture")
+        else:
+            pictures[name] = path.read_bytes()
+    if len(set(pictures.values())) < len(pictures) or len({m["capture"] for m in good}) < len(good):
+        found.append("two moments have the same picture: the look does not change with the rule")
+    if not judged:
+        return found
+    maker, judge = words(sheet.get("author")), words(sheet.get("judge"))
+    if not maker or not judge or maker == judge:
+        found.append("'author' and 'judge' must name two different agents")
+    for m in good:
+        if not says(m.get("read")) or not says(m.get("told_by"), 2):
+            found.append(f"'{m['capture']}': the judge writes what it 'read' there and the part of "
+                         "the picture it was 'told_by'")
+        elif words(m["read"]) == words(m["shows"]):
+            found.append(f"'{m['capture']}': 'read' is a copy of 'shows': read the picture first")
+        if m.get("same") is not True:
+            found.append(f"'{m['capture']}': a stranger does not read the rule in it: change the "
+                         "look, never the text")
+    return found
+
+
 # ---------------------------------------------------------------- play
 
 
@@ -342,6 +385,7 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     for name, about in (("card", "check the rule on paper"),
                         ("levels", "check that the levels develop it"),
+                        ("seen", "check that captures show it without words"),
                         ("play", "check in bot logs that it is played, and that it matters")):
         command = commands.add_parser(name, help=about)
         command.add_argument("file", help="docs/signature-rule.json")
@@ -353,6 +397,13 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--judged", action="store_true")
         elif name == "levels":
             command.add_argument("progression", help="docs/levels/progression.json")
+        elif name == "seen":
+            command.add_argument("sheet", help=".forjia/soul/rule-seen.json")
+            command.add_argument("--root", default=".", help="the project, where captures start")
+            how = command.add_mutually_exclusive_group()
+            how.add_argument("--judged", action="store_true")
+            how.add_argument("--blind", action="store_true",
+                             help="only list the captures, for the judge to read first")
         else:
             command.add_argument("--on", nargs="+", required=True, help="bot logs or folders")
             command.add_argument("--off", nargs="+", help="logs of the same routes, rule off")
@@ -372,6 +423,14 @@ def main(argv: list[str] | None = None) -> int:
             found = card(data, args.scope, sheet, args.judged)
         elif args.command == "levels":
             found = levels(data, read_json(Path(args.progression), "the progression"))
+        elif args.command == "seen":
+            unused = says(part(part(data, "serves"), "look").get("unused"), 3)
+            sheet = {} if unused else read_json(Path(args.sheet), "the captures' file")
+            found = []
+            if args.blind:
+                facts = {"captures": [m.get("capture") for m in rows(sheet.get("moments"))]}
+            elif not unused:
+                found = seen(sheet, Path(args.root), args.judged)
         else:
             found, facts = play(data, read_runs(args.on),
                                 read_runs(args.off) if args.off else None, args.greybox,
@@ -383,12 +442,15 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     summary = f"{len(found)} problem(s) with the signature rule." if found else (
         "The person asked for the plain genre: no rule to check." if plain_genre(data) else
+        "Read each capture before you open the file." if "captures" in facts else
         f"The signature rule passes ({args.command}).")
     if args.json:
         print(json.dumps({"ok": not found, "summary": summary, "data": {**facts, "problems": found},
                           "warnings": [], "next": None}, ensure_ascii=False))
     else:
         print(summary)
+        for name in facts.get("captures", []):
+            print(f"  capture: {name}")
         for line in found:
             print(f"  problem: {line}")
     return 1 if found else 0
