@@ -80,6 +80,8 @@ def run_command(command: list[str], root: Path) -> tuple[str | None, str | None]
         script = SKILLS / skill / "scripts" / name
         if not script.is_file():
             return f"{shown(command)}: the script is not installed next to this skill", None
+        if "__main__" not in script.read_text(encoding="utf-8"):  # a module exits 0 unread
+            return f"{shown(command)}: it is a part of another script and checks nothing", None
         argv = [sys.executable, str(script), *command[1:]]
     try:
         done = subprocess.run(argv, cwd=root, capture_output=True, text=True, encoding="utf-8",

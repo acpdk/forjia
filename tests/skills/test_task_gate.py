@@ -198,8 +198,8 @@ def test_a_command_with_missing_parts_is_left_to_the_worker():
                  "forjia run a/b.py x exits 0, when anything is shot",
                  "python ../b.py exits 0", "forjia play run r.json exits 0", "rm -rf / exits 0"):
         assert task_accept.commands(line) == [], line
-    assert task_accept.manual({"accept": [ready, ready + "", "a capture",
-                                   ready.split(":")[0] + ", and no score is lower"]}) == [3, 4]
+    assert task_accept.manual({"accept": [
+        ready, ready + "", "a capture", ready.split(":")[0] + ", and no score is lower"]}) == [3, 4]
 
 
 def test_the_worker_of_the_bible_never_waits_for_its_judge(game):

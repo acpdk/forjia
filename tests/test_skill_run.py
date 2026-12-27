@@ -59,6 +59,18 @@ def test_an_unknown_script_is_bad_input(skills, name, says):
     assert done.returncode == 2 and says in json.loads(done.stdout)["summary"]
 
 
+def test_a_part_of_a_script_is_not_a_script(skills):
+    """It would print nothing and exit 0, which reads as a check that passed."""
+    scripts = skills / "skills/own-skill/scripts"
+    (scripts / "say_words.py").write_text("WORDS = 1\n", encoding="utf-8")
+    (scripts / "tell.py").write_text("from say_words import WORDS\nprint(WORDS)\n",
+                                     encoding="utf-8")
+    done = run(skills, "own-skill/say_words.py")
+    said = json.loads(done.stdout)
+    assert done.returncode == 2 and "has no script" in said["summary"]
+    assert said["data"]["scripts"] == ["say.py", "tell.py"]
+
+
 def test_a_game_with_a_folder_called_skills_does_not_hide_forjia(tmp_path, monkeypatch):
     monkeypatch.delenv("FORJIA_SKILLS_DIR", raising=False)
     for folder in ("skills", "src/forjia"):  # a three.js game about skills has both

@@ -34,7 +34,7 @@ from forjia.play.route import BACK, TOUCH, control_names, held_controls
 MENUS = "docs/menu-flow.json"
 INPUT = "docs/qa/menu-input.json"
 AUTO_KINDS = {"boot", "splash", "legal", "loading"}
-# As DESTRUCTIVE in feature-qa's qa_cases.py: a path to another screen never goes through one.
+# As DESTRUCTIVE in feature-qa's qa_plan.py: a path to another screen never goes through one.
 DESTRUCTIVE = {"quit", "quit_to_menu", "overwrite_save", "delete_save", "discard_changes",
                "reset_settings", "new_game_overwrite", "abandon_run"}
 QUIT = "app.quit_requested"
