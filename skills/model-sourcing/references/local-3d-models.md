@@ -1,6 +1,6 @@
 # Models from a picture on this computer
 
-Contents: when, what the computer needs, picture to mesh, automatic rig, from the result to the game,
+Contents: when, what the computer needs, picture to mesh, shape only, automatic rig, from the result to the game,
 what to declare.
 
 Open models that turn one picture into a textured mesh, and a mesh into a rigged one. They run on the
@@ -30,6 +30,7 @@ run never waits for a download the brief did not allow.
 |---|---|---|---|
 | Picture to textured `.glb` | [trellis.cpp](https://github.com/pwilkin/trellis.cpp): TRELLIS.2 without Python | 16 GB for its 1024 detail, as its authors report; they give no lowest figure for 512. NVIDIA, AMD, Intel (Vulkan) or an Apple computer | MIT |
 | The same, original program | [TRELLIS.2](https://github.com/microsoft/TRELLIS.2) | 24 GB, NVIDIA, tested on Linux | MIT; two of its rendering libraries have their own licences: read them |
+| Picture, or a sketch with a sentence, to a shape with no colour | [TripoSG](https://github.com/VAST-AI-Research/TripoSG) | 8 GB, NVIDIA | MIT; two parts it can use are not free for a game: see below |
 | Skeleton and skin weights | [UniRig](https://github.com/VAST-AI-Research/UniRig) | 8 GB, NVIDIA | MIT |
 | The same, newer and more exact | [SkinTokens](https://github.com/VAST-AI-Research/SkinTokens) | 14 GB, NVIDIA | MIT |
 
@@ -55,6 +56,27 @@ trellis-cli art-source/<id>/<id>.png art-source/<id>/<id>-raw.glb --models <weig
 - `--seed` gives another try. When three seeds fail the same way, the picture is the problem.
 - Its textures are WebP inside the `.glb` (`EXT_texture_webp`). If the engine does not read them, open
   the model in Blender and export it again with PNG.
+
+## Shape only
+
+TripoSG makes the form and no texture. It suits a thing that gets its materials in Blender anyway
+(`materials-procedural`), and a card too small for the rows above it. From a clone of its
+repository, installed as its page says; the weights download on the first run:
+
+```text
+python -m scripts.inference_triposg --image-input <id>.png --faces <budget> --output-path <id>-raw.glb
+python -m scripts.inference_triposg_scribble --image-input <id>-sketch.png --prompt "<what it is>" --scribble-conf 0.3 --output-path <id>-raw.glb
+```
+
+- Give it a PNG with a transparent background (`art-2d`, `cut_out.py`). With any other picture it cuts
+  the background with RMBG-1.4, whose licence forbids commercial use. The script downloads and loads
+  that model even when it does not use it: take `rmbg_net` out of the script for a game that is sold.
+- Leave its fast decoder off, as it comes (`use_flash_decoder`). Its licence leaves out the European
+  Union, the United Kingdom and South Korea, and it needs `diso`, which is not for commercial use.
+- `--faces` is the number of triangles you want; without it the mesh keeps all of them. `--seed`
+  gives another try.
+- The sketch version is a smaller model for quick trials of a shape. It has no `--faces`, so reduce its
+  mesh in Blender. A higher `--scribble-conf` follows the drawing more.
 
 ## Automatic rig
 

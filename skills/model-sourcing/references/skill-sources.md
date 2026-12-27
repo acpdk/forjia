@@ -22,7 +22,8 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
   others, "Real-Time Fur over Arbitrary Surfaces", 2001.
 - Local 3D models, needs and commands read on 2026-12-26 on each project's page, none run:
   https://github.com/microsoft/TRELLIS.2, https://github.com/pwilkin/trellis.cpp,
-  https://github.com/VAST-AI-Research/UniRig, https://github.com/VAST-AI-Research/SkinTokens
+  https://github.com/VAST-AI-Research/UniRig, https://github.com/VAST-AI-Research/SkinTokens,
+  and on 2026-12-27 https://github.com/VAST-AI-Research/TripoSG with its scripts
 - Last verified: 2026-12-22 (every person recipe and creature has no errors in the Khronos glTF
   validator 2.0 and plays in three.js; none was opened in Godot, Unity or Unreal. Every recipe, in both finishes, passes the Khronos glTF validator 2.0
   without errors and plays in three.js; make_model.py output was imported into Blender 5.3 on 2026-12-19).
