@@ -93,6 +93,7 @@ DESIGN_FILES = {"docs/completion.json": orchestrate.DELIVERABLES,
                 "docs/core-loop.json": ("full-game", "demo", "prototype"),
                 "docs/platform.json": orchestrate.DELIVERABLES,
                 "docs/style-bible.md": orchestrate.WHOLE,
+                "docs/signature-rule.json": (*orchestrate.WHOLE, "prototype"),
                 "docs/mechanics.json": orchestrate.WHOLE,
                 "docs/menu-flow.json": orchestrate.WHOLE,
                 "docs/audio-map.json": orchestrate.WHOLE}

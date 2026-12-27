@@ -24,4 +24,7 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
   https://doi.org/10.1037/0033-2909.116.1.75
 - What was new in shipped games and how they sold: `design-lessons` `assets/market.json`, each
   with its source.
-- Last verified: 2026-12-23.
+- "Examining and Addressing Barriers to Diversity in LLM-Generated Ideas" (2026): reasoning step by
+  step gave a model more varied ideas than asking directly, and different ordinary points of view
+  added to it: https://arxiv.org/abs/2602.20408
+- Last verified: 2026-12-27.

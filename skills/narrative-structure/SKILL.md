@@ -52,6 +52,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Workflow
 
+0. **Say it through the rule.** Read `story` in `docs/signature-rule.json`, when it exists: what
+   the hero wants and what stands in the way need the game's own rule, and the turning points happen
+   while the player uses it. A story any other game could carry is written again.
 1. **Estimate the budget.** Count scenes the team can write and implement: a scene is one node
    with its lines, art and logic. Use the scope table; if the user gave a word or time budget,
    convert it with their pace.

@@ -68,7 +68,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    and a planned `intensity`. What the first level assumes (running and jumping in a platformer,
    pickups, checkpoints) goes in the top-level `basics` list, at most four, never the whole core:
    the first level still teaches what a familiar gesture does here. Every core mechanic gets a
-   level; each is used again later.
+   level; each is used again later. `rule`: the consequences of
+   `docs/signature-rule.json` it plays, never those of the level before; build the level from them.
    Difficulty rises in waves to the last level. Run `python scripts/check_progression.py
    docs/levels/progression.json --mechanics docs/mechanics.json`. Each level's brief starts
    from its entry here, so levels built in parallel stay one game.

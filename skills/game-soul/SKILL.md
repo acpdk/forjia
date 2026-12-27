@@ -28,9 +28,8 @@ and `.forjia/soul/screenshot-test.json`, all passing `scripts/check_soul.py`.
 - Before release, the `soul-review` task: text scan and screenshot test on the whole game.
 - A guided project where the person says the game feels generic.
 
-**Not this skill:** pillars, aesthetics and the core loop (`design-pillars`), the full art
-direction (`game-visuals`), dialogue craft (`dialogue-writing`), story structure
-(`narrative-structure`).
+**Not this skill:** the rule in play (`signature-rule`), pillars and core loop (`design-pillars`),
+art direction (`game-visuals`), dialogue (`dialogue-writing`), story (`narrative-structure`).
 
 ## Which part to read
 
@@ -95,14 +94,13 @@ The gates of the bible and of the whole game are in the reference.
 
 - [making the bible and guarding it](references/bible-and-review.md): the full workflow, defaults
   and gates of the bible, the guardian, the screenshot test and the cohesion review.
-- [methods](references/methods.md): seed, emotion, odd rule, obvious options, specificity,
-  screenshot test, guardian verdict. Read at steps 1, 2, 5 and 7.
+- [methods](references/methods.md): how each one works. Read at steps 1, 2, 5 and 7.
 - [clichés](references/cliches.md): the clichés seen in choices. Read at step 5.
 - [style bible template](assets/style-bible.md): copy at step 3.
 - [finding the idea](references/ideas.md): the search, the card and its rules; `scripts/ideas.py`:
   `draw`, `card`, `check`.
-- [blank obvious options](assets/obvious.json) and [blank ideas](assets/ideas.json): the formats.
-- [blank cohesion review](assets/cohesion.json): the format of step 8.
+- The blank formats: [obvious options](assets/obvious.json), [ideas](assets/ideas.json),
+  [cohesion review](assets/cohesion.json).
 - [vetoed clichés](assets/cliches.json): the patterns the text scan uses; edit to change them.
 - `scripts/check_soul.py`: `obvious`, `bible`, `text`, `screenshots`, `cohesion`. `--json`;
   exit 0 pass, 1 problems, 2 bad input.

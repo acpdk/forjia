@@ -1,7 +1,11 @@
 {
-  "_comment": "Blank .forjia/soul/ideas.json. ideas.py draw writes 'prompt', 'first_ideas', 'number' and 'starts'; the idea writer fills 'ideas'; the judge fills every 'nearest'; the main agent fills 'shown', and the person 'chosen'. Format: references/ideas.md.",
+  "_comment": "Blank .forjia/soul/ideas.json. ideas.py draw writes 'prompt', 'first_ideas', 'habits', 'number' and 'starts'; the idea writer fills 'ideas'; the judge fills every 'nearest' and 'without'; the main agent fills the rest of 'shown', and the person 'chosen'. Format: references/ideas.md.",
   "prompt": "<the person's words, all of them>",
   "first_ideas": [],
+  "habits": [
+    {"does": "<what every game of this kind does>", "why": "<the limit or custom it began from>",
+     "now": "<whether that reason still holds, and what the habit costs the player>"}
+  ],
   "number": null,
   "starts": [],
   "fixed": {},
@@ -18,10 +22,16 @@
   "shown": [
     {"idea": "i01", "rule": "<the one rule the game grows from>", "feeling": "<how it feels, and when>",
      "first_minute": "<what the hands do and what answers on the screen>",
+     "decision": {"when": "<the moment the rule makes the player choose>",
+                  "between": ["<one option, what it gives and costs>", "<the other>"]},
+     "turns": ["<a situation only this rule can create>", "<another, played differently>", "<one that turns the rule around>"],
+     "fits": "<why this place and this hero need this rule, and not any other>",
+     "without": {"left": "<what the player would still do with the rule taken out>", "same_game": null, "holds_together": null},
      "known": ["<something players already know how to do>", "<another>"],
      "new": ["<the one new thing>"], "new_in": ["<mechanic, look, structure, social or story>"],
      "market": {"game": "<the shipped game closest to it>", "worked": "<what people praised in it>",
                 "failed": "<what people complained about>", "source": "<https:// page that says so>"}}
   ],
-  "chosen": {"idea": "<idea id, or own>", "by": "<person or delegated>", "words": "<what they answered>"}
+  "chosen": {"idea": "<idea id, or own>", "by": "<person or delegated>", "words": "<what they answered>",
+             "why": "<only when delegated: why the judge puts it first>"}
 }

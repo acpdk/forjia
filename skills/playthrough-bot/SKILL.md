@@ -58,7 +58,7 @@ bot run stands in for the person.
    `game.state`, `room.id`, `debug.cheats`; `forjia_targets()` with every NPC, item, exit and
    quest point as `kind:name`; `forjia_events()` with the game's own events (audio, success,
    fail, choice, `progress` and `context` with the ids of `docs/core-loop.json` for
-   `fun-review depth`, and `line`, `control` and `objective` when the game has dialogue or
+   `fun-review depth`, `rule` for `signature-rule`, and `line`, `control` and `objective` when the game has dialogue or
    objectives, for `narrative-review play`). Hooks never change the game. The web, Godot and
    Unity bridges also measure the sound the game really plays and write it to `result.json`
    as `audio_out` (`audible_s`, `longest_s`, and `states`: seconds on screen and seconds heard

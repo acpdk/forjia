@@ -104,7 +104,10 @@ with `"auto": true` ([bot fun gate](references/bot-fun-gate.md)).
     The verdict comes from a fresh reviewer agent:
     `reviewer_confirmed: true`, `owner_confirmed` stays false. Example:
     [bot gate](assets/fun-gate-bot.json).
-12. **Confirm the gate:** `python scripts/check_fun_gate.py .forjia/fun-gate.json
+12. **Take the rule out.** When `docs/signature-rule.json` exists, play the same greybox routes
+    without it and run `signature.py play` (`signature-rule`, step 7). A loop that plays the same is
+    not kept, however smooth it is: the change of the round is to make the player need the rule.
+13. **Confirm the gate:** `python scripts/check_fun_gate.py .forjia/fun-gate.json
     --require-passed`. Exit 0 lets `scope-and-milestones` move to the vertical slice. A kill
     goes back to `design-pillars` or `mechanics-design` with the lesson.
 

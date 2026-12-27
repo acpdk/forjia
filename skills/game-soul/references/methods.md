@@ -40,6 +40,7 @@ writing of the Oulipo. Build three from the seed and the core emotion. A good od
 3. Produces level ideas by itself (the bible's Odd rule section says what it does to the
    mechanics, the levels and the story).
 4. Is not a known game's signature mechanic.
+5. Makes the player decide something: taken out, the game is another one (`signature-rule`).
 
 If the person picks "no odd rule", store `"odd_rule": "none"`; the guardian then skips the
 odd-rule questions and judges the rest. The shape, in shipped games: "time moves only when you

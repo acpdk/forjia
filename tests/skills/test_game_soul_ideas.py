@@ -25,7 +25,10 @@ def write(path, data):
 
 def first(**change):
     return {"written_by": "fresh agent, only the prompt", "prompt": PROMPT,
-            "ideas": [f"first idea number {i}" for i in range(10)], **change}
+            "ideas": [f"first idea number {i}" for i in range(10)],
+            "habits": [{"does": f"every game does {name}", "why": "a limit of old machines",
+                        "now": "it costs the player time"}
+                       for name in ("this", "that", "both", "more", "less", "neither")], **change}
 
 
 def problems(tmp_path, data, command="check"):
@@ -48,6 +51,14 @@ def search(tmp_path):
         for n, s in enumerate(data["starts"], 1)])
     data["shown"] = [{"idea": i, "rule": "one rule", "feeling": "one feeling",
                       "first_minute": "the hands do this and the screen answers",
+                      "decision": {"when": "each time the player meets the edge of it",
+                                   "between": ["spend it here now", "keep it for afterwards"]},
+                      "turns": ["somebody else uses it before the player can",
+                                "it is needed twice but only one is left",
+                                "what was saved becomes the obstacle at last"],
+                      "fits": "only here would anybody need to do such a thing",
+                      "without": {"left": "walking from one side to the other",
+                                  "same_game": False, "holds_together": True},
                       "known": ["this", "that"], "new": ["the other"], "new_in": ["mechanic"],
                       "market": {"game": "a shipped game", "worked": "this", "failed": "that",
                                  "source": "https://example.com/review"}}
@@ -62,7 +73,8 @@ def test_a_search_that_follows_the_steps_passes(tmp_path, search):
 
 
 def test_the_first_ideas_come_before_the_draw(tmp_path):
-    for change in ({"ideas": ["one", "two"]}, {"written_by": ""}, {"prompt": " "}):
+    for change in ({"ideas": ["one", "two"]}, {"written_by": ""}, {"prompt": " "},
+                   {"habits": []}, {"habits": [{"does": "every game does this"}] * 6}):
         path = write(tmp_path / "first.json", first(**change))
         code, _ = run("draw", path, "--out", tmp_path / "ideas.json")
         assert code == 1 and not (tmp_path / "ideas.json").exists()
@@ -79,7 +91,7 @@ def test_the_points_are_drawn_once_and_at_random(tmp_path):
 
 
 def test_the_points_are_the_ones_the_program_drew(tmp_path, search):
-    search["starts"][0]["eyes"] = "an astronaut"
+    search["starts"][0]["ask"] = "What if it were nicer?"
     code, found = problems(tmp_path, search)
     assert code == 1 and "not the points this program drew" in found
 
@@ -111,6 +123,18 @@ def lost_start(data):
     data["ideas"].pop()
 
 
+def plays_the_same(data):
+    data["shown"][0]["without"]["same_game"] = True
+
+
+def does_not_fit(data):
+    data["shown"][0]["without"]["holds_together"] = False
+
+
+def said_twice(data):
+    data["shown"][0]["fits"] = data["shown"][0]["first_minute"]
+
+
 def edit(field, value, where="shown", index=0):
     def change(data):
         data[where][index][field] = value
@@ -129,6 +153,12 @@ def edit(field, value, where="shown", index=0):
     (edit("new", ["a", "b", "c"]), "one or two new things"),
     (edit("known", ["this"]), "'known' needs"),
     (edit("first_minute", "it is fun"), "'first_minute' must say"),
+    (edit("decision", {"when": "it happens by itself while they watch"}), "'decision' needs"),
+    (edit("turns", ["more enemies"]), "the rule is a decoration"),
+    (plays_the_same, "when the hands would do the same"),
+    (does_not_fit, "'holds_together' true"),
+    (said_twice, "repeat the words of another field"),
+    (lambda d: d["chosen"].update(by="delegated"), "'chosen.why'"),
     (edit("new_in", ["story"]), "not only story"),
     (edit("market", {"game": "x", "worked": "y", "failed": "z"}), "'market' needs"),
     (edit("idea", "i05"), "show 3 different ideas"),
@@ -152,6 +182,21 @@ def test_what_the_person_said_holds(tmp_path, search):
     assert problems(tmp_path, {"prompt": f"I want {own}.", "own_idea": own})[0] == 0
     code, found = problems(tmp_path, {"prompt": "make me a game", "own_idea": own})
     assert code == 1 and "goes through draw" in found
+
+
+def test_a_search_made_before_the_habits_keeps_its_idea(tmp_path, search):
+    del search["habits"]
+    search["starts"] = [{"id": s["id"], "eyes": "a", "limit": "b", "worked": "c"}
+                        for s in search["starts"]]
+    for entry in search["shown"]:
+        for key in ("decision", "turns", "fits", "without"):
+            del entry[key]
+    code, found = problems(tmp_path, search)
+    assert code == 0, found
+
+
+def test_every_habit_is_doubted(search):
+    assert {s["habit"] for s in search["starts"]} == {h["does"] for h in search["habits"]}
 
 
 def test_no_network_is_said_not_hidden(tmp_path, search):

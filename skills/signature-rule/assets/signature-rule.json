@@ -1,0 +1,29 @@
+{
+  "_comment": "Blank: copy to docs/signature-rule.json and fill every <...>; the judge fills 'verdict'. Format: references/the-rule-file.md. When the person asked for the plain genre, the file is {\"none\": \"<their words>\"}.",
+  "scope": "<jam, indie, aa or aaa>",
+  "rule": "<the one rule, as the player would tell it>",
+  "habit": {"does": "<what games of this kind do instead>", "why": "<why they do it>", "now": "<what doubting it opens>"},
+  "keeps": ["<what players already know and stays as it is>", "<another>"],
+  "decision": {"when": "<the moment the rule makes the player choose>",
+               "options": [{"do": "<one option>", "gives": "<what it gives>", "costs": "<what it costs>"},
+                           {"do": "<the other>", "gives": "<what it gives>", "costs": "<what it costs>"}]},
+  "consequences": [
+    {"id": "<id>", "because": "<if the rule is true, then what else is true>", "play": "<what the player does about it>"}
+  ],
+  "reversal": {"consequence": "<id>", "moment": "<when the rule the player trusts does something they did not expect, and could have foreseen>"},
+  "mechanics": ["<ids of docs/mechanics.json that are this rule>"],
+  "serves": {
+    "levels": "<how the places are built to need it>",
+    "camera": "<what the view must show for the rule to be read>",
+    "look": "<how its state is seen>",
+    "sound": "<how its state is heard>",
+    "story": "<what the story says through the rule, while the player plays>",
+    "ui": "<what no longer needs a panel or a text>"
+  },
+  "off": "<how a test starts the game without the rule: the start of the rule-off routes>",
+  "author": "<who wrote this>",
+  "judge": "<who judged it; not the author>",
+  "verdict": {"left": "<what the player still does without the rule>", "same_game": null,
+              "holds_together": null, "closest_game": "<the shipped game closest to it>",
+              "only_here": "<what the player decides here and cannot decide there>", "source": "<https:// page about that game>"}
+}

@@ -66,7 +66,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 1. **Read pillars and the core loop** from `docs/design.md`. Copy pillar ids into the sheet. If
    there are none, run `design-pillars` first; mechanics without pillars drift.
-2. **List verbs.** Read the session length from `docs/design.md` (`design-pillars` asks it).
+2. **Start from the game's own rule, then list verbs.** Read `docs/signature-rule.json`
+   (missing: write it, `signature-rule`, steps 1 to 5) and make its mechanic core: the genre skill fills what is around
+   it, never the centre. Read the session length from `docs/design.md` (`design-pillars` asks it).
    Ask the depth card. Write each loop step as a one-word verb; mark
    1–3 core. Keep the total within the scope cap (Defaults). Read
    [verbs and systems](references/verbs-and-systems.md).
@@ -155,6 +157,8 @@ The design is reviewed before any code: a row marked *Once a build plays* is not
 - **Content before the core is tested** → levels built on a dull verb → paper and greybox first.
 - **A best option on every stat** → the choice disappears → add a cost or a unique strength.
 - **Balancing by number tweaks only** → options stay the same in kind → make them orthogonal.
+- **The sheet could be any game of the genre** → the verbs came from the genre skill → the core
+  mechanic is the one that `docs/signature-rule.json` names; take it out and the sheet must fall.
 - **Big output swings at key moments** → "the game cheated me" → small swings, shown odds,
   bad-luck protection, or move the luck before the decision.
 - **Hidden state the player needs** → guessing, not deciding → show it, or add a verb that

@@ -5,7 +5,7 @@ Contents: why a card before code · fields · how to fill each · a weak and a s
 ## Why a card before code
 
 A model asked to "make it fun" writes features. The card makes it state, before any code, what
-the player repeats, why that is fun, which shipped games prove it, and how it avoids the
+the player repeats, why that is fun, which shipped games do each part of it well, and how it avoids the
 mistakes players have complained about for decades. `fun_review.py loop` refuses an
 incomplete card, and the `core-loop` task waits for it.
 
@@ -23,7 +23,7 @@ incomplete card, and the `core-loop` task waits for it.
 | `variation` | context changes with `id`, `after_loops` and `change`: jam 1, indie 2, aa 3, aaa 4; the game logs `{"event": "context", "id": <id>}` when each first appears |
 | `progression` | the steps where the game grows (a level, a wave, an unlock, a harder rule), each with `id` and `change`: jam 3, indie 4, aa 5, aaa 6; the game logs `{"event": "progress", "id": <id>}` when the player reaches each |
 | `questions` | what the player wants to find out, each with `id`, `ask` (their question, ending in "?"), `answer`, and the `progression` ids where it `opens` and `closes`; at every step but the last one is open. The game logs `{"event": "question", "id": <id>, "state": "open"}` when the player first meets what makes them wonder, and `"closed"` when the game answers |
-| `references` | shipped games that do this loop well: `game`, `what_it_does_well`, `lessons` (catalogue ids); jam 1, indie 2, aa and aaa 3 |
+| `references` | shipped games that do a part of this loop well, never the game this one follows: `game`, `what_it_does_well`, `lessons` (catalogue ids); jam 1, indie 2, aa and aaa 3 |
 | `anti_patterns` | every core anti-pattern answered: a sentence saying how the loop avoids it, or `{"accepted": "reason"}` |
 
 The core anti-patterns are `same-loop-same-context`, `obvious-best-choice`, `flat-intensity`,
@@ -35,10 +35,13 @@ The core anti-patterns are `same-loop-same-context`, `obvious-best-choice`, `fla
 1. Copy `assets/core-loop.json`; replace every value.
 2. Write `loop` from the player's hands, not the system's view: "jump the gap", not
    "the physics resolves".
+   The loop passes through the decision of `docs/signature-rule.json`, and that decision is one of
+   the `choices`: a loop without it is the genre's.
 3. `why_fun` names the feeling, not the feature. "Players enjoy the double jump" is a feature;
    "players enjoy saving themselves at the last moment" is a feeling.
 4. Find references with `python <skills>/design-lessons/scripts/lessons.py find --area core-loop`
    (also `pacing`, `game-feel` and the genre). Each reference names the lesson it proves.
+   A reference teaches how well a part is done; it never gives the loop its idea.
 5. For each choice, if `best_when` is "always", it is not a choice: give it a cost or cut it.
 6. For each anti-pattern, say the concrete move ("restart the room in under 3 s"), never
    "we will be careful".

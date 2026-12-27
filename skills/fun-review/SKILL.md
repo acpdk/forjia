@@ -15,7 +15,7 @@ description: >
 
 A model cannot feel fun, but it can apply what developers and players learned the hard way and
 measure what play shows. This skill does that in three checks. Before code, a core-loop card
-(`docs/core-loop.json`) states the loop, why it is fun, which shipped games prove it, and how it
+(`docs/core-loop.json`) states the loop, why it is fun, which shipped games do its parts well, and how it
 avoids the anti-patterns of the `design-lessons` catalogue; `fun_review.py loop` refuses an
 incomplete card, including one without a progression (the steps where the game grows: levels,
 waves, unlocks, harder rules) or without ids on its choices, variations and steps. After each bot
