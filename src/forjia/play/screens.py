@@ -3,7 +3,8 @@
 docs/platform.json lists the screens and the resolutions, and the menu flow says how to reach each
 screen (forjia.play.menus), so nobody has to write a capture script per game. One route per
 picture: the bot walks the menus as a player does, waits until the screen has settled and saves
-`<device>-<W>x<H>-<screen>.png`, the names that `check_platform.py captures` reads.
+`<device>-<W>x<H>-<screen>.png`, the names that `check_platform.py captures` reads. Beside it goes
+what the bridge measured of that screen, the dump that `check_platform.py ui` reads.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ from forjia.assets.png import read_header
 from forjia.engines.godot.runtime import blank_check
 from forjia.envelope import BadInput, Envelope, checked, ok
 from forjia.locations import STATE_DIR_NAME, find_project
-from forjia.play import menus
+from forjia.play import menus, ui_dumps
 from forjia.play import route as routes
 from forjia.play.batch import play_many
 from forjia.play.run import BROWSER, engine_and_project
@@ -98,6 +99,7 @@ def capture(platform: str = PLATFORM, menu_flow: str = menus.MENUS, spec_path: s
     name, _ = engine_and_project(engine, project)
     state = (find_project() or Path.cwd()) / STATE_DIR_NAME / "platform"
     folder = Path(out) if out else state / "captures"
+    dumps = folder / "ui" if out else state / "ui"
     todo, missing = {}, {}
     for kind in dict.fromkeys(d for d, _ in sizes):
         maker = menus.Routes(flow, spec, kind)
@@ -120,21 +122,28 @@ def capture(platform: str = PLATFORM, menu_flow: str = menus.MENUS, spec_path: s
     if dry_run:
         return ok(f"Would take {len(todo)} captures of {len(screens)} screens.",
                   {"captures": sorted(todo), "missing": missing, "out": str(folder),
-                   "dry_run": True})
+                   "ui": str(dumps), "dry_run": True})
     problems = [f"{who}: {why}" for who, why in missing.items()]
-    taken = _take(todo, state / "runs", folder, engine, project, build, jobs, problems,
-                  name not in BROWSER) if todo else []
+    profiles = {p["device"]: p for p in plan["profiles"]}
+    taken, unmeasured = _take(todo, state / "runs", folder, engine, project, build, jobs, problems,
+                              name not in BROWSER, dumps, profiles) if todo else ([], [])
+    warnings = [f"No UI dump of {', '.join(unmeasured)}: nothing on those screens could be "
+                "measured, so the game writes them (platform-profile, UI dump format)."] \
+        if unmeasured else []
     return checked(problems, f"Took {len(taken)} captures of {len(screens)} screens.",
                    f"{len(taken)} of {len(screens) * len(sizes)} captures taken; "
                    f"{len(problems)} problems.",
-                   {"captures": taken, "missing": missing, "out": str(folder)},
-                   next=f"check_platform.py captures {folder} --plan {platform}, then look at them")
+                   {"captures": taken, "missing": missing, "out": str(folder), "ui": str(dumps),
+                    "unmeasured": unmeasured}, warnings,
+                   next=f"check_platform.py captures {folder} --plan {platform} and "
+                        f"check_platform.py ui {dumps} --plan {platform}, then look at them")
 
 
 def _take(todo: dict, runs: Path, folder: Path, engine: str | None, project: str | None,
-          build: str | None, jobs: int | None, problems: list[str], render: bool) -> list[str]:
-    """Play the routes and move each picture to its place. An old picture of a screen that could
-    not be reached now is removed, or it would pass for a new one."""
+          build: str | None, jobs: int | None, problems: list[str], render: bool,
+          dumps: Path, profiles: dict) -> tuple[list[str], list[str]]:
+    """Play the routes and move each picture and its dump to their places. Old ones of a screen
+    that could not be reached now are removed, or they would pass for new ones."""
     paths = []
     runs.mkdir(parents=True, exist_ok=True)
     # the name alone would be the same for two calls in one second
@@ -147,19 +156,25 @@ def _take(todo: dict, runs: Path, folder: Path, engine: str | None, project: str
         paths.append(str(path))
     played = play_many(paths, engine, project, str(work / "runs"), render, build=build, jobs=jobs)
     problems += played.data.get("problems") or []
-    taken = []
+    taken, unmeasured = [], []
     for name, route in todo.items():
         shot = work / "runs" / name / "captures" / f"{route['level'].removeprefix('screen.')}.png"
         target = folder / f"{name}.png"
         target.unlink(missing_ok=True)
+        dump = dumps / f"{name}.json"
         if not shot.is_file():
+            if ui_dumps.ours(dump):
+                dump.unlink()
             continue
         shutil.copyfile(shot, target)
         taken.append(str(target))
+        device, size, screen = name.split("-", 2)
+        if not ui_dumps.save(shot.with_suffix(".ui.json"), dump, screen, profiles[device], size):
+            unmeasured.append(name)
         header = read_header(target)
         size = f"{header['width']}x{header['height']}"
         if size != route["resolution"]:
             problems.append(f"{name}: the picture is {size}")
         if blank_check(target)[0]:
             problems.append(f"{name}: the picture is one flat colour")
-    return taken
+    return taken, unmeasured

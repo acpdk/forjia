@@ -201,7 +201,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_platform_profile_check_platform.py::test_ui_dump_finds_small_close_unsafe_and_unreadable
 - Test: tests/skills/test_platform_profile_check_platform.py::test_captures_need_every_screen_at_every_resolution_and_true_size
 - Test: tests/test_project.py::test_device_profiles_are_checked
-- Not tested: consoles and TVs, and a real phone in CI; UI dumps come from a per-game engine script (D24)
+- Not tested: consoles and TVs, and a real phone in CI; UI painted inside a canvas, and Unity and Unreal, need a script of the game (D24)
 
 ## G20. A phased run asks only at its phase stops, and a trial grows into the full game without rework
 
@@ -1263,3 +1263,18 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_tokens_transcripts.py::test_a_row_added_by_hand_is_not_counted_twice
 - Test: tests/test_tokens_transcripts.py::test_without_transcripts_the_report_is_the_log_as_before
 - Not tested: transcripts of a real run (D30)
+## G124. The captures of the screens come with a measure of their UI: what the player sees and can press, in the pixels of the capture, and never over a measure the game wrote
+
+- Test: tests/test_play_ui_dumps.py::test_a_page_is_measured_in_the_pixels_of_the_capture
+- Test: tests/test_play_ui_dumps.py::test_cells_that_touch_are_one_control
+- Test: tests/test_play_ui_dumps.py::test_what_the_player_cannot_see_or_press_is_left_out
+- Test: tests/test_play_ui_dumps.py::test_a_godot_screen_is_measured_the_same_way
+- Test: tests/test_play_ui_dumps.py::test_the_captures_bring_the_dumps_the_platform_check_reads
+- Test: tests/test_play_ui_dumps.py::test_the_density_is_the_plans_phone_or_the_one_a_browser_gives
+- Test: tests/test_play_ui_dumps.py::test_a_screen_painted_by_the_game_keeps_the_dump_the_game_wrote
+- Not tested: a safe area with a notch (D24)
+
+## G125. A web game that does not use ForjIA's template is built like any other, and is told when it would only work at the root of a site
+
+- Test: tests/test_threejs.py::test_a_web_game_that_does_not_use_the_template_is_built_too
+- Test: tests/test_threejs.py::test_a_project_without_vite_is_told_so_and_not_to_install_it_again

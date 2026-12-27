@@ -584,3 +584,34 @@ def test_a_release_build_says_when_it_still_holds_the_bot(game, forjia, monkeypa
     assert code == 0, envelope
     assert (asked.get("VITE_RELEASE") == "1") is (configuration == "release")
     assert any("hooks.js" in w for w in envelope["warnings"]) is warns
+
+
+@pytest.mark.parametrize(("base", "warns"), [("/", True), ("./", False)])
+def test_a_web_game_that_does_not_use_the_template_is_built_too(tmp_path, forjia, monkeypatch,
+                                                              base, warns):
+    (tmp_path / "package.json").write_text('{"devDependencies": {"vite": "*"}}', encoding="utf-8")
+    code, envelope = engine(forjia, tmp_path, "build")
+    assert code == EXIT_TOOL_MISSING and "bun install" in json.dumps(envelope)
+    vite = tmp_path.joinpath(*backend.VITE)
+    vite.parent.mkdir(parents=True)
+    vite.touch()
+
+    def fake_vite(args, timeout=0, cwd=None, env=None):
+        out = Path(args[args.index("--outDir") + 1])
+        out.mkdir()
+        (out / "index.html").write_text(f'<script src="{base}assets/a.js"></script>',
+                                        encoding="utf-8")
+        return ProcResult(args, 0, "", "")
+
+    monkeypatch.setattr(backend, "run", fake_vite)
+    code, envelope = engine(forjia, tmp_path, "build")
+    assert code == 0, envelope
+    assert any("base: './'" in w for w in envelope["warnings"]) is warns
+    code, envelope = engine(forjia, tmp_path, "run")  # the template's browser driver
+    assert code == EXIT_BAD_INPUT and "runtime.js" in envelope["summary"]
+
+
+def test_a_project_without_vite_is_told_so_and_not_to_install_it_again(tmp_path, forjia):
+    (tmp_path / "package.json").write_text("{}", encoding="utf-8")
+    code, envelope = engine(forjia, tmp_path, "build")
+    assert code == EXIT_BAD_INPUT and "does not use vite" in envelope["summary"]

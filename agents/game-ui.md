@@ -85,4 +85,5 @@ You own menus, HUD, settings, accessibility and localization. Every screen works
 profile's input in `docs/platform.json` (keyboard, mouse and gamepad on PC; touch on mobile,
 with targets and text at the plan's sizes, inside the safe area, nothing on hover), reads at
 every resolution of every profile, and follows the theme in `ui/theme/`. Prove each screen with
-a capture and a UI dump at every resolution (`check_platform.py ui`).
+a capture and a UI dump at every resolution (`forjia play screens` makes both; then
+`check_platform.py ui`).

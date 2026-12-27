@@ -46,8 +46,14 @@ Start from [the blank plan](../assets/platform.json).
 
 ## UI dump format
 
-The engine writes one JSON per screen and resolution (a small debug script walks the UI tree
-and prints each visible control's global rectangle), to `.forjia/platform/ui/`:
+`forjia play screens` writes one JSON per screen and resolution to `.forjia/platform/ui/`, beside
+its captures, in browser games and Godot. It measures the page's elements or the scene's `Control`
+nodes and `TouchScreenButton`: what is hidden, scrolled away or under a menu is left out, and cells
+that touch are one `grid` when their parent has `role="grid"` (browser) or is a `GridContainer` with
+no separation (Godot). It does not see UI painted inside a canvas or with `_draw`, and it names the
+screens where it found nothing. For those, and in the other engines, a small debug script of the
+game walks its UI and writes the same file; `play screens` never replaces a file without its
+`made_by`. A window has no notch, so its `safe_area` is zero: prove the safe area on a phone.
 
 ```json
 {"screen": "hud", "device": "mobile", "resolution": "1080x2400", "dpi": 480,

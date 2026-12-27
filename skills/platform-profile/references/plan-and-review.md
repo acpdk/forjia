@@ -46,8 +46,8 @@ to a finished plan does not need it. The decision cards are in `SKILL.md`.
    .forjia/brief.json` (guided: `--brief .forjia/answers.json`, the answers `game.yaml` was
    written from). Fix every problem; read the warnings.
 9. **Prove it in the engine** once screens exist: `forjia play screens` captures every planned
-   screen at every resolution of every profile; write the UI dumps of the same screens
-   ([formats](profiles.md)), then run
+   screen at every resolution of every profile and measures its UI; write by hand only the dumps
+   it says it could not measure ([formats](profiles.md)), then run
    `check_platform.py ui .forjia/platform/ui/ --plan docs/platform.json` and
    `check_platform.py captures .forjia/platform/captures/ --plan docs/platform.json`.
    A task that builds only some screens adds `--screens <its screens, joined by commas>` and proves

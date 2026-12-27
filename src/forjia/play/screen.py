@@ -37,7 +37,7 @@ def _profiles(root: Path) -> list[dict]:
     return profiles
 
 
-def _mobile_scale(width: int, height: int, declared: list) -> float:
+def mobile_scale(width: int, height: int, declared: list) -> float:
     """Device pixels per CSS pixel. The bars of a phone browser take height, never width, so a
     size as wide as a phone the profile declares is that phone's page, whatever its shape."""
     sizes = [sorted(int(side) for side in res.split("x")) for res in declared
@@ -73,7 +73,7 @@ def screen_of(route: dict, root: Path) -> dict:
     width, height = (int(side) for side in resolution.split("x"))
     scale: float = 1
     if device == "mobile":
-        scale = _mobile_scale(width, height, profile["resolutions"])
+        scale = mobile_scale(width, height, profile["resolutions"])
     return {"profile": device, "resolution": resolution,
             "viewport": [round(width / scale), round(height / scale)],
             "scale": round(scale, 4), "touch": device == "mobile"}

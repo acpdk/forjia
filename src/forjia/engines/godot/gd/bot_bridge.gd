@@ -145,12 +145,14 @@ func _reply() -> void:
 		if hooks.has_method("forjia_events"):
 			events = _plain(hooks.forjia_events())
 	var captured = null
+	var ui = null
 	if _capture != "" and DisplayServer.get_name() != "headless":
 		var image := root.get_texture().get_image()
 		if image != null and image.save_png(_capture) == OK:
 			captured = _capture
+			ui = load(get_script().resource_path.get_base_dir().path_join("ui_dump.gd")).measure(root)
 	_send({"tick": _tick, "t": _game_time(),
-		"state": state, "targets": targets, "events": events, "captured": captured,
+		"state": state, "targets": targets, "events": events, "captured": captured, "ui": ui,
 		"audio": _audio})
 
 
