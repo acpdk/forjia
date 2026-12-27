@@ -75,9 +75,9 @@ Last verified is upstream's own date in each skill's Version notes.
 | `shader-programming` | craft | 2026-11-30 | adopted | ForjIA companions added; a `style-effects.md` reference (pixel snap, palette lock, dither, HD-2D billboard, grain, fog layers per style family), renamed links |
 | `steam-publish` | production | 2026-11-30 | adopted | ForjIA companions added |
 | `survival-crafting` | genres | 2026-11-11 | adopted | ForjIA companions added, renamed links |
-| `threejs-gltf-loading` | engines | 2026-11-30 | adopted | unchanged |
-| `threejs-materials-lighting` | engines | 2026-11-11 | adopted | unchanged |
-| `threejs-scene-setup` | engines | 2026-12-14 | adopted | renamed links |
+| `threejs-gltf-loading` | engines | 2026-11-30 | adopted | Bun commands instead of npm |
+| `threejs-materials-lighting` | engines | 2026-11-11 | adopted | Bun commands instead of npm |
+| `threejs-scene-setup` | engines | 2026-12-14 | adopted | renamed links, Bun commands instead of npm |
 | `tower-defense` | genres | 2026-11-30 | adopted | ForjIA companions added, renamed links |
 | `unity-animation` | engines | 2026-11-11 | adopted | ForjIA companions added |
 | `unity-build-pipeline` | engines | — | adopted | ForjIA companions added |

@@ -94,7 +94,7 @@ bot run stands in for the person.
    `game.yaml`, stop and report it; a three.js release can rename or remove addons. If
    `targets` lists a console, ask the second card before creating anything.
 2. **Create** only when no `package.json` exists. Ask the devices card. `project.create` writes
-   the Vite project, runs `npm install` and checks that it builds. Then add `.gitignore` and
+   the Vite project, runs `bun install` and checks that it builds. Then add `.gitignore` and
    `.gitattributes` from `env/` with `forjia setup apply` (see
    [project and setup](references/project-and-setup.md)).
 3. **Import** each file with `asset.import`: glTF 2.0 (`.glb` preferred), PNG, JPEG, WebP, KTX2,
@@ -134,7 +134,7 @@ bot run stands in for the person.
 | Tooling | Vite 8 dev server and build, Vitest 5 tests, Playwright 1.66 Chromium for run and capture | npm registry, 2026-12-18 |
 | Renderer | `WebGPURenderer` with its WebGL 2 fallback, antialias on, pixel ratio capped at 2; `data.backend` of `run` says which one drew | three.js source, `WebGPURenderer`; common practice |
 | When to use `WebGLRenderer` | The look needs GLSL (`ShaderMaterial`, `onBeforeCompile`) or `EffectComposer`, such as the ready kits in `art-style-profiles/assets/threejs/`: set `renderer: 'webgl'` in `src/main.js` | `threejs-scene-setup` |
-| Desktop, phones | Electron 45 with electron-builder 26, Capacitor 9 (needs Node.js 24) | npm registry, 2026-12-22 |
+| Desktop, phones | Electron 45 with electron-builder 26, Capacitor 9, run by Bun | npm registry, 2026-12-22 |
 | Units and axes | 1 unit = 1 m, +Y up, glTF 2.0 binary for models | glTF 2.0 specification; three.js uses +Y up |
 | Frame step | Variable delta capped at 0.1 s; `run` and `capture` use a fixed 1/60 s step | common practice |
 | Rules at a fixed step | Draw everything that moves between its last two steps (`last + (now - last) * owed / step`), never the last step as it is: one frame holds one step, the next three, and the player trembles. Prove it with a `smooth` step (`playthrough-bot`) | common practice; found by a player on a real screen |
@@ -148,7 +148,7 @@ bot run stands in for the person.
 |---|---|
 | jam | One scene, a few scripts, `run` + `capture` per change, one `build` uploaded as a zip. |
 | indie | A scene per level, Vitest tests for game logic, `web-game-playtest` route per milestone, compressed models (Draco or Meshopt) and KTX2 textures. |
-| aa | CI job per push (`npm ci`, `forjia engine test`, `build`, a Playwright run), loading screens and asset streaming, a performance pass per milestone on a mid-range phone. |
+| aa | CI job per push (`bun ci`, `forjia engine test`, `build`, a Playwright run), loading screens and asset streaming, a performance pass per milestone on a mid-range phone. |
 | aaa | Everything above plus a custom render pipeline, a CDN with cache headers, and soak runs; a large browser game is still bounded by download size and browser memory. |
 
 ## Review gate
@@ -176,7 +176,7 @@ bot run stands in for the person.
   own, and check `data.blank`.
 - **`Asset not found: src/...`** → the file is outside `src/`, its type is not one the runtime reads
   outside `src/assets`, or the scene path has a typo → use `asset.import` and the exact path it prints.
-- **Works in `npm run dev`, 404s after upload** → absolute URLs (`/assets/x.glb`) or files in
+- **Works in `bun run dev`, 404s after upload** → absolute URLs (`/assets/x.glb`) or files in
   `public/` referenced from code → reference assets only through scene paths or
   `assetUrl('src/assets/...')`; `vite.config.js` keeps `base: './'`.
 - **`Cannot read properties of undefined` inside GLTFLoader** → the glTF has no buffers or
@@ -184,7 +184,7 @@ bot run stands in for the person.
 - **Code from an older three.js** → `Geometry`, `outputEncoding`, `examples/jsm` paths do not
   exist in r187 → use `three/addons/...` and `threejs-scene-setup`'s release notes.
 - **Run fails with "Chromium for Playwright"** → no Chromium of any version of Playwright is on
-  this computer → run `npx playwright install chromium` in the project, or set `FORJIA_CHROMIUM` to
+  this computer → run `bunx playwright install chromium` in the project, or set `FORJIA_CHROMIUM` to
   a Chrome binary.
 - **Audio silent in the browser** → browsers block sound until the first click or key → start
   the `AudioContext` on the first input event. For placed sound use `audio-to-engine`'s
@@ -196,7 +196,7 @@ bot run stands in for the person.
 
 - [contract](references/contract.md): read before editing a scene JSON or a script by hand,
   writing a test, or when a forjia command fails.
-- [project and setup](references/project-and-setup.md): read when installing Node and Chromium,
+- [project and setup](references/project-and-setup.md): read when installing Bun and Chromium,
   creating a project, setting up Git, or publishing the build.
 - [packaging](references/packaging.md): read before a desktop or phone build.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.

@@ -5,26 +5,26 @@ capture · measure · test · build · logs · raw commands
 
 Every operation runs at CLI level through `forjia engine <op> --engine threejs` (or with
 `engine.name: threejs` in `game.yaml`). There is no MCP level: the browser is the editor.
-Manual steps are only for installing Node and Chromium.
+Manual steps are only for installing Bun and Chromium.
 
 ## Access levels
 
 | Level | When | How |
 |---|---|---|
 | MCP | Not used | — |
-| CLI | Every operation | `forjia engine <op>`; it calls Node, Vite, Vitest and Playwright from the project |
-| Manual | Installing Node.js or Chromium | Numbered steps, then `forjia engine project.info` |
+| CLI | Every operation | `forjia engine <op>`; it calls Bun, Vite, Vitest and Playwright from the project |
+| Manual | Installing Bun or Chromium | Numbered steps, then `forjia engine project.info` |
 
 ## Operation table
 
 | Operation | forjia | What forjia does | Verified by |
 |---|---|---|---|
-| project.create | `project.create --path DIR --name N --template 3d/2d --version r187` | copies the template, writes `package.json` and `src/scenes/main.json`, `npm install`, `vite build` | build has no errors |
+| project.create | `project.create --path DIR --name N --template 3d/2d --version r187` | copies the template, writes `package.json` and `src/scenes/main.json`, `bun install`, `vite build` | build has no errors |
 | project.info | `project.info` | reads `package.json`, installed `three`, scenes, scripts, actions | — |
 | asset.import | `asset.import --file F [--dest src/...]` | checks the file (glTF 2.0 header and JSON, image and audio signatures), copies it and any `.gltf` buffers and images | `data.asset` path exists |
 | scene.create | `scene.create --name N --kind 3d/2d/ui` | writes `src/scenes/N.json` with a camera (and lights in 3D) | file exists; `run --scene N` clean |
 | scene.add | `scene.add --scene N (--asset src/assets/... or --primitive box/sphere/capsule/cylinder/plane/camera/light/group) [--name] [--parent] [--position x,y,z]` | appends a node; images become sprites | node in the file; `run` clean |
-| script.add | `script.add --name player (--code or --code-file) [--scene N] [--parent NODE]` | writes `src/scripts/player.js`, `node --check`, attaches to the node or the scene | `compiles: true`; a failed check keeps the previous file |
+| script.add | `script.add --name player (--code or --code-file) [--scene N] [--parent NODE]` | writes `src/scripts/player.js`, `bun build --no-bundle`, attaches to the node or the scene | `compiles: true`; a failed check keeps the previous file |
 | input.map | `input.map --actions JSON-or-file` | merges canonical bindings into `src/input-map.json` | `project.info` lists the actions |
 | run | `run [--scene N] [--seconds 5]` | `vite build --sourcemap` to `.forjia/preview`, serves it on 127.0.0.1, opens headless Chromium, waits | `ok`, frames advanced, no console errors, no failed requests |
 | capture | `capture [--scene N] [--resolution 1280x720] [--out F]` | as run, waits 30 frames, screenshots the viewport | PNG exists, `blank` false |
@@ -226,9 +226,9 @@ bot's hooks; the bot plays a build made without it.
 When forjia is missing, from the project folder:
 
 ```bash
-npm install
-npx vite build --outDir .forjia/preview --sourcemap
-npx vite preview                       # open http://127.0.0.1:4173/?scene=main
-npx vitest run
-VITE_RELEASE=1 npx vite build          # release build in dist/
+bun install
+bunx --bun vite build --outDir .forjia/preview --sourcemap
+bunx --bun vite preview                       # open http://127.0.0.1:4173/?scene=main
+bunx --bun vitest run
+VITE_RELEASE=1 bunx --bun vite build          # release build in dist/
 ```

@@ -34,10 +34,10 @@ def wrapper(platform: str) -> str:
     return "Electron" if platform in DESKTOP else "Capacitor"
 
 
-def package(project: Path, platform: str, npm: str, log: Log) -> Envelope:
+def package(project: Path, platform: str, bun: str, log: Log) -> Envelope:
     if platform in DESKTOP:
-        return _desktop(project, platform, npm, log)
-    return _mobile(project, platform, npm, log)
+        return _desktop(project, platform, bun, log)
+    return _mobile(project, platform, bun, log)
 
 
 def app_id(name: str) -> str:
@@ -57,28 +57,28 @@ def _package_json(project: Path) -> dict:
     return json.loads((project / "package.json").read_text(encoding="utf-8"))
 
 
-def _add_packages(project: Path, wanted: dict[str, str], npm: str, log: Log) -> Envelope | None:
-    """npm install what package.json does not list or node_modules lacks; None when all is well."""
+def _add_packages(project: Path, wanted: dict[str, str], bun: str, log: Log) -> Envelope | None:
+    """bun add what package.json does not list or node_modules lacks; None when all is well."""
     listed = _package_json(project)
     have = {**(listed.get("dependencies") or {}), **(listed.get("devDependencies") or {})}
     missing = [name if name in have else f"{name}@{version}" for name, version in wanted.items()
                if name not in have or not (project / "node_modules" / name).is_dir()]
     if not missing:
         return None
-    result = run([npm, "install", "--save-dev", "--no-fund", "--no-audit", *missing],
+    result = run([bun, "add", "--dev", *missing],
                  timeout=INSTALL_TIMEOUT_S, cwd=project)
     path = log("package-install", result.output)
     if result.ok:
         return None
-    return failed(f"npm could not install {', '.join(missing)}.", {"log": path})
+    return failed(f"bun could not install {', '.join(missing)}.", {"log": path})
 
 
-def _npx(project: Path, npm: str, args: list[str], label: str, log: Log):
-    result = run([npm, "exec", "--no", "--", *args], timeout=PACKAGE_TIMEOUT_S, cwd=project)
+def _bunx(project: Path, bun: str, args: list[str], label: str, log: Log):
+    result = run([bun, "x", "--bun", "--no-install", *args], timeout=PACKAGE_TIMEOUT_S, cwd=project)
     return result, log(label, result.output)
 
 
-def _desktop(project: Path, platform: str, npm: str, log: Log) -> Envelope:
+def _desktop(project: Path, platform: str, bun: str, log: Log) -> Envelope:
     name = _package_json(project).get("name") or "game"
     _write_once(project / "desktop" / "main.cjs",
                 (HERE / "electron-main.cjs").read_text(encoding="utf-8"))
@@ -89,11 +89,11 @@ def _desktop(project: Path, platform: str, npm: str, log: Log) -> Envelope:
               "extraMetadata": {"main": "desktop/main.cjs"},
               "win": {"target": "dir"}, "linux": {"target": "dir"}, "mac": {"target": "dir"}}
     _write_once(project / "electron-builder.json", json.dumps(config, indent=2) + "\n")
-    problem = _add_packages(project, ELECTRON, npm, log)
+    problem = _add_packages(project, ELECTRON, bun, log)
     if problem:
         return problem
     before = _mtimes(project / "release")
-    result, path = _npx(project, npm, ["electron-builder", f"--{DESKTOP[platform]}", "--x64",
+    result, path = _bunx(project, bun, ["electron-builder", f"--{DESKTOP[platform]}", "--x64",
                                        "--publish", "never"], f"package-{platform}", log)
     made = [folder for folder, when in _mtimes(project / "release").items()
             if before.get(folder) != when]
@@ -124,19 +124,19 @@ def _reason(output: str) -> str:
     return (errors or lines or ["no output"])[0]
 
 
-def _mobile(project: Path, platform: str, npm: str, log: Log) -> Envelope:
+def _mobile(project: Path, platform: str, bun: str, log: Log) -> Envelope:
     name = _package_json(project).get("name") or "game"
     config = {"appId": app_id(name), "appName": name, "webDir": "dist"}
     _write_once(project / "capacitor.config.json", json.dumps(config, indent=2) + "\n")
     wanted = {**CAPACITOR, f"@capacitor/{platform}": CAPACITOR_VERSION}
-    problem = _add_packages(project, wanted, npm, log)
+    problem = _add_packages(project, wanted, bun, log)
     if problem:
         return problem
     commands = [["cap", "sync", platform]]
     if not (project / platform).is_dir():
         commands.insert(0, ["cap", "add", platform])
     for command in commands:
-        result, path = _npx(project, npm, command, f"package-{platform}", log)
+        result, path = _bunx(project, bun, command, f"package-{platform}", log)
         if not result.ok:
             return failed(f"`{' '.join(command)}` failed: {_reason(result.output)}",
                           {"platform": platform, "log": path})
@@ -146,9 +146,9 @@ def _mobile(project: Path, platform: str, npm: str, log: Log) -> Envelope:
                  "APK, or `./gradlew bundleRelease` for the store, signed with your key."]
         verify = "ls android/app/build/outputs"
     else:
-        steps = ["On a Mac with Xcode, run `npx cap open ios`.",
+        steps = ["On a Mac with Xcode, run `bunx cap open ios`.",
                  "Choose your team under Signing, then Product > Archive."]
-        verify = "npx cap doctor ios"
+        verify = "bunx cap doctor ios"
     done = manual("threejs", "build", steps, verify)
     done.summary = (f"The {platform} project is ready in {platform}/; compiling and signing it "
                     "needs data.steps.")

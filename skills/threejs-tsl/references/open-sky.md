@@ -44,7 +44,7 @@ const structLayout = { // @takram/three-atmosphere 0.19.1 with three.js 0.185 an
 // optimizeDeps: { exclude: ['three', '@takram/three-atmosphere', '@takram/three-geospatial'] }
 ```
 
-Install with `npm install @takram/three-atmosphere@0.19.1 @takram/three-geospatial@0.9.1`, pinned.
+Install with `bun add @takram/three-atmosphere@0.19.1 @takram/three-geospatial@0.9.1`, pinned.
 Try first without the plugin: a later version may not need it.
 
 ## Wiring

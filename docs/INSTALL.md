@@ -33,7 +33,7 @@ steps in https://raw.githubusercontent.com/acpdk/forjia/main/docs/AGENT-INSTALL.
    cursor, vscode-copilot, or agents for any other) and run doctor again. When a command fails,
    read its JSON "summary" and "next", fix the cause and retry once.
 4. Check what this computer can make: run `forjia env detect` and tell me the OS, CPU, RAM, GPU,
-   which engines and content tools (Node.js, Blender, ffmpeg...) are already here, and whether
+   which engines and content tools (Bun, Blender, ffmpeg...) are already here, and whether
    three.js, which ForjIA uses for quick prototypes, and an engine for a finished game (Godot,
    Unity or Unreal) are ready to run.
 5. Finish with a short report: what you installed, what doctor says, and only the steps that need

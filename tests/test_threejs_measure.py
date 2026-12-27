@@ -41,7 +41,7 @@ def measure(game, forjia, monkeypatch):
             return ProcResult(command, 0, text, "")
 
         monkeypatch.setattr(backend, "run", run)
-        monkeypatch.setattr(backend, "which", lambda *_: "node")
+        monkeypatch.setattr(backend, "require_bun", lambda *_: "bun")
         monkeypatch.setattr(backend.ThreejsBackend, "_vite_build",
                             lambda *_, **__: ok("built", {}))
         code, envelope = forjia("engine", "measure", "--engine", "threejs", "--project", game,

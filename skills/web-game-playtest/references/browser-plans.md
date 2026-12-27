@@ -102,7 +102,7 @@ positions, with equal time per segment. Keep all points visible at once.
 ## Review motion
 
 With `--video`, the runner also saves `replay.webm`, including on a failed assertion.
-Playwright needs its FFmpeg binary (`npx playwright install ffmpeg` if missing).
+Playwright needs its FFmpeg binary (`bunx playwright install ffmpeg` if missing).
 Inspect the first sign of trouble, the action and the response. A correct final score
 can hide a one-frame jump or a cue that arrives after a hit. Playwright scales the
 video and records no sound. Use the PNGs for fine detail, a separate audio capture

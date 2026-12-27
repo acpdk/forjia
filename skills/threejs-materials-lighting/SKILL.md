@@ -124,7 +124,7 @@ No HDR file? The reference shows `RoomEnvironment` through `PMREMGenerator`.
 
 ## Verify
 
-1. `npm run build` (or `npx tsc --noEmit`) passes.
+1. `bun run build` (or `bunx tsc --noEmit`) passes.
 2. Probe the running **test build**. Make `renderer` and `scene` available to a temporary
    test entry point (`Object.assign(window, { renderer, scene })`). After scene loading,
    run the expression below through Playwright `page.evaluate`. Inspect the returned
