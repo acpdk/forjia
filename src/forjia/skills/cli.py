@@ -6,10 +6,17 @@ from forjia.cli_common import group, leaf
 from forjia.skills.catalog import regenerate
 from forjia.skills.listing import list_skills, skill_path
 from forjia.skills.reading import read
+from forjia.skills.running import run_script
 from forjia.skills.validate import validate
 
 
 def register(sub) -> None:
+    parser = leaf(sub, "run", "Run a script of a skill from the game's folder, with forjia's own "
+                  "Python; everything after its name goes to the script.",
+                  lambda a: run_script(a.script, a.args))
+    parser.add_argument("script", metavar="SKILL/SCRIPT.py",
+                        help="e.g. feature-qa/qa_cases.py (add --help for its own options)")
+    parser.set_defaults(raw_output=True, args=[])
     skills = group(sub, "skills", "List, read, validate and catalog the skills.")
     parser = leaf(skills, "list", "List skills with their layer and description.",
                   lambda a: list_skills(a.dir, a.layer, a.engines))

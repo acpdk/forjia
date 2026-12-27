@@ -75,7 +75,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 8. **Metrics**: 3–5 numbers that never change meaning (worst 1 % frame time, critical debt rows,
    guarantees without tests, PR lead time).
 9. **Documents and reserved decisions**: ask the reserved-decisions card.
-10. **Check**: `python scripts/check_sheet.py docs/game-sheet.md --scope SCOPE --repo . --debt docs/debt.md`.
+10. **Check**: `forjia run game-sheet-template/check_sheet.py docs/game-sheet.md --scope SCOPE --repo . --debt docs/debt.md`.
 11. **Optional project skill**: ask the project-skill card; on yes, copy `assets/method-skill.md` to the agent's project skills
     folder as `GAMENAME-method/SKILL.md` under `.agents/skills/`,
     replacing `GAME` with the game's name, so agents load the sheet automatically.
@@ -108,9 +108,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Check | Command | Pass |
 |---|---|---|
-| Complete | `python scripts/check_sheet.py docs/game-sheet.md --scope SCOPE` | exit 0 |
+| Complete | `forjia run game-sheet-template/check_sheet.py docs/game-sheet.md --scope SCOPE` | exit 0 |
 | Guarantees linked | same command with `--repo . --debt docs/debt.md` | every test file exists; every debt ID exists |
-| Debt list valid | `python <skills>/gamedev-method/scripts/check_debt.py docs/debt.md` | exit 0 |
+| Debt list valid | `forjia run gamedev-method/check_debt.py docs/debt.md` | exit 0 |
 | Person confirmed | PR or conversation shows their confirmation of pillars and reserved decisions | present |
 
 ## Gotchas

@@ -59,10 +59,10 @@ one, and record it with `"auto": true`. A reviewer agent or a bot run stands in 
 ## Workflow
 
 1. **Set the frame.** Read the inputs. Ask the reference-games and strictness cards. For
-   proposals, run `python scripts/lessons.py find --genre GENRE --verified-only` and pick
+   proposals, run `forjia run design-lessons/lessons.py find --genre GENRE --verified-only` and pick
    three games that cover different areas.
 2. **Find lessons for the decision at hand.** Map the decision to an area; run
-   `python scripts/lessons.py find --area AREA --genre GENRE --kind pattern` (add
+   `forjia run design-lessons/lessons.py find --area AREA --genre GENRE --kind pattern` (add
    `--text WORDS` to narrow). The first time, read
    [reading and applying lessons](references/reading-and-applying-lessons.md).
 3. **Back the card.** Pick 2–4 patterns that give really different options. Write each
@@ -74,7 +74,7 @@ one, and record it with `"auto": true`. A reviewer agent or a bot run stands in 
 5. **Monetisation gate.** Before any store, currency, loot or battle-pass design, ask the
    money card. Show the regulator sources from the `monetisation` area for the last option.
 6. **Review the design.** Write `docs/design-review.json` with the game's `genres` and run
-   `python scripts/lessons.py review docs/design-review.json`: it prints every known error that
+   `forjia run design-lessons/lessons.py review docs/design-review.json`: it prints every known error that
    can happen in this game. Format and rules in
    [reading and applying lessons](references/reading-and-applying-lessons.md), Reviewing a design.
 7. **Answer each one**: what this game does about it, or `{"accepted": "reason"}` when the person
@@ -85,7 +85,7 @@ one, and record it with `"auto": true`. A reviewer agent or a bot run stands in 
 9. **Hand off.** Send each applied lesson to the skill in its `skill` field for the
    detailed work, and to `playtesting` to confirm it works in this game.
 10. **Grow the catalogue** only from primary sources (same reference, Adding a lesson); run
-    `python scripts/lessons.py check` after every edit.
+    `forjia run design-lessons/lessons.py check` after every edit.
 
 ## Defaults
 
@@ -111,8 +111,8 @@ one, and record it with `"auto": true`. A reviewer agent or a bot run stands in 
 
 | Check | Command | Pass |
 |---|---|---|
-| Catalogue is valid | `python scripts/lessons.py check --json` | exit 0; ids unique; every entry sourced |
-| Every known error is answered | `python scripts/lessons.py review docs/design-review.json --json` | exit 0; each answer names what the game does, or why the person keeps the error |
+| Catalogue is valid | `forjia run design-lessons/lessons.py check --json` | exit 0; ids unique; every entry sourced |
+| Every known error is answered | `forjia run design-lessons/lessons.py review docs/design-review.json --json` | exit 0; each answer names what the game does, or why the person keeps the error |
 | Money stance recorded | `.forjia/decisions.json` | the money card answered before store design |
 | Lessons recorded | `docs/design-lessons.md` | every applied lesson has an id, place and evidence |
 

@@ -70,7 +70,7 @@ one, and record it with `"auto": true`. A reviewer agent or a bot run stands in 
    with shader caches cleared. Capture frame times through loads and the traversal route.
    Read [measuring load times](references/measuring-load-times.md).
 4. **List and classify hitches.** Run
-   `python scripts/check_load_report.py docs/load-report.json --frames <capture>
+   `forjia run loading-and-streaming/check_load_report.py docs/load-report.json --frames <capture>
    --frames-platform <id>`; every long frame that is unlisted, or listed shorter than it was, is
    reported (the capture is read by `performance-budgets`' `frame_stats.py`). Classify each as `io`,
    `decompression`, `shader`, `instantiation`, `gc`, `streaming` or `script` with the profiler.
@@ -123,7 +123,7 @@ one, and record it with `"auto": true`. A reviewer agent or a bot run stands in 
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Report is complete and within budget | `python scripts/check_load_report.py docs/load-report.json --json` | exit 0; medians within budget on every platform |
+| Report is complete and within budget | `forjia run loading-and-streaming/check_load_report.py docs/load-report.json --json` | exit 0; medians within budget on every platform |
 | No unclassified long frames | the same command with `--frames <route capture>` per platform | exit 0; `data.frames.unlisted` is 0 |
 | First-run shader stutter measured | a cold run with `shader_cache_cleared: true` per platform in the report | present; no `shader` hitch over budget outside a loading screen |
 | Slow storage covered | the report's `storage` values | includes the slowest storage players use, or the store page requires an SSD |

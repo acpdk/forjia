@@ -52,7 +52,7 @@ bot run stands in for the person.
 
 ## Workflow
 
-1. **Export (the writer).** `python scripts/narrative_review.py export dialogue/ cinematics/
+1. **Export (the writer).** `forjia run narrative-review/narrative_review.py export dialogue/ cinematics/
    --writer <who wrote it>`. It writes `.forjia/narrative/cold-read.md`: every scene in order of
    play, what is on the screen, who speaks and the words, with the reader's instructions. It refuses
    a scene with no row in `scenes.csv` and a line with no `meaning`, and leaves both columns, the
@@ -63,11 +63,11 @@ bot run stands in for the person.
    language fault, and gives the spoken form of a line that is correct but nobody would say (`aloud`).
    When two people already heard talk again, the page hides the names of their last scene and the
    reader says who speaks. Keep its JSON as it came:
-   `python scripts/narrative_review.py record .forjia/narrative/cold-read.md --file <answer>`.
+   `forjia run narrative-review/narrative_review.py record .forjia/narrative/cold-read.md --file <answer>`.
    Never fill in or soften an answer. The command refuses one that is incomplete or from a writer.
    In a one-shot run the orchestrator does this step: `orchestrate.py order PLAN ID --for reader`, then
    `verdict PLAN ID --by reader`.
-3. **Send back what was not followed.** `python scripts/narrative_review.py read
+3. **Send back what was not followed.** `forjia run narrative-review/narrative_review.py read
    .forjia/narrative/cold-read.md` lists each unclear line, each line said for no reason a player can
    tell, each language fault and, when they are more than one line in ten, those nobody would say;
    fewer are a warning. The writer rewrites them (an unclear scene whole, from its plain draft; stiff
@@ -75,7 +75,7 @@ bot run stands in for the person.
    spoken form the writer refuses for a reason, such as somebody who talks like a book on purpose, stays
    with that reason in the column `keep`. What a third reader still cannot follow goes back to its plain
    draft, with no voice on top.
-4. **Compare (the judge).** `python scripts/narrative_review.py prepare dialogue/ cinematics/
+4. **Compare (the judge).** `forjia run narrative-review/narrative_review.py prepare dialogue/ cinematics/
    text/game-text.csv --out .forjia/narrative/review.json` measures the text and writes
    `comparison.md`: what the writer meant beside what the reader understood. Read it before the story
    or the bible. Write each line understood in another way than meant, each `on_screen` that explains
@@ -86,12 +86,12 @@ bot run stands in for the person.
    of bot runs, then the game text. For each dimension write `score` (0–4 or `"n/a"`), `evidence` (line
    ids, files, log lines) and `gap` (one concrete change), using the rubric anchors and the flags of
    `prepare`, which cap a dimension at 2.
-6. **Check the verdict.** `python scripts/narrative_review.py verdict
+6. **Check the verdict.** `forjia run narrative-review/narrative_review.py verdict
    .forjia/narrative/review.json --floor 2`. Ask the floor card the first time. It refuses a review
    with no complete cold read of this very text, a line still open, a reader or a judge who wrote it,
    and `sense` or `language` under 3. Each failure and each of the three widest gaps becomes a fix
    for the task that owns the file.
-7. **Check play.** `python scripts/narrative_review.py play .forjia/bot-runs/<task>/`. The bot keeps
+7. **Check play.** `forjia run narrative-review/narrative_review.py play .forjia/bot-runs/<task>/`. The bot keeps
    each line on screen as long as a player needs, at 180 words per minute, and logs that pace as a
    `pace` event (`{"event": "pace", "wpm": 180}`): the shares of time below mean nothing for a bot that
    skips text. It fails past the limits on repeats, control and objectives below. Ask the long-scene
@@ -132,10 +132,10 @@ bot run stands in for the person.
 
 | Check | Command | Pass |
 |---|---|---|
-| Read cold | `python scripts/narrative_review.py read .forjia/narrative/cold-read.md` | exit 0: a reader who is not a writer understood every line, corrected none and would say nearly all |
-| Measures and flags | `python scripts/narrative_review.py prepare TABLE... --out .forjia/narrative/review.json` | exit 0; every flag fixed or its dimension scored at most 2 |
-| Scores complete and honest | `python scripts/narrative_review.py verdict .forjia/narrative/review.json --floor 2` | exit 0 |
-| Writing works in play | `python scripts/narrative_review.py play .forjia/bot-runs/<task>/` | exit 0 |
+| Read cold | `forjia run narrative-review/narrative_review.py read .forjia/narrative/cold-read.md` | exit 0: a reader who is not a writer understood every line, corrected none and would say nearly all |
+| Measures and flags | `forjia run narrative-review/narrative_review.py prepare TABLE... --out .forjia/narrative/review.json` | exit 0; every flag fixed or its dimension scored at most 2 |
+| Scores complete and honest | `forjia run narrative-review/narrative_review.py verdict .forjia/narrative/review.json --floor 2` | exit 0 |
+| Writing works in play | `forjia run narrative-review/narrative_review.py play .forjia/bot-runs/<task>/` | exit 0 |
 
 ## Gotchas
 

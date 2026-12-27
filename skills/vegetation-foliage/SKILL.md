@@ -51,7 +51,7 @@ record it with `"auto": true`, and let a reviewer agent judge the captures of st
 1. **Write `docs/foliage.json`** from `assets/foliage.json`: per layer density per m², max
    draw distance, LOD rings with triangles, shadows on or off; camera field of view and the
    budgets per device.
-2. **Check**: `python scripts/foliage_budget.py docs/foliage.json --device pc` and for every
+2. **Check**: `forjia run vegetation-foliage/foliage_budget.py docs/foliage.json --device pc` and for every
    device in the brief. Reduce density, distances or triangles until it passes.
 3. **Scatter rules**: place by terrain masks (no grass on rock slopes, reeds by water, trees
    avoid paths); Poisson-disk spacing for trees; clusters with falloff for flowers; keep the
@@ -92,7 +92,7 @@ record it with `"auto": true`, and let a reviewer agent judge the captures of st
 
 ## Review gate
 
-- **Budget** (always): `python scripts/foliage_budget.py docs/foliage.json --device DEVICE
+- **Budget** (always): `forjia run vegetation-foliage/foliage_budget.py docs/foliage.json --device DEVICE
   --json` exits 0 for each device in the brief.
 - **Captures** (always): step 8 captures show no visible grass edge and no tree pop at the
   impostor switch; judged by a reviewer agent or the person.

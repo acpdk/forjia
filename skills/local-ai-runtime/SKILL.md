@@ -77,7 +77,7 @@ reviewer agent or a bot run stands in for the person.
 7. **Benchmark the minimum profile.** On the weakest target machine (or a VM limited to 4 cores
    and 8 GB), run
    `llama-bench -m <model>.gguf -t 2 -ngl 0 -p 256 -n 64 -o json > docs/ai-bench.json`, then
-   `python scripts/check_ai_bench.py docs/ai-bench.json`. Then play a busy scene with the AI
+   `forjia run local-ai-runtime/check_ai_bench.py docs/ai-bench.json`. Then play a busy scene with the AI
    on and capture frame times with `performance-budgets`.
 8. **Filter and log.** Run every reply through the word filter and length cap in the sheet
    before it shows; on a miss, show the fallback. Log prompt ids, not player text, so the game
@@ -120,7 +120,7 @@ reviewer agent or a bot run stands in for the person.
 |---|---|---|
 | Decision recorded | `.forjia/decisions.json` | the first card answered; "no" ends the skill here |
 | Feature sheet complete | `docs/local-ai.md` | every request has a prompt, grammar, token cap, fallback and a "never decides" line |
-| Speed and size on the minimum profile | `python scripts/check_ai_bench.py docs/ai-bench.json --json` | exit 0: generation at least 10 tokens/s with at most 2 threads and 0 GPU layers, model at most 1,024 MB |
+| Speed and size on the minimum profile | `forjia run local-ai-runtime/check_ai_bench.py docs/ai-bench.json --json` | exit 0: generation at least 10 tokens/s with at most 2 threads and 0 GPU layers, model at most 1,024 MB |
 | Frame time with the AI on | `performance-budgets` frame stats of a busy scene, AI on and off | the AI-on run stays inside the frame budget |
 | Fallback works | a run with the model file removed | every request shows its written line; no error on screen |
 | Store disclosure | the store's AI field and the credits | live-generated content and guardrails described; model licence shipped |

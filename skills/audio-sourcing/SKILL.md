@@ -48,7 +48,7 @@ record it with `"auto": true`.
 ## Workflow
 
 1. **Route.** `forjia env detect > .forjia/env.json`, then
-   `python scripts/audio_route.py --brief .forjia/brief.json --env .forjia/env.json`. Without a
+   `forjia run audio-sourcing/audio_route.py --brief .forjia/brief.json --env .forjia/env.json`. Without a
    brief use `--style-family` and `--scope`. When the bible sets another sound world (pixel art with
    a recorded orchestra), add `--world`.
 2. **Offer the models** once if `offer` is not empty, then run step 1 again with the answer
@@ -60,12 +60,12 @@ record it with `"auto": true`.
    - `library` (ForjIA's own recordings), `chip-synth` and `kit`: `audio-sfx`. `cc0`:
      `free-assets`. `composed`: `music-production`.
      `babble`, `actor` and `tts:`: `voice-and-dialogue-audio`.
-   - `ai:<model>`: [the models reference](references/ai-models.md), then `python
-     scripts/ai_audio.py setup <model>` and `sfx`, `music` or `voice`. If it fails (exit 1 or 3),
+   - `ai:<model>`: [the models reference](references/ai-models.md), then `forjia run
+     audio-sourcing/ai_audio.py setup <model>` and `sfx`, `music` or `voice`. If it fails (exit 1 or 3),
      take the next source; never wait for it.
 5. **Match them.** Put every source through the same processing: finish, room, loudness. A
    recording beside a kit sound must not sound like another game.
-6. **Declare.** With AI files, `python scripts/ai_audio.py disclosure <audio folders>`: its text
+6. **Declare.** With AI files, `forjia run audio-sourcing/ai_audio.py disclosure <audio folders>`: its text
    goes to the store task and `CREDITS.md`.
 
 ## Defaults
@@ -94,8 +94,8 @@ The map is common practice (`assets/sound-worlds.json`). A model is used only wh
 | Check | Command | Pass |
 |---|---|---|
 | Route recorded | `docs/audio-direction.md` | names the world, the finish and a source per part, as `audio_route.py` printed |
-| Models allowed | `python scripts/ai_audio.py disclosure <audio folders>` | no AI file unless the person agreed; every one listed for the store |
-| Realistic games play recordings | `python scripts/check_sound_sources.py <project>` | exit 0: no oscillator or noise made by the code, audio files present |
+| Models allowed | `forjia run audio-sourcing/ai_audio.py disclosure <audio folders>` | no AI file unless the person agreed; every one listed for the store |
+| Realistic games play recordings | `forjia run audio-sourcing/check_sound_sources.py <project>` | exit 0: no oscillator or noise made by the code, audio files present |
 | One sound world | the guardian hears effects, a cue and a voice together | accepted as one game |
 | Files | `forjia asset check audio --strict` | exit 0 |
 

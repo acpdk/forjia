@@ -58,7 +58,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 2. **World graph** in `docs/world-graph.json` from `assets/world-graph.json`: rooms by area,
    connections with the abilities they require and whether they are one-way, pickups per room,
    save rooms and the start.
-3. **Check**: `python scripts/gate_check.py docs/world-graph.json`. Every room reachable in the
+3. **Check**: `forjia run metroidvania/gate_check.py docs/world-graph.json`. Every room reachable in the
    end, no softlock (no reachable place without a way back or forward), the ability order as
    the player will find it, save spacing.
 4. **Loops**: each area returns to a hub by a shortcut opened from the far side (a door, an
@@ -95,7 +95,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Graph** (always): `python scripts/gate_check.py docs/world-graph.json --json` exits 0.
+- **Graph** (always): `forjia run metroidvania/gate_check.py docs/world-graph.json --json` exits 0.
 - **Bot run** (indie and up): a log of the bot following the ability order reaches every
   pickup and the end room.
 - **Map** (indie and up): a capture shows a seen but locked gate marked on the map.

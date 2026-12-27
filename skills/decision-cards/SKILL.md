@@ -80,13 +80,13 @@ This skill (`decision-cards`) is the format. Its own choice is how many cards to
    consequence and reason as each option's description, "(recommended)" in the first label.
    Otherwise print the [text card](assets/card-template.md) exactly. One card per message; a
    prompt that shows several questions at once (Claude Code: up to 4) may take up to three
-   related cards. Check a text card with `python scripts/check_card.py card.md` when unsure.
+   related cards. Check a text card with `forjia run decision-cards/check_card.py card.md` when unsure.
 6. **Read the answer.** A number or label picks that option. "You decide", "whatever" or no
    preference picks the recommended one; say so. A free answer: restate it as a concrete choice
    in one sentence ("So: pixel art at 32 px, warm palette, like *Eastward*. Right?") and ask one
    follow-up card only if a part that matters is still open.
 7. **Record it.** Append to `.forjia/decisions.json` (see [decision log](references/decision-log.md)),
-   then run `python scripts/check_decisions.py .forjia/decisions.json`. Write the result where the
+   then run `forjia run decision-cards/check_decisions.py .forjia/decisions.json`. Write the result where the
    skill keeps it too (`game.yaml`, `docs/game-sheet.md`, the design doc).
 8. **Keep going.** Continue the work with the choice; do not wait on decisions that are not needed
    yet. Group later decisions into the next card when their turn comes.
@@ -132,9 +132,9 @@ asks for, with that reason. "You decide" gets the same answer.
 
 | Check | Command | Pass |
 |---|---|---|
-| Card format (text cards) | `python scripts/check_card.py card.md` | exit 0: one question, 2–4 options, one recommended, free option last |
-| Decisions recorded | `python scripts/check_decisions.py .forjia/decisions.json` | exit 0: every entry has question, choice and source skill |
-| No card after the kickoff (one shot) | `python scripts/check_decisions.py .forjia/decisions.json --oneshot-since YYYY-MM-DD` with the brief's date, plus `--phased` in a phased run | exit 0: every entry from the kickoff on is `kickoff` or `auto`, or `phase_stop` in a phased run |
+| Card format (text cards) | `forjia run decision-cards/check_card.py card.md` | exit 0: one question, 2–4 options, one recommended, free option last |
+| Decisions recorded | `forjia run decision-cards/check_decisions.py .forjia/decisions.json` | exit 0: every entry has question, choice and source skill |
+| No card after the kickoff (one shot) | `forjia run decision-cards/check_decisions.py .forjia/decisions.json --oneshot-since YYYY-MM-DD` with the brief's date, plus `--phased` in a phased run | exit 0: every entry from the kickoff on is `kickoff` or `auto`, or `phase_stop` in a phased run |
 
 ## Gotchas
 

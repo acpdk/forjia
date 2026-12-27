@@ -160,7 +160,7 @@ strategy, role-playing, simulation, horror, visual novel." Accept a mix ("puzzle
 "How should it look? For example: pixel art, hand-drawn, cartoon, low poly, anime,
 watercolour, paper diorama, black and white noir, stylised or full realism. Name two or three films, paintings, photos, places or objects you love the look of,
 and any game too." Offer three style families from `art-style-profiles` that fit the idea
-(`python <skills>/art-style-profiles/scripts/style_profile.py list`: pixel art, faithful 8 or 16-bit,
+(`forjia run art-style-profiles/style_profile.py list`: pixel art, faithful 8 or 16-bit,
 HD-2D, vector and flat, illustrated 2D, silhouette, low poly, colourful cartoon, toon, anime 3D,
 hand-painted, painterly 3D, papercraft, noir, voxel, retro 3D, stylised realism, realistic), none the
 genre's default look, each with a reference from outside games (a film, a painter, a craft) and one

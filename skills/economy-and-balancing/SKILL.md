@@ -68,7 +68,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    loads; no prices in code.
 5. **Write the economy spec** from [the template](assets/economy.json) to `docs/economy.json`.
 6. **Simulate** average, slow and fast players:
-   `python scripts/simulate_economy.py docs/economy.json` and again with `--earn-scale 0.5` and
+   `forjia run economy-and-balancing/simulate_economy.py docs/economy.json` and again with `--earn-scale 0.5` and
    `--earn-scale 1.5`. Fix prices, rates or sinks until the average player passes and the slow
    player is late but not stuck.
 7. **Check for dominance**: an item, recipe or build that is best everywhere makes the rest
@@ -101,7 +101,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Average player on schedule, no inflation | `python scripts/simulate_economy.py docs/economy.json --json` | exit 0 |
+| Average player on schedule, no inflation | `forjia run economy-and-balancing/simulate_economy.py docs/economy.json --json` | exit 0 |
 | Slow player never stuck | same with `--earn-scale 0.5 --json` | no `mandatory sink` problem (late purchases are expected; tell the user the hours) |
 | Fast player no inflation | same with `--earn-scale 1.5 --json` | no `piles up` or `nothing left worth buying` problem (early purchases are expected) |
 | Data is the source | grep for prices in code (`rg -n "price|cost" src/` or engine scripts) | prices only in data files |

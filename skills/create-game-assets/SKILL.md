@@ -117,14 +117,14 @@ Inspect constraints and emit a machine-readable report. `--require-alpha` also f
 whose every pixel is opaque, which is how a baked background or fake checkerboard shows up:
 
 ```bash
-python scripts/asset_report.py assets/player-idle.png \
+forjia run create-game-assets/asset_report.py assets/player-idle.png \
   --expect-size 64x64 --require-alpha --max-colors 48 --json
 ```
 
 Build a nearest-neighbor contact sheet over a checkerboard:
 
 ```bash
-python scripts/build_preview_sheet.py output/player/*.png \
+forjia run create-game-assets/build_preview_sheet.py output/player/*.png \
   --out output/player-preview.png --columns 4 --cell-size 192
 ```
 

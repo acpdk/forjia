@@ -1,9 +1,10 @@
 """`forjia tokens`: record what each task spent and compare it with the run's token budget.
 
-Entries go to `.forjia/tokens.jsonl`, one JSON object per line, written by the orchestrator
-after each worker or judge returns, with the usage the host reported (Claude Code's Agent
-result, `codex exec --json`, `gemini -p --output-format json`) or, when the host reports
-nothing, an estimate from the size of what was sent and received (`--estimate-from`).
+Entries go to `.forjia/tokens.jsonl`, one JSON object per line. `report` adds what Claude Code
+spent by itself (transcripts.py). For another host the orchestrator adds a row after each worker or
+judge returns, with the usage the host reported (`codex exec --json`, `gemini -p --output-format
+json`) or, when it reports nothing, an estimate from the size of what was sent and received
+(`--estimate-from`).
 
 The weighted count is input + output + cache writes + a tenth of cache reads, because a cache
 read costs a tenth of an input token on Anthropic's price list
@@ -20,12 +21,14 @@ import time
 from pathlib import Path
 
 from forjia.envelope import BadInput, Envelope, failed, ok
+from forjia.lean import transcripts
 from forjia.lean.estimate import CHARS_PER_TOKEN
 from forjia.locations import STATE_DIR_NAME, find_project
 
 LOG_FILE = "tokens.jsonl"
 CACHE_READ_WEIGHT = 0.1
 WARN_SHARE = 0.8
+MOST = 10  # tasks listed by what they spent
 TASK_ALLOWANCE = {"max": 800_000, "balanced": 400_000, "min": 200_000}
 FIELDS = ("input", "output", "cache_read", "cache_write")
 
@@ -59,6 +62,32 @@ def entries(folder: Path) -> list[dict]:
         except ValueError as exc:
             raise BadInput(f"{LOG_FILE} line {number} is not JSON: {exc}") from exc
     return found
+
+
+def _refresh(folder: Path, tasks: list[dict], dry_run: bool) -> list[dict]:
+    """The rows of the log with those of Claude Code read again. A session whose transcript is
+    gone keeps its last rows. A row added by hand for a task and role that a transcript holds is
+    marked `covered`: it stays in the log and is not counted twice."""
+    before = entries(folder)
+    found = transcripts.collect(folder.parent, tasks)
+    if not found:
+        return before
+    sessions = {row["session"] for row in found}
+    known = {(row["task"], row["role"]) for row in found}
+    rows = []
+    for row in before:
+        if row.get("source") == transcripts.SOURCE:
+            rows += [row] if row.get("session") not in sessions else []
+        else:
+            covered = (row.get("task"), row.get("role")) in known
+            rows.append({**row, "covered": True} if covered else row)
+    rows += found
+    if rows != before and not dry_run:
+        folder.mkdir(parents=True, exist_ok=True)
+        fresh = folder / f"{LOG_FILE}.new"
+        fresh.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+        fresh.replace(folder / LOG_FILE)
+    return rows
 
 
 def add(task: str, counts: dict[str, int], role: str | None = None, phase: str | None = None,
@@ -114,12 +143,13 @@ def _state(spent: float, allowance: float) -> str:
 
 
 def report(budget: str | None = None, allowance: int | None = None,
-           full: bool = False) -> Envelope:
+           full: bool = False, dry_run: bool = False) -> Envelope:
     folder = state_dir()
     budget = _budget(folder, budget)
     per_task = allowance or TASK_ALLOWANCE[budget]
-    rows = entries(folder)
     plan = _read_json(folder / "plan.json")
+    log = _refresh(folder, plan.get("tasks", []), dry_run)
+    rows = [row for row in log if not row.get("covered")]
     tasks_in_phase: dict[str, int] = {}
     sizes: dict[str, int] = {}
     for task in plan.get("tasks", []):
@@ -151,11 +181,14 @@ def report(budget: str | None = None, allowance: int | None = None,
     data = {"budget": budget, "task_allowance": per_task, "total": total,
             "run_allowance": run_limit, "run_state": _state(total, run_limit),
             "phases": phases, "over_tasks": over_tasks,
+            "most": [{"task": t, "spent": round(s)} for t, s in
+                     sorted(by_task.items(), key=lambda kv: -kv[1])[:MOST]],
             "by_role": {k: round(v) for k, v in sorted(by_role.items(), key=lambda kv: -kv[1])},
             "estimated_entries": sum(bool(r.get("estimated")) for r in rows),
-            "entries": len(rows)}
+            "entries": len(rows),
+            "read_from_claude_code": sum(r.get("source") == transcripts.SOURCE for r in rows)}
     if full:
-        data["log"] = rows
+        data["log"] = log
     over = [p["phase"] for p in phases if p["state"] == "over"]
     warn = [p["phase"] for p in phases if p["state"] == "warn"]
     if over:

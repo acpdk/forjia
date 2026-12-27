@@ -20,8 +20,8 @@ Record source URL, author, licence and date in the asset plan for every download
 ## Synthesised effects
 
 ```text
-python skills/audio-sfx/scripts/sfx_synth.py --list
-python skills/audio-sfx/scripts/sfx_synth.py coin --out audio/source/pickup --variations 4 --seed 7
+forjia run audio-sfx/sfx_synth.py --list
+forjia run audio-sfx/sfx_synth.py coin --out audio/source/pickup --variations 4 --seed 7
 ```
 
 Each preset draws wave, pitch slide, envelope and vibrato from its ranges with the seed, so the
@@ -32,8 +32,8 @@ A preset is a starting point, not the game's sound. The output prints the `spec`
 save the nearest one as JSON under `art-source/audio/sfx/`, change it and build it.
 
 ```text
-python skills/audio-sfx/scripts/sfx_synth.py --spec art-source/audio/sfx/<thing>.json --out audio/source/<category>
-python skills/audio-sfx/scripts/sfx_synth.py --spec art-source/audio/sfx/<thing>.json --out audio/source/<category> --mutate 0.1 --variations 5
+forjia run audio-sfx/sfx_synth.py --spec art-source/audio/sfx/<thing>.json --out audio/source/<category>
+forjia run audio-sfx/sfx_synth.py --spec art-source/audio/sfx/<thing>.json --out audio/source/<category> --mutate 0.1 --variations 5
 ```
 
 | Field of the spec | What it does to the sound |

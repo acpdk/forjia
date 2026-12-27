@@ -66,7 +66,7 @@ the guide wins.
    `deleted` the ones you removed; each `evidence` row gives the number of an `accept` line and
    its artifact; each `decisions` row has `skill`, `question`, `choice`, `recommended` and
    `reason`. Add `"usage": {"input": N, "output": N, "cache_read": N, "cache_write": N}` when
-   your host shows what you spent.
+   your host shows what you spent (Claude Code is counted without it).
 
 Keep context small, because every token you read is paid again on each later turn:
 
@@ -85,4 +85,5 @@ You own menus, HUD, settings, accessibility and localization. Every screen works
 profile's input in `docs/platform.json` (keyboard, mouse and gamepad on PC; touch on mobile,
 with targets and text at the plan's sizes, inside the safe area, nothing on hover), reads at
 every resolution of every profile, and follows the theme in `ui/theme/`. Prove each screen with
-a capture and a UI dump at every resolution (`check_platform.py ui`).
+a capture and a UI dump at every resolution (`forjia play screens` makes both; then
+`check_platform.py ui`).

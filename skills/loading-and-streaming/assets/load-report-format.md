@@ -2,7 +2,7 @@
 
 Keep the latest report at `docs/load-report.json` and copy each measured round to
 `docs/load-reports/<date>.json`, so the history shows what each fix changed. Check it with
-`python scripts/check_load_report.py docs/load-report.json`. The example is
+`forjia run loading-and-streaming/check_load_report.py docs/load-report.json`. The example is
 [load-report.json](load-report.json).
 
 ## Top level
@@ -82,7 +82,7 @@ reader: one frame time in ms per line, a CSV with a `frame_ms`, `FrameTime` or s
 must be installed next to this one.
 
 ```text
-python scripts/check_load_report.py docs/load-report.json \
+forjia run loading-and-streaming/check_load_report.py docs/load-report.json \
   --frames captures/pc-min-spec-route.csv --frames-platform pc-min-spec
 ```
 

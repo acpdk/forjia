@@ -393,7 +393,7 @@ STAGES: tuple[Stage, ...] = (
           ALL, check_kickoff, person=True),
     Stage("plan", "The task plan", "game-orchestrator",
           "Load the skill game-orchestrator and run its step 2: "
-          f"`python <skills>/game-orchestrator/scripts/orchestrate.py init --brief {BRIEF} "
+          f"`forjia run game-orchestrator/orchestrate.py init --brief {BRIEF} "
           f"--out {PLAN}`. Then work only on the tasks `orchestrate.py next` returns.",
           RUN, check_plan),
     Stage("design", "Design before code: what the request owes, soul, core loop with its depth "
@@ -435,7 +435,7 @@ STAGES: tuple[Stage, ...] = (
           "release-checklist",
           "Run feature-qa (`qa_cases.py plan`, one bot run per case, `qa_cases.py check "
           "--report docs/qa/coverage.md`), give every screen its music, write CREDITS.md, then "
-          "`python <skills>/release-checklist/scripts/delivery_gate.py --root .`. Never write "
+          "`forjia run release-checklist/delivery_gate.py --root .`. Never write "
           "a pass file yourself.", ALL, check_delivery),
     Stage("finished", "Every plan task finished and the report written", "game-orchestrator",
           "Finish every task `orchestrate.py next` returns, then run game-orchestrator's step 9 "

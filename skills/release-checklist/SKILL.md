@@ -63,7 +63,7 @@ bot run stands in for the person.
 4. **Accessibility basic tier** with `accessibility`; mark each item with its evidence (a capture
    of the settings menu, a test of remapping).
 5. **Localisation** with `localization`: every launch language complete and checked in-game.
-6. **Licences and notices.** `python <skills>/asset-production-plan/scripts/check_asset_list.py docs/assets.csv --commercial --notices THIRD_PARTY_NOTICES.md`.
+6. **Licences and notices.** `forjia run asset-production-plan/check_asset_list.py docs/assets.csv --commercial --notices THIRD_PARTY_NOTICES.md`.
    Add the engine's licence notice (see [legal](references/legal.md)), font licences, and list
    AI-generated rows for store disclosure.
 7. **Store.** Ask the player-data card if not answered. Write the policy with `privacy-policy`:
@@ -80,9 +80,9 @@ bot run stands in for the person.
    `store-page` task (`game-orchestrator`); never wait on it.
 8. **Platform certification (consoles).** Plan with `console-publish`; follow [certification](references/certification.md):
    requirements come only from each platform holder's developer program; this skill invents none.
-9. **Check:** `python scripts/check_release.py docs/release-checklist.md --scope SCOPE --require BUILD_PATH ... --require THIRD_PARTY_NOTICES.md`.
+9. **Check:** `forjia run release-checklist/check_release.py docs/release-checklist.md --scope SCOPE --require BUILD_PATH ... --require THIRD_PARTY_NOTICES.md`.
    On a failed item, ask the hold-or-ship card.
-   **Delivery gate:** `python scripts/delivery_gate.py --root . --build BUILD_PATH` for every
+   **Delivery gate:** `forjia run release-checklist/delivery_gate.py --root . --build BUILD_PATH` for every
    build or zip. The game is not finished, packaged or QA-approved until it exits 0: feature-qa's
    `docs/qa/coverage.md` with every case green (a first, playable delivery may leave limits,
    combinations and rapid input `later`, for the polish round), music the bot heard at the game's real output
@@ -98,7 +98,7 @@ bot run stands in for the person.
    are not evidence. A tech demo or a prototype owes only what it promised to show, its plan
    done and CREDITS.
 10. **Person's sign-off.** They play the release build on their own hardware and approve it.
-    Then `python <skills>/scope-and-milestones/scripts/set_milestone.py --to release` if not already.
+    Then `forjia run scope-and-milestones/set_milestone.py --to release` if not already.
 
 ## Defaults
 
@@ -125,11 +125,11 @@ bot run stands in for the person.
 
 | Check | Command | Pass |
 |---|---|---|
-| Checklist complete | `python scripts/check_release.py docs/release-checklist.md --scope SCOPE --require BUILD...` | exit 0 |
+| Checklist complete | `forjia run release-checklist/check_release.py docs/release-checklist.md --scope SCOPE --require BUILD...` | exit 0 |
 | Budgets | `forjia budget --build PATH` for each target | `data.problems` empty |
 | Licences and credits | `check_asset_list.py ... --commercial --notices THIRD_PARTY_NOTICES.md` | exit 0 |
 | Debt | `check_debt.py docs/debt.md --closing release` | exit 0 |
-| Delivery gate | `python scripts/delivery_gate.py --root . --build BUILD_PATH` for each build | exit 0: QA coverage all green, music heard, depth shown in play, the ending reached, known errors answered, the fun gate passed, the plan done with nothing needed skipped, CREDITS in the root and the build, the whole code inside the limits of `game-code-quality` |
+| Delivery gate | `forjia run release-checklist/delivery_gate.py --root . --build BUILD_PATH` for each build | exit 0: QA coverage all green, music heard, depth shown in play, the ending reached, known errors answered, the fun gate passed, the plan done with nothing needed skipped, CREDITS in the root and the build, the whole code inside the limits of `game-code-quality` |
 | Builds run | `verify` on each release build (run, capture, logs) | exit 0, captures attached |
 
 ## Gotchas

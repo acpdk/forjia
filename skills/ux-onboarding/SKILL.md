@@ -67,7 +67,7 @@ bot run stands in for the person.
 6. **Design for motivation**: competence (clear feedback, early wins, mastery headroom), autonomy
    (meaningful choices, optional depth), relatedness (characters, other players, a world that reacts).
 7. **Write the plan** from [the template](assets/onboarding-plan.csv) to `docs/onboarding-plan.csv` and
-   run `python scripts/check_onboarding.py docs/onboarding-plan.csv`.
+   run `forjia run ux-onboarding/check_onboarding.py docs/onboarding-plan.csv`.
 8. **Review usability** of each flow with [the usability checklist](assets/usability-checklist.md).
 9. **Test the first session** with three to five people who never saw the game (`playtesting`):
    observe without helping; record where they hesitate, fail repeatedly or ignore a prompt.
@@ -98,7 +98,7 @@ bot run stands in for the person.
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Plan teaches by doing, one at a time | `python scripts/check_onboarding.py docs/onboarding-plan.csv --json` | exit 0 |
+| Plan teaches by doing, one at a time | `forjia run ux-onboarding/check_onboarding.py docs/onboarding-plan.csv --json` | exit 0 |
 | Prompts show the right glyph | `forjia engine capture` of each prompt with keyboard and with pad | glyph matches the device; no hard-coded key names |
 | First session works | `playtesting` issue log from 3–5 new players | no open severity 3–4 issue in the first 15 minutes |
 | Flows usable | filled `docs/usability-checklist.md` | every item ticked or given a reason |

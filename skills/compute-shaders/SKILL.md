@@ -63,7 +63,7 @@ waits on the person goes to a fresh reviewer agent (autonomy contract in `game-o
    test.
 3. **Lay out the data**: structure of arrays or 16-byte aligned structs (std430 rules; vec3
    occupies 16 bytes), double buffers for state that reads neighbours, one buffer per role.
-4. **Size the dispatch**: `python scripts/dispatch_calc.py --items 100000 --group 64 --api
+4. **Size the dispatch**: `forjia run compute-shaders/dispatch_calc.py --items 100000 --group 64 --api
    webgpu` and again for each target API. Use the group size it passes everywhere; 64 is the
    safe default for 1D work, 8 × 8 for images.
 5. **Write the kernel** (`references/compute-recipes.md`): one invocation per item, an early
@@ -101,7 +101,7 @@ waits on the person goes to a fresh reviewer agent (autonomy contract in `game-o
 
 ## Review gate
 
-- **Dispatch** (always): `python scripts/dispatch_calc.py --items N --group G --api API --json`
+- **Dispatch** (always): `forjia run compute-shaders/dispatch_calc.py --items N --group G --api API --json`
   for every target API. Pass: exit 0 on each.
 - **Reference match** (indie and up): the test that runs the kernel on the reference input and
   compares with the CPU result passes.

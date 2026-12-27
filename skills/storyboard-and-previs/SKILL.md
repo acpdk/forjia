@@ -68,10 +68,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    across cuts, holds for weight. Write the reason in `cut_reason`.
 5. **Time the animatic** with the timing card: list panels in `assets/animatic.csv` with
    durations, dialogue, transition and audio; read dialogue aloud against the durations.
-6. **Check it**: `python scripts/animatic_check.py animatic.csv --shots shot-list.csv
+6. **Check it**: `forjia run storyboard-and-previs/animatic_check.py animatic.csv --shots shot-list.csv
    --target-s 45`. It checks panel length, that dialogue fits, transitions, cut reasons, the total
    length and the link to the shot list.
-7. **Render the animatic**: `python scripts/animatic_check.py animatic.csv --ffconcat
+7. **Render the animatic**: `forjia run storyboard-and-previs/animatic_check.py animatic.csv --ffconcat
    animatic.txt`, then `ffmpeg -f concat -safe 0 -i animatic.txt -i temp_audio.wav -vf fps=24
    -pix_fmt yuv420p -shortest animatic.mp4`. Watch it with sound.
 8. **Review**: a viewer (the person, or a fresh reviewer agent reading panels in order) retells
@@ -104,7 +104,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Animatic check** (indie and up): `python scripts/animatic_check.py animatic.csv --shots
+- **Animatic check** (indie and up): `forjia run storyboard-and-previs/animatic_check.py animatic.csv --shots
   shot-list.csv --target-s N --json`. Pass: exit 0.
 - **Retell test** (indie and up): a viewer who did not write the scene retells it from the
   animatic. Pass: the retelling names the most important beat.

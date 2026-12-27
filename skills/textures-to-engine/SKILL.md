@@ -49,10 +49,10 @@ bot run stands in for the person.
 
 ## Workflow
 
-1. **Validate the source set.** `python skills/texture-painting/scripts/map_set_check.py art/textures/crate --name crate`
+1. **Validate the source set.** `forjia run texture-painting/map_set_check.py art/textures/crate --name crate`
    (complete, same size, power of two, normal map sane).
 2. **Pack for the engine.**
-   `python skills/textures-to-engine/scripts/engine_pack.py art/textures/crate --name crate --engine unreal --out game/Textures/crate`
+   `forjia run textures-to-engine/engine_pack.py art/textures/crate --name crate --engine unreal --out game/Textures/crate`
    Engines: `unreal`, `gltf`, `godot`, `godot-orm`, `unity-urp`, `unity-hdrp`. It writes the
    packed map through `forjia texture pack` (or the standard library when Pillow is missing),
    inverts roughness into smoothness for Unity, fills a missing AO with white and a missing

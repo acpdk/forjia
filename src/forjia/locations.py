@@ -19,7 +19,8 @@ def forjia_home() -> Path:
 
 
 def _is_repo(path: Path) -> bool:
-    return (path / "skills").is_dir() and (path / "src" / "forjia").is_dir()
+    # A three.js game also has src/forjia/, without the package's file.
+    return (path / "skills").is_dir() and (path / "src" / "forjia" / "__init__.py").is_file()
 
 
 def _walk_up(start: Path):

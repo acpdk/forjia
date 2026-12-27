@@ -50,7 +50,7 @@ record it with `"auto": true`, and let a reviewer agent judge the eye-level capt
 1. **Write `docs/terrain.json`** from `assets/terrain.json`: world side length, engine,
    heightmap resolution, height range, bit depth, number of material layers, splat map
    resolution and layers per component.
-2. **Check**: `python scripts/terrain_plan.py docs/terrain.json`. Fix resolution rules,
+2. **Check**: `forjia run terrain-systems/terrain_plan.py docs/terrain.json`. Fix resolution rules,
    terracing and memory first.
 3. **Generate the base**: erosion, rivers and flow maps in the generator; export a 16-bit PNG
    or RAW at the engine's resolution plus masks (flow, slope, wear) for material layers.
@@ -88,7 +88,7 @@ record it with `"auto": true`, and let a reviewer agent judge the eye-level capt
 
 ## Review gate
 
-- **Plan** (always): `python scripts/terrain_plan.py docs/terrain.json --json` exits 0.
+- **Plan** (always): `forjia run terrain-systems/terrain_plan.py docs/terrain.json --json` exits 0.
 - **Captures** (always): eye-level captures from step 8 show no terracing, no stretched cliff
   textures and no obvious tiling; judged by a reviewer agent or the person.
 - **Walkability** (indie and up): a bot walks the main routes; a log shows no fall-through and

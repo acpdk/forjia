@@ -53,7 +53,7 @@ makes them up and never publishes the page.
 
 ## Workflow
 
-1. **Scan.** `python scripts/check_privacy.py scan <project>` lists the signals of data leaving or
+1. **Scan.** `forjia run privacy-policy/check_privacy.py scan <project>` lists the signals of data leaving or
    being read from the device, with the files. The scan reads names in text files: it does not see
    compiled plugins or what an engine module does by itself, and it prints the folders it skipped, so also list every plugin by hand.
 2. **Find out what each one does.** For each signal and plugin read its provider's own privacy
@@ -67,7 +67,7 @@ makes them up and never publishes the page.
 4. **Write the policy** from [the structure](references/policy-content.md) as
    `docs/privacy/policy.md`: facts first, short sentences, no copied legal text. Then the
    launch languages, with the same sections. Check:
-   `python scripts/check_privacy.py check docs/privacy/privacy.json --project <project> --policy
+   `forjia run privacy-policy/check_privacy.py check docs/privacy/privacy.json --project <project> --policy
    docs/privacy/policy.md --translation <file>`.
 5. **The person reads it and confirms that it is true**, then publishes it. Ask the address card
    and follow [publishing the page](references/publish-page.md). Before they publish, say that
@@ -106,7 +106,7 @@ makes them up and never publishes the page.
 
 | Check | Command | Pass |
 |---|---|---|
-| Facts match the project, and the policy matches the facts | `python scripts/check_privacy.py check docs/privacy/privacy.json --project <project> --policy docs/privacy/policy.md` | exit 0 |
+| Facts match the project, and the policy matches the facts | `forjia run privacy-policy/check_privacy.py check docs/privacy/privacy.json --project <project> --policy docs/privacy/policy.md` | exit 0 |
 | Published | the same with `--published` | exit 0, and a capture of the page opened without signing in |
 | Linked in the game | a capture of the menu entry in the release build, opening the page or the text | the page or text shows |
 | Confirmed | the person's yes, noted in the store's log with the date | present |

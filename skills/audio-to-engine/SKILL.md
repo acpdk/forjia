@@ -51,7 +51,7 @@ bot run stands in for the person.
 
 ## Workflow
 
-1. **Plan.** `python skills/audio-to-engine/scripts/audio_import_plan.py audio/ --engine godot --json > .forjia/audio-plan.json`.
+1. **Plan.** `forjia run audio-to-engine/audio_import_plan.py audio/ --engine godot --json > .forjia/audio-plan.json`.
    Fix every problem first (stereo 3D files → mono, wrong rate, 24-bit for Unreal, MP3 loops),
    usually by rerunning `sfx_batch.py` or `ffmpeg -ac 1`, then plan again until exit 0.
 2. **Import.** `forjia engine asset.import --file audio/sfx/... --dest <engine audio folder>`
@@ -80,7 +80,7 @@ bot run stands in for the person.
 8. **Prove it is heard.** Keep `docs/audio-map.json` ([example](assets/audio-map.json)): every
    game state (title, each level, ending, and each state `docs/completion.json` names) with its music
    or a reasoned silence, every event with its `sound` and, when it varies, its other takes in
-   `variations`. `python skills/audio-to-engine/scripts/check_audio_map.py plan docs/audio-map.json
+   `variations`. `forjia run audio-to-engine/check_audio_map.py plan docs/audio-map.json
    --bible docs/style-bible.md --levels docs/levels/progression.json`, then `files`, then `play`
    on bot logs whose harness writes `state` and `audio` events (format in the script's help):
    every state visited starts its cue within 3 s and never goes quiet for long, and every

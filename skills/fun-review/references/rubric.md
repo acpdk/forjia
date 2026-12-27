@@ -16,7 +16,7 @@ Contents: how to score · the scale · anchors per dimension · lessons to cite 
 - Read `failed_rules` first. A dimension whose play rule failed scores at most 2 until the rule
   passes, because a measure found a fault anyone can confirm.
 - Put the catalogue ids of the lessons behind each score in `lessons`
-  (`python <skills>/design-lessons/scripts/lessons.py find --area AREA`).
+  (`forjia run design-lessons/lessons.py find --area AREA`).
 
 ## The scale
 

@@ -83,10 +83,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    palette. Text printed with an ink that a gameplay or accent colour already uses (a palette of
    few inks) declares it: `"shares": "<name of that colour>"`; the check then does not ask the two
    to differ, and a player tells the text apart by its place and shape.
-8. **Check it**: `python scripts/palette_check.py palette.json`. It checks value range, value gap
+8. **Check it**: `forjia run color-theory/palette_check.py palette.json`. It checks value range, value gap
    from backgrounds, hue difference between key colours, and the same under simulated
    protanopia, deuteranopia and tritanopia. Fix failures by moving value first, then hue.
-9. **Check a capture** once the scene exists: `python scripts/palette_check.py palette.json
+9. **Check a capture** once the scene exists: `forjia run color-theory/palette_check.py palette.json
    --capture view.png --accent-share 10`. The accent should cover little of the frame; the
    dominant colours should match the script.
 10. **Hand off**: lighting uses the temperatures (`lighting-and-mood`), the grade keeps the
@@ -118,11 +118,11 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Palette check** (always): `python scripts/palette_check.py palette.json --json`. Pass: exit 0.
-- **Capture check** (indie and up, every key view): `python scripts/palette_check.py palette.json
+- **Palette check** (always): `forjia run color-theory/palette_check.py palette.json --json`. Pass: exit 0.
+- **Capture check** (indie and up, every key view): `forjia run color-theory/palette_check.py palette.json
   --capture view.png --accent-share 10`. Pass: exit 0 and the dominant colours belong to the
   area's palette in the colour script.
-- **Grayscale read** (indie and up): `python ../lighting-and-mood/scripts/value_report.py
+- **Grayscale read** (indie and up): `forjia run lighting-and-mood/value_report.py
   view.png --out view-gray.png`; a fresh reviewer agent or the person finds the player, the goal
   and the threats in the gray image.
 

@@ -60,7 +60,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    resource node; income per minute targets per phase; upkeep or caps to slow snowballing.
 3. **Roster** in `docs/units.json` from `assets/units.json`: cost, health, damage per second,
    range, speed and multipliers by tag (armoured, air, light).
-4. **Check counters**: `python scripts/counter_check.py docs/units.json`. Every unit needs a
+4. **Check counters**: `forjia run strategy-rts/counter_check.py docs/units.json`. Every unit needs a
    counter; no unit may win against all others for its cost.
 5. **Tech tree**: tiers gated by buildings and time; each tier adds options, not just bigger
    numbers; know the fastest rush and the fastest tech timing.
@@ -97,7 +97,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Roster** (always): `python scripts/counter_check.py docs/units.json --json` exits 0.
+- **Roster** (always): `forjia run strategy-rts/counter_check.py docs/units.json --json` exits 0.
 - **AI matches** (indie and up): 50 AI versus AI matches per faction pair; a log of win rates
   stays between 40 and 60 % for mirror-skill AIs.
 - **Controls** (always): a scripted test selects, groups and orders 100 units; all respond

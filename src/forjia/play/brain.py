@@ -471,6 +471,8 @@ class Bot:
         if reply.get("captured"):
             self.captures.append(str(path))
             self.log("capture", name=name, file=str(path))
+            if reply.get("ui"):
+                path.with_suffix(".ui.json").write_text(json.dumps(reply["ui"]), encoding="utf-8")
 
     def explore(self, talk: list[str], skip: list[str], reach: float) -> None:
         visited: set[str] = set()

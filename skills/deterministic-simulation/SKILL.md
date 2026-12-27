@@ -61,13 +61,13 @@ runners instead of asking a person.
    order.
 5. **Randomness**: one seeded generator per system with its state in the saved state; never
    the engine's global random, never time-based seeds.
-6. **Scan for hazards**: `python scripts/desync_check.py --scan src/` lists calls that read
+6. **Scan for hazards**: `forjia run deterministic-simulation/desync_check.py --scan src/` lists calls that read
    time, global random, frame delta or unordered iteration. Fix or move each outside the core.
 7. **Checksum each tick**: hash the core state (positions, health, RNG state, counters) into a
    64-bit value; write `tick,checksum[,system]` per tick in test builds. Per-system checksums
    point at the culprit.
 8. **Compare runs**: replay the same input log twice (and on two machines when cross-platform
-   is required), then `python scripts/desync_check.py run-a.csv run-b.csv`. The first
+   is required), then `forjia run deterministic-simulation/desync_check.py run-a.csv run-b.csv`. The first
    diverging tick and system tell where to dump full state.
 9. **Keep it**: run the replay comparison in CI on every change to the core.
 
@@ -93,11 +93,11 @@ runners instead of asking a person.
 
 ## Review gate
 
-- **Hazard scan** (always): `python scripts/desync_check.py --scan src/ --json` lists no hazard
+- **Hazard scan** (always): `forjia run deterministic-simulation/desync_check.py --scan src/ --json` lists no hazard
   inside the core folders (hazards in presentation code are expected; name them in
   `docs/determinism.md`).
 - **Replay** (always): two runs of a recorded input log of at least 5 minutes;
-  `python scripts/desync_check.py a.csv b.csv --json` exits 0.
+  `forjia run deterministic-simulation/desync_check.py a.csv b.csv --json` exits 0.
 - **Cross-platform** (when chosen): the same comparison between logs from two platforms
   exits 0.
 

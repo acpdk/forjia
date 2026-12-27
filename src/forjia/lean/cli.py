@@ -64,7 +64,7 @@ def _tokens_report(a):
 
     if a.allowance is not None and a.allowance <= 0:
         raise BadInput("--allowance must be a positive number of tokens.")
-    return report(a.budget, a.allowance, a.full)
+    return report(a.budget, a.allowance, a.full, a.dry_run)
 
 
 def register(sub) -> None:
@@ -133,7 +133,7 @@ def register(sub) -> None:
     parser.add_argument("--estimate-from", nargs="+", metavar="FILE",
                         help="estimate input tokens from these files when the host reports none")
     parser = leaf(tokens, "report", "Spent tokens by phase, task and role against the budget.",
-                  _tokens_report)
+                  _tokens_report, dry_run=True)
     parser.add_argument("--budget", choices=["max", "balanced", "min"],
                         help="default: the brief's budget")
     parser.add_argument("--allowance", type=int, help="weighted tokens allowed per task")

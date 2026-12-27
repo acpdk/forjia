@@ -14,7 +14,7 @@ import task_gate
 from plan_schedule import InputError, sibling_script
 
 READER = "reader"
-SCRIPT = "<skills>/narrative-review/scripts/narrative_review.py"
+SCRIPT = "narrative-review/narrative_review.py"
 ENOUGH = 3  # readings after which an open scene goes back to its plain draft (common practice)
 
 
@@ -130,7 +130,7 @@ def judging_first(task: dict, blind: bool) -> list[str]:
     return ["## First: what a player understands", "",
             f"This task writes what characters say. {when} the report, the story, the bible or the "
             "line tables, with the skill `narrative-review` (steps 4 to 6):", "",
-            f"1. Run `python {SCRIPT} prepare {tables_of(task)} --out {review}` and read "
+            f"1. Run `forjia run {SCRIPT} prepare {tables_of(task)} --out {review}` and read "
             f"`{beside}`: what each line means beside what a reader who saw only the game "
             "understood.",
             "2. Write every line understood in another way than meant, sign the comparison, and "

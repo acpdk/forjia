@@ -67,6 +67,10 @@ def main(argv: list[str] | None = None) -> int:
     if any(tuple(argv[:len(p)]) == p for p in PASSTHROUGH) and "--" in argv:
         cut = argv.index("--")
         argv, tail = argv[:cut], argv[cut + 1:]
+    if argv[:1] == ["run"] and len(argv) > 1 and not argv[1].startswith("-"):
+        args = build_parser().parse_args(argv[:2])
+        args.args = argv[2:]  # the script's own options, whatever they are
+        return args.handler(args)
     args = build_parser().parse_args(argv)
     if tail is not None:
         args.command = tail

@@ -36,6 +36,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchChromium } from './chromium.mjs';
 import { pointer, pressBack } from './web_pointer.mjs';
+import { measureUi } from './web_ui.mjs';
 
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
@@ -279,9 +280,11 @@ for (;;) {
     clock += command.frame_dt;
   } else if (touched.played < frames) await advance(frames - touched.played);
   let captured = null;
+  let ui = null;
   if (command.capture) {
     await page.screenshot({ path: command.capture });
     captured = command.capture;
+    ui = await measureUi(page);
   }
   const report = await page.evaluate(() => ({
     state: window.forjia_bot.state?.() ?? {},
@@ -295,5 +298,5 @@ for (;;) {
   }
   if (touched.why) report.untouched = { control: touching, why: touched.why };
   if (stays) report.untouched = { control: BACK, why: stays };
-  send({ tick: command.tick, t: clock, ...report, captured, drawn });
+  send({ tick: command.tick, t: clock, ...report, captured, ui, drawn });
 }

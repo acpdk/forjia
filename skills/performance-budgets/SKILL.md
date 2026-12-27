@@ -37,8 +37,8 @@ streaming (`loading-and-streaming`); asset optimisation in the tools
 - The reference hardware for each target (the weakest machine the game promises to run on).
 - `.forjia/decisions.json`: choices already taken. Ask the cards in Decision points that are not
   recorded there. Decide every other number yourself.
-- The style family's profile for this stage: `docs/art-direction.md`, or `python
-  <skills>/art-style-profiles/scripts/style_profile.py show STYLE_FAMILY --device DEVICE` before it
+- The style family's profile for this stage: `docs/art-direction.md`, or `forjia run
+  art-style-profiles/style_profile.py show STYLE_FAMILY --device DEVICE` before it
   exists (`art-style-profiles`). Follow its rules and budgets; record any change with its reason.
 
 ## Decision points
@@ -69,7 +69,7 @@ bot run stands in for the person.
    heaviest scene, a fixed path, a fixed seed, 60–120 seconds, the same camera every time.
 6. **Measure**: on a release-like build on the reference hardware, record frame times for the
    route ten times or more, one file per run. See [measuring](references/measuring.md).
-7. **Judge**: `python scripts/frame_stats.py runs/*.csv` (budget from `game.yaml`) or
+7. **Judge**: `forjia run performance-budgets/frame_stats.py runs/*.csv` (budget from `game.yaml`) or
    `--target-fps 60`. Pass: median frame time and median worst 1 % within budget over ≥ 10 runs.
 8. **Check content**: `forjia budget` (triangles, texture memory, build size against `game.yaml`)
    and `forjia asset check PATH --budget KEY` for each new asset.
@@ -104,7 +104,7 @@ bot run stands in for the person.
 | Check | Artifact | Pass |
 |---|---|---|
 | Budgets recorded | `forjia project validate` on `game.yaml` with a `budgets:` block | exit 0, frame and content budgets present |
-| Frame time | `python scripts/frame_stats.py runs/*.csv --json` | exit 0: ≥ 10 runs, median mean and median worst 1 % within budget |
+| Frame time | `forjia run performance-budgets/frame_stats.py runs/*.csv --json` | exit 0: ≥ 10 runs, median mean and median worst 1 % within budget |
 | Content | `forjia budget --build BUILD` | `data.problems` empty |
 | New assets | `forjia asset check PATH --budget KEY` | exit 0 |
 

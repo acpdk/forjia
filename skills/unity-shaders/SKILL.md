@@ -66,7 +66,7 @@ send any look review to a fresh reviewer agent (autonomy contract in `game-orche
 4. **Keywords**: `shader_feature_local` for material toggles (stripped when no material
    uses them), `multi_compile` only for keywords set at runtime (main light shadows,
    additional lights, fog). Each keyword doubles the variants it touches.
-5. **Check batching**: `python scripts/srp_batcher_check.py Assets/` and the Inspector line
+5. **Check batching**: `forjia run unity-shaders/srp_batcher_check.py Assets/` and the Inspector line
    "SRP Batcher: compatible" on each shader asset.
 6. **Full-screen passes**: the Full Screen Pass Renderer Feature with a Fullscreen Shader
    Graph; custom features in Unity 6 record their passes with the render graph API.
@@ -99,7 +99,7 @@ send any look review to a fresh reviewer agent (autonomy contract in `game-orche
 
 ## Review gate
 
-- **Batching** (always): `python scripts/srp_batcher_check.py Assets/ --json`. Pass: exit 0.
+- **Batching** (always): `forjia run unity-shaders/srp_batcher_check.py Assets/ --json`. Pass: exit 0.
 - **Compile** (always): a player build for each target with no shader errors in the build log.
 - **Captures** (always): each material on each target platform matches the editor.
 - **Variants** (indie and up): the build log's shader variant count for the project's shaders,

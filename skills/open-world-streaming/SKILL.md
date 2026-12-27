@@ -52,7 +52,7 @@ record it with `"auto": true`, and run the max-speed route of step 9 as a bot.
 
 1. **Measure a test cell** on the slowest device: load time from storage to ready, resident
    memory. Write `docs/streaming.json` from `assets/streaming.json`.
-2. **Check**: `python scripts/stream_plan.py docs/streaming.json`. It fails when the player can
+2. **Check**: `forjia run open-world-streaming/stream_plan.py docs/streaming.json`. It fails when the player can
    reach unloaded cells at top speed, when resident cells exceed memory, or when precision is
    too low at the world's edge.
 3. **Grid**: Unreal World Partition runtime grids (cell size, loading range per grid; a
@@ -94,7 +94,7 @@ record it with `"auto": true`, and run the max-speed route of step 9 as a bot.
 
 ## Review gate
 
-- **Plan** (always): `python scripts/stream_plan.py docs/streaming.json --json` exits 0.
+- **Plan** (always): `forjia run open-world-streaming/stream_plan.py docs/streaming.json --json` exits 0.
 - **Max-speed run** (indie and up): the step 9 load log shows every cell ready before it is
   within view distance, and memory stays under the budget for the whole route.
 - **Persistence** (indie and up): a test drops an item, leaves until the cell unloads, returns;

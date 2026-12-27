@@ -25,7 +25,7 @@ the editor plugins listed in `env/tools.yaml`.
 
 ## After enabling
 
-- Run `python scripts/check_mcp_config.py` on every agent config file that changed.
+- Run `forjia run tool-setup/check_mcp_config.py` on every agent config file that changed.
 - Make one harmless call (list scene objects) and confirm the result matches what is open.
 - Upgrades: one server per commit, with the new version's changelog read first.
 

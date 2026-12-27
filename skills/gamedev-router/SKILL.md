@@ -90,9 +90,8 @@ bot run stands in for the person.
 4. **Fun gate before production.** While `game.yaml` has `milestone: concept` or `prototype`,
    content production (levels beyond a test level, final art, music, voice, story volume, more
    features) waits until the core loop is proven fun. From the project root run
-   `python <skills>/find-the-fun/scripts/check_fun_gate.py .forjia/fun-gate.json --require-passed`,
-   where `<skills>` is the folder that holds this skill's folder (`find-the-fun` is installed
-   next to `gamedev-router`). Exit 0: go on. Exit 1 or 2 (failed or no file): route to
+   `forjia run find-the-fun/check_fun_gate.py .forjia/fun-gate.json --require-passed`
+   (`forjia run SKILL/SCRIPT.py` runs a script of any skill). Exit 0: go on. Exit 1 or 2 (failed or no file): route to
    `find-the-fun` (and `mechanics-design` when the rules are not written yet), say why in one
    sentence, and build only prototypes and greyboxes. Skip the gate when:
    - scope is `jam` and `.forjia/decisions.json` records "build straight away" on the jam card

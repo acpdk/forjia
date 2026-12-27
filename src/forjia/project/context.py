@@ -42,7 +42,7 @@ def _task_skills(plan: dict | None, task: str) -> set[str]:
             skills = row.get("skills")
             return {str(s) for s in skills} if isinstance(skills, list) else set()
     raise BadInput(f"No task '{task}' in {PLAN}.",
-                   next="python <skills>/game-orchestrator/scripts/orchestrate.py status "
+                   next="forjia run game-orchestrator/orchestrate.py status "
                         ".forjia/plan.json")
 
 

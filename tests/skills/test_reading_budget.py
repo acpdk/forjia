@@ -10,8 +10,8 @@ from test_plan_fits_together import EVALS, TEMPLATE, orchestrate, tasks_of
 
 SKILLS = ROOT / "skills"
 # Words of SKILL.md. Raise a limit only with the reason in the commit message.
-MAX_TASK = 27000
-MAX_MEDIAN = 9000
+MAX_TASK = 27100
+MAX_MEDIAN = 9050
 OWNERS = {"game-soul": ("references/bible-and-review.md", ("soul-bible", "soul-review")),
           "platform-profile": ("references/plan-and-review.md",
                                ("platform-plan", "platform-review"))}

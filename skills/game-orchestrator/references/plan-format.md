@@ -80,8 +80,8 @@ todo ──► doing ──► review ──► done
 
 - **Task gate.** `review` needs `.forjia/reports/<id>.json` to be true (its files exist and lie
   under `owns`, every `accept` line the plan cannot run has an artifact) and every `accept`
-  command to pass. The plan runs a command only when the line gives it whole: `python
-  <skills>/<skill>/scripts/<script>.py <arguments> exits 0`, or `forjia project validate`, `play
+  command to pass. The plan runs a command only when the line gives it whole: `forjia
+  run <skill>/<script>.py <arguments> exits 0`, or `forjia project validate`, `play
   check` or `review visual-verdict`. Write the checks of an added task that way. `done` needs
   `accept` from every judge in this round (`verdict`) and the same commands to pass, with the
   ones that read a judge's scores. A check whose tool is missing on this computer is a warning.

@@ -79,7 +79,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    loopback. A game that ends sooner is captured once from its title to its ending.
 8. **Measure**: `forjia audio report capture.wav > report.json`, then
    `forjia review loudness capture.wav --platform console|mobile|pc` and
-   `python scripts/check_mix.py report.json --platform console`.
+   `forjia run audio-mix/check_mix.py report.json --platform console`.
 9. **Adjust the mix, not the master**: move bus gains until integrated loudness lands in range,
    rather than squashing the master with a limiter; re-capture and re-measure.
 10. Record the final values in the mix sheet and hand engine changes to `audio-design`.
@@ -115,7 +115,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
   --platform console|mobile|pc`. Pass: `"ok": true`; integrated loudness within ±2 LU of the
   target and true peak at or below -1 dBTP.
 - **Range and length** (indie and up): `forjia audio report CAPTURE.wav > report.json` then
-  `python scripts/check_mix.py report.json --platform console [--minutes N] [--whole-game] [--json]`. Pass:
+  `forjia run audio-mix/check_mix.py report.json --platform console [--minutes N] [--whole-game] [--json]`. Pass:
   exit 0; also loudness range ≤ 20 LU and a capture of at least 30 minutes, or `--whole-game` when the
   capture is a complete run of a shorter game. `--minutes` is the length of a capture that is not
   a WAV (`data.seconds` of the bot run, divided by 60).

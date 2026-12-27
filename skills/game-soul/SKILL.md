@@ -76,7 +76,7 @@ For a task that builds to a finished bible:
 
 | Check | Command | Pass |
 |---|---|---|
-| No clichés in text | `python scripts/check_soul.py text --bible docs/style-bible.md <text files you changed>` | exit 0, `data.hits` empty; a missing path is exit 2 |
+| No clichés in text | `forjia run game-soul/check_soul.py text --bible docs/style-bible.md <text files you changed>` | exit 0, `data.hits` empty; a missing path is exit 2 |
 | Guardian | the `game-guardian` verdict JSON for the task | `accept` |
 
 The gates of the bible and of the whole game are in the reference.

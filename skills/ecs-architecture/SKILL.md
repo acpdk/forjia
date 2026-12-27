@@ -55,7 +55,7 @@ record it with `"auto": true`, and let a reviewer agent check the benchmark of s
    `RenderingServer`) driven from packed arrays or a GDExtension with flecs or EnTT.
 3. **Write `docs/ecs.json`** from `assets/ecs.json`: components with fields and types, systems
    with phase, reads, writes and explicit `after` orderings.
-4. **Check**: `python scripts/ecs_layout_check.py docs/ecs.json`. Fix write conflicts in the
+4. **Check**: `forjia run ecs-architecture/ecs_layout_check.py docs/ecs.json`. Fix write conflicts in the
    same phase and split components over 64 bytes into hot and cold parts.
 5. **Components**: plain data, no methods with side effects; tags as empty components; split
    by access (position and velocity together, display name elsewhere).
@@ -89,7 +89,7 @@ record it with `"auto": true`, and let a reviewer agent check the benchmark of s
 
 ## Review gate
 
-- **Table** (always): `python scripts/ecs_layout_check.py docs/ecs.json --json` exits 0.
+- **Table** (always): `forjia run ecs-architecture/ecs_layout_check.py docs/ecs.json --json` exits 0.
 - **Benchmark** (always): before and after timings at the worst-case count in
   `docs/performance.md`; ECS kept only if faster or required for scale.
 - **Order** (indie and up): a test runs two frames with systems in parallel and single-threaded

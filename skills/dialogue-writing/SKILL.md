@@ -111,8 +111,8 @@ Keep this order. Style on an unfinished draft hides that the draft makes no sens
 11. **Fill and check the table** (`assets/line-table.csv`; ids `scene.part.number`, in order of play,
     `kind` `line`, `choice` or `bark`, `speaker` a character's id and always `player` for the
     protagonist, `name` the name on screen when it is not the id, `after` only for a line heard when one
-    choice was picked: that choice, of this scene or an earlier one): `python scripts/check_lines.py lines.csv`.
-12. **Cold read.** `python <skills>/narrative-review/scripts/narrative_review.py export dialogue/
+    choice was picked: that choice, of this scene or an earlier one): `forjia run dialogue-writing/check_lines.py lines.csv`.
+12. **Cold read.** `forjia run narrative-review/narrative_review.py export dialogue/
     --writer <you>`, then a fresh agent that gets only that page says what it understood and what nobody
     would say aloud (`narrative-review`, steps 1 to 3). You never answer for it, and you rewrite what it
     sends back. Then its judge scores the table.
@@ -145,7 +145,7 @@ Keep this order. Style on an unfinished draft hides that the draft makes no sens
 
 ## Review gate
 
-- **Line table** (always): `python scripts/check_lines.py lines.csv [--width 40] [--max-wpm 180]
+- **Line table** (always): `forjia run dialogue-writing/check_lines.py lines.csv [--width 40] [--max-wpm 180]
   [--json]` exits 0: stable ids, subtitle fit, reading speed, named placeholders, bark variants.
 - **Understood** (always): `narrative_review.py read .forjia/narrative/cold-read.md` exits 0: a reader
   who saw only the lines understood each one, corrected none and would say nearly all of them aloud.

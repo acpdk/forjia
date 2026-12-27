@@ -82,13 +82,13 @@ unless the person says so. The cards settle the rest.
    first. See [cutting](references/cutting.md).
 6. **Run the milestone.** Work proceeds through `gamedev-method`. Keep `docs/status.md` current.
 7. **Review at the end.** Check each exit criterion with its artifact; run
-   `python <skills>/gamedev-method/scripts/check_debt.py docs/debt.md --closing CURRENT`;
+   `forjia run gamedev-method/check_debt.py docs/debt.md --closing CURRENT`;
    play the build (or ask the person to) with a concrete task; from vertical slice on, run
    `playtesting` with people outside the project. In a one-shot run the review is a checkpoint,
    not a pause: `game-orchestrator` moves the milestone when every task of the phase is done
    and reviewed, bot playtests replace people, and the run continues.
 8. **Move on.** Only when the review passes (if a criterion fails, ask the failed-review card):
-   `python scripts/set_milestone.py --to NEXT --dry-run`, then without `--dry-run`, then
+   `forjia run scope-and-milestones/set_milestone.py --to NEXT --dry-run`, then without `--dry-run`, then
    `forjia project validate`. Write the next milestone's exit criteria before starting it.
 9. **Late or over scope?** Ask the behind-schedule card: cutting by pillar (step 5) first, with
    the features it would cut named, before moving dates.
@@ -121,9 +121,9 @@ unless the person says so. The cards settle the rest.
 | Check | Command | Pass |
 |---|---|---|
 | Plan exists | `docs/milestones.md` | every milestone up to the current one has criteria with an artifact each |
-| Debt allows closing | `python <skills>/gamedev-method/scripts/check_debt.py docs/debt.md --closing CURRENT` | exit 0 |
+| Debt allows closing | `forjia run gamedev-method/check_debt.py docs/debt.md --closing CURRENT` | exit 0 |
 | Criteria met | each criterion's artifact (build, capture, test run, playtest notes) | present and passing |
-| Milestone moved | `python scripts/set_milestone.py --to NEXT` then `forjia project validate` | both exit 0 |
+| Milestone moved | `forjia run scope-and-milestones/set_milestone.py --to NEXT` then `forjia project validate` | both exit 0 |
 
 ## Gotchas
 

@@ -59,7 +59,7 @@ fix task (autonomy contract in `game-orchestrator`).
    confirm, `app.quit_requested` (in a bot run the game sets it and waits instead of closing).
    Put the hooks node in an autoload or the main scene, so it answers on every screen, not only
    inside a level.
-2. **Plan.** `python scripts/qa_cases.py plan --mechanics docs/mechanics.json --menus
+2. **Plan.** `forjia run feature-qa/qa_cases.py plan --mechanics docs/mechanics.json --menus
    docs/menu-flow.json --out docs/qa/test-plan.json`. Rerunning it keeps each case's `route` and
    `notes`, adds new cases and drops cases whose source is gone. Add a case the sources cannot
    produce (a bug found by hand, a genre rule) with `"kind": "extra"`; it survives regeneration.
@@ -73,7 +73,7 @@ fix task (autonomy contract in `game-orchestrator`).
    state, press the controls, then check the state again: read the case's `check` and turn each
    number and screen in it into an `expect` or `wait`; a case with a `state` first plays until the
    game is in it (no step sets state) and expects it. `forjia play validate docs/qa/cases/*.json`,
-   then `python scripts/qa_cases.py check docs/qa/test-plan.json --routes-only`: it refuses a
+   then `forjia run feature-qa/qa_cases.py check docs/qa/test-plan.json --routes-only`: it refuses a
    route that checks nothing before or after its input, or whose input changes nothing it checks.
 4. **Play every case once.** In a first, playable delivery (`delivery: playable` in
    `.forjia/plan.json`) the cases `limit.*`, `combo.*` and `flow.rapid-input` may wait for the
@@ -85,7 +85,7 @@ fix task (autonomy contract in `game-orchestrator`).
    with that profile's controls; `forjia play cases --profile mobile --out <folder>` writes the menu
    ones). A browser game plays on its first profile; each copy names its own
    (`"profile": "mobile"`) and presses `touch:<target id>` controls on a phone.
-5. **Check.** `python scripts/qa_cases.py check docs/qa/test-plan.json --runs
+5. **Check.** `forjia run feature-qa/qa_cases.py check docs/qa/test-plan.json --runs
    .forjia/bot-runs/<task id> --report docs/qa/coverage.md`. A case passes only with a winning
    run of its current route, without cheats or engine errors.
 6. **File and fix.** Each failing case is an issue in `docs/qa/issues.md`: case id, the failed
@@ -97,7 +97,7 @@ fix task (autonomy contract in `game-orchestrator`).
    not passed. Replay too the cases of the mechanic or screen you changed, never the whole plan. After two
    fixes that did not work, make the feature simpler, or remove it with its design entry when it
    is not a core mechanic.
-7. **Keep the plan current.** `python scripts/qa_cases.py plan ... --check` exits 1 when the
+7. **Keep the plan current.** `forjia run feature-qa/qa_cases.py plan ... --check` exits 1 when the
    design files gained or lost a mechanic, screen or item since the plan was written.
 8. **Nothing else counts as QA.** The game is QA-approved only by this plan and its runs:
    release-checklist's `delivery_gate.py` rereads `docs/qa/coverage.md`, reruns `check` on
@@ -129,11 +129,11 @@ fix task (autonomy contract in `game-orchestrator`).
 
 | Check | Command | Pass |
 |---|---|---|
-| Plan matches the design | `python scripts/qa_cases.py plan --mechanics docs/mechanics.json --menus docs/menu-flow.json --out docs/qa/test-plan.json --check` | exit 0 |
+| Plan matches the design | `forjia run feature-qa/qa_cases.py plan --mechanics docs/mechanics.json --menus docs/menu-flow.json --out docs/qa/test-plan.json --check` | exit 0 |
 | Routes test something | `forjia play validate docs/qa/cases/*.json` and `qa_cases.py check docs/qa/test-plan.json --routes-only` | exit 0 |
-| Every case proven | `python scripts/qa_cases.py check docs/qa/test-plan.json --runs .forjia/bot-runs/<task id> --report docs/qa/coverage.md` (`--delivery playable` in a first delivery) | exit 0: every case `pass`, or `later` in a first delivery, a flow case `n/a` only with its reason |
+| Every case proven | `forjia run feature-qa/qa_cases.py check docs/qa/test-plan.json --runs .forjia/bot-runs/<task id> --report docs/qa/coverage.md` (`--delivery playable` in a first delivery) | exit 0: every case `pass`, or `later` in a first delivery, a flow case `n/a` only with its reason |
 | Issues closed | `docs/qa/issues.md` | every issue names the run that passes after its fix |
-| Delivery | `python <skills>/release-checklist/scripts/delivery_gate.py --root .` | exit 0: the gate reruns this check and reads `coverage.md` |
+| Delivery | `forjia run release-checklist/delivery_gate.py --root .` | exit 0: the gate reruns this check and reads `coverage.md` |
 
 ## Gotchas
 

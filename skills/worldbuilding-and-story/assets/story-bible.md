@@ -1,7 +1,7 @@
 # Story bible: TODO game name
 
 <!-- Fill every section your scope needs (see the skill's Depth by scope table). Hints live in
-HTML comments and may stay. Check with: python scripts/check_bible.py story-bible.md -->
+HTML comments and may stay. Check with: forjia run worldbuilding-and-story/check_bible.py story-bible.md -->
 
 ## Premise
 

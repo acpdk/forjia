@@ -55,10 +55,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 1. **Pick the source per sound**: ask the sound-character, pickups and source cards. The sound
    world and the order of sources come from `audio_route.py` (`audio-sourcing`), recorded in
    `docs/audio-direction.md`; details in [sources and tools](references/sources-and-tools.md):
-   - chip: `python skills/audio-sfx/scripts/sfx_synth.py PRESET --out audio/source/<category>`,
+   - chip: `forjia run audio-sfx/sfx_synth.py PRESET --out audio/source/<category>`,
      then shape the sound to the game: save a printed `spec`, change it, build it with `--spec`;
-   - retro, designed, and anything a recording does not give: the sound kit. `python
-     skills/audio-sfx/scripts/sfx_kit.py list`, copy the recipe of the nearest physical event with `recipe NAME --out
+   - retro, designed, and anything a recording does not give: the sound kit. `forjia run
+     audio-sfx/sfx_kit.py list`, copy the recipe of the nearest physical event with `recipe NAME --out
      art-source/audio/sfx/<thing>.json`, change its layers to the game's own sound with [the kit
      spec](references/sfx-kit-spec.md), then `build <spec> --out audio/source/<category>
      --finish <finish> --variations 4`. Every area also gets its ambience loop from here;
@@ -72,7 +72,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    licence in the asset plan.
 2. **Collect raw files** in `audio/source/<category>/` (never edited in place).
 3. **Process in batch** (variation count from its card).
-   `python skills/audio-sfx/scripts/sfx_batch.py audio/source/footsteps/*.wav --out audio/sfx/footsteps --variations 4 --format wav`
+   `forjia run audio-sfx/sfx_batch.py audio/source/footsteps/*.wav --out audio/sfx/footsteps --variations 4 --format wav`
    trims silence, peak-normalises to −1 dBFS, writes `<stem>_01..04` with ±150 cent pitch and
    up to −2 dB volume changes (seeded). Kit sounds are already trimmed, normalised and varied: skip this step for them.
    For longer sounds (ambiences over ~3 s) use
@@ -82,7 +82,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 4. **Fine edits** when a sound needs more than batch processing (fade, EQ, noise reduction,
    layering): sox or ffmpeg recipes in the reference.
 5. **Loops** (engines, wind, hum): cut at zero crossings, crossfade the seam, check with
-   `python skills/music-production/scripts/loop_check.py FILE.wav` (seam jump), keep the
+   `forjia run music-production/loop_check.py FILE.wav` (seam jump), keep the
    loop length a whole number of cycles.
 6. **Name and place** per [naming](assets/naming.md): `sfx_<category>_<thing>_<action>_<nn>.wav`.
 7. **Measure.** `forjia asset check audio/sfx --strict` (rate, channels, peak, duration) and

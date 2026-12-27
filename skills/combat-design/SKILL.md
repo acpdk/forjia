@@ -71,7 +71,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    roles so the player must prioritise, cap simultaneous attackers as the crowd card chose, and
    order encounters on a rising, sawtooth intensity curve. See [kill times and
    encounters](references/ttk-and-encounters.md).
-6. **Check the tables**: `python scripts/check_combat.py --combatants data/combat/combatants.csv
+6. **Check the tables**: `forjia run combat-design/check_combat.py --combatants data/combat/combatants.csv
    --attacks data/combat/attacks.csv --encounters data/combat/encounter-table.csv`.
 7. **Load the tables in the engine** (the engine skill: Godot resources/CSV import, Unity
    ScriptableObjects, Unreal data tables) so designers tune data, not code.
@@ -109,7 +109,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Tables consistent and fair | `python scripts/check_combat.py ... --json` | exit 0: every enemy telegraph above the floor and the player's windup, heavy attacks multi-channel, kill hits in target ranges |
+| Tables consistent and fair | `forjia run combat-design/check_combat.py ... --json` | exit 0: every enemy telegraph above the floor and the player's windup, heavy attacks multi-channel, kill hits in target ranges |
 | Telegraphs visible | `forjia engine capture` at the start, middle and end of each heavy windup | the pose or VFX differs clearly from idle in all three |
 | Deaths explainable | `playtesting` issue log for the combat slice | no open severity 3–4 issue of type "didn't see it coming" |
 

@@ -180,14 +180,16 @@ def test_an_old_report_never_passes_a_new_round(game):
 
 
 def test_a_command_with_missing_parts_is_left_to_the_worker():
-    ready = "python <skills>/a/scripts/b.py plan docs/x.json --roles p,q exits 0: every row"
-    assert gate.commands(ready) == [["<skills>/a/scripts/b.py", "plan", "docs/x.json", "--roles",
-                                     "p,q"]]
-    for line in ("python <skills>/a/scripts/b.py exits 0 on each file of docs/x/",
-                 "python <skills>/a/scripts/b.py docs/<platform>.json exits 0",
-                 "python <skills>/a/scripts/b.py play on the last run's logs exits 0",
-                 "python <skills>/a/scripts/b.py x exits 0 with --lines y",
-                 "python <skills>/a/scripts/b.py x exits 0, when anything is shot",
+    ready = "forjia run a/b.py plan docs/x.json --roles p,q exits 0: every row"
+    assert gate.commands(ready) == [["a/b.py", "plan", "docs/x.json", "--roles", "p,q"]]
+    # as a plan of an older ForjIA wrote it
+    older = ready.replace("forjia run a/b.py", "python <skills>/a/scripts/b.py")
+    assert gate.commands(older) == gate.commands(ready)
+    for line in ("forjia run a/b.py exits 0 on each file of docs/x/",
+                 "forjia run a/b.py docs/<platform>.json exits 0",
+                 "forjia run a/b.py play on the last run's logs exits 0",
+                 "forjia run a/b.py x exits 0 with --lines y",
+                 "forjia run a/b.py x exits 0, when anything is shot",
                  "python ../b.py exits 0", "forjia play run r.json exits 0", "rm -rf / exits 0"):
         assert gate.commands(line) == [], line
     assert gate.manual({"accept": [ready, ready + "", "a capture",
@@ -208,7 +210,8 @@ def test_every_command_the_plan_runs_exists(brief):
     assert len(found) > 30
     for command in found:
         if command[0] != "forjia":
-            script = gate.SKILLS / command[0].removeprefix("<skills>/")
+            skill, name = command[0].split("/")
+            script = gate.SKILLS / skill / "scripts" / name
             assert script.is_file(), command
             assert not any(c in " ".join(command[1:]) for c in "<>{}"), command
 

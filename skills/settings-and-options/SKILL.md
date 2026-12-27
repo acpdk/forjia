@@ -80,7 +80,7 @@ bot run stands in for the person.
 8. **Write the spec** to `docs/settings-spec.json` in the
    [settings spec format](references/settings-spec-format.md), starting from
    [the example](assets/settings-spec.example.json). Run
-   `python scripts/check_settings.py docs/settings-spec.json`; fix until exit 0.
+   `forjia run settings-and-options/check_settings.py docs/settings-spec.json`; fix until exit 0.
 9. **Implement persistence** with the [engine API map](references/engine-api-map.md): one user
    config file per device, `schema_version` field, unknown keys ignored, invalid values clamped
    to range or reset to default, written on Apply and on menu close.
@@ -120,7 +120,7 @@ bot run stands in for the person.
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Spec complete | `python scripts/check_settings.py docs/settings-spec.json --json` | exit 0, `data.problems` empty |
+| Spec complete | `forjia run settings-and-options/check_settings.py docs/settings-spec.json --json` | exit 0, `data.problems` empty |
 | Display revert | capture of the countdown and a log after waiting it out | mode returns to the previous one with no input |
 | First launch | log from a fresh user profile | detected preset saved and shown; second launch keeps it |
 | Survives updates | test loading an old config file with an unknown key and an out-of-range value | game starts; unknown key ignored; value clamped |

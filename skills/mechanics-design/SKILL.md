@@ -94,9 +94,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    spreadsheet turn), then a greybox with `prototype-fast`: one room, boxes, the verb only.
    Update `test` to `paper`, `greybox` or `playtested`. Hand the build to `find-the-fun` for
    the keep, change or kill gate; on kill, remove the mechanic from the sheet.
-8. **Run the checkers**: `python scripts/check_mechanics.py docs/mechanics.json --platform
+8. **Run the checkers**: `forjia run mechanics-design/check_mechanics.py docs/mechanics.json --platform
    docs/platform.json` (without `--platform` when there is no plan), then the
-   `design-lessons` review (`python <skills>/design-lessons/scripts/lessons.py review
+   `design-lessons` review (`forjia run design-lessons/lessons.py review
    docs/design-review.json`): each known error of this kind of game gets the answer this design
    gives it. Fix every problem; read every
    warning.
@@ -141,14 +141,14 @@ The design is reviewed before any code: a row marked *Once a build plays* is not
 
 | Check | Artifact | Pass |
 |---|---|---|
-| Sheet complete | `python scripts/check_mechanics.py docs/mechanics.json --platform docs/platform.json --json` | exit 0; warnings read and answered in `notes` |
+| Sheet complete | `forjia run mechanics-design/check_mechanics.py docs/mechanics.json --platform docs/platform.json --json` | exit 0; warnings read and answered in `notes` |
 | Core mechanic tested | the paper test notes or a greybox capture (`forjia engine capture`) | every core mechanic at `paper` or beyond |
 | *Once a build plays:* the core is fun | `.forjia/fun-gate.json` | the `find-the-fun` verdict |
 | *Once a build plays:* choices are real | playtest log from `playtesting` with pick counts per option | no option almost never or almost always picked without a reason recorded |
 | *Once a build plays:* difficulty is fair | playtest log of deaths, retries and quits per section | no unexplained spike; every failure cause was visible |
-| *Once a build plays:* every rule works | `python <skills>/feature-qa/scripts/qa_cases.py check docs/qa/test-plan.json --only mechanic,limit,interaction` on the bot runs of each case (`feature-qa`) | exit 0 once the mechanics are built: each rule's numbers seen in the state before and after the verb |
-| No known anti-pattern | `python <skills>/design-lessons/scripts/lessons.py review docs/design-review.json --json` | exit 0; every known error answered |
-| Decisions recorded | `python <skills>/decision-cards/scripts/check_decisions.py .forjia/decisions.json` | exit 0; the *Always* cards are present |
+| *Once a build plays:* every rule works | `forjia run feature-qa/qa_cases.py check docs/qa/test-plan.json --only mechanic,limit,interaction` on the bot runs of each case (`feature-qa`) | exit 0 once the mechanics are built: each rule's numbers seen in the state before and after the verb |
+| No known anti-pattern | `forjia run design-lessons/lessons.py review docs/design-review.json --json` | exit 0; every known error answered |
+| Decisions recorded | `forjia run decision-cards/check_decisions.py .forjia/decisions.json` | exit 0; the *Always* cards are present |
 
 ## Gotchas
 

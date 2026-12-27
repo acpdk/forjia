@@ -43,6 +43,7 @@ def progress_markdown(plan: dict, data: dict, updated: str) -> str:
 
 def token_lines(tokens: list) -> list[str]:
     """The Tokens section: weighted spend per phase from .forjia/tokens.jsonl (forjia tokens)."""
+    tokens = [row for row in tokens if not row.get("covered")]  # counted from a transcript too
     if not tokens:
         return []
     by_phase: dict[str, float] = {}

@@ -125,7 +125,7 @@ Every change, from a one-line fix to a new system, follows these steps.
 9. **Debt.** Debt added by the PR is fixed in it or recorded in `docs/debt.md` (what, reason,
    severity, phase that removes it); no entry, no merge. When a failing check would block a
    change the person is waiting for, ask the block-or-debt card. Check with
-   `python scripts/check_debt.py docs/debt.md`. Cheap debt the PR touches is fixed on the way.
+   `forjia run gamedev-method/check_debt.py docs/debt.md`. Cheap debt the PR touches is fixed on the way.
 10. **Docs in the same PR.** README and `docs/` say only what exists and is tested.
 11. **Verify** with `verify`, then merge: squash, main integrated first, fast and full CI green,
     clean audit. Ask the merge card (Decision points) only if the PR changes a pillar, a save or
@@ -199,8 +199,8 @@ Working in one session (a one-shot run follows the Models table of `game-orchest
 | Tests exist for the change | `forjia engine test` | new tests listed, failed = 0 |
 | Audit | fresh-agent audit summary in the PR | no unresolved correctness or security finding |
 | Attacker (when step 8 applies) | attacker report | every finding fixed with its reproducer kept as a test |
-| Debt recorded | `python scripts/check_debt.py docs/debt.md` | exit 0 |
-| Performance (when touched) | `python scripts/perf_summary.py before.txt after.txt --budget-ms 16.7` | worst case not worse; within budget |
+| Debt recorded | `forjia run gamedev-method/check_debt.py docs/debt.md` | exit 0 |
+| Performance (when touched) | `forjia run gamedev-method/perf_summary.py before.txt after.txt --budget-ms 16.7` | worst case not worse; within budget |
 | Response (input, main loop or an action touched) | `forjia play run` on a route with a `response` step per action touched (`playthrough-bot`) | exit 0 |
 | Visual (when touched) | `verify` before/after captures | images attached, same seed and camera |
 

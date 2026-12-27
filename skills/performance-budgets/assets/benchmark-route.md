@@ -15,7 +15,7 @@
 Save one file per run in `runs/ROUTE-DATE/run01.csv` ... `run10.csv`, then:
 
 ```bash
-python scripts/frame_stats.py runs/ROUTE-DATE/*.csv --warmup 120 --json
+forjia run performance-budgets/frame_stats.py runs/ROUTE-DATE/*.csv --warmup 120 --json
 ```
 
 | Date | Build | Runs | Median mean ms | Median worst 1 % ms | Pass |

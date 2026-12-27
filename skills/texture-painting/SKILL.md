@@ -33,8 +33,8 @@ with a render that shows it on the model.
 - The art direction (style guide, palette) and reference images.
 - `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that the
   style guide and the log do not answer.
-- The style family's profile for this stage: `docs/art-direction.md`, or `python
-  <skills>/art-style-profiles/scripts/style_profile.py show STYLE_FAMILY --device DEVICE` before it
+- The style family's profile for this stage: `docs/art-direction.md`, or `forjia run
+  art-style-profiles/style_profile.py show STYLE_FAMILY --device DEVICE` before it
   exists (`art-style-profiles`). Follow its rules and budgets; record any change with its reason.
 
 ## Decision points
@@ -67,7 +67,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    --object Crate --spec art-source/crate/paint.json --out-dir art/textures/crate --resolution 1024`.
    It writes base colour, roughness and metallic; the normal and AO come from the bake step.
 5. **Measure the maps.**
-   `python skills/texture-painting/scripts/map_set_check.py art/textures/crate --name crate --set separate`
+   `forjia run texture-painting/map_set_check.py art/textures/crate --name crate --set separate`
    (`--set orm` for packed ORM, `unity-urp` or `unity-hdrp` for Unity layouts). Fix every
    problem, re-export, run again.
 6. **Decals and touch-ups** with ImageMagick on the PNG (recipes in

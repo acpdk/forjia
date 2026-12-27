@@ -62,7 +62,7 @@ bot run stands in for the person.
    section), then run it again. Unity platforms other than windows/linux/macos, and Unity
    development builds: build script plus `forjia engine run --method` (reference, Unity).
    Unreal: `--configuration shipping`; O3DE: `--configuration release`.
-3. **Check the folder.** `python skills/build-and-ship/scripts/ship_check.py builds/<p>
+3. **Check the folder.** `forjia run build-and-ship/ship_check.py builds/<p>
    --platform <p> --budget-mb <budgets.build_size_mb> --manifest builds/<p>-manifest.json`.
    It also runs the delivery gate (release-checklist's `delivery_gate.py`) on the game
    project (`--project`, default: the folder above the build with `game.yaml`): no build or

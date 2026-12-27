@@ -57,11 +57,11 @@ person walks the rest later.
    policy are reused, and one set of forms at a time is less to get wrong.
    A game to install comes from the engine's export; read the store's row in Defaults against
    what this engine and this computer can build, and say now if a Mac or a phone is missing.
-3. **Write the path.** Ask the name card. `python scripts/publish_path.py new --store <store>`
+3. **Write the path.** Ask the name card. `forjia run publish-guide/publish_path.py new --store <store>`
    writes `docs/stores/path-<store>.md`. Read it whole, close with a reason what this game does
    not need, and tell the person in three sentences: how many steps are theirs, the total cost,
    and the longest wait.
-4. **Do the next step.** `python scripts/publish_path.py next docs/stores/path-<store>.md` names it
+4. **Do the next step.** `forjia run publish-guide/publish_path.py next docs/stores/path-<store>.md` names it
    and whose it is.
    - *agent*: do it with the skill the step names, then mark it `[x]`.
    - *you*: explain it as [how to explain a step](references/explain-a-step.md) says, one step per
@@ -112,7 +112,7 @@ notes say when it was checked.
 
 | Check | Command | Pass |
 |---|---|---|
-| Path in order | `python scripts/publish_path.py check docs/stores/path-<store>.md` | exit 0: the person's steps and the waits closed in order, a proof on each of the person's steps |
+| Path in order | `forjia run publish-guide/publish_path.py check docs/stores/path-<store>.md` | exit 0: the person's steps and the waits closed in order, a proof on each of the person's steps |
 | Published | the same with `--done` | exit 0: every step closed |
 | Public page | the page address opened without signing in, and the game installed from it | the capture is in `docs/stores/` |
 

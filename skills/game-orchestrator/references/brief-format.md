@@ -4,7 +4,7 @@ Contents: the example, the fields, the rules.
 
 `.forjia/brief.json` is written once, at the end of the kickoff round in `gamedev-start`, and is
 the contract for the whole run: every task, review and the final report are judged against it.
-Check it with `python scripts/orchestrate.py check-brief .forjia/brief.json`.
+Check it with `forjia run game-orchestrator/orchestrate.py check-brief .forjia/brief.json`.
 
 ```json
 {

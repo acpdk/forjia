@@ -5,7 +5,7 @@ Copy to `docs/accessibility-checklist.md` in the game project. Mark each line:
 `[n/a]` does not apply, with `reason:`; `[ ]` not done yet.
 Tiers follow the Game Accessibility Guidelines (basic, intermediate, advanced); `XAG` numbers
 point to the Xbox Accessibility Guidelines. Check with
-`python scripts/check_checklist.py docs/accessibility-checklist.md --tier basic`.
+`forjia run accessibility/check_checklist.py docs/accessibility-checklist.md --tier basic`.
 
 ## Motor
 

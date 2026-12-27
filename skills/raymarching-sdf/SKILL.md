@@ -71,7 +71,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    march toward the light with `shadow_steps`, AO from 5 samples along the normal.
 6. **Record the settings** in `raymarch.json` with each device's resolution, render scale and
    `max_evaluations` measured on its weakest hardware, then run
-   `python scripts/raymarch_check.py raymarch.json`.
+   `forjia run raymarching-sdf/raymarch_check.py raymarch.json`.
 7. **Composite**: write depth for surfaces (clip-space depth from the hit point) or blend
    volumes over the scene using the scene depth as the march end; upscale low-resolution
    passes with depth-aware upsampling.
@@ -101,7 +101,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Settings** (always): `python scripts/raymarch_check.py raymarch.json --json`. Pass: exit 0.
+- **Settings** (always): `forjia run raymarching-sdf/raymarch_check.py raymarch.json --json`. Pass: exit 0.
 - **Compile** (always): `glslangValidator` for GLSL, the engine's compile check otherwise.
 - **Captures** (always): the effect from the game camera on every device profile, with scene
   geometry crossing it: no halo at the intersection, no banding visible at the base

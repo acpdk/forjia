@@ -64,7 +64,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    wavelength); far water uses a coarser LOD or a flat plane with normal maps only.
 3. **Waves**: 3 to 6 Gerstner waves in `waves.json`, lengths spread over about a factor of 6,
    directions spread over more than 30 degrees around the wind. Run
-   `python scripts/gerstner_check.py waves.json` and use the speeds it prints.
+   `forjia run water-shaders/gerstner_check.py waves.json` and use the speeds it prints.
 4. **Vertex stage**: displace with the summed Gerstner function and rebuild the normal from
    its derivatives (`references/water-recipes.md`). Drive it from absolute time.
 5. **Small detail**: two normal maps scrolling in different directions at different scales,
@@ -104,7 +104,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Waves** (indie and up): `python scripts/gerstner_check.py waves.json --json`. Pass: exit 0.
+- **Waves** (indie and up): `forjia run water-shaders/gerstner_check.py waves.json --json`. Pass: exit 0.
 - **Compile** (always): the engine's shader compile check reports no errors.
 - **Captures** (always): calm and rough water from the game camera, with shoreline visible, at
   each device's base resolution; no hard line at the shore, no loops on crests.

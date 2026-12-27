@@ -1,5 +1,5 @@
 {
-  "_comment": "Blank cohesion review of the whole game (.forjia/soul/cohesion.json). Rules are the rows of the bible's Cohesion table, numbered per domain in order: art-1, art-2, scenery-1, ui-1, music-1, sfx-1. Every artifact gets a verdict for every rule of each of its domains. Check: python <skills>/game-soul/scripts/check_soul.py cohesion .forjia/soul/cohesion.json --bible docs/style-bible.md --levels docs/levels/progression.json",
+  "_comment": "Blank cohesion review of the whole game (.forjia/soul/cohesion.json). Rules are the rows of the bible's Cohesion table, numbered per domain in order: art-1, art-2, scenery-1, ui-1, music-1, sfx-1. Every artifact gets a verdict for every rule of each of its domains. Check: forjia run game-soul/check_soul.py cohesion .forjia/soul/cohesion.json --bible docs/style-bible.md --levels docs/levels/progression.json",
   "artifacts": [
     {"id": "title", "domains": ["art", "ui"], "files": ["<capture path>"]},
     {"id": "<level id>", "domains": ["art", "scenery"], "files": ["<capture path>"]},

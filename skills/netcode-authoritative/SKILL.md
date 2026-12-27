@@ -55,7 +55,7 @@ person.
 1. **Write `docs/netcode.json`** from `assets/netcode.json`: tick, snapshot and input rates,
    worst round trip, jitter and loss, interpolation delay, rewind limit, entities in view,
    bytes per entity, MTU and the per-client bandwidth budget.
-2. **Check the plan**: `python scripts/net_budget.py docs/netcode.json`. Fix every problem
+2. **Check the plan**: `forjia run netcode-authoritative/net_budget.py docs/netcode.json`. Fix every problem
    before writing code; numbers that fail here fail on the internet.
 3. **Fixed tick on the server.** Simulation runs at `tick_hz` with an accumulator, never at
    frame rate. The client runs the same step for its own player.
@@ -102,7 +102,7 @@ person.
 
 ## Review gate
 
-- **Plan** (always): `python scripts/net_budget.py docs/netcode.json --json` exits 0.
+- **Plan** (always): `forjia run netcode-authoritative/net_budget.py docs/netcode.json --json` exits 0.
 - **Bad network** (indie and up): a log from the step 9 run with two clients shows no
   correction larger than the snap threshold during normal movement and fewer than one visible
   correction per minute; the run's settings are named in `docs/netcode.md`.

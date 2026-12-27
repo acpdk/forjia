@@ -56,7 +56,7 @@ bot run stands in for the person.
    `forjia setup plan` prints it). Painting tools export PNG, 8 bits per channel (16 for height).
 4. **Name every file** with [naming](references/naming.md): `PREFIX_Name_Descriptor_Variant`
    (Godot: the same words in lowercase snake_case).
-5. **Check names:** `python scripts/check_names.py PATH --engine ENGINE`. Fix every problem.
+5. **Check names:** `forjia run asset-conventions/check_names.py PATH --engine ENGINE`. Fix every problem.
 6. **Check content:** `forjia asset check PATH --strict` (sizes, power of two, UVs, scale hints,
    audio format). Mesh budgets: add `--budget KEY` from `game.yaml`.
 7. **Commit with LFS.** `.gitattributes` from `forjia setup apply` stores binaries in Git LFS;
@@ -109,7 +109,7 @@ importers convert meters to centimeters.
 | Check | Command | Pass |
 |---|---|---|
 | Conventions recorded | `forjia project validate` | exit 0 and `conventions` present |
-| Names | `python scripts/check_names.py art-source export ENGINE_ASSET_DIR --engine ENGINE` | exit 0 |
+| Names | `forjia run asset-conventions/check_names.py art-source export ENGINE_ASSET_DIR --engine ENGINE` | exit 0 |
 | Content | `forjia asset check PATH --strict` | exit 0 |
 | Scale and facing | `forjia engine capture` of the asset beside a 1 m cube, camera from the front | asset at expected height, facing the camera |
 | Binaries in LFS | `git lfs ls-files` | every `.blend`, `.png`, `.glb`, `.wav` listed |

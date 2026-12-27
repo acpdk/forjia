@@ -201,7 +201,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_platform_profile_check_platform.py::test_ui_dump_finds_small_close_unsafe_and_unreadable
 - Test: tests/skills/test_platform_profile_check_platform.py::test_captures_need_every_screen_at_every_resolution_and_true_size
 - Test: tests/test_project.py::test_device_profiles_are_checked
-- Not tested: consoles and TVs, and a real phone in CI; UI dumps come from a per-game engine script (D24)
+- Not tested: consoles and TVs, and a real phone in CI; UI painted inside a canvas, and Unity and Unreal, need a script of the game (D24)
 
 ## G20. A phased run asks only at its phase stops, and a trial grows into the full game without rework
 
@@ -1260,3 +1260,39 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_play.py::test_a_slip_is_never_the_advised_control
 - Test: tests/test_play_batch.py::test_seeds_play_every_player_that_measures_fun
 - Not tested: that the advice is good, or reads only what the screen shows (D75)
+
+## G122. The scripts of every skill run with one command wherever ForjIA is installed, and no page asks for a Python the machine may not have
+
+- Test: tests/test_skill_run.py::test_the_script_keeps_its_output_options_and_exit_code
+- Test: tests/test_skill_run.py::test_the_longer_ways_to_name_it_work_too
+- Test: tests/test_skill_run.py::test_an_unknown_script_is_bad_input
+- Test: tests/test_skill_run.py::test_a_game_with_a_folder_called_skills_does_not_hide_forjia
+- Test: tests/test_skill_run.py::test_no_page_of_forjia_calls_python_by_name
+- Test: tests/test_skill_run.py::test_a_page_kept_as_its_author_wrote_it_is_read_with_the_command_that_works
+- Test: tests/skills/test_task_gate.py::test_every_command_the_plan_runs_exists
+
+## G123. In Claude Code the token report counts what each task spent by itself, once, and keeps nothing of the conversation
+
+- Test: tests/test_tokens_transcripts.py::test_each_agent_counts_for_its_task_and_a_reply_counts_once
+- Test: tests/test_tokens_transcripts.py::test_a_task_done_in_the_main_session_is_its_own
+- Test: tests/test_tokens_transcripts.py::test_a_session_of_the_folder_above_counts_only_while_it_works_on_this_game
+- Test: tests/test_tokens_transcripts.py::test_reading_again_adds_nothing_and_a_deleted_transcript_keeps_its_rows
+- Test: tests/test_tokens_transcripts.py::test_a_row_added_by_hand_is_not_counted_twice
+- Test: tests/test_tokens_transcripts.py::test_without_transcripts_the_report_is_the_log_as_before
+- Not tested: transcripts of a real run (D30)
+
+## G124. The captures of the screens come with a measure of their UI: what the player sees and can press, in the pixels of the capture, and never over a measure the game wrote
+
+- Test: tests/test_play_ui_dumps.py::test_a_page_is_measured_in_the_pixels_of_the_capture
+- Test: tests/test_play_ui_dumps.py::test_cells_that_touch_are_one_control
+- Test: tests/test_play_ui_dumps.py::test_what_the_player_cannot_see_or_press_is_left_out
+- Test: tests/test_play_ui_dumps.py::test_a_godot_screen_is_measured_the_same_way
+- Test: tests/test_play_ui_dumps.py::test_the_captures_bring_the_dumps_the_platform_check_reads
+- Test: tests/test_play_ui_dumps.py::test_the_density_is_the_plans_phone_or_the_one_a_browser_gives
+- Test: tests/test_play_ui_dumps.py::test_a_screen_painted_by_the_game_keeps_the_dump_the_game_wrote
+- Not tested: a safe area with a notch (D24)
+
+## G125. A web game that does not use ForjIA's template is built like any other, and is told when it would only work at the root of a site
+
+- Test: tests/test_threejs.py::test_a_web_game_that_does_not_use_the_template_is_built_too
+- Test: tests/test_threejs.py::test_a_project_without_vite_is_told_so_and_not_to_install_it_again

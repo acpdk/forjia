@@ -4,7 +4,7 @@ Use the helper for Overdrive, Insane and Ultra, or when the run may outlast this
 It counts passes, tracks the deadline and can snapshot a single-file game. It needs
 Python 3.10+ (`python3` where appropriate). Run it from the game's folder and call the
 script by its absolute path; the examples shorten it to `scripts/game_loop.py`.
-`python scripts/game_loop.py --help` covers file checks, browser reports and exit codes.
+`forjia run game-loop/game_loop.py --help` covers file checks, browser reports and exit codes.
 
 ## Start
 
@@ -14,7 +14,7 @@ and source control. Its parent must exist. `start` writes the journal's absolute
 itself in Git. Leave it out of anything you ship.
 
 ```bash
-python scripts/game_loop.py start run-01 --effort arcade --brief "Lantern boat, phone. Spend light to see a shortcut. Reach the dock and replay." --evidence "Build A. Reached dock. Thumb hides channel marker at 390x844."
+forjia run game-loop/game_loop.py start run-01 --effort arcade --brief "Lantern boat, phone. Spend light to see a shortcut. Reach the dock and replay." --evidence "Build A. Reached dock. Thumb hides channel marker at 390x844."
 ```
 
 `--effort quick` allows 3 passes, `arcade` 8, `overdrive` 16, `insane` 32 and `ultra` has
@@ -36,9 +36,9 @@ Record one pass after **each tested change**. A discarded pass still counts. Bef
 build you keep.
 
 ```bash
-python scripts/game_loop.py keep run-01 --change "Ring above the touch" --evidence "Build B. Ring visible in both lower corners. Dock reached." --next "Check the fork with an empty lantern."
-python scripts/game_loop.py discard run-01 --change "Brighter river" --evidence "Hid the fork. Restored B and replayed both routes." --next "Rim the fork buoys."
-python scripts/game_loop.py status run-01
+forjia run game-loop/game_loop.py keep run-01 --change "Ring above the touch" --evidence "Build B. Ring visible in both lower corners. Dock reached." --next "Check the fork with an empty lantern."
+forjia run game-loop/game_loop.py discard run-01 --change "Brighter river" --evidence "Hid the fork. Restored B and replayed both routes." --next "Rim the fork buoys."
+forjia run game-loop/game_loop.py status run-01
 ```
 
 ## Recover a single-file game
@@ -50,9 +50,9 @@ current work, keep newer user edits and test it again. `export` doesn't spend a 
 `--pass N` picks pass 0 or an earlier keep from `status --history`.
 
 ```bash
-python scripts/game_loop.py start run-02 --effort ultra --hours 48 --snapshot --artifact "game.html" --brief "One-file puzzle" --evidence "Solved board 1 by touch"
-python scripts/game_loop.py export run-02 --out "recovered.html"
-python scripts/game_loop.py discard run-02 --artifact "recovered.html" --change "Tighter stars" --evidence "Targets overlapped. Recovered build replayed" --next "Try outlines"
+forjia run game-loop/game_loop.py start run-02 --effort ultra --hours 48 --snapshot --artifact "game.html" --brief "One-file puzzle" --evidence "Solved board 1 by touch"
+forjia run game-loop/game_loop.py export run-02 --out "recovered.html"
+forjia run game-loop/game_loop.py discard run-02 --artifact "recovered.html" --change "Tighter stars" --evidence "Targets overlapped. Recovered build replayed" --next "Try outlines"
 ```
 
 ## Resume or finish
@@ -72,7 +72,7 @@ python scripts/game_loop.py discard run-02 --artifact "recovered.html" --change 
   which one.
 
 ```bash
-python scripts/game_loop.py finish run-01 --play "Steered through the fork to the dock." --replay "Retried twice, light refilled." --presentation "Buoys clear at 390x844. Mute works." --challenge "Seed 37 without a shortcut." --health "Build and tests passed. No console errors."
+forjia run game-loop/game_loop.py finish run-01 --play "Steered through the fork to the dock." --replay "Retried twice, light refilled." --presentation "Buoys clear at 390x844. Mute works." --challenge "Seed 37 without a shortcut." --health "Build and tests passed. No console errors."
 ```
 
 The helper never runs a model, calls a network service or reverts your edits.

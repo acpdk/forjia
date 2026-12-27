@@ -63,7 +63,7 @@ record it with `"auto": true`, and send the before-and-after captures to a fresh
    tools for detail. Capture several frames.
 4. **Write the timings**: one row per pass per frame in `timings.csv` (`frame,pass,gpu_ms`),
    with pass names matching `gpu-budget.json`.
-5. **Check**: `python scripts/gpu_frame_check.py timings.csv --budget gpu-budget.json --device
+5. **Check**: `forjia run gpu-profiling/gpu_frame_check.py timings.csv --budget gpu-budget.json --device
    pc --cpu-ms CPU_MS`. Read the top passes and the problems.
 6. **Find the cause in the worst pass**: overdraw view (transparency, particles, full-screen
    quads), shader cost per pixel (instruction counts, texture samples), vertex count, shadow
@@ -106,7 +106,7 @@ The card being measured also draws their desktop: a saturated card freezes the w
 
 ## Review gate
 
-- **Budget** (always): `python scripts/gpu_frame_check.py timings.csv --budget gpu-budget.json
+- **Budget** (always): `forjia run gpu-profiling/gpu_frame_check.py timings.csv --budget gpu-budget.json
   --device DEVICE --json` for every device profile in the brief. Pass: exit 0.
 - **Repeatable view** (always): the capture's scene, camera and build are named in
   `docs/performance.md` so anyone can re-run it.

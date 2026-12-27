@@ -31,7 +31,7 @@ supplies the body API (`godot-2d-movement`, `unity-physics`).
    precise air control call for different targets.
 2. **Pick targets** from the table below, in tiles and seconds.
 3. **Derive the constants** with the calculator (path relative to this skill folder):
-   `python3 scripts/jump_tuner.py --height 3.5 --apex-time 0.35 --tile 16 --tick 60
+   `forjia run platformer/jump_tuner.py --height 3.5 --apex-time 0.35 --tile 16 --tick 60
    --run-speed 8`. It prints rise and fall gravity and launch velocity, simulates the jump at
    the project's tick, and warns about apex error from the integrator, grace windows that lose
    a tick, tap-hop ratio and tunnelling. Add `--json` for machine-readable output.
@@ -42,7 +42,7 @@ supplies the body API (`godot-2d-movement`, `unity-physics`).
    prints. Optional routes may use the full reach.
 6. **Check it.** Add a debug switch that writes `t,y` for every physics tick of one jump
    (start on the tick the jump fires) to a CSV, run the scene (headless where the engine
-   allows: `godot --headless`), then run `python3 scripts/jump_tuner.py <same targets> --log
+   allows: `godot --headless`), then run `forjia run platformer/jump_tuner.py <same targets> --log
    jump.csv`. Exit 1 means the measured apex height or time to apex is off by more than 5%.
    Then script these edge cases as tests and report what each one did: press 1 tick before
    landing, press before landing and release on the landing tick (must match an earlier release),

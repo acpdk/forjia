@@ -69,7 +69,7 @@ bot run stands in for the person.
    needs none (`recommend_engine.py`) and record the switch, never wait.
 6. **MCP configs.** Agents use forjia's own MCP server and command-line tools; servers that
    drive an open editor are not set up, because they need the editor's window. Check every agent
-   config with `python scripts/check_mcp_config.py CONFIG...` (exit 0 required) and follow
+   config with `forjia run tool-setup/check_mcp_config.py CONFIG...` (exit 0 required) and follow
    [MCP security](references/mcp-security.md) for any server already there.
 7. **Repository.** Confirm `.gitattributes` and `.gitignore` for the engine, Git LFS installed,
    and locking for unmergeable files. Details per engine in [Git LFS per engine](references/git-lfs.md).
@@ -109,7 +109,7 @@ bot run stands in for the person.
 |---|---|---|
 | Tools respond | `forjia doctor` | `data.problems` empty |
 | Nothing left undone | `forjia setup plan` | only prerequisites the person has done |
-| MCP configs safe | `python scripts/check_mcp_config.py ~/.claude.json .mcp.json ...` | exit 0 |
+| MCP configs safe | `forjia run tool-setup/check_mcp_config.py ~/.claude.json .mcp.json ...` | exit 0 |
 | LFS active | `git lfs env` and, after a commit with binaries, `git lfs ls-files` | binaries listed |
 | Engine opens | `forjia engine run --seconds 5` | exit 0 |
 

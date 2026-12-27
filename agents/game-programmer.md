@@ -66,7 +66,7 @@ the guide wins.
    `deleted` the ones you removed; each `evidence` row gives the number of an `accept` line and
    its artifact; each `decisions` row has `skill`, `question`, `choice`, `recommended` and
    `reason`. Add `"usage": {"input": N, "output": N, "cache_read": N, "cache_write": N}` when
-   your host shows what you spent.
+   your host shows what you spent (Claude Code is counted without it).
 
 Keep context small, because every token you read is paid again on each later turn:
 

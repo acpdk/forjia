@@ -41,7 +41,7 @@ and renderer features (`game-visuals`), drawing sprites (`art-2d`), 3D modelling
 2. `docs/style-bible.md` (`game-soul`): palette, references from outside games, neighbours the
    game must not be mistaken for.
 3. `.forjia/decisions.json`: choices already made.
-4. The profile: `python scripts/style_profile.py show FAMILY --device pc|mobile --engine ENGINE
+4. The profile: `forjia run art-style-profiles/style_profile.py show FAMILY --device pc|mobile --engine ENGINE
    --dims DIMS`.
 
 ## Decision points
@@ -65,9 +65,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 ## Workflow
 
 1. **Pick the family.** Map the person's look words to one family with
-   `python scripts/style_profile.py list`; write it as `style_family` next to their words in
+   `forjia run art-style-profiles/style_profile.py list`; write it as `style_family` next to their words in
    `art_style`. A mix keeps one base family; traits from a second are named in the art direction.
-2. **Check the fit.** `python scripts/style_profile.py brief .forjia/brief.json`. Fix problems
+2. **Check the fit.** `forjia run art-style-profiles/style_profile.py brief .forjia/brief.json`. Fix problems
    (a family that does not suit `dims`). A note says how to reach the look in an engine where it
    takes extra work: copy it into the art direction and build that. The look is the same goal in
    every engine ([the look in every engine](references/engine-fidelity.md)).
@@ -104,7 +104,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    cartoon and toon follow [stylised scenes](references/stylized-scenes.md); voxel, papercraft, watercolour, hand-painted
    and anime add [material scenes](references/material-scenes.md); 2D styles follow step
    2 of `art-2d`. Look at the capture, fix its weakest thing and repeat before making the set.
-6. **Check the capture.** `python scripts/style_profile.py check style-test.png --family FAMILY`
+6. **Check the capture.** `forjia run art-style-profiles/style_profile.py check style-test.png --family FAMILY`
    (add `--region X,Y,W,H` to leave the HUD out of a pixel-grid test), then `lighting-and-mood`'s
    `value_report.py` and `game-soul`'s screenshot test. Fix the cause the script names. Then
    run `forjia review visual style-test.png --target T` (T is `visual_target` when set, else
@@ -142,8 +142,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Fit:** `python scripts/style_profile.py brief .forjia/brief.json` exits 0.
-- **Style test:** `python scripts/style_profile.py check CAPTURE.png --family FAMILY` exits 0 on
+- **Fit:** `forjia run art-style-profiles/style_profile.py brief .forjia/brief.json` exits 0.
+- **Style test:** `forjia run art-style-profiles/style_profile.py check CAPTURE.png --family FAMILY` exits 0 on
   the style test render and on one capture per level. Pass: `problems` is empty.
 - **Engine techniques:** the art direction names the technique for each thing the look needs in the
   game's engine, and no line lowers the look or proposes another engine because of it.

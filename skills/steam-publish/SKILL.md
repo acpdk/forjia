@@ -125,8 +125,8 @@ Two optional top-level keys: `"Preview" "1"` (dry run: logs and manifest only) a
 
 ```bash
 # Paths are relative to this skill directory. Python 3.10+, standard library only.
-python scripts/check_steam_build.py tools/ContentBuilder/scripts/app_build_1000.vdf
-python scripts/check_steam_build.py app_build_1000.vdf --json --strict   # CI gate
+forjia run steam-publish/check_steam_build.py tools/ContentBuilder/scripts/app_build_1000.vdf
+forjia run steam-publish/check_steam_build.py app_build_1000.vdf --json --strict   # CI gate
 ```
 
 ```text
@@ -167,7 +167,7 @@ process lists and CI logs expose them. Later and CI runs reuse the saved login t
 
 Run these yourself and report the result:
 
-1. `python scripts/check_steam_build.py <app_build.vdf> --strict` exits 0, and each depot's file
+1. `forjia run steam-publish/check_steam_build.py <app_build.vdf> --strict` exits 0, and each depot's file
    count and size match the build folder.
 2. The `Preview` run's console ends with `Successfully finished AppID <id> build preview`, and
    the manifest in `BuildOutput` lists the expected files. On the real upload, the same line

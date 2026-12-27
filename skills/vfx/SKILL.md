@@ -37,8 +37,8 @@ by the engine skills.
    accents).
 4. `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that are
    still open, plus one reference game.
-5. The style family's profile for this stage: `docs/art-direction.md`, or `python
-   <skills>/art-style-profiles/scripts/style_profile.py show STYLE_FAMILY --device DEVICE` before
+5. The style family's profile for this stage: `docs/art-direction.md`, or `forjia run
+   art-style-profiles/style_profile.py show STYLE_FAMILY --device DEVICE` before
    it exists (`art-style-profiles`). Follow its rules and budgets; record any change with its
    reason.
 
@@ -83,7 +83,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    overdraw from large transparent quads.
 7. **Flipbooks**: render or paint frames into a grid atlas, power-of-two size, frames in reading
    order; check them with `forjia asset check ATLAS.png`.
-8. **Check the sheet**: `python scripts/check_vfx_sheet.py vfx-sheet.csv --budget N`.
+8. **Check the sheet**: `forjia run vfx/check_vfx_sheet.py vfx-sheet.csv --budget N`.
 9. **Build** in the engine: in three.js copy `assets/threejs/fx-kit.js`
    ([three.js effects](references/threejs-effects.md)); elsewhere through the engine skill
    (`unreal-niagara`, Godot particle nodes via `engine-godot`, Unity VFX Graph or Shuriken via
@@ -115,7 +115,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **VFX sheet** (indie and up): `python scripts/check_vfx_sheet.py vfx-sheet.csv --budget N
+- **VFX sheet** (indie and up): `forjia run vfx/check_vfx_sheet.py vfx-sheet.csv --budget N
   [--json]`. Pass: exit 0; enemy telegraphs have anticipation, hits have impact and dissipation,
   no decorative effect uses a gameplay colour key, worst-case particles within the budget, the
   player has an effect, and the place moves or the sheet names the bible's rule that keeps it still.

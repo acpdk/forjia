@@ -75,7 +75,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 7. **Plan the hand-off**: the last shot ends close to the gameplay camera position, or blends to it
    over a short time; the player character faces the direction play continues in.
 8. **Fill the shot list** from `assets/shot-list.csv` and check it:
-   `python scripts/check_shot_list.py shot-list.csv`.
+   `forjia run cinematics-and-camera/check_shot_list.py shot-list.csv`.
 9. **Block in engine** (letterbox as the bars card chose) with the engine's sequencer (Godot
    AnimationPlayer, Unity Timeline with Cinemachine, Unreal Sequencer), capture key frames with
    `forjia engine capture` and review them with the user. Implementation details go to the engine
@@ -104,8 +104,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Shot list** (indie and up; always when there is a cutscene): `python
-  scripts/check_shot_list.py shot-list.csv [--json]`. Pass: exit 0; positive durations, valid
+- **Shot list** (indie and up; always when there is a cutscene): `forjia run
+  cinematics-and-camera/check_shot_list.py shot-list.csv [--json]`. Pass: exit 0; positive durations, valid
   shot sizes, no L↔R jump across the line of action without a neutral shot, every no-control
   shot skippable, a hand-off on the last shot of every scene.
 - **Blocking captures** (indie and up): one capture per shot via `forjia engine capture` (or the

@@ -17,11 +17,11 @@ For example, to check and plan the jam web brief (`<skills>` is the folder that 
 skills, or `skills` in this repository):
 
 ```sh
-python <skills>/game-orchestrator/scripts/orchestrate.py check-brief evals/one-shot/jam-3d-web.json
+forjia run game-orchestrator/orchestrate.py check-brief evals/one-shot/jam-3d-web.json
 # Brief passes.
-python <skills>/game-orchestrator/scripts/orchestrate.py init --brief evals/one-shot/jam-3d-web.json --out /tmp/plan.json
+forjia run game-orchestrator/orchestrate.py init --brief evals/one-shot/jam-3d-web.json --out /tmp/plan.json
 # Plan with 18 tasks across 8 phases written to /tmp/plan.json.
-python <skills>/game-orchestrator/scripts/orchestrate.py next /tmp/plan.json --max 4
+forjia run game-orchestrator/orchestrate.py next /tmp/plan.json --max 4
 # 2 task(s) ready to start together.
 ```
 

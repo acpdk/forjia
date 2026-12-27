@@ -29,7 +29,7 @@ Never use weights with a non-commercial licence (XTTS v2, F5-TTS) in a game that
 
 ## First-time steps
 
-1. `python scripts/ai_audio.py setup <id>` downloads the project into its own folder. The weights
+1. `forjia run audio-sourcing/ai_audio.py setup <id>` downloads the project into its own folder. The weights
    (several GB) download at the first generation.
 2. Stable Audio only: the person opens the model's page on Hugging Face with a free account, accepts
    the terms, creates a read token and sets it as `HF_TOKEN` before the run. In a one-shot run this
@@ -67,7 +67,7 @@ owns consent. `voice_licence` in the line list gets the model, its licence and t
 
 ## What to declare
 
-`python scripts/ai_audio.py disclosure <audio folders>` lists every AI-made file and gives a
+`forjia run audio-sourcing/ai_audio.py disclosure <audio folders>` lists every AI-made file and gives a
 sentence for the store. Steam asks for AI-made content that players hear; the person submits the
 form. Copy the models and licences to `CREDITS.md`.
 

@@ -105,7 +105,7 @@ Neither names the bones as an engine expects. Rename them or map them before sha
 
 The raw mesh is a start, not an asset:
 
-1. Look at it from every side, below and behind too: `python scripts/model_preview.py <id>-raw.glb
+1. Look at it from every side, below and behind too: `forjia run model-sourcing/model_preview.py <id>-raw.glb
    --out <id>.png`. The side the picture did not show is invented.
 2. In Blender (`blender-modeling`): real size in metres, origin at the feet, loose pieces removed,
    normals out. A thing that bends needs new topology with loops at the joints

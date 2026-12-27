@@ -352,13 +352,14 @@ class ThreejsBackend(EngineBackend):
                            f"{', '.join(packaging.PLATFORMS)}. Consoles need another engine.")
         if platform != "web":
             return self._package(platform, p)
-        project = self._require_runtime()
+        project = self._require_package()
         out = self._build_folder(project, p.get("out"))
         if p.get("dry_run"):
             return ok(f"Would build the web game into {out}.")
         release = _is_release(p)
         envelope = self._vite_build(out, "build", release=release)
         if envelope.ok:
+            envelope.warnings += _only_at_the_root(out)
             if release:
                 envelope.warnings += _bot_left_in(out)
             size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
@@ -387,7 +388,7 @@ class ThreejsBackend(EngineBackend):
         return out
 
     def _package(self, platform: str, p: dict) -> Envelope:
-        project = self._require_runtime()
+        project = self._require_package()
         if p.get("dry_run"):
             return ok(f"Would build the web game and wrap it for {platform} with "
                       f"{packaging.wrapper(platform)}.", {"platform": platform})
@@ -395,7 +396,8 @@ class ThreejsBackend(EngineBackend):
         built = self._vite_build(project / "dist", "build", release=_is_release(p))
         if not built.ok:
             return built
-        left = _bot_left_in(project / "dist") if _is_release(p) else []
+        left = _only_at_the_root(project / "dist")
+        left += _bot_left_in(project / "dist") if _is_release(p) else []
         packaged = packaging.package(project, platform, bun, self._log)
         packaged.warnings += left
         return packaged
@@ -416,8 +418,15 @@ class ThreejsBackend(EngineBackend):
         return project
 
     def _require_installed(self, parts: tuple[str, ...], package: str) -> Path:
-        project = self._require_runtime()
+        """A build and the tests need the project's tool, never the template's runtime."""
+        project = self._require_package()
         if not project.joinpath(*parts).is_file():
+            listed = _read_json(project / "package.json")
+            if package not in {**(listed.get("dependencies") or {}),
+                               **(listed.get("devDependencies") or {})}:
+                raise BadInput(f"{project} does not use {package} (package.json), and this needs "
+                               f"it. Add it with `bun add -d {package}`, or run the project's "
+                               "own command.")
             raise ToolMissing(package, "Run `bun install` in the project.", f"use {package}")
         return project
 
@@ -496,6 +505,7 @@ class ThreejsBackend(EngineBackend):
                ) -> tuple[Envelope, dict]:
         """Build the game and open it with browser.mjs: the envelope and the driver's own result,
         empty when the driver did not finish."""
+        self._require_runtime()
         project = self._require_installed(VITE, "vite")
         preview = project / ".forjia" / "preview"
         scene = _file_name(project, self._scene_path(project, p["scene"]), "scenes") \
@@ -592,6 +602,15 @@ def write_template(target: Path, name: str, three: str, kind: str = "3d") -> Non
 
 def _is_release(p: dict) -> bool:
     return p.get("configuration") in ("release", "shipping")
+
+
+def _only_at_the_root(out: Path) -> list[str]:
+    """Stores such as itch.io serve a game from a folder, where `/assets/...` is not found."""
+    page = (out / "index.html").read_text(encoding="utf-8", errors="replace")
+    if not re.search(r"""(?:src|href)=["']/(?!/)""", page):
+        return []
+    return ["index.html asks for its files from the root of the site, so the game stays blank in "
+            "any other folder. Set base: './' in the Vite configuration."]
 
 
 def _bot_left_in(out: Path) -> list[str]:

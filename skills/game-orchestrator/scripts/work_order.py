@@ -38,8 +38,7 @@ SEARCHERS = ("designer", "programmer", "qa")
 HOME = f"{task_gate.SKILLS.as_posix()}/game-orchestrator"
 ROLES = f"{HOME}/references/roles.md"
 CONTRACT = f"{HOME}/references/autonomy-contract.md"
-ORCHESTRATE = f"{HOME}/scripts/orchestrate.py"
-ORCHESTRATE = f'"{ORCHESTRATE}"' if " " in ORCHESTRATE else ORCHESTRATE
+ORCHESTRATE = "forjia run game-orchestrator/orchestrate.py"
 
 
 def parts(task: dict) -> list[str]:
@@ -60,7 +59,7 @@ def parts(task: dict) -> list[str]:
 def prompt(command: str) -> str:
     """The whole prompt of a subagent that reads its own order: the text of an order passed through
     the orchestrator is read there, written again and kept in its context to the end of the run."""
-    return f"`Run python {ORCHESTRATE} {command} and do what it prints.`"
+    return f"`Run {ORCHESTRATE} {command} and do what it prints.`"
 
 
 def dispatch(tasks: list[dict], plan_path: str = "PLAN") -> str | None:
@@ -151,7 +150,7 @@ def judge_order(plan: dict, task: dict, judge: str, plan_path: str) -> str:
                   "`genre`, `art_style` and `soul.seed`, with nothing else open.",
                   f"2. {then} open `{task_gate.REPORTS}/{tid}.json`, the files it lists and the "
                   f"task's notes ({len(task['notes'])} left out of this order) with "
-                  f"`python {ORCHESTRATE} notes {plan_path} {tid}`; do not open the plan, which "
+                  f"`{ORCHESTRATE} notes {plan_path} {tid}`; do not open the plan, which "
                   "holds every other task.",
                   "", *cold]
     else:
@@ -243,7 +242,7 @@ def steps(task: dict, plan_path: str) -> list[str]:
 
 
 def verify(task: dict, plan_path: str) -> str:
-    return f"python <skills>/game-orchestrator/scripts/orchestrate.py verify {plan_path} " \
+    return f"forjia run game-orchestrator/orchestrate.py verify {plan_path} " \
            f"{task['id']}"
 
 

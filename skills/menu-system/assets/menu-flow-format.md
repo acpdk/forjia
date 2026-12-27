@@ -1,7 +1,7 @@
 # Menu flow spec format
 
 Copy [menu-flow.json](menu-flow.json) to `docs/menu-flow.json` in the game project, edit it, and
-run `python scripts/check_menu_flow.py docs/menu-flow.json`. One JSON object, UTF-8.
+run `forjia run menu-system/check_menu_flow.py docs/menu-flow.json`. One JSON object, UTF-8.
 
 ## Top level
 

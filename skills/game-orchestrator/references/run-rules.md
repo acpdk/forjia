@@ -49,7 +49,7 @@ before it only with the brief's `polish: now`, else in a polish round the person
 ## The delivery gate
 
 No game is finished, packaged, uploaded or reported as QA-approved until
-`python <skills>/release-checklist/scripts/delivery_gate.py --root .` exits 0, whatever the
+`forjia run release-checklist/delivery_gate.py --root .` exits 0, whatever the
 mode, scope or effort, and also outside a one-shot run:
 
 - `docs/qa/coverage.md`, written by `feature-qa`'s `qa_cases.py check --report`, with every case

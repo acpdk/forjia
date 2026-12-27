@@ -107,7 +107,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 - **Graph integrity** (always): `forjia review narrative-graph story-graph.json`. Pass: every
   ending reachable, no dead ends.
 - **Endings tied to choices** (always when there are two or more endings):
-  `python scripts/check_endings.py story-graph.json [--json]`. Pass: exit 0; every ending is
+  `forjia run endings/check_endings.py story-graph.json [--json]`. Pass: exit 0; every ending is
   reachable with its required flags, every required flag is set by some node, every ending
   requires at least one flag, and no two endings require the same flags.
 - **Ending plan** (indie and up): `assets/ending-plan.md` filled for each ending, including the

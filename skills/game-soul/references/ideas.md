@@ -35,7 +35,7 @@ search fills what they left open and never changes what they asked for.
    size and device. Save `.forjia/soul/first-ideas.json`: `{"written_by", "prompt", "ideas",
    "habits": [{"does", "why", "now"}]}`. No subagents in this tool: write them yourself before
    anything else and say so in `written_by`.
-2. **Draw.** `python scripts/ideas.py draw .forjia/soul/first-ideas.json --out
+2. **Draw.** `forjia run game-soul/ideas.py draw .forjia/soul/first-ideas.json --out
    .forjia/soul/ideas.json` gives twelve starting points: a habit, a question that doubts it and
    something that worked in the market. Never draw again to get nicer ones.
 3. **Reason twelve ideas out**, one per point, all in the same turn. Answer the question about the
@@ -62,13 +62,13 @@ search fills what they left open and never changes what they asked for.
    and writes in `without` what is `left` to play. When the hands would do the same
    (`same_game`), or the parts do not need each other (`holds_together` false), take another idea.
 6. **Look at the market.** For each of the three, find the shipped game closest to it
-   (`python <skills>/design-lessons/scripts/market.py games`, then a web search): what people
+   (`forjia run design-lessons/market.py games`, then a web search): what people
    praised, what they complained about, and the page that says so. Keep the good part, change the
    part that failed. Search the rule too, without its theme ("game where the player ..."): if that
    game asks the player for the same decision, take another idea, however new its theme is.
-7. **Show the card.** `python scripts/ideas.py card .forjia/soul/ideas.json` checks everything and
+7. **Show the card.** `forjia run game-soul/ideas.py card .forjia/soul/ideas.json` checks everything and
    gives the three in a random order.
-8. **Record** the answer in `chosen` and run `python scripts/ideas.py check
+8. **Record** the answer in `chosen` and run `forjia run game-soul/ideas.py check
    .forjia/soul/ideas.json`. The chosen line becomes the pitch, its feeling `soul.core_emotion`
    and its rule `soul.odd_rule`. `signature-rule` then carries the rule into play: the `pillars`
    task starts from its `decision` and its `turns`.

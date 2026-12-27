@@ -38,7 +38,7 @@ One JSON file per sprite family under `art-source/`:
   it into each spec, so every sprite uses the same colours.
 - Draw the reference silhouette first (Codixel step 1), then frames as small edits of it, so the
   pivot and the outline stay put.
-- `python scripts/pixel_sprite.py art-source/lantern.json --out art/sprites/lantern` writes each
+- `forjia run art-2d/pixel_sprite.py art-source/lantern.json --out art/sprites/lantern` writes each
   frame, `lantern.png` and `lantern.json` (frame rectangles); `--scale` only for previews, since
   the engine scales with nearest filtering.
 
@@ -48,7 +48,7 @@ Write icons, UI frames and flat vector characters as SVG (a square `viewBox`, on
 part, no text that needs translating). Export:
 
 ```text
-python scripts/export_icons.py ui/icons/*.svg --sizes 32,64,128 --out art/ui/icons
+forjia run art-2d/export_icons.py ui/icons/*.svg --sizes 32,64,128 --out art/ui/icons
 inkscape in.svg --export-type=png --export-filename=out.png -w 512 -h 512
 inkscape in.svg --export-id=hand --export-id-only --export-type=png --export-filename=hand.png
 ```
@@ -63,7 +63,7 @@ inkscape in.svg --export-id=hand --export-id-only --export-type=png --export-fil
 | Sheet to frames | `magick sheet.png -crop 32x32 +repage f_%02d.png` |
 | Force the game palette | `magick in.png -dither None -remap palette.png out.png` |
 | Count colours | `magick in.png -unique-colors -format %w info:` |
-| Remove a flat background | not with ImageMagick: it leaves a rim; `python scripts/cut_out.py in.png --out out.png` |
+| Remove a flat background | not with ImageMagick: it leaves a rim; `forjia run art-2d/cut_out.py in.png --out out.png` |
 | Fill colour under transparent pixels | `magick in.png -background "#3a2a1a" -alpha background out.png` |
 
 ## Image generation through an API

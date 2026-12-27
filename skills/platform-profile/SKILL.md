@@ -73,7 +73,7 @@ For a task that builds to a finished plan:
 
 | Check | Command | Pass |
 |---|---|---|
-| Plan still valid | `python scripts/check_platform.py plan docs/platform.json --brief .forjia/brief.json` | exit 0 |
+| Plan still valid | `forjia run platform-profile/check_platform.py plan docs/platform.json --brief .forjia/brief.json` | exit 0 |
 | UI you made | captures at every resolution of every profile | no clipped, stretched or covered element |
 
 The gates of the plan and of the whole game are in the reference.

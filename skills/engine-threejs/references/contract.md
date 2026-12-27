@@ -221,6 +221,9 @@ each runs when the first one loads: start work in the default function. `--confi
 leaves out what the game imports only when `import.meta.env.VITE_RELEASE` is not set, such as the
 bot's hooks; the bot plays a build made without it.
 
+`build` and `test` work in any project with Vite and Vitest, made by forjia or not; the other
+operations need the template's `runtime.js`.
+
 ## Raw commands
 
 When forjia is missing, from the project folder:

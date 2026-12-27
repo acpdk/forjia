@@ -52,7 +52,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 1. **List destructibles** in `docs/destruction.json` from `assets/destruction.json`: id, chunk
    count, triangles per chunk, how many can break at once, debris lifetime, gameplay or
    cosmetic, and the frame budget for physics.
-2. **Check**: `python scripts/destruction_budget.py docs/destruction.json`. Reduce chunks,
+2. **Check**: `forjia run destruction/destruction_budget.py docs/destruction.json`. Reduce chunks,
    simultaneous breaks or lifetimes until it passes.
 3. **Fracture offline**: Voronoi or slices in Blender (Cell Fracture add-on) or the engine's
    fracture tool; interior faces get their own material. Keep a whole, unbroken mesh for the
@@ -92,7 +92,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Budget** (always): `python scripts/destruction_budget.py docs/destruction.json --json`
+- **Budget** (always): `forjia run destruction/destruction_budget.py docs/destruction.json --json`
   exits 0.
 - **Stress test** (indie and up): a frame-time log of step 7 on the weakest device holds the
   frame budget.

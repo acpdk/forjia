@@ -51,7 +51,7 @@ record it with `"auto": true`, and let a reviewer agent judge the pop captures o
 
 1. **List meshes** in `docs/lods.json` from `assets/lods.json`: per mesh, its LODs with
    triangle counts and the screen size (share of screen height) where each starts.
-2. **Check**: `python scripts/lod_check.py docs/lods.json --height 1080`. Fix chains that do not
+2. **Check**: `forjia run lod-hlod/lod_check.py docs/lods.json --height 1080`. Fix chains that do not
    reduce, switch out of order or keep too many triangles per pixel.
 3. **Make LODs**: engine reduction (Unreal auto LOD, Godot automatic mesh LOD on import, Unity
    LOD Group with meshes reduced in Blender or a tool such as meshoptimizer); keep silhouettes
@@ -87,7 +87,7 @@ record it with `"auto": true`, and let a reviewer agent judge the pop captures o
 
 ## Review gate
 
-- **Table** (always): `python scripts/lod_check.py docs/lods.json --height HEIGHT --json`
+- **Table** (always): `forjia run lod-hlod/lod_check.py docs/lods.json --height HEIGHT --json`
   exits 0 for the base height of each device profile.
 - **Pops** (indie and up): captures from step 7 judged by a reviewer agent or the person; no
   pop noticed at normal play speed.

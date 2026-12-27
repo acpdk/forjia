@@ -462,8 +462,8 @@ def get(args, opener) -> dict:
             f"file(s) of {meta['name']} ({meta['licence']}).",
             "data": {"files": saved, "licence": meta["licence"], "author": meta["author"],
                      "url": meta["url"], "ledger_row": row, "dry_run": args.dry_run},
-            "warnings": [], "next": "python <skills>/asset-production-plan/scripts/"
-                                    "check_asset_list.py " + args.ledger}
+            "warnings": [], "next": "forjia run asset-production-plan/check_asset_list.py "
+                                    + args.ledger}
 
 
 def parser() -> argparse.ArgumentParser:

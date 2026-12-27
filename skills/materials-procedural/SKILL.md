@@ -34,8 +34,8 @@ consistent.
 - The material list in the asset plan (surface, real-world tile size, variants).
 - `.forjia/decisions.json`: choices already made. Ask only the cards in Decision points that the
   art style and the log do not answer.
-- The style family's profile for this stage: `docs/art-direction.md`, or `python
-  <skills>/art-style-profiles/scripts/style_profile.py show STYLE_FAMILY --device DEVICE` before it
+- The style family's profile for this stage: `docs/art-direction.md`, or `forjia run
+  art-style-profiles/style_profile.py show STYLE_FAMILY --device DEVICE` before it
   exists (`art-style-profiles`). Follow its rules and budgets; record any change with its reason.
 
 ## Decision points
@@ -70,7 +70,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 4. **Variants.** Ask the versions card. Save each variant as its own `.ptex` (a copy with different
    Remote values), named `<material>_<variant>.ptex`. Never fork the graph structure for a variant.
 5. **Batch export.**
-   `python skills/materials-procedural/scripts/mm_export.py art/materials/src/*.ptex --engine godot --out art/materials/godot --size 2048`
+   `forjia run materials-procedural/mm_export.py art/materials/src/*.ptex --engine godot --out art/materials/godot --size 2048`
    (size from the sharpness card).
    Engines: `godot`, `godot-orm`, `unity`, `unity-urp`, `unity-hdrp`, `unreal`, `gltf`, `blender`.
    Exit 1 lists graphs with missing maps; exit 3 means Material Maker is missing (`tool-setup`).

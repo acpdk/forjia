@@ -57,7 +57,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 1. **Read what was asked.** Use the person's words, not the size: a jam game is a full game that
    is small. The table in [deliverables](references/deliverables.md) maps words to kinds. Never
    lower a full game to a demo because time or context runs short.
-2. **List the genre's pieces.** `python scripts/check_completion.py pieces "GENRE"` takes any
+2. **List the genre's pieces.** `forjia run game-completion/check_completion.py pieces "GENRE"` takes any
    wording and mixes. A genre with no list is no failure: the command says how to research its pieces,
    and you write them, each with `from`.
 3. **Write the contract.** Copy [the blank contract](assets/completion.json) to `docs/completion.json`
@@ -65,7 +65,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    arc, win, lose, endings and what comes after. Tech demo and prototype: `shows`.
 4. **Answer every piece.** `how` it appears in this game, or `cut` with the reason. A core piece
    may leave a full game only when `replaced_by` names the built piece that does its job.
-5. **Check it.** `python scripts/check_completion.py plan --root .` exits 0 before game code.
+5. **Check it.** `forjia run game-completion/check_completion.py plan --root .` exits 0 before game code.
    `forjia flow` holds game code until it does.
 6. **Build the ending early.** Wire title, last challenge, ending and the screen after it in
    grey boxes as soon as the core loop works, then fill the middle. An ending left for last is
@@ -74,7 +74,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    (`playthrough-bot`), at the moment the player sees each one.
 8. **Prove it.** Write `docs/levels/routes/game.json`, the route whose `level` is `game`, from the
    title to the state after the ending (`integration` owns it in a run); its `goal` is that last state with `"goal_at": "end"`. Run it with `forjia play run`,
-   plus one run that loses, then `python scripts/check_completion.py play --root .`. Several
+   plus one run that loses, then `forjia run game-completion/check_completion.py play --root .`. Several
    endings need one route each, in `docs/levels/routes/game/`.
 9. **Look at it.** A fresh reviewer watches the captures of the opening, the climax and the
    ending and answers: does it read as an end, and does the middle lead to it?
@@ -103,8 +103,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Check | Command | Pass |
 |---|---|---|
-| Contract | `python scripts/check_completion.py plan --root .` | exit 0 |
-| Played to the end | `python scripts/check_completion.py play --root .` | exit 0: title, opening, middle, climax, ending and the state after it in one run without cheats; lose screen and pieces met |
+| Contract | `forjia run game-completion/check_completion.py plan --root .` | exit 0 |
+| Played to the end | `forjia run game-completion/check_completion.py play --root .` | exit 0: title, opening, middle, climax, ending and the state after it in one run without cheats; lose screen and pieces met |
 | Reads as an end | the reviewer's verdict on the captures, in `docs/final-review.md` | accept |
 
 The delivery gate (`release-checklist`) and `forjia flow` rerun the second check.

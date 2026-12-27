@@ -37,7 +37,7 @@ Copy [the example](perf-log.json) and replace its entries.
 | `median_ms` | number > 0 | `data.median_mean_ms`: median of the run means |
 | `worst_1pct_ms` | number > 0 | `data.median_worst_1pct_ms`: median worst 1 %; never below `median_ms` |
 
-Copy the three values from `python ../performance-budgets/scripts/frame_stats.py RUNS --json`.
+Copy the three values from `forjia run performance-budgets/frame_stats.py RUNS --json`.
 The checker does not recompute them, so there is one frame-statistics implementation.
 
 ## Rules the checker enforces

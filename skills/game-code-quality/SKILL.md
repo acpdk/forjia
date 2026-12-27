@@ -63,7 +63,7 @@ bot run stands in for the person.
    `game.yaml`.
 5. **Write the tests** with the change (see `gamedev-method`), including limits: empty, one,
    maximum, maximum + 1.
-6. **Run the size check:** `python scripts/check_code_size.py SRC_DIRS --baseline .forjia/code-size-baseline.json`.
+6. **Run the size check:** `forjia run game-code-quality/check_code_size.py SRC_DIRS --baseline .forjia/code-size-baseline.json`.
    It fails on a file over 500 lines, a function over 120, or an error caught and dropped with no
    comment that says why. Split a big one now, by responsibility
    (cheapest while the code is fresh), never by moving lines to a `utils` file. In a one-shot or
@@ -124,7 +124,7 @@ bot run stands in for the person.
 
 | Check | Command | Pass |
 |---|---|---|
-| Size, silent errors, hot paths | `python scripts/check_code_size.py SRC --baseline .forjia/code-size-baseline.json` | exit 0; every warning fixed or explained in the PR |
+| Size, silent errors, hot paths | `forjia run game-code-quality/check_code_size.py SRC --baseline .forjia/code-size-baseline.json` | exit 0; every warning fixed or explained in the PR |
 | Logic tested | `forjia engine test` | new tests run, failed = 0 |
 | Checklist | [audit checklist](assets/audit-checklist.md) answered in the PR | every item yes or a debt row |
 | Lint | GDScript `gdlint`, C# analyzers, C++ compile with warnings as errors | zero errors |

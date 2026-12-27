@@ -50,7 +50,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 1. **Write `docs/ragdoll/<character>.json`** from `assets/ragdoll.json`: one body per major
    bone (pelvis, spine or chest, head, upper arms, forearms, thighs, shins; hands and feet
    optional), its segment and mass, and each joint with its type and limits.
-2. **Check**: `python scripts/ragdoll_check.py docs/ragdoll/<character>.json`. Fix mass ratios
+2. **Check**: `forjia run ragdoll-physics/ragdoll_check.py docs/ragdoll/<character>.json`. Fix mass ratios
    and missing or out-of-range limits first.
 3. **Shapes**: capsules for limbs and spine, a sphere or capsule for the head, a box or capsule
    for the pelvis; slightly smaller than the mesh so neighbours do not overlap; disable
@@ -90,7 +90,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 ## Review gate
 
-- **Table** (always): `python scripts/ragdoll_check.py docs/ragdoll/<character>.json --json`
+- **Table** (always): `forjia run ragdoll-physics/ragdoll_check.py docs/ragdoll/<character>.json --json`
   exits 0.
 - **Drops** (always): captures from step 8 show no stretched limbs and no spinning; judged by a
   reviewer agent or the person.

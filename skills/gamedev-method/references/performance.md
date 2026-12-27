@@ -8,7 +8,7 @@
 2. Record frame times in milliseconds, one per line, for a fixed duration or camera path
    (engine profilers or a small in-game recorder writing to a file).
 3. Repeat at least 10 runs. For whole-run metrics (load time, build time), one number per run.
-4. Summarise: `python scripts/perf_summary.py run*.txt --budget-ms 16.7 --json`.
+4. Summarise: `forjia run gamedev-method/perf_summary.py run*.txt --budget-ms 16.7 --json`.
 
 ## Report
 
@@ -18,7 +18,7 @@
   on every reference machine. A regression in the worst case blocks the PR unless the person
   accepts it as debt.
 - Compare before and after with the same conditions:
-  `python scripts/perf_summary.py --before before*.txt --after after*.txt --budget-ms 16.7`.
+  `forjia run gamedev-method/perf_summary.py --before before*.txt --after after*.txt --budget-ms 16.7`.
 
 ## Budgets
 
