@@ -1229,3 +1229,17 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_free_assets.py::test_mesh2motion_offers_its_clips_and_never_its_models
 - Not tested: hands and feet that touch something (D97)
 - Not tested: a motion made by the real Kimodo (D98)
+
+## G120. Reading less loses nothing: what a short reading leaves out is named and one flag away, a long answer says it has more pages, and no order passes through the orchestrator's context
+
+- Test: tests/test_lean_reading.py::test_a_skill_loses_only_the_sections_it_names
+- Test: tests/test_lean_reading.py::test_the_rows_of_a_smaller_game_stay
+- Test: tests/test_lean_reading.py::test_pages_hold_the_whole_text
+- Test: tests/test_lean_reading.py::test_several_files_are_read_in_one_call
+- Test: tests/test_lean_reading.py::test_the_context_keeps_every_decision
+- Test: tests/test_lean_reading.py::test_a_long_log_is_read_whole_in_pages
+- Test: tests/test_lean_reading.py::test_a_program_gets_one_line_and_a_person_an_indented_answer
+- Test: tests/skills/test_task_gate.py::test_the_orchestrator_hands_out_a_command_and_never_the_text_of_an_order
+- Test: tests/skills/test_task_gate.py::test_the_guardian_reads_the_notes_without_opening_the_plan
+- Test: tests/skills/test_task_gate.py::test_the_rules_only_the_orchestrator_acts_on_stay_in_its_own_file
+- Not tested: the tokens of a whole game before and after (D99)

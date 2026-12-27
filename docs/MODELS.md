@@ -184,7 +184,7 @@ scope.
   How much they save depends on the game; every command reports its own estimate in
   `data.tokens`.
 - `forjia tokens report` shows the spend per phase, task and role against the budget's
-  allowance; the autonomy contract says what the run does when a phase goes over.
+  allowance; the run rules of `game-orchestrator` say what the run does when a phase goes over.
 - For a short job, one strong session alone can cost less than an orchestrator with workers:
   one public test of Fable orchestrating Opus workers cost $20.70 against $10.73 for Fable
   alone on the same job. Role agents pay off on long runs, where parallel workers and small

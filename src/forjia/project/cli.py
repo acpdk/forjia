@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from forjia.cli_common import group, leaf
+from forjia.project.context import context
 from forjia.project.game_file import project_init, project_validate
 
 
@@ -16,3 +17,13 @@ def register(sub) -> None:
     parser = leaf(project, "validate", "Validate game.yaml against the schema.",
                   lambda a: project_validate(a.path))
     parser.add_argument("path", nargs="?", help="game.yaml or its folder (default: nearest)")
+    parser = leaf(project, "context", "What a worker must know: game.yaml, the brief and every "
+                  "decision, in one read.",
+                  lambda a: context(a.path, a.task, a.skill, a.full, a.page))
+    parser.add_argument("path", nargs="?", help="game.yaml or its folder (default: nearest)")
+    parser.add_argument("--task", metavar="ID",
+                        help="give the decisions of this task's skills with their reasons")
+    parser.add_argument("--skill", metavar="NAME", action="append",
+                        help="the same for one skill (repeatable)")
+    parser.add_argument("--full", action="store_true", help="every decision with its reason")
+    parser.add_argument("--page", type=int, default=1, help="page of a long answer (default 1)")

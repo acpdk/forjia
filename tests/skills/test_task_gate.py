@@ -793,3 +793,38 @@ def test_the_fun_scores_are_the_ones_the_judge_gave(game):
     review["scores"]["feel"]["score"] = 4  # raised after the judge left
     write(game, ".forjia/fun/review.json", review)
     assert "not the ones a judge gave" in gate.judge_proof.problems(game, plan, [row])[0][0]
+
+
+def test_the_orchestrator_hands_out_a_command_and_never_the_text_of_an_order(game):
+    """An order read by the orchestrator is written again and stays in its context to the end."""
+    order = orchestrate.work_order
+    job = task(plan_of(game), "core-loop")
+    said = order.dispatch([job], "p.json")
+    assert "order p.json ID --host <host>" in said and "autonomy-contract.md" in said
+    assert "Do not run `order` here" in said and job["accept"][0] not in said
+    said = order.judging(job, ["reviewer", "guardian"], "p.json")
+    for judge in ("reviewer", "guardian"):
+        assert f"order p.json core-loop --for {judge}" in said
+    text = run("order", plan_of(game), "core-loop")[1]["data"]["order"]
+    assert "forjia project context --task core-loop" in text and "forjia skills read" in text
+
+
+def test_the_guardian_reads_the_notes_without_opening_the_plan(game):
+    add(game, notes=["the idea of the worker"])
+    good_report(game)
+    first = run("order", plan_of(game), "extra", "--for", "guardian")[1]["data"]["order"]
+    assert f"orchestrate.py notes {plan_of(game)} extra" in first.replace('"', "")
+    code, out = run("notes", plan_of(game), "extra")
+    assert code == 0 and out["data"]["notes"] == ["the idea of the worker"]
+
+
+def test_the_rules_only_the_orchestrator_acts_on_stay_in_its_own_file():
+    pages = ROOT / "skills/game-orchestrator/references"
+    contract = (pages / "autonomy-contract.md").read_text(encoding="utf-8")
+    rules = (pages / "run-rules.md").read_text(encoding="utf-8")
+    for title in ("Tokens", "Blockers", "Milestones", "Scope", "The delivery gate",
+                  "The enforced flow"):
+        assert f"## {title}\n" in rules and f"## {title}\n" not in contract
+    assert "Never write your own check script" in contract
+    skill = (ROOT / "skills/game-orchestrator/SKILL.md").read_text(encoding="utf-8")
+    assert "references/run-rules.md" in skill

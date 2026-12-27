@@ -50,8 +50,11 @@ project (`gamedev-router`); a single test of one mechanic (`prototype-fast`).
 - `.forjia/decisions.json`: every kickoff answer and every automatic decision.
 - The brief's `platform`: the devices (PC, mobile) and screens the whole game is designed for;
   `platform-plan` turns it into `docs/platform.json`, which every later task builds to.
-- [The autonomy contract](references/autonomy-contract.md): the rules every skill follows in a
-  one-shot run. Read it before the first task and give it to every worker.
+- [The autonomy contract](references/autonomy-contract.md), the rules every skill and worker follows
+  in a one-shot run, and [the run rules](references/run-rules.md), your own: tokens, blockers,
+  milestones, scope, the delivery gate, the flow. Read both before the first task, in one call:
+  `forjia skills read game-orchestrator/references/autonomy-contract.md
+  game-orchestrator/references/run-rules.md`.
 - Decide yourself and record: worker count, task splits, replans, tool fallbacks, when an `ultra`
   run adds passes.
 
@@ -79,7 +82,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | A task failed review at the plan's `max_attempts` (4, 3 or 2 by budget): what now? | split it into smaller tasks / simplify it to the smallest version that meets the brief / cut it and record the cut (never an essential task: the fun gate, a level, music, sound, art, integration) | Never asked: decided at step 6 and listed in the report |
-| A phase spent its token allowance (`forjia tokens report` says `over`): what now? | keep going with the Tokens rule of the autonomy contract (digests only, one tier lower for the roles it allows) / keep going unchanged and report it | Never asked: decided at step 7 and listed in the report |
+| A phase spent its token allowance (`forjia tokens report` says `over`): what now? | keep going with the Tokens rule of the run rules (digests only, one tier lower for the roles it allows) / keep going unchanged and report it | Never asked: decided at step 7 and listed in the report |
 | Keep adding improvement passes in an ultra run? | add one more pass while the last two found real gains / stop when two passes in a row found nothing worth changing | Never asked: decided at step 8 |
 | A phase stop's key questions (the `ask` list of an `ask-*` task: direction after design, the prototype's feel, the whole game playable, the polished build) | keep going as it is / change one thing, in their words / Other | Only in a phased run, at step 3 when `next` returns the stop; one to three cards, never a detail |
 
@@ -128,8 +131,11 @@ recommended option and records with `"auto": true` (`decision-cards`).
    - Only a host with no subagent tool at all runs the task in the main session, with `--max 1`;
      record that as an automatic decision.
    Before each dispatch run `forjia map` (incremental, seconds) so `.forjia/map.json` is
-   current. Give the worker the text of `orchestrate.py order PLAN ID --host <host>` and the path
-   of the autonomy contract, nothing else. The order fits its steps to the model: open for a
+   current. The worker's prompt is the short text `next` prints: the command
+   `orchestrate.py order PLAN ID --host <host>`, which the worker runs itself, and the path of the
+   autonomy contract, nothing else. Never run `order` for it: the text would be read here, written
+   again as its prompt and paid on every later turn of this session. Only a subagent with no
+   shell gets the text itself. The order fits its steps to the model: open for a
    strong tier, closed for a cheap one, one level more closed after a review's `fix`. Pass
    `--tier` instead when you chose the worker's tier yourself (a phase over its tokens,
    OpenCode with an id per tier); leave both out when you do not know the model.
@@ -155,12 +161,12 @@ recommended option and records with `"auto": true` (`decision-cards`).
    What it did not follow goes to the same worker, and the new text to a new reader. Read its
    warnings: a file changed outside the task's paths belongs to another running task or to the
    person, or goes back.
-6. **Review.** Start a fresh `game-reviewer` subagent (never the worker that built it) with the text of
-   `orchestrate.py order PLAN ID --for reviewer`. `set ID review` names the judges of the round. A
+6. **Review.** Start a fresh `game-reviewer` subagent (never the worker that built it) whose prompt
+   is the command `orchestrate.py order PLAN ID --for reviewer` to run and follow, as in step 4. `set ID review` names the judges of the round. A
    creative task (designer, artist, audio, ui, and `soul-review`) also has a fresh `game-guardian`:
    start both in the same message, so they judge at once. In a `jam` plan each task has one
    judge, who does both checks: the guardian on a creative task, the reviewer on the others. A
-   judge gets the text of `order PLAN ID --for <judge>` and nothing else: on a first round the
+   judge gets the command `order PLAN ID --for <judge>` and nothing else: on a first round the
    guardian's leaves out the notes, because it writes its own list before it reads anyone's. When the
    host leaves you one agent for both judges, give it the guardian's order first and the reviewer's
    only after its `blind.md` exists. Go back to step 3 while they judge. Record each answer as it came:
@@ -190,7 +196,7 @@ recommended option and records with `"auto": true` (`decision-cards`).
    from the report's `usage` or the host's own figure (Claude Code shows it on the Agent
    result), else `--estimate-from` the prompt and report files. Each time a task reaches
    `done`, `skipped` or `handoff`: `forjia tokens report`, and on a phase `over` apply the
-   Tokens rule of the [autonomy contract](references/autonomy-contract.md); then
+   Tokens rule of the [run rules](references/run-rules.md); then
    `orchestrate.py status .forjia/plan.json --progress .forjia/progress.md`, then commit only
    that task's owned paths, the shared ledgers and `.forjia/` with message `checkpoint: <task id>`, since other
    workers are still writing theirs (a task with no `owns` ran alone: commit everything). When
@@ -288,23 +294,15 @@ recommended option and records with `"auto": true` (`decision-cards`).
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| The run stops to ask "should I continue?" | Habit from guided mode | The autonomy contract: never ask after kickoff; continue |
-| Two workers overwrite the same scene | Shared file not owned by one task | Start only what `next` returns: it never starts a task whose paths overlap a running one; shared files go through `requests` |
 | A racing game is built with no vehicle or physics skill | The brief has no `technology`, or lists too little | `check-brief` warns with what it assumed; list every entry of the technology table the game needs before `init` |
-| Workers sit idle while one slow task finishes | Waiting for the whole batch | Call `next` each time anything returns; reviews do not hold a slot; `next --together` when the host cannot |
-| A small game takes a day | Every document, screen and detail its own task and its own second round | The plan joins tasks at `jam`; only a blocker sends a task back, the rest waits in `polish_list` |
 | Every worker runs on the most expensive model, or all on one model | No model per role, or `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` / `CLAUDE_CODE_EFFORT_LEVEL` set | The role agents carry the Models table; unset those two variables; in OpenCode `forjia install --strong-model provider/model --fast-model provider/model` sets it; elsewhere pass it |
-| Everything runs in the main session, one task after another | The host has no `game-<role>` agents, or the orchestrator did the work itself | `forjia install` writes them for Claude Code, OpenCode, Codex and Gemini CLI; step 4 always starts a subagent when the host has one |
 | The game is built first and the plan is filled in at the end, all in a few seconds | The orchestrator followed `forjia flow next` stage by stage in its own session | The stage says what must be true, the plan says who does it: call `next` and dispatch before any design or code |
 | The orchestrator's context fills up | It read assets and code itself | Read only plan, reports and check output; workers read files |
-| A long run spends far more than its budget | Workers read whole logs, full-size captures and walk the repository on every task | The map, the digests, `shot reduce` and `cache run` (roles, Every worker); `forjia tokens report` at each checkpoint shows the phase that overspends |
-| QA never ends: the same cases replay in every task and small flaws keep adding fixes | Polishing before delivering | First delivery and polish: play each case once, replay only what changed, leave the rest for the polish round |
-| A crash loses an hour of work | No checkpoint | Status, progress file and a commit after every finished task; a tag per finished phase |
 | The run stopped overnight and nobody said "continue" | The session ended (crash, usage limit, full context) with no one watching | Start long runs under `forjia supervise --host <host>`: it resumes from the plan in a fresh session until the plan is complete |
 | A run skips a quality task or a reviewer lets a generic result through | The task looks optional when read alone | Read [why the plan has each task](references/plan-gotchas.md) before you skip, replace or accept a design, art, audio, platform or level task |
-| A store upload blocks the run | Outside-world step | `human` task, `handoff`, keep going |
-| A model skips the orchestrator and writes the game directly, or stops halfway | The skills are text it may not read | The flow hooks (`forjia install`) refuse game code before the design and the end of the run while a stage fails; `forjia flow next` names the step |
-| The game looks stunning on its first screen but is empty | The effect was built, not the game | The core-loop card's progression, variations and choices must show in bot play (`fun_review.py depth`, part of the delivery gate) |
+
+The workflow above already prevents the others. When a run stops, overlaps, idles, overspends or never
+ends, find its row in [what goes wrong in a run](references/plan-gotchas.md) first.
 
 ## Explain to the user
 
@@ -323,11 +321,13 @@ people play before you spend money on it."
 - [roles](references/roles.md): worker and reviewer briefs. Give the right sections at steps 4
   and 6.
 - [autonomy contract](references/autonomy-contract.md): one-shot rules for every skill. Read
-  before step 3 and pass to every worker.
+  before step 3 and pass its path to every worker.
+- [run rules](references/run-rules.md): tokens, blockers, milestones, scope, the delivery gate and the
+  flow. Read before step 3; workers do not need it.
 - [phased runs, extending and polish](references/phased-and-extend.md): the phase stop, `extend`
   and `polish`. Read only when `next` returns a stop, or the person extends or polishes a game.
-- [why the plan has each task](references/plan-gotchas.md): the failures each quality task
-  prevents. Read before you skip, replace or accept such a task.
+- [why the plan has each task and what goes wrong in a run](references/plan-gotchas.md): read before
+  you skip, replace or accept a quality task, and when a run stops, idles, overspends or never ends.
 - [plan template](assets/plan-template.json): the tasks a brief expands into; edit it to change
   every future plan.
 - [technology table](assets/technology.json): the physics, movement, world and netcode a game can
@@ -335,7 +335,7 @@ people play before you spend money on it."
 - [engine table](assets/engine-skills.json): the skills each `{placeholder}` of the plan template
   stands for per engine, look and store, and where each engine keeps content, code and settings.
 - `scripts/orchestrate.py`: `check-brief`, `init`, `check`, `next`, `set`, `add`, `extend`,
-  `polish`, `models`, `order`, `grant`, `verify`, `verdict`, `status`, `report`. `--help` on each; `--json`; exit 0 ok, 1 problems or unfinished, 2 bad input.
+  `polish`, `models`, `order`, `notes`, `grant`, `verify`, `verdict`, `status`, `report`. `--help` on each; `--json`; exit 0 ok, 1 problems or unfinished, 2 bad input.
 - `<skills>/audio-to-engine/scripts/check_audio_map.py`: the audio map, its files and bot
   proof that music and sounds are heard.
 - `forjia supervise`, `forjia tokens`, `forjia map`: unattended resumption, the token meter and
