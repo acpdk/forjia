@@ -247,6 +247,9 @@ class Bot:
         if self.goal_armed and matches(self.state, self.route["goal"]):
             raise Outcome("win", "goal reached")
         if self.t >= float(self.route["timeout_s"]):
+            if self.losing:
+                raise Outcome("error", "bot.fail never ended: the planned failure took the whole "
+                              "run, so nothing after it was measured")
             raise Outcome("timeout", f"the goal was not reached in {self.route['timeout_s']} s")
 
     def ticks(self, seconds: float) -> int:

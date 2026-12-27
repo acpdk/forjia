@@ -1078,6 +1078,12 @@ def test_a_planned_death_that_lands_later_is_still_the_plan(tmp_path):
     assert result["deaths"] == 1 and result["outcome"] == "win", result
 
 
+def test_a_plan_that_never_ends_is_not_measured_as_a_loss(tmp_path):
+    game = type("Endless", (FakeAdvice,), {"advice": {"bot.fail": []}})
+    result = play(tmp_path, {**ADVISED, "policy": "fail-first", "timeout_s": 2}, game)
+    assert result["outcome"] == "error" and "never ended" in result["reason"]
+
+
 def test_a_run_that_broke_says_so_in_its_log(tmp_path):
     game = type("NoPlan", (FakeAdvice,), {"advice": {"bot.fail": ""}})
     assert events(play(tmp_path, {**ADVISED, "policy": "fail-first"}, game))[-1]["error"] is True
