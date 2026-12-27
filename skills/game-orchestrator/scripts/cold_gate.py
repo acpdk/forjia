@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import task_gate
+import task_accept
 from plan_schedule import InputError, sibling_script
 
 READER = "reader"
@@ -24,7 +24,7 @@ def _reads():
 
 def _command(task: dict, name: str) -> list[str] | None:
     """The words after `narrative_review.py NAME` in the task's `accept` lines."""
-    return next((c[2:] for line in task["accept"] for c in task_gate.commands(line)
+    return next((c[2:] for line in task["accept"] for c in task_accept.commands(line)
                  if c[:2] == [SCRIPT, name] and len(c) > 2), None)
 
 

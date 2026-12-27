@@ -19,7 +19,7 @@ import plan_check  # noqa: E402
 import plan_files  # noqa: E402
 import plan_rounds  # noqa: E402
 import plan_steps  # noqa: E402
-import task_gate  # noqa: E402
+import task_accept  # noqa: E402
 
 TEMPLATE = json.loads(plan_files.TEMPLATE.read_text(encoding="utf-8"))
 TABLE = engine_skills.table()
@@ -310,7 +310,7 @@ def test_a_task_waits_for_the_plans_its_checks_read_and_names_only_its_own_engin
         assert ("bridge files" in harness) is (engine in ("unity", "unreal")), engine
         # The first run of the plan's own check, not a line a reader has to believe.
         checks = [c for a in tasks["mechanics"]["accept"] for c in
-                  task_gate.commands(a)]
+                  task_accept.commands(a)]
         assert any("check_mechanics.py" in c[0] and "--platform" in c for c in checks)
 
 
@@ -336,8 +336,8 @@ def test_a_visual_review_waits_for_a_judge_who_is_not_the_author():
             for line in task["accept"]:
                 if "visual-verdict" in line and task["id"] != "final-review":
                     seen += 1
-                    found = task_gate.commands(line)
-                    assert found and task_gate.is_judged(found[0]), line
+                    found = task_accept.commands(line)
+                    assert found and task_accept.is_judged(found[0]), line
     assert seen >= 6
 
 
@@ -385,8 +385,8 @@ def test_an_asset_list_with_no_asset_yet_passes_its_planning_task(tmp_path, scop
         encoding="utf-8")
     task = by_part(init(tmp_path / ".forjia", {**brief_of(), "scope": scope})[1])["production-plan"]
     task["accept"] = [a for a in task["accept"] if "docs/assets.csv" in a]
-    assert any(task_gate.commands(a) for a in task["accept"])
-    assert task_gate.accept_problems(task, tmp_path, judged=True) == ([], [])
+    assert any(task_accept.commands(a) for a in task["accept"])
+    assert task_accept.accept_problems(task, tmp_path, judged=True) == ([], [])
 
 
 def test_the_core_loop_owns_an_aim_file_only_when_something_aims():
@@ -401,7 +401,7 @@ def test_the_input_map_needs_proof_that_the_running_game_reads_it():
     line = next(n for n, a in enumerate(task["accept"], 1)
                 if "the running game reads those bindings" in a)
     assert "touch:<target id>" in task["accept"][line - 1]
-    assert line in task_gate.manual(task)  # the worker owes an artifact for it
+    assert line in task_accept.manual(task)  # the worker owes an artifact for it
 
 
 def test_no_skill_of_the_production_plan_asks_for_less_than_the_brief():

@@ -8,7 +8,7 @@ import sys
 import cold_gate
 import pytest
 import run_models
-import task_gate
+import task_accept
 import work_order
 from test_code_gate import put
 from test_game_orchestrator import SCRIPT, run
@@ -150,7 +150,7 @@ def test_every_task_that_writes_lines_owes_the_cold_read_and_the_verdict(path):
     for task in tasks:
         assert cold.page_of(task).as_posix() == PAGE, task["id"]
         assert cold.tables_of(task).endswith("cinematics/") and "dialogue/" in cold.tables_of(task)
-        named = [c[2] for line in task["accept"] for c in task_gate.commands(line)
+        named = [c[2] for line in task["accept"] for c in task_accept.commands(line)
                  if c[0].endswith("narrative_review.py") and len(c) > 2]
         assert len(named) == len(set(named)), "a joined task asks for each command once"
         assert "narrative-review" not in task["skills"]  # the writer never judges its own lines

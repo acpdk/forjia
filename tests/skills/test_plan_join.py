@@ -10,6 +10,7 @@ import plan_join
 import plan_rounds
 import plan_schedule
 import pytest
+import task_accept
 import task_gate
 import work_order
 from test_game_orchestrator import BRIEFS, brief_of, by_part, drive, init, load, run
@@ -25,7 +26,7 @@ from test_task_gate import (  # noqa: F401 - small is a fixture
 )
 
 JOINS = TEMPLATE["joins"]["tasks"]
-gate, schedule = task_gate, plan_schedule.batch
+schedule = plan_schedule.batch
 
 
 def jam_briefs():
@@ -56,7 +57,7 @@ def test_joining_keeps_every_check_path_and_skill_of_the_full_plan():
                      for a in mine["accept"]]
             assert {a.rstrip(".") for a in task["accept"]} <= {a.rstrip(".") for a in lines}
             assert set(task["skills"]) <= set(mine["skills"]), task["id"]
-            assert all(gate.covers(mine["owns"], p) for p in task["owns"]), task["id"]
+            assert all(plan_schedule.covers(mine["owns"], p) for p in task["owns"]), task["id"]
             assert mine["essential"] or not task["essential"], task["id"]
             assert mine.get("gate") == task.get("gate") or not task.get("gate")
 
@@ -80,14 +81,14 @@ def test_a_check_that_several_parts_share_says_that_it_is_about_all_of_them():
     assert plan_join._accept(parts) == [
         f"a capture{said}", f"check_x.py exits 0{said}", "only one", "only two"]
     line = f"python <skills>/x/scripts/y.py docs/a.json exits 0{said}"
-    assert gate.commands(line) and gate.proves_all(line)  # the plan still runs it
+    assert task_accept.commands(line) and task_accept.proves_all(line)  # the plan still runs it
 
 
 def test_a_part_that_may_change_every_scene_does_not_leave_the_task_without_paths():
     owns = tasks_of(brief_of("jam-3d-web"))["integration"]["owns"]
     for path in ("src/main/", "src/save/", "src/core/", "src/levels/level-01/", "src/characters/"):
-        assert gate.covers(owns, path), path
-    assert not gate.covers(owns, "docs/mechanics.json")
+        assert plan_schedule.covers(owns, path), path
+    assert not plan_schedule.covers(owns, "docs/mechanics.json")
 
 
 def test_a_small_game_gets_a_short_plan_with_something_playable_early():
@@ -153,7 +154,7 @@ def test_a_plan_made_before_the_joins_grows_without_them():
 
 def test_each_task_of_a_short_plan_has_one_judge_who_does_both_checks():
     plan = plan_build.build_plan(brief_of("jam-3d-web"), TEMPLATE)
-    judges = {t["id"]: gate.judges_of(plan, t) for t in plan["tasks"]}
+    judges = {t["id"]: task_gate.judges_of(plan, t) for t in plan["tasks"]}
     assert all(len(j) == 1 for j in judges.values())
     # what a guardian saw in the full plan is still judged by one
     assert judges["art-direction"] == judges["integration"] == judges["game-review"] == (
@@ -165,7 +166,7 @@ def test_each_task_of_a_short_plan_has_one_judge_who_does_both_checks():
     assert all(line.split("<skills>")[0] in text for line in task["accept"])
     big = plan_build.build_plan({**brief_of("jam-3d-web"), "scope": "indie"}, TEMPLATE)
     hud = next(t for t in big["tasks"] if t["id"] == "hud")
-    assert gate.judges_of(big, hud) == ("reviewer", "guardian")
+    assert task_gate.judges_of(big, hud) == ("reviewer", "guardian")
 
 
 def in_review(root):

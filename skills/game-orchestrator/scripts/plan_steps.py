@@ -9,6 +9,7 @@ import code_gate
 import plan_cuts
 import plan_join
 import task_gate
+import task_report
 from plan_check import PHASES, STATUSES, plan_problems
 from plan_files import now, text
 from plan_schedule import (
@@ -76,7 +77,7 @@ def set_status(plan: dict, tid: str, status: str, note: str | None,
         raise InputError(f"task {tid} is essential (the game is not finished without it): "
                          f"never cut it; add a smaller version with `add --replaces {tid}` "
                          "first, then skip it")
-    if status == "doing" and task_gate.enforced(plan):
+    if status == "doing" and task_report.enforced(plan):
         if why := waits(plan, task, ahead):
             hint = "" if ahead or waits(plan, task, early=True) else \
                 "; --early starts it while they are judged"

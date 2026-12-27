@@ -15,7 +15,9 @@ from pathlib import Path
 import cold_gate
 import judge_proof
 import run_models
+import task_accept
 import task_gate
+import task_report
 
 HOW = {
     "open": [
@@ -35,7 +37,7 @@ FIX_ROUND = [
 
 
 SEARCHERS = ("designer", "programmer", "qa")
-HOME = f"{task_gate.SKILLS.as_posix()}/game-orchestrator"
+HOME = f"{task_accept.SKILLS.as_posix()}/game-orchestrator"
 ROLES = f"{HOME}/references/roles.md"
 CONTRACT = f"{HOME}/references/autonomy-contract.md"
 ORCHESTRATE = "forjia run game-orchestrator/orchestrate.py"
@@ -111,7 +113,7 @@ def order(task: dict, guide: str, why: str, plan_path: str, search: dict | None 
                   "whichever ends first. Then keep the best numbers found and write what is still "
                   "off in `docs/debt.md`. A check of the Accept list is not a search.", ""]
     lines += notes(task)
-    if away := task_gate.outside(task):
+    if away := task_report.outside(task):
         lines += ["The notes name paths you do not own: " + ", ".join(f"`{p}`" for p in away)
                   + ". Read them as you like. When a note asks you to change or delete one, ask "
                   "for its `grant` as the Report section says; without it `verify` refuses the "
@@ -123,7 +125,7 @@ def order(task: dict, guide: str, why: str, plan_path: str, search: dict | None 
     if guide == "closed":
         lines += ["## Steps", "", *[f"{n}. {step}" for n, step
                                     in enumerate(steps(task, plan_path), 1)], ""]
-    return real_paths("\n".join([*lines, *report(task, plan_path)]) + "\n", task_gate.SKILLS)
+    return real_paths("\n".join([*lines, *report(task, plan_path)]) + "\n", task_accept.SKILLS)
 
 
 def judge_order(plan: dict, task: dict, judge: str, plan_path: str) -> str:
@@ -148,13 +150,13 @@ def judge_order(plan: dict, task: dict, judge: str, plan_path: str) -> str:
         then = "Then what a player understood (below), and only after it" if cold else "Then"
         lines += [f"1. Write `{own}blind.md` first, from the title above and the brief's `pitch`, "
                   "`genre`, `art_style` and `soul.seed`, with nothing else open.",
-                  f"2. {then} open `{task_gate.REPORTS}/{tid}.json`, the files it lists and the "
+                  f"2. {then} open `{task_report.REPORTS}/{tid}.json`, the files it lists and the "
                   f"task's notes ({len(task['notes'])} left out of this order) with "
                   f"`{ORCHESTRATE} notes {plan_path} {tid}`; do not open the plan, which "
                   "holds every other task.",
                   "", *cold]
     else:
-        lines += [f"Report: `{task_gate.REPORTS}/{tid}.json`", "Owned paths: " +
+        lines += [f"Report: `{task_report.REPORTS}/{tid}.json`", "Owned paths: " +
                   (", ".join(f"`{p}`" for p in task["owns"]) or "none: it could change any file"),
                   "", *notes(task)]
     if past:
@@ -176,7 +178,7 @@ def judge_order(plan: dict, task: dict, judge: str, plan_path: str) -> str:
         lines += ["", "With `accept`, add `fun`: the score you gave each dimension in "
                   f"`{judge_proof.REVIEW}`, as `{{\"<dimension>\": <score>}}`. Only you write "
                   "those scores; an `accept` whose scores are not the file's is refused."]
-    return real_paths("\n".join(lines) + "\n", task_gate.SKILLS)
+    return real_paths("\n".join(lines) + "\n", task_accept.SKILLS)
 
 
 def answer(past: list[str]) -> list[str]:
@@ -212,12 +214,12 @@ def real_paths(text: str, skills: Path) -> str:
 
 def checks(task: dict, by_hand: str = " [you prove it: save an artifact]") -> list[str]:
     """Every `accept` line with who proves it, so nobody has to guess."""
-    mine = task_gate.manual(task)
+    mine = task_accept.manual(task)
     return ["## Accept", "", f"Artifacts go under `.forjia/evidence/{task['id']}/`, bot logs under "
             f"`.forjia/bot-runs/{task['id']}/`.", "",
             *[f"{n}. {line}" + (by_hand if n in mine else
                                 " [a judge scores it after your work; leave its scores empty]"
-                                if task_gate.left_to_judges(line) else " [the plan runs it]")
+                                if task_accept.left_to_judges(line) else " [the plan runs it]")
               for n, line in enumerate(task["accept"], 1)], ""]
 
 
@@ -233,7 +235,7 @@ def steps(task: dict, plan_path: str) -> list[str]:
                    "step by step for this task, then "
                    "its Review gate." for skill in task["skills"]]
     result += [f"Prove accept {n}: do what it says and save the log, capture or report as a file "
-               f"under `.forjia/evidence/{task['id']}/`." for n in task_gate.manual(task)]
+               f"under `.forjia/evidence/{task['id']}/`." for n in task_accept.manual(task)]
     result += ["Write the report below.",
                f"Run `{verify(task, plan_path)}`. Fix each problem it prints and run it again "
                "until it exits 0. When the same problem stays after two different fixes, set "
@@ -249,12 +251,12 @@ def verify(task: dict, plan_path: str) -> str:
 def report(task: dict, plan_path: str) -> list[str]:
     shape = {"task": task["id"], "result": "ready_for_review", "changed": [], "deleted": [],
              "evidence": [{"accept": n, "artifact": "", "passed": True}
-                          for n in task_gate.manual(task)],
+                          for n in task_accept.manual(task)],
              "decisions": [], "requests": [], "problems": []}
     if task["attempts"]:
         shape["fixed"] = [{"bug": "", "cause": "", "defence": "", "test": ""}]
     return ["## Report", "",
-            f"Write `{task_gate.REPORTS}/{task['id']}.json` in this shape, then run "
+            f"Write `{task_report.REPORTS}/{task['id']}.json` in this shape, then run "
             f"`{verify(task, plan_path)}` until it exits 0:", "",
             "```json", json.dumps(shape, indent=1), "```", "",
             "`verify` refuses a path outside yours until the plan holds its `grant`. When your "
