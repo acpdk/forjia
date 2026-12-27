@@ -112,13 +112,22 @@ def test_a_clip_is_found_under_the_name_an_exporter_gives_it(monkeypatch):
     assert find("Hero", clips, "Hero") is None and find("Jump", clips, "Hero") is None
 
 
+@pytest.mark.parametrize("text", ["12", "48:12", "a:b", "12:12", "-3:9"])
+def test_a_bad_cut_is_refused(monkeypatch, text):
+    script = load("retarget_clips", monkeypatch)
+    assert script.span("12:48") == (12, 48) and script.span(None) is None
+    with pytest.raises(script.Problem):
+        script.span(text)
+
+
 # ---------------------------------------------------------------- with Blender
 
 MAKE = '''
 import math, sys, bpy
 from mathutils import Vector
 folder, tall, names, drop = sys.argv[-4], float(sys.argv[-3]), sys.argv[-2], float(sys.argv[-1])
-UNREAL = names == "unreal"
+UNREAL = names in ("unreal", "take")
+FRAMES = 50 if names == "take" else 20  # a take repeats the cycle two and a half times
 bpy.ops.wm.read_factory_settings(use_empty=True)
 data = bpy.data.armatures.new("rig")
 rig = bpy.data.objects.new("rig", data)
@@ -160,7 +169,7 @@ body.modifiers.new("rig", "ARMATURE").object = rig
 body.parent = rig
 if UNREAL:
     rig.animation_data_create().action = bpy.data.actions.new("Walk")
-    for frame in range(20):  # the pose of frame 20, equal to the first, is left out
+    for frame in range(FRAMES):  # the pose of frame 20, equal to the first, is left out
         turn = 2 * math.pi * frame / 20
         for name, size in (("thigh_l", 25), ("thigh_r", -25), ("upperarm_l", 15)):
             posed = rig.pose.bones[name]
@@ -169,7 +178,7 @@ if UNREAL:
             axis = data.bones[name].matrix_local.to_3x3().inverted() @ Vector((1, 0, 0))
             posed.rotation_quaternion = (math.cos(swing / 2), *(axis * math.sin(swing / 2)))
             posed.keyframe_insert("rotation_quaternion", frame=frame)
-bpy.context.scene.frame_end = 19
+bpy.context.scene.frame_end = FRAMES - 1
 bpy.ops.export_scene.gltf(filepath=folder, export_animations=UNREAL)
 print("FORJIA_RESULT " + '{"summary": "made"}')
 '''
@@ -196,3 +205,24 @@ def test_real_blender_moves_a_walk_to_another_body_and_checks_it(forjia, tmp_pat
     assert code == 0, json.dumps(said)
     code, said = forjia("blender", "run", check, "--", "--file", out, "--exported", clip)
     assert code == 1 and "somewhere else" in said["data"]["problems"][0], said
+
+
+@pytest.mark.skipif(locate("blender") is None, reason="Blender not found (set FORJIA_BLENDER)")
+def test_real_blender_cuts_a_loop_out_of_a_long_take(forjia, tmp_path):
+    (tmp_path / "make.py").write_text(MAKE, encoding="utf-8")
+    take, hero, out = (tmp_path / n for n in ("take.glb", "hero.glb", "hero_walk.glb"))
+    for file, names in ((take, "take"), (hero, "mixamo")):
+        code, said = forjia("blender", "run", tmp_path / "make.py", "--", file, 1.8, names, 0)
+        assert code == 0, said
+    check = SCRIPTS / "clip_check.py"
+    code, said = forjia("blender", "run", check, "--", "--file", take, "--find-loop", "Walk")
+    assert code == 0, said
+    cut = said["data"]["found"]["stretches"][0]["cut"]
+    first, last = map(int, cut.split(":"))
+    assert last - first == 20
+    code, said = forjia("blender", "run", SCRIPTS / "retarget_clips.py", "--", "--source", take,
+                        "--target-file", hero, "--cut", f"{first}:{last - 1}", "--loops", "Walk",
+                        "--out", out)  # one frame short: the difference has to be spread
+    assert code == 0 and said["data"]["clips"][0]["frames"] == [0, 19], said
+    code, said = forjia("blender", "run", check, "--", "--file", out, "--loops", "Walk")
+    assert code == 0, said

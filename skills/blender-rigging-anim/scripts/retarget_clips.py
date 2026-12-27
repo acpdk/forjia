@@ -3,7 +3,8 @@
 Run: forjia blender run skills/blender-rigging-anim/scripts/retarget_clips.py [--blend HERO.blend]
      -- --source WALK.glb [--source RUN.bvh ...] [--target-file HERO.glb] [--target ARMATURE]
      [--clips Walk,Run] [--prefix Hero_] [--travel keep|strip|root] [--loops Walk,Run]
-     [--fps 30] [--map map.json] [--hips BONE] [--show-map] [--out HERO_ANIM.blend|.glb]
+     [--cut 12:48] [--fps 30] [--map map.json] [--hips BONE] [--show-map]
+     [--out HERO_ANIM.blend|.glb]
 
 The target is the armature of --blend, or of --target-file (.glb, .gltf or .fbx). A source is a
 .glb, .gltf, .fbx or .bvh file; meshopt-compressed .glb files are unpacked first. Bones are paired
@@ -16,7 +17,8 @@ source's, so a T-pose clip fits a character built with its arms down. The hips m
 to the leg length. --travel: keep leaves the walk's way on the hips, strip takes it out (the game
 moves the body), root puts it on the bone above the hips (root motion).
 --loops names clips that repeat: when a clip ends one frame before its first pose comes back, as
-many library clips do, that frame is added.
+many library clips do, that frame is added. --cut takes only those frames of a long take (counted
+at --fps); with --loops the small difference between its ends is spread over the whole clip.
 
 The target needs a plain skeleton: bones driven by constraints (a generated Rigify rig) are
 refused, because the constraints would win. Saves the .blend, or writes --out. Prints one
@@ -43,6 +45,7 @@ RESULT_PREFIX = "FORJIA_RESULT "
 PACKS = Path(__file__).resolve().parents[2] / "model-sourcing" / "scripts"
 LOOP_GAP_DEG = 0.5  # further apart than this, the last pose is not the first one again
 STRIDE = 0.1  # hips that end further than this share of their height from the start have walked
+MAX_SPREAD_DEG = 15.0  # common practice: more than this bends the whole clip to close its loop
 MAX_LIMB_ERROR_DEG = 5.0  # a leg moved by IK already leaves 2 or 3 between shin and foot
 UP = Vector((0, 0, 1))
 PARTS = {
@@ -80,6 +83,7 @@ def parse() -> argparse.Namespace:
     parser.add_argument("--prefix", default="", help="put before each clip's name")
     parser.add_argument("--travel", choices=("keep", "strip", "root"), default="keep")
     parser.add_argument("--loops", default="", help="comma-separated clips that repeat")
+    parser.add_argument("--cut", help="first:last frame of the only clip to take")
     parser.add_argument("--fps", type=int, help="frame rate of the new clips (default: the scene)")
     parser.add_argument("--map", help='JSON file {"target bone": "source bone"}, over the pairs')
     parser.add_argument("--hips", help="target bone that carries the body")
@@ -395,11 +399,11 @@ def use_action(rig, action) -> None:
             data.action_slot = slots[0]
 
 
-def move_clip(fit: Fit, action, name: str, travel: str, loop: bool, theirs: dict,
-              ours: dict) -> dict:
+def move_clip(fit: Fit, action, name: str, travel: str, loop: bool, cut: tuple | None,
+              theirs: dict, ours: dict) -> dict:
     scene, source, target = bpy.context.scene, fit.source, fit.target
     use_action(source, action)
-    first, last = action.frame_range
+    first, last = cut or action.frame_range
     steps = max(1, round(last - first))
     turns: dict = {}
     moves: dict = {}
@@ -420,7 +424,10 @@ def move_clip(fit: Fit, action, name: str, travel: str, loop: bool, theirs: dict
         way = fit.axes[fit.hips] @ (moves[fit.hips][-1] - moves[fit.hips][0])
         way.z = 0.0
     keys = steps
-    if loop and any(math.degrees(line[0].rotation_difference(line[-1]).angle) > LOOP_GAP_DEG
+    spread = 0.0
+    if loop and cut:
+        spread = close(fit, turns, moves, way, steps)
+    elif loop and any(math.degrees(line[0].rotation_difference(line[-1]).angle) > LOOP_GAP_DEG
                     for line in turns.values()):
         keys += 1
         way *= keys / steps if way.length > STRIDE * fit.tall else 0.0
@@ -461,8 +468,29 @@ def move_clip(fit: Fit, action, name: str, travel: str, loop: bool, theirs: dict
                          - fit.at_rest(target, foot).z)
     return {"clip": name, "from": action.name, "frames": [0, keys],
             "seconds": round(keys / scene.render.fps, 3), "limb_error_deg": round(worst, 2),
+            "loop_spread_deg": round(spread, 2),
             "ankle_below_rest_m": round(-lowest, 3),
             "travel_m": round(way.length, 3) if travel != "keep" else None}
+
+
+def close(fit: Fit, turns: dict, moves: dict, way: Vector, steps: int) -> float:
+    """Make the last pose the first one again; each frame takes its share of the difference.
+    Returns the largest turn it had to spread, in degrees."""
+    most = 0.0
+    if way.length <= STRIDE * fit.tall:
+        way *= 0.0
+    for line in turns.values():
+        left = line[-1].inverted() @ line[0]
+        if left.w < 0:
+            left.negate()
+        most = max(most, math.degrees(left.angle))
+        for step in range(steps + 1):
+            line[step] = line[step] @ Quaternion().slerp(left, step / steps)
+    for bone, line in moves.items():
+        left = line[0] + fit.axes[bone].inverted() @ way - line[-1]
+        for step in range(steps + 1):
+            line[step] = line[step] + left * (step / steps)
+    return most
 
 
 def limb_error_at(fit: Fit, heads: dict, step: int, theirs: dict, ours: dict) -> float:
@@ -516,8 +544,18 @@ def pair_up(source, target, args) -> tuple[dict, dict, dict, str | None, list[st
     return found, theirs, ours, hips, missing
 
 
+def span(text: str | None) -> tuple[int, int] | None:
+    if not text:
+        return None
+    found = re.fullmatch(r"(\d+):(\d+)", text)
+    if not found or int(found[2]) <= int(found[1]):
+        raise Problem("--cut: first:last frame, as in 12:48")
+    return int(found[1]), int(found[2])
+
+
 def main() -> None:
     args = parse()
+    cut = span(args.cut)
     scene = bpy.context.scene
     folder = Path(tempfile.mkdtemp(prefix="forjia-retarget-"))
     if args.target_file:
@@ -559,12 +597,17 @@ def main() -> None:
             if args.travel == "root" and not target.data.bones[hips].parent:
                 raise Problem("--travel root needs a bone above the hips")
             fit = Fit(source, target, pair, theirs, ours, hips)
+            chosen = [a for a in actions if not wanted or a.name in wanted]
+            if cut and (len(args.source) > 1 or len(chosen) != 1):
+                raise Problem("--cut takes frames of one clip: name it with --clips")
+            if cut and cut[1] > chosen[0].frame_range[1]:
+                raise Problem(f"--cut: {chosen[0].name} ends at {chosen[0].frame_range[1]:g}")
             for action in actions:
-                if not wanted or action.name in wanted:
+                if action in chosen:
                     label = action.name
                     action.name = f"source {label}"
                     done = move_clip(fit, action, args.prefix + label, args.travel, label in loops,
-                                     theirs, ours)
+                                     cut, theirs, ours)
                     clips.append({**done, "from": label, "hips_scale": round(fit.ratio, 3)})
         for item in objects:
             bpy.data.objects.remove(item, do_unlink=True)
@@ -591,7 +634,11 @@ def main() -> None:
         warnings.append(f"Replaced clips of the same name: {', '.join(replaced)}. --prefix "
                         "keeps both.")
     out = save(args.out)
-    bad = [c["clip"] for c in clips if c["limb_error_deg"] > MAX_LIMB_ERROR_DEG]
+    bad = [c["clip"] for c in clips
+           if c["limb_error_deg"] - c["loop_spread_deg"] > MAX_LIMB_ERROR_DEG]
+    warnings += [f"{c['clip']}: the ends of --cut differ by {c['loop_spread_deg']} degrees; take "
+                 "another stretch (clip_check.py --find-loop)"
+                 for c in clips if c["loop_spread_deg"] > MAX_SPREAD_DEG]
     emit({"ok": not bad, "summary": f"{len(clips)} clip(s) on {target.name}"
           + (f"; limbs off in {', '.join(bad)}" if bad else "") + ".",
           "clips": clips, "bones": len(pair), "out": out, "warnings": warnings})

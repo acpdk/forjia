@@ -1,9 +1,14 @@
 """Check finished clips: does a loop join up, and does the exported file move like the original?
 
 Run: forjia blender run skills/blender-rigging-anim/scripts/clip_check.py --blend HERO.blend --
-     [--loops Walk,Run] [--root-motion BONE] [--exported export/godot/hero.glb]
+     [--find-loop Take] [--min-seconds 0.6] [--loops Walk,Run] [--root-motion BONE]
+     [--exported export/godot/hero.glb]
      [--armature NAME] [--samples 8] [--tol-deg 0.5] [--tol-m 0.001] [--tol-share 0.005]
-A finished .glb or .fbx is checked with --file instead of --blend.
+A .glb, .fbx or .bvh file is checked with --file instead of --blend, and read at --fps.
+
+--find-loop looks in a long take (motion capture, a generated motion) for the stretches whose last
+pose and speed are closest to their first, and prints them as retarget_clips.py --cut wants them;
+"gap" is the largest difference, as a share of the body's height.
 
 --loops compares the pose on a clip's last key with the pose on its first (they must be the same;
 the way between them would be skipped) and the turning speed on both sides of that seam. "pops"
@@ -46,9 +51,12 @@ def parse() -> argparse.Namespace:
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(prog="clip_check.py", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--file", help=".glb, .gltf or .fbx to check, instead of --blend")
+    parser.add_argument("--file", help="animation file to check, instead of --blend")
+    parser.add_argument("--fps", type=int, help="frame rate to read --file at (default 24)")
     parser.add_argument("--armature", help="armature object (default: the only one)")
     parser.add_argument("--loops", default="", help="comma-separated clips that must loop")
+    parser.add_argument("--find-loop", metavar="CLIP", help="long take to look for loops in")
+    parser.add_argument("--min-seconds", type=float, default=0.6, help="shortest loop to offer")
     parser.add_argument("--root-motion", metavar="BONE", help="bone that carries the walk's way")
     parser.add_argument("--exported", help="exported file to compare with the clips")
     parser.add_argument("--samples", type=int, default=8)
@@ -123,6 +131,42 @@ def seam(rig, action, carrier: str | None, tol_deg: float, tol_m: float) -> dict
     return {"clip": action.name, "keys": [first, last],
             "last_frame_left_out": one_frame, "pops": pops[:SHOWN],
             "pop_count": len(pops), "hitches": hitches[:SHOWN], "hitch_count": len(hitches)}
+
+
+def best_loops(track: np.ndarray, shortest: int, count: int = 3) -> list[tuple[int, int, float]]:
+    """(first, last, gap) of the stretches of a [frame, bone, xyz] track that repeat best."""
+    speed = np.diff(track, axis=0)
+    state = np.concatenate([track[:-1], speed], axis=1)
+    pairs = [(a, b, float(np.linalg.norm(state[a] - state[b], axis=1).max()))
+             for a in range(len(state)) for b in range(a + shortest, len(state))]
+    chosen: list = []
+    for a, b, gap in sorted(pairs, key=lambda p: p[2]):
+        if all(abs(a - c) + abs(b - d) >= shortest for c, d, _ in chosen):
+            chosen.append((a, b, gap))
+        if len(chosen) == count:
+            break
+    return chosen
+
+
+def find_loops(rig, action, seconds: float) -> dict:
+    """Bones are seen from the point of the ground under the first one that moves the body."""
+    play(rig, action)
+    first, last = (round(f) for f in action.curve_frame_range)
+    rate = bpy.context.scene.render.fps / bpy.context.scene.render.fps_base
+    carriers = [b for b in rig.pose.bones if len(b.children) > 1]
+    centre = min(carriers or rig.pose.bones, key=lambda b: len(b.parent_recursive)).name
+    track = []
+    for frame in range(first, last + 1):
+        go_to(frame)
+        at = {b.name: rig.matrix_world @ b.head for b in rig.pose.bones}
+        track.append([(p.x - at[centre].x, p.y - at[centre].y, p.z) for p in at.values()])
+    tall = float(np.ptp(np.array(track)[:, :, 2], axis=1).max()) or 1.0  # a .bvh is often in cm
+    found = best_loops(np.array(track) / tall, max(4, round(seconds * rate)))
+    if not found:
+        raise Problem(f"{action.name}: shorter than --min-seconds")
+    return {"clip": action.name, "keys": [first, last], "fps": rate, "stretches": [
+        {"cut": f"{first + a}:{first + b}", "seconds": round((b - a) / rate, 2),
+         "gap": round(gap, 4)} for a, b, gap in found]}
 
 
 # ---------------------------------------------------------------- exported file
@@ -249,6 +293,8 @@ def main() -> None:
         raise Problem("--samples must be 1 or more")
     if args.file:
         bpy.ops.wm.read_factory_settings(use_empty=True)
+        if args.fps:
+            bpy.context.scene.render.fps = args.fps
         with tempfile.TemporaryDirectory(prefix="forjia-clips-") as folder:
             load(Path(args.file), Path(folder))
     rig = only_armature(list(bpy.data.objects), args.armature, "scene")
@@ -258,12 +304,20 @@ def main() -> None:
     actions = [a for a in bpy.data.actions if any(
         c.data_path.rpartition(".")[0] in paths for c in curves(a))]
     loops = [c.strip() for c in args.loops.split(",") if c.strip()]
+    if args.find_loop:
+        loops.append(args.find_loop)
     absent = [c for c in loops if c not in [a.name for a in actions]]
     if absent or not actions:
         raise Problem(f"Clips not found: {', '.join(absent) or 'none for this skeleton'}; "
                       f"there are {', '.join(a.name for a in actions) or 'none'}")
+    if args.find_loop:
+        take = find_loops(rig, next(a for a in actions if a.name == args.find_loop),
+                          args.min_seconds)
+        emit({"summary": f"Best loop of {args.find_loop}: {take['stretches'][0]['cut']}.",
+              "found": take})
+        return
     if not loops and not args.exported:
-        raise Problem("Say what to check: --loops, --exported or both")
+        raise Problem("Say what to do: --loops, --exported or --find-loop")
     seams = [seam(rig, a, args.root_motion, args.tol_deg, args.tol_m)
              for a in actions if a.name in loops]
     copies = compare(rig, actions, Path(args.exported), args.samples, args.tol_share) \
