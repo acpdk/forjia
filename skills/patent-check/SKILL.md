@@ -54,6 +54,7 @@ bot run stands in for the person.
    per part of the kinds in "When to use". Write `what` as a mechanism: what the player does, what
    the game decides from it, what changes, without the game's names or theme. Leave out what games
    have done for more than 20 years in the same way: walking, jumping, health, levels.
+   For a technique of ForjIA, start from [techniques](references/techniques.md).
 2. **Search each row**, by words and by class, in the offices of the main markets, and again with
    the names of the companies whose game does it. Log each search in `searched`. With no web access
    write `unsearched` with the reason: the row stays open for the person, and the release check
@@ -130,6 +131,8 @@ search was good or a claim well read: a reviewer opens the pages and reads the c
 
 - [search and read](references/search-and-read.md): the fields of the file, how to search, how to
   read a claim, status and countries. Read at steps 1 to 4.
+- [techniques](references/techniques.md): the techniques ForjIA teaches with patents near them, what
+  each claim asks and what stays free of it. Read at step 1 when the game builds one by hand.
 - [another way](references/another-way.md): how to find or invent an alternative, what licences and
   pledges give, and how real games did it. Read at step 5.
 - [the blank file](assets/patents.json): copy at step 1.

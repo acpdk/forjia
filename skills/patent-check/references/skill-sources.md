@@ -25,7 +25,10 @@ Where the rules and numbers in `SKILL.md` and the references come from. Read onl
 - Doom 3 source code: https://www.tomshardware.com/news/DOOM-source-code-depth-fail-john-carmack-FPS,14079.html
 - Loading-screen patent: https://www.eff.org/deeplinks/2015/12/loading-screen-game-patent-finally-expires
 - EA accessibility pledge: https://www.gamesradar.com/ea-secures-a-patent-for-the-apex-legends-ping-system-and-its-giving-it-away-for-free/
-- Nemesis patent, status and dates (its claims were not read here): https://patents.google.com/patent/US10926179B2/en
+- Nemesis patent, status and dates: https://patents.google.com/patent/US10926179B2/en; its claims:
+  https://patents.justia.com/patent/10926179
+- `techniques.md`: claims on `https://patents.justia.com/patent/<number>` and dates on
+  `https://patents.google.com/patent/US<number>`, for each number in its table, read 2026-12-28.
 - The 18 months before publication are the general rule of the large offices; some applications ask
   not to be published. Common practice where no source is named.
 - Last verified: 2026-12-28. Not legal advice.

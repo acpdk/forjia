@@ -1318,4 +1318,4 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_forjia_engine.py::test_an_asset_that_the_engine_refuses_is_not_kept
 - Test: tests/test_forjia_engine.py::test_a_script_that_does_not_compile_is_taken_away
 - Test: tests/test_forjia_engine.py::test_build_never_empties_a_folder_of_somebody
-- Not tested: the same with the real engine in CI (D104)
+- Not tested: the same with the real engine in CI (D105)

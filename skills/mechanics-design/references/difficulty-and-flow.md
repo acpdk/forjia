@@ -91,6 +91,8 @@ Use it with care (common practice):
   win" or "punishing success".
 - Never make it exploitable: dying on purpose should not make the next fight trivial.
 - Never use it in competitive play.
+- Use simple rules on what happened in this attempt. Difficulty set from a prediction of when the
+  player will quit, or from a curve per account, is patented (`patent-check`, techniques).
 - Log it, so playtests can see when it fired.
 - Rubber-banding in races (the leader slowed, the last pushed) is DDA; players often notice and
   dislike it when it is strong.
