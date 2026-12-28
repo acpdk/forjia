@@ -53,6 +53,10 @@ D = 1, E about 0.97 (common practice); tune against the feel, not the formula.
 | Air control | Small torques from stick input while no wheel touches |
 | Self-righting | When upside down and slow for 2 s, apply torque or reset |
 
+Drift assist: hold the angle with steering help or a counter torque while the drift button is held, and
+let the tyre curve end the drift. A touch button that starts a drift which a friction change then keeps
+alive after release is near a patent (`patent-check`, `references/techniques.md`).
+
 ## Starting numbers
 
 | Vehicle | Mass kg | Wheelbase m | Track m | CoM height m | Ride Hz |

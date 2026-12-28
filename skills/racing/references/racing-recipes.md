@@ -36,6 +36,8 @@ errors: per corner, random braking offset within skill (for example ±8 m) and l
 - Record position and rotation per physics tick (or every 2 ticks with interpolation) for the
   best lap; save compressed (quantised positions, delta per tick).
 - Input ghosts need a deterministic car (`deterministic-simulation`); position ghosts do not.
+- A ghost shows only its movement. Player notes pinned to its moments are near a patent in force
+  (`patent-check`, `references/techniques.md`).
 
 ## Kart items
 
