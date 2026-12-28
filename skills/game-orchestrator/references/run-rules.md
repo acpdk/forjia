@@ -26,8 +26,8 @@ and reduced captures (roles, Every worker), so a run spends on decisions, not on
 1. A task fails review `max_attempts` times: split it into smaller tasks or simplify it
    (`orchestrate.py add --replaces`), mark the original `skipped` with the reason, continue. An
    essential task is always replaced this way, never cut.
-2. A tool or engine operation fails: use the next option from the skill's defaults or
-   `recommend_engine.py`, record the switch as an automatic decision, continue.
+2. A tool or engine operation fails: use the next option from the skill's defaults, record the switch
+   as an automatic decision, continue. Never switch the engine: only the person changes it.
 3. Something needs the person and has no workaround: make it a `handoff` task and continue with
    everything that does not depend on it.
 4. Stop only when no task can make progress at all; then write the report with the exact blocker
