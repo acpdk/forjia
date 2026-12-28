@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from delivery_project import make_project
+from plan_schedule import sibling_script
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILL = ROOT / "skills/game-orchestrator"
@@ -24,8 +25,18 @@ def brief_of(name="indie-3d-godot"):
     return json.loads((ROOT / f"evals/one-shot/{name}.json").read_text(encoding="utf-8"))
 
 
+def with_limits_told(brief):
+    """A test that only changes the size or asks for online play has already told their limits."""
+    heavy = sibling_script("viability-check", "check_viability").heavy(brief)
+    told = {row["about"] for row in brief.get("viability", [])}
+    rows = [{"about": key, "ask": name, "verdict": "viable", "why": "a test says so"}
+            for key, name in heavy.items() if key not in told]
+    return {**brief, "viability": [*brief.get("viability", []), *rows]}
+
+
 def init(tmp_path, brief):
     tmp_path.mkdir(parents=True, exist_ok=True)
+    brief = with_limits_told(brief)
     path = tmp_path / "brief.json"
     path.write_text(json.dumps(brief), encoding="utf-8")
     plan = tmp_path / "plan.json"

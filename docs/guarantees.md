@@ -1338,3 +1338,14 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_plan_fits_together.py::test_a_plan_does_not_promise_what_forjia_engine_cannot_deliver
 - Test: tests/test_forjia_engine.py::test_a_folder_too_long_for_windows_is_refused_before_anything_is_written
 - Not tested: a whole game (D104)
+
+## G130. A limit in what the person asks is told at the kickoff with a way forward, and what cannot be built is never accepted as asked
+
+- Test: tests/skills/test_skill_viability_check.py::test_a_limit_comes_with_a_way_forward
+- Test: tests/skills/test_skill_viability_check.py::test_the_person_answers_every_limit
+- Test: tests/skills/test_skill_viability_check.py::test_they_may_keep_anything_but_the_impossible
+- Test: tests/skills/test_skill_viability_check.py::test_what_always_carries_weight_needs_its_row
+- Test: tests/skills/test_skill_viability_check.py::test_a_new_brief_says_that_its_asks_were_judged
+- Test: tests/skills/test_skill_viability_check.py::test_the_report_says_what_was_told_and_what_was_true
+- Test: tests/skills/test_skill_viability_check.py::test_every_way_in_judges_the_ask
+- Not tested: whether a verdict is right, or how a model says it (D112)

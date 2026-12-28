@@ -33,7 +33,9 @@ else in the skill still applies. Every "one-shot run" in a skill means both mode
   `add --replaces`). A doubt that appears later takes the reading closest to their words and goes in the report.
 - A message from the person during the run is new input, not an interruption: record it in the
   brief's `notes`, update `content` and `settled` when it changes what the game includes, add the
-  tasks it needs with `orchestrate.py add`, skip the ones it removes, and keep going.
+  tasks it needs with `orchestrate.py add`, skip the ones it removes, and keep going. Judge what it adds
+  first (`viability-check`): answer in the chat with the limit you see and what you will build, add the
+  row to the brief's `viability`, and go on with the version closest to their words that can exist.
 
 ## Decisions
 
@@ -126,5 +128,8 @@ Never raise the cap, connect or top up during a run: take the next source and sa
 
 Report what the evidence shows. A check that was not run is not passed. A gate passed by bots is
 reported as passed by bots. A cut is reported as a cut.
+An ask the person kept knowing its limit (the brief's `viability`) is built as well as it can be, and
+the final review writes in its `result` what turned out to be true. Never show a stand-in as the real
+thing: a part that cannot exist is `blocked` with its reason, not faked.
 Never write your own check script, route goals or pass file and call the game approved: the
 delivery gate ignores them.

@@ -195,7 +195,7 @@ def brief_problems(brief) -> list[str]:
         if not isinstance(languages, list) or not languages or \
                 not all(text(x) for x in languages):
             found.append("'content.languages' must list at least one language code")
-    found += visual_target_problems(brief) + game_tech.problems(brief)
+    found += viability().problems(brief) + visual_target_problems(brief) + game_tech.problems(brief)
     found += platform_problems(brief.get("platform"), targets)
     if not small or "style_family" in brief:
         found += sibling_script("art-style-profiles", "style_profile").family_problems(
@@ -210,6 +210,16 @@ def brief_problems(brief) -> list[str]:
     if not real_date(brief.get("date")):
         found.append("'date' must be the kickoff date, YYYY-MM-DD")
     return found
+
+
+def viability():
+    return sibling_script("viability-check", "check_viability")
+
+
+def new_brief_problems(brief) -> list[str]:
+    """Kickoff also asks for the fields that briefs of older runs do not have."""
+    found = brief_problems(brief)
+    return found + viability().missing(brief) if isinstance(brief, dict) else found
 
 
 def visual_target_problems(brief: dict) -> list[str]:
