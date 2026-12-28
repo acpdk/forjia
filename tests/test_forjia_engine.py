@@ -397,7 +397,7 @@ STATE = """    pub status: Status,
 }
 
 /// `dialogue.open` tells the bot that somebody is talking.
-#[derive(Clone, Debug, Default, Serialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct Dialogue {
     pub open: bool,
 }"""
@@ -418,7 +418,10 @@ def test_the_real_engine_compiles_plays_and_tests_a_new_game(tmp_path, forjia, m
 
     def op(name, *args):
         exit_code, said = forjia("engine", name, "--engine", "forjia", "--project", target, *args)
-        assert exit_code == 0, (name, said)
+        if exit_code:  # pytest shortens long values, and CI keeps no files
+            log = Path(said["data"].get("log") or target / "no.log")
+            text = log.read_text(encoding="utf-8")[-4000:] if log.is_file() else "no log"
+            pytest.fail(f"{name}: {json.dumps(said, indent=1)}\n{text}", pytrace=False)
         return said["data"]
 
     op("project.create", "--path", target, "--version", REAL_ENGINE)
