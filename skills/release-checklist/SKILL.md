@@ -63,8 +63,8 @@ bot run stands in for the person.
 4. **Accessibility basic tier** with `accessibility`; mark each item with its evidence (a capture
    of the settings menu, a test of remapping).
 5. **Localisation** with `localization`: every launch language complete and checked in-game.
-6. **Licences and notices.** `forjia run asset-production-plan/check_asset_list.py docs/assets.csv --commercial --notices THIRD_PARTY_NOTICES.md`.
-   Add the engine's licence notice (see [legal](references/legal.md)), font licences, and list
+6. **Licences and notices.** `forjia run asset-production-plan/check_asset_list.py docs/assets.csv --commercial --notices THIRD_PARTY_NOTICES.md --every-file ASSET_DIR`.
+   A file with no origin or no permission is replaced, never shipped. Add the engine's licence notice (see [legal](references/legal.md)), font licences, and list
    AI-generated rows for store disclosure. Patents:
    `forjia run patent-check/check_patents.py docs/patents.json --release` (`patent-check`, step 8).
 7. **Store.** Ask the player-data card if not answered. Write the policy with `privacy-policy`:
@@ -128,7 +128,7 @@ bot run stands in for the person.
 |---|---|---|
 | Checklist complete | `forjia run release-checklist/check_release.py docs/release-checklist.md --scope SCOPE --require BUILD...` | exit 0 |
 | Budgets | `forjia budget --build PATH` for each target | `data.problems` empty |
-| Licences and credits | `check_asset_list.py ... --commercial --notices THIRD_PARTY_NOTICES.md` | exit 0 |
+| Licences and credits | `check_asset_list.py ... --commercial --notices THIRD_PARTY_NOTICES.md --every-file ASSET_DIR` | exit 0 |
 | Debt | `check_debt.py docs/debt.md --closing release` | exit 0 |
 | Delivery gate | `forjia run release-checklist/delivery_gate.py --root . --build BUILD_PATH` for each build | exit 0: QA coverage all green, music heard, depth shown in play, the ending reached, known errors answered, the fun gate passed, the plan done with nothing needed skipped, CREDITS in the root and the build, the whole code inside the limits of `game-code-quality` |
 | Builds run | `verify` on each release build (run, capture, logs) | exit 0, captures attached |

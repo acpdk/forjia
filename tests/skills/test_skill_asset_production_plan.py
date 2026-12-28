@@ -42,6 +42,67 @@ def test_licence_problems(tmp_path):
         assert needle in text, needle
 
 
+def row(row_id, name, licence, state="final", source="external", notes=""):
+    return f"{row_id},{name},sfx,external,{state},beta,,{source},{licence},Al,https://x.org,,{notes}\n"
+
+
+def test_an_external_asset_with_no_real_permission_is_refused(tmp_path):
+    path = tmp_path / "a.csv"
+    words = ("unknown", "Royalty-free", "fair use", "All rights reserved", "free", "original")
+    path.write_text(HEADER + "".join(row(f"A-{i}", f"S{i}", w) for i, w in enumerate(words)))
+    code, report = run(path)
+    assert code == 1
+    assert len([p for p in report["problems"] if "gives no permission" in p]) == len(words)
+
+
+def test_open_licences_need_no_proof(tmp_path):
+    path = tmp_path / "a.csv"
+    ids = ("CC0-1.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-NC-SA-4.0", "OFL-1.1", "MIT",
+           "Apache-2.0")
+    path.write_text(HEADER + "".join(row(f"A-{i}", f"S{i}", w) for i, w in enumerate(ids)))
+    assert run(path)[0] == 0
+
+
+def test_a_licence_that_is_not_open_needs_its_proof_once_the_file_is_in_the_project(tmp_path):
+    path = tmp_path / "a.csv"
+    path.write_text(HEADER + row("A-1", "S1", "store-licence") + row("A-2", "S2", "Pack EULA")
+                    + row("A-3", "S3", "store-licence", state="brief"))
+    code, report = run(path)
+    assert code == 1
+    assert [p[:3] for p in report["problems"]] == ["A-1", "A-2"]
+    (tmp_path / "licences").mkdir()
+    (tmp_path / "licences/A-1.pdf").write_bytes(b"receipt")
+    (tmp_path / "licences/A-2.txt").write_bytes(b"")  # an empty file proves nothing
+    code, report = run(path)
+    assert [p[:3] for p in report["problems"]] == ["A-2"]
+
+
+def test_a_file_that_no_row_covers_is_refused(tmp_path):
+    path = tmp_path / "a.csv"
+    path.write_text(HEADER.rstrip("\n") + ",notes\n"
+                    + row("A-1", "SFX_Step", "CC0-1.0")
+                    + row("A-2", "hero", "original", source="original")
+                    + row("A-3", "Rocks", "CC0-1.0", notes="free/rocks/a.png; packs/stone/")
+                    + row("A-5", "Wood Planks", "CC0-1.0")
+                    + row("A-4", "MUS_Old", "CC0-1.0", state="cut"))
+    game = tmp_path / "game"
+    covered = ("SFX_Step.wav", "sfx_step_02.ogg", "hero/idle.png", "a.png", "packs/stone/b.png",
+               "wood_planks_diff_2k.png",
+               "level.json", ".godot/cache.png")
+    loose = ("SFX_Stepladder.wav", "logo.png", "MUS_Old.ogg", "limestone/c.png")
+    for name in covered + loose:
+        (game / name).parent.mkdir(parents=True, exist_ok=True)
+        (game / name).write_bytes(b"x")
+    code, report = run(path, "--every-file", game)
+    assert code == 1
+    found = {p.split(": ")[0].removeprefix(game.as_posix() + "/") for p in report["problems"]}
+    assert found == set(loose)
+    for name in loose:
+        (game / name).unlink()
+    assert run(path, "--every-file", game)[0] == 0
+    assert run(path, "--every-file", tmp_path / "missing")[0] == 2
+
+
 def test_milestone_targets_and_files(tmp_path):
     path = tmp_path / "a.csv"
     path.write_text(HEADER

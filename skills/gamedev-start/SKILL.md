@@ -79,6 +79,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | How involved do you want to be? | normal / many / few | *Always* in step-by-step mode, second; `collaboration.questions`. Not asked in one shot or by phases |
 | Which moment of this game would you tell a friend about? | open answer; if nothing comes: something you lived / something you are obsessed with / a real place you know well | *Always*, before showing any idea or option; the brief's `soul.seed`, in their words |
 | Which of these would you play? | three ideas found as `game-soul` says (finding the idea reference), each with its rule and its feeling, in the order `ideas.py card` gives and none recommended / Other: mix them or tell me yours | *Always*, after the seed, unless their words already hold the idea and its rule; the pitch, `soul.core_emotion` and `soul.odd_rule` |
+| Your idea uses something that belongs to someone else (a known character, a brand, a song, a real person). What do we do? | our own version that does the same job / you have the owner's written permission | Only when their words use one; say in one sentence that it needs permission, also in a free game (`asset-production-plan`, provenance) |
 | 2D, 3D or 2.5D? | 2D / 3D / 2.5D | *Always* |
 | Genre | 3 genres closest to their pitch, each with an example game | *Taste.* *Always* |
 | Look | 3 style families that fit the pitch, the seed and 2D/3D, none the genre's default look | *Taste.* *Always*; their words as `art_style`, the family as `style_family` |

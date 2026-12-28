@@ -43,7 +43,8 @@ scope up. Check with `check_release.py` from the release-checklist skill.
 
 ## Legal and licences
 
-- [ ] `check_asset_list.py docs/assets.csv --commercial --notices THIRD_PARTY_NOTICES.md` passes {indie}
+- [ ] `check_asset_list.py docs/assets.csv --commercial --notices THIRD_PARTY_NOTICES.md --every-file ASSET_DIR` passes {indie}
+- [ ] Nothing in the game copies a character, logo, song or text of others without their written permission
 - [ ] Third-party notices shipped with the game (credits screen or file next to the executable)
 - [ ] Engine licence notice included as the engine requires
 - [ ] Font licences shipped with the fonts

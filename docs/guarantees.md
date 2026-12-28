@@ -1306,3 +1306,11 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_patent_check.py::test_an_old_status_is_read_again_before_release
 - Test: tests/skills/test_skill_patent_check.py::test_the_plan_checks_patents_before_code_and_before_release
 - Not tested: whether a search was good or a claim well read (D102)
+
+## G127. An asset with no licence that gives permission, a bought one with no proof, and a file nobody can say where it comes from do not pass the release check
+
+- Test: tests/skills/test_skill_asset_production_plan.py::test_an_external_asset_with_no_real_permission_is_refused
+- Test: tests/skills/test_skill_asset_production_plan.py::test_a_licence_that_is_not_open_needs_its_proof_once_the_file_is_in_the_project
+- Test: tests/skills/test_skill_asset_production_plan.py::test_open_licences_need_no_proof
+- Test: tests/skills/test_skill_asset_production_plan.py::test_a_file_that_no_row_covers_is_refused
+- Not tested: whether an asset resembles a character, logo or song of someone else, or whether the row tells the truth (D110)
