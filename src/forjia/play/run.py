@@ -4,8 +4,8 @@ Godot needs nothing in the project but the hook node (the bridge is a `-s` scrip
 bridge drives a built folder or a local URL in headless Chromium through the project's own
 Playwright, on a clock that runs as fast as the machine unless the route measures sound. Unity
 and Unreal take a player build with the bridge source installed
-(`forjia play bridge`). The engine's output goes to a log; its distinct errors are counted,
-and a run with errors does not pass.
+(`forjia play bridge`). A game of ForjIA Engine has the bridge in its own program. The engine's
+output goes to a log; its distinct errors are counted, and a run with errors does not pass.
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from forjia.env.tools import require_bun
 from forjia.envelope import BadInput, Envelope, checked, ok
 from forjia.lean.logdigest import digest_lines, severity
 from forjia.locations import STATE_DIR_NAME, find_project
+from forjia.play import ENGINES
 from forjia.play import route as routes
 from forjia.play.brain import Bot
 from forjia.play.check import PROVING
@@ -30,7 +31,6 @@ from forjia.play.session import BridgeError, Session
 from forjia.project.game_file import load_game_or_empty
 
 HERE = Path(__file__).resolve().parent
-ENGINES = ("godot", "threejs", "web", "unity", "unreal")
 BROWSER = ("threejs", "web")
 EXIT_GRACE_S = 30
 
@@ -111,8 +111,30 @@ def unreal_command(project: Path, route: dict, address: str, render: bool, recor
     return args + ([] if render else ["-nullrhi"])
 
 
+def forjia_command(project: Path, route: dict, address: str, render: bool, record: Path | None,
+                   build: str | None) -> list[str]:
+    """The game's own `bot` command. It draws only the captures, so `render` changes nothing."""
+    from forjia.engines.forjia.files import existing_scene
+    from forjia.engines.forjia.game import built_game
+
+    program = build
+    if not program:
+        program = "<the compiled game>" if address == DRY_RUN_ADDRESS else str(built_game(project))
+    args = [program, "bot", f"scenes/{existing_scene(project, route['start']).name}",
+            "--address", address, "--fps", str(route["fps"])]
+    if (project / "sounds.json").is_file():
+        args += ["--sounds", "sounds.json"]
+    if "resolution" in route:
+        width, height = route["resolution"].split("x")
+        args += ["--width", width, "--height", height]
+    if record:
+        args += ["--save-inputs", str(record.with_suffix(".json").resolve())]
+    return args
+
+
 COMMANDS = {"godot": godot_command, "threejs": web_command, "web": web_command,
-            "unity": unity_command, "unreal": unreal_command}
+            "unity": unity_command, "unreal": unreal_command,
+            "forjia": forjia_command}
 
 
 def engine_and_project(engine: str | None, project: str | None) -> tuple[str, Path]:
@@ -224,6 +246,8 @@ def _launch(name: str, root: Path, route: dict, folder: Path, render: bool,
         result["clock"] = _clock(session, route, result.get("seconds"))
     if recording and (sounds := sorted(folder.glob("sound-*.webm"))):
         result["sound_files"] = [str(p) for p in sounds]
+    if recording and (inputs := recording.with_suffix(".json")).is_file():
+        result["input_log"] = str(inputs)
     return result, session.real_waits
 
 
@@ -274,7 +298,7 @@ def _play(session: Session, process, route: dict, folder: Path) -> dict:
 
 
 def _error(reason: str):
-    from forjia.play.brain import Outcome
+    from forjia.play.player import Outcome
 
     return Outcome("error", reason)
 

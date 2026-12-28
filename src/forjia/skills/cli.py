@@ -24,7 +24,8 @@ def register(sub) -> None:
     parser.add_argument("--dir", help="skills folder (default: auto-detected)")
     parser.add_argument("--engines", metavar="LIST",
                         help="also list these engines' skills: godot, unity, unreal, o3de, "
-                             "cryengine or all (default: three.js and the engine in game.yaml)")
+                             "cryengine, threejs, all (default: ForjIA Engine and the one "
+                             "of game.yaml)")
     parser = leaf(skills, "path", "Where a skill is on disk, also when the agent does not list "
                   "it (skills of other engines).", lambda a: skill_path(a.name, a.dir))
     parser.add_argument("name", help="skill name, e.g. engine-godot")

@@ -43,6 +43,9 @@ verification of one change (`verify`), design documents (`game-docs`).
 The person's words in the conversation > the game sheet > this method > other skills > your
 habits. When two sources clash, apply the higher one and say so in one line. When a rule does not
 fit the game, do not ignore it silently: say which, why, and record it in the game sheet.
+The person decides, and decides informed: neither agree with everything nor object to everything. When
+an ask cannot be built, finished or kept alive, or breaks the game, say so before building it, with the
+version that keeps their goal (`viability-check`).
 
 ## Language
 
@@ -105,6 +108,8 @@ Every change, from a one-line fix to a new system, follows these steps.
    Read what the repository already decided (game sheet, `docs/`) before designing.
 2. **Research.** What the engine already provides, what established plugins or libraries exist,
    how shipped games solve it. Write by hand only what has no good alternative; say why in the PR.
+   A technique written from a paper, or a mechanic taken from one known game, goes through
+   `patent-check` first.
 3. **Design for the final state** of the roadmap, in the right zone and layer, with declared
    limits (max enemies, max save size, max players). Interfaces and save formats grow only by
    adding; changing them needs a new version and a migration.

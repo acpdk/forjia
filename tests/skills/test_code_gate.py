@@ -3,20 +3,9 @@
 import json
 
 import pytest
-from test_game_orchestrator import BRIEFS, brief_of, by_part, init, load, run
+from plan_runs import BRIEFS, brief_of, by_part, init, load, put, run, task
 
 RULES = "game-code-quality"
-
-
-def put(plan, tid, status, **fields):
-    """Set a task's status in the file, without walking the state machine."""
-    data = load(plan)
-    next(t for t in data["tasks"] if t["id"] == tid).update(status=status, **fields)
-    plan.write_text(json.dumps(data), encoding="utf-8")
-
-
-def task(plan, tid):
-    return next(t for t in load(plan)["tasks"] if t["id"] == tid)
 
 
 def write_lines(root, path, count):

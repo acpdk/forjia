@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 
 from forjia.envelope import BadInput, Envelope, ok
-from forjia.play import menus
+from forjia.play import menu_design, menus
 from forjia.play import route as routes
 
 PLAN = "docs/qa/test-plan.json"
@@ -37,14 +37,14 @@ def _ours(path: Path) -> bool:
     return isinstance(old, dict) and old.get("generated") == digest(old)
 
 
-def write(plan: str = PLAN, menu_flow: str = menus.MENUS, spec: str = menus.INPUT,
+def write(plan: str = PLAN, menu_flow: str = menu_design.MENUS, spec: str = menu_design.INPUT,
           device: str = "pc", out: str | None = None, named: bool = False,
           dry_run: bool = False) -> Envelope:
     """`named` puts the device in the routes, for a game that is played on more than one."""
-    listed = menus.read(plan, "Test plan", "qa_cases.py plan (feature-qa)").get("cases")
+    listed = menu_design.read(plan, "Test plan", "qa_cases.py plan (feature-qa)").get("cases")
     if not isinstance(listed, list):
         raise BadInput(f"{plan} has no 'cases' list.")
-    maker = menus.Routes(*menus.load(menu_flow, spec), device)
+    maker = menus.Routes(*menu_design.load(menu_flow, spec), device)
     written, kept, same, by_hand, invalid = [], [], [], [], []
     for case in listed:
         if not isinstance(case, dict) or not isinstance(case.get("id"), str):
@@ -60,7 +60,7 @@ def write(plan: str = PLAN, menu_flow: str = menus.MENUS, spec: str = menus.INPU
             continue
         try:
             route = maker.case(case)
-        except menus.ByHand as why:
+        except menu_design.ByHand as why:
             by_hand.append({"case": cid, "why": str(why)})
             continue
         if named:

@@ -13,7 +13,7 @@ import test_play_menus as menus_test
 from forjia.engines.godot.runtime import GD_DIR
 from forjia.env.tools import locate
 from forjia.play import ui_dumps
-from test_play import _global_playwright
+from play_games import global_playwright
 
 BRIDGES = Path(ui_dumps.__file__).parent / "bridges"
 web = menus_test.web
@@ -54,7 +54,7 @@ def measured(tmp_path_factory) -> list[dict]:
              (("transparent", "false"), ("#000", "false"), ("transparent", "true"))]
     script = tmp_path_factory.mktemp("ui") / "measure.mjs"
     script.write_text(MEASURE.replace("BRIDGE", (BRIDGES / "web_ui.mjs").as_uri())
-                      .replace("ROOT", _global_playwright().as_posix())
+                      .replace("ROOT", global_playwright().as_posix())
                       .replace("PAGES", json.dumps(pages).replace("</", "<\\/")),
                       encoding="utf-8")
     done = subprocess.run(["node", str(script)], capture_output=True, text=True, check=False)

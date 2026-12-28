@@ -11,5 +11,8 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
   Search Schema and Database, Character Trajectory component, root motion requirement,
   Brute Force and PCAKDTree search):
   https://dev.epicgames.com/documentation/en-us/unreal-engine/motion-matching-in-unreal-engine
+- Patents near the variants, read 2026-12-28 (`patent-check`, techniques):
+  https://patents.google.com/patent/US11562523 (local bone phases) and
+  https://patents.google.com/patent/US12403400 (periodic autoencoders).
 - Last verified: 2026-12-19 against the Unreal Engine 5.9 documentation.
   `mm_database_check.py` is tested on fixtures.

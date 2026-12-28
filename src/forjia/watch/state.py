@@ -16,7 +16,7 @@ from datetime import datetime
 from pathlib import Path
 
 from forjia import yamlio
-from forjia.flow.stages import FINISHED
+from forjia.flow.context import FINISHED
 from forjia.locations import GAME_FILE, STATE_DIR_NAME
 from forjia.play.check import PROVING
 

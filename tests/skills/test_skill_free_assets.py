@@ -3,9 +3,11 @@
 import csv
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[2] / "skills/free-assets/scripts/fetch_free_assets.py"
+sys.path.insert(0, str(SCRIPT.parent))  # it imports modules of its own folder
 
 
 def load():
@@ -194,7 +196,6 @@ def test_registry_get_saves_the_glb_and_the_ledger_row(tmp_path, capsys):
 
 def test_ledger_rows_pass_the_asset_list_check(tmp_path, capsys):
     import subprocess
-    import sys
     module = load()
     ledger = tmp_path / "assets.csv"
     assert module.main(["get", "registry", "park-001", "--out", str(tmp_path / "art"),

@@ -156,7 +156,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 - [naming](assets/naming.md): naming scheme and folder layout; copy into the project.
 - `scripts/sfx_batch.py`: trim, peak-normalise, variations, format; `--dry-run`.
 - `scripts/sfx_kit.py`: almost any effect or ambience loop from layers (`list`, `recipe`,
-  `build`), with `sfx_dsp.py` and `sfx_takes.py` beside it; `--finish`, `--dry`, `--size`,
+  `build`), with the other `sfx_*.py` modules beside it; `--finish`, `--dry`, `--size`,
   `--distance`, `--space`, `--seed`.
 - `scripts/sfx_room.py`: the echo of a room of a given size and surface, as one WAV (`list`, `make`).
 - [kit spec](references/sfx-kit-spec.md): read before writing or changing a kit spec.

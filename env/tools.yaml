@@ -158,6 +158,17 @@ tools:
       linux: manual
       macos: manual
 
+  cargo:
+    label: Rust (rustup), which compiles the games of ForjIA Engine
+    download: https://rustup.rs
+    headless: "cargo build (through `forjia engine OP`); it also needs CMake and a C compiler"
+    install:
+      windows:
+        winget: ["winget install -e --id Rustlang.Rustup --accept-source-agreements --accept-package-agreements --disable-interactivity"]
+      macos:
+        brew: ["brew install rustup cmake", "rustup default stable"]
+      linux: manual
+
   cryengine:
     label: CRYENGINE
     download: https://www.cryengine.com/

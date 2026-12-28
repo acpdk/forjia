@@ -20,6 +20,10 @@ a whole game.
 mind. The rest of this page is for that: [what to put in it](#what-to-put-in-it), [a template to
 copy](#template) and [what to leave out](#what-to-leave-out).
 
+**Asking for a lot?** Ask for it. The agent tells you before it builds what cannot be done, what needs
+something you do not have and what nobody can know without a test, with another way to get what you
+want. You decide; only what is impossible is off the table.
+
 ## What to put in it
 
 Nothing here is required. Start with the soul, the idea and the size, which change the game the most.

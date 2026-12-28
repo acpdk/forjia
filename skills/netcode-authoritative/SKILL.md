@@ -28,7 +28,8 @@ and see others move smoothly, while the server stays the only judge.
 **Not this skill:** session type, authority per system and the cheating surface
 (`multiplayer-design`); peer-to-peer rollback for fighting and sports games (`rollback-netcode`);
 lockstep and bit-exact simulation (`deterministic-simulation`); engine replication APIs
-(`godot-multiplayer`, `engine-unity`, `engine-unreal`).
+(`godot-multiplayer`, `engine-unity`, `engine-unreal`; libraries and hosting of a browser game:
+`web-multiplayer`).
 
 ## Inputs
 
@@ -97,7 +98,7 @@ person.
 |---|---|
 | jam | Engine replication with client-predicted movement only; tested once at 100 ms. |
 | indie | Prediction and reconciliation, interpolation buffer, checked plan, bad-network test per release. |
-| aa | Lag compensation, delta snapshots with priorities, server validation of every command, bot clients in CI under simulated loss. |
+| aa | Lag compensation, delta snapshots with priorities, server validation of every command, clients that send a fixed script of messages in CI under simulated loss (`playthrough-bot`, Gotchas). |
 | aaa | Per-region capacity tests, interest management, replay of server ticks for disputes, telemetry on corrections and rejected hits. |
 
 ## Review gate

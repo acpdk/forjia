@@ -18,7 +18,9 @@ DEFAULT_TOP = 20
 SAMPLE_CHARS = 300
 ERROR_RE = re.compile(
     r"(?:^|[\s\]:])(?:SCRIPT ERROR|USER ERROR|ERROR|Error|Parse Error|Fatal error|FATAL|"
-    r"Assertion failed|error CS\d+|error C\d+|[A-Za-z]*Exception)\b")
+    r"Assertion failed|panicked at|error CS\d+|error C\d+|[A-Za-z]*Exception)\b")
+# The JSON answer of a game of ForjIA Engine that stopped.
+REFUSAL_RE = re.compile(r'\{.*"ok": ?false\b')
 WARNING_RE = re.compile(r"(?:^|[\s\]:])(?:WARNING|USER WARNING|Warning|warning CS\d+)\b")
 # Godot prints the source of an error on the next line ("   at: func (file.gd:12)"); Unity
 # prints a stack under an exception. Both belong to the line above.
@@ -33,7 +35,7 @@ SPACE_RE = re.compile(r"\s+")
 
 
 def severity(line: str) -> str | None:
-    if ERROR_RE.search(line):
+    if ERROR_RE.search(line) or REFUSAL_RE.match(line):
         return "error"
     if WARNING_RE.search(line):
         return "warning"

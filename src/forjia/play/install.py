@@ -24,6 +24,8 @@ NEXT = {
               "Development target.",
     "web": "Call installForjiaBot(game) from tools/bot/forjia_bot.js, imported only when "
            "import.meta.env.VITE_RELEASE is not set: a release build then leaves it out.",
+    "forjia": "Nothing to install: the game has its bridge. The bot reads the fields of State in "
+              "src/lib.rs, so add there what a route waits for, and a tag to each place to go to.",
 }
 
 
@@ -47,7 +49,9 @@ def plan(engine: str, project: Path) -> list[tuple[Path, Path]]:
                 for name in ("ForjiaBotBridge.h", "ForjiaBotBridge.cpp")]
     if engine in ("web", "threejs"):
         return [(BRIDGES / "web" / "forjia_bot.js", project / "tools" / "bot" / "forjia_bot.js")]
-    raise BadInput(f"No bot bridge for '{engine}'; use godot, unity, unreal or web.")
+    if engine == "forjia":
+        return []  # every game of this engine has a `bot` command
+    raise BadInput(f"No bot bridge for '{engine}'; use godot, unity, unreal, web or forjia.")
 
 
 def install(engine: str, project: str | None = None, dry_run: bool = False) -> Envelope:

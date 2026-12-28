@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import functools
 import json
+import re
 from pathlib import Path
 
 import code_gate
@@ -16,7 +17,7 @@ TABLE = Path(__file__).resolve().parents[1] / "assets" / "engine-skills.json"
 # Owned paths that live at the repository root in every engine; any other owned path is game
 # content and goes under the engine's content folder (asset-conventions folder layout).
 PROJECT_LEVEL = ("docs/", "art-source/", "tests/", "tools/", ".github/", "build/", "store/",
-                 ".forjia/", ".gitignore", ".gitattributes", "CREDITS.md",
+                 "server/", ".forjia/", ".gitignore", ".gitattributes", "CREDITS.md",
                  "THIRD_PARTY_NOTICES.md")
 # In `owns`: the engine's project files, and the files that join the features into one game (entry
 # point, input map, first scene). The second are game code, so the setup task does not own them.
@@ -72,15 +73,25 @@ def named(path: str, brief: dict) -> str:
 def owned_paths(row: dict, number: str, brief: dict) -> list[str]:
     """A template task's owned paths as this engine lays them out."""
     data, engine = table(), brief["engine"]
-    roots = [content_root(brief)]
-    if row["role"] in CODERS and engine in data["code"]:
-        roots.append(named(data["code"][engine], brief))
+    root, places = content_root(brief), data["places"].get(engine, {})
+    code = data["code"].get(engine) if row["role"] in CODERS else None
     result = []
-    for path in (p.replace("{n}", number) for p in row["owns"]):
+    for path in row["owns"]:
         if path in ENGINE_FILES:
             result += [named(p, brief) for p in data[ENGINE_FILES[path]].get(engine, [])]
         elif path.startswith(PROJECT_LEVEL):
             result.append(path)
         else:
-            result += [root + path for root in roots]
-    return result
+            start = next((s for s in places if path.startswith(s)), "")
+            result += [there + path[len(start):] for there in places.get(start, [root])]
+            if code:
+                result += code_paths(named(code, brief), path)
+    return [path.replace("{n}", number) for path in result]
+
+
+def code_paths(root: str, path: str) -> list[str]:
+    """Where the code of an owned path goes, for an engine that keeps code apart from content."""
+    if "<part>" not in root:
+        return [root + path]
+    part = root.replace("<part>", re.sub(r"\W+", "_", path.strip("/")))
+    return [f"{part}.rs", f"{part}/"]

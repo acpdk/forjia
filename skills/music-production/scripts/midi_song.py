@@ -15,7 +15,7 @@ Pitches are note names (C4 = 60) or MIDI numbers; channel 9 is General MIDI drum
 the General MIDI instrument number 0-127. Checks: notes inside the loop of `bars`, velocities
 1-127, at most 16 channels, no overlapping notes of the same pitch on a track (they cut each
 other off). For the built-in instruments a song may add "sound" (studio or chip) and "room" (none,
-room, hall, cathedral), and a track "instrument" (a voice of synth_voices.py, such as pad,
+room, hall, cathedral), and a track "instrument" (a voice of synth_tones.py, such as pad,
 strings, epiano, synthbass), "pan" -1 to 1, "gain", "reverb" 0 to 1 and "echo" 0 to 0.9.
 --render runs `fluidsynth -ni -F WAV -r 44100 SOUNDFONT MIDI`; with `bars` set, both renders last
 exactly those bars and the tails that ring past them start the loop. With "room": "none" in the
@@ -49,6 +49,7 @@ import traceback
 import wave
 from pathlib import Path
 
+import synth_tones
 import synth_voices
 
 TICKS = 480  # ticks per quarter note, common practice
@@ -245,7 +246,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--render")
     parser.add_argument("--soundfont")
     parser.add_argument("--synth", choices=("auto", "fluidsynth", "builtin"), default="auto")
-    parser.add_argument("--sound", choices=synth_voices.SOUNDS,
+    parser.add_argument("--sound", choices=synth_tones.SOUNDS,
                         help="built-in instruments; default: the song's `sound`, else studio")
     parser.add_argument("--stems", help="also render each track alone into this folder")
     parser.add_argument("--dry-run", action="store_true")
@@ -260,7 +261,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         song = json.loads(Path(args.song).read_text(encoding="utf-8"))
-        synth_voices.check(song)
+        synth_tones.check(song)
         midi, problems, info = build(song)
     except (OSError, ValueError, TypeError, IndexError, KeyError) as exc:
         return emit(False, f"bad input: {exc}", {}, 2)
@@ -337,7 +338,8 @@ if __name__ == "__main__":
         sys.exit(main())
     except (ArithmeticError, AttributeError, LookupError, RecursionError, TypeError,
             ValueError) as exc:  # a value of the wrong type, or a file that is not UTF-8
-        line = traceback.extract_tb(exc.__traceback__)[-1].lineno
-        said = f"bad input: {type(exc).__name__}: {exc} (line {line} of the script)"
+        frame = traceback.extract_tb(exc.__traceback__)[-1]
+        where = f"line {frame.lineno} of {Path(frame.filename).name}"
+        said = f"bad input: {type(exc).__name__}: {exc} ({where})"
         print(json.dumps({"ok": False, "summary": said}) if "--json" in sys.argv else said)
         sys.exit(2)

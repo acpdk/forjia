@@ -1,7 +1,7 @@
 """Export the scene (or one collection) with the target engine's preset and naming checks.
 
 Usage: blender --background file.blend --python export_for_engine.py --
-       --engine godot|o3de|unity|unreal --out path [--collection NAME]
+       --engine godot|o3de|threejs|forjia|unity|unreal --out path [--collection NAME]
 
 glTF (.glb) for Godot and O3DE: +Y up, modifiers applied. FBX for Unity: scale applied to
 "FBX All" with the space transform baked so objects import at scale 1 with no -90 X rotation.
@@ -78,8 +78,8 @@ def export_fbx(path: str, engine: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--engine", choices=("godot", "o3de", "threejs", "unity", "unreal"),
-                        required=True)
+    parser.add_argument("--engine", required=True, choices=(
+        "godot", "o3de", "threejs", "forjia", "unity", "unreal"))
     parser.add_argument("--out", required=True)
     parser.add_argument("--collection")
     args = script_args(parser)
@@ -89,7 +89,7 @@ def main() -> None:
     warnings = scene_warnings() + naming_warnings(args.engine, objects)
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     select_only(objects)
-    if args.engine in ("godot", "o3de", "threejs"):
+    if args.engine in ("godot", "o3de", "threejs", "forjia"):
         export_gltf(args.out)
     else:
         export_fbx(args.out, args.engine)

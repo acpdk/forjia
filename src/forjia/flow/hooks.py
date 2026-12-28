@@ -36,7 +36,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from forjia.flow import guard, judges, stages
+from forjia.flow import context, guard, judges, stages
 from forjia.locations import GAME_FILE, forjia_home
 
 AGENTS = ("claude-code", "codex", "gemini-cli", "cursor")
@@ -121,7 +121,7 @@ def decide(kind: str, payload: dict, agent: str = "") -> Reply:
 
 def on_judge(payload: dict, cwd: Path, agent: str, text: str) -> Reply:
     root = tracked_root(cwd, _session(payload))
-    if root is not None and stages.load_context(root).tracked:
+    if root is not None and context.load_context(root).tracked:
         judges.record(root, agent, payload, text, _now())
     return Reply()
 
@@ -133,7 +133,7 @@ def _note_verdict(payload: dict, cwd: Path, agent: str) -> None:
     if not judges.records_verdict(command):
         return
     root = tracked_root(cwd)
-    if root is not None and stages.load_context(root).tracked and judges.seen(root, agent):
+    if root is not None and context.load_context(root).tracked and judges.seen(root, agent):
         judges.asked(root, agent, _now())
 
 
@@ -154,7 +154,7 @@ def tracked_root(start: Path, session: str | None = None) -> Path | None:
     """The game folder the flow applies to, preferring a game made inside a marked folder.
 
     With a session, a game inside a marked folder counts only when it is that session's game."""
-    root = stages.find_root(start)
+    root = context.find_root(start)
     if root is None:
         return None
     if not (root / GAME_FILE).is_file():
@@ -167,7 +167,7 @@ def tracked_root(start: Path, session: str | None = None) -> Path | None:
 def _own_game(root: Path, games: list[Path], session: str) -> Path | None:
     """The newest game this session has written in, else the newest one if it asked for a game."""
     written = next((g for g in games if session in _sessions(read_state(g))), None)
-    if written is None and stages.read_marker(root).get("session") == session:
+    if written is None and context.read_marker(root).get("session") == session:
         return games[0]
     return written
 
@@ -187,7 +187,7 @@ def _claim(root: Path, session: str | None) -> None:
 
 def _child_games(root: Path) -> list[Path]:
     """Folders one or two down whose game.yaml is newer than the marker, the newest first."""
-    marker = root / stages.MARKER
+    marker = root / context.MARKER
     since = marker.stat().st_mtime if marker.is_file() else 0.0
     found = []
     for pattern in (f"*/{GAME_FILE}", f"*/*/{GAME_FILE}"):
@@ -204,7 +204,7 @@ def on_stop(payload: dict, cwd: Path) -> Reply:
     root = tracked_root(cwd, _session(payload))
     if root is None:
         return Reply()
-    ctx = stages.load_context(root)
+    ctx = context.load_context(root)
     if not ctx.tracked or ctx.mode == "guided" or stages.phase_stop(ctx):
         return Reply()
     result = stages.evaluate(ctx)
@@ -289,7 +289,7 @@ def on_tool(payload: dict, cwd: Path) -> Reply:
     for path in call.paths:
         target = Path(path) if Path(path).is_absolute() else cwd / path
         root = tracked_root(target.parent if target.suffix else target)
-        if root is None or not stages.load_context(root).tracked:
+        if root is None or not context.load_context(root).tracked:
             continue
         rel = guard.relative(path, root, cwd)
         if rel is None:
@@ -306,7 +306,7 @@ def on_tool(payload: dict, cwd: Path) -> Reply:
 
 def _shell(command: str, cwd: Path) -> Reply:
     root = tracked_root(cwd)
-    if root is None or not stages.load_context(root).tracked:
+    if root is None or not context.load_context(root).tracked:
         return Reply()
     reason = guard.shell_reason(command)
     if reason:
@@ -321,17 +321,17 @@ def _shell(command: str, cwd: Path) -> Reply:
 
 
 def _code_locked(root: Path, rel: str) -> str | None:
-    ctx = stages.load_context(root)
+    ctx = context.load_context(root)
     if ctx.mode == "guided" and (root / GAME_FILE).is_file():
         return None
     unlocked, stage = design_state(ctx)
-    return None if unlocked or stages.setup_owns(root, rel) else guard.code_reason(rel, stage)
+    return None if unlocked or context.setup_owns(root, rel) else guard.code_reason(rel, stage)
 
 
-def design_state(ctx: stages.Context) -> tuple[bool, dict | None]:
+def design_state(ctx: context.Context) -> tuple[bool, dict | None]:
     """Whether game code is unlocked, cached on the design files' sizes and times and on whether
     the game is already being built, which decides how newer design rules count."""
-    key = f"{_design_key(ctx.root)}-{'built' if stages.past_design(ctx.root) else 'design'}"
+    key = f"{_design_key(ctx.root)}-{'built' if context.past_design(ctx.root) else 'design'}"
     state = read_state(ctx.root)
     cached = state.get("design") if isinstance(state.get("design"), dict) else {}
     if cached.get("key") == key:
@@ -345,7 +345,7 @@ def design_state(ctx: stages.Context) -> tuple[bool, dict | None]:
 
 
 def _design_key(root: Path) -> str:
-    files = [root / GAME_FILE, root / stages.BRIEF, root / stages.PLAN, root / stages.MARKER]
+    files = [root / GAME_FILE, root / context.BRIEF, root / context.PLAN, root / context.MARKER]
     docs = root / "docs"
     if docs.is_dir():
         files += sorted(p for p in docs.rglob("*") if p.is_file())
@@ -365,7 +365,7 @@ def _design_key(root: Path) -> str:
 def on_prompt(payload: dict, cwd: Path) -> Reply:
     root = tracked_root(cwd, _session(payload))
     if root is not None:
-        ctx = stages.load_context(root)
+        ctx = context.load_context(root)
         return Reply("context", stages.brief_text(stages.evaluate(ctx), 3)) if ctx.tracked \
             else Reply()
     prompt = payload.get("prompt")
@@ -404,7 +404,7 @@ def on_session(cwd: Path, session: str | None = None) -> Reply:
     root = tracked_root(cwd, session)
     if root is None:
         return Reply()
-    ctx = stages.load_context(root)
+    ctx = context.load_context(root)
     return Reply("context", stages.brief_text(stages.evaluate(ctx))) if ctx.tracked \
         else Reply()
 
@@ -414,7 +414,7 @@ def mark(folder: Path, reason: str, dry_run: bool = False, session: str | None =
     folder = folder.resolve()
     if folder in (Path.home().resolve(), Path(folder.anchor)) or len(folder.parts) < 3:
         return False
-    marker = folder / stages.MARKER
+    marker = folder / context.MARKER
     if marker.is_file():
         return True
     if not dry_run:

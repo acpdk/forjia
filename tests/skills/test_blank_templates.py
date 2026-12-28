@@ -27,13 +27,14 @@ BLANKS = {
     "game-soul/assets/obvious.json": ("game-soul/scripts/check_soul.py", "obvious"),
     "game-soul/assets/ideas.json": ("game-soul/scripts/ideas.py", "check"),
     "signature-rule/assets/signature-rule.json": ("signature-rule/scripts/signature.py", "card"),
+    "patent-check/assets/patents.json": ("patent-check/scripts/check_patents.py",),
 }
 # Skills an agent reads while it still decides what the game is. An invented game in them turns
 # every new game into that one.
 IDEA_SKILLS = ("game-soul", "gamedev-start", "mechanics-design", "level-design", "find-the-fun",
                "fun-review", "game-completion", "design-pillars", "design-lessons",
                "game-orchestrator", "decision-cards", "game-sheet-template", "narrative-structure",
-               "worldbuilding-and-story", "signature-rule")
+               "worldbuilding-and-story", "signature-rule", "viability-check")
 CRAFT = {
     "game-feel/assets/feel-spec.json": ("game-feel/scripts/check_feel.py",),
     "dialogue-writing/assets/line-table.csv": ("dialogue-writing/scripts/check_lines.py",),

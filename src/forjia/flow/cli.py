@@ -8,7 +8,7 @@ from pathlib import Path
 
 from forjia.cli_common import group, leaf
 from forjia.envelope import BadInput, Envelope, failed, ok
-from forjia.flow import hooks, stages
+from forjia.flow import context, hooks, stages
 
 
 def register(sub) -> None:
@@ -47,9 +47,9 @@ def _root(raw: str | None) -> Path:
     return found
 
 
-def _evaluate(raw_root: str | None, every: bool = False) -> tuple[stages.Context, dict]:
+def _evaluate(raw_root: str | None, every: bool = False) -> tuple[context.Context, dict]:
     root = _root(raw_root)
-    ctx = stages.load_context(root)
+    ctx = context.load_context(root)
     result = stages.evaluate(ctx, every)
     stalled = hooks.read_state(root).get("stalled")
     if stalled and result["current"] and stalled.get("stage") == result["current"]["id"]:
@@ -76,7 +76,7 @@ def status(root: str | None = None, every: bool = False) -> Envelope:
                  for p in result["later"]]
     current = result["current"]
     if current is None:
-        return ok(f"Every stage of {stages.project_name(ctx)} passed ({ctx.mode}).", result,
+        return ok(f"Every stage of {context.project_name(ctx)} passed ({ctx.mode}).", result,
                   warnings)
     if result.get("stalled"):
         warnings.append(f"An agent stopped {hooks.MAX_SAME_BLOCKS} times at stage "
@@ -106,8 +106,8 @@ def _hook(args) -> int:
 
 def _on(args) -> Envelope:
     root = Path(args.root or Path.cwd()).resolve()
-    marker = root / stages.MARKER
-    data = stages.read_marker(root)
+    marker = root / context.MARKER
+    data = context.read_marker(root)
     if data.get("enforce") is False:
         if not args.dry_run:
             marker.write_text(json.dumps({**data, "enforce": True}, indent=2) + "\n",
@@ -122,8 +122,8 @@ def _on(args) -> Envelope:
 
 def _off(args) -> Envelope:
     root = _root(args.root)
-    marker = root / stages.MARKER
-    data = {**stages.read_marker(root), "enforce": False}
+    marker = root / context.MARKER
+    data = {**context.read_marker(root), "enforce": False}
     if not args.dry_run:
         marker.parent.mkdir(parents=True, exist_ok=True)
         marker.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")

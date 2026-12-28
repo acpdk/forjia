@@ -11,7 +11,8 @@ Usage:
 
 An image model paints squares of uneven size on no exact grid, so resizing gives mud. The script
 finds the size of the squares, follows their lines one by one, and takes one colour from the
-middle of each. One figure per picture, on one flat background colour.
+middle of each. One figure per picture, on one flat background colour. A whole scene is refused:
+its sky or wall would be taken for the background and lost.
 Prints one JSON line. Exit codes: 0 written, 1 the grid is doubtful (written, look at it),
 2 bad input. Needs Pillow.
 
@@ -40,6 +41,7 @@ STRETCH = 0.35      # a square may be this much smaller or larger than the other
 STIFF = 2.0         # what it costs a line to leave the even spacing
 MERGE = 0.02        # OKLab distance under which two colours are one
 HUE = 2             # hue counts this much more than light: dark blue and dark brown stay two
+SCENE = 0.8         # less of the border than this in one colour: a scene, not a figure on a ground
 PURE = 32           # channel steps from a cell's colour that still count as it
 DOUBT = 0.75        # below this purity the grid is probably wrong
 ON_GRID = 0.25      # or below this: smooth pictures gave 0.07 to 0.11, squares 0.38 up
@@ -265,23 +267,30 @@ def to_palette(colours, allowed: list[str]) -> dict:
 # ---------------------------------------------------------------- the command
 
 def figure_on_ground(image: Image.Image, key):
-    """The picture, its background mask and the colour behind it (None when it was transparent)."""
+    """The picture, its background mask, the colour behind it (None when it was transparent) and
+    the warnings about its border."""
     alpha = image.getchannel("A")
     if key is None and alpha.resize((1, 1)).getpixel((0, 0)) < 250:
         solid = alpha.point([255 if v >= 128 else 0 for v in range(256)])
         rgb = Image.new("RGB", image.size, (255, 0, 255))
         rgb.paste(image, (0, 0), solid)
-        return rgb, cut_out.ImageChops.invert(solid), None
-    key, _ = cut_out.measure_key(image, key)
+        return rgb, cut_out.ImageChops.invert(solid), None, []
+    given = key
+    key, flat = cut_out.measure_key(image, given)
+    if given is None and flat < SCENE:
+        raise InputError(f"this looks like a whole scene: only {flat:.0%} of the border is "
+                         f"#{bytes(key).hex()}, and that part would be lost as background. This "
+                         "script reads one figure on a flat colour; if it is one, give --key with "
+                         "that colour")
     rgb = image.convert("RGB")
     back, _ = cut_out.background_mask(rgb, key, BACK if cut_out.is_strong(key) else cut_out.NEAR)
-    return rgb, back, key
+    return rgb, back, key, cut_out.edge_warnings(key, flat)
 
 
 def read(image: Image.Image, key=None, cell: float | None = None, colours: int = 32,
          allowed: list[str] | None = None) -> tuple[Image.Image, dict, list[str]]:
-    rgb, back, key = figure_on_ground(image, key)
-    strong, warnings = key is not None and cut_out.is_strong(key), []
+    rgb, back, key, warnings = figure_on_ground(image, key)
+    strong = key is not None and cut_out.is_strong(key)
     box = cut_out.ImageChops.invert(back).getbbox()
     if not box:
         raise InputError("nothing is left of the figure; is --key the background colour?")

@@ -12,6 +12,7 @@ import pytest
 from forjia.env.tools import locate
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "skills/blender-rigging-anim/scripts"
+SHARED = ("clip_files", "clip_bones", "clip_fit")
 
 
 class Anything(types.ModuleType):
@@ -24,11 +25,13 @@ class Anything(types.ModuleType):
 def load(name: str, monkeypatch):
     for module in ("bpy", "mathutils", "mathutils.kdtree", "numpy"):
         monkeypatch.setitem(sys.modules, module, Anything(module))
-    monkeypatch.delitem(sys.modules, "retarget_clips", raising=False)
+    for module in SHARED:
+        monkeypatch.delitem(sys.modules, module, raising=False)
     spec = importlib.util.spec_from_file_location(name, SCRIPTS / f"{name}.py")
     script = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(script)
-    sys.modules.pop("retarget_clips", None)
+    for module in SHARED:  # they hold the stand-ins
+        sys.modules.pop(module, None)
     return script
 
 
@@ -81,12 +84,12 @@ RIGIFY = {"DEF-spine": None, "DEF-spine.001": "DEF-spine", "DEF-spine.002": "DEF
     ("thigh_l", ("thigh", "L")), ("RightShin", ("shin", "R")), ("head", ("head", "")),
     ("L_Hand", ("hand", "L")), ("clavicle_r", ("clavicle", "R"))])
 def test_a_bone_name_gives_its_part_and_side(monkeypatch, bone, part):
-    assert load("retarget_clips", monkeypatch).named(bone) == part
+    assert load("clip_bones", monkeypatch).named(bone) == part
 
 
 @pytest.mark.parametrize("source", [MIXAMO, RIGIFY], ids=["mixamo", "rigify in pieces"])
 def test_skeletons_with_other_names_and_spines_are_paired_by_body_part(monkeypatch, source):
-    script = load("retarget_clips", monkeypatch)
+    script = load("clip_bones", monkeypatch)
     pair, _, ours = script.pairs(skeleton(source), skeleton(UNREAL))
     assert ours[("hips", "")] == "pelvis" and "root" not in pair
     named = {bone: script.named(theirs) for bone, theirs in pair.items()}
@@ -100,7 +103,7 @@ def test_skeletons_with_other_names_and_spines_are_paired_by_body_part(monkeypat
 
 def test_an_animal_is_not_taken_for_a_person(monkeypatch):
     fox = {"Root": None, "Spine1": "Root", "Head": "Spine1", "Tail1": "Root", "Tail2": "Tail1"}
-    assert load("retarget_clips", monkeypatch).body(skeleton(fox)) == {}
+    assert load("clip_bones", monkeypatch).body(skeleton(fox)) == {}
 
 
 def test_a_clip_is_found_under_the_name_an_exporter_gives_it(monkeypatch):

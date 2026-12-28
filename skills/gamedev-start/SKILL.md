@@ -5,9 +5,8 @@ description: >
   reads the opening prompt however short, infers what the words settle and asks every
   doubt left, in one kickoff round (mode, reach, a personal seed, the idea,
   2D or 3D, genre, style, size, device, content, what "done" means), recommends an engine
-  (three.js for prototypes), writes game.yaml and the brief, creates the project and hands
-  the run to game-orchestrator (one shot, or phased with key cards after each phase), or works
-  step by step. Use for
+  (ForjIA Engine unless another is asked for), writes game.yaml and the brief, creates the
+  project and hands the run to game-orchestrator (one shot or phased), or works step by step. Use for
   "I want to make a game", "make me a game", "which engine". Not for an existing project (use
   gamedev-router) or a quick throwaway test (use prototype-fast).
 ---
@@ -26,7 +25,8 @@ builds the whole game or first a finished trial of one level or a few.
 Most people write a short, vague first prompt and do not know which choices matter. So before
 any card, read the opening message word by word and build a card plan
 ([reading the prompt](assets/reading-the-prompt.md)): what it says, what it implies, the goal
-behind it, any personal seed, and asks that work against that goal. The person is free to decide
+behind it, any personal seed, and what cannot stand as asked (`viability-check`): the person hears it now, once,
+with the version that keeps their goal, not after days of work. The person is free to decide
 what the game includes: take it from their words, ask wherever a doubt is left in any field, and
 never fill a gap for them. Ask in prompts of up to four cards, each with "you decide the rest" as
 a way out, and show every answer on the start card, where one tap changes any of them.
@@ -49,8 +49,8 @@ offers "you decide" on every card.
 - The person's answers to [the interview](assets/interview.md), asked as decision cards. Never
   ask them to choose an engine version, a file format or a folder layout.
 - An existing folder: if it already holds `project.godot`, `Assets/` + `ProjectSettings/`,
-  `*.uproject`, an O3DE `project.json` or a `package.json` that depends on `three`, keep that
-  engine and skip the engine choice.
+  `*.uproject`, an O3DE `project.json` or a `package.json` that depends on `three`, or a
+  `Cargo.toml` that depends on `forja-cli`, keep that engine and skip the engine choice.
 
 ## Decision points
 
@@ -79,6 +79,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | How involved do you want to be? | normal / many / few | *Always* in step-by-step mode, second; `collaboration.questions`. Not asked in one shot or by phases |
 | Which moment of this game would you tell a friend about? | open answer; if nothing comes: something you lived / something you are obsessed with / a real place you know well | *Always*, before showing any idea or option; the brief's `soul.seed`, in their words |
 | Which of these would you play? | three ideas found as `game-soul` says (finding the idea reference), each with its rule and its feeling, in the order `ideas.py card` gives and none recommended / Other: mix them or tell me yours | *Always*, after the seed, unless their words already hold the idea and its rule; the pitch, `soul.core_emotion` and `soul.odd_rule` |
+| Your idea uses something that belongs to someone else (a known character, a brand, a song, a real person). What do we do? | our own version that does the same job / you have the owner's written permission | Only when their words use one; say in one sentence that it needs permission, also in a free game (`asset-production-plan`, provenance) |
 | 2D, 3D or 2.5D? | 2D / 3D / 2.5D | *Always* |
 | Genre | 3 genres closest to their pitch, each with an example game | *Taste.* *Always* |
 | Look | 3 style families that fit the pitch, the seed and 2D/3D, none the genre's default look | *Taste.* *Always*; their words as `art_style`, the family as `style_family` |
@@ -92,7 +93,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | Where will people get it? | PC: their own OS + Windows / also a web browser / also Steam Deck; mobile: Android and iPhone / Android only; consoles later | *Always*, after the screens; `targets` |
 | Playing together | single-player / local co-op / online | *Always* |
 | Paid tools | only free and open / free to start, pay if it earns | When the engine choice depends on it |
-| Engine | the first two unblocked engines of `recommend_engine.py` / Other: any engine they prefer, three.js included | For a full game, a demo or a tech demo when they named no engine; joined with the tools card. A prototype uses three.js, read back on the start card |
+| The default engine cannot make your game for (the platform): what do you prefer? | the two options of `ask_person` in `recommend_engine.py`: ForjIA Engine without that platform / the other engine with it / Other | *Taste.* Only when `recommend_engine.py` returns `ask_person`; joined with the tools card. Otherwise no engine card: ForjIA Engine, or the engine they named, is read back on the start card with what `default_engine.missing` says |
 | Tools to install | install all now / only the essentials now / show me each one | *Always*, before any install; in one shot the answer is `allowed.install_tools` for the whole run |
 | Online asset services? | free sources with no account only / also services with your free key / also services with your own account, up to an amount you give | *Always* in one shot; `allowed.asset_keys` and `allowed.paid_tools` |
 | AI-made sound? | no / yes | Only when `audio_route.py` (`audio-sourcing`) returns an `offer` for the look, scope and computer; never for pixel or retro games; `allowed.ai_audio` |
@@ -103,6 +104,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | How many tokens should I spend? | balanced / maximum / minimum | *Always* in one shot and by phases, after the polish card; the brief's `budget` (`balanced`, `max`, `min`) |
 | What does "finished" mean? | three measurable criteria from the pitch / add your own | *Always* in one shot; the brief's `acceptance` |
 | Prepare store pages? | yes, prepare Steam or itch.io pages and builds; you upload / no, just the builds | *Always* in one shot; `content.publish` |
+| Your ask has this problem: how do we go on? | the version that keeps your goal / your ask as it is, with what it costs / a small test first | *Always* when `viability-check` finds a limit, with the card of the field it touches; the brief's `viability` |
 | Start building? | build it now / change an answer first | *Always* in one shot and by phases, last card of the round |
 
 ## Workflow
@@ -113,9 +115,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    gamedev-start/assets/reading-the-prompt.md gamedev-start/assets/interview.md decision-cards`
    (every page). With forjia not installed yet, open the files. Before any card, read the whole opening message as in
    [reading the prompt](assets/reading-the-prompt.md) and write the card plan: said, implied
-   (with quoted evidence), decided, asked. Keep any personal seed verbatim. Where a literal ask
-   works against the person's goal, make the version that serves the goal the recommended
-   option and keep theirs as the second. Ask every doubt left, up to four cards per prompt,
+   (with quoted evidence), decided, asked. Keep any personal seed verbatim. Judge what they ask
+   with `viability-check`, now and after each answer that adds something: where an ask cannot stand or
+   works against their goal, say why in one sentence, recommend the version that serves the goal and
+   keep theirs as the second option unless it is impossible. Ask every doubt left, up to four cards per prompt,
    and use each answer to settle later ones before the next prompt.
 3. **Interview.** Follow [the interview](assets/interview.md) for the cards the plan asks: one decision card per topic, plain
    words, an example game for each option, the recommended option first and always a free
@@ -137,17 +140,21 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    `forjia run gamedev-start/recommend_engine.py --env .forjia/env.json --dims 3d --scope indie --targets windows,linux --paid-ok yes --style low-poly --deliverable full-game`
    (fill in their answers, the brief's `deliverable` included; add `--prefer ENGINE` when they
    named one and `--knows ENGINE` when their words say they or their team already work in one).
-   `--style` takes the look card's family. three.js comes first only for a prototype: take it without
-   a card and say on the start card that the finished game would move to an engine. For every other
-   delivery the engines with an editor come first. A style never counts against an engine: the look
+   Add `--needs` with what the idea needs from this list: `saves` (progress kept after the game
+   closes), `pathfinding`, `ragdolls`, `streamed-world`, `server-netcode`, `rollback`.
+   `--style` takes the look card's family. ForjIA Engine is the default for everything,
+   prototypes and large games included: use it without a card, and never change to another engine by
+   yourself, now or later in the run. Two things to tell the person before anything is created:
+   - `default_engine.missing`: say what the engine lacks and that you will program that part in the
+     game (`engine-forjia`, What the engine lacks). Go on with ForjIA Engine.
+   - `ask_person`: the engine cannot reach a platform they asked for. Say it and let them choose.
+     With "you decide", keep the platform they named, because they asked for it in their own words.
+   A style never counts against an engine: the look
    asked for is the goal in all of them (`art-style-profiles`, engine-fidelity reference). It applies the criteria in
    [the engine matrix](assets/engine-matrix.md), reads the engines `env detect` found installed, and
-   returns a ranked list with reasons and blockers. When the person named no
-   engine, ask the engine card: the first choice (recommended) and one alternative, one
-   sentence each, saying "already installed" or "I would install it", plus "Other". Use the installed
-   version when the engine's skill supports it. Their named engine wins unless it is blocked on their OS or by a target; then
-   say why and offer the best alternative. three.js named for a finished game is respected: say the
-   trade-off once, in one sentence, and build it there. When a prototype becomes the full game,
+   returns a ranked list with reasons and blockers. Their named engine wins unless it is blocked on
+   their OS or by a target; then say why. A prototype in ForjIA Engine grows into the full game in the
+   same project. When one made in three.js becomes the full game in another engine,
    follow [from prototype to engine](references/prototype-to-engine.md).
 5. **Propose the tool chain.** Pick only the tools the game needs (see Defaults), and first the ones
    `env detect` found that do the job. Write a draft
@@ -156,6 +163,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    and ask the tools card (install all / only the essentials / show me each, plus "Other").
    **Install nothing until the person says yes.** On yes: `forjia setup apply --dry-run`, then
    `forjia setup apply --yes`. Steps marked for the user go to them as a numbered list.
+   For ForjIA Engine on Linux add one that `setup plan` cannot see: the system packages of its
+   [manual](https://github.com/acpdk/forjia-engine#try-it), installed once with administrator rights
+   before the project is created.
 6. **Write `game.yaml`.** Fill an answers file as in [answers format](references/answers-format.md)
    (with `game.platform` from the device and screen cards),
    then `forjia project init --answers .forjia/answers.json --dry-run`, then without `--dry-run`.
@@ -178,7 +188,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
     (format in the `game-orchestrator` skill, `brief-format` reference), with today's date,
     `mode`, `reach`, `deliverable` with the words that ask for it, every `content` field, `technology` (what the game needs:
     physics, vehicles, a large world... chosen by you from `technology.json`, never asked), `settled` with
-    the source and words of each choice, the `soul` object (seed verbatim, core emotion, odd rule, the person's
+    the source and words of each choice, `viability` with each limit you told them and what they decided
+    (`[]` when nothing they asked carries one), the `soul` object (seed verbatim, core emotion, odd rule, the person's
     details and banned clichés, `seed_source`) and the `platform` profiles from the device and
     screen cards, then
     `forjia run game-orchestrator/orchestrate.py check-brief .forjia/brief.json` and
@@ -197,8 +208,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 
 | Decision | Default | Why |
 |---|---|---|
-| Engine of a prototype | three.js (r187 in 2026-12) through `engine-threejs` | The project owner's rule. No editor or account, so it is playable soonest |
-| Engine of a finished game (full game, demo, tech demo) | The first of `recommend_engine.py`: Godot for 2D and for 3D up to aa; Unreal for aaa 3D, or realistic 3D from aa, on a computer that runs it; the engine the team already works in on a close call ([engine matrix](assets/engine-matrix.md)) | The project owner's rule: finished games use an engine. The skills of these engines are not listed: read them with `skill_read` or `forjia skills path NAME` |
+| Engine | ForjIA Engine for everything (prototype, demo, full game, any size), unless the person names another ([engine matrix](assets/engine-matrix.md)) | The project owner's rule. The skills of the other engines are not listed: read them with `skill_read` or `forjia skills path NAME` |
 | Device and screen when the person says "you decide" | PC, landscape, 1920x1080; mobile only when the pitch names phones or touch | 1920x1080 is the most common primary display in the Steam Hardware Survey |
 | Unreal or CryEngine on a machine without dedicated GPU or under 16 GB RAM | Deprioritised, with the reason given | common practice |
 | CryEngine | Only when the person asks for it; Windows only | Editor runs on Windows only |
@@ -276,16 +286,15 @@ prompt](assets/reading-the-prompt.md).
   confirm it explicitly and raise the scope tier by one if the team is small.
 - **Overwriting an existing `game.yaml`** → `project init` refuses without `--force` → read it,
   ask before replacing.
-- **A finished game started in three.js because it is quick to set up** → later it lacks the
-  editor, exporters and tools it needs → three.js is for prototypes; run the script with the real
-  `--deliverable`, and keep three.js only when the person chooses it.
+- **Changing the engine because ForjIA Engine lacks something** → the person did not ask for it → say
+  what is missing and program it in the game; only a platform it cannot reach is a question for them.
 - **Engine choice from popularity alone** → use the criteria table; every reason must point to an
   answer, the OS or the hardware.
 
 ## Explain to the user
 
-"I will build it with Godot: it is free, needs no account, and has the tools a finished game needs.
-I can open, play and fix the game myself while I make it. I wrote down your game's
+"I will build it with ForjIA Engine: it is free, needs no account, and is made for me to work with.
+It is new, so I check each step by playing, and I fix what fails. I wrote down your game's
 description and settings in a file called game.yaml so every later step follows the same plan.
 The empty project opens without errors; next we make the first playable piece."
 

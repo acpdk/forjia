@@ -133,7 +133,8 @@ When AI hears the player, or the player must locate enemies by ear, sound become
   sides.
 - Propagation around corners (portals, path-based) is middleware territory: Steam Audio
   pathing, Wwise Spatial Audio rooms and portals, CRYENGINE's own system. For jam and indie,
-  occlude only.
+  occlude only. Do not write the portal path by hand: one way is patented (`patent-check`,
+  techniques).
 - Every gameplay-critical sound needs a visual or haptic twin (Game Accessibility Guidelines,
   basic: no essential information by sound alone).
 

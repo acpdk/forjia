@@ -42,7 +42,7 @@ from mathutils import Matrix, Vector
 from mathutils.kdtree import KDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from retarget_clips import Problem, emit, load, only_armature, use_action
+from clip_files import Problem, emit, load, only_armature, use_action
 
 SHOWN = 8  # bones listed per clip
 

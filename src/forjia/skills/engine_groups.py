@@ -1,6 +1,6 @@
 """Which skills belong to one engine, so the ones of an engine nobody asked for stay unloaded.
 
-three.js makes the quick prototypes, before a game has an engine, so its skills are always listed.
+ForjIA Engine is the default for every new game, so its skill is always listed.
 The skills of the other engines stay in the source folder: `forjia skills path NAME` and the MCP
 tool `skill_read` reach them when a game uses that engine or the person asks for it.
 """
@@ -11,8 +11,8 @@ from collections.abc import Iterable
 
 from forjia.envelope import BadInput
 
-ALWAYS_LISTED = "threejs"
-ON_DEMAND = ("godot", "unity", "unreal", "o3de", "cryengine")
+ALWAYS_LISTED = "forjia"
+ON_DEMAND = ("godot", "unity", "unreal", "o3de", "cryengine", "threejs")
 
 
 def engine_of(skill: str) -> str | None:

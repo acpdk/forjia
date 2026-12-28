@@ -77,16 +77,19 @@ bot run stands in for the person.
    the result the person wants. Restate it in one sentence as a concrete task and start. Ask a
    card whenever a real doubt is left about what they want, all doubts in one prompt, and never
    one the request, the brief or the log already settles.
+   **A request that adds or changes a part of the game** is judged with `viability-check` before it is
+   routed: whether it can be built and kept alive, and whether it fits the core loop and what exists. An
+   ordinary request passes in silence; one that does not hold gets its card first.
 3. **Add the engine binding.** For engine work load `engine-<engine>` for the contract
    (`forjia engine <op>`), then the coding skill for the API (`godot-*`, `unity-*`, `unreal-*`,
    `threejs-*`).
-   three.js is for quick prototypes and for games already made in it; a finished game uses the engine
-   `gamedev-start` recommended. **Load a skill of Godot, Unity, Unreal, O3DE or CRYENGINE only
+   A new game or prototype uses ForjIA Engine (`engine-forjia`) unless the person asks for another.
+   **Load a skill of three.js, Godot, Unity, Unreal, O3DE or CRYENGINE only
    when `game.yaml` names that engine, the project already uses it, or the person asks for it**:
    those skills are left out of the skill list on purpose. Read one with `skill_read`, or from the
    folder `forjia skills path NAME` prints.
-   O3DE and CRYENGINE have no coding skills; use `engine-o3de` / `engine-cryengine` with
-   `game-code-quality`. Other engines: [upstream routing](references/upstream-routing.md).
+   O3DE, CRYENGINE and ForjIA Engine have no coding skills; use `engine-o3de` / `engine-cryengine` /
+   `engine-forjia` with `game-code-quality`. Other engines: [upstream routing](references/upstream-routing.md).
 4. **Fun gate before production.** While `game.yaml` has `milestone: concept` or `prototype`,
    content production (levels beyond a test level, final art, music, voice, story volume, more
    features) waits until the core loop is proven fun. From the project root run
@@ -116,6 +119,7 @@ bot run stands in for the person.
 | Start | "new game", "make me a game", "which engine", "what tools do I need" | `gamedev-start`, `tool-setup` |
 | Whole game | "build all of it", "continue the run", a one-shot project | `game-orchestrator` |
 | Plan | "how big", "milestones", "cut features", "what next" | `scope-and-milestones`, `game-sheet-template` |
+| Viability | "is this possible", "what do you think of my idea", "am I asking too much", "be honest" | `viability-check` |
 | Vision | "what is the game about", pillars, core loop | `design-pillars` |
 | Soul | "it feels generic", "give it soul", "avoid clichés", "make it personal", style bible | `game-soul` |
 | Mechanics | rules, player actions, choices, difficulty, progression, rewards | `mechanics-design`, `design-lessons` |
@@ -137,6 +141,7 @@ bot run stands in for the person.
 | Access | subtitles, colour-blind, remapping, difficulty options | `accessibility` |
 | Multiplayer | co-op, PvP, servers, lag, cheating | `multiplayer-design` |
 | Netcode | client prediction, server reconciliation, lag compensation, snapshot rate, bandwidth | `netcode-authoritative` |
+| Online play in a browser | "play with friends by a link", rooms, Colyseus, PartyKit, boardgame.io, WebSocket, WebRTC | `multiplayer-design`, then `web-multiplayer` |
 | Rollback | GGPO-style rollback, input delay, frame advantage online, peer-to-peer fighting or action | `rollback-netcode`, `deterministic-simulation` |
 | Determinism | lockstep, replays drift, desync, fixed point, checksums | `deterministic-simulation` |
 | Story | world, lore, factions, themes | `worldbuilding-and-story` |
@@ -196,6 +201,7 @@ bot run stands in for the person.
 | Translate | languages, translation, fonts | `localization` |
 | Ship | build, export, sign, upload, launch checklist, "is it done", "QA passed" | `build-and-ship`, `release-checklist` (its `delivery_gate.py` decides: feature-qa coverage, music heard, CREDITS) |
 | First release | "how do I publish it", "I have never published a game", "where were we with the store" | `publish-guide` |
+| Patents | "is this patented", "could they sue us", "avoid patents", another way around one | `patent-check` |
 | Privacy | privacy policy, "what data does my game collect", GDPR, COPPA | `privacy-policy` |
 | Store page | store page, description, screenshots for the store, capsules, icon | `store-listing` |
 | PC stores | Steam, itch.io, Epic Games Store, GOG | `steam-publish`, `itch-publish`, `epic-publish`, `gog-publish` |
@@ -212,8 +218,7 @@ Cross-engine systems (saves, input, physics, AI code, shaders, procedural genera
   engine), and the engine skill decides how to build it.
 - "What next" with no other context: the next-task card, with the first unchecked item of the
   current milestone in `docs/milestones.md` recommended; if there is none, the milestone-done card.
-- No engine named and no engine project: three.js for a prototype; for a finished game,
-  `gamedev-start` recommends an engine. A three.js prototype that becomes the full game follows its
+- No engine named and no engine project: ForjIA Engine, for a prototype too. A three.js prototype that becomes the full game follows its
   prototype-to-engine reference.
 - Unknown or custom engine: keep it, follow [custom engines](references/custom-engines.md).
 

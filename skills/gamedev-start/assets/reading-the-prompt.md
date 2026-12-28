@@ -42,7 +42,8 @@ one-line prompt still gives an answer for most rows.
    (`game-completion`, deliverables reference). "A game", "a small game", "a jam game" → a full
    game with an ending, however small. "Show the water", "test 500 enemies" → a tech demo.
    "See if this is fun" → a prototype. "A demo" alone fits several: ask. Quote the words.
-6. **Conflicts.** Asks that contradict each other or the person's goal (see below).
+6. **Limits.** Asks that cannot be built, finished or kept alive, or that contradict each other or
+   the person's goal (see below).
 
 ## The card plan
 
@@ -112,7 +113,8 @@ Ask every doubt, and make answering quick:
 ## When the ask works against the goal
 
 The person decides the vision; you bring the judgment they may not have. When a literal ask
-would hurt what they clearly want, do not obey it silently and do not lecture. Put the version
+would hurt what they clearly want, do not obey it silently and do not lecture. Judge it with
+`viability-check` (can it exist, be finished, be kept alive, hold together). Put the version
 that serves their goal as the recommended option, keep their literal ask as the second option,
 and give the trade-off in one sentence.
 
@@ -125,8 +127,10 @@ and give the trade-off in one sentence.
 | "Every genre in one game" | No core loop | One genre for the core loop, the others as short moments |
 | "For tomorrow" with an aa-size pitch | The run cannot finish in time | The same idea at jam size, the rest as a later extension |
 
-Never turn this into a refusal: the person may keep their ask after reading the trade-off, and
-then you build it as well as it can be built and report the gap honestly.
+The person may keep their ask after reading the trade-off, and then you build it as well as it can be
+built and report the gap honestly. Only what cannot be true, whatever the effort, is not an option: say
+which part, and agree on the nearest honest version. Each limit you told goes to the brief's
+`viability`, with their answer, and the start card reads it back in one line.
 
 ## Four kinds of message
 

@@ -43,12 +43,14 @@ scope up. Check with `check_release.py` from the release-checklist skill.
 
 ## Legal and licences
 
-- [ ] `check_asset_list.py docs/assets.csv --commercial --notices THIRD_PARTY_NOTICES.md` passes {indie}
+- [ ] `check_asset_list.py docs/assets.csv --commercial --notices THIRD_PARTY_NOTICES.md --every-file ASSET_DIR` passes {indie}
+- [ ] Nothing in the game copies a character, logo, song or text of others without their written permission
 - [ ] Third-party notices shipped with the game (credits screen or file next to the executable)
 - [ ] Engine licence notice included as the engine requires
 - [ ] Font licences shipped with the fonts
 - [ ] AI-generated content disclosed where the store asks for it
 - [ ] Privacy policy written, reachable in the game, and published: always on Google Play and the App Store; elsewhere if it collects any data or has online features
+- [ ] Patents looked at again: `check_patents.py docs/patents.json --release` passes {indie}
 - [ ] Age rating obtained where the store or platform requires one {indie}
 - [ ] Trademark and name check for the title done by the person {aa}
 

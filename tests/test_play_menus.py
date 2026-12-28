@@ -13,15 +13,15 @@ import pytest
 from forjia.assets.png import read_header
 from forjia.env.tools import locate
 from forjia.envelope import BadInput
-from forjia.play import menus
+from forjia.play import menu_design, menus
 from forjia.play import run as playing
-from test_play import _global_playwright
+from play_games import global_playwright
 
 FIXTURES = Path(__file__).parent / "fixtures"
 QA_CASES = Path(__file__).parents[1] / "skills" / "feature-qa" / "scripts" / "qa_cases.py"
 PLATFORM_CHECK = (Path(__file__).parents[1] / "skills" / "platform-profile" / "scripts"
                   / "check_platform.py")
-needs_browser = pytest.mark.skipif(_global_playwright() is None,
+needs_browser = pytest.mark.skipif(global_playwright() is None,
                                    reason="node and Playwright not installed")
 needs_godot = pytest.mark.skipif(locate("godot") is None,
                                  reason="Godot not found (set FORJIA_GODOT)")
@@ -51,9 +51,9 @@ def web(tmp_path, monkeypatch) -> Path:
     root = _project(tmp_path, monkeypatch, "web_menus")
     (root / "dist").mkdir()
     shutil.copy(FIXTURES / "web_menus" / "index.html", root / "dist" / "index.html")
-    if _global_playwright():
+    if global_playwright():
         (root / "node_modules").mkdir()
-        (root / "node_modules" / "playwright").symlink_to(_global_playwright())
+        (root / "node_modules" / "playwright").symlink_to(global_playwright())
     return root
 
 
@@ -131,18 +131,18 @@ def test_a_wrong_menu_input_is_refused(web, forjia, change, says):
 
 
 def test_an_entry_with_its_own_start_waits_before_it_presses(web):
-    flow, spec = menus.load()
+    flow, spec = menu_design.load()
     maker = menus.Routes(flow, spec)
     with pytest.raises(BadInput, match="must begin with a 'wait'"):
         maker.steps_of({"start": "index.html?lose", "steps": [{"press": "Enter"}]}, "it")
 
 
 def test_a_path_never_goes_through_a_button_that_undoes_something(web):
-    flow, spec = menus.load()
+    flow, spec = menu_design.load()
     spec["events"] = {}
     flow.screens["title"]["items"] = [{"id": "wipe", "to": "settings", "action": "delete_save"}]
     flow.screens["title"]["default_focus"] = "wipe"
-    with pytest.raises(menus.ByHand):
+    with pytest.raises(menu_design.ByHand):
         menus.Routes(flow, spec).reach("settings")
 
 

@@ -1,6 +1,6 @@
 """The playthrough bot: routes, the brain against a simulated game speaking the bridge
-protocol, the completion check, bridge installs, and real Godot and browser runs when those
-tools are installed."""
+protocol, the completion check, bridge installs, and real Godot runs when it is
+installed."""
 
 from __future__ import annotations
 
@@ -11,105 +11,17 @@ import os
 import shutil
 import socket
 import subprocess
-import threading
 from pathlib import Path
 from typing import ClassVar
 
 import pytest
 
 from forjia.env.tools import locate
-from forjia.envelope import BadInput
 from forjia.play import route as routes
-from forjia.play.brain import Bot
-from forjia.play.run import web_command
 from forjia.play.session import BridgeError, Session
-from forjia.review.visual import RUBRIC
+from play_games import ROUTE, FakeGame, events, play
 
 FIXTURE = Path(__file__).parent / "fixtures" / "godot_bot"
-ROUTE = {
-    "level": "level-01", "start": "res://level.tscn",
-    "controls": {"move": ["move_left", "move_right", "move_up", "move_down"],
-                 "interact": "interact"},
-    "goal": {"level.complete": True}, "timeout_s": 60, "stuck_s": 3, "reach": 12,
-    "steps": [{"go": "npc:keeper"}, {"talk": "npc:keeper"}, {"capture": "talked"},
-              {"expect": {"quest.keeper": "done"}}, {"go": "exit:door"}],
-}
-
-
-class FakeGame(threading.Thread):
-    """A top-down level speaking the bridge protocol: keeper, door, a wall at x = 300."""
-
-    def __init__(self, address: str, rotate: float = 0.0, cheats: bool = False,
-                 pit: tuple[float, float] | None = None, token: str | None = None):
-        super().__init__(daemon=True)
-        host, port, real_token = address.split(":")
-        self.address = (host, int(port))
-        self.token = token or real_token
-        self.rotate = math.radians(rotate)
-        self.cheats = cheats
-        self.pit = pit
-        self.x = self.y = 0.0
-        self.lines = 0
-        self.talked = self.complete = self.dead = False
-        self.frame = 0
-        self.pressed: set[str] = set()
-
-    def step(self, hold: dict) -> None:
-        if "interact" in hold and "interact" not in self.pressed:
-            if self.lines:
-                self.lines -= 1
-                self.talked = self.lines == 0
-            elif math.dist((self.x, self.y), (160, 40)) < 24:
-                self.lines = 2
-        self.pressed = set(hold)
-        if not self.lines and not self.dead:
-            dx = hold.get("move_right", 0) - hold.get("move_left", 0)
-            dy = hold.get("move_down", 0) - hold.get("move_up", 0)
-            c, s = math.cos(self.rotate), math.sin(self.rotate)
-            nx = self.x + (dx * c - dy * s) * 2
-            ny = self.y + (dx * s + dy * c) * 2
-            if nx < 300:
-                self.x, self.y = nx, ny
-        if self.pit and math.dist((self.x, self.y), self.pit) < 10:
-            self.dead = True
-        if self.talked and math.dist((self.x, self.y), (160, 160)) < 24:
-            self.complete = True
-        self.frame += 1
-
-    def run(self) -> None:
-        conn = socket.create_connection(self.address)
-        reader = conn.makefile("r")
-        send = lambda m: conn.sendall((json.dumps(m) + "\n").encode())  # noqa: E731
-        send({"hello": self.token, "engine": "fake", "fps": 60, "capture": True,
-              "actions": self.actions})
-        for line in reader:
-            command = json.loads(line)
-            if command.get("quit"):
-                break
-            for _ in range(command["frames"]):
-                self.step(command["hold"])
-            captured = None
-            if command.get("capture"):
-                Path(command["capture"]).write_bytes(b"\x89PNG fake")
-                captured = command["capture"]
-            send({"tick": command["tick"], "t": self.frame / 60, "state": self.state(),
-                  "targets": {"npc:keeper": [160, 40], "exit:door": [160, 160],
-                              "item:beyond-wall": [400, 0]},
-                  "events": [], "captured": captured, **self.extra()})
-        conn.close()
-
-    def extra(self) -> dict:
-        """More reply fields, for subclasses (the bridge's audio measure, game events)."""
-        return {}
-
-    actions: ClassVar[list[str]] = ["move_left", "move_right", "move_up", "move_down",
-                                    "interact"]
-
-    def state(self) -> dict:
-        return {"player.position": [self.x, self.y], "dialogue.open": self.lines > 0,
-                "quest.keeper": "done" if self.talked else "todo",
-                "level.complete": self.complete, "player.dead": self.dead,
-                "debug.cheats": self.cheats}
 
 
 class FakeMenu(FakeGame):
@@ -152,20 +64,6 @@ class FakeMenu(FakeGame):
         items = self.items.get(self.screen, [])
         return {"ui.screen": self.screen, "ui.focus": items[self.focus] if items else "",
                 "settings.volume": self.volume, "debug.cheats": False}
-
-
-def play(tmp_path: Path, route: dict, game_class=None, **game) -> dict:
-    session = Session(accept_timeout=10, reply_timeout=10)
-    (game_class or FakeGame)(session.address(), **game).start()
-    try:
-        session.accept()
-        return Bot(session, {**routes.DEFAULTS, **route}, tmp_path / "run").run()
-    finally:
-        session.close()
-
-
-def events(result: dict) -> list[dict]:
-    return [json.loads(line) for line in Path(result["events"]).read_text().splitlines()]
 
 
 def test_valid_route_has_no_problems():
@@ -228,6 +126,27 @@ def test_a_route_leaves_the_title_before_the_bot_learns_to_walk(tmp_path):
     assert result["outcome"] == "win", result
     kinds = [e["event"] for e in events(result)]
     assert kinds.count("calibrated") == 1 and kinds.index("step") < kinds.index("calibrated")
+
+
+class TakenCoin(FakeGame):
+    """A coin that the player takes from `taken_at` away, before the bot thinks it arrived."""
+
+    def __init__(self, address: str, taken_at: float, **game):
+        super().__init__(address, **game)
+        self.taken_at, self.coin = taken_at, True
+
+    def targets(self) -> dict:
+        self.coin = self.coin and math.dist((self.x, self.y), (100, 100)) > self.taken_at
+        return {"item:coin": [100, 100]} if self.coin else {}
+
+
+@pytest.mark.parametrize("taken_at", [18, 60])
+def test_what_goes_away_when_the_player_touches_it_was_reached(tmp_path, taken_at):
+    route = {**ROUTE, "steps": [{"go": "item:coin"}, {"capture": "after"}]}
+    result = play(tmp_path, route, TakenCoin, taken_at=taken_at)
+    was_reached = taken_at < 24  # two reaches of the route
+    assert any("after" in Path(c).name for c in result["captures"]) is was_reached, result
+    assert ("not in forjia_targets()" in result["reason"]) is not was_reached
 
 
 def test_rotated_controls_are_learned_by_calibration(tmp_path):
@@ -471,8 +390,6 @@ def test_run_dry_run_hides_the_token_and_launches_nothing(tmp_path, forjia):
 
 
 def test_run_dry_run_opens_no_socket(tmp_path, forjia, monkeypatch):
-    import socket
-
     def refuse(*args, **kwargs):
         raise AssertionError("a dry run opened a socket")
 
@@ -521,425 +438,6 @@ def test_godot_bot_finishes_the_fixture_level(tmp_path, forjia):
     assert code == 0, envelope
 
 
-def _global_playwright() -> Path | None:
-    npm = shutil.which("npm")  # npm.cmd on Windows, which subprocess cannot find by name
-    if not npm or not shutil.which("node"):
-        return None
-    root = subprocess.run([npm, "root", "-g"], capture_output=True, text=True,
-                          check=False).stdout.strip()
-    found = Path(root) / "playwright"
-    return found if root and found.is_dir() else None
-
-
-WEB_GAME = """<!doctype html><canvas id=c width=320 height=200></canvas><script>
-const g = {x: 0, y: 0, keys: new Set(), done: false};
-addEventListener('keydown', (e) => g.keys.add(e.key));
-addEventListener('keyup', (e) => g.keys.delete(e.key));
-function update(dt) {
-  g.x += ((g.keys.has('ArrowRight') ? 1 : 0) - (g.keys.has('ArrowLeft') ? 1 : 0)) * 120 * dt;
-  g.y += ((g.keys.has('ArrowDown') ? 1 : 0) - (g.keys.has('ArrowUp') ? 1 : 0)) * 120 * dt;
-  if (Math.hypot(g.x - 100, g.y - 50) < 12) g.done = true;
-}
-window.forjia_bot = {state: () => ({'player.position': [g.x, g.y], 'level.complete': g.done}),
-  targets: () => ({'exit:door': [100, 50]}), events: () => [],
-  step: (n) => { for (let i = 0; i < n; i++) update(1 / 60); }};
-</script>"""
-
-
-@pytest.mark.skipif(_global_playwright() is None, reason="node and Playwright not installed")
-def test_web_bot_finishes_a_browser_level(tmp_path, forjia):
-    project = tmp_path / "web"
-    (project / "dist").mkdir(parents=True)
-    (project / "dist" / "index.html").write_text(WEB_GAME, encoding="utf-8")
-    (project / "node_modules").mkdir()
-    (project / "node_modules" / "playwright").symlink_to(_global_playwright())
-    route = project / "route.json"
-    route.write_text(json.dumps({
-        "level": "level-01", "start": "index.html", "goal": {"level.complete": True},
-        "controls": {"move": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]},
-        "timeout_s": 60, "reach": 8, "steps": [{"go": "exit:door"}]}), encoding="utf-8")
-    code, envelope = forjia("play", "run", route, "--engine", "web", "--project", project,
-                            "--out", tmp_path / "run")
-    assert code == 0, envelope
-
-
-# A game with its own loop. LAG is how many frames it keeps an input before it uses it.
-LOOP_GAME = """<!doctype html><script>
-let x = 0, right = false;
-const late = Array(LAG).fill(false);
-addEventListener('keydown', () => { right = true; });
-addEventListener('keyup', () => { right = false; });
-requestAnimationFrame(function loop() {
-  late.push(right);
-  if (late.shift()) x += 1;
-  requestAnimationFrame(loop);
-});
-window.forjia_bot = {state: () => ({x, ok: true}), targets: () => ({}), events: () => []};
-</script>"""
-
-
-@pytest.mark.skipif(_global_playwright() is None, reason="node and Playwright not installed")
-@pytest.mark.parametrize(("lag", "passes"), [(0, True), (5, False)])
-def test_the_web_bot_finds_a_game_that_answers_late(tmp_path, forjia, lag, passes):
-    project = tmp_path / "web"
-    (project / "dist").mkdir(parents=True)
-    (project / "dist" / "index.html").write_text(LOOP_GAME.replace("LAG", str(lag)),
-                                                 encoding="utf-8")
-    (project / "node_modules").mkdir()
-    (project / "node_modules" / "playwright").symlink_to(_global_playwright())
-    route = project / "route.json"
-    route.write_text(json.dumps({
-        "level": "level-01", "start": "index.html", "goal": {"ok": True}, "goal_at": "end",
-        "controls": {"right": "ArrowRight"},
-        "steps": [{"response": ["ArrowRight", "x"]}]}), encoding="utf-8")
-    code, envelope = forjia("play", "run", route, "--engine", "web", "--project", project,
-                            "--out", tmp_path / "run")
-    assert (code == 0) is passes, envelope
-
-
-@pytest.mark.skipif(_global_playwright() is None, reason="node and Playwright not installed")
-def test_a_page_that_breaks_before_its_hooks_says_what_broke(tmp_path, forjia):
-    project = tmp_path / "web"
-    (project / "dist").mkdir(parents=True)
-    (project / "dist" / "index.html").write_text(
-        "<!doctype html><script type=module>import './gone.js'; window.forjia_bot = {};</script>",
-        encoding="utf-8")
-    (project / "node_modules").mkdir()
-    (project / "node_modules" / "playwright").symlink_to(_global_playwright())
-    route = project / "route.json"
-    route.write_text(json.dumps({
-        "level": "level-01", "start": "index.html", "goal": {"done": True},
-        "controls": {"right": "ArrowRight"}, "timeout_s": 5, "steps": [{"wait": {"done": True}}]}),
-        encoding="utf-8")
-    code, envelope = forjia("play", "run", route, "--engine", "web", "--project", project,
-                            "--out", tmp_path / "run")
-    said = json.dumps(envelope)
-    assert code == 1 and "the game did not start" in said and "gone.js" in said, envelope
-
-
-# A game with a fixed step of 1/120 s. DRAW says what the player sees: the last step as it is, or
-# the place between the last two.
-FIXED_STEP_GAME = """<!doctype html><script>
-const g = {x: 0, was: 0, owed: 0, keys: new Set()};
-addEventListener('keydown', (e) => g.keys.add(e.key));
-addEventListener('keyup', (e) => g.keys.delete(e.key));
-function frame(dt) {
-  for (g.owed += dt; g.owed >= 1 / 120; g.owed -= 1 / 120) {
-    g.was = g.x;
-    if (g.keys.has('ArrowRight')) g.x += 7 / 120;
-  }
-  return [DRAW === 'between' ? g.was + (g.x - g.was) * g.owed * 120 : g.x, 0];
-}
-window.forjia_bot = {state: () => ({'player.position': [g.x, 0], 'moved': g.x > 5}),
-  targets: () => ({}), events: () => [], frame,
-  step: (n) => { for (let i = 0; i < n; i++) frame(1 / 60); }};
-</script>"""
-
-
-@pytest.mark.skipif(_global_playwright() is None, reason="node and Playwright not installed")
-@pytest.mark.parametrize(("draw", "passes"), [("between", True), ("last", False)])
-def test_the_web_bot_sees_a_player_that_trembles(tmp_path, forjia, draw, passes):
-    # Every lockstep run of a real game looked steady while its player saw the hero shake.
-    project = tmp_path / "web"
-    (project / "dist").mkdir(parents=True)
-    page = FIXED_STEP_GAME.replace("DRAW", json.dumps(draw))
-    (project / "dist" / "index.html").write_text(page, encoding="utf-8")
-    (project / "node_modules").mkdir()
-    (project / "node_modules" / "playwright").symlink_to(_global_playwright())
-    route = project / "route.json"
-    route.write_text(json.dumps({
-        "level": "level-01", "start": "index.html", "goal": {"moved": True}, "goal_at": "end",
-        "controls": {"right": "ArrowRight"},
-        "steps": [{"smooth": ["ArrowRight", 1.0]}]}), encoding="utf-8")
-    code, envelope = forjia("play", "run", route, "--engine", "web", "--project", project,
-                            "--out", tmp_path / "run")
-    assert (code == 0) is passes, envelope
-    if not passes:
-        assert "trembles while moving" in envelope["data"]["reason"]
-
-
-@pytest.mark.skipif(_global_playwright() is None, reason="node and Playwright not installed")
-def test_the_web_bot_uses_the_browser_of_forjia_chromium(tmp_path, forjia, monkeypatch):
-    # `engine run` obeyed the variable and `play run` did not, so a machine with its own Chrome
-    # could run a game and not play it.
-    used = tmp_path / "used"
-    browser = tmp_path / "chrome.sh"
-    browser.write_text(f"#!/bin/sh\ntouch '{used}'\nexit 1\n", encoding="utf-8")
-    browser.chmod(0o755)
-    monkeypatch.setenv("FORJIA_CHROMIUM", str(browser))
-    project = tmp_path / "web"
-    (project / "dist").mkdir(parents=True)
-    (project / "dist" / "index.html").write_text(WEB_GAME, encoding="utf-8")
-    (project / "node_modules").mkdir()
-    (project / "node_modules" / "playwright").symlink_to(_global_playwright())
-    route = project / "route.json"
-    route.write_text(json.dumps({
-        "level": "level-01", "start": "index.html", "goal": {"level.complete": True},
-        "controls": {"move": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]},
-        "steps": [{"go": "exit:door"}]}), encoding="utf-8")
-    code, _ = forjia("play", "run", route, "--engine", "web", "--project", project,
-                     "--out", tmp_path / "run")
-    assert code != 0 and used.exists()
-
-
-def _image(path: Path, colour, size=(320, 180), band=None):
-    Image = pytest.importorskip("PIL.Image")
-    image = Image.new("RGB", size, colour)
-    if band:
-        for x in range(size[0] // 2):
-            for y in range(size[1]):
-                image.putpixel((x, y), band)
-    image.save(path)
-    return path
-
-
-SIGNED = {"author": "game-artist", "reviewer": "game-reviewer"}
-
-
-def test_visual_review_measures_against_concept_and_keeps_verdicts(tmp_path, forjia):
-    pytest.importorskip("PIL.Image")
-    shots, concept = tmp_path / "shots", tmp_path / "concept"
-    shots.mkdir()
-    concept.mkdir()
-    _image(concept / "level-01.png", (90, 70, 50), band=(150, 120, 90))
-    _image(shots / "level-01-start.png", (255, 255, 255))
-    out = tmp_path / "visual"
-    code, envelope = forjia("review", "visual", shots, "--concept", concept, "--out", out)
-    flags = envelope["data"]["flags"][str(shots / "level-01-start.png")]
-    assert code == 1 and any("blown highlights" in f for f in flags)
-    assert any("brighter than the concept" in f for f in flags)
-    review = out / "review.json"
-    code, envelope = forjia("review", "visual-verdict", review)
-    problems = envelope["data"]["problems"]
-    assert code == 1 and "'author' must name" in problems[0]
-    assert "'reviewer' must name" in problems[1] and "no pose verdict" in problems[2]
-    document = {**json.loads(review.read_text(encoding="utf-8")), **SIGNED}
-    document["captures"][0]["verdicts"] = {
-        "pose": {"result": "n/a", "note": "no character in the shot"},
-        "proportions": {"result": "n/a", "note": "no character in the shot"},
-        "lighting": {"result": "fail", "where": "whole frame", "note": "sky blown out"},
-        "style": {"result": "pass"},
-        "world": {"result": "pass", "note": "well, cart and washing line in the square"},
-        "effects": {"result": "pass", "note": "dust where the hero lands"}}
-    review.write_text(json.dumps(document), encoding="utf-8")
-    code, envelope = forjia("review", "visual-verdict", review)
-    assert code == 1 and "lighting fails at whole frame" in envelope["data"]["problems"][0]
-    document["captures"][0]["verdicts"]["lighting"] = {"result": "pass"}
-    review.write_text(json.dumps(document), encoding="utf-8")
-    code, envelope = forjia("review", "visual-verdict", review)
-    assert code == 1 and "no reason" in envelope["data"]["problems"][0]
-    document["captures"][0]["verdicts"]["lighting"]["note"] = "snow level: white is intended"
-    review.write_text(json.dumps(document), encoding="utf-8")
-    assert forjia("review", "visual-verdict", review)[0] == 0
-    code, envelope = forjia("review", "visual", shots, "--concept", concept, "--out", out)
-    assert envelope["data"]["kept_verdicts"] == 1
-    assert (out / "sheet-level-01-start.jpg").is_file()
-    # A new picture is judged again, with the last round's verdicts at hand but never counted.
-    for shade in (250, 245):
-        _image(shots / "level-01-start.png", (shade, 255, 255))
-        envelope = forjia("review", "visual", shots, "--concept", concept, "--out", out)[1]
-        entry = json.loads(review.read_text(encoding="utf-8"))["captures"][0]
-        assert not any(entry["verdicts"].values()) and "level-01-start.png" in str(
-            envelope["warnings"])
-        assert entry["before"]["verdicts"]["world"]["result"] == "pass"
-    assert forjia("review", "visual-verdict", review)[0] == 1
-
-
-def test_a_portrait_capture_keeps_its_height_and_a_sheet_is_never_a_capture(tmp_path, forjia):
-    image_module = pytest.importorskip("PIL.Image")
-    out = tmp_path / ".forjia/visual/screens"
-    out.mkdir(parents=True)
-    image_module.new("RGB", (1080, 2400), (90, 70, 50)).save(out / "phone.png")
-    image_module.new("RGB", (1920, 1080), (90, 70, 50)).save(out / "wide.png")
-    for _ in range(2):  # the second time, the folder holds the sheets of the first
-        envelope = forjia("review", "visual", out, "--out", out)[1]
-        review = json.loads((out / "review.json").read_text(encoding="utf-8"))
-        assert len(review["captures"]) == 2, envelope
-    with image_module.open(out / "sheet-phone.jpg") as sheet:
-        assert sheet.height >= 960
-    with image_module.open(out / "sheet-wide.jpg") as sheet:
-        assert sheet.size == (640, 380)
-
-
-def test_a_visual_review_is_committed_without_paths_of_the_computer(tmp_path, forjia, monkeypatch):
-    pytest.importorskip("PIL.Image")
-    (tmp_path / "game.yaml").write_text("game: {}\n", encoding="utf-8")
-    monkeypatch.chdir(tmp_path)
-    for folder in ("shots", "concept"):
-        (tmp_path / folder).mkdir()
-        _image(tmp_path / folder / "view.png", (90, 70, 50), band=(150, 120, 90))
-    asked = ("review", "visual", tmp_path / "shots", "--concept", tmp_path / "concept",
-             "--target", "low-poly", "--references", tmp_path / "concept")
-    forjia(*asked)
-    review = tmp_path / ".forjia/visual/review.json"
-    text = review.read_text(encoding="utf-8")
-    assert str(tmp_path) not in text and "/shots" not in text
-    entry = json.loads(text)["captures"][0]
-    assert (entry["capture"], entry["concept"], entry["sheet"]) == (
-        "shots/view.png", "concept/view.png", ".forjia/visual/sheet-view.jpg")
-    # A review of an older version named the capture by its whole path: its verdicts are kept.
-    review.write_text(text.replace('"shots/', f'"{(tmp_path / "shots").as_posix()}/').replace(
-        '"pose": null', '"pose": {"result": "pass"}'), encoding="utf-8")
-    assert forjia(*asked)[1]["data"]["kept_verdicts"] == 1
-
-
-def test_an_empty_place_or_a_game_without_effects_cannot_pass_in_silence(tmp_path, forjia):
-    review = tmp_path / "review.json"
-
-    def verdict(world, effects):
-        verdicts = {item: {"result": "pass"} for item in RUBRIC}
-        verdicts |= {"world": world, "effects": effects}
-        review.write_text(json.dumps({**SIGNED, "captures": [
-            {"capture": "lap.png", "verdicts": verdicts}]}), encoding="utf-8")
-        return forjia("review", "visual-verdict", review)
-
-    seen = {"result": "pass", "note": "stand, hay bales and a tractor"}
-    smoke = {"result": "pass", "note": "tyre smoke while sliding"}
-    assert verdict(seen, smoke)[0] == 0
-    code, envelope = verdict({"result": "pass"}, {"result": "pass", "note": " "})
-    problems = "\n".join(envelope["data"]["problems"])
-    assert code == 1 and "world passed without evidence" in problems
-    assert "effects passed without evidence" in problems
-    empty = {"result": "fail", "where": "both verges", "note": "trees only"}
-    code, envelope = verdict(empty, smoke)
-    assert code == 1 and "world fails at both verges" in envelope["data"]["problems"][0]
-    code, envelope = verdict(seen, {"result": "n/a", "note": "effects task not run yet"})
-    assert code == 0 and "no capture shows an effect" in envelope["warnings"][0]
-
-
-def test_visual_target_scores_need_gaps_and_respect_measured_caps(tmp_path, forjia):
-    pytest.importorskip("PIL.Image")
-    shots = tmp_path / "shots"
-    shots.mkdir()
-    _image(shots / "ruins.png", (90, 90, 90), band=(110, 110, 110))
-    out = tmp_path / "visual"
-    code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "aaa")
-    review = out / "review.json"
-    document = {**json.loads(review.read_text(encoding="utf-8")), **SIGNED}
-    entry = document["captures"][0]
-    assert set(entry["target"]["scores"]) == set(document["target"]["dimensions"])
-    assert entry["target"]["measured"]["edge_share"] < 0.18
-    entry["verdicts"] = {item: {"result": "n/a", "note": "test frame"}
-                         for item in RUBRIC}
-    review.write_text(json.dumps(document), encoding="utf-8")
-    code, envelope = forjia("review", "visual-verdict", review)
-    assert code == 1 and any("no detail score" in p for p in envelope["data"]["problems"])
-    scores = {dim: {"score": 1, "evidence": "flat grey frame", "gap": "everything"}
-              for dim in document["target"]["dimensions"]}
-    scores["detail"] = {"score": 4, "evidence": "claimed dense"}
-    scores["sky"] = {"score": 2, "evidence": "plain sky"}
-    entry["target"]["scores"] = scores
-    review.write_text(json.dumps(document), encoding="utf-8")
-    code, envelope = forjia("review", "visual-verdict", review)
-    problems = envelope["data"]["problems"]
-    assert code == 1 and any("detail scored 4" in p for p in problems)
-    assert any("sky score 2 needs the gap" in p for p in problems)
-    scores["detail"] = {"score": 1, "evidence": "two flat bands", "gap": "props, debris, wear"}
-    scores["sky"]["gap"] = "no clouds"
-    review.write_text(json.dumps(document), encoding="utf-8")
-    code, envelope = forjia("review", "visual-verdict", review)
-    assert code == 0 and envelope["data"]["target"]["percent"] == 28
-    code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "aaa")
-    kept = json.loads(review.read_text(encoding="utf-8"))["captures"][0]["target"]["scores"]
-    assert kept["detail"]["score"] == 1
-
-
-def test_every_style_family_is_a_target_with_its_own_caps(tmp_path, forjia):
-    pytest.importorskip("PIL.Image")
-    shots = tmp_path / "shots"
-    shots.mkdir()
-    Image = pytest.importorskip("PIL.Image")
-    sprite = Image.new("RGB", (64, 64), (200, 60, 60))
-    for x in range(64):
-        for y in range(64):
-            if (x // 4 + y // 4) % 2:
-                sprite.putpixel((x, y), (60, 60, 200))
-    sprite.save(shots / "smooth.png")
-    out = tmp_path / "visual"
-    code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "pixel-art")
-    review = out / "review.json"
-    document = {**json.loads(review.read_text(encoding="utf-8")), **SIGNED}
-    entry = document["captures"][0]
-    assert set(entry["target"]["scores"]) == {"grid", "palette", "clusters", "readability",
-                                              "animation", "depth"}
-    assert entry["target"]["measured"]["colours"] == 2
-    assert entry["target"]["measured"]["grid_scale"] == 4
-    entry["verdicts"] = {item: {"result": "n/a", "note": "test frame"}
-                         for item in RUBRIC}
-    scores = {dim: {"score": 3, "evidence": "a two-colour checker", "gap": "everything"}
-              for dim in document["target"]["dimensions"]}
-    entry["target"]["scores"] = scores
-    review.write_text(json.dumps(document), encoding="utf-8")
-    code, envelope = forjia("review", "visual-verdict", review)
-    assert code == 0, envelope["data"]
-    assert envelope["data"]["target"]["percent"] == 75
-    code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "noir")
-    document = {**json.loads(review.read_text(encoding="utf-8")), **SIGNED}
-    entry = document["captures"][0]
-    entry["verdicts"] = {item: {"result": "n/a", "note": "test frame"}
-                         for item in RUBRIC}
-    entry["target"]["scores"] = {dim: {"score": 3, "evidence": "red and blue halves",
-                                       "gap": "no grain"}
-                                 for dim in document["target"]["dimensions"]}
-    review.write_text(json.dumps(document), encoding="utf-8")
-    code, envelope = forjia("review", "visual-verdict", review)
-    problems = envelope["data"]["problems"]
-    assert code == 1 and any("accent scored 3" in p and "over the 0.12" in p
-                             for p in problems)
-
-
-def test_the_persons_references_replace_the_default_caps(tmp_path, forjia):
-    pytest.importorskip("PIL.Image")
-    shots, refs = tmp_path / "shots", tmp_path / "refs"
-    shots.mkdir()
-    refs.mkdir()
-    _image(shots / "level.png", (40, 40, 40), band=(140, 140, 140))
-    _image(refs / "wanted.png", (60, 60, 60), band=(140, 140, 140))
-    out = tmp_path / "visual"
-    code, envelope = forjia("review", "visual", shots, "--out", out, "--target", "silhouette",
-                            "--references", refs)
-    review = out / "review.json"
-    document = {**json.loads(review.read_text(encoding="utf-8")), **SIGNED}
-    assert document["target"]["references"]["images"] == 1
-    entry = document["captures"][0]
-    assert entry["target"]["measured"]["value_spread"] < 0.59
-    entry["verdicts"] = {item: {"result": "n/a", "note": "test frame"}
-                         for item in RUBRIC}
-    entry["target"]["scores"] = {dim: {"score": 3, "evidence": "two grey halves",
-                                       "gap": "no light"}
-                                 for dim in document["target"]["dimensions"]}
-    review.write_text(json.dumps(document), encoding="utf-8")
-    code, envelope = forjia("review", "visual-verdict", review)
-    assert code == 0, envelope["data"]
-    code, envelope = forjia("review", "visual", shots, "--out", out, "--references", refs)
-    assert code == 2
-
-
-def test_the_author_of_the_art_never_scores_it(tmp_path, forjia):
-    pytest.importorskip("PIL.Image")
-    shot, out = _image(tmp_path / "a.png", (90, 90, 90)), tmp_path / "visual"
-    review = out / "review.json"
-    forjia("review", "visual", shot, "--out", out)
-    document = json.loads(review.read_text(encoding="utf-8"))
-    document["captures"][0]["verdicts"] = {item: {"result": "n/a", "note": "test frame"}
-                                           for item in RUBRIC}
-
-    def signed(author, reviewer):
-        review.write_text(json.dumps({**document, "author": author, "reviewer": reviewer}),
-                          encoding="utf-8")
-        return forjia("review", "visual-verdict", review)
-
-    code, envelope = signed("Game-Artist", "game-artist ")
-    assert code == 1 and "two different agents" in envelope["data"]["problems"][0]
-    assert signed("game-artist", "game-reviewer")[0] == 0
-    # Unchanged captures keep their signature; a new one needs the reviewer to sign again.
-    forjia("review", "visual", shot, "--out", out)
-    assert forjia("review", "visual-verdict", review)[0] == 0
-    forjia("review", "visual", shot, _image(tmp_path / "b.png", (80, 90, 90)), "--out", out)
-    again = json.loads(review.read_text(encoding="utf-8"))
-    assert (again["author"], again["reviewer"]) == ("game-artist", "")
-
-
 def test_only_the_newest_run_of_a_level_counts(tmp_path, forjia):
     # A pass from before the level broke used to keep the game "finishable".
     old = result_file(tmp_path / "z-old") / "result.json"
@@ -951,164 +449,3 @@ def test_only_the_newest_run_of_a_level_counts(tmp_path, forjia):
     assert code == 1 and "no closer to exit:door" in envelope["data"]["levels"][0]["reason"]
     os.utime(new, (500, 500))
     assert forjia("play", "check", tmp_path)[0] == 0
-
-
-class FakeStick(FakeGame):
-    """The same level, moved by one stick."""
-
-    def run(self) -> None:
-        conn = socket.create_connection(self.address)
-        reader = conn.makefile("r")
-        send = lambda m: conn.sendall((json.dumps(m) + "\n").encode())  # noqa: E731
-        send({"hello": self.token, "engine": "fake", "fps": 60, "actions": ["stick"]})
-        for line in reader:
-            command = json.loads(line)
-            if command.get("quit"):
-                break
-            x, y = (command.get("axes") or {}).get("stick", [0, 0])
-            self.x, self.y = self.x + x * command["frames"], self.y + y * command["frames"]
-            self.frame += command["frames"]
-            send({"tick": command["tick"], "t": self.frame / 60, "state": self.state(),
-                  "targets": {}, "events": []})
-        conn.close()
-
-
-def test_random_play_moves_a_game_that_only_has_a_stick(tmp_path):
-    route = {**ROUTE, "policy": "random", "steps": [], "timeout_s": 5,
-             "controls": {"move": {"axis": "stick"}}}
-    assert play(tmp_path, route, FakeStick)["outcome"] == "timeout"
-
-
-def test_a_web_route_without_a_build_says_how_to_make_one(tmp_path, monkeypatch):
-    monkeypatch.setattr("forjia.play.run.require_bun", lambda purpose, then: "bun")
-    route = {**ROUTE, "start": "index.html?level=1", "fps": 60}
-    with pytest.raises(BadInput) as refused:
-        web_command(tmp_path, route, "address", False, None, None)
-    assert "forjia engine build" in refused.value.summary
-
-
-class FakeAdvice(FakeGame):
-    """Finished by five taps of `a`; `b` takes one back. Its hooks advise a player what to tap."""
-
-    actions: ClassVar[list[str]] = ["a", "b"]
-    advice: ClassVar[dict] = {}
-
-    def step(self, hold: dict) -> None:
-        fresh = set(hold) - self.pressed
-        self.pressed = set(hold)
-        self.lines += ("a" in fresh) - ("b" in fresh)
-        self.complete = self.lines >= 5
-        self.frame += 1
-
-    def state(self) -> dict:
-        return {"level.complete": self.complete, "bot.greedy": "a",
-                "bot.fail": "b" if self.lines > -2 else "", **self.advice}
-
-
-ADVISED = {"level": "l", "start": "s", "controls": {"yes": "a", "no": "b"}, "slips": 0,
-           "goal": {"level.complete": True}, "timeout_s": 20}
-
-
-def _taps(tmp_path) -> list[str]:
-    rows = [json.loads(line) for line in next(tmp_path.rglob("events.jsonl")).read_text(
-        encoding="utf-8").splitlines()]
-    return [row["action"] for row in rows if row["event"] == "action"]
-
-
-def test_a_greedy_player_presses_what_the_game_advises(tmp_path):
-    assert play(tmp_path, {**ADVISED, "policy": "greedy"}, FakeAdvice)["outcome"] == "win"
-    assert _taps(tmp_path) == ["a"] * 5
-
-
-@pytest.mark.parametrize(("extra", "first"), [
-    ({"policy": "rote", "opening": [[["b"], 0.1], [[], 0.1]]}, ["b"]),
-    ({"policy": "fail-first"}, ["b", "b"])])
-def test_an_opening_and_a_planned_failure_come_before_the_greedy_play(tmp_path, extra, first):
-    assert play(tmp_path, {**ADVISED, **extra}, FakeAdvice)["outcome"] == "win"
-    assert _taps(tmp_path) == first + ["a"] * (5 + len(first))
-
-
-@pytest.mark.parametrize("advice", [{"bot.greedy": "jump"}, {"bot.greedy": 3},
-                                    {"bot.greedy": None}, {"bot.greedy": [["a"]]}])
-def test_advice_that_is_missing_or_unknown_is_an_error(tmp_path, advice):
-    game = type("Bad", (FakeAdvice,), {"advice": advice})
-    result = play(tmp_path, {**ADVISED, "policy": "greedy"}, game)
-    assert result["outcome"] == "error" and "bot.greedy" in result["reason"]
-
-
-class DeathPays(FakeAdvice):
-    """Dying by the second `b` gives a refill worth the whole game."""
-
-    def step(self, hold: dict) -> None:
-        super().step(hold)
-        self.dead = self.lines <= -2
-        if self.dead:
-            self.lines, self.paid = 4, True
-
-    def state(self) -> dict:
-        return {**super().state(), "player.dead": getattr(self, "dead", False),
-                "bot.fail": "" if getattr(self, "paid", False) else "b"}
-
-
-def test_a_planned_death_that_pays_is_played_to_the_end(tmp_path):
-    result = play(tmp_path, {**ADVISED, "policy": "fail-first"}, DeathPays)
-    assert result["outcome"] == "win", result
-    assert _taps(tmp_path) == ["b", "b", "a"]
-
-
-class FallPays(FakeAdvice):
-    """The plan is over after one `b`. The death lands a second later, and then it pays."""
-
-    jumped: int | None = None
-
-    def step(self, hold: dict) -> None:
-        super().step(hold)
-        if self.jumped is None and self.lines < 0:
-            self.jumped = self.frame
-        self.complete = self.jumped is not None and self.frame > self.jumped + 90
-
-    def state(self) -> dict:
-        fell = 0 if self.jumped is None else self.frame - self.jumped
-        return {**super().state(), "player.dead": 60 <= fell <= 90,
-                "bot.fail": "b" if self.jumped is None else ""}
-
-
-def test_a_planned_death_that_lands_later_is_still_the_plan(tmp_path):
-    result = play(tmp_path, {**ADVISED, "policy": "fail-first"}, FallPays)
-    assert result["deaths"] == 1 and result["outcome"] == "win", result
-
-
-def test_a_plan_that_never_ends_is_not_measured_as_a_loss(tmp_path):
-    game = type("Endless", (FakeAdvice,), {"advice": {"bot.fail": []}})
-    result = play(tmp_path, {**ADVISED, "policy": "fail-first", "timeout_s": 2}, game)
-    assert result["outcome"] == "error" and "never ended" in result["reason"]
-
-
-def test_a_run_that_broke_says_so_in_its_log(tmp_path):
-    game = type("NoPlan", (FakeAdvice,), {"advice": {"bot.fail": ""}})
-    assert events(play(tmp_path, {**ADVISED, "policy": "fail-first"}, game))[-1]["error"] is True
-    assert "error" not in events(play(tmp_path / "2", {**ADVISED, "policy": "greedy"},
-                                      FakeAdvice))[-1]
-
-
-def test_a_failure_nobody_planned_is_not_measured_as_one(tmp_path):
-    game = type("NoPlan", (FakeAdvice,), {"advice": {"bot.fail": ""}})
-    result = play(tmp_path, {**ADVISED, "policy": "fail-first"}, game)
-    assert result["outcome"] == "error" and "plans no failure" in result["reason"]
-
-
-@pytest.mark.parametrize(("controls", "slip"), [({"yes": "a", "no": "b"}, "b"),
-                                                ({"yes": "a"}, None)])
-def test_a_slip_is_never_the_advised_control(tmp_path, monkeypatch, controls, slip):
-    monkeypatch.setattr("random.Random.random", lambda self: 0.0)  # every press is a slip
-    route = {**ADVISED, "policy": "greedy", "controls": controls, "slips": 0.5, "timeout_s": 2}
-    assert play(tmp_path, route, FakeAdvice)["outcome"] == "timeout"
-    assert set(_taps(tmp_path)) == ({slip} if slip else set())
-
-
-@pytest.mark.parametrize("extra", [{"policy": "rote"}, {"policy": "greedy", "slips": 2},
-                                   {"policy": "rote", "opening": [[["c"], 0.1]]},
-                                   {"policy": "greedy", "opening": [[["a"], 0.1]]}])
-def test_a_route_of_an_advised_player_is_checked(extra):
-    assert routes.problems({**ADVISED, "policy": "greedy"}) == []
-    assert routes.problems({**ADVISED, **extra})

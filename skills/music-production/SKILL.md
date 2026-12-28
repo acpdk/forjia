@@ -158,7 +158,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 - `scripts/midi_song.py`: steps 2, 4 and 5; song JSON to MIDI, checks, FluidSynth or built-in
   render, and stems.
 - `scripts/synth_voices.py`: the built-in instruments, used by `midi_song.py`; the names for a
-  track's `instrument` are at its top.
+  track's `instrument` are at the top of `scripts/synth_tones.py`.
 - [LMMS guide](references/lmms-guide.md): read at steps 2–5 when using LMMS (project structure,
   editing `.mmp`, instruments, render commands, version differences).
 - `scripts/loop_check.py`: seam, length against tempo, tail silence, clipping; reads WAV, and

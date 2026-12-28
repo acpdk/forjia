@@ -1,13 +1,19 @@
 # Engine matrix
 
-**three.js is for quick prototypes. A finished game (full game, demo or tech demo) goes in an
-engine.** This page says which one. It is advice, not a ban: an engine the person names, three.js
-included, wins unless it is blocked, and an existing project stays on its engine.
+**ForjIA Engine is the default for everything: prototypes, demos and full games of any size. Another
+engine is used only when the person asks for it.** An existing project stays on its engine. ForjIA
+never changes the engine by itself.
 
-Why: a prototype answers one question and is thrown away, so the best tool is the one that is
-playable soonest. A finished game needs what an engine already has and three.js leaves to the
-project: an editor to place and tune content by hand, import settings, animation graphs,
-navigation, UI, profilers and exporters for each platform.
+## What the default lacks
+
+| The game asks for | What to do |
+|---|---|
+| Saved progress, characters that find their own way, ragdolls, a streamed world, online play (`--needs`) | `default_engine.missing` names it. Say it in one sentence before anything is created, and program that part in the game (`engine-forjia`, What the engine lacks) |
+| aa or aaa size (`--scope`) | Say that no game of that size has been made with it; build and measure one full level first |
+| Web, Android, iPhone, consoles or VR (`--targets`) | It cannot make that build, and no code of the game changes it. `ask_person` has the two ways: ForjIA Engine for computers, or the first engine below that reaches the platform. The person chooses |
+
+The rest of this page orders the other engines: for that choice, and for a person who asks which one
+to use instead.
 
 The criteria `scripts/recommend_engine.py` applies. Facts change with releases: re-check the
 linked pages before quoting them to a person, and never quote prices or royalty rates from memory.
@@ -22,6 +28,7 @@ linked pages before quoting them to a person, and never quote prices or royalty 
 | O3DE | yes | no | yes | Builds from source or installers per the O3DE site |
 | CryEngine | yes | no | no | Windows only |
 | three.js | yes | yes | yes | No editor: Bun and a browser; any code editor |
+| ForjIA Engine | yes | yes | yes | No editor: Rust, CMake and a C compiler. Only tried on Linux through forjia |
 
 ## Hardware rule (common practice)
 
@@ -49,12 +56,12 @@ linked pages before quoting them to a person, and never quote prices or royalty 
 
 ## Targets (where the game can ship)
 
-| Target | Godot | Unity | Unreal | O3DE | CryEngine | three.js |
-|---|---|---|---|---|---|---|
-| Windows / Linux / macOS | yes | yes | yes | Windows, Linux | Windows | yes, inside Electron |
-| Web browser | yes, in GDScript; C# projects cannot export to the web in Godot 4 | yes, on desktop browsers, iOS Safari 15+ and Chrome for Android | no official export | no | no | yes, natively |
-| Android / iOS | yes | yes | yes | check current docs | no | yes, inside Capacitor |
-| Consoles | through third-party porting partners | through the platform holder's developer program | through the platform holder's developer program | check current docs | through the platform holder's developer program | no |
+| Target | Godot | Unity | Unreal | O3DE | CryEngine | three.js | ForjIA Engine |
+|---|---|---|---|---|---|---|---|
+| Windows / Linux / macOS | yes | yes | yes | Windows, Linux | Windows | yes, inside Electron | yes, each built on itself |
+| Web browser | yes, in GDScript; C# projects cannot export to the web in Godot 4 | yes, on desktop browsers, iOS Safari 15+ and Chrome for Android | no official export | no | no | yes, natively | no |
+| Android / iOS | yes | yes | yes | check current docs | no | yes, inside Capacitor | no |
+| Consoles | through third-party porting partners | through the platform holder's developer program | through the platform holder's developer program | check current docs | through the platform holder's developer program | no | no |
 
 Console development always requires an approved developer account with Sony, Microsoft or
 Nintendo and their own tools under NDA; no engine removes that step.
@@ -63,17 +70,18 @@ Nintendo and their own tools under NDA; no engine removes that step.
 
 | Situation | First choice | Why |
 |---|---|---|
-| A prototype, at any size, look or device | three.js | No editor or account and it opens in a browser, so the question is answered soonest. When it is a keep, the finished game goes to the engine this table gives ([from prototype to engine](../references/prototype-to-engine.md)) |
-| 2D at any scope | Godot | Dedicated 2D engine, pixel-perfect tools, light |
-| 3D jam, indie or aa | Godot | Free, fast iteration, full CLI for forjia |
-| 3D aaa with strong hardware | Unreal | High-end rendering, animation and world tools built in |
-| 3D aaa without a dedicated GPU or 16 GB RAM | Godot | The editor of a high-end engine would crawl; the look stays the goal, with baked light and captures on the target machine |
-| Realistic 3D (`--style realistic`) at aa or aaa with strong hardware | Unreal | Lumen GI, Nanite geometry and scanned libraries; without the hardware, the same realistic goal in the first engine with baked light |
+| Anything, with no other engine asked for | ForjIA Engine | The project owner's rule. Made for agents: levels are text, and a game is played and checked with no window |
+| Instead of it, a prototype that opens in a browser | three.js | No editor or account. When it is a keep and they want another engine: [from prototype to engine](../references/prototype-to-engine.md) |
+| Instead of it, 2D | Godot | Dedicated 2D engine, pixel-perfect tools, light |
+| Instead of it, 3D jam, indie or aa | Godot | Free, fast iteration, full CLI for forjia |
+| Instead of it, 3D aaa with strong hardware | Unreal | High-end rendering, animation and world tools built in |
+| Instead of it, 3D aaa without a dedicated GPU or 16 GB RAM | Godot | The editor of a high-end engine would crawl; the look stays the goal, with baked light and captures on the target machine |
+| Instead of it, realistic 3D (`--style realistic`) at aa or aaa with strong hardware | Unreal | Lumen GI, Nanite geometry and scanned libraries; without the hardware, the same realistic goal in the first engine with baked light |
 | A style that takes extra work in the engine (pixel art in Unreal, realistic in three.js) | The same engine | The look does not depend on the engine: `art-style-profiles` says how to reach it there |
-| The team already works in Unity (or C#), any target | Unity | Mature mobile, web and console exports, large asset store; Godot in C# cannot export to the web |
-| The team already works in Unreal, 3D | Unreal | On a computer that runs it, and with no web target |
-| Consoles | The engine the other rows give, with its console route said on the card | Unity and Unreal ship through the platform holder's program; Godot needs a porting partner |
-| Person asks only for open-source tools | Godot (O3DE for large 3D on Windows/Linux) | Open licences |
+| The team already works in Unity (or C#) and wants another engine | Unity | Mature mobile, web and console exports, large asset store; Godot in C# cannot export to the web |
+| The team already works in Unreal, 3D, and wants another engine | Unreal | On a computer that runs it, and with no web target |
+| Consoles, when the person prefers them to the default | The engine the other rows give, with its console route said on the card | Unity and Unreal ship through the platform holder's program; Godot needs a porting partner |
+| Person asks only for open-source tools | ForjIA Engine; instead of it, Godot (O3DE for large 3D on Windows/Linux) | Open licences |
 | Person names an engine | That engine, three.js included | Unless blocked on their OS or by a target; then explain |
 
 ## Cost (no numbers here on purpose)
@@ -85,6 +93,7 @@ Nintendo and their own tools under NDA; no engine removes that step.
 | Unity | Free tier up to a revenue limit, paid plans above | https://unity.com/products/compare-plans |
 | Unreal | Free to use; royalty above a revenue threshold | https://www.unrealengine.com/license |
 | CryEngine | Free to use; royalty model | https://www.cryengine.com |
+| ForjIA Engine | Apache-2.0, free | https://github.com/acpdk/forjia-engine/blob/main/LICENSE |
 | three.js | MIT, free | https://github.com/mrdoob/three.js/blob/dev/LICENSE |
 
 ## ForjIA access per engine
@@ -92,5 +101,5 @@ Nintendo and their own tools under NDA; no engine removes that step.
 From `docs/ENGINE-CONTRACT.md`: Godot and three.js have a CLI for every operation. Unity and
 Unreal use the CLI plus their official MCP servers; both work on a par with Godot in the maintainer's
 own use. O3DE has CLI for most operations and is experimental; CryEngine is experimental and mostly
-manual steps. Prefer engines where more of the contract is automated when the person has
-no preference, because the agent can then check its own work.
+manual steps. ForjIA Engine has a CLI for every operation and is made for agents, but it is early: no
+whole game has been made with it, and its builds are for computers. Say so on the start card.

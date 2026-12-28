@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 import pytest
-from test_game_orchestrator import ROOT
+from plan_runs import ROOT
 
 SKILLS = ROOT / "skills"
 WRITING = ("dialogue-writing", "cutscene-script", "game-text", "quest-design",

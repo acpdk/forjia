@@ -79,6 +79,22 @@ def settled_lines(brief: dict, content_keys: tuple[str, ...]) -> list[str]:
     return ["", "## What the game includes", "", *lines] if lines else []
 
 
+def viability_lines(brief: dict) -> list[str]:
+    """The limits told at the kickoff, what the person decided and what turned out to be true."""
+    rows = brief.get("viability") if isinstance(brief.get("viability"), list) else []
+    decided = {"kept": "You kept it", "changed": "Changed to", "dropped": "Left out"}
+    lines = []
+    for row in rows:
+        if not isinstance(row, dict) or row.get("decided") not in decided:
+            continue
+        choice = decided[row["decided"]]
+        if row["decided"] == "changed":
+            choice += f": {row.get('instead') or row.get('needs') or row.get('test')}"
+        lines.append(f"- {row.get('ask')}: {row.get('verdict')}, because {row.get('why')} "
+                     f"{choice}. Result: {row.get('result', 'see docs/final-review.md')}")
+    return ["", "## What I told you before starting", "", *lines] if lines else []
+
+
 def report_markdown(plan: dict, brief: dict, decisions: list, data: dict, kind: str,
                     content_keys: tuple[str, ...], tokens: list | None = None) -> str:
     """The final report for the person. `data` is the plan's summary, `kind` the deliverable."""
@@ -127,7 +143,7 @@ def report_markdown(plan: dict, brief: dict, decisions: list, data: dict, kind: 
                   "widest gaps and what would close each are in the style target section of "
                   "docs/final-review.md. Put screenshots of the look you want in "
                   "docs/style-references/ and the next round scores against them."]
-    lines += settled_lines(brief, content_keys)
+    lines += settled_lines(brief, content_keys) + viability_lines(brief)
     lines += ["", "## Acceptance criteria", ""]
     for item in brief.get("acceptance", []):
         lines.append(f"- **{item.get('id')}** {item.get('criterion')} Evidence: "

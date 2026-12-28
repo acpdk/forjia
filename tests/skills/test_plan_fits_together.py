@@ -6,7 +6,7 @@ import json
 import re
 
 import pytest
-from test_game_orchestrator import ROOT, SKILL_NAMES, brief_of, by_part, init
+from plan_runs import ROOT, SKILL_NAMES, brief_of, by_part, init
 
 from forjia import cli
 from forjia.flow import guard
@@ -19,7 +19,7 @@ import plan_check  # noqa: E402
 import plan_files  # noqa: E402
 import plan_rounds  # noqa: E402
 import plan_steps  # noqa: E402
-import task_gate  # noqa: E402
+import task_accept  # noqa: E402
 
 TEMPLATE = json.loads(plan_files.TEMPLATE.read_text(encoding="utf-8"))
 TABLE = engine_skills.table()
@@ -39,6 +39,7 @@ OUTSIDE_THE_PLAN = {
         "ai-behavior-trees-utility-ai", "bob-modeling", "compute-shaders", "data-driven-design",
         "ecs-architecture", "godot-csharp", "local-ai-runtime", "modding-support",
         "performance-optimization", "raymarching-sdf"},
+    "judges what the person asks before there is a plan": {"viability-check"},
     "read by the judge its order names, never by the writer it judges": {"narrative-review"},
     "needs the person's own account and money, given before the run": {"account-services"},
     "stores that need an agreement first": {"epic-publish", "gog-publish"},
@@ -104,7 +105,7 @@ DESIGN_FILES = {"docs/completion.json": plan_brief.DELIVERABLES,
 
 
 def test_the_list_above_is_the_flow_design_stage():
-    source = (ROOT / "src/forjia/flow/stages.py").read_text(encoding="utf-8")
+    source = (ROOT / "src/forjia/flow/checks.py").read_text(encoding="utf-8")
     body = source[source.index("def check_design"):source.index("def check_fun")]
     names = set(re.findall(r'"(docs/[\w-]+\.\w+)"', body))
     assert names | {"docs/completion.json", "docs/core-loop.json"} == set(DESIGN_FILES)
@@ -184,6 +185,8 @@ def test_code_and_settings_live_where_each_engine_keeps_them():
     assert "Code/core/" in owned["cryengine"]
     assert "project.godot" in owned["godot"] and "core/" in owned["godot"]
     assert "Assets/_Game/core/" in owned["unity"] and "src/core/" in owned["threejs"]
+    assert {"src/scripts/core.rs", "src/scripts/core/", "Cargo.toml", "scenes/test.json",
+            "scenes/main.json", "src/controls.rs"} <= set(owned["forjia"])
     wiring = {"src/main.js", "src/input-map.json", "src/scenes/main.json", "src/scripts/"}
     web = {tid: set(t["owns"]) for tid, t in tasks_of({**brief, "engine": "threejs"}).items()}
     assert wiring <= web["core-loop"] and wiring <= web["integration"]
@@ -192,6 +195,21 @@ def test_code_and_settings_live_where_each_engine_keeps_them():
         assert not [p for p in paths if "{" in p or "<" in p]
     art = tasks_of({**brief, "engine": "unreal"})["characters"]["owns"]
     assert not [p for p in art if p.startswith("Source/")]
+
+
+def test_the_parts_of_a_forjia_engine_game_are_where_the_engine_opens_them():
+    brief = rich(engine="forjia", deliverable="full-game", dims="3d")
+    tasks = tasks_of(brief)
+    owned = {path for task in tasks.values() for path in task["owns"]}
+    assert "scenes/level-01.json" in owned and "sounds/sfx/" in owned
+    assert {"src/scripts/ui_hud.rs", "src/scripts/ui_hud/"} <= owned
+    assert not [p for p in owned if "{" in p or "<" in p or p.startswith("scenes/audio/")]
+
+
+def test_a_plan_does_not_promise_what_forjia_engine_cannot_deliver():
+    brief = {**brief_of("jam-3d-web"), "engine": "forjia"}
+    assert any("cannot deliver web" in p for p in plan_brief.brief_problems(brief))
+    assert not plan_brief.brief_problems({**brief, "targets": ["windows", "linux"]})
 
 
 # ------------------------------------------------------------------ every skill is reached
@@ -303,14 +321,15 @@ def test_every_script_a_skill_names_exists():
 
 def test_a_task_waits_for_the_plans_its_checks_read_and_names_only_its_own_engine(tmp_path):
     brief = brief_of("jam-3d-web")
+    computer = {**brief, "targets": ["windows"]}  # no engine leaves this one out
     for engine in ENGINES:
-        tasks = by_part(init(tmp_path / engine, {**brief, "engine": engine})[1])
+        tasks = by_part(init(tmp_path / engine, {**computer, "engine": engine})[1])
         assert "platform-plan" in tasks["art-direction"]["depends"]
         harness = " ".join(tasks["playtest-harness"]["accept"])
         assert ("bridge files" in harness) is (engine in ("unity", "unreal")), engine
         # The first run of the plan's own check, not a line a reader has to believe.
         checks = [c for a in tasks["mechanics"]["accept"] for c in
-                  task_gate.commands(a)]
+                  task_accept.commands(a)]
         assert any("check_mechanics.py" in c[0] and "--platform" in c for c in checks)
 
 
@@ -336,8 +355,8 @@ def test_a_visual_review_waits_for_a_judge_who_is_not_the_author():
             for line in task["accept"]:
                 if "visual-verdict" in line and task["id"] != "final-review":
                     seen += 1
-                    found = task_gate.commands(line)
-                    assert found and task_gate.is_judged(found[0]), line
+                    found = task_accept.commands(line)
+                    assert found and task_accept.is_judged(found[0]), line
     assert seen >= 6
 
 
@@ -385,8 +404,8 @@ def test_an_asset_list_with_no_asset_yet_passes_its_planning_task(tmp_path, scop
         encoding="utf-8")
     task = by_part(init(tmp_path / ".forjia", {**brief_of(), "scope": scope})[1])["production-plan"]
     task["accept"] = [a for a in task["accept"] if "docs/assets.csv" in a]
-    assert any(task_gate.commands(a) for a in task["accept"])
-    assert task_gate.accept_problems(task, tmp_path, judged=True) == ([], [])
+    assert any(task_accept.commands(a) for a in task["accept"])
+    assert task_accept.accept_problems(task, tmp_path, judged=True) == ([], [])
 
 
 def test_the_core_loop_owns_an_aim_file_only_when_something_aims():
@@ -401,7 +420,7 @@ def test_the_input_map_needs_proof_that_the_running_game_reads_it():
     line = next(n for n, a in enumerate(task["accept"], 1)
                 if "the running game reads those bindings" in a)
     assert "touch:<target id>" in task["accept"][line - 1]
-    assert line in task_gate.manual(task)  # the worker owes an artifact for it
+    assert line in task_accept.manual(task)  # the worker owes an artifact for it
 
 
 def test_no_skill_of_the_production_plan_asks_for_less_than_the_brief():

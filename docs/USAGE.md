@@ -54,32 +54,21 @@ the engine you choose, and `gamedev-start` asks the account card before the run 
 
 ## 2. Which engine you get
 
-`gamedev-start` recommends an engine from your answers and your computer
+`gamedev-start` uses ForjIA Engine for everything, prototypes included, unless you ask for another
 (`recommend_engine.py`, criteria in the [engine matrix](../skills/gamedev-start/assets/engine-matrix.md)).
-You can always name another one.
 
-| Your game | First choice | Why |
-|---|---|---|
-| A prototype, to see if an idea works | three.js | The fastest to a playable prototype: no editor or account, and it opens in a browser |
-| A finished game in 2D, or in 3D up to a mid-size team's | Godot | Free, light, no account, and the agent can run every operation from the command line |
-| A very large 3D game, or a realistic one from mid size up | Unreal | High-end light, geometry and world tools; it needs a dedicated graphics card and an Epic Games account |
-| You or your team already work in Unity or Unreal | Usually that engine | What you know is worth more than a small advantage of another engine |
-| You name an engine, or the project already uses one | That engine, three.js included | Unless it cannot run on your system or ship to your target; then you get the reason and the best alternative |
+| What you ask for | What you get |
+|---|---|
+| Any game or prototype, with no engine named | ForjIA Engine: free, no account, made for agents. It is early |
+| Something it lacks, such as saved progress or online play | ForjIA Engine too. You are told what is missing before anything starts, and it is programmed in your game |
+| Web, phones or consoles | It cannot make those builds yet. You are told, and you choose: another engine that can, or ForjIA Engine for computers |
+| Another engine by its name, or a project that already uses one | That engine, unless it cannot run on your system or ship to your target; then you get the reason |
 
-For a finished game you choose on the engine card, between the two that fit best or any other. To skip
-the card, say it in your first message: "make it in Godot". The skills of an engine stay unloaded until
+To use another engine, say it in your first message: "make it in Godot". Its skills stay unloaded until
 a game uses it, so they take no room in the agent's memory ([how](INSTALL.md#skills-of-other-engines)).
 
-When a three.js prototype convinces you, ask for the full game. Its rules, numbers and art move to the
-engine you choose, and its code is written again there
-([how](../skills/gamedev-start/references/prototype-to-engine.md)).
-
-You can still choose three.js for a finished game: it ships to the web, to PC inside Electron and to
-phones inside Capacitor, not to consoles. A browser limits the memory of a very large world.
-
-The engine never lowers the look you ask for. Realistic, toon, pixel art or any other style is the
-same goal in all of them; ForjIA uses the best technique each engine has
-([table](../skills/art-style-profiles/references/engine-fidelity.md)) and tells you what is missing.
+A game made in three.js can move to another engine: its rules, numbers and art are kept, and its code is
+written again ([how](../skills/gamedev-start/references/prototype-to-engine.md)).
 
 ## 3. Your first game
 
@@ -285,6 +274,12 @@ In every case it can also help you with:
 - **The privacy policy** (`privacy-policy`): it looks in the project for anything that collects player
   data, asks you what only you know and writes a policy that matches. Google Play and the App Store
   ask for one even when the game collects nothing. It is not legal advice.
+- **Patents** (`patent-check`): while the game is designed it searches patents for its main mechanics,
+  and looks for another way, or invents one, when a patent in force covers one. Before publishing it
+  looks again. It lowers the risk; no search finds every patent and it is not legal advice.
+- **Rights** (`asset-production-plan`): every image, sound, model and font has its origin and licence
+  written down, and one without permission is replaced. Known characters, brands and songs are not
+  copied unless you have their owner's written permission.
 - **The last review** (`release-checklist`): tests, licences, languages and what is still missing.
 
 You manage the developer account, pay its fees and approve the submission. Each store decides whether
@@ -303,6 +298,9 @@ picks them.
 | "It works but it is boring." | `fun-review`, `find-the-fun`, `design-lessons` |
 | "It feels generic, give it some soul." | `game-soul` |
 | "It feels like a copy of another game." | `signature-rule`, `game-soul` |
+| "Can I use this image, song or character?" | `asset-production-plan` |
+| "Is this possible? Be honest." | `viability-check` |
+| "Could this mechanic be patented?" | `patent-check` |
 | "Players get lost." | `level-design` |
 | "Add a boss." | `combat-design`, `ai-behavior-design`, `level-design` |
 | "The characters are just capsules and cubes." | `model-sourcing`, `character-modeling` |

@@ -61,9 +61,11 @@ import code_gate
 import cold_gate
 import game_tech
 import task_gate
+import task_report
+import task_requests
 import work_order
 from plan_args import parser
-from plan_brief import CONTENT, brief_problems, deliverable_of, genres
+from plan_brief import CONTENT, brief_problems, deliverable_of, genres, new_brief_problems
 from plan_build import PASSES, build_plan, counts
 from plan_check import load_plan, plan_problems
 from plan_files import TEMPLATE, now, project_root, read_json, save_plan, write_atomic
@@ -168,7 +170,7 @@ def worker_command(args, plan: dict, plan_path: Path) -> int:
 
 def check_brief(args) -> int:
     brief = read_json(Path(args.brief), "brief")
-    found = brief_problems(brief)
+    found = new_brief_problems(brief)
     said = f"{len(found)} brief problem(s)." if found else "Brief passes."
     return emit(args, not found, said, {"problems": found},
                 None if found else game_tech.warnings(brief, genres(brief))
@@ -177,7 +179,7 @@ def check_brief(args) -> int:
 
 def init_command(args) -> int:
     brief = read_json(Path(args.brief), "brief")
-    found = brief_problems(brief)
+    found = new_brief_problems(brief)
     if found:
         return emit(args, False, "The brief has problems; fix them first.",
                     {"problems": found}, next_step="orchestrate.py check-brief")
@@ -279,7 +281,7 @@ def proved(args, plan: dict, target: dict, root: Path) -> tuple[dict, list[str],
         return report, notices, emit(
             args, False, f"{args.id} stays doing: no reader who saw only its text has understood "
             "all of it.", {"problems": found}, notices, next_step=step)
-    args.note = args.note or task_gate.causes(report)
+    args.note = args.note or task_report.causes(report)
     return report, notices, None
 
 
@@ -321,7 +323,7 @@ def delivery_refusal(args, target: dict, root: Path) -> int | None:
 def set_task(args, plan: dict, plan_path: Path) -> int:
     target = next((t for t in plan["tasks"] if t["id"] == args.id), {})
     root = project_root(plan_path, args.root)
-    checked = task_gate.enforced(plan) and target.get("role") != "orchestrator"
+    checked = task_report.enforced(plan) and target.get("role") != "orchestrator"
     moves = (target.get("status"), args.status)
     report, notices, refusal = {}, [], None
     if checked and moves == ("doing", "review"):
@@ -339,7 +341,7 @@ def set_task(args, plan: dict, plan_path: Path) -> int:
     unwanted = args.status == "skipped" and left_out(root, target)
     if args.early and args.status != "doing":
         raise InputError("--early goes with 'doing': it starts a task")
-    unread = checked and task_gate.unread_report(plan, target, root)
+    unread = checked and task_report.unread_report(plan, target, root)
     task = set_status(plan, args.id, args.status, args.note, unwanted, args.early)
     data = {"task": task}
     if checked and moves == ("doing", "review"):
@@ -357,16 +359,16 @@ def open_review(plan: dict, task: dict, report: dict, notices: list[str], root: 
                 data: dict) -> None:
     """Hand what the worker reported to the plan and to the judges; `data` tells the caller."""
     task.pop("verdicts", None)  # a verdict counts for one round
-    data["decisions_recorded"] = task_gate.record_decisions(root, report)
+    data["decisions_recorded"] = task_requests.record_decisions(root, report)
     data["requests"] = report.get("requests", [])
-    data["requests_given"] = task_gate.assign_requests(plan, task, report, notices, root)
-    task["left_to_reviewer"] = task_gate.left_to_reviewer(report)
+    data["requests_given"] = task_requests.assign_requests(plan, task, report, notices, root)
+    task["left_to_reviewer"] = task_report.left_to_reviewer(report)
     data["judges"] = list(task_gate.judges_of(plan, task))
 
 
 def started(args, task: dict, root: Path, unread: bool) -> list[str]:
-    notices = task_gate.set_aside_report(root, args.id, unread)
-    if away := task_gate.outside(task):
+    notices = task_report.set_aside_report(root, args.id, unread)
+    if away := task_report.outside(task):
         notices.append(f"the notes of {args.id} name paths it does not own: "
                        f"{', '.join(away)}. When a note asks to change or delete one, "
                        f"`grant PLAN {args.id} PATH --note WHY` before you give the order")

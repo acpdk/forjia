@@ -8,6 +8,7 @@ exit code, so its page says the same whoever starts it.
 
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -16,6 +17,15 @@ from forjia.envelope import EXIT_FAILED, BadInput, emit
 from forjia.skills.discovery import SKILL_FILE, require_skills_dir
 
 USAGE = "forjia run SKILL/SCRIPT.py [ARGS]"
+
+
+def is_part(script: Path) -> bool:
+    """A module other scripts of its folder import: run by itself it checks nothing and exits 0."""
+    if "__main__" in script.read_text(encoding="utf-8"):
+        return False
+    imported = re.compile(rf"^\s*(?:from|import) {re.escape(script.stem)}\b", re.MULTILINE)
+    return any(imported.search(other.read_text(encoding="utf-8"))
+               for other in script.parent.glob("*.py") if other != script)
 
 
 def find_script(name: str, path: str | None = None) -> Path:
@@ -31,8 +41,8 @@ def find_script(name: str, path: str | None = None) -> Path:
     if not (folder / SKILL_FILE).is_file():
         raise BadInput(f"Unknown skill '{skill}'.", next="forjia skills list --engines all")
     target = folder / "scripts" / (script if script.endswith(".py") else f"{script}.py")
-    if not target.is_file():
-        names = sorted(p.name for p in (folder / "scripts").glob("*.py"))
+    if not target.is_file() or is_part(target):
+        names = sorted(p.name for p in (folder / "scripts").glob("*.py") if not is_part(p))
         raise BadInput(f"{skill} has no script {script}.", {"scripts": names}, next=USAGE)
     return target
 

@@ -117,6 +117,9 @@ judges the capture.
   takes.
 - Unreal clips not found → clips without root motion are excluded from locomotion databases →
   enable Root Motion on the clips.
+- A newer variant written by hand from a paper (local bone phases, periodic autoencoders) → Electronic
+  Arts holds US patents on searching each body part by its phase → use the engine's own system or the
+  single search above, or run `patent-check` before writing it.
 
 ## Resources
 

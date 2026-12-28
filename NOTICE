@@ -31,7 +31,8 @@ changes recorded in docs/UPSTREAM-REVIEW.md. Its NOTICE file reads:
   their respective owners and are used for identification and descriptive purposes
   only. Their use does not imply any affiliation with or endorsement by those owners.
 
-scripts/retarget_clips.py and scripts/clip_check.py of skills/blender-rigging-anim adapt methods of
+scripts/retarget_clips.py, scripts/clip_fit.py and scripts/clip_check.py of
+skills/blender-rigging-anim adapt methods of
 blender-skills (https://github.com/EL4CTEO/blender-skills), used under this licence:
 
   MIT License

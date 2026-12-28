@@ -2,7 +2,7 @@
 
 ## 0.1 (done)
 
-145 skills (197 today), the `forjia` toolkit and MCP server, one-command install for eight agents, Godot
+145 skills (201 today), the `forjia` toolkit and MCP server, one-command install for eight agents, Godot
 engine operations tested with Godot 4.8, CI on Linux, macOS and Windows.
 
 ## 0.2: one shot, proven on real projects
@@ -23,7 +23,11 @@ Exit criteria:
 
 ## 0.3: engine parity and harder testing
 
+Done: ForjIA Engine, made for agents, through the twelve operations of the contract, the playing bot and the
+plan of a one-shot run (`engine-forjia`).
+
 Exit criteria:
+- A one-shot run makes a whole game with ForjIA Engine (D104).
 - Scene, input and capture operations through the CLI for Unity, Unreal and O3DE (D3).
 - Fuzzing of the parsers and mutation testing of install and engine code (D5).
 - An adversarial review by a second model on the whole toolkit.

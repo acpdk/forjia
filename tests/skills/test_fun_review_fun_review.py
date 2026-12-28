@@ -134,13 +134,14 @@ def test_example_review_passes_and_needs_reviewer(tmp_path):
 def test_rule_lessons_exist_in_catalogue():
     sys.path.insert(0, str(SCRIPT.parent))
     try:
-        import fun_review
+        import fun_card
+        import fun_rules
     finally:
         sys.path.pop(0)
     ids = {e["id"] for e in json.loads(CATALOGUE.read_text(encoding="utf-8"))["lessons"]}
-    for rule in fun_review.RULES:
+    for rule in fun_rules.RULES:
         assert set(rule["lessons"]) <= ids, rule["id"]
-    assert set(fun_review.CORE_ANTI_PATTERNS) <= ids
+    assert set(fun_card.CORE_ANTI_PATTERNS) <= ids
 
 
 def test_bad_input_exits_2(tmp_path):

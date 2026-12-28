@@ -32,7 +32,7 @@ validated feature (engine or genre skill).
    decides because of it and what is left without it (`signature-rule`, steps 1 to 3) before code.
    Two questions means two prototypes. One that tests everything decides nothing.
 2. **Default to throwaway, and contain it.** With no engine project and no engine named, use
-   three.js (`engine-threejs`): it has no editor to install and opens in a browser. Inside an
+   ForjIA Engine (`engine-forjia`), the default: it has no editor to install. Inside an
    existing project, use that project's engine, so the feel you judge is the one you will ship. Build in `prototypes/<idea>/` (in Unity,
    `Assets/Prototypes/<idea>/`) or a test scene the main game never imports. Hard-code
    values as named constants (step 4). One file is fine. Add structure only when

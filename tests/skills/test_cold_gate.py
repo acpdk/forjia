@@ -8,13 +8,12 @@ import sys
 import cold_gate
 import pytest
 import run_models
-import task_gate
+import task_accept
 import work_order
-from test_code_gate import put
-from test_game_orchestrator import SCRIPT, run
-from test_narrative_review_narrative_review import answer, scored, written
+from gate_runs import SCOPE, plan_of, project, verdict, write
+from plan_runs import SCRIPT, brief_of, put, run
+from story_reviews import answer, scored, written
 from test_plan_fits_together import EVALS, tasks_of
-from test_task_gate import game, plan_of, small, verdict, write  # noqa: F401 - fixtures
 
 NARRATIVE = "python <skills>/narrative-review/scripts/narrative_review.py"
 EXPORT = f"{NARRATIVE} export talk/ --writer game-designer exits 0: every line has its meaning"
@@ -22,6 +21,18 @@ VERDICT = f"{NARRATIVE} verdict .forjia/narrative/review.json exits 0"
 PAGE = ".forjia/narrative/cold-read.md"
 ROWS = ["a.1,bo,One line.,MEANT-ONE", "a.2,di,Another line.,MEANT-TWO"]
 SCENES = ["a,1,Bo and Di at a door.,KNOWN-BEFORE,PURPOSE-HERE"]
+
+
+@pytest.fixture
+def game(tmp_path):
+    """A project whose plan was made by `init`, so its checks are enforced."""
+    return project(tmp_path, {**brief_of(SCOPE), "scope": "indie"})
+
+
+@pytest.fixture
+def small(tmp_path):
+    """The same at jam scope: joined tasks and one judge."""
+    return project(tmp_path, brief_of(SCOPE))
 
 
 def order(root, tid="talk", who="reader"):
@@ -44,7 +55,7 @@ def talking(root, accept=(EXPORT, VERDICT), role="programmer"):
            "evidence": [], "decisions": [], "requests": [], "problems": []})
 
 
-def test_a_conversation_reaches_no_judge_before_somebody_read_it_cold(game):  # noqa: F811
+def test_a_conversation_reaches_no_judge_before_somebody_read_it_cold(game):
     talking(game)
     code, out = run("set", plan_of(game), "talk", "review")
     assert code == 1 and out["summary"].startswith("talk stays doing")
@@ -77,7 +88,7 @@ def test_a_conversation_reaches_no_judge_before_somebody_read_it_cold(game):  # 
     assert code == 0 and out["data"]["task"]["attempts"] == 0  # reading costs no review round
 
 
-def test_the_writer_never_answers_for_the_reader(game):  # noqa: F811
+def test_the_writer_never_answers_for_the_reader(game):
     talking(game)
     run("verify", plan_of(game), "talk")
     code, out = read_by(game, answer(game / PAGE, "game-designer"))
@@ -85,7 +96,7 @@ def test_the_writer_never_answers_for_the_reader(game):  # noqa: F811
     assert "not kept" in out["next"]
 
 
-def test_after_three_readers_the_scene_goes_back_to_its_plain_draft(game):  # noqa: F811
+def test_after_three_readers_the_scene_goes_back_to_its_plain_draft(game):
     talking(game)
     run("verify", plan_of(game), "talk")
     given = answer(game / PAGE, l1_1={"follows": False})
@@ -94,20 +105,20 @@ def test_after_three_readers_the_scene_goes_back_to_its_plain_draft(game):  # no
     assert "3 readers did not follow this" in said[2] and "no voice on top" in said[2]
 
 
-def test_a_plan_made_before_the_export_line_still_owes_the_cold_read(game):  # noqa: F811
+def test_a_plan_made_before_the_export_line_still_owes_the_cold_read(game):
     talking(game, accept=[VERDICT])
     code, out = run("set", plan_of(game), "talk", "review")
     assert code == 1 and "export" in out["data"]["problems"][0]
 
 
-def test_only_a_task_that_writes_conversations_has_a_reader(game):  # noqa: F811
+def test_only_a_task_that_writes_conversations_has_a_reader(game):
     talking(game, accept=[f"{NARRATIVE} export talk/ --writer w exits 0"])
     code, out = order(game)
     assert code == 2 and "writes no conversation" in out["summary"]
     assert run("set", plan_of(game), "talk", "review")[0] == 0
 
 
-def test_the_judge_reads_what_was_understood_before_the_story(game):  # noqa: F811
+def test_the_judge_reads_what_was_understood_before_the_story(game):
     talking(game)
     run("verify", plan_of(game), "talk")
     read_by(game, answer(game / PAGE))
@@ -129,7 +140,7 @@ def test_the_judge_reads_what_was_understood_before_the_story(game):  # noqa: F8
     assert code == 0, out
 
 
-def test_the_only_judge_of_a_small_game_reads_it_after_its_blind_list(small):  # noqa: F811
+def test_the_only_judge_of_a_small_game_reads_it_after_its_blind_list(small):
     talking(small, role="designer")
     text = order(small, who="guardian")[1]["data"]["order"]
     places = [text.index(w) for w in ("blind.md` first", "comparison.md",
@@ -150,7 +161,7 @@ def test_every_task_that_writes_lines_owes_the_cold_read_and_the_verdict(path):
     for task in tasks:
         assert cold.page_of(task).as_posix() == PAGE, task["id"]
         assert cold.tables_of(task).endswith("cinematics/") and "dialogue/" in cold.tables_of(task)
-        named = [c[2] for line in task["accept"] for c in task_gate.commands(line)
+        named = [c[2] for line in task["accept"] for c in task_accept.commands(line)
                  if c[0].endswith("narrative_review.py") and len(c) > 2]
         assert len(named) == len(set(named)), "a joined task asks for each command once"
         assert "narrative-review" not in task["skills"]  # the writer never judges its own lines
@@ -166,7 +177,7 @@ def test_the_model_that_writes_or_judges_text_is_never_a_weak_one():
         assert roles["reader"]["tier"] in ("strong", "strongest"), budget
 
 
-def test_the_plan_says_who_writes_and_reads_the_text_when_it_starts(game):  # noqa: F811
+def test_the_plan_says_who_writes_and_reads_the_text_when_it_starts(game):
     talking(game)
     put(plan_of(game), "talk", "todo")
     code, out = run("set", plan_of(game), "talk", "doing")
@@ -174,7 +185,7 @@ def test_the_plan_says_who_writes_and_reads_the_text_when_it_starts(game):  # no
     assert "strong tier" not in run("next", plan_of(game))[1]["next"]
 
 
-def test_a_game_whose_scenes_say_nothing_needs_no_reader(game):  # noqa: F811
+def test_a_game_whose_scenes_say_nothing_needs_no_reader(game):
     talking(game)
     (game / "talk/lines.csv").write_text("id,speaker,text,meaning\n", encoding="utf-8")
     code, out = run("set", plan_of(game), "talk", "review")

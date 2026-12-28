@@ -68,10 +68,10 @@ and 10. Phased mode asks the same round; its only later cards are the phase stop
    and look (2–4), references (5). Build the genre, look and content options from the soul.
 2. Size (6), then the AAA look card when they asked for AAA (4, AAA look), the references card
    (4, style target), device, screens and stores (7), playing together (8), money (9).
-3. Engine and tools card (gamedev-start steps 4–5): for a prototype the engine is three.js,
-   said on the start card and not asked. For a finished game (full game, demo, tech demo) with no
-   engine named, propose the first two that fit, saying which are already installed here, which need
-   an account, and that "Other" may be any engine, three.js included. The tools answer becomes
+3. Engine and tools card (gamedev-start steps 4–5): the engine is ForjIA Engine or the one they named,
+   said on the start card with what it lacks for this game, and not asked. Ask only when
+   `recommend_engine.py` returns `ask_person`: ForjIA Engine cannot reach a platform they want, so they
+   choose between the platform and the engine. The tools answer becomes
    `allowed.install_tools`; money becomes `allowed.paid_tools`. Then these four, each when its row in
    gamedev-start's Decision points says so:
    - Online asset services: "Free sources with no account only (recommended): Poly Haven,
@@ -121,7 +121,8 @@ and 10. Phased mode asks the same round; its only later cards are the phase stop
 9. Start card (closing summary): read back the answers in one short paragraph, starting with
    the seed in their words, the feeling and the odd rule, then the mode, the reach and the
    token budget, naming
-   the device and screens ("for PC at 1920x1080"), then "Start now (recommended)", worded for
+   the device and screens ("for PC at 1920x1080") and each limit they accepted with what it costs
+   (`viability-check`), then "Start now (recommended)", worded for
    the answers ("I build the whole game and won't ask anything else", "I build the test level
    and won't ask anything else", "I build the design and show it to you") / "Change an answer"
    / Other.
@@ -261,7 +262,7 @@ big decision. Default: none.
 ## 9. Money (paid-ok for the engine choice)
 
 "Are you happy to use tools that are free to start but take a share or a subscription if the game
-earns money (Unity, Unreal), or do you prefer only fully free and open tools (Godot, Blender)?"
+earns money (Unity, Unreal), or do you prefer only fully free and open tools (ForjIA Engine, Godot, Blender)?"
 Default: free and open first. Do not quote prices; point to each engine's current licence page.
 
 ## 10. Team and time (game sheet, not game.yaml)

@@ -18,6 +18,9 @@ dump format; capture names; resolutions and aspect ratios; per-engine scaling se
 | Audio | Headphones or speakers | Often muted: every sound cue also has a visual cue; haptics on hits and presses |
 | Onboarding | Show the key or button glyph of the active device | Show the gesture, on the spot, the first time it is needed |
 
+Aim help is first larger hit windows, or a target the player picked. A crosshair that moves by itself to
+the target nearest to the centre, or follows it when firing, is patented (`patent-check`, techniques).
+
 A mobile profile that only changes the input scheme is the PC game on a small screen: the plan
 check refuses it (same session, levels, UI or performance on both).
 

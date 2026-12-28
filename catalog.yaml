@@ -203,6 +203,10 @@ skills:
     layer: engines
     source: forjia
     review: forjia
+  engine-forjia:
+    layer: engines
+    source: forjia
+    review: forjia
   engine-godot:
     layer: engines
     source: forjia
@@ -512,6 +516,10 @@ skills:
     review: forjia
   open-world-streaming:
     layer: craft
+    source: forjia
+    review: forjia
+  patent-check:
+    layer: production
     source: forjia
     review: forjia
   pathfinding:
@@ -830,6 +838,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  viability-check:
+    layer: production
+    source: forjia
+    review: forjia
   visual-novel:
     layer: genres
     source: "upstream@70affc7"
@@ -852,6 +864,10 @@ skills:
     source: "upstream@70affc7"
     upstream_path: skills/web-engines/web-game-playtest
     review: adopted
+  web-multiplayer:
+    layer: engines
+    source: forjia
+    review: forjia
   worldbuilding-and-story:
     layer: craft
     source: forjia

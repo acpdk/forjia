@@ -42,7 +42,9 @@ SOURCES = ("said", "implied", "asked", "delegated")
 SOUL_KEYS = ("seed", "core_emotion", "odd_rule")
 DIMS = ("2d", "2.5d", "3d")
 EFFORTS = ("quick", "arcade", "overdrive", "insane", "ultra")
-ENGINES = ("godot", "unity", "unreal", "o3de", "cryengine", "threejs", "other")
+ENGINES = ("godot", "unity", "unreal", "o3de", "cryengine", "threejs", "forjia", "other")
+# Where a one-shot run can deliver a game of an engine that does not reach every platform.
+ONLY_TARGETS = {"forjia": ("windows", "linux", "macos", "steamdeck")}
 DEFAULT_LEVELS = {"jam": 1, "indie": 5, "aa": 12, "aaa": 30}  # common practice
 DEFAULT_EFFORT = {"jam": "arcade", "indie": "overdrive", "aa": "insane", "aaa": "ultra"}
 VISUAL_TARGETS = ("aaa",)  # the brief's visual_target; absent means no target beyond the style
@@ -170,6 +172,9 @@ def brief_problems(brief) -> list[str]:
     targets = brief.get("targets")
     if not isinstance(targets, list) or not targets or not all(text(t) for t in targets):
         found.append("'targets' must list at least one platform")
+    elif outside := set(targets) - set(ONLY_TARGETS.get(brief.get("engine"), targets)):
+        found.append(f"engine {brief['engine']} cannot deliver {', '.join(sorted(outside))} yet: "
+                     "use another engine or leave them out")
     content = brief.get("content", {})
     if not isinstance(content, dict):
         found.append("'content' must be an object")
@@ -190,7 +195,7 @@ def brief_problems(brief) -> list[str]:
         if not isinstance(languages, list) or not languages or \
                 not all(text(x) for x in languages):
             found.append("'content.languages' must list at least one language code")
-    found += visual_target_problems(brief) + game_tech.problems(brief)
+    found += viability().problems(brief) + visual_target_problems(brief) + game_tech.problems(brief)
     found += platform_problems(brief.get("platform"), targets)
     if not small or "style_family" in brief:
         found += sibling_script("art-style-profiles", "style_profile").family_problems(
@@ -205,6 +210,16 @@ def brief_problems(brief) -> list[str]:
     if not real_date(brief.get("date")):
         found.append("'date' must be the kickoff date, YYYY-MM-DD")
     return found
+
+
+def viability():
+    return sibling_script("viability-check", "check_viability")
+
+
+def new_brief_problems(brief) -> list[str]:
+    """Kickoff also asks for the fields that briefs of older runs do not have."""
+    found = brief_problems(brief)
+    return found + viability().missing(brief) if isinstance(brief, dict) else found
 
 
 def visual_target_problems(brief: dict) -> list[str]:

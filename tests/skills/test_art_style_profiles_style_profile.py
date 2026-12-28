@@ -148,7 +148,21 @@ def test_the_threejs_pipeline_starts_light_and_frees_its_memory():
 def test_the_threejs_pipeline_takes_a_sky_before_the_anti_aliasing():
     code = (ROOT / "skills/threejs-tsl/assets/realistic-pipeline.js").read_text(encoding="utf-8")
     assert "air = null" in code  # a game without it gets the same frame as before
-    assert code.index("if (air) lit = air(") < code.index("const stable = traa(")
+    assert code.index("if (air) lit = air(") < code.index("const stable = steadyAntialiasing(")
+
+
+def test_the_threejs_pipeline_limits_old_colours_without_mean_and_deviation():
+    # patent-check, references/techniques.md: temporal anti-aliasing.
+    assets = ROOT / "skills/threejs-tsl/assets"
+    for path in assets.glob("*.js"):
+        code = "\n".join(line.split("//")[0]
+                         for line in path.read_text(encoding="utf-8").splitlines())
+        for step in ("traa(", "taau(", "temporalReproject("):
+            assert step not in code, (path.name, step)
+    own = (assets / "steady-antialiasing.js").read_text(encoding="utf-8")
+    assert ".clamp(lowest, highest)" in own and "sqrt(" not in own and "pow2(" not in own
+    # The original node's shader must not come back through the parent class.
+    assert "colorNode = this._steadyResolve()" in own
 
 
 def test_realistic_in_threejs_is_the_same_goal_with_a_recipe(tmp_path):

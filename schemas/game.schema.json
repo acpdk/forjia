@@ -85,7 +85,7 @@
       "type": "object",
       "required": ["name"],
       "properties": {
-        "name": {"type": "string", "enum": ["godot", "unity", "unreal", "o3de", "cryengine", "threejs", "other"]},
+        "name": {"type": "string", "enum": ["godot", "unity", "unreal", "o3de", "cryengine", "threejs", "forjia", "other"]},
         "version": {"type": "string"},
         "language": {"type": "string"},
         "path": {"type": "string"},

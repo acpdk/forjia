@@ -18,8 +18,8 @@ def register(sub) -> None:
     parser.add_argument("--project-dir", help="project root for --scope project (default: cwd)")
     parser.add_argument("--engines", metavar="LIST",
                         help="also list the skills of these engines: godot, unity, unreal, o3de, "
-                             "cryengine, all or none. Default: only three.js, plus what an "
-                             "earlier --engines chose; the rest load on demand")
+                             "cryengine, threejs, all or none. Default: only ForjIA Engine, plus "
+                             "what an earlier --engines chose; the rest load on demand")
     parser.add_argument("--no-mcp", action="store_true", help="do not register the MCP server")
     parser.add_argument("--no-instructions", action="store_true",
                         help="do not add the ForjIA block to CLAUDE.md or AGENTS.md")

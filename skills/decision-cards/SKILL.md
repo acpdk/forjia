@@ -68,7 +68,8 @@ This skill (`decision-cards`) is the format. Its own choice is how many cards to
    needed term in four words). Two to four options, each with a short label, one plain sentence
    on what it means for the game, and a known example when it helps ("like *Hades*"). Put the
    recommended option first, marked "(recommended)", with a one-line reason tied to their game.
-   Options must really differ; never pad to reach four.
+   Options must really differ; never pad to reach four. Every option is one you can deliver: say in
+   its consequence what it needs or costs, and leave out what cannot be done (`viability-check`).
    On a *Taste* row the recommendation is worked out for this game ([Taste](#taste)). The idea
    card of the kickoff (`game-soul`) recommends none.
 4. **Always offer the free option last:** "Other: describe what you want in your own words."

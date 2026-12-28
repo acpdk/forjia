@@ -73,4 +73,4 @@ rejections.
 - **Godot**: `MultiplayerSynchronizer` replicates properties; prediction, reconciliation and
   rewind are your code on a fixed `_physics_process`.
 - **Web**: WebSocket is TCP (head-of-line blocking); WebRTC data channels or WebTransport
-  allow unreliable messages.
+  allow unreliable messages. Library, hosting and delay in tests: `web-multiplayer`.

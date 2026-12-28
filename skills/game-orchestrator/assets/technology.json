@@ -11,7 +11,8 @@
       "threejs": ["threejs-physics"]
     },
     "{navigation}": {"unity": ["unity-navmesh"], "threejs": ["threejs-physics"]},
-    "{netcode}": {"godot": ["godot-multiplayer"]}
+    "{netcode}": {"godot": ["godot-multiplayer"], "threejs": ["web-multiplayer"]},
+    "{browser-net}": {"threejs": ["web-multiplayer"]}
   },
   "technologies": {
     "moving-bodies": {
@@ -109,7 +110,7 @@
       "genres": [],
       "online_genres": ["strategy"],
       "words": ["lockstep", "deterministic", "replays"],
-      "tasks": {"core-loop": ["deterministic-simulation"], "multiplayer": ["deterministic-simulation"]}
+      "tasks": {"core-loop": ["deterministic-simulation"], "multiplayer": ["deterministic-simulation", "{browser-net}"]}
     },
     "rollback": {
       "what": "online play that needs frame-exact response, such as fighting games",
@@ -117,7 +118,7 @@
       "online_genres": ["fighting-game"],
       "words": ["rollback"],
       "needs": ["determinism"],
-      "tasks": {"multiplayer": ["rollback-netcode"]}
+      "tasks": {"multiplayer": ["rollback-netcode", "{browser-net}"]}
     },
     "server-netcode": {
       "what": "online play where a server or host decides what is true",

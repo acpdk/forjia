@@ -12,6 +12,8 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
   (`packages/atmosphere/WEBGPU.md` and the source of 0.19.1, MIT). Rendered on 2026-12-27 with
   three.js 0.187.0 at several sun heights, alone and inside `realistic-pipeline.js`; with three.js
   0.184.0 it ran without the plugin.
+- Anti-aliasing: source of `TRAANode.js`, `TAAUNode.js` and `TemporalReprojectNode.js` in the 0.187.0
+  package; claims of US 10,116,916: https://patents.justia.com/patent/10116916. Read 2026-12-28.
 - Last verified: 2026-12-19 with three.js 0.187.0: `assets/toon-water.js` and the compute
   example in the reference render in headless Chromium on the WebGL 2 backend (no GPU adapter
   for WebGPU was available there).
