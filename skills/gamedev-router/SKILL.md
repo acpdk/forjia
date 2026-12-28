@@ -197,6 +197,7 @@ bot run stands in for the person.
 | Translate | languages, translation, fonts | `localization` |
 | Ship | build, export, sign, upload, launch checklist, "is it done", "QA passed" | `build-and-ship`, `release-checklist` (its `delivery_gate.py` decides: feature-qa coverage, music heard, CREDITS) |
 | First release | "how do I publish it", "I have never published a game", "where were we with the store" | `publish-guide` |
+| Patents | "is this patented", "could they sue us", "avoid patents", another way around one | `patent-check` |
 | Privacy | privacy policy, "what data does my game collect", GDPR, COPPA | `privacy-policy` |
 | Store page | store page, description, screenshots for the store, capsules, icon | `store-listing` |
 | PC stores | Steam, itch.io, Epic Games Store, GOG | `steam-publish`, `itch-publish`, `epic-publish`, `gog-publish` |

@@ -105,6 +105,8 @@ Every change, from a one-line fix to a new system, follows these steps.
    Read what the repository already decided (game sheet, `docs/`) before designing.
 2. **Research.** What the engine already provides, what established plugins or libraries exist,
    how shipped games solve it. Write by hand only what has no good alternative; say why in the PR.
+   A technique written from a paper, or a mechanic taken from one known game, goes through
+   `patent-check` first.
 3. **Design for the final state** of the roadmap, in the right zone and layer, with declared
    limits (max enemies, max save size, max players). Interfaces and save formats grow only by
    adding; changing them needs a new version and a migration.

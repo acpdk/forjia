@@ -285,6 +285,9 @@ In every case it can also help you with:
 - **The privacy policy** (`privacy-policy`): it looks in the project for anything that collects player
   data, asks you what only you know and writes a policy that matches. Google Play and the App Store
   ask for one even when the game collects nothing. It is not legal advice.
+- **Patents** (`patent-check`): while the game is designed it searches patents for its main mechanics,
+  and looks for another way, or invents one, when a patent in force covers one. Before publishing it
+  looks again. It lowers the risk; no search finds every patent and it is not legal advice.
 - **The last review** (`release-checklist`): tests, licences, languages and what is still missing.
 
 You manage the developer account, pay its fees and approve the submission. Each store decides whether
@@ -303,6 +306,7 @@ picks them.
 | "It works but it is boring." | `fun-review`, `find-the-fun`, `design-lessons` |
 | "It feels generic, give it some soul." | `game-soul` |
 | "It feels like a copy of another game." | `signature-rule`, `game-soul` |
+| "Could this mechanic be patented?" | `patent-check` |
 | "Players get lost." | `level-design` |
 | "Add a boss." | `combat-design`, `ai-behavior-design`, `level-design` |
 | "The characters are just capsules and cubes." | `model-sourcing`, `character-modeling` |
