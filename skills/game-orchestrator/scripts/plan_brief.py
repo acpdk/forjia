@@ -42,7 +42,9 @@ SOURCES = ("said", "implied", "asked", "delegated")
 SOUL_KEYS = ("seed", "core_emotion", "odd_rule")
 DIMS = ("2d", "2.5d", "3d")
 EFFORTS = ("quick", "arcade", "overdrive", "insane", "ultra")
-ENGINES = ("godot", "unity", "unreal", "o3de", "cryengine", "threejs", "other")
+ENGINES = ("godot", "unity", "unreal", "o3de", "cryengine", "threejs", "forjia", "other")
+# Where a one-shot run can deliver a game of an engine that does not reach every platform.
+ONLY_TARGETS = {"forjia": ("windows", "linux", "macos", "steamdeck")}
 DEFAULT_LEVELS = {"jam": 1, "indie": 5, "aa": 12, "aaa": 30}  # common practice
 DEFAULT_EFFORT = {"jam": "arcade", "indie": "overdrive", "aa": "insane", "aaa": "ultra"}
 VISUAL_TARGETS = ("aaa",)  # the brief's visual_target; absent means no target beyond the style
@@ -170,6 +172,9 @@ def brief_problems(brief) -> list[str]:
     targets = brief.get("targets")
     if not isinstance(targets, list) or not targets or not all(text(t) for t in targets):
         found.append("'targets' must list at least one platform")
+    elif outside := set(targets) - set(ONLY_TARGETS.get(brief.get("engine"), targets)):
+        found.append(f"engine {brief['engine']} cannot deliver {', '.join(sorted(outside))} yet: "
+                     "use another engine or leave them out")
     content = brief.get("content", {})
     if not isinstance(content, dict):
         found.append("'content' must be an object")

@@ -1,6 +1,6 @@
 # ForjIA Engine: rules and input logs
 
-Contents: a script · what a script may use · the state and the end · input logs · a test that keeps the proof
+Contents: a script · what a script may use · the state and the end · saved progress · input logs · a test that keeps the proof
 
 ## A script
 
@@ -38,15 +38,46 @@ pub fn step(world: &mut World<State>, input: &Input<Rules>) {
 | Chance | `world.random_u32()`; never another source |
 | Camera, light, text | `world.camera`, `world.sun`, `world.texts`, `body.animation`, `body.sprite`, `body.label` |
 
-A script never reads files, the clock or the computer: the game would not repeat, and `run` fails.
+A script never reads files, the clock or the computer: the game would not repeat, and `run` fails. The
+only exception is below.
 
 ## The state and the end
 
 - What the game remembers, such as points, is a field of `State` in `src/lib.rs`, with its first value in
-  `start`. Nothing is kept in a `static`.
+  `start`. Nothing is kept in a `static`. A type of yours inside it derives
+  `Clone, Debug, Deserialize, Serialize`, because a game can be saved and continued.
 - A script ends the game with `world.state.status = Status::Won` or `Status::Lost`.
 - `check_scene` returns one `Diagnostic` for each thing the scripts need and the scene lacks, so that a
   wrong level is refused before it is played.
+
+## Saved progress
+
+The engine does not keep progress. The game can, in `src/progress.rs` (a module of `src/lib.rs`, not a
+script), if only the packed game has a `saves` folder. Logs, tests and the bot have none, so they always
+play the same:
+
+```rust
+//! Keeps the level reached between plays, only when there is a `saves` folder.
+use std::{fs, path::Path};
+
+const FILE: &str = "saves/progress.txt";
+
+pub fn load() -> u32 {
+    fs::read_to_string(FILE).ok().and_then(|text| text.trim().parse().ok()).unwrap_or(0)
+}
+
+pub fn keep(level: u32) {
+    if Path::new("saves").is_dir() {
+        let _ = fs::write(FILE, level.to_string());
+    }
+}
+```
+
+- `start` puts `progress::load()` in a field of `State`; `step` in `src/lib.rs` calls `keep` when something
+  worth keeping happens, never in every tick.
+- After `forjia engine build`, make an empty `saves` folder beside the program. Never make it in the
+  project: `forjia engine test` would fail, because two plays would differ.
+- Prove it with the packed game: play, close, open, and the progress is there.
 
 ## Input logs
 

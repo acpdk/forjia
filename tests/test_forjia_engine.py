@@ -1,7 +1,7 @@
 """The ForjIA Engine backend: what it writes, what it refuses and what it puts back.
 
 Cargo and the program of the game are replaced, because compiling the engine takes minutes. The last
-test uses the real engine where FORJIA_ENGINE_CHECKOUT names a copy of it.
+test uses the real engine where FORJIA_TEST_ENGINE names a commit or a copy of it.
 """
 
 import json
@@ -15,11 +15,13 @@ import pytest
 from forjia.engines.forjia import backend, code, game, packaging, playing, project
 from forjia.env.system import os_name
 from forjia.envelope import EXIT_BAD_INPUT, EXIT_TOOL_MISSING, BadInput
+from forjia.lean.logdigest import severity
 from forjia.services.scan import scan
 
 SCENE = {"format": 1, "camera": {"position": [0, 4, 10], "target": [0, 1, 0]}, "entities": []}
 WALKER = "pub fn step(world: &mut World<State>, input: &Input<Rules>) {}\n"
-CHECKOUT = os.environ.get("FORJIA_ENGINE_CHECKOUT")
+FIXTURE = Path(__file__).parent / "fixtures" / "forjia_engine"
+REAL_ENGINE = os.environ.get("FORJIA_TEST_ENGINE")
 # Read before the tests get a home of their own.
 RUST_FOLDERS = {"CARGO_HOME": os.environ.get("CARGO_HOME") or str(Path.home() / ".cargo"),
                 "RUSTUP_HOME": os.environ.get("RUSTUP_HOME") or str(Path.home() / ".rustup")}
@@ -52,8 +54,10 @@ def fake(tmp_path, monkeypatch):
     program = tmp_path / "program.exe"
     program.write_bytes(b"program")
     found = FakeGame(program)
-    for module in (backend, playing, packaging):
+    monkeypatch.setenv("CARGO_TARGET_DIR", "t")  # the folders of the tests are long on Windows
+    for module in (backend, game, packaging):
         monkeypatch.setattr(module, "compile_game", found.compile)
+    for module in (backend, playing, packaging):
         monkeypatch.setattr(module, "ask", found.ask)
     return found
 
@@ -126,6 +130,17 @@ def test_create_without_cargo_writes_nothing(tmp_path, forjia, monkeypatch):
     monkeypatch.setattr(game, "require", lambda *_: (_ for _ in ()).throw(
         game.ToolMissing("cargo", "install it", "")))
     assert forjia(*create)[0] == EXIT_TOOL_MISSING
+    assert not target.exists()
+
+
+def test_a_folder_too_long_for_windows_is_refused_before_anything_is_written(
+        tmp_path, forjia, fake, monkeypatch):
+    monkeypatch.setattr(game, "os_name", lambda: "windows")
+    monkeypatch.setattr(backend, "cargo", lambda purpose: "cargo")
+    monkeypatch.delenv("CARGO_TARGET_DIR", raising=False)
+    target = tmp_path / ("a" * 90)
+    exit_code, said = forjia("engine", "project.create", "--engine", "forjia", "--path", target)
+    assert exit_code == EXIT_BAD_INPUT and "CARGO_TARGET_DIR" in said["summary"]
     assert not target.exists()
 
 
@@ -286,6 +301,15 @@ def test_a_game_that_says_nothing_is_a_failure(tmp_path, monkeypatch):
     assert "ERROR: " in Path(answer.data["log"]).read_text()
 
 
+def test_missing_system_packages_are_named_first(tmp_path, monkeypatch):
+    monkeypatch.setenv("CARGO_TARGET_DIR", "t")  # the folder of a test is too long for Windows
+    monkeypatch.setattr(game, "cargo", lambda _: "cargo")
+    said = "error: failed to run custom build command for `sdl3-sys v0.7.4+SDL-3.4.22`\n"
+    monkeypatch.setattr(game, "run", lambda args, **_: game.ProcResult(args, 101, "", said))
+    problems = game.compile_game(tmp_path).problems
+    assert "install-linux-packages.sh" in problems[0] and "sdl3-sys" in problems[1]
+
+
 def test_no_graphics_driver_is_a_missing_tool(tmp_path, monkeypatch):
     said = json.dumps({"ok": False, "summary": "no adapter"})
     monkeypatch.setattr(game, "run",
@@ -333,8 +357,81 @@ def test_the_scan_skips_what_cargo_compiles(lantern):
 # ------------------------------------------------------------------ the real engine
 
 
-@pytest.mark.skipif(not CHECKOUT or not shutil.which("cargo"),
-                    reason="FORJIA_ENGINE_CHECKOUT does not name a copy of the engine")
+# ------------------------------------------------------------------ the playing bot
+
+
+ROUTE = {"level": "main", "start": "main", "goal": {"level.complete": True},
+         "controls": {"move": ["left", "right", "up", "down"], "interact": "interact"}}
+
+
+def play_route(forjia, tmp_path, project_folder, name, *args, **route):
+    """Plays it with everything saved, in the folder `name`."""
+    path = tmp_path / f"{name}.json"
+    path.write_text(json.dumps({**ROUTE, **route}), encoding="utf-8")
+    return forjia("play", "run", path, "--engine", "forjia", "--project", project_folder,
+                  "--out", tmp_path / name, "--record", *args)
+
+
+def test_the_bot_starts_the_game_with_its_sounds_and_the_size_of_the_route(
+        tmp_path, forjia, lantern, fake):
+    (lantern / "sounds.json").write_text("{}")
+    options = {"resolution": "800x600", "steps": [{"go": [1, 0, 0]}]}
+    code_, said = play_route(forjia, tmp_path, lantern, "dry", "--dry-run", **options)
+    command = " ".join(said["data"]["command"])
+    assert code_ == 0 and not fake.compiled
+    assert "bot scenes/main.json --address 127.0.0.1:" in command
+    for expected in ("--fps 60", "--sounds sounds.json", "--width 800 --height 600",
+                     "--save-inputs"):
+        assert expected in command
+    code_, said = play_route(forjia, tmp_path, lantern, "none", "--dry-run",
+                             **{**options, "start": "cave"})
+    assert code_ == EXIT_BAD_INPUT and said["data"]["scenes"] == ["main"]
+
+
+def test_the_bot_does_not_start_a_game_that_does_not_compile(tmp_path, forjia, lantern, fake):
+    fake.compile_errors = ["src/lib.rs:3: a type is missing"]
+    code_, said = play_route(forjia, tmp_path, lantern, "broken", steps=[{"go": [1, 0, 0]}])
+    assert code_ == 1 and "src/lib.rs:3" in said["data"]["problems"][0]
+
+
+def test_there_is_no_bridge_to_copy(forjia, lantern):
+    before = contents(lantern)
+    exit_code, said = forjia("play", "bridge", "--engine", "forjia", "--project", lantern)
+    assert exit_code == 0 and "State" in said["next"] and contents(lantern) == before
+
+
+@pytest.mark.parametrize("line, level", [
+    ('{"data":null,"next":null,"ok":false,"summary":"the bot holds `fly`"}', "error"),
+    ("thread 'main' (7) panicked at src/scripts/walk.rs:3:5:", "error"),
+    ('{"data":{},"next":null,"ok":true,"summary":"You won"}', None)])
+def test_a_game_that_stopped_is_an_error_of_the_log(line, level):
+    assert severity(line) == level
+
+
+# ------------------------------------------------------------------ the real engine
+
+
+STATE = """    pub status: Status,
+    pub dialogue: Dialogue,
+    pub talked: bool,
+    pub has_key: bool,
+}
+
+/// `dialogue.open` tells the bot that somebody is talking.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+pub struct Dialogue {
+    pub open: bool,
+}"""
+START = """State {
+            status: Status::Playing,
+            dialogue: Dialogue::default(),
+            talked: false,
+            has_key: false,
+        }"""
+
+
+@pytest.mark.skipif(not REAL_ENGINE or not shutil.which("cargo"),
+                    reason="FORJIA_TEST_ENGINE does not name an engine")
 def test_the_real_engine_compiles_plays_and_tests_a_new_game(tmp_path, forjia, monkeypatch):
     for variable, folder in RUST_FOLDERS.items():
         monkeypatch.setenv(variable, folder)
@@ -342,10 +439,13 @@ def test_the_real_engine_compiles_plays_and_tests_a_new_game(tmp_path, forjia, m
 
     def op(name, *args):
         exit_code, said = forjia("engine", name, "--engine", "forjia", "--project", target, *args)
-        assert exit_code == 0, (name, said)
+        if exit_code:  # pytest shortens long values, and CI keeps no files
+            log = Path(said["data"].get("log") or target / "no.log")
+            text = log.read_text(encoding="utf-8")[-4000:] if log.is_file() else "no log"
+            pytest.fail(f"{name}: {json.dumps(said, indent=1)}\n{text}", pytrace=False)
         return said["data"]
 
-    op("project.create", "--path", target, "--version", CHECKOUT)
+    op("project.create", "--path", target, "--version", REAL_ENGINE)
     op("scene.add", "--primitive", "sphere", "--name", "ball", "--position", "0,3,0")
     op("input.map", "--actions",
        '{"jump": ["space", "joy:a", "joy:ls-up", "joy:rt"], "steer": {"axis": ["joy:ls-right"]}}')
@@ -355,3 +455,34 @@ def test_the_real_engine_compiles_plays_and_tests_a_new_game(tmp_path, forjia, m
     exit_code, _ = forjia("engine", "script.add", "--engine", "forjia", "--project", target,
                           "--name", "broken", "--code", "pub fn step(")
     assert exit_code == 1 and not (target / "src" / "scripts" / "broken.rs").exists()
+
+    # A level that a bot finishes with the controls of the player, and can lose.
+    for name, tag, position in (("player", None, "-4,0.5,0"), ("guide", "npc", "0,0.5,-3"),
+                                ("key", "item", "4,0.5,0"), ("door", "exit", "0,0.5,4"),
+                                ("pit", None, "-8,0.5,0")):
+        op("scene.add", "--primitive", "box", "--name", name, f"--position={position}")
+        if tag:
+            scene = json.loads((target / "scenes" / "main.json").read_text(encoding="utf-8"))
+            scene["entities"][-1]["tags"] = [tag]
+            (target / "scenes" / "main.json").write_text(json.dumps(scene), encoding="utf-8")
+    op("input.map", "--actions", '{"left": ["a"], "right": ["d"], "up": ["w"], "down": ["s"], '
+                                 '"interact": ["e"]}')
+    rules = target / "src" / "lib.rs"
+    text = rules.read_text(encoding="utf-8")
+    for old, new in (("    pub status: Status,\n}", STATE),
+                     ("State { status: Status::Playing }", START)):
+        assert old in text
+        text = text.replace(old, new)
+    rules.write_text(text, encoding="utf-8")
+    op("script.add", "--name", "walk", "--code-file", FIXTURE / "walk.rs")
+    steps = [{"talk": "npc:guide"}, {"go": "item:key"}, {"expect": {"has_key": True}},
+             {"go": "exit:door"}]
+    exit_code, won = play_route(forjia, tmp_path, target, "win", steps=steps)
+    assert exit_code == 0, won
+    exit_code, lost = play_route(forjia, tmp_path, target, "lose", steps=[{"go": [-8, 0.5, 0]}])
+    assert exit_code == 1 and lost["data"]["outcome"] == "lose"
+    # What the bot pressed is a proof that needs no bot.
+    shutil.copy(won["data"]["input_log"], target / "inputs" / "win.json")
+    assert op("run", "--inputs", "inputs/win.json")["status"] == "won"
+    assert Path(op("capture", "--inputs", "inputs/win.json")["png"]).is_file()
+    assert Path(op("build")["artifact"]).is_file()

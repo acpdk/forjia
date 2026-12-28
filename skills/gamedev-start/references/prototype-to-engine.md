@@ -18,7 +18,7 @@ If the person prefers to stay in three.js, say the trade-off once and continue t
    the air, time to top speed, stopping distance, time from the key press to the first visible
    change.
 2. **Choose the engine.** Run `recommend_engine.py` with the new `--deliverable` and the real
-   targets, and ask the engine card. The kickoff cards a prototype skipped (soul, look, content,
+   targets; the engine is ForjIA Engine unless they ask for another. The kickoff cards a prototype skipped (soul, look, content,
    store) are asked now, because the full game needs them.
 3. **Make room.** Keep the prototype in `prototypes/<idea>/`, out of the new project's folders and
    never imported by it. Then rewrite `game.yaml` with the new `deliverable` and `engine`

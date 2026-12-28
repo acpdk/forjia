@@ -583,12 +583,13 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_skills.py::test_sources_inside_a_forjia_skill_are_refused
 - Not tested: whether a game built from the shorter skills is as good as before (D59)
 
-## G51. three.js is recommended first only for a prototype, a finished game gets an engine with an editor unless the person names three.js, and no skill of another engine is listed to the agent until that engine is asked for or is in `game.yaml`
+## G51. ForjIA Engine is recommended for everything unless the person names another engine, the person chooses when it cannot reach a platform, and no skill of another engine is listed to the agent until that engine is asked for or is in `game.yaml`
 
-- Test: tests/skills/test_skill_gamedev_start.py::test_threejs_is_recommended_only_for_a_prototype
+- Test: tests/skills/test_skill_gamedev_start.py::test_forjia_engine_is_the_default_for_everything
+- Test: tests/skills/test_skill_gamedev_start.py::test_what_the_default_lacks_is_said_and_it_stays
+- Test: tests/skills/test_skill_gamedev_start.py::test_the_person_chooses_when_the_default_cannot_reach_a_platform
 - Test: tests/skills/test_skill_gamedev_start.py::test_a_named_engine_wins_for_any_deliverable
-- Test: tests/skills/test_skill_gamedev_start.py::test_a_console_target_blocks_threejs_even_for_a_prototype
-- Test: tests/skills/test_skill_gamedev_start.py::test_the_engine_the_team_knows_wins_a_close_call
+- Test: tests/skills/test_skill_gamedev_start.py::test_the_engine_the_team_knows_is_the_first_alternative
 - Test: tests/test_engine_groups.py::test_install_lists_other_engines_only_when_asked
 - Test: tests/test_engine_groups.py::test_an_update_removes_unasked_engines_and_keeps_the_chosen
 - Test: tests/test_engine_groups.py::test_skills_list_counts_other_engines_until_game_yaml_names_one
@@ -1318,7 +1319,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_forjia_engine.py::test_an_asset_that_the_engine_refuses_is_not_kept
 - Test: tests/test_forjia_engine.py::test_a_script_that_does_not_compile_is_taken_away
 - Test: tests/test_forjia_engine.py::test_build_never_empties_a_folder_of_somebody
-- Not tested: the same with the real engine in CI (D105)
+- Not tested: the same with the real engine on every pull request (D105)
 
 ## G128. An asset with no licence that gives permission, a bought one with no proof, and a file nobody can say where it comes from do not pass the release check
 
@@ -1327,6 +1328,16 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_asset_production_plan.py::test_open_licences_need_no_proof
 - Test: tests/skills/test_skill_asset_production_plan.py::test_a_file_that_no_row_covers_is_refused
 - Not tested: whether an asset resembles a character, logo or song of someone else, or whether the row tells the truth (D110)
+
+## G129. The bot plays a ForjIA Engine game with the player's controls, and a game that stops is an engine error
+
+- Test: tests/test_forjia_engine.py::test_the_bot_starts_the_game_with_its_sounds_and_the_size_of_the_route
+- Test: tests/test_forjia_engine.py::test_the_bot_does_not_start_a_game_that_does_not_compile
+- Test: tests/test_forjia_engine.py::test_a_game_that_stopped_is_an_error_of_the_log
+- Test: tests/test_play.py::test_what_goes_away_when_the_player_touches_it_was_reached
+- Test: tests/skills/test_plan_fits_together.py::test_a_plan_does_not_promise_what_forjia_engine_cannot_deliver
+- Test: tests/test_forjia_engine.py::test_a_folder_too_long_for_windows_is_refused_before_anything_is_written
+- Not tested: a whole game (D104)
 
 ## G130. A limit in what the person asks is told at the kickoff with a way forward, and what cannot be built is never accepted as asked
 

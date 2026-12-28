@@ -1,5 +1,5 @@
 {
-  "_comment": "What each {placeholder} of plan-template.json stands for. Read by scripts/engine_skills.py. engines: placeholder to the skills of each engine, a list or a list per dims; an engine with no entry adds nothing, because its engine-<name> skill covers it. art and rigging: by dims. looks: added to {look} by the brief's style_family. stores: added to {stores} by each of the brief's targets. content: the folder that holds game content (asset-conventions), added to every owned path that is not project level. code: where an engine keeps code apart from content; programmer and ui tasks own the same path there too. settings: the project files behind the owned path {settings}; wiring: the files behind {wiring} that join the features into one game (entry point, input map, first scene), for an engine whose settings do not hold them. <Name> is the game's name in PascalCase. An engine skill that no plan can load is listed in tests/skills/test_plan_fits_together.py with its reason.",
+  "_comment": "What each {placeholder} of plan-template.json stands for. Read by scripts/engine_skills.py. engines: placeholder to the skills of each engine, a list or a list per dims; an engine with no entry adds nothing, because its engine-<name> skill covers it. art and rigging: by dims. looks: added to {look} by the brief's style_family. stores: added to {stores} by each of the brief's targets. content: the folder that holds game content (asset-conventions), added to every owned path that is not project level. code: where an engine keeps code apart from content; programmer and ui tasks own the same path there too; <part> is that path with _ between its folders, for an engine that keeps one code file for each part, with its folder beside it. places: owned paths that an engine keeps elsewhere, by how they start. settings: the project files behind the owned path {settings}; wiring: the files behind {wiring} that join the features into one game (entry point, input map, first scene), for an engine whose settings do not hold them. <Name> is the game's name in PascalCase. An engine skill that no plan can load is listed in tests/skills/test_plan_fits_together.py with its reason.",
   "engines": {
     "{code}": {"godot": ["godot-gdscript", "godot-nodes-scenes"], "unity": ["unity-csharp-scripting"], "unreal": ["unreal-cpp-gameplay", "unreal-blueprints"], "threejs": ["threejs-scene-setup", "threejs-gltf-loading", "threejs-materials-lighting"]},
     "{test}": {"godot": ["godot-gdscript-headless-testing"]},
@@ -47,12 +47,22 @@
     "unreal": "Content/<Name>/",
     "o3de": "Assets/",
     "cryengine": "Assets/",
-    "threejs": "src/"
+    "threejs": "src/",
+    "forjia": "scenes/"
   },
   "code": {
     "unreal": "Source/<Name>/",
     "o3de": "Gem/Code/",
-    "cryengine": "Code/"
+    "cryengine": "Code/",
+    "forjia": "src/scripts/<part>"
+  },
+  "places": {
+    "forjia": {
+      "levels/level-{n}/": ["scenes/level-{n}.json", "scenes/levels/level-{n}/"],
+      "scenes/test/": ["scenes/test.json", "inputs/"],
+      "scenes/": ["scenes/"],
+      "audio/": ["sounds/"]
+    }
   },
   "settings": {
     "godot": ["project.godot", "export_presets.cfg", "default_bus_layout.tres"],
@@ -60,9 +70,11 @@
     "unreal": ["Config/", "<Name>.uproject"],
     "o3de": ["project.json", "Registry/", "CMakeLists.txt"],
     "cryengine": ["<Name>.cryproject"],
-    "threejs": ["package.json", "package-lock.json", "vite.config.js", "index.html"]
+    "threejs": ["package.json", "package-lock.json", "vite.config.js", "index.html"],
+    "forjia": ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "clippy.toml"]
   },
   "wiring": {
-    "threejs": ["src/main.js", "src/input-map.json", "src/scenes/main.json", "src/scripts/"]
+    "threejs": ["src/main.js", "src/input-map.json", "src/scenes/main.json", "src/scripts/"],
+    "forjia": ["src/lib.rs", "src/main.rs", "src/scripts.rs", "src/controls.rs", "bindings.json", "sounds.json", "scenes/main.json"]
   }
 }

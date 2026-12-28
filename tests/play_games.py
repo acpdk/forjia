@@ -82,10 +82,12 @@ class FakeGame(threading.Thread):
                 Path(command["capture"]).write_bytes(b"\x89PNG fake")
                 captured = command["capture"]
             send({"tick": command["tick"], "t": self.frame / 60, "state": self.state(),
-                  "targets": {"npc:keeper": [160, 40], "exit:door": [160, 160],
-                              "item:beyond-wall": [400, 0]},
+                  "targets": self.targets(),
                   "events": [], "captured": captured, **self.extra()})
         conn.close()
+
+    def targets(self) -> dict:
+        return {"npc:keeper": [160, 40], "exit:door": [160, 160], "item:beyond-wall": [400, 0]}
 
     def extra(self) -> dict:
         """More reply fields, for subclasses (the bridge's audio measure, game events)."""

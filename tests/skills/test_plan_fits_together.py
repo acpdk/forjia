@@ -43,7 +43,6 @@ OUTSIDE_THE_PLAN = {
     "read by the judge its order names, never by the writer it judges": {"narrative-review"},
     "needs the person's own account and money, given before the run": {"account-services"},
     "stores that need an agreement first": {"epic-publish", "gog-publish"},
-    "an engine that the playing bot cannot open yet (D104), so no plan uses it": {"engine-forjia"},
 }
 
 
@@ -186,6 +185,8 @@ def test_code_and_settings_live_where_each_engine_keeps_them():
     assert "Code/core/" in owned["cryengine"]
     assert "project.godot" in owned["godot"] and "core/" in owned["godot"]
     assert "Assets/_Game/core/" in owned["unity"] and "src/core/" in owned["threejs"]
+    assert {"src/scripts/core.rs", "src/scripts/core/", "Cargo.toml", "scenes/test.json",
+            "scenes/main.json", "src/controls.rs"} <= set(owned["forjia"])
     wiring = {"src/main.js", "src/input-map.json", "src/scenes/main.json", "src/scripts/"}
     web = {tid: set(t["owns"]) for tid, t in tasks_of({**brief, "engine": "threejs"}).items()}
     assert wiring <= web["core-loop"] and wiring <= web["integration"]
@@ -194,6 +195,21 @@ def test_code_and_settings_live_where_each_engine_keeps_them():
         assert not [p for p in paths if "{" in p or "<" in p]
     art = tasks_of({**brief, "engine": "unreal"})["characters"]["owns"]
     assert not [p for p in art if p.startswith("Source/")]
+
+
+def test_the_parts_of_a_forjia_engine_game_are_where_the_engine_opens_them():
+    brief = rich(engine="forjia", deliverable="full-game", dims="3d")
+    tasks = tasks_of(brief)
+    owned = {path for task in tasks.values() for path in task["owns"]}
+    assert "scenes/level-01.json" in owned and "sounds/sfx/" in owned
+    assert {"src/scripts/ui_hud.rs", "src/scripts/ui_hud/"} <= owned
+    assert not [p for p in owned if "{" in p or "<" in p or p.startswith("scenes/audio/")]
+
+
+def test_a_plan_does_not_promise_what_forjia_engine_cannot_deliver():
+    brief = {**brief_of("jam-3d-web"), "engine": "forjia"}
+    assert any("cannot deliver web" in p for p in plan_brief.brief_problems(brief))
+    assert not plan_brief.brief_problems({**brief, "targets": ["windows", "linux"]})
 
 
 # ------------------------------------------------------------------ every skill is reached
@@ -305,8 +321,9 @@ def test_every_script_a_skill_names_exists():
 
 def test_a_task_waits_for_the_plans_its_checks_read_and_names_only_its_own_engine(tmp_path):
     brief = brief_of("jam-3d-web")
+    computer = {**brief, "targets": ["windows"]}  # no engine leaves this one out
     for engine in ENGINES:
-        tasks = by_part(init(tmp_path / engine, {**brief, "engine": engine})[1])
+        tasks = by_part(init(tmp_path / engine, {**computer, "engine": engine})[1])
         assert "platform-plan" in tasks["art-direction"]["depends"]
         harness = " ".join(tasks["playtest-harness"]["accept"])
         assert ("bridge files" in harness) is (engine in ("unity", "unreal")), engine

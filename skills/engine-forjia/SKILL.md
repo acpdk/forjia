@@ -5,7 +5,7 @@ description: >
   without an editor, where levels, controls and sounds are JSON, rules are Rust, and the game plays,
   repeats and draws itself without a window. Covers create, import, scenes, scripts, input, run,
   capture, logs, tests and desktop builds. Use when game.yaml names forjia, a Cargo.toml depends on
-  forja-cli, or the user asks for "the ForjIA engine" or "our own engine". Not for engine-neutral
+  forja-cli, or a new game or prototype starts and nobody named another engine. Not for engine-neutral
   design or code structure (use the craft skills and game-code-quality) or choosing an engine (use
   gamedev-start).
 ---
@@ -20,7 +20,7 @@ the same result each time, so a claim about the game is checked by playing it.
 ## When to use
 
 - `game.yaml` has `engine.name: forjia`, or a `Cargo.toml` depends on `forja-cli`.
-- The user names this engine for a new project.
+- A new game of any kind, prototypes included, with no other engine asked for.
 
 **Not this skill:** engine choice (`gamedev-start`), Blender exports (`blender-to-engine`), other
 Rust engines such as Bevy (`gamedev-router`, engine detection).
@@ -40,9 +40,12 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: the platform and the engine are the
+person's choice, so in a run it is asked at the kickoff (`gamedev-start`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| This engine is new and cannot make web, iPhone or console games yet. Go on with it? | Use another engine for this game (recommended when one of those is a target) / go on, for computers only | *Always*, at step 1 when `game.targets` has web, ios or a console |
+| ForjIA Engine cannot make your game for (the platform). What do you prefer? | ForjIA Engine, for computers / another engine that reaches it (`recommend_engine.py` names it) | *Taste.* At step 1, when `game.targets` has web, android, ios, a console or VR and the kickoff did not ask it |
 
 ## Workflow
 
@@ -74,8 +77,11 @@ bot run stands in for the person.
    `data.state`, `data.events` and the entities named in `--entity`. `run` also plays it twice and
    fails when the two differ.
 7. **Look** with `capture` at the tick that matters: the `tick` of an event shows its result.
-8. **Keep the proof**: a test in `tests/` that plays the same log and checks its ending.
-9. **Build** and hand over the folder: a person opens the program in it.
+8. **Let the bot finish it.** `forjia play run ROUTE.json` walks, talks and presses like a player
+   (`playthrough-bot`; the bridge reference says what it reads). With `--record`, its `replay.json` is an
+   input log for step 9.
+9. **Keep the proof**: a test in `tests/` that plays the same log and checks its ending.
+10. **Build** and hand over the folder: a person opens the program in it.
 
 ## Defaults
 
@@ -95,7 +101,22 @@ bot run stands in for the person.
 |---|---|
 | jam | One scene, two or three scripts, one input log that wins and one that loses |
 | indie | A scene for each level, a log and a test for each mechanic, `measure` on a computer with a graphics card |
-| aa, aaa | Not yet: no streaming of large worlds, joints or navigation; `gamedev-start` recommends another engine |
+| aa, aaa | Nobody has made a game of this size with it: build one full level, `measure` it and play it before the rest. The parts below that the game needs come first |
+
+## What the engine lacks
+
+Tell the person once, then program it in the game. Never change the engine for this.
+
+| The game needs | How to go on |
+|---|---|
+| Saved progress | [Rules](references/rules.md), Saved progress: a small file that only the packed game writes |
+| Characters that find their own way | A grid or points of the level in `State` and a search over them (`pathfinding`) |
+| Ragdolls | A fall animation for each direction, or parts as `dynamic` entities without joints |
+| A world too large to load | Zones: the rules add and remove entities as the player moves; far zones as one simple model |
+| Online play | A module of the game with its own connection, beside the rules, that sends the input of each tick: the same input gives the same game. Nobody has tried it here: prove two copies playing together before any content |
+| Joints, hinges, ropes | A `kinematic` entity that the rules turn, or a spring written as a velocity |
+
+Look first in the manual of the engine's version (`project.info`): it may have learnt it since.
 
 ## Review gate
 
@@ -104,6 +125,7 @@ bot run stands in for the person.
 | Rules compile and are deterministic | `forjia engine script.add` / `forjia engine run` | `ok: true` |
 | The mechanic does what it should | `forjia engine run --inputs LOG --entity ID` | the state, events and positions that the design asks for |
 | The picture shows it | `forjia engine capture --inputs LOG` | `data.blank` is false and the image shows the change |
+| The level can be finished | `forjia play run ROUTE.json` | exit 0: `outcome` win, no `log_errors` |
 | Tests pass | `forjia engine test` | `failed` = 0 and `passed` > 0 |
 | The package opens | `forjia engine build` | `ok: true`; it checks the package from its own folder |
 
@@ -120,8 +142,13 @@ bot run stands in for the person.
   `src/lib.rs` first, then add the script.
 - **Hand edits of `src/controls.rs` or `src/scripts.rs` disappear** → `input.map` and `script.add`
   write them → edit `bindings.json` or use the operations.
-- **`forjia play` and one-shot runs refuse this engine** → the playing bot has no bridge for it yet →
-  play input logs with `run`, and work in guided mode.
+- **A worker of a plan adds a script and `src/scripts.rs` is not theirs** → `script.add` writes it, with the
+  other files that join the game → write `src/scripts/NAME.rs`, and ask for the line and for new fields of
+  `State` through the task's requests.
+- **The `game` route cannot go from one level to the next** → a game runs one scene until it closes → put
+  the title, the play and the ending in one scene, and place its parts with the rules.
+- **`The folder of the game has N letters`** on Windows → its compiler stops at paths of 260 → make the
+  game in a folder near the start of the drive, or set `CARGO_TARGET_DIR` to one.
 - **A Linux computer cannot compile SDL** → packages are missing → its
   [manual](https://github.com/acpdk/forjia-engine#try-it) names the script that installs them.
 
@@ -134,4 +161,5 @@ bot run stands in for the person.
 ## Related skills
 
 - `verify`: the full check loop.
+- `playthrough-bot`: routes that a bot plays to the end.
 - `game-code-quality`: how to split rules into files.

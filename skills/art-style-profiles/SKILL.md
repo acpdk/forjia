@@ -72,7 +72,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    takes extra work: copy it into the art direction and build that. The look is the same goal in
    every engine ([the look in every engine](references/engine-fidelity.md)).
    `gamedev-start` passes `--style FAMILY` to `recommend_engine.py`, which
-   uses it only to suggest a first engine when the person has none; it never lowers the look.
+   uses it only to order the alternatives to ForjIA Engine; it never lowers the look.
 3. **Write the art direction from the profile.** First answer what the look
    must show for the player to decide (`signature-rule`, the rule in the look): those answers win
    over the profile's defaults. Then read the family's section in the reference
@@ -125,7 +125,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | Value spread (5th to 95th percentile luma) | 60 to 90 by family | this skill's starting points, common practice |
 | Toon light bands | 2 or 3 | common practice |
 | Realistic texel density, close assets | 10.24 px/cm on PC, 5.12 on phones | common practice |
-| Engine for realistic 3D, aa or aaa, when the person has none in mind, dedicated GPU and 32 GB RAM | Unreal Engine; in any other engine the same target with that engine's best techniques | Epic's hardware recommendation; `recommend_engine.py --style realistic` |
+| Engine for realistic 3D, aa or aaa, when the person wants another than ForjIA Engine, dedicated GPU and 32 GB RAM | Unreal Engine; in any other engine the same target with that engine's best techniques | Epic's hardware recommendation; `recommend_engine.py --style realistic` |
 | Visual target when the person says "AAA", "triple A" or "like a big-studio game" | `visual_target: aaa` with `style_family: realistic`: the eight pillars of `references/aaa-target.md` | the person's six reference captures; this skill |
 | Visual target otherwise | the family's own target, six pillars in `references/style-targets.md` | typical traits of each style; this skill |
 | Person's reference captures | `docs/style-references/`, three to eight images; their measured band replaces the default caps with a 15 % margin | this skill |

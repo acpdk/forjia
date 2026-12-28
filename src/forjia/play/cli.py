@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from forjia.cli_common import group, leaf
 from forjia.envelope import checked
+from forjia.play import ENGINES
 
 
 def _validate(a):
@@ -76,7 +77,7 @@ def register(sub) -> None:
                   _run, dry_run=True)
     parser.add_argument("routes", nargs="+", help="route JSON files; several are played side by "
                         "side and every failure is reported at once")
-    parser.add_argument("--engine", choices=["godot", "threejs", "web", "unity", "unreal"],
+    parser.add_argument("--engine", choices=ENGINES,
                         help="default: game.yaml engine.name")
     parser.add_argument("--project", help="engine project folder (default: from game.yaml)")
     parser.add_argument("--out", help="new folder for events, captures and result.json; "
@@ -86,9 +87,10 @@ def register(sub) -> None:
     parser.add_argument("--render", action="store_true",
                         help="draw every frame. A browser game saves its captures without it; "
                              "the other engines need it for them. Without a graphics card it takes "
-                             "many times longer")
+                             "many times longer. ForjIA Engine does not need it")
     parser.add_argument("--record", action="store_true",
-                        help="also record a video (Godot Movie Maker with --render, web) and the "
+                        help="also record a video (Godot Movie Maker with --render, web), what was "
+                             "pressed as an input log (ForjIA Engine: replay.json) and the "
                              "sound the player hears (in the video; web: sound-1.webm)")
     parser.add_argument("--pending", action="store_true",
                         help="skip the routes whose newest run in --out passed")
@@ -114,7 +116,7 @@ def register(sub) -> None:
     parser.add_argument("--screens", help="only these, joined by commas")
     parser.add_argument("--profile", choices=["pc", "mobile"], help="only this device")
     parser.add_argument("--out", help="default: .forjia/platform/captures")
-    parser.add_argument("--engine", choices=["godot", "threejs", "web", "unity", "unreal"],
+    parser.add_argument("--engine", choices=ENGINES,
                         help="default: game.yaml engine.name")
     parser.add_argument("--project", help="engine project folder (default: from game.yaml)")
     parser.add_argument("--build", help="as in play run")
@@ -128,6 +130,5 @@ def register(sub) -> None:
                         help="also require a passing run of the 'game' route (title to ending)")
     parser = leaf(play, "bridge", "Copy the bot bridge and a hooks template into the project.",
                   _bridge, dry_run=True)
-    parser.add_argument("--engine", required=True, choices=["godot", "unity", "unreal", "web",
-                                                            "threejs"])
+    parser.add_argument("--engine", required=True, choices=ENGINES)
     parser.add_argument("--project", help="project folder (default: nearest game.yaml)")
