@@ -466,8 +466,11 @@ def test_the_real_engine_compiles_plays_and_tests_a_new_game(tmp_path, forjia, m
         text = text.replace(old, new)
     rules.write_text(text, encoding="utf-8")
     op("script.add", "--name", "walk", "--code-file", FIXTURE / "walk.rs")
+    first = json.loads((target / "scenes" / "main.json").read_text(encoding="utf-8"))
+    for name, scene in (("cave", first), ("main", {**first, "levels": ["cave"]})):
+        (target / "scenes" / f"{name}.json").write_text(json.dumps(scene), encoding="utf-8")
     steps = [{"talk": "npc:guide"}, {"go": "item:key"}, {"expect": {"has_key": True}},
-             {"go": "exit:door"}]
+             {"go": "exit:door"}, {"wait": {"level.name": "cave"}}, {"go": "exit:door"}]
     exit_code, won = play_route(forjia, tmp_path, target, "win", steps=steps)
     assert exit_code == 0, won
     exit_code, lost = play_route(forjia, tmp_path, target, "lose", steps=[{"go": [-8, 0.5, 0]}])

@@ -62,6 +62,7 @@ already says.
 |---|---|
 | `player.position`, `player.<name>` | The entity called `player`, and its `values` |
 | `game.state`, `level.complete`, `player.dead` | How the game ended: `playing`, `won` or `lost` |
+| `level.name` | The level that the rules entered last; nothing in the first scene |
 | Any other key, such as `dialogue.open` or `ui.screen` | The fields of `State` in `src/lib.rs`, by name: a field `open` inside a field `dialogue`. They win over the rows above |
 | Targets | Every entity with a tag, as `tag:id`: `npc:guide`, `exit:door`. An `explore` route walks to all of them, so leave a pit without a tag |
 | Events | What the rules emit with `world.emit` |
@@ -71,8 +72,8 @@ already says.
 - An item that the rules remove when the player touches it counts as reached.
 - `--record` saves `replay.json`, an input log of what the bot pressed. Copied to `inputs/`, it proves the
   same ending with `forjia engine run --inputs` or a test, without the bot.
-- A route's `start` is a scene: `scenes/main.json`. A game does not change scene while it runs, so the
-  `game` route plays a scene that holds the title and the ending.
+- A route's `start` is a scene: `scenes/main.json`. The `game` route starts at the first
+  one and goes through the levels that the rules enter.
 
 ## Touch
 
