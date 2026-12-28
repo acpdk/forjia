@@ -166,6 +166,7 @@
         "./skills/vehicle-physics",
         "./skills/verify",
         "./skills/vfx",
+        "./skills/viability-check",
         "./skills/visual-novel",
         "./skills/visual-review",
         "./skills/voice-and-dialogue-audio",

@@ -838,6 +838,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  viability-check:
+    layer: production
+    source: forjia
+    review: forjia
   visual-novel:
     layer: genres
     source: "upstream@70affc7"

@@ -39,6 +39,7 @@ OUTSIDE_THE_PLAN = {
         "ai-behavior-trees-utility-ai", "bob-modeling", "compute-shaders", "data-driven-design",
         "ecs-architecture", "godot-csharp", "local-ai-runtime", "modding-support",
         "performance-optimization", "raymarching-sdf"},
+    "judges what the person asks before there is a plan": {"viability-check"},
     "read by the judge its order names, never by the writer it judges": {"narrative-review"},
     "needs the person's own account and money, given before the run": {"account-services"},
     "stores that need an agreement first": {"epic-publish", "gog-publish"},

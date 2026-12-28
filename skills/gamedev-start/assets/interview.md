@@ -121,7 +121,8 @@ and 10. Phased mode asks the same round; its only later cards are the phase stop
 9. Start card (closing summary): read back the answers in one short paragraph, starting with
    the seed in their words, the feeling and the odd rule, then the mode, the reach and the
    token budget, naming
-   the device and screens ("for PC at 1920x1080"), then "Start now (recommended)", worded for
+   the device and screens ("for PC at 1920x1080") and each limit they accepted with what it costs
+   (`viability-check`), then "Start now (recommended)", worded for
    the answers ("I build the whole game and won't ask anything else", "I build the test level
    and won't ask anything else", "I build the design and show it to you") / "Change an answer"
    / Other.

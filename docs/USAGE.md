@@ -306,6 +306,7 @@ picks them.
 | "It works but it is boring." | `fun-review`, `find-the-fun`, `design-lessons` |
 | "It feels generic, give it some soul." | `game-soul` |
 | "It feels like a copy of another game." | `signature-rule`, `game-soul` |
+| "Is this possible? Be honest." | `viability-check` |
 | "Could this mechanic be patented?" | `patent-check` |
 | "Players get lost." | `level-design` |
 | "Add a boss." | `combat-design`, `ai-behavior-design`, `level-design` |
