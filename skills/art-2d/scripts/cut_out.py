@@ -91,6 +91,13 @@ def measure_key(image: Image.Image, given=None) -> tuple[tuple[int, int, int], f
     return key, flat
 
 
+def edge_warnings(key, flat: float) -> list[str]:
+    if flat >= 0.98:
+        return []
+    return [f"{1 - flat:.0%} of the border is not #{bytes(key).hex()}: the figure touches the edge "
+            "or the background is not flat; look for a cut limb or a stain"]
+
+
 def is_strong(key) -> bool:
     return max(key) - min(key) >= STRONG
 
@@ -219,7 +226,7 @@ def bleed(colour: bytearray, alpha: bytearray, size: tuple[int, int]) -> None:
 
 def cut(image: Image.Image, given=None) -> tuple[Image.Image, dict, list[str]]:
     key, flat = measure_key(image, given)
-    rgb, warnings = image.convert("RGB"), []
+    rgb, warnings = image.convert("RGB"), edge_warnings(key, flat)
     mask, far = background_mask(rgb, key, NEAR)
     levels = edge_levels(mask)
     if not any(level > BAND for level in levels):
@@ -231,9 +238,6 @@ def cut(image: Image.Image, given=None) -> tuple[Image.Image, dict, list[str]]:
     out = Image.frombytes("RGB", rgb.size, bytes(colour))
     out.putalpha(Image.frombytes("L", rgb.size, bytes(alpha)))
     name = "#" + bytes(key).hex()
-    if flat < 0.98:
-        warnings.append(f"{1 - flat:.0%} of the border is not {name}: the figure touches the edge "
-                        "or the background is not flat; look for a cut limb or a stain")
     if wears > OWN:
         warnings.append(f"{wears:.1%} of the figure is close to {name}: parts of it may be gone; "
                         "generate it again on a colour the figure does not wear")

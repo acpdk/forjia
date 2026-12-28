@@ -34,6 +34,10 @@ picture that can be cleaned, and cleaning it. What the figure looks like comes f
 - `cut_out.py` keeps the canvas without `--trim`: use it so for frames that share a pivot.
 - `read_pixels.py` takes `--palette docs/style-bible.md` to use only the game's colours, and
   `--colours N` for another limit: raise it when two dark materials come out as one. It also reads a picture that is already transparent.
+- `read_pixels.py` reads a figure, not a whole scene (sky, ground, room): the sky would go as
+  background. It refuses the picture with exit 2 when less than 80% of the border is one colour. For
+  a figure that covers much of the border, give `--key` with the background colour. A scene is drawn
+  in layers instead (`pixel_scene.py`), and generated figures are read one by one.
 - The sprite's height is what the model painted. When it is not the height of the plan, generate
   again with bigger or smaller squares; resizing breaks the pixels.
 
