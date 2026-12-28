@@ -1296,3 +1296,13 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 - Test: tests/test_threejs_build.py::test_a_web_game_that_does_not_use_the_template_is_built_too
 - Test: tests/test_threejs_build.py::test_a_project_without_vite_is_told_so_and_not_to_install_it_again
+
+## G126. A core mechanic that does everything a found patent claims does not pass the design, and no doubt about patents is left open in silence at release
+
+- Test: tests/skills/test_skill_patent_check.py::test_a_claim_met_in_full_needs_another_way
+- Test: tests/skills/test_skill_patent_check.py::test_the_claims_are_compared_not_the_abstract
+- Test: tests/skills/test_skill_patent_check.py::test_every_core_mechanic_needs_a_row
+- Test: tests/skills/test_skill_patent_check.py::test_doubts_are_a_warning_in_design_and_a_problem_at_release
+- Test: tests/skills/test_skill_patent_check.py::test_an_old_status_is_read_again_before_release
+- Test: tests/skills/test_skill_patent_check.py::test_the_plan_checks_patents_before_code_and_before_release
+- Not tested: whether a search was good or a claim well read (D102)

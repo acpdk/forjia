@@ -514,6 +514,10 @@ skills:
     layer: craft
     source: forjia
     review: forjia
+  patent-check:
+    layer: production
+    source: forjia
+    review: forjia
   pathfinding:
     layer: craft
     source: forjia
