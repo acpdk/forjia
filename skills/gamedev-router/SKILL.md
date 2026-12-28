@@ -137,6 +137,7 @@ bot run stands in for the person.
 | Access | subtitles, colour-blind, remapping, difficulty options | `accessibility` |
 | Multiplayer | co-op, PvP, servers, lag, cheating | `multiplayer-design` |
 | Netcode | client prediction, server reconciliation, lag compensation, snapshot rate, bandwidth | `netcode-authoritative` |
+| Online play in a browser | "play with friends by a link", rooms, Colyseus, PartyKit, boardgame.io, WebSocket, WebRTC | `multiplayer-design`, then `web-multiplayer` |
 | Rollback | GGPO-style rollback, input delay, frame advantage online, peer-to-peer fighting or action | `rollback-netcode`, `deterministic-simulation` |
 | Determinism | lockstep, replays drift, desync, fixed point, checksums | `deterministic-simulation` |
 | Story | world, lore, factions, themes | `worldbuilding-and-story` |

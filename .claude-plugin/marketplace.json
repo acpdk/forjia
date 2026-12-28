@@ -170,6 +170,7 @@
         "./skills/voice-and-dialogue-audio",
         "./skills/water-shaders",
         "./skills/web-game-playtest",
+        "./skills/web-multiplayer",
         "./skills/worldbuilding-and-story"
       ]
     }

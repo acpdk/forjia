@@ -30,6 +30,7 @@ ForjIA recommends three.js for quick prototypes and an engine with an editor for
 | Exact hits on detailed meshes | three-mesh-bvh | `threejs-physics` |
 | Paths for enemies | recast-navigation | `threejs-physics` |
 | Art, sound, music | ForjIA's own generators, its recordings and Web Audio | `art-2d`, `model-sourcing`, `audio-sfx`, `music-production` |
+| Online play | chosen by what the game sends | `web-multiplayer` |
 | Desktop, phones | Electron, Capacitor | this skill |
 
 Install a library only when the game needs it: a puzzle or card game uses three.js and sound alone.
