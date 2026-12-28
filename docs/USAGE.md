@@ -299,6 +299,7 @@ picks them.
 | "It feels generic, give it some soul." | `game-soul` |
 | "It feels like a copy of another game." | `signature-rule`, `game-soul` |
 | "Can I use this image, song or character?" | `asset-production-plan` |
+| "Is this possible? Be honest." | `viability-check` |
 | "Could this mechanic be patented?" | `patent-check` |
 | "Players get lost." | `level-design` |
 | "Add a boss." | `combat-design`, `ai-behavior-design`, `level-design` |

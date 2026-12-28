@@ -34,7 +34,7 @@ BLANKS = {
 IDEA_SKILLS = ("game-soul", "gamedev-start", "mechanics-design", "level-design", "find-the-fun",
                "fun-review", "game-completion", "design-pillars", "design-lessons",
                "game-orchestrator", "decision-cards", "game-sheet-template", "narrative-structure",
-               "worldbuilding-and-story", "signature-rule")
+               "worldbuilding-and-story", "signature-rule", "viability-check")
 CRAFT = {
     "game-feel/assets/feel-spec.json": ("game-feel/scripts/check_feel.py",),
     "dialogue-writing/assets/line-table.csv": ("dialogue-writing/scripts/check_lines.py",),

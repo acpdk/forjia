@@ -77,6 +77,9 @@ bot run stands in for the person.
    the result the person wants. Restate it in one sentence as a concrete task and start. Ask a
    card whenever a real doubt is left about what they want, all doubts in one prompt, and never
    one the request, the brief or the log already settles.
+   **A request that adds or changes a part of the game** is judged with `viability-check` before it is
+   routed: whether it can be built and kept alive, and whether it fits the core loop and what exists. An
+   ordinary request passes in silence; one that does not hold gets its card first.
 3. **Add the engine binding.** For engine work load `engine-<engine>` for the contract
    (`forjia engine <op>`), then the coding skill for the API (`godot-*`, `unity-*`, `unreal-*`,
    `threejs-*`).
@@ -116,6 +119,7 @@ bot run stands in for the person.
 | Start | "new game", "make me a game", "which engine", "what tools do I need" | `gamedev-start`, `tool-setup` |
 | Whole game | "build all of it", "continue the run", a one-shot project | `game-orchestrator` |
 | Plan | "how big", "milestones", "cut features", "what next" | `scope-and-milestones`, `game-sheet-template` |
+| Viability | "is this possible", "what do you think of my idea", "am I asking too much", "be honest" | `viability-check` |
 | Vision | "what is the game about", pillars, core loop | `design-pillars` |
 | Soul | "it feels generic", "give it soul", "avoid clichés", "make it personal", style bible | `game-soul` |
 | Mechanics | rules, player actions, choices, difficulty, progression, rewards | `mechanics-design`, `design-lessons` |

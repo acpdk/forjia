@@ -25,7 +25,8 @@ builds the whole game or first a finished trial of one level or a few.
 Most people write a short, vague first prompt and do not know which choices matter. So before
 any card, read the opening message word by word and build a card plan
 ([reading the prompt](assets/reading-the-prompt.md)): what it says, what it implies, the goal
-behind it, any personal seed, and asks that work against that goal. The person is free to decide
+behind it, any personal seed, and what cannot stand as asked (`viability-check`): the person hears it now, once,
+with the version that keeps their goal, not after days of work. The person is free to decide
 what the game includes: take it from their words, ask wherever a doubt is left in any field, and
 never fill a gap for them. Ask in prompts of up to four cards, each with "you decide the rest" as
 a way out, and show every answer on the start card, where one tap changes any of them.
@@ -103,6 +104,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | How many tokens should I spend? | balanced / maximum / minimum | *Always* in one shot and by phases, after the polish card; the brief's `budget` (`balanced`, `max`, `min`) |
 | What does "finished" mean? | three measurable criteria from the pitch / add your own | *Always* in one shot; the brief's `acceptance` |
 | Prepare store pages? | yes, prepare Steam or itch.io pages and builds; you upload / no, just the builds | *Always* in one shot; `content.publish` |
+| Your ask has this problem: how do we go on? | the version that keeps your goal / your ask as it is, with what it costs / a small test first | *Always* when `viability-check` finds a limit, with the card of the field it touches; the brief's `viability` |
 | Start building? | build it now / change an answer first | *Always* in one shot and by phases, last card of the round |
 
 ## Workflow
@@ -113,9 +115,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    gamedev-start/assets/reading-the-prompt.md gamedev-start/assets/interview.md decision-cards`
    (every page). With forjia not installed yet, open the files. Before any card, read the whole opening message as in
    [reading the prompt](assets/reading-the-prompt.md) and write the card plan: said, implied
-   (with quoted evidence), decided, asked. Keep any personal seed verbatim. Where a literal ask
-   works against the person's goal, make the version that serves the goal the recommended
-   option and keep theirs as the second. Ask every doubt left, up to four cards per prompt,
+   (with quoted evidence), decided, asked. Keep any personal seed verbatim. Judge what they ask
+   with `viability-check`, now and after each answer that adds something: where an ask cannot stand or
+   works against their goal, say why in one sentence, recommend the version that serves the goal and
+   keep theirs as the second option unless it is impossible. Ask every doubt left, up to four cards per prompt,
    and use each answer to settle later ones before the next prompt.
 3. **Interview.** Follow [the interview](assets/interview.md) for the cards the plan asks: one decision card per topic, plain
    words, an example game for each option, the recommended option first and always a free
@@ -185,7 +188,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
     (format in the `game-orchestrator` skill, `brief-format` reference), with today's date,
     `mode`, `reach`, `deliverable` with the words that ask for it, every `content` field, `technology` (what the game needs:
     physics, vehicles, a large world... chosen by you from `technology.json`, never asked), `settled` with
-    the source and words of each choice, the `soul` object (seed verbatim, core emotion, odd rule, the person's
+    the source and words of each choice, `viability` with each limit you told them and what they decided
+    (`[]` when nothing they asked carries one), the `soul` object (seed verbatim, core emotion, odd rule, the person's
     details and banned clichés, `seed_source`) and the `platform` profiles from the device and
     screen cards, then
     `forjia run game-orchestrator/orchestrate.py check-brief .forjia/brief.json` and
