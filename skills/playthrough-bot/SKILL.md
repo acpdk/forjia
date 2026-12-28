@@ -52,7 +52,7 @@ bot run stands in for the person.
 1. **Bridge.** `forjia play bridge --engine <engine>` copies the hooks template (Godot, web) or
    the bridge source (Unity: `Assets/ForjiaBot/`; Unreal: `Source/<Module>/ForjiaBot/`). It
    never overwrites a file. Godot needs no bridge in the game: it plays through a `-s` script. ForjIA
-   Engine needs neither bridge nor hooks: see the bridge reference, ForjIA Engine.
+   Engine needs no steps 1 and 2.
 2. **Hooks.** Make one object per level answer three read-only calls
    ([the bridge](references/bridge.md)): `forjia_state()` with at least `player.position`, the
    goal key (`level.complete`) and, when they exist, `player.dead`, `dialogue.open`,
@@ -76,8 +76,8 @@ bot run stands in for the person.
    rendering (fast, no GPU), learns which way each move control goes at the first step that walks (`go`,
    `talk`, `explore`), so earlier steps can leave a title screen, plays in lockstep and
    writes `.forjia/bot-runs/<id>-scripted-<time>/`. Captures (`capture` steps and a
-   `_failure.png` on every failure) need `--render`, except in a browser game and in ForjIA Engine. `--record` keeps
-   video and sound (Godot, browser), or what the bot pressed (ForjIA Engine). Unity and Unreal take `--build` with a development player
+   `_failure.png` on every failure) need `--render`, except in a browser game or ForjIA Engine. `--record` keeps
+   video and sound (Godot, browser). Unity and Unreal take `--build` with a development player
    build. A browser game is played from `dist/`: run `forjia engine build` after every change, or,
    while other workers build, add `--out <folder>` (outside the project) and play that `--build`.
    **Give it all the routes in one command**
@@ -143,7 +143,7 @@ bot run stands in for the person.
 - **A phone game is played with keys** → no phone player has them → use `touch:<target id>`
   controls and the `touch(id)` hook; check `screen.touch` in `result.json`.
 - **Captures are missing** outside the browser → add `--render` (xvfb on a Linux server). In the
-  browser leave it out: captures are written anyway, and drawing every frame takes minutes.
+  browser leave it out: captures are written anyway.
 - **An online game** → a bot that plays it live is near a patent (`patent-check`, techniques) → play
   the levels offline; test the online part with clients that send a fixed script of messages.
 - **The bot uses a debug key to skip** → a route may only name the input map's controls; and a
