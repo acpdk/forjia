@@ -143,6 +143,8 @@ bot run stands in for the person.
   controls and the `touch(id)` hook; check `screen.touch` in `result.json`.
 - **Captures are missing** outside the browser → add `--render` (xvfb on a Linux server). In the
   browser leave it out: captures are written anyway, and drawing every frame takes minutes.
+- **An online game** → a bot that plays it live is near a patent (`patent-check`, techniques) → play
+  the levels offline; test the online part with clients that send a fixed script of messages.
 - **The bot uses a debug key to skip** → a route may only name the input map's controls; and a
   game that reports `debug.cheats` never passes.
 

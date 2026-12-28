@@ -117,7 +117,7 @@ Take the first row that is true. Versions, licences, costs and what was tested a
 |---|---|
 | jam | One room type, join by link, two players, a reconnect or a clear end. |
 | indie | Reload and drop return to the same seat, version check, server tests in CI, one region. |
-| aa | Several processes or regions, rate limits, logs of refused inputs, load test with bots. |
+| aa | Several processes or regions, rate limits, logs of refused inputs, load test with clients that send a fixed script of messages (`playthrough-bot`, Gotchas). |
 | aaa | A dedicated team and server fleet; review whether a browser library still fits. |
 
 ## Review gate

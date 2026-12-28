@@ -75,5 +75,6 @@ Learn the way of working; the solutions belong to those games.
 - **Apex Legends** (EA): its ping system is patented and in EA's accessibility pledge of 2021, free for
   others under the pledge's terms. Look for a pledge before designing around.
 - **Middle-earth: Shadow of Mordor** (Warner Bros.): the Nemesis patent, US 10,926,179, is listed as
-  active until August 2036. It protects its claims, not every enemy that remembers the player: read them
-  before deciding what is left free.
+  active until August 2036. Its first claim is wider than the news says: what happens between the player
+  and one enemy changes a second enemy, and the game shows it. An enemy that changes by itself is
+  another thing. Only reading the claim tells the two apart.
