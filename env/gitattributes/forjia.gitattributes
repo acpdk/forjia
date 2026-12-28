@@ -1,0 +1,6 @@
+# ForjIA Engine (Rust). Goes after env/gitattributes/common.gitattributes (forjia setup apply writes both).
+# Scenes, inputs and rules merge as text; keep them LF.
+*.rs text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+Cargo.lock text eol=lf

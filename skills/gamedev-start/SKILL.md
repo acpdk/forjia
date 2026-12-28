@@ -49,8 +49,8 @@ offers "you decide" on every card.
 - The person's answers to [the interview](assets/interview.md), asked as decision cards. Never
   ask them to choose an engine version, a file format or a folder layout.
 - An existing folder: if it already holds `project.godot`, `Assets/` + `ProjectSettings/`,
-  `*.uproject`, an O3DE `project.json` or a `package.json` that depends on `three`, keep that
-  engine and skip the engine choice.
+  `*.uproject`, an O3DE `project.json` or a `package.json` that depends on `three`, or a
+  `Cargo.toml` that depends on `forja-cli`, keep that engine and skip the engine choice.
 
 ## Decision points
 

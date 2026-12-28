@@ -6,6 +6,7 @@ from pathlib import Path
 
 from forjia.engines.base import EngineBackend
 from forjia.engines.cryengine import CryengineBackend
+from forjia.engines.forjia.backend import ForjiaBackend
 from forjia.engines.godot.backend import GodotBackend
 from forjia.engines.o3de import O3deBackend
 from forjia.engines.routing import mcp_route
@@ -20,6 +21,7 @@ from forjia.services import scan
 BACKENDS: dict[str, type[EngineBackend]] = {
     "godot": GodotBackend, "unity": UnityBackend, "unreal": UnrealBackend,
     "o3de": O3deBackend, "cryengine": CryengineBackend, "threejs": ThreejsBackend,
+    "forjia": ForjiaBackend,
 }
 DEFAULT_ACCESS = ["cli", "manual"]
 KEY_FILE_BYTES = 8 * 1024 * 1024  # a key is in a script or a setting, not in a bigger file

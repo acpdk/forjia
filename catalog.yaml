@@ -203,6 +203,10 @@ skills:
     layer: engines
     source: forjia
     review: forjia
+  engine-forjia:
+    layer: engines
+    source: forjia
+    review: forjia
   engine-godot:
     layer: engines
     source: forjia
