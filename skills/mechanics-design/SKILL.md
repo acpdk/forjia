@@ -98,8 +98,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    docs/platform.json` (without `--platform` when there is no plan), then the
    `design-lessons` review (`forjia run design-lessons/lessons.py review
    docs/design-review.json`): each known error of this kind of game gets the answer this design
-   gives it. Fix every problem; read every
-   warning.
+   gives it, and `patent-check` for the core mechanics: one
+   that does all that a patent in force claims is reached another way now, while it is still cheap.
+   Fix every problem; read every warning.
 9. **Record decisions.** Append each card answer to `.forjia/decisions.json` (`decision-cards`)
    and note sheet changes with a date in `notes`. Pass difficulty options to `accessibility`,
    combat numbers to `combat-design`, currency flows to `economy-and-balancing` and the

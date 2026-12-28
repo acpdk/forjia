@@ -65,7 +65,8 @@ bot run stands in for the person.
 5. **Localisation** with `localization`: every launch language complete and checked in-game.
 6. **Licences and notices.** `forjia run asset-production-plan/check_asset_list.py docs/assets.csv --commercial --notices THIRD_PARTY_NOTICES.md`.
    Add the engine's licence notice (see [legal](references/legal.md)), font licences, and list
-   AI-generated rows for store disclosure.
+   AI-generated rows for store disclosure. Patents:
+   `forjia run patent-check/check_patents.py docs/patents.json --release` (`patent-check`, step 8).
 7. **Store.** Ask the player-data card if not answered. Write the policy with `privacy-policy`:
    Google Play and the App Store ask every app for one, also when it collects nothing. Publishing it
    is the person's: a one-shot run marks the item `[~]` with `N/A: draft ready, handed over`. A person

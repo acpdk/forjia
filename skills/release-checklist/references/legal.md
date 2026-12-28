@@ -38,6 +38,12 @@ with legal effect, with a lawyer when unsure.
   person wants disclosed. Steam's content survey asks about AI-generated content; other stores
   may have similar fields. Answer truthfully; the person approves the wording.
 
+## Patents
+
+- `patent-check` keeps `docs/patents.json`: what was searched, what was found and what was changed.
+  Before release every status is looked at again and no row is left open.
+- The file shows care; it is not an opinion of freedom to operate. Only a patent lawyer gives one.
+
 ## Name and trademarks {aa}
 
 - The person checks the title against trademark databases in their main markets before the

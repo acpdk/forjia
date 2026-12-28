@@ -1,0 +1,29 @@
+{
+  "features": [
+    {
+      "id": "<id in docs/mechanics.json, or a short name>",
+      "kind": "<mechanic, interface, technique, format or hardware>",
+      "what": "<what the player does, what the game decides from it, what changes>",
+      "searched": [
+        {"where": "<site or office>", "query": "<the search as typed>", "date": "<YYYY-MM-DD>"}
+      ],
+      "found": [
+        {
+          "number": "<number as the page gives it>",
+          "url": "<page opened>",
+          "status": "<in-force, pending, expired, lapsed or revoked>",
+          "checked": "<YYYY-MM-DD>",
+          "claims": [
+            {"claim": 0,
+             "elements": [
+               {"text": "<one part of the claim>", "in_game": null, "how": "<what the game does there>"}
+             ]}
+          ]
+        }
+      ],
+      "decision": "<clear, changed, licensed, dropped or ask-lawyer>",
+      "alternative": {"what": "<what the game does now>", "keeps": "<the effect kept for the player>"},
+      "licence": "<link or document, only with licensed>"
+    }
+  ]
+}

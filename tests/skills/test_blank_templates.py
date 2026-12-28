@@ -27,6 +27,7 @@ BLANKS = {
     "game-soul/assets/obvious.json": ("game-soul/scripts/check_soul.py", "obvious"),
     "game-soul/assets/ideas.json": ("game-soul/scripts/ideas.py", "check"),
     "signature-rule/assets/signature-rule.json": ("signature-rule/scripts/signature.py", "card"),
+    "patent-check/assets/patents.json": ("patent-check/scripts/check_patents.py",),
 }
 # Skills an agent reads while it still decides what the game is. An invented game in them turns
 # every new game into that one.
