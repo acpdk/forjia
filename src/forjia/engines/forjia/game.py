@@ -3,18 +3,22 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from forjia.env.system import os_name
 from forjia.env.tools import require
-from forjia.envelope import EXIT_TOOL_MISSING, ToolMissing
+from forjia.envelope import EXIT_TOOL_MISSING, BadInput, ForjiaError, ToolMissing
 from forjia.proc import ProcResult, run
 
 # The first build compiles SDL, wgpu and the physics; a final build optimizes everything together.
 BUILD_TIMEOUT_S = 3600
 ASK_TIMEOUT_S = 600
 MAX_PROBLEMS = 20
+# Below its folder, compiling SDL makes paths of 163 letters, and Visual Studio stops at 260.
+MAX_WINDOWS_FOLDER = 90
 
 
 @dataclass
@@ -61,8 +65,19 @@ def cargo(purpose: str) -> str:
     return require("cargo", purpose)
 
 
+def require_short_path(project: Path) -> None:
+    """Said at once: the compiler fails after minutes, and never says that this is the reason."""
+    length = len(str(project.resolve()))
+    if os_name() == "windows" and length > MAX_WINDOWS_FOLDER \
+            and not os.environ.get("CARGO_TARGET_DIR"):
+        raise BadInput(f"The folder of the game has {length} letters, and the tools of Windows "
+                       f"cannot compile this engine in one of more than {MAX_WINDOWS_FOLDER}. "
+                       "Use a shorter folder, or set CARGO_TARGET_DIR to one.")
+
+
 def compile_game(project: Path, command: str = "build", release: bool = False) -> Compiled:
     """`cargo build`, or `cargo clippy` to also refuse what would make plays differ."""
+    require_short_path(project)
     args = [cargo("compile the rules of the game"), command, "--message-format=json",
             *(["--release"] if release else [])]
     result = run(args, timeout=BUILD_TIMEOUT_S, cwd=project)
@@ -84,6 +99,16 @@ def compile_game(project: Path, command: str = "build", release: bool = False) -
     output = "".join(texts) + result.stderr
     log = write_project_log(project, command, problems, output)
     return Compiled(problems[:MAX_PROBLEMS], warnings[:MAX_PROBLEMS], log, program)
+
+
+def built_game(project: Path, release: bool = False) -> Path:
+    """The program of the game with its last changes."""
+    compiled = compile_game(project, release=release)
+    if compiled.problems or not compiled.program:
+        raise ForjiaError("The rules of the game do not compile.",
+                          {"problems": compiled.problems, "log": compiled.log},
+                          next="Correct the first problem and run the operation again.")
+    return compiled.program
 
 
 def ask(project: Path, program: Path, arguments: list[str], label: str | None = None) -> Answer:

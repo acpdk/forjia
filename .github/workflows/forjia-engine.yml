@@ -1,0 +1,64 @@
+# ForjIA with the real ForjIA Engine on each system: a new game is made, compiled, played by the bot,
+# photographed and packed. ci-full runs the same operations with a pretended engine, in seconds.
+name: forjia-engine
+
+on:
+  pull_request:
+    paths:
+      - "src/forjia/engines/forjia/**"
+      - "src/forjia/play/session.py"
+      - "tests/test_forjia_engine.py"
+      - "tests/fixtures/forjia_engine/**"
+      - ".github/workflows/forjia-engine.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forjia-engine-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  play:
+    name: real engine (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # The Intel macOS runner, because the arm64 ones are often not acquired (docs/debt.md, D12).
+        os: [ubuntu-latest, windows-latest, macos-26-intel]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: false  # compiled code of another repository runs here
+      - name: Install from the lockfile
+        run: uv sync --all-extras --frozen
+      - name: The commit of the engine that ForjIA gives to new games
+        id: engine
+        shell: bash
+        run: |
+          commit=$(uv run python -c "from forjia.engines.forjia.project import ENGINE_COMMIT; print(ENGINE_COMMIT)")
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+      # The list of the engine's scripts/install-linux-packages.sh. That script is not run from its
+      # repository, so nothing from outside this one runs as root here.
+      - name: What the engine needs on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends cmake g++ pkg-config \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev \
+            libxtst-dev libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev libegl-dev \
+            libudev-dev libusb-1.0-0-dev libdbus-1-dev libpipewire-0.3-dev libpulse-dev \
+            libasound2-dev mesa-vulkan-drivers
+      - name: Make, play and pack a game
+        env:
+          FORJIA_TEST_ENGINE: ${{ steps.engine.outputs.commit }}
+          SHORT: ${{ runner.temp }}/t # Windows cannot compile SDL in a folder with a long path
+        shell: bash
+        run: uv run pytest -q -rA --basetemp "$SHORT" -k real_engine tests/test_forjia_engine.py

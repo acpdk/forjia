@@ -12,6 +12,7 @@ from forjia.play.vectors import MIN_STEP, dot, norm, sub, unit
 CALIBRATE_S = 0.3
 MOVE_SHARE = 0.35          # a control helps when it points within ~70 degrees of the target
 UNSTICK_TRIES = 2
+TAKEN_REACH = 2             # a target that goes away this near, in reaches, was taken
 
 
 def one_finger(hold: dict[str, float]) -> dict[str, float]:
@@ -37,7 +38,8 @@ class Walker(Player):
             start = self.position()
             if start is None:
                 raise Outcome("error", "the game reports no player.position; add it to "
-                              "forjia_state() (playthrough-bot, The bridge)")
+                              "forjia_state(), or call the entity `player` in ForjIA Engine "
+                              "(playthrough-bot, The bridge)")
             for _ in range(self.ticks(CALIBRATE_S)):
                 if axis_value is None:
                     self.tick(hold={name: 1.0})
@@ -81,7 +83,8 @@ class Walker(Player):
             return [float(v) for v in target]
         value = self.targets.get(target)
         if not (isinstance(value, list) and len(value) in (2, 3)):
-            raise Stuck(str(target), f"target '{target}' is not in forjia_targets()")
+            raise Stuck(str(target), f"target '{target}' is not in forjia_targets(); in ForjIA "
+                        "Engine an entity with a tag is tag:id")
         return [float(v) for v in value]
 
     def go(self, target, reach: float, limit: float) -> None:
@@ -89,8 +92,12 @@ class Walker(Player):
         start_t = self.t
         best = math.inf
         best_t = self.t
+        distance = math.inf
         tries = 0
         while True:
+            if distance <= TAKEN_REACH * reach and isinstance(target, str) \
+                    and target not in self.targets:
+                return  # the player touched it and the game took it away, as with a coin
             here = self.position()
             if here is None:
                 raise Outcome("error", "player.position disappeared from the state")

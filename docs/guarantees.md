@@ -1318,7 +1318,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_forjia_engine.py::test_an_asset_that_the_engine_refuses_is_not_kept
 - Test: tests/test_forjia_engine.py::test_a_script_that_does_not_compile_is_taken_away
 - Test: tests/test_forjia_engine.py::test_build_never_empties_a_folder_of_somebody
-- Not tested: the same with the real engine in CI (D105)
+- Not tested: the same with the real engine on every pull request (D105)
 
 ## G128. An asset with no licence that gives permission, a bought one with no proof, and a file nobody can say where it comes from do not pass the release check
 
@@ -1327,3 +1327,13 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_asset_production_plan.py::test_open_licences_need_no_proof
 - Test: tests/skills/test_skill_asset_production_plan.py::test_a_file_that_no_row_covers_is_refused
 - Not tested: whether an asset resembles a character, logo or song of someone else, or whether the row tells the truth (D110)
+
+## G129. The bot plays a ForjIA Engine game with the player's controls, and a game that stops is an engine error
+
+- Test: tests/test_forjia_engine.py::test_the_bot_starts_the_game_with_its_sounds_and_the_size_of_the_route
+- Test: tests/test_forjia_engine.py::test_the_bot_does_not_start_a_game_that_does_not_compile
+- Test: tests/test_forjia_engine.py::test_a_game_that_stopped_is_an_error_of_the_log
+- Test: tests/test_play.py::test_what_goes_away_when_the_player_touches_it_was_reached
+- Test: tests/skills/test_plan_fits_together.py::test_a_plan_does_not_promise_what_forjia_engine_cannot_deliver
+- Test: tests/test_forjia_engine.py::test_a_folder_too_long_for_windows_is_refused_before_anything_is_written
+- Not tested: a whole game (D104)

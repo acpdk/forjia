@@ -74,8 +74,11 @@ bot run stands in for the person.
    `data.state`, `data.events` and the entities named in `--entity`. `run` also plays it twice and
    fails when the two differ.
 7. **Look** with `capture` at the tick that matters: the `tick` of an event shows its result.
-8. **Keep the proof**: a test in `tests/` that plays the same log and checks its ending.
-9. **Build** and hand over the folder: a person opens the program in it.
+8. **Let the bot finish it.** `forjia play run ROUTE.json` walks, talks and presses like a player
+   (`playthrough-bot`; the bridge reference says what it reads). With `--record`, its `replay.json` is an
+   input log for step 9.
+9. **Keep the proof**: a test in `tests/` that plays the same log and checks its ending.
+10. **Build** and hand over the folder: a person opens the program in it.
 
 ## Defaults
 
@@ -104,6 +107,7 @@ bot run stands in for the person.
 | Rules compile and are deterministic | `forjia engine script.add` / `forjia engine run` | `ok: true` |
 | The mechanic does what it should | `forjia engine run --inputs LOG --entity ID` | the state, events and positions that the design asks for |
 | The picture shows it | `forjia engine capture --inputs LOG` | `data.blank` is false and the image shows the change |
+| The level can be finished | `forjia play run ROUTE.json` | exit 0: `outcome` win, no `log_errors` |
 | Tests pass | `forjia engine test` | `failed` = 0 and `passed` > 0 |
 | The package opens | `forjia engine build` | `ok: true`; it checks the package from its own folder |
 
@@ -120,8 +124,13 @@ bot run stands in for the person.
   `src/lib.rs` first, then add the script.
 - **Hand edits of `src/controls.rs` or `src/scripts.rs` disappear** → `input.map` and `script.add`
   write them → edit `bindings.json` or use the operations.
-- **`forjia play` and one-shot runs refuse this engine** → the playing bot has no bridge for it yet →
-  play input logs with `run`, and work in guided mode.
+- **A worker of a plan adds a script and `src/scripts.rs` is not theirs** → `script.add` writes it, with the
+  other files that join the game → write `src/scripts/NAME.rs`, and ask for the line and for new fields of
+  `State` through the task's requests.
+- **The `game` route cannot go from one level to the next** → a game runs one scene until it closes → put
+  the title, the play and the ending in one scene, and place its parts with the rules.
+- **`The folder of the game has N letters`** on Windows → its compiler stops at paths of 260 → make the
+  game in a folder near the start of the drive, or set `CARGO_TARGET_DIR` to one.
 - **A Linux computer cannot compile SDL** → packages are missing → its
   [manual](https://github.com/acpdk/forjia-engine#try-it) names the script that installs them.
 
@@ -134,4 +143,5 @@ bot run stands in for the person.
 ## Related skills
 
 - `verify`: the full check loop.
+- `playthrough-bot`: routes that a bot plays to the end.
 - `game-code-quality`: how to split rules into files.
