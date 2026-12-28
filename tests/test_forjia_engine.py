@@ -302,6 +302,7 @@ def test_a_game_that_says_nothing_is_a_failure(tmp_path, monkeypatch):
 
 
 def test_missing_system_packages_are_named_first(tmp_path, monkeypatch):
+    monkeypatch.setenv("CARGO_TARGET_DIR", "t")  # the folder of a test is too long for Windows
     monkeypatch.setattr(game, "cargo", lambda _: "cargo")
     said = "error: failed to run custom build command for `sdl3-sys v0.7.4+SDL-3.4.22`\n"
     monkeypatch.setattr(game, "run", lambda args, **_: game.ProcResult(args, 101, "", said))
