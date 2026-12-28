@@ -397,7 +397,7 @@ STATE = """    pub status: Status,
 }
 
 /// `dialogue.open` tells the bot that somebody is talking.
-#[derive(Clone, Debug, Default, Serialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct Dialogue {
     pub open: bool,
 }"""

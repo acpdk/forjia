@@ -43,7 +43,8 @@ A script never reads files, the clock or the computer: the game would not repeat
 ## The state and the end
 
 - What the game remembers, such as points, is a field of `State` in `src/lib.rs`, with its first value in
-  `start`. Nothing is kept in a `static`.
+  `start`. Nothing is kept in a `static`. A type of yours inside it derives
+  `Clone, Debug, Deserialize, Serialize`, because a game can be saved and continued.
 - A script ends the game with `world.state.status = Status::Won` or `Status::Lost`.
 - `check_scene` returns one `Diagnostic` for each thing the scripts need and the scene lacks, so that a
   wrong level is refused before it is played.
