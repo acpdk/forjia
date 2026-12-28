@@ -30,7 +30,7 @@ gamedev-router (guided mode, request by request)
    ├─► tools       (headless: Blender, Bob, Material Maker, Inkscape, ImageMagick, Tiled, audio tools)
    ├─► bridges     (tool → engine: export, import, packing, build)
    └─► engines     (engine-godot, engine-unity, engine-unreal, engine-o3de, engine-cryengine,
-                    engine-threejs + engine-specific coding skills such as godot-gdscript,
+                    engine-threejs, engine-forjia + engine-specific coding skills such as godot-gdscript,
                     unity-physics, threejs-scene-setup)
                          │
                          ▼
@@ -140,7 +140,7 @@ host:
   gpu: {vendor: nvidia, vram_gb: 8}
   ram_gb: 32
 engine:
-  name: godot              # godot | unity | unreal | o3de | cryengine | threejs | other
+  name: godot              # godot | unity | unreal | o3de | cryengine | threejs | forjia | other
   version: "4.8"
   language: gdscript
   access: [cli, mcp]       # how forjia reaches it, best first

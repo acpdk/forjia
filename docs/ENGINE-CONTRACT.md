@@ -10,7 +10,7 @@ Each operation is reached at the best available access level, in this order:
    skill describes for the projects the official one leaves out.
 2. **CLI**: the engine's headless command line (`godot --headless`, `Unity -batchmode`,
    `UnrealEditor-Cmd`, O3DE `AssetProcessorBatch`; for three.js, Bun with Vite, Vitest and
-   headless Chromium through Playwright).
+   headless Chromium through Playwright; for ForjIA Engine, Cargo and the game's own program).
 3. **Computer use** (optional): when `engine.access` in `game.yaml` lists `computer-use` and the
    agent's host can see and control the screen, the agent performs the manual steps itself in
    the open editor, under the rules of the autonomy contract, then runs the same check.
@@ -36,7 +36,7 @@ each level. If an engine cannot perform an operation at any level, the skill say
 | `build` | platform, configuration | artifact path, size | Artifact exists |
 
 `measure` is an extra operation, outside the twelve: the frame, CPU and GPU times of a scene on the
-real graphics card. three.js has it as a command; the other engines answer with manual steps that lead
+real graphics card. three.js and ForjIA Engine have it as a command; the other engines answer with manual steps that lead
 to their own profiler (`gpu-profiling`).
 
 ## Output
@@ -50,20 +50,20 @@ Every operation prints the `forjia` JSON envelope described in [`TOOLKIT.md`](TO
 
 ## Support matrix
 
-| Operation | Godot | Unity | Unreal | O3DE | CryEngine | three.js |
-|---|---|---|---|---|---|---|
-| project.create | CLI | CLI | CLI | CLI | Manual | CLI |
-| project.info | CLI | CLI | CLI | CLI | CLI | CLI |
-| asset.import | CLI | MCP, CLI | MCP, CLI | CLI | Manual | CLI |
-| scene.create | CLI | MCP, Manual | MCP, Manual | Manual | Manual | CLI |
-| scene.add | CLI | MCP, Manual | MCP, Manual | Manual | Manual | CLI |
-| script.add | CLI | MCP, CLI | MCP, Manual | Manual | Manual | CLI |
-| input.map | CLI | Manual | Manual | Manual | Manual | CLI |
-| run | CLI | CLI | CLI | CLI | Manual | CLI |
-| capture | CLI | MCP, Manual | MCP, Manual | Manual | Manual | CLI |
-| logs | CLI | MCP, CLI | MCP, CLI | CLI | CLI | CLI |
-| test | CLI | CLI | CLI | CLI | Manual | CLI |
-| build | CLI | CLI | CLI | CLI | Manual | CLI (web, desktop); Manual to compile for phones |
+| Operation | Godot | Unity | Unreal | O3DE | CryEngine | three.js | ForjIA Engine |
+|---|---|---|---|---|---|---|---|
+| project.create | CLI | CLI | CLI | CLI | Manual | CLI | CLI |
+| project.info | CLI | CLI | CLI | CLI | CLI | CLI | CLI |
+| asset.import | CLI | MCP, CLI | MCP, CLI | CLI | Manual | CLI | CLI |
+| scene.create | CLI | MCP, Manual | MCP, Manual | Manual | Manual | CLI | CLI |
+| scene.add | CLI | MCP, Manual | MCP, Manual | Manual | Manual | CLI | CLI |
+| script.add | CLI | MCP, CLI | MCP, Manual | Manual | Manual | CLI | CLI |
+| input.map | CLI | Manual | Manual | Manual | Manual | CLI | CLI |
+| run | CLI | CLI | CLI | CLI | Manual | CLI | CLI |
+| capture | CLI | MCP, Manual | MCP, Manual | Manual | Manual | CLI | CLI |
+| logs | CLI | MCP, CLI | MCP, CLI | CLI | CLI | CLI | CLI |
+| test | CLI | CLI | CLI | CLI | Manual | CLI | CLI |
+| build | CLI | CLI | CLI | CLI | Manual | CLI (web, desktop); Manual to compile for phones | CLI (the computer it runs on); Manual for Android |
 
 "Manual" means `forjia engine OP` returns numbered steps and the check to run afterwards
 (`ok: false`, exit 1), so the agent does the step in the editor or with an engine script. With
@@ -72,6 +72,6 @@ the same steps on screen and the check decides, exactly as after a person's step
 engine skills give those scripts: Unity editor methods run with `-executeMethod`, Unreal and O3DE
 Editor Python. They are candidates for CLI support in later versions.
 
-`forjia` ships a working CLI implementation for Godot and three.js and command builders for
+`forjia` ships a working CLI implementation for Godot, three.js and ForjIA Engine and command builders for
 Unity, Unreal and O3DE. Operations marked MCP are routed to that server when `game.yaml` lists `mcp` in
 `engine.access`.

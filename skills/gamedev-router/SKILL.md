@@ -81,12 +81,12 @@ bot run stands in for the person.
    (`forjia engine <op>`), then the coding skill for the API (`godot-*`, `unity-*`, `unreal-*`,
    `threejs-*`).
    three.js is for quick prototypes and for games already made in it; a finished game uses the engine
-   `gamedev-start` recommended. **Load a skill of Godot, Unity, Unreal, O3DE or CRYENGINE only
+   `gamedev-start` recommended. **Load a skill of Godot, Unity, Unreal, O3DE, CRYENGINE or ForjIA Engine only
    when `game.yaml` names that engine, the project already uses it, or the person asks for it**:
    those skills are left out of the skill list on purpose. Read one with `skill_read`, or from the
    folder `forjia skills path NAME` prints.
-   O3DE and CRYENGINE have no coding skills; use `engine-o3de` / `engine-cryengine` with
-   `game-code-quality`. Other engines: [upstream routing](references/upstream-routing.md).
+   O3DE, CRYENGINE and ForjIA Engine have no coding skills; use `engine-o3de` / `engine-cryengine` /
+   `engine-forjia` with `game-code-quality`. Other engines: [upstream routing](references/upstream-routing.md).
 4. **Fun gate before production.** While `game.yaml` has `milestone: concept` or `prototype`,
    content production (levels beyond a test level, final art, music, voice, story volume, more
    features) waits until the core loop is proven fun. From the project root run

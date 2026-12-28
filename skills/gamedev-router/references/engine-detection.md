@@ -22,6 +22,7 @@ project on its engine with its existing tools and APIs, and follow that referenc
 | 12 | Roblox | `*.rbxl` / `*.rbxlx`, or `*.project.json` (Rojo) | `*.luau`, `DataStoreService`, `game:GetService` | `custom-engines.md`, no engine skill |
 | 13 | O3DE | `project.json` with `project_name` and an `engine` field | `Gem/`, `Registry/*.setreg`, `*.prefab` (JSON), `CMakeLists.txt` calling `ly_add_target` | `engine-o3de` |
 | 14 | CRYENGINE | `*.cryproject` | `Assets/*.cry` levels, `Code/` with `CRYENGINE` CMake | `engine-cryengine` |
+| 15 | ForjIA Engine | `Cargo.toml` with a `forja-cli` dependency | `src/scripts.rs`, `scenes/*.json` with `"format": 1`, `bindings.json` | `engine-forjia` |
 
 ## Detect the installed version
 
@@ -35,6 +36,7 @@ Engine identity is not enough. Read the version source before using version-sens
 | Ebitengine | `go.mod` module version, `replace` directives and `go.work`; inspect the replacement checkout when a local replacement is active |
 | Phaser / PixiJS / three.js | `package.json` **and the resolved lockfile**, not a tutorial's version |
 | Bevy | `Cargo.toml` and the resolved `Cargo.lock` entry |
+| ForjIA Engine | `rev` of `forja-cli` in `Cargo.toml` |
 | pygame-ce | `pyproject.toml`, requirements/lock files, then the active environment |
 | Defold | `game.project` has no engine version key: use the editor or `bob.jar` version the project is built with (a release or sha1 pinned in CI or docs; `java -jar bob.jar --version`), and `library.defold_min_version` when present |
 | LÖVE | `conf.lua` version when declared, then the installed runtime |
@@ -49,7 +51,7 @@ preserve the detected version unless the user explicitly requests migration.
 - **Godot C# vs Unity vs Bevy** — all may contain a `.csproj` or `Cargo.toml`. The presence of
   `project.godot` means **Godot** (route `godot-csharp` for C# work) even when a `.csproj`
   exists. Unity requires the `Assets/` + `ProjectSettings/` pair, not just any `.cs`. Bevy
-  requires a `bevy` dependency, not just any Rust crate.
+  requires a `bevy` dependency, not just any Rust crate; ForjIA Engine requires `forja-cli`.
 - **Ebitengine vs unrelated Go code** — a generic `go.mod` is not an engine signal. Require
   the Ebitengine v2 dependency or imports and confirm the requested package is the game;
   an editor/tool or another engine's project can use the dependency without being an

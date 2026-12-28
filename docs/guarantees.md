@@ -31,6 +31,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_envelope.py::test_errors_map_to_exit_codes
 - Test: tests/test_envelope.py::test_cli_bad_input_exit_code
 - Test: tests/test_engines.py::test_missing_engine_binary_is_exit_3
+- Test: tests/test_forjia_engine.py::test_a_game_that_says_nothing_is_a_failure
+- Test: tests/test_forjia_engine.py::test_no_graphics_driver_is_a_missing_tool
 - Test: tests/test_engines.py::test_godot_logs_without_project_is_bad_input
 - Test: tests/test_install.py::test_damaged_manifest_is_bad_input
 
@@ -40,6 +42,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_install.py::test_copy_mode_and_dry_run
 - Test: tests/test_install_roles.py::test_role_agents_dry_run_writes_nothing
 - Test: tests/test_engines.py::test_dry_run_does_not_launch
+- Test: tests/test_forjia_engine.py::test_dry_run_changes_and_compiles_nothing
 - Test: tests/test_lean.py::test_shot_reduce_dry_run_writes_nothing
 - Test: tests/test_lean.py::test_map_dry_run_writes_nothing
 - Test: tests/test_lean.py::test_tokens_estimate_and_dry_run
@@ -53,6 +56,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_engines.py::test_godot_create_keeps_existing_files
 - Test: tests/test_threejs.py::test_template_keeps_existing_files
 - Test: tests/test_threejs.py::test_create_refuses_a_folder_with_package_json
+- Test: tests/test_forjia_engine.py::test_create_keeps_existing_files
+- Test: tests/test_forjia_engine.py::test_create_refuses_a_folder_with_a_manifest
 
 ## G5. The MCP server runs no code the user did not ship
 
@@ -1307,7 +1312,15 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_patent_check.py::test_the_plan_checks_patents_before_code_and_before_release
 - Not tested: whether a search was good or a claim well read (D102)
 
-## G127. An asset with no licence that gives permission, a bought one with no proof, and a file nobody can say where it comes from do not pass the release check
+## G127. An operation that ForjIA Engine refuses leaves the game as it was, and a build never empties a folder of somebody
+
+- Test: tests/test_forjia_engine.py::test_what_the_engine_refuses_leaves_the_scene_as_it_was
+- Test: tests/test_forjia_engine.py::test_an_asset_that_the_engine_refuses_is_not_kept
+- Test: tests/test_forjia_engine.py::test_a_script_that_does_not_compile_is_taken_away
+- Test: tests/test_forjia_engine.py::test_build_never_empties_a_folder_of_somebody
+- Not tested: the same with the real engine in CI (D105)
+
+## G128. An asset with no licence that gives permission, a bought one with no proof, and a file nobody can say where it comes from do not pass the release check
 
 - Test: tests/skills/test_skill_asset_production_plan.py::test_an_external_asset_with_no_real_permission_is_refused
 - Test: tests/skills/test_skill_asset_production_plan.py::test_a_licence_that_is_not_open_needs_its_proof_once_the_file_is_in_the_project

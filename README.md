@@ -133,7 +133,7 @@ Next: [how to write your first message](docs/PROMPTS.md) and
 
 ## What your agent gets
 
-- **199 skills**, one guide for each part of making a game: design, levels, story, characters, art,
+- **200 skills**, one guide for each part of making a game: design, levels, story, characters, art,
   animation, sound, music, menus, performance, testing and release. They use the open
   [Agent Skills](https://agentskills.io) format.
 - **The `forjia` toolkit**, a command and an MCP server that detect your computer, run the engines,
@@ -159,6 +159,7 @@ computer, and you choose.
 | Unity 6 | You or your team already use it | Yes | In real use by the maintainer, on a par with Godot; not in CI |
 | Unreal Engine 5 | Very large or realistic 3D | Yes | In real use by the maintainer, on a par with Godot; not in CI |
 | O3DE | You ask for it | No | Experimental |
+| ForjIA Engine | You ask for it; made for agents, no web build yet | No | Experimental: by hand on Linux; ForjIA cannot play its games by itself yet |
 | CRYENGINE | You ask for it, on Windows | Needs its Launcher | Experimental, mostly manual steps |
 
 If you have no preference, ForjIA suggests **Godot** for most games, because it is free, light and needs
@@ -238,8 +239,9 @@ and say "extend to the full game" if you like it.
 
 This is version 0.1. Godot is tested with the real engine on every change. Unity and Unreal work on a
 par with it in the maintainer's own use, but no automatic test covers them yet, and some of their steps
-are manual without the editor's MCP server. O3DE and CRYENGINE are experimental. What is missing is in
-[docs/debt.md](docs/debt.md), and what comes next in [docs/roadmap.md](docs/roadmap.md).
+are manual without the editor's MCP server. O3DE, CRYENGINE and
+ForjIA Engine are experimental. What is missing is in [docs/debt.md](docs/debt.md), and what comes next
+in [docs/roadmap.md](docs/roadmap.md).
 
 </details>
 
