@@ -56,6 +56,9 @@ the guide wins.
    makes it. A path a note says was granted to you is yours for that reason only. Write bot
    logs to `.forjia/bot-runs/<task id>/`. Write every file, comment, name and report in English,
    for an agent to read; only text the player sees follows the game's languages (`localization`).
+   Use only what the game has the right to use: a file with a licence that gives permission, its row
+   added as it enters, or your own work. Never copy or generate a recognisable character, logo, song or
+   text of someone else (`asset-production-plan/references/provenance.md`); make the game's own.
 4. Run every check in `accept` and each loaded skill's review gate. Save the artifacts (logs,
    captures, reports) and fix failures before you report. Never mark a check passed that you did
    not run: a line only a judge can settle is left to the reviewer openly, in the form the order gives.

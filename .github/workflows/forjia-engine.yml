@@ -59,4 +59,6 @@ jobs:
       - name: Make, play and pack a game
         env:
           FORJIA_TEST_ENGINE: ${{ steps.engine.outputs.commit }}
-        run: uv run pytest -q -rA -k real_engine tests/test_forjia_engine.py
+          SHORT: ${{ runner.temp }}/t # Windows cannot compile SDL in a folder with a long path
+        shell: bash
+        run: uv run pytest -q -rA --basetemp "$SHORT" -k real_engine tests/test_forjia_engine.py

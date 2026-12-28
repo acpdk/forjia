@@ -8,6 +8,8 @@ with legal effect, with a lawyer when unsure.
 - **Third-party assets**: `THIRD_PARTY_NOTICES.md` generated from `docs/assets.csv` (see
   `asset-production-plan`), shipped inside the build or as a file next to the executable, and
   reachable from a credits screen.
+- **Rights**: every asset has a licence that gives permission, and nothing copies someone else's
+  character, logo, song or text (`asset-production-plan`, provenance). When in doubt, replace it.
 - **Engine**: include what the engine's licence requires. Godot is MIT licensed and asks that its
   licence text and the third-party notices of its components be included with the game (Godot
   docs, "Complying with licenses"). For Unity, Unreal, O3DE and CryEngine, read the engine's own

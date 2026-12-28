@@ -147,6 +147,8 @@ Look first in the manual of the engine's version (`project.info`): it may have l
   `State` through the task's requests.
 - **The `game` route cannot go from one level to the next** → a game runs one scene until it closes → put
   the title, the play and the ending in one scene, and place its parts with the rules.
+- **`The folder of the game has N letters`** on Windows → its compiler stops at paths of 260 → make the
+  game in a folder near the start of the drive, or set `CARGO_TARGET_DIR` to one.
 - **A Linux computer cannot compile SDL** → packages are missing → its
   [manual](https://github.com/acpdk/forjia-engine#try-it) names the script that installs them.
 

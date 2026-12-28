@@ -54,6 +54,7 @@ def fake(tmp_path, monkeypatch):
     program = tmp_path / "program.exe"
     program.write_bytes(b"program")
     found = FakeGame(program)
+    monkeypatch.setenv("CARGO_TARGET_DIR", "t")  # the folders of the tests are long on Windows
     for module in (backend, game, packaging):
         monkeypatch.setattr(module, "compile_game", found.compile)
     for module in (backend, playing, packaging):
@@ -129,6 +130,17 @@ def test_create_without_cargo_writes_nothing(tmp_path, forjia, monkeypatch):
     monkeypatch.setattr(game, "require", lambda *_: (_ for _ in ()).throw(
         game.ToolMissing("cargo", "install it", "")))
     assert forjia(*create)[0] == EXIT_TOOL_MISSING
+    assert not target.exists()
+
+
+def test_a_folder_too_long_for_windows_is_refused_before_anything_is_written(
+        tmp_path, forjia, fake, monkeypatch):
+    monkeypatch.setattr(game, "os_name", lambda: "windows")
+    monkeypatch.setattr(backend, "cargo", lambda purpose: "cargo")
+    monkeypatch.delenv("CARGO_TARGET_DIR", raising=False)
+    target = tmp_path / ("a" * 90)
+    exit_code, said = forjia("engine", "project.create", "--engine", "forjia", "--path", target)
+    assert exit_code == EXIT_BAD_INPUT and "CARGO_TARGET_DIR" in said["summary"]
     assert not target.exists()
 
 
