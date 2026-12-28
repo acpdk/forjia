@@ -77,6 +77,19 @@ def test_every_technology_reaches_a_task_with_real_skills(tmp_path, tid, engine)
         assert {s for s in skills if s[0] != "{"} <= set(tasks[task]["skills"]), task
 
 
+@pytest.mark.parametrize("genre", ["shooter", "rts", "fighting game"])
+@pytest.mark.parametrize(("engine", "multiplayer", "expected"), [
+    ("threejs", "online", True), ("threejs", "local", False), ("godot", "online", False)])
+def test_only_an_online_browser_game_gets_a_server_folder(tmp_path, genre, engine, multiplayer,
+                                                          expected):
+    _, tasks = tasks_of(tmp_path, make({"multiplayer": multiplayer}, genre=genre, engine=engine))
+    task = tasks["multiplayer"]
+    assert ("web-multiplayer" in task["skills"]) == expected
+    assert ("server/" in task["owns"]) == expected
+    assert any("web-multiplayer" in check for check in task["accept"]) == expected
+    assert not any(path.endswith("/server/") for path in task["owns"])
+
+
 def test_the_table_names_real_genres_and_placeholders():
     for tid, tech in TECH.items():
         named = set(tech["genres"]) | set(tech.get("online_genres", [])) - {"*"}
