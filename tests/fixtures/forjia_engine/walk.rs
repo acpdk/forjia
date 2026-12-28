@@ -1,4 +1,5 @@
-//! The player walks, talks to the guide and goes out with the key. A pit ends the game.
+//! The player walks, talks to the guide and goes out with the key, to the cave and
+//! then to the end. A pit ends the game.
 
 use forja_core::{Game, Input, Status, Vec3, World};
 
@@ -33,7 +34,11 @@ pub fn step(world: &mut World<State>, input: &Input<Rules>) {
     if is_near(world, "pit") {
         world.state.status = Status::Lost;
     } else if world.state.has_key && is_near(world, "door") {
-        world.state.status = Status::Won;
+        if world.level().is_none() {
+            world.enter("cave");
+        } else {
+            world.state.status = Status::Won;
+        }
     }
 }
 
