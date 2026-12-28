@@ -76,9 +76,12 @@ desktop is drawn by the same card, so every realistic game does this:
 lowest and highest colour around the pixel, not to their average and standard deviation, a step that a
 patent in force describes (`patent-check`, `references/techniques.md`). Do not put `traa()`, `taau()` or
 `temporalReproject()` back without reading that page: in r187 the three use that step. In a test
-scene of thin posts and a moving ball at 480x270 (WebGL 2 on a software renderer, 2026-12-28) it
-flickered less than `traa()` and left almost no coloured trail; pixels just uncovered stay jagged for a
-few frames. WebGPU was not run.
+scene of thin posts and a moving ball (960x540, `low`, on a GTX 1050 Ti in Chrome, WebGPU and WebGL 2,
+2026-12-28) a still picture flickered about 30 % less than with `traa()`, almost no coloured trail was
+left, and the whole frame took the same time within 0.2 ms. The price: what was just uncovered, and a
+thin far edge while the camera moves, stay jagged for a few frames. Do not smooth only those pixels with
+a second method: the same page lists patents on picking a method pixel by pixel. Headless Chrome gave
+WebGPU a software adapter; it needed a window to use the card.
 
 ## Path-traced stills
 
