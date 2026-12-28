@@ -2,12 +2,13 @@
 name: game-code-quality
 description: >
   Keeps game code maintainable, minimal and fast as the project grows: small files and
-  functions, pure testable logic outside the engine, tuning values in data, no god
-  GameManager, no per-frame allocations, plus per-engine rules for Godot (scene composition,
-  signals up and calls down, Resources, few autoloads), Unity (ScriptableObjects, assembly
-  definitions, no singleton sprawl), Unreal (C++ systems, Blueprint content, no Tick abuse,
-  data assets) and three.js (small modules, rules without three, dispose). Use when writing, reviewing or refactoring game code. Not for the PR and audit
-  process (use gamedev-method) or engine API how-to (use the engine skill).
+  functions, pure testable logic outside the engine, tuning values in data, no god GameManager,
+  no per-frame allocations, plus per-engine rules for Godot (scene composition, signals up and
+  calls down, Resources, few autoloads), Unity (ScriptableObjects, assembly definitions), Unreal
+  (C++ systems, Blueprint content, no Tick abuse, data assets) and three.js (small modules,
+  dispose). Use when writing, reviewing or refactoring game code, or to learn how open-source
+  games solve a system. Not for the PR and audit process (use gamedev-method) or engine API
+  how-to (use the engine skill).
 ---
 
 # Game code quality
@@ -52,7 +53,10 @@ bot run stands in for the person.
 
 1. **Look before writing.** Does the engine, the project or a maintained plugin already do this?
    Reuse it; if that means adding a plugin, ask the plugin card first. Find the zone the code
-   belongs to.
+   belongs to. When none does and the structure of a hard system is not clear (saves across
+   versions, large simulations, generation, multiplayer sync, mods), read how a released open game
+   solved that problem: [how open games are built](references/how-open-games-are-built.md).
+   Take the idea, never its code, art or design.
 2. **Split logic from the engine.** Rules, maths, state machines, inventory, damage, save
    encoding: plain classes or functions with no scene, node or actor dependency, so they run in
    headless unit tests. Engine scripts only connect input, rendering, audio and physics to them.
@@ -146,11 +150,16 @@ bot run stands in for the person.
   only data and services in globals.
 - **Blueprint spaghetti in core systems** → hard to diff, review and test → systems in C++,
   Blueprints for content and tuning.
+- **Code that follows an open game line by line** → its file was open while writing → a copy, and
+  under GPL it binds the whole game: write from your note with the file closed.
 - **Refactor and feature in one PR** → unreviewable → separate PRs (see `gamedev-method`).
 
 ## Resources
 
 - [engine rules](references/engine-rules.md): Godot, Unity, Unreal, three.js and O3DE specifics. Read at step 4.
+- [how open games are built](references/how-open-games-are-built.md): which released open-source
+  game to read for a technical problem, what its licence allows and how to read it cheaply. Read at
+  step 1, only for a hard system with no clear structure.
 - [audit checklist](assets/audit-checklist.md): copy into the PR at step 8.
 - `scripts/check_code_size.py`: file and function size, ratchet baseline, per-frame smells in
   GDScript, JavaScript, TypeScript, C# and C++ (`js_functions.py` is its JavaScript and

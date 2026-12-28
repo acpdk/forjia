@@ -1,6 +1,7 @@
 """Tests for skills/game-code-quality/scripts/check_code_size.py."""
 
 import json
+import re
 import subprocess
 import sys
 import time
@@ -220,3 +221,18 @@ def test_many_handlers_are_read_fast(tmp_path):
     started = time.monotonic()
     run(tmp_path)
     assert time.monotonic() - started < 20  # it took minutes when each one read the whole file
+
+
+def test_open_games_are_read_at_a_fixed_commit_and_have_a_licence():
+    guide = (SCRIPT.parents[1] / "references/how-open-games-are-built.md").read_text("utf-8")
+    where = guide.split("## Where to look, by problem")[1].split("\n## ")[0]
+    licences = guide.split("## Licences of these games")[1].split("\n## ")[0]
+    rows = [line.split("|")[1:-1] for line in where.splitlines() if line.startswith("| ")][1:]
+    assert rows
+    for _problem, game, read, _what in rows:
+        links = re.findall(r"\]\((https://[^)]+)\)", read)
+        assert links
+        for link in links:
+            assert re.fullmatch(
+                r"https://github\.com/[\w.-]+/[\w.-]+/(blob|tree)/[0-9a-f]{40}/\S+", link), link
+        assert f"| {game.strip()} |" in licences, game
