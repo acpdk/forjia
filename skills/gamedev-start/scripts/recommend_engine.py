@@ -31,15 +31,16 @@ from pathlib import Path
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-ENGINES = ("godot", "unity", "unreal", "o3de", "cryengine", "threejs")
+ENGINES = ("godot", "unity", "unreal", "o3de", "cryengine", "threejs", "forjia")
 EDITOR_OS = {
     "godot": {"windows", "macos", "linux"}, "unity": {"windows", "macos", "linux"},
     "unreal": {"windows", "macos", "linux"}, "o3de": {"windows", "linux"},
     "cryengine": {"windows"}, "threejs": {"windows", "macos", "linux"},
+    "forjia": {"windows", "macos", "linux"},
 }
 HEAVY = {"unreal", "cryengine"}
 MIN_RAM_GB = 16
-OPEN_LICENCE = {"godot", "o3de", "threejs"}
+OPEN_LICENCE = {"godot", "o3de", "threejs", "forjia"}
 DESKTOP = {"windows", "linux", "macos", "steamdeck"}
 PHONES = {"android", "ios"}
 CONSOLES = {"switch", "playstation", "xbox"}
@@ -51,10 +52,12 @@ TARGETS = {
     "o3de": {"web": False, "android": None, "ios": None, "console": None, "vr": None},
     "cryengine": {"web": False, "android": False, "ios": False, "console": True, "vr": None},
     "threejs": {"web": True, "android": True, "ios": True, "console": False, "vr": None},
+    "forjia": {"web": False, "android": None, "ios": False, "console": False, "vr": False},
 }
 DESKTOP_TARGETS = {"o3de": {"windows", "linux"}, "cryengine": {"windows"}}
 INSTALLED_BONUS = 3  # common practice: nothing to download, account and licence already set up
 KNOWN_BONUS = 5  # common practice: a team is fastest in the engine it already works in
+EARLY_PENALTY = 20  # ForjIA Engine is young: only for a person who names it
 PROTOTYPE_ENGINE = "threejs"  # the project owner's rule: quick prototypes only, not finished games
 DELIVERABLES = ("full-game", "demo", "tech-demo", "prototype")  # as in game-completion
 SCOPES = ("jam", "indie", "aa", "aaa")
@@ -162,6 +165,10 @@ def fit_score(engine: str, answers: dict, reasons: list[str], weak_host: bool = 
     if engine == "godot":
         score += 1
         reasons.append("every engine-contract operation automated through the CLI")
+    if engine == "forjia":
+        score -= EARLY_PENALTY
+        reasons.append("early: made for agents, every operation automated, but no playing bot, so "
+                       "no one-shot run; choose only on request")
     if engine == "cryengine" and answers.get("prefer") != "cryengine":
         score -= 2
         reasons.append("mostly manual operations in forjia; choose only on request")

@@ -15,9 +15,9 @@ from forjia.env.tools import locate
 from forjia.envelope import BadInput, Envelope, ok
 from forjia.proc import run
 
-ENGINES = ("godot", "unity", "unreal", "o3de", "threejs")
-FORMAT_BY_ENGINE = {"godot": "glb", "o3de": "glb", "threejs": "glb", "unity": "fbx",
-                    "unreal": "fbx"}
+ENGINES = ("godot", "unity", "unreal", "o3de", "threejs", "forjia")
+FORMAT_BY_ENGINE = {"godot": "glb", "o3de": "glb", "threejs": "glb", "forjia": "glb",
+                    "unity": "fbx", "unreal": "fbx"}
 GLTF_TRANSFORM = "@gltf-transform/cli@4"
 OPTIMIZE_TIMEOUT_S = 600
 KEEP_AUTHORED = ["--flatten", "false", "--join", "false", "--simplify", "false",

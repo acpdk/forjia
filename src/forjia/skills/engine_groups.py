@@ -12,7 +12,7 @@ from collections.abc import Iterable
 from forjia.envelope import BadInput
 
 ALWAYS_LISTED = "threejs"
-ON_DEMAND = ("godot", "unity", "unreal", "o3de", "cryengine")
+ON_DEMAND = ("godot", "unity", "unreal", "o3de", "cryengine", "forjia")
 
 
 def engine_of(skill: str) -> str | None:

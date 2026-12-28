@@ -42,6 +42,7 @@ OUTSIDE_THE_PLAN = {
     "read by the judge its order names, never by the writer it judges": {"narrative-review"},
     "needs the person's own account and money, given before the run": {"account-services"},
     "stores that need an agreement first": {"epic-publish", "gog-publish"},
+    "an engine that the playing bot cannot open yet (D102), so no plan uses it": {"engine-forjia"},
 }
 
 

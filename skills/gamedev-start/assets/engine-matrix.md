@@ -22,6 +22,7 @@ linked pages before quoting them to a person, and never quote prices or royalty 
 | O3DE | yes | no | yes | Builds from source or installers per the O3DE site |
 | CryEngine | yes | no | no | Windows only |
 | three.js | yes | yes | yes | No editor: Bun and a browser; any code editor |
+| ForjIA Engine | yes | yes | yes | No editor: Rust, CMake and a C compiler. Only tried on Linux through forjia |
 
 ## Hardware rule (common practice)
 
@@ -49,12 +50,12 @@ linked pages before quoting them to a person, and never quote prices or royalty 
 
 ## Targets (where the game can ship)
 
-| Target | Godot | Unity | Unreal | O3DE | CryEngine | three.js |
-|---|---|---|---|---|---|---|
-| Windows / Linux / macOS | yes | yes | yes | Windows, Linux | Windows | yes, inside Electron |
-| Web browser | yes, in GDScript; C# projects cannot export to the web in Godot 4 | yes, on desktop browsers, iOS Safari 15+ and Chrome for Android | no official export | no | no | yes, natively |
-| Android / iOS | yes | yes | yes | check current docs | no | yes, inside Capacitor |
-| Consoles | through third-party porting partners | through the platform holder's developer program | through the platform holder's developer program | check current docs | through the platform holder's developer program | no |
+| Target | Godot | Unity | Unreal | O3DE | CryEngine | three.js | ForjIA Engine |
+|---|---|---|---|---|---|---|---|
+| Windows / Linux / macOS | yes | yes | yes | Windows, Linux | Windows | yes, inside Electron | yes, each built on itself |
+| Web browser | yes, in GDScript; C# projects cannot export to the web in Godot 4 | yes, on desktop browsers, iOS Safari 15+ and Chrome for Android | no official export | no | no | yes, natively | no |
+| Android / iOS | yes | yes | yes | check current docs | no | yes, inside Capacitor | Android by hand; no iOS |
+| Consoles | through third-party porting partners | through the platform holder's developer program | through the platform holder's developer program | check current docs | through the platform holder's developer program | no | no |
 
 Console development always requires an approved developer account with Sony, Microsoft or
 Nintendo and their own tools under NDA; no engine removes that step.
@@ -85,6 +86,7 @@ Nintendo and their own tools under NDA; no engine removes that step.
 | Unity | Free tier up to a revenue limit, paid plans above | https://unity.com/products/compare-plans |
 | Unreal | Free to use; royalty above a revenue threshold | https://www.unrealengine.com/license |
 | CryEngine | Free to use; royalty model | https://www.cryengine.com |
+| ForjIA Engine | Apache-2.0, free | https://github.com/acpdk/forjia-engine/blob/main/LICENSE |
 | three.js | MIT, free | https://github.com/mrdoob/three.js/blob/dev/LICENSE |
 
 ## ForjIA access per engine
@@ -92,5 +94,6 @@ Nintendo and their own tools under NDA; no engine removes that step.
 From `docs/ENGINE-CONTRACT.md`: Godot and three.js have a CLI for every operation. Unity and
 Unreal use the CLI plus their official MCP servers; both work on a par with Godot in the maintainer's
 own use. O3DE has CLI for most operations and is experimental; CryEngine is experimental and mostly
-manual steps. Prefer engines where more of the contract is automated when the person has
+manual steps. ForjIA Engine has a CLI for every operation and is made for agents, but it is early: no
+playing bot, so no one-shot run. Give it only to a person who names it. Prefer engines where more of the contract is automated when the person has
 no preference, because the agent can then check its own work.

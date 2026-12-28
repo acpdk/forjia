@@ -17,9 +17,9 @@ from forjia.setup import repo_files
 
 TOOLS_FILE = "env/tools.yaml"
 ENGINE_TOOLS = {"godot": "godot", "unity": "unity-hub", "unreal": "unreal", "o3de": "o3de",
-                "threejs": "bun",
+                "threejs": "bun", "forjia": "cargo",
                 "cryengine": "cryengine"}
-TEMPLATE_ENGINES = ("godot", "unity", "unreal", "o3de", "threejs")
+TEMPLATE_ENGINES = ("godot", "unity", "unreal", "o3de", "threejs", "forjia")
 BASE_TOOLS = ("git", "git-lfs")
 DOWNLOADS = ("archive", "github", "binary")  # put in ~/.forjia/tools/<tool>/ by forjia itself
 

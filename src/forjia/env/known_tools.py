@@ -23,6 +23,8 @@ class KnownTool:
 # Bun 1.3 on Windows hangs when Playwright starts Chromium (github.com/oven-sh/bun/issues/27977).
 BUN_MINIMUM = (1, 4)
 BUN_HINT = "https://bun.sh/ (1.4 or newer)"
+CARGO_HINT = ("https://rustup.rs, with CMake and a C compiler; on Linux also the packages that "
+              "https://github.com/acpdk/forjia-engine lists under Try it")
 WIN_PF = "{programfiles}"
 UNPACKED = "{home}/.forjia/tools/"
 
@@ -73,6 +75,10 @@ TOOLS: tuple[KnownTool, ...] = (
         "windows": ("C:/O3DE/*/scripts/o3de.bat",),
         "linux": ("/opt/O3DE/*/scripts/o3de.sh", "{home}/O3DE/*/scripts/o3de.sh"),
     }, install_hint="https://o3de.org/download/"),
+    KnownTool("cargo", ("cargo",), globs={
+        "windows": ("{home}/.cargo/bin/cargo.exe",), "macos": ("{home}/.cargo/bin/cargo",),
+        "linux": ("{home}/.cargo/bin/cargo",),
+    }, install_hint=CARGO_HINT),
     KnownTool("inkscape", ("inkscape",), globs={
         "windows": (WIN_PF + "/Inkscape/bin/inkscape.exe",),
         "macos": ("/Applications/Inkscape.app/Contents/MacOS/inkscape",),

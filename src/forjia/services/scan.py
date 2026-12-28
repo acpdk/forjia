@@ -16,6 +16,7 @@ SHAPES = {"tripo": rb"\btsk_[A-Za-z0-9_-]{20,}", "retro-diffusion": rb"\brdpk-[A
           "elevenlabs": rb"\bsk_[0-9a-f]{40,}"}
 SKIPPED = {".git", "node_modules", ".venv", ".godot", "Library", "Temp", "Intermediate",
            "DerivedDataCache"}
+CACHE_MARK = "CACHEDIR.TAG"  # in a folder that its program makes again, such as Cargo's target/
 CHUNK = 8 * 1024 * 1024
 OVERLAP = 512
 MIN_KEY = 12
@@ -55,7 +56,8 @@ def _files(root: Path):
         yield root
         return
     for folder, names, files in os.walk(root):
-        names[:] = [n for n in names if n not in SKIPPED]
+        names[:] = [n for n in names if n not in SKIPPED
+                    and not (Path(folder) / n / CACHE_MARK).is_file()]
         yield from (Path(folder) / name for name in files)
 
 
