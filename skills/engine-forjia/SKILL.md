@@ -145,8 +145,8 @@ Look first in the manual of the engine's version (`project.info`): it may have l
 - **A worker of a plan adds a script and `src/scripts.rs` is not theirs** → `script.add` writes it, with the
   other files that join the game → write `src/scripts/NAME.rs`, and ask for the line and for new fields of
   `State` through the task's requests.
-- **The `game` route cannot go from one level to the next** → a game runs one scene until it closes → put
-  the title, the play and the ending in one scene, and place its parts with the rules.
+- **`world.enter` ends the game with an error** → the scene does not name that level → list the levels it
+  leads to in its `levels` (`["cave"]` is `scenes/cave.json`).
 - **`The folder of the game has N letters`** on Windows → its compiler stops at paths of 260 → make the
   game in a folder near the start of the drive, or set `CARGO_TARGET_DIR` to one.
 - **A Linux computer cannot compile SDL** → packages are missing → its

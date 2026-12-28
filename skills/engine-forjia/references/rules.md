@@ -33,6 +33,7 @@ pub fn step(world: &mut World<State>, input: &Input<Rules>) {
 | Move it | `body.velocity` when it has `physics`; `body.position` to place it. Without `physics`, add `velocity * Rules::TICK_SECONDS` to the position |
 | Remove it | `world.bodies.remove("id")` |
 | Collisions | `world.touching("id")`, `world.began_touching()`, `world.cast_ray(&ray, "id")` |
+| Another level | `world.enter("cave")`, when the scene has `"levels": ["cave"]`. `State` goes on; the rest starts as in `cave.json` |
 | Something happened | `world.emit("coin_collected", "coin_1")`, before removing the entity; `sounds.json` can give it a sound |
 | Time | `world.tick()` and `Rules::TICKS_PER_SECOND` (`use forja_core::Game`); never the clock |
 | Chance | `world.random_u32()`; never another source |
