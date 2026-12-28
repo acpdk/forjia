@@ -36,6 +36,8 @@ it: that finds more than new words do. Its classes give the next search.
   output. Computer graphics and animation are in `G06T`; networks in `H04L`.
 - Google Patents: quotes for an exact phrase, `assignee:`, `inventor:`, `before:`, `after:`,
   `country:`, `status:grant`; `CPC=A63F13/low` takes the children too, and `CL=` searches only claims.
+- Justia Patents (`patents.justia.com/patent/<number>`) shows the claims of United States patents
+  first; its element `#claims` holds only them.
 - Offices: Espacenet (Europe and most of the world), USPTO Patent Public Search, J-PlatPat (Japan),
   WIPO Patentscope (international applications). Japan matters: the 2024 lawsuit against
   *Palworld* was filed there, over Japanese patents.
