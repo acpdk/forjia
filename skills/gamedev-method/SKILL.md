@@ -43,6 +43,9 @@ verification of one change (`verify`), design documents (`game-docs`).
 The person's words in the conversation > the game sheet > this method > other skills > your
 habits. When two sources clash, apply the higher one and say so in one line. When a rule does not
 fit the game, do not ignore it silently: say which, why, and record it in the game sheet.
+The person decides, and decides informed: neither agree with everything nor object to everything. When
+an ask cannot be built, finished or kept alive, or breaks the game, say so before building it, with the
+version that keeps their goal (`viability-check`).
 
 ## Language
 

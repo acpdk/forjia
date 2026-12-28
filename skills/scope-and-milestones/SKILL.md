@@ -73,7 +73,8 @@ unless the person says so. The cards settle the rest.
    Fill each milestone's exit criteria from [milestones](references/milestones.md), adapted to the
    game. Criteria are checks with an artifact (a build, a capture, a test, a playtest result).
 3. **Risk list.** Copy [risk list](assets/risk-list.md) into the plan; name the top 5 risks
-   (technical, content, design, people, platform) with the milestone that retires each.
+   (technical, content, design, people, platform) with the milestone that retires each, first what
+   `viability-check` left `unproven` or `conditional`.
    The prototype answers the biggest design risk; the vertical slice the biggest production risk.
 4. **Budgets.** Set starting `budgets` in `game.yaml` (see Defaults), then refine with
    `performance-budgets` once the vertical slice is measured.

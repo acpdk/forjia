@@ -65,7 +65,7 @@ import task_report
 import task_requests
 import work_order
 from plan_args import parser
-from plan_brief import CONTENT, brief_problems, deliverable_of, genres
+from plan_brief import CONTENT, brief_problems, deliverable_of, genres, new_brief_problems
 from plan_build import PASSES, build_plan, counts
 from plan_check import load_plan, plan_problems
 from plan_files import TEMPLATE, now, project_root, read_json, save_plan, write_atomic
@@ -170,7 +170,7 @@ def worker_command(args, plan: dict, plan_path: Path) -> int:
 
 def check_brief(args) -> int:
     brief = read_json(Path(args.brief), "brief")
-    found = brief_problems(brief)
+    found = new_brief_problems(brief)
     said = f"{len(found)} brief problem(s)." if found else "Brief passes."
     return emit(args, not found, said, {"problems": found},
                 None if found else game_tech.warnings(brief, genres(brief))
@@ -179,7 +179,7 @@ def check_brief(args) -> int:
 
 def init_command(args) -> int:
     brief = read_json(Path(args.brief), "brief")
-    found = brief_problems(brief)
+    found = new_brief_problems(brief)
     if found:
         return emit(args, False, "The brief has problems; fix them first.",
                     {"problems": found}, next_step="orchestrate.py check-brief")
