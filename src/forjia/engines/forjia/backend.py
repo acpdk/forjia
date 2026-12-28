@@ -24,7 +24,7 @@ from forjia.engines.forjia.files import (
     scene_path,
     write_json,
 )
-from forjia.engines.forjia.game import Answer, ask, cargo, compile_game
+from forjia.engines.forjia.game import Answer, ask, cargo, compile_game, require_short_path
 from forjia.engines.forjia.playing import Playing
 from forjia.engines.forjia.project import (
     crate_name,
@@ -64,6 +64,7 @@ class ForjiaBackend(Playing, EngineBackend):
             return ok(f"Would create a ForjIA Engine project ({source}) in {target} and compile "
                       "it.", {"project": str(target), "name": crate_name(name)})
         cargo("create a ForjIA Engine project")
+        require_short_path(target)
         engine = fetch(source)
         main = target / "scenes" / "main.json"
         is_new = not main.exists()
