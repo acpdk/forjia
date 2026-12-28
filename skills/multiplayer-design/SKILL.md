@@ -24,10 +24,10 @@ each other. A script checks the per-system table; the engine skill builds it.
 - Players report lag, rubber-banding, "I hit him on my screen", desync or cheating.
 - Designing matchmaking, parties, voice and text chat, reporting.
 
-**Not this skill:** replication, RPCs, network APIs and transport (`godot-multiplayer`
-or the engine skill in `game.yaml` such as `engine-unity`); server hosting and
-operations; shared economies' numbers (`economy-and-balancing`, using the authority chosen here);
-split-screen camera rigs (`camera-systems` upstream).
+**Not this skill:** replication, RPCs, network APIs and transport (`godot-multiplayer`,
+`web-multiplayer` for a browser game, or the engine skill in `game.yaml` such as `engine-unity`);
+server hosting and operations; shared economies' numbers (`economy-and-balancing`, using the
+authority chosen here); split-screen camera rigs (`camera-systems` upstream).
 
 ## Inputs
 
@@ -140,8 +140,8 @@ bot run stands in for the person.
 
 ## Related skills
 
-- Engine networking skills (`godot-multiplayer` upstream; Unity and Unreal
-  networking through `engine-unity` and `engine-unreal`): implementation.
+- Engine networking skills (`godot-multiplayer` upstream; `web-multiplayer` in the
+  browser; Unity and Unreal networking through `engine-unity` and `engine-unreal`): implementation.
 - `combat-design`: windups that double as latency masks; lag-compensated hits.
 - `netcode-authoritative`, `rollback-netcode`, `deterministic-simulation`: building the model
   chosen here (server authority with prediction, rollback, or lockstep).

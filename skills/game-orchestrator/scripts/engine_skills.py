@@ -16,7 +16,7 @@ TABLE = Path(__file__).resolve().parents[1] / "assets" / "engine-skills.json"
 # Owned paths that live at the repository root in every engine; any other owned path is game
 # content and goes under the engine's content folder (asset-conventions folder layout).
 PROJECT_LEVEL = ("docs/", "art-source/", "tests/", "tools/", ".github/", "build/", "store/",
-                 ".forjia/", ".gitignore", ".gitattributes", "CREDITS.md",
+                 "server/", ".forjia/", ".gitignore", ".gitattributes", "CREDITS.md",
                  "THIRD_PARTY_NOTICES.md")
 # In `owns`: the engine's project files, and the files that join the features into one game (entry
 # point, input map, first scene). The second are game code, so the setup task does not own them.
