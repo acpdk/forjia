@@ -12,4 +12,8 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
 - Epic, balancing Blueprint and C++: https://dev.epicgames.com/documentation/en-us/unreal-engine/balancing-blueprint-and-cplusplus-in-unreal-engine
 - gdtoolkit (GDScript linter and formatter): https://github.com/Scony/godot-gdscript-toolkit
 - three.js manual, how to dispose of objects: https://threejs.org/manual/#en/how-to-dispose-of-objects
+- Ideas are free, the text of a program and its translation are protected: Directive 2009/24/EC,
+  articles 1(2) and 4(1)(b): https://eur-lex.europa.eu/eli/dir/2009/24/oj
+- `how-open-games-are-built.md`: each file and licence was opened in its repository on 2026-12-28, at
+  the commit in its link.
 - Last verified: 2026-12.
