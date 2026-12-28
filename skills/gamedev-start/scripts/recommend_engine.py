@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Rank game engines for a new project from the host and the interview answers.
 
-The order is a rule, then a score. First the engine the person named (--prefer). Then what they
-want to hold at the end (--deliverable) decides: a prototype puts three.js first, because it is
-the quickest to get playable; a full game, a demo or a tech demo is finished work, so ForjIA Engine,
-the default, goes first when it covers the game, then the other engines by score, and three.js after
-them. What the default does not cover (targets, size, --needs) is in `default_engine.missing`: then
-another engine is recommended and the person is told why. An engine with a blocker (its editor does
-not run on this computer, or it cannot ship to a target) goes last whatever its place. It is advice:
-a person who names an engine gets it.
+ForjIA Engine is the default for everything: any delivery, size and look. Another engine goes first
+only when the person names it (--prefer); ForjIA never changes the engine by itself. What the
+default lacks for this game (--needs, size) is in `default_engine.missing`, to tell the person and
+program it in the game. When the default cannot reach a target, `recommended` is null and
+`ask_person` holds the choice, which is the person's: the default without that target, or another
+engine with it. The other engines follow by score, as alternatives. An engine with a blocker (its
+editor does not run on this computer, or it cannot ship to a target) goes last.
 
 The score orders the engines by the criteria in assets/engine-matrix.md: hardware (Unreal and
 CryEngine deprioritised without a dedicated GPU or under 16 GB RAM), targets, scope, 2D/3D, cost
@@ -18,7 +17,7 @@ installed. A style never takes points from an engine: the look asked for is the 
 Host data and installed engines come from a saved `forjia env detect` envelope (--env) or from
 --os/--ram-gb/--gpu/--installed flags.
 
-Exit codes: 0 at least one engine fits, 1 no engine fits, 2 bad input.
+Exit codes: 0 an engine, or a choice for the person, 2 bad input.
 """
 
 from __future__ import annotations
@@ -54,23 +53,23 @@ TARGETS = {
     "o3de": {"web": False, "android": None, "ios": None, "console": None, "vr": None},
     "cryengine": {"web": False, "android": False, "ios": False, "console": True, "vr": None},
     "threejs": {"web": True, "android": True, "ios": True, "console": False, "vr": None},
-    "forjia": {"web": False, "android": None, "ios": False, "console": False, "vr": False},
+    "forjia": {"web": False, "android": False, "ios": False, "console": False, "vr": False},
 }
 DESKTOP_TARGETS = {"o3de": {"windows", "linux"}, "cryengine": {"windows"}}
 INSTALLED_BONUS = 3  # common practice: nothing to download, account and licence already set up
 KNOWN_BONUS = 5  # common practice: a team is fastest in the engine it already works in
-DEFAULT_ENGINE = "forjia"  # the project owner's rule: finished games, unless another is asked for
-# What it cannot do yet, from its manual and its docs/debt.md. Remove a line when it can.
+DEFAULT_ENGINE = "forjia"  # the project owner's rule: for everything, unless another is asked for
+# What it lacks, from its manual and its docs/debt.md; engine-forjia says how to go on with it.
 DEFAULT_LACKS = {
-    "saves": "progress kept after the game closes: its rules cannot save",
-    "pathfinding": "characters that find their own way: it has no navigation",
+    "saves": "saved progress: the engine does not keep it, so the game has to",
+    "pathfinding": "characters that find their own way: the engine has no navigation",
     "ragdolls": "ragdolls: its physics has no joints",
     "streamed-world": "a world too large to keep loaded: it loads the whole level",
-    "server-netcode": "online play: it has no network",
-    "rollback": "online play: it has no network",
+    "server-netcode": "online play: the engine has no network",
+    "rollback": "online play: the engine has no network",
 }
-DEFAULT_SCOPES = ("jam", "indie")
-PROTOTYPE_ENGINE = "threejs"  # the project owner's rule: quick prototypes only, not finished games
+PROVED_SCOPES = ("jam", "indie")
+PROTOTYPE_ENGINE = "threejs"  # the first alternative for a prototype, the last for a finished game
 DELIVERABLES = ("full-game", "demo", "tech-demo", "prototype")  # as in game-completion
 SCOPES = ("jam", "indie", "aa", "aaa")
 # Style families from art-style-profiles/assets/profiles.json; kept here so this script runs alone.
@@ -143,11 +142,10 @@ def fit_score(engine: str, answers: dict, reasons: list[str], weak_host: bool = 
     scope, dims, score = answers["scope"], answers["dims"], 0
     if engine == "threejs":
         if answers["deliverable"] == "prototype":
-            reasons.append("quickest to a playable prototype: no editor or account, and it opens "
-                           "in a browser")
+            reasons.append("no editor or account, and a prototype opens in a browser")
         else:
-            reasons.append("recommended for quick prototypes; a finished game is better served by "
-                           "an engine with an editor, unless the person chooses three.js")
+            reasons.append("a finished game is better served by an engine with its own tools, "
+                           "unless the person chooses three.js")
         shells = [name for name, group in (("Electron", DESKTOP), ("Capacitor", PHONES))
                   if group & set(answers["targets"])]
         if shells:
@@ -206,30 +204,32 @@ def style_score(engine: str, answers: dict, reasons: list[str], weak_host: bool)
 
 
 def default_missing(answers: dict) -> list[str]:
-    """What this game asks for that DEFAULT_ENGINE does not cover yet, in words for the person."""
-    missing = [f"{target}: it has no build for it" for target in answers["targets"]
-               if target not in DESKTOP]
-    if answers["scope"] not in DEFAULT_SCOPES:
-        missing.append(f"{answers['scope']} size: it is only ready for jam and indie games")
-    missing += [DEFAULT_LACKS[need] for need in answers["needs"]]
+    """What DEFAULT_ENGINE lacks for this game and the game has to bring, in plain words."""
+    missing = [DEFAULT_LACKS[need] for need in answers["needs"]]
+    if answers["scope"] not in PROVED_SCOPES:
+        missing.append(f"{answers['scope']} size: no game of that size has been made with it, so "
+                       "build and measure one full level first")
     return list(dict.fromkeys(missing))
 
 
 def rank(host: dict, answers: dict) -> list[dict]:
     results = [score_engine(e, host, answers) for e in ENGINES]
     prototype = answers["deliverable"] == "prototype"
-    missing = default_missing(answers)
-
-    def place(engine: str) -> int:
-        """The default goes before the others when it covers the game, and after them when not."""
-        if engine != DEFAULT_ENGINE:
-            return 1
-        return 2 if missing else 0
-
     return sorted(results, key=lambda r: (
-        bool(r["blockers"]), r["engine"] != answers.get("prefer"),
-        (r["engine"] == PROTOTYPE_ENGINE) != prototype, place(r["engine"]), -r["score"],
-        r["engine"]))
+        bool(r["blockers"]), r["engine"] != answers.get("prefer"), r["engine"] != DEFAULT_ENGINE,
+        (r["engine"] == PROTOTYPE_ENGINE) != prototype, -r["score"], r["engine"]))
+
+
+def choice(ranking: list[dict], answers: dict) -> tuple[str | None, dict | None]:
+    """The engine to use, or the question that only the person can answer."""
+    fits = [r["engine"] for r in ranking if not r["blockers"]]
+    if fits and fits[0] in (answers.get("prefer"), DEFAULT_ENGINE):
+        return fits[0], None
+    lost = [t for t in answers["targets"] if TARGETS[DEFAULT_ENGINE].get(target_key(t)) is False]
+    kept = [t for t in answers["targets"] if t not in lost]
+    options = [{"engine": DEFAULT_ENGINE, "targets": kept or sorted(DESKTOP - {"steamdeck"})}]
+    options += [{"engine": engine, "targets": answers["targets"]} for engine in fits[:1]]
+    return None, {"cannot_reach": lost, "options": options}
 
 
 def parse_args(argv):
@@ -288,11 +288,11 @@ def main(argv: list[str] | None = None) -> int:
                "knows": knows, "needs": needs,
                "targets": [t.strip() for t in args.targets.split(",") if t.strip()]}
     ranking = rank(host, answers)
-    fits = [r for r in ranking if not r["blockers"]]
+    recommended, ask_person = choice(ranking, answers)
     missing = default_missing(answers)
-    report = {"ok": bool(fits), "host": host, "answers": answers,
+    report = {"ok": True, "host": host, "answers": answers,
               "default_engine": {"engine": DEFAULT_ENGINE, "missing": missing},
-              "recommended": fits[0]["engine"] if fits else None, "ranking": ranking}
+              "recommended": recommended, "ask_person": ask_person, "ranking": ranking}
     if args.json:
         print(json.dumps(report, indent=2))
     else:
@@ -302,9 +302,15 @@ def main(argv: list[str] | None = None) -> int:
             for line in item["blockers"] + item["reasons"]:
                 print(f"    - {line}")
         for line in missing:
-            print(f"ForjIA Engine, the default, does not cover {line}")
-        print(f"Recommended: {report['recommended'] or 'none fits; relax targets or OS'}")
-    return 0 if fits else 1
+            print(f"ForjIA Engine, the default, lacks {line}")
+        if ask_person:
+            print(f"ForjIA Engine cannot reach {', '.join(ask_person['cannot_reach'])}. "
+                  "The person chooses:")
+            for option in ask_person["options"]:
+                print(f"    - {option['engine']}, for {', '.join(option['targets'])}")
+        else:
+            print(f"Recommended: {recommended}")
+    return 0
 
 
 if __name__ == "__main__":

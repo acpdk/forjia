@@ -54,33 +54,21 @@ the engine you choose, and `gamedev-start` asks the account card before the run 
 
 ## 2. Which engine you get
 
-`gamedev-start` recommends an engine from your answers and your computer
+`gamedev-start` uses ForjIA Engine for everything, prototypes included, unless you ask for another
 (`recommend_engine.py`, criteria in the [engine matrix](../skills/gamedev-start/assets/engine-matrix.md)).
-You can always name another one.
 
-| Your game | First choice | Why |
-|---|---|---|
-| A prototype, to see if an idea works | three.js | The fastest to a playable prototype: no editor or account, and it opens in a browser |
-| A finished 2D or 3D game for computers, of jam or indie size | ForjIA Engine, the default | Free, no account, and made for agents. It is early |
-| A game that needs something ForjIA Engine lacks, such as web, phones, consoles, saved progress or online play | Godot | You are told what is missing before anything starts. Godot is free, light, no account, and the agent can run every operation from the command line |
-| A very large 3D game, or a realistic one from mid size up | Unreal | High-end light, geometry and world tools; it needs a dedicated graphics card and an Epic Games account |
-| You or your team already work in Unity or Unreal | ForjIA Engine, with yours as the other option on the card | When ForjIA Engine does not cover the game, yours usually goes first |
-| You name an engine, or the project already uses one | That engine, three.js included | Unless it cannot run on your system or ship to your target; then you get the reason and the best alternative |
+| What you ask for | What you get |
+|---|---|
+| Any game or prototype, with no engine named | ForjIA Engine: free, no account, made for agents. It is early |
+| Something it lacks, such as saved progress or online play | ForjIA Engine too. You are told what is missing before anything starts, and it is programmed in your game |
+| Web, phones or consoles | It cannot make those builds yet. You are told, and you choose: another engine that can, or ForjIA Engine for computers |
+| Another engine by its name, or a project that already uses one | That engine, unless it cannot run on your system or ship to your target; then you get the reason |
 
-For a finished game you choose on the engine card, between the two that fit best or any other. To skip
-the card, say it in your first message: "make it in Godot". The skills of an engine stay unloaded until
+To use another engine, say it in your first message: "make it in Godot". Its skills stay unloaded until
 a game uses it, so they take no room in the agent's memory ([how](INSTALL.md#skills-of-other-engines)).
 
-When a three.js prototype convinces you, ask for the full game. Its rules, numbers and art move to the
-engine you choose, and its code is written again there
-([how](../skills/gamedev-start/references/prototype-to-engine.md)).
-
-You can still choose three.js for a finished game: it ships to the web, to PC inside Electron and to
-phones inside Capacitor, not to consoles. A browser limits the memory of a very large world.
-
-The engine never lowers the look you ask for. Realistic, toon, pixel art or any other style is the
-same goal in all of them; ForjIA uses the best technique each engine has
-([table](../skills/art-style-profiles/references/engine-fidelity.md)) and tells you what is missing.
+A game made in three.js can move to another engine: its rules, numbers and art are kept, and its code is
+written again ([how](../skills/gamedev-start/references/prototype-to-engine.md)).
 
 ## 3. Your first game
 

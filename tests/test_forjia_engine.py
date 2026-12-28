@@ -289,6 +289,14 @@ def test_a_game_that_says_nothing_is_a_failure(tmp_path, monkeypatch):
     assert "ERROR: " in Path(answer.data["log"]).read_text()
 
 
+def test_missing_system_packages_are_named_first(tmp_path, monkeypatch):
+    monkeypatch.setattr(game, "cargo", lambda _: "cargo")
+    said = "error: failed to run custom build command for `sdl3-sys v0.7.4+SDL-3.4.22`\n"
+    monkeypatch.setattr(game, "run", lambda args, **_: game.ProcResult(args, 101, "", said))
+    problems = game.compile_game(tmp_path).problems
+    assert "install-linux-packages.sh" in problems[0] and "sdl3-sys" in problems[1]
+
+
 def test_no_graphics_driver_is_a_missing_tool(tmp_path, monkeypatch):
     said = json.dumps({"ok": False, "summary": "no adapter"})
     monkeypatch.setattr(game, "run",

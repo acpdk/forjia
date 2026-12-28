@@ -15,6 +15,10 @@ from forjia.proc import ProcResult, run
 BUILD_TIMEOUT_S = 3600
 ASK_TIMEOUT_S = 600
 MAX_PROBLEMS = 20
+SDL_NEEDS = ("SDL did not compile: CMake, a C compiler or, on Linux, system packages are missing. "
+             "The person installs them once; on Linux scripts/install-linux-packages.sh of the "
+             "engine does it with administrator rights: "
+             "https://github.com/acpdk/forjia-engine#try-it")
 
 
 @dataclass
@@ -134,5 +138,8 @@ def _cargo_errors(result: ProcResult) -> list[str]:
     if result.timed_out:
         return [f"cargo took longer than {BUILD_TIMEOUT_S} s"]
     lines = [line.strip() for line in result.stderr.splitlines()]
-    return [line for line in lines if line.startswith("error")] or \
+    errors = [line for line in lines if line.startswith("error")]
+    if any("build command for `sdl3" in line for line in errors):
+        errors.insert(0, SDL_NEEDS)
+    return errors or \
         [f"cargo ended with {result.returncode}"]

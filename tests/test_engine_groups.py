@@ -1,4 +1,4 @@
-"""Skills of engines other than three.js stay out of the agent's list until someone asks."""
+"""Skills of engines other than ForjIA Engine stay out of the agent's list until someone asks."""
 
 import json
 from pathlib import Path
@@ -16,8 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def source(isolated_home, tmp_path):
     (isolated_home / ".codex").mkdir()
     folder = tmp_path / "src-skills"
-    for name in ("level-design", "engine-threejs", "engine-optimization", "engine-godot",
-                 "godot-physics", "unity-physics"):
+    for name in ("level-design", "engine-forjia", "engine-optimization", "engine-godot",
+                 "godot-physics", "unity-physics", "threejs-physics"):
         write_skill(folder, name)
     return folder
 
@@ -26,7 +26,7 @@ def installed(home):
     return {p.name for p in (home / ".agents" / "skills").iterdir()}
 
 
-ALWAYS = {"level-design", "engine-threejs", "engine-optimization"}
+ALWAYS = {"level-design", "engine-forjia", "engine-optimization"}
 
 
 def install(forjia, source, *flags):
@@ -39,7 +39,7 @@ def install(forjia, source, *flags):
 def test_install_lists_other_engines_only_when_asked(isolated_home, source, forjia):
     envelope = install(forjia, source)
     assert installed(isolated_home) == ALWAYS
-    assert envelope["data"]["on_demand"] == 3 and "--engines" in envelope["summary"]
+    assert envelope["data"]["on_demand"] == 4 and "--engines" in envelope["summary"]
     block = (isolated_home / ".codex" / "AGENTS.md").read_text()
     assert f"{source.as_posix()}/<name>/SKILL.md" in block
     install(forjia, source, "--engines", "godot")
@@ -75,10 +75,10 @@ def test_skills_list_counts_other_engines_until_game_yaml_names_one(source, forj
         _, envelope = forjia("skills", "list", "--dir", source, *flags)
         return {s["name"] for s in envelope["data"]["skills"]}, envelope["data"]["on_demand"]
 
-    assert names() == (ALWAYS, {"godot": 2, "unity": 1})
+    assert names() == (ALWAYS, {"godot": 2, "threejs": 1, "unity": 1})
     assert names("--engines", "unity")[0] == ALWAYS | {"unity-physics"}
     (game / "game.yaml").write_text("engine:\n  name: godot\n", encoding="utf-8")
-    assert names() == (ALWAYS | {"engine-godot", "godot-physics"}, {"unity": 1})
+    assert names() == (ALWAYS | {"engine-godot", "godot-physics"}, {"threejs": 1, "unity": 1})
 
 
 def test_a_hidden_skill_can_still_be_found_and_read(source, forjia):

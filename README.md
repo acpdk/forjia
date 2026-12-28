@@ -68,8 +68,8 @@ steps in https://raw.githubusercontent.com/acpdk/forjia/main/docs/AGENT-INSTALL.
    read its JSON "summary" and "next", fix the cause and retry once.
 4. Check what this computer can make: run `forjia env detect` and tell me the OS, CPU, RAM, GPU,
    which engines and content tools (Bun, Blender, ffmpeg...) are already here, and whether
-   three.js, which ForjIA uses for quick prototypes, and an engine for a finished game (Godot,
-   Unity or Unreal) are ready to run.
+   ForjIA Engine, which ForjIA uses unless I ask for another engine, is ready to run (it needs
+   Rust, CMake and a C compiler).
 5. Finish with a short report: what you installed, what doctor says, and only the steps that need
    me (restart this agent so it loads the skills and the forjia MCP server; an Epic Games account
    for Unreal or a Unity Hub sign-in only if I want those engines; an optional FREESOUND_API_KEY
@@ -148,24 +148,23 @@ Next: [how to write your first message](docs/PROMPTS.md) and
 
 ## Engines and tools
 
-**three.js is the fastest way to try out an idea**: ForjIA builds a prototype that opens in your browser,
-with no editor or account. For the finished game it uses **ForjIA Engine** by default, and you can ask
-for any other.
+**ForjIA Engine is the default for everything**, from a quick prototype to the finished game. It is
+[our own engine](https://github.com/acpdk/forjia-engine), made for agents, and it needs no account. Ask for any
+other and you get it.
 
 | Engine | Good for | Account | Tested so far |
 |---|---|---|---|
-| three.js | Prototypes: the fastest option | No | Run and capture tested by hand, not yet in CI |
-| ForjIA Engine | The default: 2D and 3D games for computers, up to a small team's | No | Early: by hand on Linux; its bot plays the games, but no whole game has been made with it |
+| ForjIA Engine | The default: 2D and 3D games for computers | No | Early: by hand on Linux; its bot plays the games, but no whole game has been made with it |
 | Godot 4 | 2D, and 3D up to a mid-size team's game, on almost any platform | No | With the real engine, in CI on every change |
+| three.js | Games and prototypes that open in a browser | No | Run and capture tested by hand, not yet in CI |
 | Unity 6 | You or your team already use it | Yes | In real use by the maintainer, on a par with Godot; not in CI |
 | Unreal Engine 5 | Very large or realistic 3D | Yes | In real use by the maintainer, on a par with Godot; not in CI |
 | O3DE | You ask for it | No | Experimental |
 | CRYENGINE | You ask for it, on Windows | Needs its Launcher | Experimental, mostly manual steps |
 
-[ForjIA Engine](https://github.com/acpdk/forjia-engine) is our own engine, made for agents. It is new, and it
-cannot yet make web, phone or console games, save progress or play online. When your game needs something it
-lacks, ForjIA tells you before starting and suggests another: **Godot** for most games, **Unreal Engine** for
-very large or realistic 3D.
+ForjIA Engine is new. When it lacks something your game needs, such as saved progress, ForjIA tells you and
+programs it in the game. It cannot make web, phone or console games yet: if you want one, ForjIA says so and
+you choose between that platform, with another engine, and ForjIA Engine on computers.
 
 | For | Tools |
 |---|---|
