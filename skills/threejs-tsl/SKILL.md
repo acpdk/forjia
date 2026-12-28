@@ -6,7 +6,7 @@ description: >
   buffers, post-processing with RenderPipeline, the automatic WebGL 2 fallback, and porting
   ShaderMaterial GLSL to nodes. A script scans the project for GLSL materials under
   WebGPURenderer and for old import paths. Includes a ready
-  realistic frame (GI, reflections, volumetric fog, TRAA). Use for "TSL", "photorealistic
+  realistic frame (GI, reflections, volumetric fog, temporal AA). Use for "TSL", "photorealistic
   three.js", "port my ShaderMaterial". Not for scene setup (use threejs-scene-setup) or standard
   materials and lights (use threejs-materials-lighting).
 ---
@@ -135,6 +135,8 @@ contract in `game-orchestrator`).
   runs on three.js 0.187.0.
 - `assets/realistic-pipeline.js`: `createRealisticPipeline()`, the whole frame of a realistic
   game with three quality presets; copy it into the game. Runs on three.js 0.187.0.
+- `assets/steady-antialiasing.js`: the temporal anti-aliasing of that frame, in place of `traa()`;
+  copy it next to it.
 - `assets/realistic-characters.js`: `dressCharacter()` and `Life` for the people of
   `model-sourcing`'s `human_model.py`; copy it into the game. Runs on three.js 0.187.0.
 - `scripts/tsl_check.py`: run on the source folder after shader changes and before a release.

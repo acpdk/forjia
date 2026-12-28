@@ -30,7 +30,7 @@ the technique, never the ambition.
 | Contact and crevice darkening | Lumen and SSAO | HDRP: contact shadows, SSAO; URP: SSAO | Forward+: SSAO, SSIL; else AO baked in the ORM map | occlusion output of `ssgi`; `GTAONode` when that costs too much | SSAO component |
 | Sun shadows over a large level | Virtual Shadow Maps | shadow cascades | 4-split PSSM on DirectionalLight3D | `CSMShadowNode` addon | Directional Light cascades |
 | Light with volume | Volumetric Fog on Exponential Height Fog | HDRP: volumetric fog and clouds; URP: a full-screen raymarch pass written for the game | Forward+: volumetric fog and FogVolume; else fog planes and shaft meshes | `VolumeNodeMaterial` lit by the shadowed lights | Deferred Fog; shaft meshes |
-| Clean edges, no shimmer | TSR | TAA, STP | TAA, FSR2; MSAA on every renderer | `traa` node; MSAA without post | TAA, contrast adaptive sharpening |
+| Clean edges, no shimmer | TSR | TAA, STP | TAA, FSR2; MSAA on every renderer | `steadyAntialiasing()` of `threejs-tsl`; MSAA without post | TAA, contrast adaptive sharpening |
 | Dense geometry | Nanite | LOD groups, GPU Resident Drawer | mesh LOD made on import, visibility ranges, occlusion culling | `InstancedMesh`, `BatchedMesh`, `LOD`, meshopt compression | LODs from the scene pipeline |
 | A captured real place | scans as Nanite meshes | scans with LODs | scans with LODs | scans, or Gaussian splats mixed with meshes (Spark, MIT, needs `WebGLRenderer`) | scans with LODs |
 | Reference stills, trailers, key art | Path Tracer | HDRP path tracing | Movie Maker mode with every quality setting at its highest | `three-gpu-pathtracer` (MIT, needs WebGPU): hours without a GPU, never the running game | the highest quality settings |
@@ -76,7 +76,7 @@ no equivalent, so I did it with W. The capture reaches N % of the target; what i
 ## Sources
 
 - three.js 0.187.0 source (`examples/jsm/tsl/display`, `examples/jsm/csm`), rendered in Chromium
-  for this table: `ssgi`, `ssr`, `traa`, `VolumeNodeMaterial`, `three-gpu-pathtracer` 0.0.31.
+  for this table: `ssgi`, `ssr`, `steadyAntialiasing()`, `VolumeNodeMaterial`, `three-gpu-pathtracer` 0.0.31.
 - Unity: render pipeline feature comparison, 6000.7
   (https://docs.unity.com/en-us/engine/6000.7/manual/render-pipelines/choose-a-render-pipeline/feature-comparison)
   and HDRP features

@@ -167,6 +167,12 @@ depth differently (`godot-shaders`).
 - Skip reflections; a flat sky-coloured fresnel band reads as water in a stylised scene.
 - Waves smaller and slower than in realistic water: one or two long swells, no chop.
 
+## Two steps near a patent
+
+Wave heights read from a table of profiles worked out before, and separate shadows for the surface and
+for the volume under it, are near patents in force (`patent-check`, `references/techniques.md`). The sum in the shader and a
+single shadow are the way here.
+
 ## Floating objects
 
 Evaluate the same sum on the CPU at the object's xz (iterate twice: the Gerstner offset moves
