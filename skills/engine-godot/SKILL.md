@@ -13,7 +13,7 @@ description: >
 
 Drive a Godot 4 project from the command line through `forjia engine <op>`, so every change is
 made the same way, checked headless and backed by a log, a capture or a test result. Godot is the
-default engine for jam and indie scope: free, small, text-based scenes, and a full CLI.
+first alternative to ForjIA Engine for jam and indie scope: free, small, text-based scenes, and a full CLI.
 
 ## When to use
 
