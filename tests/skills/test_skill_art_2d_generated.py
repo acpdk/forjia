@@ -180,6 +180,27 @@ def test_a_transparent_picture_and_the_colours_of_the_game(tmp_path):
             (0x1c, 0x14, 0x1e), (0xc4, 0x78, 0x3c), (0x28, 0x5a, 0xc8)}
 
 
+def test_a_whole_scene_is_refused_and_not_cut(tmp_path):
+    """The sky of a scene is one flat colour too: it must not go as background without a word."""
+    sprite, sky, soil = pixel_figure(), (120, 170, 230), (90, 60, 40)
+    scene = Image.new("RGB", (60, 40), sky)
+    scene.paste(soil, (0, 34, 60, 40))
+    scene.paste(sprite, (20, 8), sprite)
+    scene.resize((540, 360), Image.Resampling.NEAREST).save(tmp_path / "in.png")
+    out = tmp_path / "out.png"
+    code, said = run("read_pixels.py", tmp_path / "in.png", "--out", out)
+    assert code == 2 and "whole scene" in said["summary"] and not out.exists()
+    code, said = run("read_pixels.py", tmp_path / "in.png", "--out", out, "--key", "#78aae6")
+    assert code == 0 and "of the border is not #78aae6" in " ".join(said["warnings"])
+
+
+def test_a_figure_cut_by_the_edge_is_read_with_a_warning(tmp_path):
+    whole = painted(pixel_figure(), 9)
+    whole.crop((0, 0, whole.width, whole.height - 60)).save(tmp_path / "in.png")
+    code, said = run("read_pixels.py", tmp_path / "in.png", "--out", tmp_path / "out.png")
+    assert code == 0 and "touches the edge" in " ".join(said["warnings"])
+
+
 def test_a_smooth_picture_is_not_taken_for_pixel_art(tmp_path):
     figure = smooth_figure((150, 100, 60), (30, 20, 25)).resize((800, 800))
     on(MAGENTA, figure).save(tmp_path / "in.png")
