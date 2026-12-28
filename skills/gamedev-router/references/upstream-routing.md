@@ -72,6 +72,7 @@ part of the work comes up.
 | Skill | Pick it when |
 |-------|--------------|
 | `web-game-playtest` | Playwright smoke test of a browser game, exercise canvas input and replay, verify screenshots and errors. Works without a known engine. |
+| `web-multiplayer` | online play in a browser game: Colyseus, PartyKit or PartyServer, boardgame.io, Trystero, join by link, "works locally, fails online", reconnect after a reload |
 | `threejs-scene-setup` | plain three.js, import maps, "Failed to resolve module specifier three", black canvas, `setAnimationLoop`, `OrbitControls`, `WebGPURenderer`, DOM overlay; dep `three` |
 | `threejs-gltf-loading` | `GLTFLoader`, DRACO/Meshopt/KTX2 decoder 404, model invisible or tiny, `AnimationMixer`, cloned skeletons, `gltf-transform optimize`; `*.gltf`/`*.glb` |
 | `threejs-physics` | Rapier, collision, character controller, trigger zones, "falls through the floor", `three-mesh-bvh`, `recast-navigation`, enemy paths in three.js |
