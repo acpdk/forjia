@@ -6,7 +6,8 @@ today what they would otherwise find out late. Write in their language, in plain
 ## The order
 
 1. **The verdict, in the first sentence.** "This can be done", "this can be done if ...", "nobody can
-   know before trying it", "this cannot be done as you ask it". Not after three compliments.
+   know before trying it", "this cannot be done as you ask it". Nothing goes before it: no "great idea",
+   also when they ask you to agree that it is one.
 2. **The fact it rests on**, one: the count, the rule, the measure, the clash. Say where it comes from:
    looked up, measured here, or your estimate.
 3. **What keeps their goal.** Name the goal in their words, then the version that reaches it and what

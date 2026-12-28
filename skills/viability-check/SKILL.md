@@ -55,7 +55,9 @@ bot run stands in for the person. The kickoff of those runs does ask this card.
 2. **Pick what carries weight.** An ask needs a verdict when it adds an online service, multiplies
    content, depends on people or money outside this conversation, pushes the weakest machine, changes
    the core loop, or clashes with another ask. An ordinary ask gets no verdict, no caveat and no
-   card: do it.
+   card: do it. **Look at the sum too**: when they keep adding, put the new part beside everything added
+   since the core loop was agreed. If the sum no longer fits the loop, the session length or the people
+   who build it, the verdict is about the sum, even when this part alone is small.
 3. **Judge it with the four questions**, in this order, and stop at the first that fails:
    1. **Can it exist?** On those devices, under the rules of the platform and the store, with today's
       technology. Look it up or try it now; from memory it is a guess, and you say so.
@@ -122,6 +124,8 @@ right.
 
 - **"Great idea!" to everything** → the person learns nothing and finds the limit after weeks → say
   what works only when you can name why, and give the verdict in the same reply.
+- **Each addition was fine and the game is not** → ten small yeses, no centre and no end → judge the
+  sum (step 2), and ask which parts the game needs to be the one they told you about.
 - **A list of risks after every request** → they stop reading, and the one that matters is lost →
   ordinary asks get done; one limit, the one that decides.
 - **Yes in the chat, something smaller in the game** → the worst outcome: they find out by playing →
