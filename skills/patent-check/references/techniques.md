@@ -33,6 +33,11 @@ that the technique is free of every patent. This page is not legal advice.
 | Ambient occlusion from the screen | US 8,878,849, NVIDIA, 2032; US 8,698,805, Disney, 2032 | NVIDIA: a term from the horizon height and a second term from the normal, combined. Disney: a sphere round the point, distances from the depths to its edge, weighted and added up | the engine's; occlusion baked in Blender; one term with no second one | writing a horizon-split or a volume-in-a-sphere version by hand |
 | Shadows on and in water (`water-shaders`) | US 10,290,142, Wargaming.net, 2037 | from a shadow map, one shadow for the surface and another through several depths of the water, each changing its own effects | the engine's shadow on the surface alone, with depth colour from thickness | two separate shadows, surface and volume, in a hand-written shader |
 | Detailed waves simulated on a grid (`water-shaders`, `compute-shaders`) | US 11,010,509, NVIDIA, 2039; US 8,204,725, NVIDIA, 2030 | wave profiles worked out before and kept in a buffer or a one-dimensional texture, from which the heights come; or a shallow-water grid that finds waves about to break and builds a sheet between two wave lines | a sum of Gerstner waves worked out in the shader; foam where crests pinch | wave profiles in a table; a sheet of water built for each breaking wave |
+| Upscaling with a neural network | US 12,033,301, NVIDIA, 2042; US 11,544,815, AMD, 2039 | NVIDIA: a network makes the larger image from enlarged frames blended with the ones it made before. AMD: a linear and a non-linear network whose results are woven together | the upscaler of the engine or of the maker of the card, under its licence; a fixed filter with no network | training or writing a network for it |
+| Compressing textures with your own code (`textures-to-engine`) | US 9,524,535, 2032, and US 9,582,845, 2033, Arm; US 10,075,716, Samsung, 2037; US 10,930,020, Electronic Arts, 2038; US 12,008,732, Sony, 2042 | Arm: numbers in a base above two read from the block; or a partition pattern worked out by a function, tried and chosen. Samsung: ASTC weights next to each other refined at once. Electronic Arts: a network that picks how to compress each block. Sony: a network that enlarges a texture while compressed | the engine's importer, or Arm's own `astcenc`, whose Apache-2.0 licence carries the patents its contributors needed; the card reads the block | an ASTC encoder or decoder written for the game; networks that pick the blocks |
+| Repeated parts packed in one file | US 8,625,911, InterDigital, 2030 | a decoder for shapes stored once, with groups of scales or turns and the difference of each copy | instances with their own full transform; Draco or meshoptimizer | a format that groups the turns and scales of the copies |
+| Very dense meshes drawn by compute shaders | US 11,004,255, Microsoft, 2039 | a tree of triangles loaded once and drawn for each eye of a headset | drawing for one screen; the engine's (Nanite) | the same for virtual reality, by hand |
+| Far versions of a mesh (`lod-hlod`) | US 12,008,716, Electronic Arts, 2042 | simple shapes fitted to each part, and for each part the choice between that shape and a simplified mesh | the engine's far versions; parts merged and simplified; impostors | a tool that fits boxes and cylinders and chooses part by part |
 | Simplified meshes made on the graphics card | US 8,760,450, AMD, 2031 | three passes with a probabilistic octree | meshes simplified before the game ships, with Blender or meshoptimizer | that octree in the running game |
 | Drift that holds by itself (`vehicle-physics`) | US 11,344,810, Tencent, 2039 | a control on the screen starts the drift, and after it is released the ground friction is changed to keep drifting while the angle between nose and travel is over a threshold | a drift that comes from the tyre curve; one that lasts while the button is held; help through the steering | friction switched by that angle once the player lets go of a touch button |
 | Seeing the character behind things (`camera-systems`) | US 8,602,888, Nintendo, 2030 (claims 1 and 11) | a mask centred on the character makes what covers it transparent, with a gradual edge | the camera comes closer; the whole object fades; an outline drawn through the wall | a soft round hole that follows the character |
@@ -55,6 +60,12 @@ them, but it moves no risk by itself: their licence says what it gives.
 - Listed as at the end of their life: ghosts that change speed to a target time, US 6,488,505 (Midway,
   2020); a steering wheel drawn on a touch screen, US 8,202,163 (Nintendo, August 2026), whose later
   relatives were not read.
+- Listed as expired for unpaid fees too: high dynamic range textures over DXT1, US 8,165,393 and
+  US 8,498,476 (Microsoft); upscaling from features of several frames, US 11,367,165 (Facebook, claims
+  not read).
+- KTX2 with Basis Universal: Khronos says that its text grants no patent licence, and that only those who
+  pass its adopters programme get the one of its members. The code of Basis Universal, Draco and
+  Arm's `astcenc` is Apache-2.0; meshoptimizer is MIT.
 - S3TC, the base of BC1 to BC3 texture compression: its last patent ended in March 2018 (Wikipedia).
 - Simplex noise: US 6,867,776 is listed as expired since January 2022.
 - iMUSE, music that changes with the game: US 5,315,057 was granted in 1994, so its term is over.
@@ -71,6 +82,5 @@ them, but it moves no risk by itself: their licence says what it gives.
 Searched without finding a near one in a few searches, which proves little: rollback and lag
 compensation, flow fields, destruction, ragdolls, wave function collapse, lip sync, impostors,
 screen-space reflections, volumetric fog, ray-cast suspension and tyre curves, behaviour trees, utility
-scores and planners. Not searched: upscaling, BC7, ASTC, ETC2 and Basis Universal, mesh compression,
-clusters of triangles like Nanite's, and all the rest. Prefer the engine's version, and search before
-writing one by hand.
+scores and planners, BC7 and BC6H, ETC2, Draco's method and clusters of triangles like Nanite's for one
+screen. Not searched: all the rest. Prefer the engine's version, and search before writing one by hand.
