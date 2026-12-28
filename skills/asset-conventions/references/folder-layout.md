@@ -25,6 +25,7 @@ my-game/
 | Unreal | `Content/<GameName>/` | `Content/YourGame/Props/Lantern/SM_Lantern_01` |
 | O3DE | project `Assets/` | `Assets/Props/Lantern/SM_Lantern_01.fbx` |
 | three.js | `src/` | `src/props/crate/SM_Crate_01.glb`, `src/audio/sfx/SFX_Crate_Open_01.ogg` |
+| ForjIA Engine | `scenes/`; sounds in `sounds/` | `scenes/props/lantern/sm_lantern_01.glb`, `sounds/sfx/sfx_lantern_ignite_01.flac` |
 
 Third-party packs keep their own folder (`ThirdParty/<pack>/` or the store's default) with their
 licence file next to them, and are recorded in the asset list.

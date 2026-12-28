@@ -167,8 +167,8 @@ def fit_score(engine: str, answers: dict, reasons: list[str], weak_host: bool = 
         reasons.append("every engine-contract operation automated through the CLI")
     if engine == "forjia":
         score -= EARLY_PENALTY
-        reasons.append("early: made for agents, every operation automated, but no playing bot, so "
-                       "no one-shot run; choose only on request")
+        reasons.append("early: made for agents, every operation and the playing bot "
+                       "automated; choose only on request")
     if engine == "cryengine" and answers.get("prefer") != "cryengine":
         score -= 2
         reasons.append("mostly manual operations in forjia; choose only on request")

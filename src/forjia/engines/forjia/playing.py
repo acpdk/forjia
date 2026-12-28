@@ -9,11 +9,11 @@ from forjia.engines.forjia.files import existing_scene, path_inside, write_json
 from forjia.engines.forjia.game import (
     BUILD_TIMEOUT_S,
     ask,
+    built_game,
     cargo,
-    compile_game,
     write_project_log,
 )
-from forjia.envelope import BadInput, Envelope, ForjiaError, checked, failed, ok
+from forjia.envelope import BadInput, Envelope, checked, failed, ok
 from forjia.proc import run
 
 DEFAULT_SECONDS = 5
@@ -115,12 +115,7 @@ class Playing:
     # ------------------------------------------------------------------ helpers
 
     def _program(self, project: Path, release: bool = False) -> Path:
-        compiled = compile_game(project, release=release)
-        if compiled.problems or not compiled.program:
-            raise ForjiaError("The rules of the game do not compile.",
-                              {"problems": compiled.problems, "log": compiled.log},
-                              next="Correct the first problem and run the operation again.")
-        return compiled.program
+        return built_game(project, release)
 
     def _ready(self, p: dict, compiled: bool = True) -> tuple[Path, str, Path | None]:
         project = self._game()

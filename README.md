@@ -159,7 +159,7 @@ computer, and you choose.
 | Unity 6 | You or your team already use it | Yes | In real use by the maintainer, on a par with Godot; not in CI |
 | Unreal Engine 5 | Very large or realistic 3D | Yes | In real use by the maintainer, on a par with Godot; not in CI |
 | O3DE | You ask for it | No | Experimental |
-| ForjIA Engine | You ask for it; made for agents, no web build yet | No | Experimental: by hand on Linux; ForjIA cannot play its games by itself yet |
+| ForjIA Engine | You ask for it; made for agents, no web build yet | No | Experimental: by hand on Linux; its bot plays the games, but no whole game has been made with it |
 | CRYENGINE | You ask for it, on Windows | Needs its Launcher | Experimental, mostly manual steps |
 
 If you have no preference, ForjIA suggests **Godot** for most games, because it is free, light and needs

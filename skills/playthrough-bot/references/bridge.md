@@ -1,6 +1,6 @@
 # The bridge
 
-Contents: hooks per engine, touch, the protocol, recording, limits.
+Contents: hooks per engine, ForjIA Engine, touch, the protocol, recording, limits.
 
 The bot (one brain, in `forjia`) talks to a small bridge inside the running game over a local
 TCP connection. The bridge only presses input and reads three hook functions; the game decides
@@ -53,6 +53,27 @@ Events the game logs for the completion check (`game-completion`):
 | `piece` | `id` | a genre piece of the contract happens in play |
 | `shown` | `id` | tech demo and prototype: an item of `shows` worked |
 
+## ForjIA Engine
+
+Nothing to install or write: the program of every game has the bridge, and the hooks are what the game
+already says.
+
+| The bot reads | From |
+|---|---|
+| `player.position`, `player.<name>` | The entity called `player`, and its `values` |
+| `game.state`, `level.complete`, `player.dead` | How the game ended: `playing`, `won` or `lost` |
+| Any other key, such as `dialogue.open` or `ui.screen` | The fields of `State` in `src/lib.rs`, by name: a field `open` inside a field `dialogue`. They win over the rows above |
+| Targets | Every entity with a tag, as `tag:id`: `npc:guide`, `exit:door`. An `explore` route walks to all of them, so leave a pit without a tag |
+| Events | What the rules emit with `world.emit` |
+| Sound | The mix of `sounds.json`, measured without speakers |
+
+- Controls are the names of `bindings.json`. An axis is two controls: `+steer` and `-steer`.
+- An item that the rules remove when the player touches it counts as reached.
+- `--record` saves `replay.json`, an input log of what the bot pressed. Copied to `inputs/`, it proves the
+  same ending with `forjia engine run --inputs` or a test, without the bot.
+- A route's `start` is a scene: `scenes/main.json`. A game does not change scene while it runs, so the
+  `game` route plays a scene that holds the title and the ending.
+
 ## Touch
 
 Browser games only. A route's `touch:<target id>` control puts a finger (the mouse on a `pc`
@@ -85,7 +106,7 @@ With none of them the step fails: Back would leave the game.
 `forjia play run` listens on 127.0.0.1 with a random port and a one-time token, and starts the
 game with the address (Godot: `-s bot_bridge.gd -- SCENE HOST:PORT:TOKEN`; Unity:
 `-forjiaBot HOST:PORT:TOKEN -forjiaStart SCENE`; Unreal: `MAP -ForjiaBot=HOST:PORT:TOKEN`; web:
-the bridge script opens the page). The bridge says hello with the token and the input actions it
+the bridge script opens the page; ForjIA Engine: `GAME bot SCENE --address HOST:PORT:TOKEN`). The bridge says hello with the token and the input actions it
 knows; then each tick forjia sends the controls to hold and how many frames to advance, and the
 bridge answers with the state, targets, new events and any capture. The game is paused between
 ticks, so game time does not depend on the machine and a run replays the same way. A connection

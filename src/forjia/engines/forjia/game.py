@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from forjia.env.tools import require
-from forjia.envelope import EXIT_TOOL_MISSING, ToolMissing
+from forjia.envelope import EXIT_TOOL_MISSING, ForjiaError, ToolMissing
 from forjia.proc import ProcResult, run
 
 # The first build compiles SDL, wgpu and the physics; a final build optimizes everything together.
@@ -84,6 +84,16 @@ def compile_game(project: Path, command: str = "build", release: bool = False) -
     output = "".join(texts) + result.stderr
     log = write_project_log(project, command, problems, output)
     return Compiled(problems[:MAX_PROBLEMS], warnings[:MAX_PROBLEMS], log, program)
+
+
+def built_game(project: Path, release: bool = False) -> Path:
+    """The program of the game with its last changes."""
+    compiled = compile_game(project, release=release)
+    if compiled.problems or not compiled.program:
+        raise ForjiaError("The rules of the game do not compile.",
+                          {"problems": compiled.problems, "log": compiled.log},
+                          next="Correct the first problem and run the operation again.")
+    return compiled.program
 
 
 def ask(project: Path, program: Path, arguments: list[str], label: str | None = None) -> Answer:

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import math
 import os
 import shutil
 import socket
@@ -125,6 +126,27 @@ def test_a_route_leaves_the_title_before_the_bot_learns_to_walk(tmp_path):
     assert result["outcome"] == "win", result
     kinds = [e["event"] for e in events(result)]
     assert kinds.count("calibrated") == 1 and kinds.index("step") < kinds.index("calibrated")
+
+
+class TakenCoin(FakeGame):
+    """A coin that the player takes from `taken_at` away, before the bot thinks it arrived."""
+
+    def __init__(self, address: str, taken_at: float, **game):
+        super().__init__(address, **game)
+        self.taken_at, self.coin = taken_at, True
+
+    def targets(self) -> dict:
+        self.coin = self.coin and math.dist((self.x, self.y), (100, 100)) > self.taken_at
+        return {"item:coin": [100, 100]} if self.coin else {}
+
+
+@pytest.mark.parametrize("taken_at", [18, 60])
+def test_what_goes_away_when_the_player_touches_it_was_reached(tmp_path, taken_at):
+    route = {**ROUTE, "steps": [{"go": "item:coin"}, {"capture": "after"}]}
+    result = play(tmp_path, route, TakenCoin, taken_at=taken_at)
+    was_reached = taken_at < 24  # two reaches of the route
+    assert any("after" in Path(c).name for c in result["captures"]) is was_reached, result
+    assert ("not in forjia_targets()" in result["reason"]) is not was_reached
 
 
 def test_rotated_controls_are_learned_by_calibration(tmp_path):

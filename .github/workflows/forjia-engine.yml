@@ -1,0 +1,60 @@
+# ForjIA with the real ForjIA Engine on each system: a new game is made, compiled, played by the bot,
+# photographed and packed. ci-full runs the same operations with a pretended engine, in seconds.
+name: forjia-engine
+
+on:
+  pull_request:
+    paths:
+      - "src/forjia/engines/forjia/**"
+      - "src/forjia/play/session.py"
+      - "tests/test_forjia_engine.py"
+      - "tests/fixtures/forjia_engine/**"
+      - ".github/workflows/forjia-engine.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forjia-engine-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  play:
+    name: real engine (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # The Intel macOS runner, because the arm64 ones are often not acquired (docs/debt.md, D12).
+        os: [ubuntu-latest, windows-latest, macos-26-intel]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Install from the lockfile
+        run: uv sync --all-extras --frozen
+      - name: The commit of the engine that ForjIA gives to new games
+        id: engine
+        shell: bash
+        run: |
+          commit=$(uv run python -c "from forjia.engines.forjia.project import ENGINE_COMMIT; print(ENGINE_COMMIT)")
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: runner.os == 'Linux'
+        with:
+          repository: acpdk/forjia-engine
+          ref: ${{ steps.engine.outputs.commit }}
+          path: .engine
+          persist-credentials: false
+      - name: What the engine needs on Linux
+        if: runner.os == 'Linux'
+        run: sudo sh .engine/scripts/install-linux-packages.sh
+      - name: Make, play and pack a game
+        env:
+          FORJIA_TEST_ENGINE: ${{ steps.engine.outputs.commit }}
+        run: uv run pytest -q -rA -k real_engine tests/test_forjia_engine.py

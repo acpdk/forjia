@@ -95,5 +95,5 @@ From `docs/ENGINE-CONTRACT.md`: Godot and three.js have a CLI for every operatio
 Unreal use the CLI plus their official MCP servers; both work on a par with Godot in the maintainer's
 own use. O3DE has CLI for most operations and is experimental; CryEngine is experimental and mostly
 manual steps. ForjIA Engine has a CLI for every operation and is made for agents, but it is early: no
-playing bot, so no one-shot run. Give it only to a person who names it. Prefer engines where more of the contract is automated when the person has
+whole game has been made with it, and its builds are for computers. Give it only to a person who names it. Prefer engines where more of the contract is automated when the person has
 no preference, because the agent can then check its own work.
