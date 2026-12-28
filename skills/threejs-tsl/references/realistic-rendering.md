@@ -1,6 +1,6 @@
 # Realistic rendering in three.js
 
-Contents: three levels · what the scene must bring · wiring · tuning · cost · path-traced stills ·
+Contents: three levels · what the scene must bring · wiring · tuning · cost · anti-aliasing · path-traced stills ·
 large levels, splats · captures without a GPU · traps found.
 
 Verified on 2026-12-22 with three.js 0.187.0 in headless Chromium, on a wet night alley of 1.2
@@ -30,7 +30,7 @@ The pipeline adds light transport, not detail. The same alley looked real only a
 ## Wiring
 
 1. `new THREE.WebGPURenderer({ antialias: false })`, shadows on, `await renderer.init()`.
-2. Copy `assets/realistic-pipeline.js` into the game and pass every shadowed light in `lights`.
+2. Copy `assets/realistic-pipeline.js` and `assets/steady-antialiasing.js` into the game and pass every shadowed light in `lights`.
 3. Fit `fog.min` and `fog.max` to the space; the march is spread over that box.
 4. Call `frame.render()` in the loop. After changing camera or quality call `frame.dispose()` and
    build it again; a resize is followed by the passes.
@@ -69,6 +69,16 @@ desktop is drawn by the same card, so every realistic game does this:
 - Refuses to start on a software renderer (`SwiftShader`, `llvmpipe` in the WebGL renderer name)
   unless a test asks for it: the processor would draw every pixel.
 - Is measured as `gpu-profiling` says under "On a person's computer".
+
+## Anti-aliasing
+
+`steadyAntialiasing()` takes the place of three.js's `traa()`: it limits the colour of the past to the
+lowest and highest colour around the pixel, not to their average and standard deviation, a step that a
+patent in force describes (`patent-check`, `references/techniques.md`). Do not put `traa()`, `taau()` or
+`temporalReproject()` back without reading that page: in r187 the three use that step. In a test
+scene of thin posts and a moving ball at 480x270 (WebGL 2 on a software renderer, 2026-12-28) it
+flickered less than `traa()` and left almost no coloured trail; pixels just uncovered stay jagged for a
+few frames. WebGPU was not run.
 
 ## Path-traced stills
 

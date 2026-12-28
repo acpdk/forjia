@@ -3,7 +3,7 @@
 // scene's shadowed lights, temporal anti-aliasing, bloom and one grade.
 // Sample for the fictional game Lantern Keeper.
 //
-//   const renderer = new THREE.WebGPURenderer({ antialias: false }); // TRAA does it
+//   const renderer = new THREE.WebGPURenderer({ antialias: false }); // steadyAntialiasing() does it
 //   renderer.shadowMap.enabled = true;
 //   await renderer.init();
 //   const frame = createRealisticPipeline(renderer, scene, camera, {
@@ -23,8 +23,8 @@ import { denoise } from 'three/addons/tsl/display/DenoiseNode.js';
 import { gaussianBlur } from 'three/addons/tsl/display/GaussianBlurNode.js';
 import { ssgi } from 'three/addons/tsl/display/SSGINode.js';
 import { ssr } from 'three/addons/tsl/display/SSRNode.js';
-import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import { bayer16 } from 'three/addons/tsl/math/Bayer.js';
+import { steadyAntialiasing } from './steady-antialiasing.js';
 
 // Starting points (common practice). A weaker device lowers samples and resolution first; it
 // drops an effect last, because the effects carry the look. `effects` is the share of the screen's
@@ -136,7 +136,7 @@ export function createRealisticPipeline(renderer, scene, camera, {
   // Sky and distant haze: references/open-sky.md. Before the anti-aliasing, which cleans its noise.
   if (air) lit = air(vec4(lit, 1), depth);
 
-  const stable = traa(vec4(lit, 1), depth, scenePass.getTextureNode('velocity'), camera);
+  const stable = steadyAntialiasing(vec4(lit, 1), depth, scenePass.getTextureNode('velocity'), camera);
   // Depth of field and motion blur: lensEffects() of cinematography's threejs-cine-camera.js.
   const filmed = lens ? lens(stable, {
     viewZ: scenePass.getViewZNode(), velocity: scenePass.getTextureNode('velocity'),
@@ -156,7 +156,7 @@ export function createRealisticPipeline(renderer, scene, camera, {
   return {
     uniforms,
     render() {
-      frame.value = (frame.value + 1) % 1024; // moves the fog's sampling pattern for TRAA
+      frame.value = (frame.value + 1) % 1024; // moves the fog's sampling pattern for the anti-aliasing
       pipeline.render();
     },
     dispose() {

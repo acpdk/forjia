@@ -11,6 +11,9 @@ engines with llama.cpp; grammars; speech at runtime; licences to ship.
 4. Constrain the reply with a grammar, cap its tokens, and start a timer (3 s by default).
 5. On timeout, error, empty reply or filter miss, show the written fallback line.
 6. Unload the model when the player turns the feature off.
+7. Show the reply as it comes or the fallback line. A second step that rewrites it to push the player to a
+   goal, or a model that rewrites the story by how engaged the player is, are near patents in force
+   (`patent-check`, `references/techniques.md`).
 
 ## Godot: NobodyWho
 
