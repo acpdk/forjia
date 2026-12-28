@@ -288,6 +288,9 @@ In every case it can also help you with:
 - **Patents** (`patent-check`): while the game is designed it searches patents for its main mechanics,
   and looks for another way, or invents one, when a patent in force covers one. Before publishing it
   looks again. It lowers the risk; no search finds every patent and it is not legal advice.
+- **Rights** (`asset-production-plan`): every image, sound, model and font has its origin and licence
+  written down, and one without permission is replaced. Known characters, brands and songs are not
+  copied unless you have their owner's written permission.
 - **The last review** (`release-checklist`): tests, licences, languages and what is still missing.
 
 You manage the developer account, pay its fees and approve the submission. Each store decides whether
@@ -306,6 +309,7 @@ picks them.
 | "It works but it is boring." | `fun-review`, `find-the-fun`, `design-lessons` |
 | "It feels generic, give it some soul." | `game-soul` |
 | "It feels like a copy of another game." | `signature-rule`, `game-soul` |
+| "Can I use this image, song or character?" | `asset-production-plan` |
 | "Is this possible? Be honest." | `viability-check` |
 | "Could this mechanic be patented?" | `patent-check` |
 | "Players get lost." | `level-design` |

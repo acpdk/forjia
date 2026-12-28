@@ -49,6 +49,7 @@ bot run stands in for the person.
 | Will the game be sold? | Yes, or maybe later (only assets that allow commercial use) / No, it stays free (non-commercial assets allowed) | *Always*, before step 4 |
 | May AI-generated assets ship in the game? | Only as placeholders, replaced before release (no extra terms or disclosure to track) / Yes, with tool, model and terms recorded and disclosed where a store requires it / No AI-generated assets at all | *Always*, before step 4 |
 | Where should assets come from? | Free CC0 libraries first, make the rest (cheapest, no conditions) / Make everything in the team (most unique, slowest) / Buy store packs (fast, costs money, not for public repositories) | Before step 2 |
+| Part of this belongs to someone else (a known character, a brand, a song, a real person). What do we do? | Make our own that does the same job in the game (recommended: free and yours) / Use it: you have the owner's written permission and give it to me / Leave it out | *Always*, when the design, a reference or an asset uses one, before it is made |
 | Accept assets that need a credit line? | Yes, CC-BY and similar with the author in the credits (more choice) / CC0 only (no credits, fewer assets to pick from) | Before step 4 |
 
 ## Workflow
@@ -64,7 +65,9 @@ bot run stands in for the person.
    Only `verify` and the craft review gates move an asset to `verified`.
 4. **External and AI assets.** Ask the sold, AI and credit cards first. Before any file enters the
    project, record `source`, `licence` (SPDX id where one exists), `author`, `url`, and for AI tools
-   `ai_tool`; save the licence text or receipt under `docs/licences/`. Rules in
+   `ai_tool`; save the licence text or receipt under `docs/licences/`. No licence that gives
+   permission: do not use it; find another source or make one. Remaking someone else's character,
+   logo or tune by hand or with AI needs their permission too. Rules in
    [provenance and licences](references/provenance.md).
 5. **Credits.** Keep `THIRD_PARTY_NOTICES.md` (template: [notices](assets/third-party-notices.md))
    with every attribution the licences require; the build ships it.
@@ -73,7 +76,8 @@ bot run stands in for the person.
    (drop `--commercial` only for a free game the person confirmed; in a one-shot run, only when
    the brief says the game is free).
 7. **Milestone review.** `forjia run asset-production-plan/check_asset_list.py docs/assets.csv --milestone CURRENT --files ENGINE_ASSET_DIR`:
-   every asset due by the milestone is `verified` and present, or cut on record.
+   every asset due by the milestone is `verified` and present, or cut on record. Add
+   `--every-file ENGINE_ASSET_DIR` so that no file of unknown origin stays in the game.
 8. **Report** counts by state and what blocks the milestone, in plain words.
 
 ## Defaults
@@ -84,6 +88,7 @@ bot run stands in for the person.
 | Ids | `A-001` sequential, never reused | common practice |
 | Preferred external licence | CC0-1.0 (no conditions) | Creative Commons |
 | Attribution licences | CC-BY-4.0, CC-BY-SA-4.0, OFL-1.1: author credited in the notices file | licence texts |
+| Refused always | No licence, "free", "royalty-free", "fair use" with no licence behind it, files taken out of another game | nobody gave permission |
 | Refused for a sold game | Any `-NC` (non-commercial) licence | Creative Commons licence texts |
 | Careful | `-ND` (no derivatives): no edits at all; `-SA`: derived assets share alike | Creative Commons licence texts |
 | Store assets | `store-licence`, with the store's EULA and the receipt saved | store terms |
@@ -107,6 +112,7 @@ A new list has only `brief` rows and no files: planning passes on the first chec
 |---|---|---|---|
 | List valid, licences complete | always | `forjia run asset-production-plan/check_asset_list.py docs/assets.csv --commercial` | exit 0 |
 | Credits complete | the first asset whose licence asks for its author | same with `--notices THIRD_PARTY_NOTICES.md` | exit 0 |
+| No file of unknown origin | the review of a milestone, and release | same with `--every-file ASSET_DIR` (in Unreal, the folder of the source files: the check does not read `.uasset`) | exit 0 |
 | Milestone targets met | the review of a milestone | same with `--milestone CURRENT --files ASSET_DIR` | exit 0 |
 | Verified assets really pass | the first `integrated` row | `forjia asset check ASSET_DIR --strict` | exit 0 |
 
@@ -114,6 +120,8 @@ A new list has only `brief` rows and no files: planning passes on the first chec
 
 - **"It was free on the internet"** → free to download is not free to ship → record the licence
   and URL before the file enters the project; no licence, no use.
+- **"I drew it myself, so it is ours"** → a copy of a known character, logo or melody is still
+  theirs → keep what it does in the game and design your own look, name and tune.
 - **CC-BY asset without credit** → licence breach → author in the notices file; the check enforces it.
 - **Non-commercial asset in a sold game** → cannot ship → replace before alpha.
 - **Store asset shared in a public repository** → most store EULAs forbid redistribution →
@@ -131,7 +139,7 @@ A new list has only `brief` rows and no files: planning passes on the first chec
 - [provenance and licences](references/provenance.md): licence rules, AI assets, proof to keep. Read at step 4.
 - [asset list template](assets/assets.csv), [notices template](assets/third-party-notices.md).
 - `scripts/check_asset_list.py`: validates the list. `--help`, `--json`, `--milestone`, `--files`,
-  `--notices`, `--commercial`; exit 0 valid, 1 problems, 2 bad input.
+  `--every-file`, `--notices`, `--commercial`; exit 0 valid, 1 problems, 2 bad input.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.
 
 ## Related skills
