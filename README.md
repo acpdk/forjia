@@ -149,21 +149,23 @@ Next: [how to write your first message](docs/PROMPTS.md) and
 ## Engines and tools
 
 **three.js is the fastest way to try out an idea**: ForjIA builds a prototype that opens in your browser,
-with no editor or account. For the finished game it recommends an engine based on your game and your
-computer, and you choose.
+with no editor or account. For the finished game it uses **ForjIA Engine** by default, and you can ask
+for any other.
 
 | Engine | Good for | Account | Tested so far |
 |---|---|---|---|
 | three.js | Prototypes: the fastest option | No | Run and capture tested by hand, not yet in CI |
-| Godot 4 | 2D, and 3D up to a mid-size team's game | No | With the real engine, in CI on every change |
+| ForjIA Engine | The default: 2D and 3D games for computers, up to a small team's | No | Early: by hand on Linux; its bot plays the games, but no whole game has been made with it |
+| Godot 4 | 2D, and 3D up to a mid-size team's game, on almost any platform | No | With the real engine, in CI on every change |
 | Unity 6 | You or your team already use it | Yes | In real use by the maintainer, on a par with Godot; not in CI |
 | Unreal Engine 5 | Very large or realistic 3D | Yes | In real use by the maintainer, on a par with Godot; not in CI |
 | O3DE | You ask for it | No | Experimental |
-| ForjIA Engine | You ask for it; made for agents, no web build yet | No | Experimental: by hand on Linux; its bot plays the games, but no whole game has been made with it |
 | CRYENGINE | You ask for it, on Windows | Needs its Launcher | Experimental, mostly manual steps |
 
-If you have no preference, ForjIA suggests **Godot** for most games, because it is free, light and needs
-no account, and **Unreal Engine** for very large or realistic 3D.
+[ForjIA Engine](https://github.com/acpdk/forjia-engine) is our own engine, made for agents. It is new, and it
+cannot yet make web, phone or console games, save progress or play online. When your game needs something it
+lacks, ForjIA tells you before starting and suggests another: **Godot** for most games, **Unreal Engine** for
+very large or realistic 3D.
 
 | For | Tools |
 |---|---|
@@ -239,9 +241,9 @@ and say "extend to the full game" if you like it.
 
 This is version 0.1. Godot is tested with the real engine on every change. Unity and Unreal work on a
 par with it in the maintainer's own use, but no automatic test covers them yet, and some of their steps
-are manual without the editor's MCP server. O3DE, CRYENGINE and
-ForjIA Engine are experimental. What is missing is in [docs/debt.md](docs/debt.md), and what comes next
-in [docs/roadmap.md](docs/roadmap.md).
+are manual without the editor's MCP server. O3DE and CRYENGINE are experimental, and
+ForjIA Engine, the default, is early. What is missing is in [docs/debt.md](docs/debt.md), and what comes next in
+[docs/roadmap.md](docs/roadmap.md).
 
 </details>
 

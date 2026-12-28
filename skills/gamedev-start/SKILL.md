@@ -5,9 +5,8 @@ description: >
   reads the opening prompt however short, infers what the words settle and asks every
   doubt left, in one kickoff round (mode, reach, a personal seed, the idea,
   2D or 3D, genre, style, size, device, content, what "done" means), recommends an engine
-  (three.js for prototypes), writes game.yaml and the brief, creates the project and hands
-  the run to game-orchestrator (one shot, or phased with key cards after each phase), or works
-  step by step. Use for
+  (three.js for prototypes, else ForjIA Engine), writes game.yaml and the brief, creates the
+  project and hands the run to game-orchestrator (one shot or phased), or works step by step. Use for
   "I want to make a game", "make me a game", "which engine". Not for an existing project (use
   gamedev-router) or a quick throwaway test (use prototype-fast).
 ---
@@ -137,9 +136,13 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    `forjia run gamedev-start/recommend_engine.py --env .forjia/env.json --dims 3d --scope indie --targets windows,linux --paid-ok yes --style low-poly --deliverable full-game`
    (fill in their answers, the brief's `deliverable` included; add `--prefer ENGINE` when they
    named one and `--knows ENGINE` when their words say they or their team already work in one).
+   Add `--needs` with what the idea needs from this list: `saves` (progress kept after the game closes), `pathfinding`, `ragdolls`, `streamed-world`,
+   `server-netcode`, `rollback`.
    `--style` takes the look card's family. three.js comes first only for a prototype: take it without
    a card and say on the start card that the finished game would move to an engine. For every other
-   delivery the engines with an editor come first. A style never counts against an engine: the look
+   delivery ForjIA Engine, the default, comes first. When `default_engine.missing` is not empty, another
+   engine is first: say on the engine card what ForjIA Engine lacks for this game and that the
+   recommended one has it, and never start a game in an engine that cannot finish it. A style never counts against an engine: the look
    asked for is the goal in all of them (`art-style-profiles`, engine-fidelity reference). It applies the criteria in
    [the engine matrix](assets/engine-matrix.md), reads the engines `env detect` found installed, and
    returns a ranked list with reasons and blockers. When the person named no
@@ -198,7 +201,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | Decision | Default | Why |
 |---|---|---|
 | Engine of a prototype | three.js (r187 in 2026-12) through `engine-threejs` | The project owner's rule. No editor or account, so it is playable soonest |
-| Engine of a finished game (full game, demo, tech demo) | The first of `recommend_engine.py`: Godot for 2D and for 3D up to aa; Unreal for aaa 3D, or realistic 3D from aa, on a computer that runs it; the engine the team already works in on a close call ([engine matrix](assets/engine-matrix.md)) | The project owner's rule: finished games use an engine. The skills of these engines are not listed: read them with `skill_read` or `forjia skills path NAME` |
+| Engine of a finished game (full game, demo, tech demo) | ForjIA Engine, unless the person asks for another. When it does not cover the game, the first of `recommend_engine.py`: Godot for 2D and for 3D up to aa; Unreal for aaa 3D, or realistic 3D from aa, on a computer that runs it; the engine the team already works in on a close call ([engine matrix](assets/engine-matrix.md)) | The project owner's rule: finished games use an engine. The skills of these engines are not listed: read them with `skill_read` or `forjia skills path NAME` |
 | Device and screen when the person says "you decide" | PC, landscape, 1920x1080; mobile only when the pitch names phones or touch | 1920x1080 is the most common primary display in the Steam Hardware Survey |
 | Unreal or CryEngine on a machine without dedicated GPU or under 16 GB RAM | Deprioritised, with the reason given | common practice |
 | CryEngine | Only when the person asks for it; Windows only | Editor runs on Windows only |
@@ -284,8 +287,8 @@ prompt](assets/reading-the-prompt.md).
 
 ## Explain to the user
 
-"I will build it with Godot: it is free, needs no account, and has the tools a finished game needs.
-I can open, play and fix the game myself while I make it. I wrote down your game's
+"I will build it with ForjIA Engine: it is free, needs no account, and is made for me to work with.
+It is new, so I check each step by playing, and I fix what fails. I wrote down your game's
 description and settings in a file called game.yaml so every later step follows the same plan.
 The empty project opens without errors; next we make the first playable piece."
 

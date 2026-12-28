@@ -9,6 +9,9 @@ from pathlib import Path
 SCRIPT = Path(__file__).resolve().parents[2] / "skills/gamedev-start/scripts/recommend_engine.py"
 
 
+LACKS = ("--needs", "saves")  # the default does not cover it: what orders the other engines shows
+
+
 def run(*args):
     result = subprocess.run([sys.executable, str(SCRIPT), *map(str, args), "--json"],
                             capture_output=True, text=True)
@@ -16,7 +19,7 @@ def run(*args):
 
 
 def test_small_3d_on_weak_linux_picks_godot():
-    code, report = run("--os", "linux", "--ram-gb", "8", "--gpu", "no", "--dims", "3d",
+    code, report = run(*LACKS, "--os", "linux", "--ram-gb", "8", "--gpu", "no", "--dims", "3d",
                        "--scope", "indie", "--targets", "windows,linux")
     assert code == 0
     assert report["recommended"] == "godot"
@@ -34,7 +37,7 @@ def test_aaa_3d_on_strong_windows_picks_unreal():
 def test_aa_and_indie_3d_on_strong_windows_pick_godot():
     for scope in ("indie", "aa"):
         code, report = run("--os", "windows", "--ram-gb", "64", "--gpu", "yes", "--dims", "3d",
-                           "--scope", scope, "--targets", "windows")
+                           "--scope", scope, "--targets", "windows", *LACKS)
         assert code == 0
         assert report["recommended"] == "godot", scope
 
@@ -60,6 +63,49 @@ def test_web_target_blocks_unreal_and_env_file(tmp_path):
 STRONG = ("--os", "windows", "--ram-gb", "64", "--gpu", "yes")
 
 
+def test_forjia_engine_is_the_default_for_a_finished_game():
+    for system in ("windows", "macos", "linux"):
+        for dims, scope, style in (("2d", "jam", "pixel-art"), ("3d", "indie", "realistic")):
+            for deliverable in ("full-game", "demo", "tech-demo"):
+                game = ("--os", system, "--dims", dims, "--scope", scope, "--style", style,
+                        "--targets", "windows,linux,macos,steamdeck", "--deliverable", deliverable)
+                for extra in ((), ("--knows", "unity", "--installed", "unity")):
+                    report = run(*game, *extra)[1]
+                    assert report["recommended"] == "forjia", (system, dims, deliverable, extra)
+                    assert report["default_engine"] == {"engine": "forjia", "missing": []}
+                assert report["ranking"][1]["engine"] == "unity"
+                assert run(*game, "--prefer", "godot")[1]["recommended"] == "godot"
+
+
+def test_what_the_default_lacks_is_said_and_another_engine_goes_first():
+    game = ("--dims", "3d", "--scope", "indie", "--targets")
+    cases = [((*game, target), target) for target in
+             ("web", "android", "ios", "switch", "playstation", "xbox")]
+    cases += [((*game, "windows", "--needs", need), word) for need, word in (
+        ("saves", "save"), ("pathfinding", "navigation"), ("ragdolls", "joints"),
+        ("streamed-world", "level"), ("server-netcode", "network"), ("rollback", "network"))]
+    cases += [(("--dims", "3d", "--scope", scope, "--targets", "windows"), scope)
+              for scope in ("aa", "aaa")]
+    for args, word in cases:
+        code, report = run(*STRONG, *args)
+        assert code == 0 and report["recommended"] not in ("forjia", "threejs"), args
+        assert word in " ".join(report["default_engine"]["missing"]), args
+    # a misspelt need is refused instead of ignored, and the person may still want the default
+    assert run(*STRONG, *game, "windows", "--needs", "save")[0] == 2
+    named = run(*STRONG, *game, "windows", *LACKS, "--prefer", "forjia")[1]
+    assert named["recommended"] == "forjia" and named["default_engine"]["missing"]
+    assert run(*STRONG, *game, "switch", "--prefer", "forjia")[1]["recommended"] != "forjia"
+
+
+def test_the_needs_the_default_lacks_are_technologies_of_the_plan():
+    known = json.loads((SCRIPT.parents[2] / "game-orchestrator/assets/technology.json")
+                       .read_text(encoding="utf-8"))["technologies"]
+    spec = importlib.util.spec_from_file_location("recommend_engine", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert set(module.DEFAULT_LACKS) - {"saves"} <= set(known)
+
+
 def test_threejs_is_recommended_only_for_a_prototype():
     for targets in ("web", "windows,linux,steamdeck", "web,android", "ios", ""):
         for dims, scope, style in (("3d", "jam", "low-poly"), ("2d", "indie", "pixel-art"),
@@ -71,7 +117,7 @@ def test_threejs_is_recommended_only_for_a_prototype():
             assert code == 0 and report["recommended"] == "threejs", (targets, dims, scope)
             for extra in ((), ("--deliverable", "demo"), ("--deliverable", "tech-demo")):
                 code, report = run(*game, *extra)
-                assert code == 0 and report["recommended"] in {"godot", "unity", "unreal"}
+                assert code == 0 and report["recommended"] in {"forjia", "godot", "unity", "unreal"}
                 fits = [r["engine"] for r in report["ranking"] if not r["blockers"]]
                 assert fits[-1] == "threejs", (targets, dims, scope, extra)
 
@@ -95,14 +141,14 @@ def test_a_console_target_blocks_threejs_even_for_a_prototype():
 def test_the_engine_the_team_knows_wins_a_close_call():
     def pick(dims, targets, knows, *more):
         return run(*STRONG, "--dims", dims, "--scope", "indie", "--targets", targets,
-                   "--knows", knows, *more)[1]["recommended"]
+                   "--knows", knows, *LACKS, *more)[1]["recommended"]
     assert pick("3d", "windows", "unity") == pick("2d", "android,ios", "unity") == "unity"
     assert pick("3d", "windows", "unreal") == "unreal"
     # never over a blocker, a much better fit, or the rule for finished games
     assert pick("3d", "web", "unreal") == pick("2d", "windows", "unreal") == "godot"
     assert pick("3d", "windows", "threejs") == "godot"
     weak = run("--os", "linux", "--ram-gb", "8", "--gpu", "no", "--dims", "3d", "--scope",
-               "indie", "--targets", "linux", "--knows", "unreal")[1]
+               "indie", "--targets", "linux", "--knows", "unreal", *LACKS)[1]
     assert weak["recommended"] == "godot"
 
 
@@ -152,7 +198,7 @@ def test_aaa_3d_on_weak_host_falls_back_to_godot():
 
 def test_realistic_style_at_indie_keeps_godot():
     code, report = run("--os", "windows", "--ram-gb", "64", "--gpu", "yes", "--dims", "3d",
-                       "--scope", "indie", "--targets", "windows", "--style", "realistic")
+                       "--scope", "indie", "--targets", "windows", "--style", "realistic", *LACKS)
     assert code == 0
     assert report["recommended"] == "godot"
 

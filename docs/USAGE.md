@@ -61,9 +61,10 @@ You can always name another one.
 | Your game | First choice | Why |
 |---|---|---|
 | A prototype, to see if an idea works | three.js | The fastest to a playable prototype: no editor or account, and it opens in a browser |
-| A finished game in 2D, or in 3D up to a mid-size team's | Godot | Free, light, no account, and the agent can run every operation from the command line |
+| A finished 2D or 3D game for computers, of jam or indie size | ForjIA Engine, the default | Free, no account, and made for agents. It is early |
+| A game that needs something ForjIA Engine lacks, such as web, phones, consoles, saved progress or online play | Godot | You are told what is missing before anything starts. Godot is free, light, no account, and the agent can run every operation from the command line |
 | A very large 3D game, or a realistic one from mid size up | Unreal | High-end light, geometry and world tools; it needs a dedicated graphics card and an Epic Games account |
-| You or your team already work in Unity or Unreal | Usually that engine | What you know is worth more than a small advantage of another engine |
+| You or your team already work in Unity or Unreal | ForjIA Engine, with yours as the other option on the card | When ForjIA Engine does not cover the game, yours usually goes first |
 | You name an engine, or the project already uses one | That engine, three.js included | Unless it cannot run on your system or ship to your target; then you get the reason and the best alternative |
 
 For a finished game you choose on the engine card, between the two that fit best or any other. To skip

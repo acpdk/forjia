@@ -182,13 +182,14 @@ def recommend(*args):
 
 
 def test_an_installed_engine_wins_a_close_call(tmp_path):
-    game = ("--dims", "3d", "--scope", "indie", "--targets", "windows")
+    # a game that ForjIA Engine, the default, does not cover
+    game = ("--dims", "3d", "--scope", "indie", "--targets", "windows", "--needs", "saves")
     assert recommend(*game)["recommended"] == "godot"
     out = recommend(*game, "--installed", "unity")
     best = out["ranking"][0]
     assert best["engine"] == "unity" and best["installed"]
     # never over a much better fit, a blocker or the engine they named
-    flat = ("--dims", "2d", "--scope", "indie", "--targets")
+    flat = ("--dims", "2d", "--scope", "indie", "--needs", "saves", "--targets")
     assert recommend(*flat, "windows", "--installed", "unreal")["recommended"] == "godot"
     assert recommend(*flat, "web", "--installed", "unreal")["recommended"] == "godot"
     assert recommend(*game, "--installed", "unity", "--prefer", "godot")["recommended"] == "godot"

@@ -583,9 +583,11 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_skills.py::test_sources_inside_a_forjia_skill_are_refused
 - Not tested: whether a game built from the shorter skills is as good as before (D59)
 
-## G51. three.js is recommended first only for a prototype, a finished game gets an engine with an editor unless the person names three.js, and no skill of another engine is listed to the agent until that engine is asked for or is in `game.yaml`
+## G51. three.js is recommended first only for a prototype, a finished game gets ForjIA Engine unless the person names another or it lacks something the game needs, and no skill of another engine is listed to the agent until that engine is asked for or is in `game.yaml`
 
 - Test: tests/skills/test_skill_gamedev_start.py::test_threejs_is_recommended_only_for_a_prototype
+- Test: tests/skills/test_skill_gamedev_start.py::test_forjia_engine_is_the_default_for_a_finished_game
+- Test: tests/skills/test_skill_gamedev_start.py::test_what_the_default_lacks_is_said_and_another_engine_goes_first
 - Test: tests/skills/test_skill_gamedev_start.py::test_a_named_engine_wins_for_any_deliverable
 - Test: tests/skills/test_skill_gamedev_start.py::test_a_console_target_blocks_threejs_even_for_a_prototype
 - Test: tests/skills/test_skill_gamedev_start.py::test_the_engine_the_team_knows_wins_a_close_call

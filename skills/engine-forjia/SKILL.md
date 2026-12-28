@@ -20,7 +20,7 @@ the same result each time, so a claim about the game is checked by playing it.
 ## When to use
 
 - `game.yaml` has `engine.name: forjia`, or a `Cargo.toml` depends on `forja-cli`.
-- The user names this engine for a new project.
+- A new finished game with no other engine asked for, or the user names this one.
 
 **Not this skill:** engine choice (`gamedev-start`), Blender exports (`blender-to-engine`), other
 Rust engines such as Bevy (`gamedev-router`, engine detection).
@@ -42,7 +42,7 @@ bot run stands in for the person.
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| This engine is new and cannot make web, iPhone or console games yet. Go on with it? | Use another engine for this game (recommended when one of those is a target) / go on, for computers only | *Always*, at step 1 when `game.targets` has web, ios or a console |
+| ForjIA Engine cannot do this part of your game yet: (what `default_engine.missing` of `gamedev-start` says). Use another engine? | Use another engine for this game (recommended) / go on without that part | At step 1, when `missing` is not empty and the kickoff did not already ask it |
 
 ## Workflow
 
