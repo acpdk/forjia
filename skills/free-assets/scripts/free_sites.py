@@ -37,31 +37,37 @@ def polyhaven_search(query: str, kind: str | None, limit: int, opener) -> list[d
         if all(w in text for w in words):
             hits.append({"id": asset_id, "name": info.get("name", asset_id),
                          "type": {0: "hdris", 1: "textures", 2: "models"}.get(info.get("type")),
-                         "licence": "CC0-1.0", "authors": sorted(info.get("authors", {}))})
+                         "licence": "CC0-1.0", "authors": sorted(info.get("authors", {})),
+                         "triangles": info.get("polycount"),
+                         "max_resolution": max(info.get("max_resolution") or [0]) or None})
     hits.sort(key=lambda h: -found[h["id"]].get("download_count", 0))
     return hits[:limit]
+
+
+def polyhaven_file(entry: dict, name: str | None = None) -> tuple:
+    return entry["url"], name or Path(entry["url"]).name, {"md5": entry.get("md5")}
 
 
 def polyhaven_files(asset_id: str, res: str, fmt: str, opener) -> tuple[dict, list[tuple]]:
     info = get_json(f"{POLYHAVEN}/info/{quote(asset_id)}", opener)
     files = get_json(f"{POLYHAVEN}/files/{quote(asset_id)}", opener)
-    wanted: list[tuple[str, str]] = []
+    wanted: list[tuple] = []
     if "hdri" in files:
         entry = files["hdri"].get(res, {}).get(fmt if fmt in ("hdr", "exr") else "hdr")
         if entry:
-            wanted.append((entry["url"], Path(entry["url"]).name))
+            wanted.append(polyhaven_file(entry))
     elif "gltf" in files and info.get("type") == 2:
         entry = files["gltf"].get(res, {}).get("gltf")
         if entry:
-            wanted.append((entry["url"], Path(entry["url"]).name))
-            wanted += [(dep["url"], rel) for rel, dep in entry.get("include", {}).items()]
+            wanted.append(polyhaven_file(entry))
+            wanted += [polyhaven_file(dep, rel) for rel, dep in entry.get("include", {}).items()]
     else:
         for map_name, by_res in files.items():
             if map_name in ("blend", "gltf", "mtlx"):
                 continue
             entry = by_res.get(res, {}).get(fmt)
             if entry:
-                wanted.append((entry["url"], Path(entry["url"]).name))
+                wanted.append(polyhaven_file(entry))
     meta = {"name": info.get("name", asset_id), "licence": "CC0-1.0",
             "author": ", ".join(sorted(info.get("authors", {}))) or "Poly Haven",
             "url": f"https://polyhaven.com/a/{asset_id}",

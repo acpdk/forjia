@@ -68,7 +68,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    1. **CC0 bank** (`cc0`): `forjia run free-assets/fetch_free_assets.py search
       polyhaven "<thing>" --type models`, then `get polyhaven <id> --res 1k --out art-source/free`
       (props, nature, furniture; glTF), `search registry "<thing>"` (CC0 GLB props and scenery)
-      and `search kaykit "<thing>"` (low-poly characters with clips, kits). Kenney and Quaternius
+      and `search kaykit "<thing>"` (low-poly characters with clips, kits). Quaternius
       packs (characters, animals, kits) by direct download (`free-assets`, sources reference). A CC0
       character with no clips gets CC0 clips (`search mesh2motion`), moved to it by
       `blender-rigging-anim` (step 7), or made by `make_model.py` when Blender is missing.

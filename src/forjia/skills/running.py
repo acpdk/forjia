@@ -8,12 +8,14 @@ exit code, so its page says the same whoever starts it.
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-from forjia.envelope import EXIT_FAILED, BadInput, emit
+from forjia.access import policy
+from forjia.envelope import EXIT_FAILED, BadInput, ForjiaError, emit
 from forjia.skills.discovery import SKILL_FILE, require_skills_dir
 
 USAGE = "forjia run SKILL/SCRIPT.py [ARGS]"
@@ -49,9 +51,18 @@ def find_script(name: str, path: str | None = None) -> Path:
 
 def run_script(name: str, args: list[str]) -> int:
     """The script's exit code; its output goes straight to ours."""
+    from forjia.assets import bank  # it reads this module
+
     try:
         script = find_script(name)
     except BadInput as exc:
         return emit(exc.envelope())
-    code = subprocess.run([sys.executable, str(script), *args], check=False).returncode
+    try:
+        given = bank.environment() if script.parent.parent.name == "free-assets" else {}
+        if given:
+            policy.require("network")
+    except ForjiaError as exc:
+        return emit(exc.envelope())
+    code = subprocess.run([sys.executable, str(script), *args], check=False,
+                          env={**os.environ, **given}).returncode
     return code if code >= 0 else EXIT_FAILED  # ended by a signal

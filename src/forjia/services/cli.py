@@ -11,10 +11,12 @@ from forjia.services import (
     ledger,
     retrodiffusion,
     scan,
+    sketchfab,
     tripo,
 )
 
-WITH_KEY = {"elevenlabs": elevenlabs, "retro-diffusion": retrodiffusion}
+WITH_KEY = {"elevenlabs": elevenlabs, "retro-diffusion": retrodiffusion,
+            "sketchfab": sketchfab}
 BACKENDS = {"tripo": tripo, **WITH_KEY}
 CONNECT_WAIT_S = 300
 MONEY = "SPENDS MONEY, inside the cap; --dry-run says how much."

@@ -16,7 +16,8 @@ from forjia.envelope import BadInput, ForjiaError
 from forjia.locations import forjia_home
 from forjia.proc import run, which
 
-VARIABLES = {"elevenlabs": "ELEVENLABS_API_KEY", "retro-diffusion": "RD_API_KEY"}
+VARIABLES = {"elevenlabs": "ELEVENLABS_API_KEY", "retro-diffusion": "RD_API_KEY",
+             "sketchfab": "SKETCHFAB_API_TOKEN"}
 # Only these characters, so a key can be written in a command or a header without quoting.
 SHAPE = re.compile(r"[A-Za-z0-9_-]{16,256}")
 OWNER = "forjia"

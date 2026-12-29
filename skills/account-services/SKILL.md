@@ -2,9 +2,10 @@
 name: account-services
 description: >
   Guides the person to use a recommended service that needs their own account: Tripo for 3D models,
-  ElevenLabs for voices, sound effects and music, Retro Diffusion for pixel art. Shows price and
+  ElevenLabs for voices, sound effects and music, Retro Diffusion for pixel art, Sketchfab to
+  download free models. Shows price and
   terms first, gives the steps one at a time, signs in without a key in the chat, keeps a spending
-  cap and records where each file came from. Use for "Tripo", "ElevenLabs", "a paid generator",
+  cap and records where each file came from. Use for "Tripo", "ElevenLabs", "Sketchfab", "a paid generator",
   "I have an account in", "API key" or "how much will it cost". Not for free banks (use
   free-assets) or free models on this computer (use audio-sourcing or model-sourcing).
 ---
@@ -112,7 +113,7 @@ the answer is no service.
 - **An entry says `unknown`** → the answer was lost and the model may be paid → look at the person's
   account on the site before making it again.
 - **The key page does not open** → the agent runs on another computer or with no browser → the
-  person sets `ELEVENLABS_API_KEY` or `RD_API_KEY` there themselves; never through the chat.
+  person sets `ELEVENLABS_API_KEY`, `RD_API_KEY` or `SKETCHFAB_API_TOKEN` there themselves; never through the chat.
 - **ElevenLabs charges more than the plan** → charges above it are on → `status` says so; the person
   turns them off or gives the key a credit limit.
 - **A voice stops being offered or has its own price** → its owner decides → `options` leaves out

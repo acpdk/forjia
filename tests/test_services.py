@@ -70,7 +70,8 @@ def paid(calls):
 def test_every_service_says_price_terms_and_the_route_without_account(forjia):
     code, envelope = forjia("services", "list")
     services = envelope["data"]["services"]
-    assert code == 0 and set(services) == {"tripo", "elevenlabs", "retro-diffusion"}
+    assert code == 0 and set(services) == {"tripo", "elevenlabs", "retro-diffusion",
+                                           "sketchfab"}
     for entry in services.values():
         assert entry["price"] and entry["free"] and entry["commercial"] and entry["without"]
         assert all(entry[k].startswith("https://") for k in ("account", "pricing", "terms"))

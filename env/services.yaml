@@ -67,3 +67,22 @@ services:
       - "Leave automatic reload off, so the balance is the most that can be spent"
       - "Open https://www.retrodiffusion.ai/app/devtools and create a key only for this"
       - "Tell the agent to connect: it runs `forjia services connect retro-diffusion` and a page of your own computer opens; paste the key there, never in the chat"
+  sketchfab:
+    label: Sketchfab
+    kinds: [3d]
+    use: "Download models that their authors share under CC0 or CC-BY; it does not make models"
+    state: connected
+    checked: "2026-12-29"
+    account: https://sketchfab.com
+    key_page: https://sketchfab.com/settings/password
+    pricing: https://sketchfab.com/plans
+    terms: https://sketchfab.com/terms
+    price: "Nothing: a free account downloads the models that are free"
+    free: "Search needs no account. Downloading needs the token of a free one"
+    commercial: "Yes with CC0 and CC-BY, the only licences forjia takes there; CC-BY asks to name the author in the game"
+    limits: "Whoever uploaded the model declared its licence: skip one that shows a known brand or character"
+    without: [free-assets, model-sourcing]
+    steps:
+      - "Open https://sketchfab.com and create a free account"
+      - "Open https://sketchfab.com/settings/password and copy the API token"
+      - "Tell the agent to connect: it runs `forjia services connect sketchfab` and a page of your own computer opens; paste the token there, never in the chat"

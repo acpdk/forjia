@@ -1,7 +1,7 @@
 # Free asset sources
 
 Every source here can be used by an agent with no browser window and no account, except where a
-free API key is noted. Licences change: re-read the asset's page or API record when downloading.
+key or the person is noted. Licences change: re-read the asset's page or API record when downloading.
 
 | Source | What | Licence | How an agent gets it |
 |---|---|---|---|
@@ -10,7 +10,8 @@ free API key is noted. Licences change: re-read the asset's page or API record w
 | Freesound | Sound effects and ambiences | Mixed; filter to CC0 | API with a free key (`FREESOUND_API_KEY`) |
 | VCSL, VSCO 2 Community Edition | Recorded instruments, note by note, to play a written score with real sound | CC0 | GitHub: `sgossner/VCSL`, `sgossner/VSCO-2-CE` |
 | ESC-50 | 2,000 clips of 5 s from Freesound: animals, weather, bells, crowds, machines | Per clip, in its `LICENSE`: use the ones marked `[CC0]` | GitHub: `karolpiczak/ESC-50`; no key |
-| Kenney | 2D sprites, UI packs, 3D kits, audio | CC0 | Direct ZIP download from each pack page on kenney.nl |
+| Sketchfab | Models of many authors and styles | Only the ones under CC0 or CC-BY 4.0: credit the author, the page and the licence | `forjia asset search --source sketchfab` with no account; the download needs the token of the person's free account (`forjia services connect sketchfab`). Whoever uploaded the model declared the licence: skip one that shows a known brand or character |
+| Kenney | 2D sprites, UI packs, 3D kits, audio | CC0 | A program must not download from kenney.nl: its robots.txt asks programs, and AI agents by name, to stay out of its files (read on 2026-12-29). Many of its packs are in OpenGameArt (`--source opengameart "kenney"`); for another, the person downloads the ZIP from its page |
 | Quaternius | Low-poly 3D models and characters | CC0, except the packs under the Quaternius Asset License (its two newest on 2026-11-26: Bestiary - Dungeon Monsters Kit, Characters - Fantasy Races): free in a sold game, but the files may not be redistributed. Read the licence on the pack's page | Direct ZIP download from quaternius.com; 80 of its animated creatures come through `creature_model.py` (`model-sourcing`) |
 | KayKit | About 900 low-poly models: characters rigged with 76 to 95 clips each, dungeon, city, medieval, furniture, restaurant, space | CC0 | `fetch_free_assets.py search kaykit` and `get kaykit`; GitHub, no key |
 | MakeHuman | Realistic human body, clothes, hair, skins | CC0 | Through `human_model.py` (`model-sourcing`) |
