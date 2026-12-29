@@ -306,13 +306,12 @@ ends, find its row in [what goes wrong in a run](references/plan-gotchas.md) fir
 
 ## Explain to the user
 
-"I built the whole game from your answers and from the true thing you told me at the start.
-Every task was checked by a separate reviewer, a second one threw out anything generic or out of
-style, bots proved the music and sounds play in every part of the game, and the
-report lists each decision I took for you, the steps that need your own accounts (like uploading
-to a store: say "guide me to publish it" and we do them one by one), and anything I had to cut. It is complete and ready to play, not perfect: say
-"polish it" and I do a short round of improvements, as many times as you want. The fun was tested by bots playing it; watch two or three
-people play before you spend money on it."
+"Your game is finished and you can play it now. Bots played it to the end; no person has judged yet
+whether it is fun. The report lists what I decided for you and what I had to cut. Say "polish it" for a
+round of improvements."
+
+Add one sentence for each step that is theirs (a store account: "guide me to publish it") and for
+each thing that failed or was cut and that they would notice.
 
 ## Resources
 

@@ -19,7 +19,9 @@ INSTRUCTIONS = (
     "load the gamedev-start skill first; for any request about an existing game (game.yaml or "
     ".forjia/ in the folder), load gamedev-router first, which names the next skills. If your "
     "skill tool does not list a skill, read it with skill_read(name). Follow a loaded skill's "
-    "workflow step by step. Every tool returns {ok, summary, data, warnings, next}."
+    "workflow step by step. Answer the person briefly and precisely, result first, and never "
+    "leave out a failure, a limit, a cost or a step that is theirs. "
+    "Every tool returns {ok, summary, data, warnings, next}."
 )
 log = logging.getLogger("forjia")
 

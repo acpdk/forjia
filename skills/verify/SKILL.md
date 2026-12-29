@@ -149,9 +149,8 @@ Every `forjia` command prints one JSON object:
 
 ## Explain to the user
 
-"I ran the game, took a screenshot, read the error log, checked the new files and ran the tests.
-Everything passed: here is the picture. One warning remains, about X; it does not affect play and
-I noted it for later." If something failed: say what the player would notice, what you will do,
+"It works: I ran the game and the tests passed; here is the picture. One warning remains, about X; it
+does not affect play." If something failed: say what the player would notice, what you will do,
 and that nothing is called finished until the check passes.
 
 ## Resources

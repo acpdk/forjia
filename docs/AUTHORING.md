@@ -84,7 +84,7 @@ Use these sections in this order. Omit a section only when it cannot apply.
 The published references behind the defaults and rules go in `references/skill-sources.md`, not in
 `SKILL.md`: a worker pays for every word of `SKILL.md` on every task, and needs a source only to
 check or update a number. How to tell the person what was done is one rule for every skill
-(`gamedev-method`, Language), so a skill has no section for it unless it must say something special.
+(`gamedev-method`, Answers to the person), so a skill has no section for it unless it must say something special.
 
 ## Writing rules
 

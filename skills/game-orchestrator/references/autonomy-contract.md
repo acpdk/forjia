@@ -17,7 +17,9 @@ else in the skill still applies. Every "one-shot run" in a skill means both mode
   translation. Text the player sees follows the game's languages (`localization`), and it is written
   in them from the first draft, with the writer's own notes on it (`dialogue-writing`): never planned
   or drafted in English and then translated.
-- When the run ends, tell the person what the report says in their language, in the chat.
+- When the run ends, tell the person the result in their language, in the chat, briefly
+  (`gamedev-method`, Answers to the person): the report holds the detail. During the run, write to
+  them only for a result, a problem or a stop, never for each task.
 
 ## Questions
 

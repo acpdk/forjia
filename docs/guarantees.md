@@ -1349,3 +1349,10 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_viability_check.py::test_the_report_says_what_was_told_and_what_was_true
 - Test: tests/skills/test_skill_viability_check.py::test_every_way_in_judges_the_ask
 - Not tested: whether a verdict is right, or how a model says it (D112)
+
+## G131. Every way into ForjIA asks for brief and precise answers to the person, and none lets brevity hide what they must know
+
+- Test: tests/test_answer_rule.py::test_every_way_in_asks_for_brief_answers
+- Test: tests/test_answer_rule.py::test_brevity_never_hides_what_the_person_must_know
+- Test: tests/test_answer_rule.py::test_the_words_given_for_the_person_are_brief
+- Not tested: how long the answers of a model are in a real conversation (D113)

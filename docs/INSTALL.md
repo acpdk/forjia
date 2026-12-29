@@ -166,8 +166,8 @@ nothing reminds the model to give the plan's tasks to subagents. For Claude Code
 OpenCode, `forjia install` adds a block between `<!-- forjia:start ... -->` and
 `<!-- forjia:end -->` to the file the agent reads in every session: it names the entry skills
 (`gamedev-start`, `gamedev-router`, `game-orchestrator`), how to load any skill by path or
-with the MCP tool `skill_read`, and that a one-shot or phased run starts a `game-<role>` subagent
-for each task.
+with the MCP tool `skill_read`, that a one-shot or phased run starts a `game-<role>` subagent
+for each task, and that the answers in the chat are brief and precise.
 
 | Agent | File (user) | File (project) |
 |---|---|---|
