@@ -50,6 +50,7 @@ a minute: `--seconds` cuts it, `--fps` (30) and `--resolution` (1280x720) make i
 | Path | What | Who writes it |
 |---|---|---|
 | `scenes/*.json` | Levels, all in one folder | `scene.*`, or by hand |
+| `scenes/**/*.wgsl` | Materials that the game writes, named in `materials` of a scene | by hand; `GAME check` says the line of a mistake |
 | `scenes/models`, `scenes/art`, `scenes/fonts` | `.glb`, `.png`, `.ttf` and `.otf` | `asset.import` |
 | `sounds/`, `sounds.json` | FLAC files, and which event plays each | `asset.import`; the list by hand |
 | `bindings.json`, `src/controls.rs` | What each action and axis is bound to, and their names in Rust | `input.map` |
@@ -108,6 +109,8 @@ a minute: `--seconds` cuts it, `--fps` (30) and `--resolution` (1280x720) make i
 - `capture --seconds N` shows that moment; with a log and no `--seconds`, its end.
 - A broken promise makes `run` fail, although the game ends well. `data.promises` has the first tick that
   broke it, for `GAME capture --tick`. A promise that found no value gives a warning: its name is misspelt.
+- `data.light` of `capture` measures the picture: `white` and `black` are the shares of pixels that lost their
+  shape. The engine's manual says when to change `exposure`.
 - Exit code 3 means that there is no graphics driver: on Linux install `mesa-vulkan-drivers`.
 
 ## build

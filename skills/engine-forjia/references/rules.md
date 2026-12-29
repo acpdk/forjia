@@ -35,6 +35,7 @@ pub fn step(world: &mut World<State>, input: &Input<Rules>) {
 | Collisions | `world.touching("id")`, `world.began_touching()`, `world.cast_ray(&ray, "id")`. A script sees a hit one tick later; `Game::after_physics`, in `src/lib.rs`, sees it in its own tick |
 | Someone who walks | `"motion": "character"` climbs steps and slopes. Give its `velocity` along the ground in every tick; to jump, set `velocity.y` when `world.ground_under("id")` finds something |
 | Break it | `world.break_apart("id", Some(point))`, for a box, ball or capsule with `breaks` in the scene |
+| Change a tile of a map | `world.tile_at("level", place)` finds it and `world.set_tile("level", column, row, '.')` changes what is seen and what collides |
 | Another level | `world.enter("cave")`, when the scene has `"levels": ["cave"]`. `State` goes on; the rest starts as in `cave.json` |
 | Something happened | `world.emit("coin_collected", "coin_1")`, before removing the entity; `sounds.json` can give it a sound |
 | Time | `world.tick()`, which stands still in a menu, and `Rules::TICKS_PER_SECOND` (`use forja_core::Game`); never the clock |
