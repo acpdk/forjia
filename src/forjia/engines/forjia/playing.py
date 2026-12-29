@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from forjia.engines import speed
+from forjia.engines.forjia import recording
 from forjia.engines.forjia.files import existing_scene, path_inside, write_json
 from forjia.engines.forjia.game import (
     BUILD_TIMEOUT_S,
@@ -14,13 +16,14 @@ from forjia.engines.forjia.game import (
     write_project_log,
 )
 from forjia.envelope import BadInput, Envelope, checked, failed, ok
+from forjia.graphics.card_test import is_software
 from forjia.proc import run
 
 DEFAULT_SECONDS = 5
 MAX_SECONDS = 3600
 CAPTURE_SECONDS = 1
+FEW_PICTURES = 200  # with fewer, the slowest 1 % is one or two, and the first one is always slow
 PROMISES = "promises.json"  # what must be true in every tick; `run` checks it when it is there
-SOFTWARE_CARDS = ("llvmpipe", "lavapipe", "swiftshader", "basic render")
 TESTS_RE = re.compile(r"^test result: \w+\. (\d+) passed; (\d+) failed", re.MULTILINE)
 FAILED_RE = re.compile(r"^test (\S+) \.\.\. FAILED", re.MULTILINE)
 
@@ -83,19 +86,54 @@ class Playing:
         seconds = _seconds(p, CAPTURE_SECONDS)
         log = self._input_log(project, program, p, seconds)
         ticks = self._ticks(project, program, seconds)
-        found = ask(project, program, ["measure", scene, "--inputs", log, "--tick", str(ticks),
-                                       "--width", str(width), "--height", str(height)], "measure")
-        problems, warnings = found.problems(), list(found.warnings)
+        if p.get("inputs") and not p.get("seconds"):
+            ticks = _last_tick(project / log)
+        size = ["--width", str(width), "--height", str(height)]
+        with speed.Resources(project) as used:
+            found = ask(project, program, ["measure", scene, "--inputs", log, "--tick",
+                                           str(ticks), *size], "measure")
+            # And every picture of the log, to find those that take long in one moment only.
+            whole = log if p.get("inputs") or p.get("seconds") \
+                else self._input_log(project, program, p, DEFAULT_SECONDS)
+            play = ask(project, program, ["measure", scene, "--inputs", whole, *size]) \
+                if found.ok else found
+        problems, warnings = found.problems() or play.problems(), list(found.warnings)
         middle = (found.data.get("milliseconds") or {}).get("middle")
+        if found.ok and play.ok:
+            found.data["play"] = {name: play.data.get(name) for name in
+                                  ("tick", "pictures", "draw_ms", "rules_ms", "late",
+                                   "worst")}
+            found.data["speed"] = _speed(found.data)
+            if (play.data.get("pictures") or 0) < FEW_PICTURES:
+                warnings.append(f"only {play.data.get('pictures')} pictures: the 1 % low is the "
+                                "slowest one, often the first. Measure a longer play")
+        used.add_to(found.data, warnings)
         if middle and middle > 1000 / target:
             problems.append(f"a picture takes {middle} ms, more than the {1000 / target:.1f} ms "
                             f"of {target:g} frames a second")
         card = str(found.data.get("adapter") or "")
-        if any(name in card.lower() for name in SOFTWARE_CARDS):
+        if is_software(card):
             warnings.append(f"measured on {card}, which draws without a graphics card: the times "
                             "say nothing of a real one")
         return checked(problems, f"A picture takes {middle} ms on {card}.",
                        f"The measure reported {len(problems)} problem(s).", found.data, warnings)
+
+    def op_record(self, p: dict) -> Envelope:
+        from forjia.engines.godot.runtime import _resolution
+
+        project, scene, _ = self._ready(p, compiled=False)
+        size = _resolution(p.get("resolution") or "1280x720")
+        out = Path(p.get("out") or project / ".forjia" / "captures" / "play.mp4").resolve()
+        # Every picture plays the log from its start, so the fast build.
+        program = self._program(project, release=True)
+        seconds = _seconds(p, DEFAULT_SECONDS)
+        log = self._input_log(project, program, p, seconds)
+        rate = self._ticks(project, program, 1)
+        last = _last_tick(project / log)
+        if p.get("seconds"):
+            last = min(last, round(seconds * rate))
+        return recording.record(project, program, scene, log, last, rate, size, out,
+                                float(p.get("fps") or recording.FRAMES_A_SECOND))
 
     def op_test(self, p: dict) -> Envelope:
         project = self._game()
@@ -140,6 +178,22 @@ class Playing:
         write_json(path, {"format": 1, "ticks": self._ticks(project, program, seconds),
                           "spans": []})
         return path.relative_to(project).as_posix()
+
+
+def _speed(data: dict) -> dict:
+    """The clock of the card says its part; the rules and the rest of a picture are of the
+    processor."""
+    whole, play = data["milliseconds"]["middle"], data["play"]
+    card = next((it["ms"] for it in data.get("milliseconds_on_card")
+                 or [] if it.get("part") == "all"), None)
+    # A picture waits for the rules of every tick since the one before.
+    each = play["tick"] / max(1, play["pictures"] or 1)
+    rules = ((play["rules_ms"] or {}).get("middle") or 0) * each
+    draw = play["draw_ms"] or {"middle": whole, "percentile_99": whole}
+    cpu = None if card is None else round(max(0.0, whole - card) + rules, 2)
+    slowest = round(max(draw["percentile_99"], whole) + rules, 2)
+    return speed.speed(str(data.get("adapter") or ""), round(draw["middle"] + rules, 2), slowest,
+                       slowest, cpu, card)
 
 
 def _seconds(p: dict, default: float) -> float:

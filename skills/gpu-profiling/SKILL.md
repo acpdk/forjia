@@ -53,9 +53,13 @@ record it with `"auto": true`, and send the before-and-after captures to a fresh
 
 ## Workflow
 
-1. **Confirm the GPU is the limit**: compare CPU and GPU frame times in the engine profiler
-   (`performance-optimization`). The larger one bounds the frame.
-2. **Resolution test**: render at half the internal resolution. Time drops by about half →
+1. **Confirm that a real card draws, and that it is the limit.** `forjia graphics test` (MCP:
+   `graphics_test`): with software, stop and say that nothing can be measured here. Then
+   `forjia engine measure` (three.js, ForjIA Engine; MCP: `engine_op`) gives `data.speed`: the 1 % low
+   and `bottleneck`. In the other engines compare CPU and GPU frame times in the engine profiler
+   (`performance-optimization`); the larger one bounds the frame.
+2. **Resolution test**: render at half the internal resolution, or read `forjia engine profile`, which
+   measures several and says which fits 30, 60 and 120 frames a second or `--target`. Time drops by about half →
    pixel-bound (shaders, overdraw, post, bandwidth); barely moves → vertex-bound, draw
    submission or a fixed-cost pass (shadows, compute).
 3. **Capture** the repeatable view with the tool for the device (`references/tools.md`):
@@ -68,7 +72,8 @@ record it with `"auto": true`, and send the before-and-after captures to a fresh
 6. **Find the cause in the worst pass**: overdraw view (transparency, particles, full-screen
    quads), shader cost per pixel (instruction counts, texture samples), vertex count, shadow
    cascades and resolution, render target formats and loads/stores on tiled mobile GPUs.
-7. **Make one change**, re-capture the same view, re-run the check. Keep it only if the pass
+7. **Make one change**, re-capture the same view, re-run the check. `measure --save before.json` and
+   then `--baseline before.json` subtract the two. Keep it only if the pass
    got faster and the capture still looks right.
 8. **Thermal soak on phones**: play or run the bot for 10 to 15 minutes, logging frame time;
    the end of the soak, not the start, must hold the budget.
@@ -82,6 +87,8 @@ The card being measured also draws their desktop: a saturated card freezes the w
   `--disable-gpu-vsync` or `--disable-frame-rate-limit`. Uncapped runs are for a machine nobody uses.
 - Run one quality at a time, lowest first, each under a time limit that closes the window. Do not go
   up a level when the last one passed the frame budget.
+- `forjia graphics monitor` (MCP: `system_monitor`) reads use, memory and temperature; `measure` keeps
+  them in `data.resources`. Let a card over 85 °C (common practice) cool before comparing.
 - Say what will open and for how long before the first run; stop at the first complaint.
 
 ## Defaults

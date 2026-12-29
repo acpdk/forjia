@@ -1,6 +1,6 @@
 # ForjIA Engine: the twelve contract operations
 
-Contents: access · operation table · files · project.create · asset.import · scene.create and
+Contents: access · operation table · measure, profile and record · files · project.create · asset.import · scene.create and
 scene.add · script.add · input.map · run and capture · build · changing the engine's version
 
 ## Access
@@ -29,8 +29,21 @@ project folder; `GAME --help` lists its commands.
 | build | `cargo build --release`, then a folder with the program and its files | `GAME check` inside that folder |
 | build --platform web | the engine's own packer for browsers, without what the game does not read | `GAME check` in a browser, when there is Chrome or Chromium on Linux or macOS |
 
-`measure` compiles a final build and times one picture. On a computer without a graphics card it
-measures the processor, and says so.
+## Measure, profile and record
+
+`measure` compiles a final build and asks `GAME measure` twice: with `--tick`, for one picture and each
+of its parts, and without it, for every picture of the input log. `data.speed` joins both: `low_1_fps`
+comes from the slowest 1 % of the log and `work_ms` adds the rules of its ticks. `data.play.worst` is the
+tick of the slowest picture: `capture` it. `milliseconds_without` says what the picture saves without
+each part. On a computer without a graphics card it measures the processor, and says so.
+
+`profile` repeats it from 1280x720 up and stops at the first resolution that fits no target. Without a
+real card it gives no answer. When a target fits nowhere, `data.dearest_parts` says what to leave out
+first.
+
+`record` draws every picture of the log one by one, so the video is smooth on any computer, and adds the
+sound of `sounds.json`. It needs FFmpeg. Each picture plays the log from its start, so keep a video under
+a minute: `--seconds` cuts it, `--fps` (30) and `--resolution` (1280x720) make it lighter.
 
 ## Files
 

@@ -14,6 +14,7 @@ import shutil
 from pathlib import Path
 from statistics import median
 
+from forjia.engines import speed
 from forjia.engines.base import log_issues
 from forjia.engines.threejs import packaging
 from forjia.engines.threejs.bindings import canonical_binding
@@ -255,7 +256,8 @@ class ThreejsBackend(ViteProject):
             out = Path(p["out"]).resolve()
             out.parent.mkdir(parents=True, exist_ok=True)
             extra += ["--out", str(out)]
-        envelope, payload = self._drive("measure", p, extra, seconds)
+        with speed.Resources(self.require_project()) as used:
+            envelope, payload = self._drive("measure", p, extra, seconds)
         if not payload:
             return envelope
         frames = payload.get("frame_ms") or []
@@ -275,6 +277,7 @@ class ThreejsBackend(ViteProject):
                             + (" (the runtime draws at most 60 unless startGame gets maxFps)"
                                if target > 60 else ""))
         warnings = envelope.warnings
+        used.add_to(found, warnings)
         if frames and found["gpu_ms"] is None:
             warnings.append("The browser gave no graphics card times; only frame and CPU times "
                             "were measured.")
@@ -425,7 +428,11 @@ def _frame_report(payload: dict) -> dict:
         return round(ordered[-(-len(ordered) * share // 100) - 1], 2) if any(values) else None
 
     frames, card = payload.get("frame_ms") or [], payload.get("gpu_ms") or []
-    return {"fps": round(1000 * len(frames) / sum(frames), 1) if frames else None,
+    # The screen and the game's own limit hold the frames back, so the work says what fits.
+    works = [ms for ms in (high(payload.get("cpu_ms") or [], 99), high(card, 99)) if ms]
+    return {"speed": speed.speed(payload.get("gpu") or "", middle("frame_ms"), high(frames, 99),
+                                 max(works, default=None), middle("cpu_ms"), middle("gpu_ms")),
+            "fps": round(1000 * len(frames) / sum(frames), 1) if frames else None,
             "frame_ms": middle("frame_ms"), "frame_ms_p95": high(frames, 95),
             "frame_ms_p99": high(frames, 99), "cpu_ms": middle("cpu_ms"),
             "gpu_ms": middle("gpu_ms"), "gpu_ms_p95": high(card, 95),

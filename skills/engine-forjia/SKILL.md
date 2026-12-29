@@ -61,6 +61,8 @@ person's choice, so in a run it is asked at the kickoff (`gamedev-start`).
 | "Jump with space or A" | input.map | `forjia engine input.map --actions '{"jump": ["space", "joy:a"], "steer": {"axis": ["gamepad:leftx"]}}'` |
 | "Does it work?" | run | `forjia engine run --scene cave --inputs inputs/jump.json --entity hero` |
 | "Show me" | capture | `forjia engine capture --scene cave --inputs inputs/jump.json --seconds 1.5` |
+| "Is it smooth?" | measure, profile | `forjia engine measure --scene cave --inputs inputs/jump.json`; `forjia engine profile --target 60` for the largest resolution that fits |
+| "Make a video" | record | `forjia engine record --scene cave --inputs inputs/jump.json --out cave.mp4` |
 | "Any errors?" | logs | `forjia engine logs --since 30m` |
 | "Test it" | test | `forjia engine test` |
 | "Make a build" | build | `forjia engine build` (for the computer it runs on) or `forjia engine build --platform web` |

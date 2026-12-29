@@ -8,11 +8,11 @@ from pathlib import Path
 from forjia.envelope import BadInput, Envelope, ToolMissing, failed, ok
 
 # Operations that start the engine or game; a dry run stops before launching anything.
-LAUNCHING_OPERATIONS = ("run", "test", "capture", "measure")
+LAUNCHING_OPERATIONS = ("run", "test", "capture", "measure", "profile", "record")
 OPERATIONS = ("project.create", "project.info", "asset.import", "scene.create", "scene.add",
               "script.add", "input.map", "run", "capture", "logs", "test", "build")
 # Not part of the contract every engine implements; an engine without it gives manual steps.
-EXTRA_OPERATIONS = ("measure",)
+EXTRA_OPERATIONS = ("measure", "profile", "record")
 ERROR_RE = re.compile(r"^\s*(?:SCRIPT ERROR|USER ERROR|ERROR|Error|Parse Error|"
                       r"[\w]*: Error)\b[:\s]", re.MULTILINE)
 WARNING_RE = re.compile(r"^\s*(?:WARNING|USER WARNING|Warning|[\w]*: Warning)\b[:\s]",
@@ -91,6 +91,19 @@ class EngineBackend:
             "Write one row per pass and frame to timings.csv."],
             "forjia run gpu-profiling/gpu_frame_check.py timings.csv --budget gpu-budget.json "
             "(skill gpu-profiling)")
+
+    def op_profile(self, params: dict) -> Envelope:
+        """Which resolution fits each frame rate, by measuring."""
+        from forjia.engines.speed import profile
+
+        return profile(self.op_measure, params)
+
+    def op_record(self, params: dict) -> Envelope:
+        return manual(self.name, "record", [
+            "Write a route that plays what the video must show (skill playthrough-bot).",
+            "Play it with `forjia play run ROUTE --record`: it keeps a video or the frames, as "
+            "this engine can."],
+            "forjia play run ROUTE --record")
 
     def manual_steps(self, op: str, params: dict) -> Envelope:
         return manual(self.name, op, [f"Open the project in the {self.name} editor.",
