@@ -1,5 +1,6 @@
 # ForjIA with the real ForjIA Engine on each system: a new game is made, compiled, played by the bot,
-# photographed and packed. ci-full runs the same operations with a pretended engine, in seconds.
+# photographed and packed, on Linux also for browsers. ci-full runs the same operations with a
+# pretended engine, in seconds.
 name: forjia-engine
 
 on:
@@ -8,6 +9,7 @@ on:
       - "src/forjia/engines/forjia/**"
       - "src/forjia/play/session.py"
       - "tests/test_forjia_engine.py"
+      - "tests/forjia_games.py"
       - "tests/fixtures/forjia_engine/**"
       - ".github/workflows/forjia-engine.yml"
   workflow_dispatch:

@@ -19,6 +19,7 @@ from forjia.proc import run
 DEFAULT_SECONDS = 5
 MAX_SECONDS = 3600
 CAPTURE_SECONDS = 1
+PROMISES = "promises.json"  # what must be true in every tick; `run` checks it when it is there
 SOFTWARE_CARDS = ("llvmpipe", "lavapipe", "swiftshader", "basic render")
 TESTS_RE = re.compile(r"^test result: \w+\. (\d+) passed; (\d+) failed", re.MULTILINE)
 FAILED_RE = re.compile(r"^test (\S+) \.\.\. FAILED", re.MULTILINE)
@@ -33,7 +34,8 @@ class Playing:
         log = self._input_log(project, program, p, seconds)
         shown = [part for name in (p.get("entity") or "").split(",") if name.strip()
                  for part in ("--entity", name.strip())]
-        played = ask(project, program, ["run", scene, "--inputs", log, *shown], "run")
+        promises = ["--promises", PROMISES] if (project / PROMISES).is_file() else []
+        played = ask(project, program, ["run", scene, "--inputs", log, *promises, *shown], "run")
         problems = played.problems()
         if played.ok:
             repeated = ask(project, program, ["verify", scene, "--inputs", log])

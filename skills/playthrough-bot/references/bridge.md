@@ -64,11 +64,13 @@ already says.
 | `game.state`, `level.complete`, `player.dead` | How the game ended: `playing`, `won` or `lost` |
 | `level.name` | The level that the rules entered last; nothing in the first scene |
 | Any other key, such as `dialogue.open` or `ui.screen` | The fields of `State` in `src/lib.rs`, by name: a field `open` inside a field `dialogue`. They win over the rows above |
+| `menu.name`, `menu.entries`, `menu.chosen` | The open menu of the engine, its entries and the one that would be chosen. While it is open the bot reads its name as `ui.screen` and the entry as `ui.focus`: name menus and entries with the ids of `docs/menu-flow.json` |
 | Targets | Every entity with a tag, as `tag:id`: `npc:guide`, `exit:door`. An `explore` route walks to all of them, so leave a pit without a tag |
 | Events | What the rules emit with `world.emit` |
 | Sound | The mix of `sounds.json`, measured without speakers |
 
 - Controls are the names of `bindings.json`. An axis is two controls: `+steer` and `-steer`.
+- In a menu, hold the actions of `Game::MENU_CONTROLS`, one press at a time.
 - An item that the rules remove when the player touches it counts as reached.
 - `--record` saves `replay.json`, an input log of what the bot pressed. Copied to `inputs/`, it proves the
   same ending with `forjia engine run --inputs` or a test, without the bot.

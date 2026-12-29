@@ -32,6 +32,14 @@ def matches(state: dict, wanted: dict) -> bool:
     return all(state.get(key) == value for key, value in wanted.items())
 
 
+def with_open_menu(state: dict) -> dict:
+    """ForjIA Engine stops the rules while one of its menus is open, so what they last said of the
+    screen is old: the menu itself says which screen and item the player sees."""
+    if not state.get("menu.name"):
+        return state
+    return {**state, "ui.screen": state["menu.name"], "ui.focus": state.get("menu.chosen")}
+
+
 class Player:
     """The low level of the bot: one tick at a time, with all it sees and hears in the log."""
 
@@ -86,7 +94,7 @@ class Player:
         self.held, self.axes = hold, axes
         reply = self.session.step(frames or self.frames, hold, axes, capture, frame_dt)
         self.t = float(reply.get("t", self.t + self.dt))
-        self.state = reply.get("state") or {}
+        self.state = with_open_menu(reply.get("state") or {})
         self.targets = reply.get("targets") or {}
         self._hear(reply.get("audio"))
         self._note_state()  # before the events: a new state and its music start together

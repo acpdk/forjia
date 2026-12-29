@@ -53,7 +53,7 @@ TARGETS = {
     "o3de": {"web": False, "android": None, "ios": None, "console": None, "vr": None},
     "cryengine": {"web": False, "android": False, "ios": False, "console": True, "vr": None},
     "threejs": {"web": True, "android": True, "ios": True, "console": False, "vr": None},
-    "forjia": {"web": False, "android": False, "ios": False, "console": False, "vr": False},
+    "forjia": {"web": True, "android": False, "ios": False, "console": False, "vr": False},
 }
 DESKTOP_TARGETS = {"o3de": {"windows", "linux"}, "cryengine": {"windows"}}
 INSTALLED_BONUS = 3  # common practice: nothing to download, account and licence already set up
@@ -68,6 +68,10 @@ DEFAULT_LACKS = {
     "server-netcode": "online play: the engine has no network",
     "rollback": "online play: the engine has no network",
 }
+# Said before anything starts for a target that it reaches with limits (its docs/debt.md, E151).
+DEFAULT_WEB = ("proof in real browsers: the game needs one with WebGPU, and the engine was only "
+               "tried in Chrome without a graphics card, so open the first playable on the "
+               "person's device")
 PROVED_SCOPES = ("jam", "indie")
 PROTOTYPE_ENGINE = "threejs"  # the first alternative for a prototype, the last for a finished game
 DELIVERABLES = ("full-game", "demo", "tech-demo", "prototype")  # as in game-completion
@@ -206,6 +210,8 @@ def style_score(engine: str, answers: dict, reasons: list[str], weak_host: bool)
 def default_missing(answers: dict) -> list[str]:
     """What DEFAULT_ENGINE lacks for this game and the game has to bring, in plain words."""
     missing = [DEFAULT_LACKS[need] for need in answers["needs"]]
+    if "web" in answers["targets"]:
+        missing.append(DEFAULT_WEB)
     if answers["scope"] not in PROVED_SCOPES:
         missing.append(f"{answers['scope']} size: no game of that size has been made with it, so "
                        "build and measure one full level first")

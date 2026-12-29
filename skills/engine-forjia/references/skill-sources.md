@@ -6,5 +6,5 @@ Where the facts in `SKILL.md` come from. Read only to check or update one.
 - Its design, roadmap and known debt: https://github.com/acpdk/forjia-engine/tree/main/docs
 - The project that `project.create` copies: https://github.com/acpdk/forjia-engine/tree/main/games/starter
 - Cargo, dependencies from Git: https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html
-- Last verified 2026-12-28: every operation was run on Linux x86-64 with a project made from zero, drawing
-  with a software driver.
+- Last verified 2026-12-29: every operation, the web build included, was run on Linux x86-64 with a project
+  made from zero, drawing with a software driver.

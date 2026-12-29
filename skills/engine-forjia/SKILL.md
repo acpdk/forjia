@@ -4,7 +4,7 @@ description: >
   Operates ForjIA Engine projects through the ForjIA engine contract: an engine made for AI agents,
   without an editor, where levels, controls and sounds are JSON, rules are Rust, and the game plays,
   repeats and draws itself without a window. Covers create, import, scenes, scripts, input, run,
-  capture, logs, tests and desktop builds. Use when game.yaml names forjia, a Cargo.toml depends on
+  capture, logs, tests, and builds for computers and browsers. Use when game.yaml names forjia, a Cargo.toml depends on
   forja-cli, or a new game or prototype starts and nobody named another engine. Not for engine-neutral
   design or code structure (use the craft skills and game-code-quality) or choosing an engine (use
   gamedev-start).
@@ -45,7 +45,7 @@ person's choice, so in a run it is asked at the kickoff (`gamedev-start`).
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| ForjIA Engine cannot make your game for (the platform). What do you prefer? | ForjIA Engine, for computers / another engine that reaches it (`recommend_engine.py` names it) | *Taste.* At step 1, when `game.targets` has web, android, ios, a console or VR and the kickoff did not ask it |
+| ForjIA Engine cannot make your game for (the platform). What do you prefer? | ForjIA Engine, for computers and browsers / another engine that reaches it (`recommend_engine.py` names it) | *Taste.* At step 1, when `game.targets` has android, ios, a console or VR and the kickoff did not ask it |
 
 ## Workflow
 
@@ -62,7 +62,7 @@ person's choice, so in a run it is asked at the kickoff (`gamedev-start`).
 | "Show me" | capture | `forjia engine capture --scene cave --inputs inputs/jump.json --seconds 1.5` |
 | "Any errors?" | logs | `forjia engine logs --since 30m` |
 | "Test it" | test | `forjia engine test` |
-| "Make a build" | build | `forjia engine build` (for the computer it runs on) |
+| "Make a build" | build | `forjia engine build` (for the computer it runs on) or `forjia engine build --platform web` |
 
 1. **Read state** with `project.info`, or create the project. The first build compiles the whole
    engine and takes minutes; the next ones take seconds.
@@ -72,7 +72,8 @@ person's choice, so in a run it is asked at the kickoff (`gamedev-start`).
    `scenes/NAME.json` directly. Give the things that rules look for an `id` or `tags`.
 4. **Name the controls** with `input.map` before the script that uses them.
 5. **Write the rules** as small scripts, one part of the game each, and add them with `script.add`
-   ([rules](references/rules.md)). What the game remembers goes in `State`, in `src/lib.rs`.
+   ([rules](references/rules.md)). What the game remembers goes in `State`, in `src/lib.rs`. Before the
+   rules, write in `promises.json` what must be true in every tick: `run` checks it from then on.
 6. **Prove it by playing.** Write an input log that does what the player would do, run it, and read
    `data.state`, `data.events` and the entities named in `--entity`. `run` also plays it twice and
    fails when the two differ.
@@ -81,7 +82,8 @@ person's choice, so in a run it is asked at the kickoff (`gamedev-start`).
    (`playthrough-bot`; the bridge reference says what it reads). With `--record`, its `replay.json` is an
    input log for step 9.
 9. **Keep the proof**: a test in `tests/` that plays the same log and checks its ending.
-10. **Build** and hand over the folder: a person opens the program in it.
+10. **Build** and hand over the folder: a person opens the program in it. A build for browsers goes to a
+    web server with `https` ([contract](references/contract.md), build).
 
 ## Defaults
 
@@ -92,6 +94,7 @@ person's choice, so in a run it is asked at the kickoff (`gamedev-start`).
 | Units | Metres, +Y up, the front looks at +Z | engine manual |
 | Models | `.glb` with its textures inside | engine manual |
 | Pictures, fonts | `.png`; `.ttf` or `.otf` with a licence that allows giving it with the game | engine manual |
+| Pictures per second | 60; `const PICTURES_PER_SECOND` in `impl Game` asks for more, up to the ticks | engine manual |
 | Sound | FLAC at 48 kHz, named in `sounds.json` beside `bindings.json` | engine manual |
 | Folders | `scenes/{models,art,fonts}`, `sounds`, `inputs`, `src/scripts`, `tests` | the engine's `games/starter` |
 
@@ -114,6 +117,8 @@ Tell the person once, then program it in the game. Never change the engine for t
 | Ragdolls | A fall animation for each direction, or parts as `dynamic` entities without joints |
 | A world too large to load | Zones: the rules add and remove entities as the player moves; far zones as one simple model |
 | Online play | A module of the game with its own connection, beside the rules, that sends the input of each tick: the same input gives the same game. Nobody has tried it here: prove two copies playing together before any content |
+| Pieces of a model that breaks | Only boxes, balls and capsules break by themselves (`breaks`): change the model for a few of them when it breaks |
+| A menu for a mouse or a finger | The engine's menus answer to actions: bind keys, gamepad and `touch` buttons to them |
 | Joints, hinges, ropes | A `kinematic` entity that the rules turn, or a spring written as a velocity |
 
 Look first in the manual of the engine's version (`project.info`): it may have learnt it since.
@@ -124,6 +129,7 @@ Look first in the manual of the engine's version (`project.info`): it may have l
 |---|---|---|
 | Rules compile and are deterministic | `forjia engine script.add` / `forjia engine run` | `ok: true` |
 | The mechanic does what it should | `forjia engine run --inputs LOG --entity ID` | the state, events and positions that the design asks for |
+| It keeps its own rules in every tick | `forjia engine run` with a `promises.json` | no promise in `data.promises` has `broken` over 0, and each one was `checked` |
 | The picture shows it | `forjia engine capture --inputs LOG` | `data.blank` is false and the image shows the change |
 | The level can be finished | `forjia play run ROUTE.json` | exit 0: `outcome` win, no `log_errors` |
 | Tests pass | `forjia engine test` | `failed` = 0 and `passed` > 0 |
@@ -136,7 +142,7 @@ Look first in the manual of the engine's version (`project.info`): it may have l
 - **`the scene is not ready: ...` after `scene.create`** → `check_scene` asks for things that the new
   level lacks → add them; the file is already written.
 - **Nothing falls or collides** → an entity without `physics` is only drawn → give it
-  `"physics": {"motion": "fixed" | "dynamic" | "kinematic"}`.
+  `"physics": {"motion": "fixed" | "dynamic" | "kinematic" | "character"}`; `character` is for who walks.
 - **A model is not found** → a scene only opens files below `scenes/` → import it, and never write `../`.
 - **A script is refused because `State` lacks a field** → add the field to `State` and `start` in
   `src/lib.rs` first, then add the script.
@@ -149,6 +155,10 @@ Look first in the manual of the engine's version (`project.info`): it may have l
   leads to in its `levels` (`["cave"]` is `scenes/cave.json`).
 - **`The folder of the game has N letters`** on Windows → its compiler stops at paths of 260 → make the
   game in a folder near the start of the drive, or set `CARGO_TARGET_DIR` to one.
+- **The game stops with `a menu is open and Game::MENU_CONTROLS is not set`** → nothing says which actions
+  move in it → set that constant in `impl Game` ([rules](references/rules.md), Menus).
+- **A web build opens as an empty page** → the file was opened from the disk, or the browser has no WebGPU →
+  serve the folder from `localhost` or `https`, in a browser with WebGPU.
 - **A Linux computer cannot compile SDL** → packages are missing → its
   [manual](https://github.com/acpdk/forjia-engine#try-it) names the script that installs them.
 

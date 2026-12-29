@@ -97,7 +97,7 @@ def test_what_the_default_lacks_is_said_and_it_stays():
 
 def test_the_person_chooses_when_the_default_cannot_reach_a_platform():
     game = (*STRONG, "--dims", "3d", "--scope", "indie", "--targets")
-    for target in ("web", "android", "ios", "switch", "playstation", "xbox"):
+    for target in ("android", "ios", "switch", "playstation", "xbox"):
         for extra in ((), ("--prefer", "forjia"), ("--deliverable", "prototype")):
             code, report = run(*game, f"windows,{target}", *extra)
             asked = report["ask_person"]
@@ -107,7 +107,15 @@ def test_the_person_chooses_when_the_default_cannot_reach_a_platform():
             assert default == {"engine": "forjia", "targets": ["windows"]}
             assert other["engine"] != "forjia" and target in other["targets"]
         assert run(*game, target)[1]["ask_person"]["options"][0]["targets"]
-    assert run(*game, "web", "--prefer", "godot")[1]["recommended"] == "godot"
+    assert run(*game, "ios", "--prefer", "godot")[1]["recommended"] == "godot"
+
+
+def test_a_web_game_stays_in_the_default_and_its_limits_are_said():
+    game = (*STRONG, "--dims", "3d", "--scope", "indie", "--targets")
+    for targets in ("web", "windows,web"):
+        report = run(*game, targets)[1]
+        assert report["recommended"] == "forjia" and report["ask_person"] is None
+        assert "WebGPU" in " ".join(report["default_engine"]["missing"])
 
 
 def test_the_needs_the_default_lacks_are_technologies_of_the_plan():

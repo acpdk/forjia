@@ -1,6 +1,6 @@
 # ForjIA Engine: rules and input logs
 
-Contents: a script · what a script may use · the state and the end · saved progress · input logs · a test that keeps the proof
+Contents: a script · what a script may use · menus · the state and the end · saved progress · input logs · a test that keeps the proof
 
 ## A script
 
@@ -33,14 +33,27 @@ pub fn step(world: &mut World<State>, input: &Input<Rules>) {
 | Move it | `body.velocity` when it has `physics`; `body.position` to place it. Without `physics`, add `velocity * Rules::TICK_SECONDS` to the position |
 | Remove it | `world.bodies.remove("id")` |
 | Collisions | `world.touching("id")`, `world.began_touching()`, `world.cast_ray(&ray, "id")` |
+| Someone who walks | `"motion": "character"` climbs steps and slopes. Give its `velocity` along the ground in every tick; to jump, set `velocity.y` when `world.ground_under("id")` finds something |
+| Break it | `world.break_apart("id", Some(point))`, for a box, ball or capsule with `breaks` in the scene |
 | Another level | `world.enter("cave")`, when the scene has `"levels": ["cave"]`. `State` goes on; the rest starts as in `cave.json` |
 | Something happened | `world.emit("coin_collected", "coin_1")`, before removing the entity; `sounds.json` can give it a sound |
-| Time | `world.tick()` and `Rules::TICKS_PER_SECOND` (`use forja_core::Game`); never the clock |
+| Time | `world.tick()`, which stands still in a menu, and `Rules::TICKS_PER_SECOND` (`use forja_core::Game`); never the clock |
 | Chance | `world.random_u32()`; never another source |
 | Camera, light, text | `world.camera`, `world.sun`, `world.texts`, `body.animation`, `body.sprite`, `body.label` |
 
 A script never reads files, the clock or the computer: the game would not repeat, and `run` fails. The
 only exception is below.
+
+## Menus
+
+The scene describes a menu in `menus`, and the engine draws it, moves in it and stops the game meanwhile.
+
+- `const MENU_CONTROLS: Option<MenuControls<Action>>` in `impl Game` (`src/lib.rs`) names four actions of
+  `bindings.json`: `previous`, `next`, `accept` and `back`. Without it, opening a menu ends the game with an
+  error.
+- `world.open_menu("pause")` opens it. In the first tick after it, `world.menu_choice()` has the menu and the
+  entry; without an entry, the player went back.
+- Input logs count the ticks of menus too, so a log can choose an entry.
 
 ## The state and the end
 

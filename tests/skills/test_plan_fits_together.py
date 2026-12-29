@@ -208,8 +208,9 @@ def test_the_parts_of_a_forjia_engine_game_are_where_the_engine_opens_them():
 
 def test_a_plan_does_not_promise_what_forjia_engine_cannot_deliver():
     brief = {**brief_of("jam-3d-web"), "engine": "forjia"}
-    assert any("cannot deliver web" in p for p in plan_brief.brief_problems(brief))
-    assert not plan_brief.brief_problems({**brief, "targets": ["windows", "linux"]})
+    assert any("cannot deliver switch" in p for p in
+               plan_brief.brief_problems({**brief, "targets": ["web", "switch"]}))
+    assert not plan_brief.brief_problems({**brief, "targets": ["web", "windows", "linux"]})
 
 
 # ------------------------------------------------------------------ every skill is reached

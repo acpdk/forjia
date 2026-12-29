@@ -8,17 +8,19 @@ import json
 import os
 import shutil
 import struct
+import subprocess
 from pathlib import Path
 
 import pytest
 
-from forjia.engines.forjia import backend, code, game, packaging, playing, project
+from forjia.engines.forjia import backend, code, game, project
 from forjia.env.system import os_name
 from forjia.envelope import EXIT_BAD_INPUT, EXIT_TOOL_MISSING, BadInput
 from forjia.lean.logdigest import severity
+from forjia.play.player import with_open_menu
 from forjia.services.scan import scan
+from forjia_games import contents, engine_files, fake_game, new_game
 
-SCENE = {"format": 1, "camera": {"position": [0, 4, 10], "target": [0, 1, 0]}, "entities": []}
 WALKER = "pub fn step(world: &mut World<State>, input: &Input<Rules>) {}\n"
 FIXTURE = Path(__file__).parent / "fixtures" / "forjia_engine"
 REAL_ENGINE = os.environ.get("FORJIA_TEST_ENGINE")
@@ -27,74 +29,25 @@ RUST_FOLDERS = {"CARGO_HOME": os.environ.get("CARGO_HOME") or str(Path.home() / 
                 "RUSTUP_HOME": os.environ.get("RUSTUP_HOME") or str(Path.home() / ".rustup")}
 
 
-class FakeGame:
-    """Answers for Cargo and for the program of the game, and keeps what it was asked."""
-
-    def __init__(self, program: Path):
-        self.program, self.asked, self.compiled = program, [], []
-        self.compile_errors, self.mistakes = [], []
-
-    def compile(self, folder, command="build", release=False):
-        self.compiled.append((command, release))
-        return game.Compiled(list(self.compile_errors), [], "a.log",
-                             None if self.compile_errors else self.program)
-
-    def ask(self, folder, program, arguments, label=None):
-        self.asked.append(arguments)
-        data = {"diagnostics": self.mistakes} if self.mistakes else {
-            "models": {backend.PROBE: {"size": [1, 2, 0.5]}}, "ticks_per_second": 120}
-        return game.Answer(not self.mistakes, "played", data)
-
-    def commands(self):
-        return [arguments[0] for arguments in self.asked]
-
-
 @pytest.fixture
 def fake(tmp_path, monkeypatch):
-    program = tmp_path / "program.exe"
-    program.write_bytes(b"program")
-    found = FakeGame(program)
-    monkeypatch.setenv("CARGO_TARGET_DIR", "t")  # the folders of the tests are long on Windows
-    for module in (backend, game, packaging):
-        monkeypatch.setattr(module, "compile_game", found.compile)
-    for module in (backend, playing, packaging):
-        monkeypatch.setattr(module, "ask", found.ask)
-    return found
+    return fake_game(tmp_path, monkeypatch)
 
 
 @pytest.fixture
 def engine(tmp_path):
-    """A folder with the files that project.create takes from the engine."""
-    folder = tmp_path / "engine"
-    files = {"crates/forja-cli/Cargo.toml": "", "rust-toolchain.toml": "[toolchain]\n",
-             "clippy.toml": "", "Cargo.lock": "version = 4\n",
-             "games/starter/Cargo.toml": "[package]\n", "games/starter/src/lib.rs": "// rules\n",
-             "games/starter/src/scripts.rs": code.with_script("", "helper", ""),
-             "games/starter/bindings.json": '{"format": 1, "actions": {}, "axes": {}}',
-             "games/starter/scenes/main.json": json.dumps(SCENE)}
-    for name, text in files.items():
-        path = folder / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
-    return folder
+    return engine_files(tmp_path)
 
 
 @pytest.fixture
 def lantern(tmp_path, engine):
-    target = tmp_path / "lantern"
-    project.write_project(target, "Lantern", project.engine_source(str(engine)), engine)
-    return target
+    return new_game(tmp_path, engine)
 
 
 @pytest.fixture
 def op(forjia, lantern, fake):
     return lambda name, *args: forjia("engine", name, "--engine", "forjia", "--project", lantern,
                                       *args)
-
-
-def contents(folder):
-    return {path.relative_to(folder).as_posix(): path.read_bytes()
-            for path in folder.rglob("*") if path.is_file()}
 
 
 def mistake(place):
@@ -341,7 +294,18 @@ def test_build_never_empties_a_folder_of_somebody(op, lantern, tmp_path, fake):
 def test_build_for_another_computer_says_where_to_make_it(op):
     other = "windows" if os_name() != "windows" else "linux"
     assert op("build", "--platform", other)[0] == EXIT_BAD_INPUT
-    assert op("build", "--platform", "web")[0] == EXIT_BAD_INPUT
+    assert op("build", "--platform", "switch")[0] == EXIT_BAD_INPUT
+    for phone in ("android", "ios"):
+        exit_code, said = op("build", "--platform", phone)
+        assert exit_code == 1 and f"package_{phone}.py" in " ".join(said["data"]["steps"])
+
+
+def test_run_checks_the_promises_of_the_game_when_it_has_them(op, lantern, fake):
+    op("run")
+    (lantern / "promises.json").write_text('{"format": 1, "promises": {}}')
+    op("run")
+    asked = [arguments for arguments in fake.asked if arguments[0] == "run"]
+    assert ["--promises" in arguments for arguments in asked] == [False, True]
 
 
 def test_the_scan_skips_what_cargo_compiles(lantern):
@@ -392,6 +356,13 @@ def test_the_bot_does_not_start_a_game_that_does_not_compile(tmp_path, forjia, l
     fake.compile_errors = ["src/lib.rs:3: a type is missing"]
     code_, said = play_route(forjia, tmp_path, lantern, "broken", steps=[{"go": [1, 0, 0]}])
     assert code_ == 1 and "src/lib.rs:3" in said["data"]["problems"][0]
+
+
+def test_an_open_menu_of_the_engine_is_the_screen_that_the_bot_sees():
+    playing_ = {"ui.screen": "gameplay", "game.state": "playing"}
+    assert with_open_menu(playing_) == playing_
+    seen = with_open_menu({**playing_, "menu.name": "pause", "menu.chosen": "go_on"})
+    assert (seen["ui.screen"], seen["ui.focus"]) == ("pause", "go_on")
 
 
 def test_there_is_no_bridge_to_copy(forjia, lantern):
@@ -488,4 +459,16 @@ def test_the_real_engine_compiles_plays_and_tests_a_new_game(tmp_path, forjia, m
     shutil.copy(won["data"]["input_log"], target / "inputs" / "win.json")
     assert op("run", "--inputs", "inputs/win.json")["status"] == "won"
     assert Path(op("capture", "--inputs", "inputs/win.json")["png"]).is_file()
+    (target / "promises.json").write_text(json.dumps({"format": 1, "promises": {
+        "the_player_stays_near": {"entity": "player", "value": "position.0", "at_most": 100}}}))
+    promises = op("run", "--inputs", "inputs/win.json")["promises"]
+    assert promises["the_player_stays_near"]["checked"]
     assert Path(op("build")["artifact"]).is_file()
+    if os_name() == "linux":
+        # What the build says that is missing is what makes it work.
+        exit_code, said = forjia("engine", "build", "--engine", "forjia", "--project", target,
+                                 "--platform", "web")
+        if exit_code == EXIT_TOOL_MISSING:
+            needed = said["data"]["install"].split(": ", 1)[1]
+            subprocess.run(needed, shell=True, cwd=target, check=True)
+        assert Path(op("build", "--platform", "web")["artifact"]).is_file()

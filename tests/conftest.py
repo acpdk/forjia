@@ -13,8 +13,8 @@ from forjia.cli import main
 from forjia.env import tools
 
 # their failed asserts show the values, as in a test file
-pytest.register_assert_rewrite("flow_games", "play_games", "threejs_games", "gate_runs",
-                               "plan_runs", "story_reviews")
+pytest.register_assert_rewrite("flow_games", "forjia_games", "play_games", "threejs_games",
+                               "gate_runs", "plan_runs", "story_reviews")
 
 CODEX_CONFIG = 'model = "o3"\n\n[mcp_servers.other]\ncommand = "foo"\n'
 GEMINI_SETTINGS = {"theme": "Dark", "mcpServers": {"other": {"command": "bar"}}}
