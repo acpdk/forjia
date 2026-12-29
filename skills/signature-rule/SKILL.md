@@ -141,7 +141,8 @@ No check says that people will be surprised: only people can. Say it so in the r
 - **The art is good and would fit any game of the genre** → the style was chosen before asking what
   the player must see → start from the `look` line and draw what the decision needs.
 - **It is a known game after all** → the closest game was not looked for → search the rule itself,
-  not the theme; keep only what the player decides here and cannot decide there.
+  not the theme ([the rule file](references/the-rule-file.md), What the judge does); keep only what
+  the player decides here and cannot decide there.
 
 ## Resources
 
@@ -154,5 +155,7 @@ No check says that people will be surprised: only people can. Say it so in the r
   blind reading of captures and how shipped games did it. Read when you direct or judge the art.
 - [the blank file](assets/signature-rule.json): copy at step 1;
   [the captures' file](assets/rule-seen.json): copy when there are captures of the rule.
+- `scripts/known_rules.py`: `search`, for the judge at step 5: the known rules closest in words to
+  this one and the games that have them. Never before the rule is written: it is no source of ideas.
 - `scripts/signature.py`: `card`, `levels`, `seen`, `play`. `--json`; exit 0 pass, 1 problems, 2 bad input.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.

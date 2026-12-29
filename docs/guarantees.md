@@ -1356,3 +1356,12 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_answer_rule.py::test_brevity_never_hides_what_the_person_must_know
 - Test: tests/test_answer_rule.py::test_the_words_given_for_the_person_are_brief
 - Not tested: how long the answers of a model are in a real conversation (D113)
+
+## G132. A rule that is already written can be looked for among the known rules of shipped games, and a search that fails or finds nothing never says that the rule is new
+
+- Test: tests/skills/test_signature_rule_known_rules.py::test_a_known_rule_is_found_with_its_games
+- Test: tests/skills/test_signature_rule_known_rules.py::test_nothing_found_does_not_say_the_rule_is_new
+- Test: tests/skills/test_signature_rule_known_rules.py::test_without_the_catalogue_nothing_was_searched
+- Test: tests/skills/test_signature_rule_known_rules.py::test_the_copy_on_disk_saves_the_download_and_serves_offline
+- Test: tests/skills/test_signature_rule_known_rules.py::test_the_catalogue_comes_after_the_ideas
+- Not tested: a rule told in words the catalogue does not use, and the real site (D114)

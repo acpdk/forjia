@@ -64,8 +64,11 @@ search fills what they left open and never changes what they asked for.
 6. **Look at the market.** For each of the three, find the shipped game closest to it
    (`forjia run design-lessons/market.py games`, then a web search): what people
    praised, what they complained about, and the page that says so. Keep the good part, change the
-   part that failed. Search the rule too, without its theme ("game where the player ..."): if that
-   game asks the player for the same decision, take another idea, however new its theme is.
+   part that failed. Search the rule too, without its theme, in the catalogue of known rules
+   (`forjia run signature-rule/known_rules.py search "<what the player does>" "<the same in other
+   words>"`, in English) and on the web ("game where the player ..."): if a game asks the player for
+   the same decision, take another idea, however new its theme is. Nothing found does not prove
+   that the rule is new. Never open the catalogue before this step.
 7. **Show the card.** `forjia run game-soul/ideas.py card .forjia/soul/ideas.json` checks everything and
    gives the three in a random order.
 8. **Record** the answer in `chosen` and run `forjia run game-soul/ideas.py check
