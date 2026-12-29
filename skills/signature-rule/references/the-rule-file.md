@@ -45,9 +45,18 @@ The judge did not write the file and reads only it, the brief's words and the pi
    it is the same with other words, `same_game` is true and the rule goes back.
 2. Ask whether another place and another hero would carry the rule as well. When any would,
    `holds_together` is false: say which part does not belong.
-3. Search the web for the rule, without the theme: "game where <what the player does>". Name the
-   closest game and its page, and what the player decides only here. When it is the same decision,
-   the rule goes back: a known rule in a new dress is what this file is here to avoid.
+3. Look for the rule, without the theme, first in a catalogue of known rules and then on the web:
+   - `forjia run signature-rule/known_rules.py search "<what the player does>" "<the same in other
+     words>"`, in English. It compares words, not meanings: read the page of each result that may ask
+     for the same decision, and check the sources of one marked `unverified`. It uses the network;
+     exit 1 means that nothing was searched.
+   - The web: "game where <what the player does>". Always, also when the catalogue has nothing: it
+     holds a few hundred rules, so a rule that is not there is not proven new.
+
+   Name the closest game and its page, and what the player decides only here. When it is the same
+   decision, the rule goes back: a known rule in a new dress is what this file is here to avoid. A
+   catalogue rule that only shares a part is no reason to drop the idea, and its games are never
+   parts to add to it.
 
 ## In the levels
 

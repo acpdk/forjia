@@ -11,4 +11,8 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
   https://arxiv.org/abs/2602.20408
 - What was new in games that sold and in games that failed: `design-lessons` `assets/market.json`.
 - The consequence counts, the domains and the share of routes are common practice.
+- Known rules and the games that have them: Game Mechanic Compendium, James West Jr., texts and data
+  under CC BY 4.0, read on 2026-12-29: https://compendium.tallmove.com/about. `known_rules.py`
+  downloads it and ForjIA ships no copy. Keep the credit it prints when a text of it is quoted. An
+  entry is `verified` with two or more sources, one of them not a wiki.
 - Last verified: 2026-12-27.
