@@ -9,8 +9,9 @@ from forjia.cli_common import group, leaf
 
 def register(sub) -> None:
     blender = group(sub, "blender", "Run scripts in Blender without a UI.")
-    parser = leaf(blender, "run", "Run a bundled script (mesh_report, silhouettes, "
-                  "export_for_engine) or a path; returns its FORJIA_RESULT JSON.", _run)
+    parser = leaf(blender, "run", "Run a bundled script (render, optimize, mesh_report, "
+                  "silhouettes, export_for_engine) or a path; returns its "
+                  "FORJIA_RESULT JSON.", _run)
     parser.add_argument("script")
     parser.add_argument("--blend", help=".blend file to open first")
     parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT_S)

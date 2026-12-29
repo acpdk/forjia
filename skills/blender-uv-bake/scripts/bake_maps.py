@@ -3,13 +3,14 @@
 Run: forjia blender run skills/blender-uv-bake/scripts/bake_maps.py --blend FILE.blend --
      --high NAME --low NAME --out-dir DIR [--maps normal,ao] [--resolution 2048]
      [--margin-px 16] [--extrusion 0.02] [--max-ray 0.0] [--cage NAME] [--samples 64]
+     [--device auto|cpu|gpu]
 
-Uses Cycles on the CPU (works headless, no GPU needed). The low mesh must have UVs without
-overlaps (uv_unwrap.py). Writes <low>_normal.png (OpenGL / Y+ convention, as Blender bakes)
-and <low>_ao.png as 8-bit PNG, Non-Color. Extrusion and max ray distance are in metres;
---cage uses a cage object instead of extrusion. Temporary image nodes are removed afterwards and
-the .blend is not saved. Prints one `FORJIA_RESULT {json}` line. Written for Blender 4.2+;
-tested with the bpy 5.0 module.
+Uses Cycles on the graphics card when it can use one, else on the CPU, and says which. The low mesh
+must have UVs without overlaps (uv_unwrap.py). Writes <low>_normal.png (OpenGL / Y+ convention, as
+Blender bakes) and <low>_ao.png as 8-bit PNG, Non-Color. Extrusion and max ray distance are in
+metres; --cage uses a cage object instead of extrusion. Temporary image nodes are removed
+afterwards and the .blend is not saved. Prints one `FORJIA_RESULT {json}` line. Written for
+Blender 4.2+; tested with the bpy 5.0 and 5.3 modules.
 """
 
 import argparse
@@ -32,6 +33,21 @@ def fail(summary: str, **data) -> None:
     sys.exit(1)
 
 
+def use_device(scene, wanted: str) -> dict:
+    """forjia says where its helper is. Without it, the processor, which every computer has."""
+    shared = os.environ.get("FORJIA_BLENDER")
+    if shared:
+        sys.path.insert(0, shared)
+        from forjia_device import use_device as choose
+
+        try:
+            return choose(scene, wanted)
+        except RuntimeError as error:
+            fail(str(error))
+    scene.render.engine, scene.cycles.device = "CYCLES", "CPU"
+    return {"device": "cpu", "through": None, "names": []}
+
+
 def parse() -> argparse.Namespace:
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(prog="bake_maps.py", description=__doc__,
@@ -47,6 +63,7 @@ def parse() -> argparse.Namespace:
                         help="max ray distance in metres (0 = unlimited)")
     parser.add_argument("--cage", help="cage object name (overrides --extrusion)")
     parser.add_argument("--samples", type=int, default=64, help="Cycles samples (AO quality)")
+    parser.add_argument("--device", choices=("auto", "cpu", "gpu"), default="auto")
     return parser.parse_args(argv)
 
 
@@ -118,8 +135,7 @@ def main() -> None:
     if unknown:
         fail(f"Unknown maps {unknown}; choose from {sorted(BAKE_TYPES)}.")
     scene = bpy.context.scene
-    scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
+    used = use_device(scene, args.device)
     scene.cycles.samples = args.samples
     if bpy.context.object and bpy.context.object.mode != "OBJECT":
         bpy.ops.object.mode_set(mode="OBJECT")
@@ -135,7 +151,7 @@ def main() -> None:
     written = {kind: bake_one(kind, low, materials, args) for kind in kinds}
     emit({"summary": f"Baked {', '.join(kinds)} for {low.name} at {args.resolution} px "
                      f"(margin {args.margin_px} px).",
-          "maps": written, "resolution": args.resolution, "high": [o.name for o in highs],
+          **used, "maps": written, "resolution": args.resolution, "high": [o.name for o in highs],
           "next": "forjia review texture " + " ".join(written.values())})
 
 

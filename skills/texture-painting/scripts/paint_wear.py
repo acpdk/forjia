@@ -2,6 +2,7 @@
 
 Run: forjia blender run skills/texture-painting/scripts/paint_wear.py --blend FILE.blend --
      --object NAME --spec paint.json --out-dir DIR [--resolution 1024] [--samples 16]
+     [--device auto|cpu|gpu]
 
 paint.json:
   {"parts": {"Metal": {"base": "#6b6f73", "roughness": 0.45, "metallic": 1},
@@ -11,8 +12,9 @@ paint.json:
    "dirt": {"amount": 0.4, "base": "#3b3026", "roughness": 0.9}}
 Parts are the object's material slot names. Wear follows convex edges (Cycles pointiness),
 dirt follows cavities (Cycles ambient occlusion), each from 0 (none) to 1 (heavy). The mask
-nodes are built on a copy of each material and baked with Cycles on the CPU (no GPU, no window)
-into <object>_basecolor.png (sRGB), <object>_roughness.png and <object>_metallic.png (Non-Color).
+nodes are built on a copy of each material and baked with Cycles, on the graphics card when it can
+use one (no window needed), into <object>_basecolor.png (sRGB), <object>_roughness.png and
+<object>_metallic.png (Non-Color).
 The object needs UVs without overlaps (`blender-uv-bake`). The .blend is not saved. Prints one
 `FORJIA_RESULT {json}` line. Written for Blender 4.2+; not run in CI (no Blender there): check
 the result with map_set_check.py and a contact sheet.
@@ -39,6 +41,21 @@ def fail(summary: str, **data) -> None:
     sys.exit(1)
 
 
+def use_device(scene, wanted: str) -> dict:
+    """forjia says where its helper is. Without it, the processor, which every computer has."""
+    shared = os.environ.get("FORJIA_BLENDER")
+    if shared:
+        sys.path.insert(0, shared)
+        from forjia_device import use_device as choose
+
+        try:
+            return choose(scene, wanted)
+        except RuntimeError as error:
+            fail(str(error))
+    scene.render.engine, scene.cycles.device = "CYCLES", "CPU"
+    return {"device": "cpu", "through": None, "names": []}
+
+
 def parse() -> argparse.Namespace:
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(prog="paint_wear.py", description=__doc__,
@@ -48,6 +65,7 @@ def parse() -> argparse.Namespace:
     parser.add_argument("--out-dir", required=True)
     parser.add_argument("--resolution", type=int, default=1024)
     parser.add_argument("--samples", type=int, default=16)
+    parser.add_argument("--device", choices=("auto", "cpu", "gpu"), default="auto")
     return parser.parse_args(argv)
 
 
@@ -137,8 +155,7 @@ def main() -> None:
     except (OSError, ValueError) as exc:
         fail(f"bad spec: {exc}")
     scene = bpy.context.scene
-    scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
+    used = use_device(scene, args.device)
     scene.cycles.samples = args.samples
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
@@ -167,7 +184,7 @@ def main() -> None:
     for index, slot in enumerate(obj.material_slots):
         slot.material = originals[index]
     emit({"ok": True, "summary": f"Painted {args.object}: {len(written)} maps.",
-          "files": written, "resolution": args.resolution})
+          **used, "files": written, "resolution": args.resolution})
 
 
 main()
