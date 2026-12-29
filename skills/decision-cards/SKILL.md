@@ -35,7 +35,8 @@ explicit yes (`gamedev-start`, `tool-setup`, `release-checklist`).
   `phased` or `guided`; missing means `guided`) and `collaboration.questions` (`few`, `normal` or `many`;
   missing means `normal`).
 - `.forjia/brief.json` in a one-shot run: the kickoff answers that settle most later choices.
-- `.forjia/decisions.json`: decisions already taken. Never ask again what is recorded there unless
+- `.forjia/decisions.json`: decisions already taken; `forjia project context` gives those in
+  force, without the replaced ones. Never ask again what is recorded there unless
   the person reopens it.
 
 ## Decision points
@@ -91,6 +92,22 @@ This skill (`decision-cards`) is the format. Its own choice is how many cards to
    skill keeps it too (`game.yaml`, `docs/game-sheet.md`, the design doc).
 8. **Keep going.** Continue the work with the choice; do not wait on decisions that are not needed
    yet. Group later decisions into the next card when their turn comes.
+
+## What the person says in the chat
+
+A decision does not need a card. When a message of the person decides, changes or rejects something
+of the game, a plain "I don't like this" included, record it before you build on it, in
+every mode:
+
+1. `question`: the choice it settles. When the log already holds that question, copy its text and
+   add `"reopen": true`: that is what puts the old answer out of force.
+2. `choice`: what they want, or what they do not want, concrete enough for an agent that never saw
+   the chat. `"said": true`, with their words in `reason`.
+3. A wish about one part names it (`task` when the plan has its task); about the whole game, leave
+   `task` out.
+
+Then correct each file that still says the old thing (`game.yaml`, the brief, the design doc).
+A question, or a fault to repair that settles nothing for later, is not a decision.
 
 ## Taste
 

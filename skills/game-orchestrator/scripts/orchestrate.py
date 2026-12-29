@@ -59,6 +59,7 @@ from pathlib import Path
 
 import code_gate
 import cold_gate
+import decision_log
 import game_tech
 import task_gate
 import task_report
@@ -359,7 +360,7 @@ def open_review(plan: dict, task: dict, report: dict, notices: list[str], root: 
                 data: dict) -> None:
     """Hand what the worker reported to the plan and to the judges; `data` tells the caller."""
     task.pop("verdicts", None)  # a verdict counts for one round
-    data["decisions_recorded"] = task_requests.record_decisions(root, report)
+    data["decisions_recorded"] = decision_log.record(root, task, report)
     data["requests"] = report.get("requests", [])
     data["requests_given"] = task_requests.assign_requests(plan, task, report, notices, root)
     task["left_to_reviewer"] = task_report.left_to_reviewer(report)

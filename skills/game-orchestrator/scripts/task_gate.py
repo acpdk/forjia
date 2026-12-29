@@ -20,6 +20,7 @@ import re
 from pathlib import Path
 
 import judge_proof
+from decision_log import against_the_person
 from plan_join import parts_of
 from plan_schedule import InputError, unfinished
 from task_accept import accept_problems
@@ -33,7 +34,8 @@ JUDGES = ("reviewer", "guardian")
 BLOCKERS = {
     "broken": "the game, or a part of it, does not work",
     "unfinishable": "the game cannot be played from its title to its ending",
-    "request": "it breaks what the person asked: the brief, the seed or the style bible",
+    "request": "it breaks what the person asked: the brief, a decision of theirs, the seed or the "
+               "style bible",
     "visible": "a player would notice it as a fault",
     "accept": "an `accept` line is not true, with its number in `accept`; a line that is true "
               "but could be better is a note",
@@ -46,7 +48,7 @@ def review_problems(plan: dict, task: dict, root: Path) -> tuple[dict, list[str]
     report, found = read_report(root, task["id"])
     if found:
         return report, found, []
-    found = report_problems(task, report, root)
+    found = report_problems(task, report, root) + against_the_person(root, task, report)
     failed, warnings = accept_problems(task, root, judged=False)
     return report, found + failed, warnings + strangers(plan, task, root)
 

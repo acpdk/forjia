@@ -165,6 +165,9 @@ def judge_order(plan: dict, task: dict, judge: str, plan_path: str) -> str:
                   "else you see is a note, unless this round's change broke it.", "",
                   *[f"{n}. {line}" for n, line in enumerate(past, 1)], ""]
     if judge == "reviewer" or sole:
+        lines += ["What the person decided: `forjia project context --person`. Work that goes "
+                  "against one of these decisions is a `fix` of kind `request`, even when the "
+                  "worker gives a reason.", ""]
         left = task.get("left_to_reviewer", {})
         lines += checks(task, " [the worker proves it: open its artifact]")
         # the reason is the worker's text, so a judge who still owes a blind list only learns where

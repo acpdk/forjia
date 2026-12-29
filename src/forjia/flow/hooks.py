@@ -10,12 +10,14 @@ Five decisions, the same for every agent; only the JSON shape differs per agent:
   MAX_SAME_BLOCKS blocks on the same problems, so a model that truly cannot pass a stage reports
   it to the person instead of looping.
 - tool (`PreToolUse`, `BeforeTool`, `preToolUse`, `beforeShellExecution`): guard.py's rules.
-- prompt (`UserPromptSubmit`, `BeforeAgent`): the current stage is added to the context; in a
+- prompt (`UserPromptSubmit`, `BeforeAgent`): the current stage is added to the context, with
+  the reminder to record what the message decides; in a
   folder with no code yet, a request to make a game marks the folder (.forjia/flow.json) so
   the rules apply from the first file; in a folder that already has code it only adds a hint.
 - judge (`SubagentStop`, Claude Code and Codex): the answer of a reviewer or a guardian is kept as
   the judge gave it (judges.py), so that a verdict nobody gave is never recorded.
-- session (`SessionStart`): the current stage is added to the context.
+- session (`SessionStart`): the current stage is added to the context, with the
+  command that gives the decisions in force.
 
 A folder that holds several games is marked once, for the game asked for there. In that folder,
 stop, prompt and session apply only to the session that asked for the game or that has written in
@@ -73,6 +75,11 @@ GAME_REQUEST = re.compile(
     rf"|\b(?:{MAKE})\s+(?:me\s+)?(?:(?:{A})\s+)(?:[\w-]+\s+){{0,3}}?(?:{GENRE})\b"
     r"|(?:做|制作|製作|开发|開發|写|寫).{0,20}?(?:游戏|遊戲)"
     r"|ゲーム.{0,12}?(?:作|つく|制作|開発)|게임.{0,12}?(?:만들|제작|개발)")
+KEEP = ("When this message decides, changes or rejects something of the game, add it to "
+        ".forjia/decisions.json with \"said\": true before you build on it (decision-cards, "
+        "What the person says in the chat).")
+READ = ("What was decided and is still in force: `forjia project context`. Read it before you "
+        "change the game.")
 SCAN_LIMIT = 2000  # entries read when looking for code; a folder this big is not a new game
 SKIP_DIRS = {"node_modules", "docs"}
 QUESTION = re.compile(r"[?？¿]")
@@ -366,8 +373,8 @@ def on_prompt(payload: dict, cwd: Path) -> Reply:
     root = tracked_root(cwd, _session(payload))
     if root is not None:
         ctx = context.load_context(root)
-        return Reply("context", stages.brief_text(stages.evaluate(ctx), 3)) if ctx.tracked \
-            else Reply()
+        return Reply("context", stages.brief_text(stages.evaluate(ctx), 3) + "\n" + KEEP) \
+            if ctx.tracked else Reply()
     prompt = payload.get("prompt")
     if not (isinstance(prompt, str) and GAME_REQUEST.search(prompt[:4000])):
         return Reply()
@@ -405,8 +412,8 @@ def on_session(cwd: Path, session: str | None = None) -> Reply:
     if root is None:
         return Reply()
     ctx = context.load_context(root)
-    return Reply("context", stages.brief_text(stages.evaluate(ctx))) if ctx.tracked \
-        else Reply()
+    return Reply("context", stages.brief_text(stages.evaluate(ctx)) + "\n" + READ) \
+        if ctx.tracked else Reply()
 
 
 def mark(folder: Path, reason: str, dry_run: bool = False, session: str | None = None) -> bool:

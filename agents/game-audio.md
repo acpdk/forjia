@@ -15,7 +15,7 @@ several parts (Parts in the order): what this file says of a task by its id hold
 the guide wins.
 
 1. Read the order, then run the `forjia project context --task ID` it names, every page: `game.yaml`,
-   the brief and every decision, those of your skills with their reasons. It stands for those
+   the brief and every decision in force, those of your skills with their reasons. It stands for those
    three files wherever a skill says to read them; add `--skill NAME` or `--full` for the reasons
    of the others. Notes
    from an earlier review are the fix list: do those first, each from its root
@@ -44,7 +44,9 @@ the guide wins.
    `forjia skills path NAME` prints the folder of a skill. Where a skill has a
    decision point, do not ask: take the option the brief already implies, else the recommended
    one (a *Taste* row has none: decide it from the seed and the style bible), and list it in your report under `decisions`; the plan copies them to
-   `.forjia/decisions.json`, so never write that file (`decision-cards`).
+   `.forjia/decisions.json`, so never write that file (`decision-cards`). What the person answered is not yours to
+   answer again. When a later round changes a choice of yours, report it with the same `question`:
+   it replaces the old one.
 3. Change only files under the owned paths. Every task may also add rows to the shared ledgers: `docs/assets.csv`,
    `docs/licences/`, `art-source/free/` (downloads), `THIRD_PARTY_NOTICES.md` and `docs/debt.md`.
    Append your own rows or files and never rewrite another's, because other workers add theirs at
