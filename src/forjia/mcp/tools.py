@@ -60,6 +60,62 @@ def register_tools(server) -> None:
         return call(plan, tools or [])
 
     @server.tool()
+    def graphics_test(browser: bool = True) -> dict:
+        """Which graphics APIs (Vulkan, Direct3D 12, Metal, WebGPU, WebGL) run on a real card and
+        which in software, proved by drawing in a browser without a window; and when none does,
+        the likely cause and its fix."""
+        from forjia.graphics.card_test import test
+
+        return call(test, browser)
+
+    @server.tool()
+    def system_monitor(seconds: float = 5) -> dict:
+        """Average and highest use of the card, its memory, temperature and power, and of the
+        processor and RAM, during some seconds (1 to 600)."""
+        from forjia.graphics.monitor import monitor
+
+        return call(monitor, seconds)
+
+    @server.tool()
+    def network_test(project: str | None = None) -> dict:
+        """Which free asset banks answer from this computer, and why one does not."""
+        from forjia.assets.bank import network_test as test_banks
+
+        return call(test_banks, project)
+
+    @server.tool()
+    def asset_search(query: str, type: str | None = None, source: str = "all",
+                     style: str | None = None, max_triangles: int | None = None,
+                     min_res: int | None = None, limit: int = 10,
+                     project: str | None = None) -> dict:
+        """Search free assets that may be sold: type textures, hdris, models, animations, sound,
+        music or sprites; source all, polyhaven, ambientcg, sketchfab, kaykit, registry,
+        mesh2motion, opengameart or freesound; style realistic or low-poly. Each result has its
+        licence, its author when the bank says it, and whether it needs a credit."""
+        from forjia.assets.bank import search
+
+        return call(search, query, type, source, style, max_triangles, min_res, limit, project)
+
+    @server.tool()
+    def asset_download(source: str, id: str, out: str = "art-source/free", res: str = "2k",
+                       format: str | None = None, project: str | None = None,
+                       dry_run: bool = False) -> dict:
+        """Download one result of asset_search into the game, checked and unpacked, with its
+        licence, author and URL in docs/assets.csv. Then engine_op asset.import puts it in the
+        engine, and blender_run optimize makes it fit a budget."""
+        from forjia.assets.bank import download
+
+        return call(download, source, id, out, res, format, project, dry_run)
+
+    @server.tool()
+    def asset_licences(project: str | None = None, commercial: bool = True) -> dict:
+        """Licence, author and URL of each external asset of the game, which ones need a credit,
+        and which forbid selling it."""
+        from forjia.assets.bank import licences
+
+        return call(licences, project, commercial)
+
+    @server.tool()
     def asset_check(paths: list[str], budget: str | None = None) -> dict:
         """Check meshes (glTF/GLB), textures (PNG) and audio (WAV, others via ffprobe)."""
         return call(check, paths, budget)
@@ -77,11 +133,12 @@ def register_tools(server) -> None:
 
     @server.tool()
     def blender_run(script: str, blend: str | None = None,
-                    args: list[str] | None = None) -> dict:
-        """Run a bundled (mesh_report, silhouettes, export_for_engine) or custom Blender
-        script, or one shipped in a skill's scripts/ folder, headless and return its JSON
-        result. Other scripts run only from the CLI (`forjia blender run`)."""
-        return call(lambda: run_script(trusted_script(script), blend, args or []))
+                    args: list[str] | None = None, timeout: float = 600) -> dict:
+        """Run Blender without a window with a bundled script (render, optimize, mesh_report,
+        silhouettes, export_for_engine) or one of a skill's scripts/ folder, such as bake_maps.py
+        of blender-uv-bake, and return its JSON result. render and the bakes use the graphics card
+        when Cycles can. timeout is in seconds. Other scripts run only from the CLI."""
+        return call(lambda: run_script(trusted_script(script), blend, args or [], timeout))
 
     @server.tool()
     def export_asset(asset: str, engine: str, out: str | None = None,
@@ -92,8 +149,10 @@ def register_tools(server) -> None:
     @server.tool()
     def engine_op(operation: str, params: dict | None = None, engine: str | None = None,
                   project: str | None = None, access: str | None = None) -> dict:
-        """Engine-contract operation (project.create, asset.import, scene.add, run, capture,
-        logs, test, build, ...) for the engine in game.yaml, via its MCP server or CLI."""
+        """Engine-contract operation for the engine in game.yaml, via its MCP server or CLI:
+        project.create, asset.import, scene.add, run, capture, logs, test, build..., and measure
+        (frame times, 1 % low, what holds them back, use of the computer), profile (the largest
+        resolution that fits 30, 60 and 120 fps or params.target) and record (a video)."""
         return call(run_operation, operation, params or {}, engine, project, access)
 
     @server.tool()
@@ -155,12 +214,14 @@ def register_tools(server) -> None:
 
     @server.tool()
     def play_run(route: str, engine: str | None = None, project: str | None = None,
-                 out: str | None = None, render: bool = False, build: str | None = None) -> dict:
+                 out: str | None = None, render: bool = False, build: str | None = None,
+                 record: bool = False) -> dict:
         """A bot plays one route of the game through its own controls (Godot, web, Unity,
-        Unreal) and returns the outcome, where it got stuck and a capture of the failure."""
+        Unreal) and returns the outcome, where it got stuck and a capture of the failure.
+        record keeps a video or the frames, as the engine can."""
         from forjia.play.run import play
 
-        return call(play, route, engine, project, out, render, False, build)
+        return call(play, route, engine, project, out, render, record, build)
 
     @server.tool()
     def play_check(results: list[str], levels: str | None = None, first: int | None = None,

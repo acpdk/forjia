@@ -30,6 +30,8 @@ The binding promises behind these pillars are in [guarantees.md](guarantees.md).
 |---|---|---|
 | `forjia install` / `uninstall` | Overwriting the user's skills or agent config; removing what the user made | A manifest records only what forjia created; existing folders, links and MCP entries are left untouched; config files are backed up before editing |
 | MCP server (`forjia mcp`) | A client that auto-approves tool calls runs code the user never saw | stdio only, no network port; no tool installs software; `blender_run` only runs bundled and skill scripts; child processes never read the MCP stream |
+| Asset downloads | A request to an address an agent chose; an archive that writes outside its folder; a page saved as a model | Fixed list of sites, HTTPS, checked again on every redirect; size limits; every file is checked by its content; `asset_download` writes only inside the game |
+| Graphics card, network, games, Blender | An operation the person does not want on this computer | `forjia access deny`, kept outside the game and obeyed by the CLI and the MCP server; no operation takes a command to run |
 | Engine operations | Writing into the wrong folder; launching editors in a dry run | `project.create` never writes into the current folder by default and keeps existing files; `--dry-run` stops before launching |
 | Skill files read over MCP | Path traversal | `skill_read` resolves paths and refuses anything outside the skill folder |
 | Engine and tool MCP servers | Third-party servers that can run code in an editor | `tool-setup` pins versions, binds to `127.0.0.1` and checks agent configs with `check_mcp_config.py` |

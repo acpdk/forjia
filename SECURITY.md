@@ -15,8 +15,16 @@ checks are in [docs/FOUNDATIONS.md](docs/FOUNDATIONS.md).
   manifest it wrote.
 - `forjia mcp` runs on stdio only. It never opens a network port. Over MCP, `blender_run` runs only
   scripts that ship with forjia or its skills; child processes never read the MCP stream.
-- Commands touch the network only when they say so (`install`, `setup apply`). Everything else is
-  local and supports `--dry-run` when it writes.
+- `forjia graphics test` serves one page on `127.0.0.1`, at an address with a random part, to a browser
+  it starts without a window and with an empty profile; both end with the test. `services connect`
+  and `watch` also serve pages only on `127.0.0.1`.
+- Commands touch the network only when they say so (`install`, `setup apply`, `asset search`). Asset
+  downloads ask only a fixed list of sites, over HTTPS and also after a redirect; the key of a site
+  goes in a header, to that site alone. Everything else is local and supports `--dry-run` when it writes.
+- You can deny the network, a site, the graphics card, running games or Blender, on the whole computer
+  or in one game: `forjia access` ([permissions](docs/TOOLKIT.md#permissions)). It limits what ForjIA
+  does. It does not limit an agent, which has its own terminal and its own permissions.
+- No operation asks for administrator rights.
 - `forjia setup apply` performs only the actions marked safe in `forjia setup plan`; the rest are
   printed as steps for you to run.
 

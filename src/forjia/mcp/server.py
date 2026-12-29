@@ -21,6 +21,9 @@ INSTRUCTIONS = (
     "skill tool does not list a skill, read it with skill_read(name). Follow a loaded skill's "
     "workflow step by step. Answer the person briefly and precisely, result first, and never "
     "leave out a failure, a limit, a cost or a step that is theirs. "
+    "This server runs on the computer of the agent's program, usually outside the sandbox of its "
+    "terminal: when a command there cannot reach the network or the graphics card, call the tool "
+    "of the same name here. When something is missing, graphics_test and network_test say why. "
     "Every tool returns {ok, summary, data, warnings, next}."
 )
 log = logging.getLogger("forjia")
