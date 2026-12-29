@@ -29,7 +29,8 @@ Rust engines such as Bevy (`gamedev-router`, engine detection).
 
 - `forjia engine project.info`: scenes, scripts, actions, the commit of the engine, and in
   `data.guide` the manual of that exact version. Read the part of the manual that the task needs
-  (models, light, text, particles, pixel art, physics, sound) before writing a scene: the engine
+  (models, light, text, particles, pixel art, high-resolution drawings, characters with bones, physics,
+  sound) before writing a scene: the engine
   grows every week and this skill does not repeat its fields.
 - `game.yaml`: `engine.version` is `0.1.0`, a commit of the engine, or absent.
 - `.forjia/decisions.json`: choices already taken.
@@ -143,6 +144,8 @@ Look first in the manual of the engine's version (`project.info`): it may have l
   level lacks → add them; the file is already written.
 - **Nothing falls or collides** → an entity without `physics` is only drawn → give it
   `"physics": {"motion": "fixed" | "dynamic" | "kinematic" | "character"}`; `character` is for who walks.
+- **A drawing with soft edges looks cut out or has steps** → a sheet is pixel art unless it says otherwise →
+  add `"smooth": true` to it in `sheets`.
 - **A model is not found** → a scene only opens files below `scenes/` → import it, and never write `../`.
 - **A script is refused because `State` lacks a field** → add the field to `State` and `start` in
   `src/lib.rs` first, then add the script.
