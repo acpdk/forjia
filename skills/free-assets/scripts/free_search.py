@@ -59,6 +59,7 @@ def fits(hit: dict, max_triangles: int | None, min_res: int | None) -> bool:
 def search(source: str, query: str, kind: str | None, limit: int, opener, style: str | None = None,
            max_triangles: int | None = None, min_res: int | None = None) -> dict:
     if source != "all":
+        kind = KINDS.get(kind, {}).get(source, kind)
         if kind and kind not in TYPES[source]:
             raise BadInput(f"--type for {source}: one of {', '.join(sorted(TYPES[source]))}")
         asked = {source: kind}

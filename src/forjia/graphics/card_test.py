@@ -101,13 +101,13 @@ def diagnosis(apis: dict, cards: list[dict]) -> list[dict]:
     return found
 
 
-def test(browser: bool = True) -> Envelope:
+def test(browser: bool = True, window: bool = False) -> Envelope:
     policy.require("graphics")
     system = os_name()
     apis = {name: _listed(_native(module)) for name, module in NATIVE[system].items()}
     if system == "macos":
         apis["metal"] = _metal()
-    said = browser_test.draw() if browser else {}
+    said = browser_test.draw(window=window) if browser else {}
     if browser:
         apis["webgpu"] = _drawn(said.get("webgpu"), said.get("problem"))
         apis["webgl2"] = _drawn(said.get("webgl"), said.get("problem"))
@@ -115,12 +115,18 @@ def test(browser: bool = True) -> Envelope:
     real = [name for name, it in apis.items() if it["runs_on"] == HARDWARE]
     drawn = [name for name in real if apis[name]["proof"] == "drawn"]
     data = {"hardware": bool(real), "drawn_on_hardware": drawn, "apis": apis, "cards": cards,
-            "browser": said.get("browser"), "diagnosis": diagnosis(apis, cards)}
+            "browser": said.get("browser"), "window": window,
+            "diagnosis": diagnosis(apis, cards)}
     warnings = [f"{name}: {it['problem']}" for name, it in apis.items() if it.get("problem")]
     soft = [name for name, it in apis.items() if it["runs_on"] == SOFTWARE]
-    if real and soft:
+    if real and soft and not window:
+        # Seen on 2026-12-29: Chrome 159 on Linux gave WebGPU the real card only with a window.
+        warnings.append(f"{', '.join(soft)} draws in software in a browser without a window, "
+                        "which proves nothing about one with a window, where a player plays: "
+                        "`forjia graphics test --window` proves it")
+    elif real and soft:
         warnings.append(f"{', '.join(soft)} draws in software although there is a card: a game "
-                        "that uses it is slow here")
+                        "that uses it is slow in this browser")
     if not real:
         return failed("No graphics API runs on a real card here"
                       + (f": {', '.join(soft)} draws in software." if soft else "."), data,

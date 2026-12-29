@@ -193,6 +193,13 @@ def find(skill, capsys):
     return call
 
 
+def test_one_source_takes_the_same_kinds_as_all(find):
+    opener = opener_for({"https://ambientcg.com/api/v3/assets": {"assets": [{"id": "Rock1"}]}})
+    code, said = find(opener, "ambientcg", "rock", "--type", "textures")
+    assert code == 0 and said["data"]["results"][0]["type"] == "material"
+    assert "type=material" in "".join(opener.calls)
+
+
 def test_one_search_asks_every_source_and_one_that_fails_does_not_stop_it(find):
     opener = opener_for({
         SEARCH: {"results": [model("lamp1", 900), model("adult", 1, isAgeRestricted=True)]},

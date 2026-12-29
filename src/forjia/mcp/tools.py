@@ -60,13 +60,13 @@ def register_tools(server) -> None:
         return call(plan, tools or [])
 
     @server.tool()
-    def graphics_test(browser: bool = True) -> dict:
+    def graphics_test(browser: bool = True, window: bool = False) -> dict:
         """Which graphics APIs (Vulkan, Direct3D 12, Metal, WebGPU, WebGL) run on a real card and
-        which in software, proved by drawing in a browser without a window; and when none does,
-        the likely cause and its fix."""
+        which in software, proved by drawing in a browser; and when none does, the likely cause
+        and its fix. `window` opens the browser on the screen, as a player has it."""
         from forjia.graphics.card_test import test
 
-        return call(test, browser)
+        return call(test, browser, window)
 
     @server.tool()
     def system_monitor(seconds: float = 5) -> dict:

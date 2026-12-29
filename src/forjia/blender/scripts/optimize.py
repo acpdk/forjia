@@ -13,9 +13,11 @@ Tested with the bpy 5.3 module; written for Blender 4.2 and later.
 """
 
 import argparse
+import json
 import math
 import os
 import sys
+from urllib.parse import unquote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -110,6 +112,20 @@ def show(obj) -> None:
         modifier.show_viewport = True
 
 
+def size_of(path: str) -> int:
+    """With the buffers and pictures that a .gltf keeps in other files."""
+    total = os.path.getsize(path)
+    if path.lower().endswith(".gltf"):
+        with open(path, encoding="utf-8") as file:
+            scene = json.load(file)
+        names = {part.get("uri", "data:") for part in
+                 scene.get("buffers", []) + scene.get("images", [])}
+        beside = [os.path.join(os.path.dirname(path), unquote(name)) for name in names
+                  if not name.startswith("data:")]
+        total += sum(os.path.getsize(name) for name in beside if os.path.isfile(name))
+    return total
+
+
 def main() -> None:
     args = parse()
     suffix = os.path.splitext(args.model)[1].lower()
@@ -145,7 +161,7 @@ def main() -> None:
     if args.max_triangles and after["triangles"] > args.max_triangles:
         warnings.append(f"{after['triangles']} triangles are left, over {args.max_triangles}: the "
                         "shape has too many separate pieces to collapse more")
-    size = [os.path.getsize(path) for path in (args.model, args.out)]
+    size = [size_of(path) for path in (args.model, args.out)]
     emit({"summary": f"{before['triangles']} to {after['triangles']} triangles, largest texture "
                      f"{before['largest_texture']} to {after['largest_texture']} px.",
           "file": os.path.abspath(args.out), "before": {**before, "bytes": size[0]},

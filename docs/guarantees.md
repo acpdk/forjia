@@ -1381,3 +1381,57 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_decisions.py::test_a_judge_is_sent_to_what_the_person_decided
 - Test: tests/test_decisions.py::test_the_hooks_ask_to_record_and_to_read_decisions
 - Not tested: whether a model records what the person says in the chat, or sees a contradiction written as another question (D115)
+
+## G134. A graphics card counts as real only when it is not a software renderer, a picture that came out wrong proves nothing, and without a real card the cause and the fix are said
+
+- Test: tests/test_graphics.py::test_a_card_counts_only_when_it_is_real
+- Test: tests/test_graphics.py::test_a_card_that_drew_is_told_from_one_that_is_only_listed
+- Test: tests/test_graphics.py::test_a_wrong_picture_is_never_a_proof
+- Test: tests/test_graphics.py::test_software_without_a_window_is_not_told_as_a_slow_game
+- Test: tests/test_graphics.py::test_a_card_without_a_driver_says_what_to_install
+- Test: tests/test_graphics.py::test_the_real_driver_of_this_computer_is_asked
+- Test: tests/test_monitor.py::test_nvidia_smi_and_what_a_card_does_not_measure
+- Test: tests/test_monitor.py::test_a_computer_that_gives_no_reading_says_so
+- Not tested: real cards in CI (D116)
+
+## G135. What the person denies is not done by the commands or the MCP tools, and an agent whose hooks run cannot allow it again
+
+- Test: tests/test_access.py::test_everything_is_allowed_until_the_person_denies_it
+- Test: tests/test_access.py::test_a_game_can_be_limited_alone
+- Test: tests/test_access.py::test_no_operation_starts_a_game_that_may_not_run
+- Test: tests/test_access.py::test_blender_and_the_network_obey_too
+- Test: tests/test_access.py::test_a_broken_file_denies_and_never_allows
+- Test: tests/test_access.py::test_an_agent_cannot_allow_again
+- Test: tests/skills/test_skill_free_assets_files.py::test_a_site_the_person_denied_is_not_asked
+- Not tested: an agent that writes the file with a program of its own (D117)
+
+## G136. An asset comes only from a known site, is what its name says, stays inside the game and enters its list with licence, author and address
+
+- Test: tests/skills/test_skill_free_assets_files.py::test_only_the_sites_of_the_sources_are_asked
+- Test: tests/skills/test_skill_free_assets_files.py::test_a_redirect_to_another_site_is_refused
+- Test: tests/skills/test_skill_free_assets_files.py::test_a_page_with_the_name_of_a_file_is_refused
+- Test: tests/skills/test_skill_free_assets_files.py::test_a_file_that_is_not_the_listed_one_is_refused
+- Test: tests/skills/test_skill_free_assets_files.py::test_an_archive_cannot_write_outside_its_folder
+- Test: tests/skills/test_skill_free_assets_files.py::test_sketchfab_takes_only_licences_that_let_sell_and_change
+- Test: tests/skills/test_skill_free_assets_files.py::test_sketchfab_needs_a_token_and_sends_it_to_nobody_else
+- Test: tests/skills/test_skill_free_assets_files.py::test_one_source_takes_the_same_kinds_as_all
+- Test: tests/test_assets_bank.py::test_a_download_stays_inside_the_game
+- Test: tests/test_assets_bank.py::test_the_licences_say_who_to_name_and_what_cannot_be_sold
+- Not tested: a download of Sketchfab with a real account (D118)
+
+## G137. A profile comes only from measures on a real card, with room to spare, and says what holds the game back when a target does not fit
+
+- Test: tests/test_engine_speed.py::test_a_profile_gives_the_largest_resolution_that_fits_with_room_to_spare
+- Test: tests/test_engine_speed.py::test_a_profile_stops_at_the_first_resolution_that_is_too_much
+- Test: tests/test_engine_speed.py::test_software_gives_no_profile
+- Test: tests/test_engine_speed.py::test_too_few_pictures_for_the_slowest_one_per_cent_are_said
+- Test: tests/test_engine_speed.py::test_which_part_the_other_waits_for
+- Test: tests/test_engine_speed.py::test_forjia_engine_joins_the_picture_and_the_play
+- Not tested: a whole game and other cards (D119)
+
+## G138. A video of ForjIA Engine has every picture of the play and its sound, or there is no video
+
+- Test: tests/test_engine_speed.py::test_a_video_has_every_picture_and_the_sound
+- Test: tests/test_engine_speed.py::test_a_video_stops_at_the_first_picture_that_fails
+- Test: tests/test_engine_speed.py::test_a_video_has_limits
+- Not tested: the real engine and FFmpeg in CI (D119)

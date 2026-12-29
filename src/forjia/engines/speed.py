@@ -69,6 +69,9 @@ class Resources:
             warnings += [line for line in warnings_of(report) if report["cards"]]
 
 
+FULL_HD = "1920x1080"  # what every backend measures when nobody says a size
+
+
 def _numbers(data: dict) -> dict:
     found = {name: data["speed"].get(name) for name in COMPARED if name != "vram_mb"}
     cards = (data.get("resources") or {}).get("cards") or [{}]
@@ -80,7 +83,7 @@ def keep_and_compare(envelope: Envelope, p: dict) -> Envelope:
     if "speed" not in envelope.data:
         return envelope
     now = {"numbers": _numbers(envelope.data), "card": envelope.data["speed"]["card"],
-           "resolution": p.get("resolution")}
+           "resolution": p.get("resolution") or envelope.data.get("resolution") or FULL_HD}
     if p.get("baseline"):
         try:
             before = json.loads(Path(p["baseline"]).read_text(encoding="utf-8"))

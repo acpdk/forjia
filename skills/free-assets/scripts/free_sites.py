@@ -82,7 +82,7 @@ def ambientcg_search(query: str, kind: str | None, limit: int, opener) -> list[d
     data = get_json(f"{AMBIENTCG}?{urlencode(params)}", opener)
     assets = data.get("assets", data.get("foundAssets", [])) if isinstance(data, dict) else []
     return [{"id": a.get("id") or a.get("assetId"), "name": a.get("title") or a.get("id"),
-             "type": a.get("type") or a.get("dataType"), "licence": "CC0-1.0",
+             "type": a.get("type") or a.get("dataType") or kind, "licence": "CC0-1.0",
              "authors": ["ambientCG"]} for a in assets][:limit]
 
 

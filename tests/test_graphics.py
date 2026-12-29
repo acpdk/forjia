@@ -19,7 +19,7 @@ def computer(monkeypatch):
         monkeypatch.setattr(card_test, "os_name", lambda: system)
         monkeypatch.setattr(card_test, "_native", lambda _: {"devices": list(listed),
                                                              "problem": "no driver"})
-        monkeypatch.setattr(browser_test, "draw", lambda: web or {"problem": "no browser"})
+        monkeypatch.setattr(browser_test, "draw", lambda **_: web or {"problem": "no browser"})
         monkeypatch.setattr(card_test.gpu, "detect", lambda: list(cards))
     return make
 
@@ -44,6 +44,15 @@ def test_a_card_that_drew_is_told_from_one_that_is_only_listed(forjia, computer)
     assert any("webgl2 draws in software" in line for line in envelope["warnings"])
     code, envelope = forjia("graphics", "test", "--no-browser")
     assert code == EXIT_OK and envelope["data"]["drawn_on_hardware"] == []
+
+
+def test_software_without_a_window_is_not_told_as_a_slow_game(forjia, computer):
+    computer(listed=[{"name": "a card", "kind": "discrete"}],
+             web={"webgpu": drawn("google swiftshader"), "webgl": drawn("a card")})
+    assert "--window" in forjia("graphics", "test")[1]["warnings"][0]
+    assert "is slow in this browser" in forjia("graphics", "test", "--window")[1]["warnings"][0]
+    assert "--headless=new" in browser_test.command("chrome", "p", "a")
+    assert "--headless=new" not in browser_test.command("chrome", "p", "a", window=True)
 
 
 def test_a_wrong_picture_is_never_a_proof(forjia, computer):

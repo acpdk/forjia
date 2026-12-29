@@ -1,4 +1,4 @@
-"""Draw and compute in a real browser without a window, to know what WebGPU and WebGL 2 run on."""
+"""Draw and compute in a real browser, to know what WebGPU and WebGL 2 run on."""
 
 from __future__ import annotations
 
@@ -20,11 +20,11 @@ PAGE = Path(__file__).with_name("draw_test.html")
 TIMEOUT_S = 60
 MAX_ANSWER = 1 << 20
 # Never --disable-gpu-vsync: the card also draws the person's desktop.
-FLAGS = ("--headless=new", "--no-first-run", "--no-default-browser-check", "--disable-extensions",
+FLAGS = ("--no-first-run", "--no-default-browser-check", "--disable-extensions",
          "--disable-sync", "--mute-audio", "--enable-gpu", "--ignore-gpu-blocklist",
          "--enable-unsafe-webgpu")
 # https://chromium.googlesource.com/chromium/src/+/main/docs/gpu/using-gpu-hardware-in-headless-chrome.md
-LINUX_FLAGS = ("--enable-features=Vulkan", "--use-angle=vulkan")
+LINUX_FLAGS, NO_WINDOW_FLAGS = ("--enable-features=Vulkan",), ("--use-angle=vulkan",)
 
 
 def _server(path: str, answer: list, arrived: threading.Event) -> ThreadingHTTPServer:
@@ -58,10 +58,12 @@ def _server(path: str, answer: list, arrived: threading.Event) -> ThreadingHTTPS
     return ThreadingHTTPServer(("127.0.0.1", 0), Handler)
 
 
-def command(browser: str, profile: str, address: str) -> list[str]:
-    flags = [*FLAGS, *(LINUX_FLAGS if os_name() == "linux" else ())]
-    if os_name() == "linux" and os.geteuid() == 0:
-        flags.append("--no-sandbox")  # Chromium refuses to start as root without it
+def command(browser: str, profile: str, address: str, window: bool = False) -> list[str]:
+    flags = [*FLAGS, *(() if window else ("--headless=new",))]
+    if os_name() == "linux":
+        flags += [*LINUX_FLAGS, *(() if window else NO_WINDOW_FLAGS)]
+        if os.geteuid() == 0:
+            flags.append("--no-sandbox")  # Chromium refuses to start as root without it
     return [browser, *flags, f"--user-data-dir={profile}", address]
 
 
@@ -76,7 +78,7 @@ def _stop(process: subprocess.Popen) -> None:
     process.wait(timeout=10)
 
 
-def draw(timeout: float = TIMEOUT_S) -> dict:
+def draw(timeout: float = TIMEOUT_S, window: bool = False) -> dict:
     """{'browser', 'webgpu', 'webgl'}, or {'problem'} when no browser answers."""
     browser = find_browser()
     if not browser:
@@ -89,7 +91,7 @@ def draw(timeout: float = TIMEOUT_S) -> dict:
     try:
         with tempfile.TemporaryDirectory(prefix="forjia-", ignore_cleanup_errors=True) as profile:
             address = f"http://127.0.0.1:{server.server_port}{path}"
-            process = subprocess.Popen(command(browser, profile, address),
+            process = subprocess.Popen(command(browser, profile, address, window),
                                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                        stderr=subprocess.DEVNULL, start_new_session=True)
             try:

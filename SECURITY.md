@@ -13,10 +13,11 @@ checks are in [docs/FOUNDATIONS.md](docs/FOUNDATIONS.md).
 - `forjia install` creates symlinks (or copies with `--copy`) in each agent's skill folder and adds
   one MCP server entry named `forjia`. `forjia uninstall` removes only what it added, using the
   manifest it wrote.
-- `forjia mcp` runs on stdio only. It never opens a network port. Over MCP, `blender_run` runs only
+- `forjia mcp` runs on stdio only. It never listens on the network: only
+  `graphics_test` serves a page to this computer, as below. Over MCP, `blender_run` runs only
   scripts that ship with forjia or its skills; child processes never read the MCP stream.
 - `forjia graphics test` serves one page on `127.0.0.1`, at an address with a random part, to a browser
-  it starts without a window and with an empty profile; both end with the test. `services connect`
+  it starts with an empty profile, without a window unless `--window` is given; both end with the test. `services connect`
   and `watch` also serve pages only on `127.0.0.1`.
 - Commands touch the network only when they say so (`install`, `setup apply`, `asset search`). Asset
   downloads ask only a fixed list of sites, over HTTPS and also after a redirect; the key of a site

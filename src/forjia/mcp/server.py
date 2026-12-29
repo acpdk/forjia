@@ -6,10 +6,12 @@ servers or their CLI by `engine_op`, so this server stays small.
 
 from __future__ import annotations
 
+import inspect
 import logging
 import sys
 from collections.abc import Callable
 
+from forjia import __version__
 from forjia.envelope import Envelope, ForjiaError, ToolMissing
 
 SERVER_NAME = "forjia"
@@ -58,7 +60,10 @@ def _server_class():
 def build_server():
     from forjia.mcp.tools import register_tools
 
-    server = _server_class()(SERVER_NAME, instructions=INSTRUCTIONS)
+    kind = _server_class()
+    takes_version = "version" in inspect.signature(kind).parameters  # not in the 1.x SDK
+    server = kind(SERVER_NAME, instructions=INSTRUCTIONS,
+                  **({"version": __version__} if takes_version else {}))
     register_tools(server)
     return server
 
