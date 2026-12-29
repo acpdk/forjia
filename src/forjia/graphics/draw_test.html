@@ -1,0 +1,97 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ForjIA graphics test</title>
+<script type="module">
+// Draws and computes a little in the browser, reads the result back and sends it to forjia, so what it
+// says was done by the card (or by the program that stands in for one) and not read from a list.
+const SIDE = 512;
+const TIMES = 20;
+const VALUES = 1 << 16;
+const STEPS = 256;
+
+async function webgpu() {
+  if (!navigator.gpu) return { problem: 'this browser has no WebGPU' };
+  const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+  if (!adapter) return { problem: 'WebGPU gives no adapter' };
+  const { vendor, architecture, description } = adapter.info;
+  const found = {
+    name: [vendor, architecture, description].filter(Boolean).join(' ') || 'unnamed card',
+    fallback: Boolean(adapter.info.isFallbackAdapter ?? adapter.isFallbackAdapter),
+    features: [...adapter.features].sort(),
+    max_texture: adapter.limits.maxTextureDimension2D,
+  };
+  const device = await adapter.requestDevice();
+  const module = device.createShaderModule({ code: `
+    @group(0) @binding(0) var<storage, read_write> data: array<u32>;
+    @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id: vec3u) {
+      var value = id.x;
+      for (var i = 0u; i < ${STEPS}u; i++) { value = value * 1664525u + 1013904223u; }
+      data[id.x] = value;
+    }` });
+  const pipeline = await device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint: 'main' } });
+  const size = VALUES * 4;
+  const data = device.createBuffer({ size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+  const read = device.createBuffer({ size, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+  const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: data } }] });
+  const start = performance.now();
+  const encoder = device.createCommandEncoder();
+  for (let i = 0; i < TIMES; i += 1) {
+    const pass = encoder.beginComputePass();
+    pass.setPipeline(pipeline);
+    pass.setBindGroup(0, group);
+    pass.dispatchWorkgroups(VALUES / 64);
+    pass.end();
+  }
+  encoder.copyBufferToBuffer(data, 0, read, 0, size);
+  device.queue.submit([encoder.finish()]);
+  await read.mapAsync(GPUMapMode.READ);
+  found.ms = performance.now() - start;
+  const result = new Uint32Array(read.getMappedRange());
+  found.right = [0, 1, VALUES - 1].every((at) => {
+    let value = at;
+    for (let i = 0; i < STEPS; i += 1) value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
+    return result[at] === value;
+  });
+  return found;
+}
+
+function webgl() {
+  const canvas = Object.assign(document.createElement('canvas'), { width: SIDE, height: SIDE });
+  const gl = canvas.getContext('webgl2', { powerPreference: 'high-performance' });
+  if (!gl) return { problem: 'this browser gives no WebGL 2' };
+  const names = gl.getExtension('WEBGL_debug_renderer_info');
+  const program = gl.createProgram();
+  for (const [kind, text] of [[gl.VERTEX_SHADER, `#version 300 es
+    void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4.0 - 1.0, 0, 1); }`],
+  [gl.FRAGMENT_SHADER, `#version 300 es
+    precision highp float; out vec4 colour;
+    void main() {
+      float v = 0.0;
+      for (int i = 0; i < 64; i++) { v += sin(gl_FragCoord.x * 0.01 + float(i)) * 0.0001; }
+      colour = vec4(gl_FragCoord.xy / ${SIDE}.0, 0.5 + v, 1);
+    }`]]) {
+    const shader = gl.createShader(kind);
+    gl.shaderSource(shader, text);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return { problem: `WebGL 2 does not compile: ${gl.getProgramInfoLog(program)}` };
+  gl.useProgram(program);
+  const pixel = new Uint8Array(4);
+  const start = performance.now();
+  for (let i = 0; i < TIMES; i += 1) gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.readPixels(SIDE - 1, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+  return {
+    name: String(gl.getParameter(names ? names.UNMASKED_RENDERER_WEBGL : gl.RENDERER)),
+    ms: performance.now() - start,
+    right: pixel[0] > 250 && pixel[1] < 5 && Math.abs(pixel[2] - 128) < 5,
+    max_texture: gl.getParameter(gl.MAX_TEXTURE_SIZE),
+  };
+}
+
+const failed = (error) => ({ problem: String(error?.message ?? error) });
+const answer = { webgpu: await webgpu().catch(failed) };
+try { answer.webgl = webgl(); } catch (error) { answer.webgl = failed(error); }
+await fetch(location.pathname, { method: 'POST', body: JSON.stringify(answer) });
+</script>
