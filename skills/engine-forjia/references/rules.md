@@ -32,14 +32,14 @@ pub fn step(world: &mut World<State>, input: &Input<Rules>) {
 | An entity | `world.bodies.get_mut("id")`; `world.ids_with_tag("coin")` |
 | Move it | `body.velocity` when it has `physics`; `body.position` to place it. Without `physics`, add `velocity * Rules::TICK_SECONDS` to the position |
 | Remove it | `world.bodies.remove("id")` |
-| Collisions | `world.touching("id")`, `world.began_touching()`, `world.cast_ray(&ray, "id")` |
+| Collisions | `world.touching("id")`, `world.began_touching()`, `world.cast_ray(&ray, "id")`. A script sees a hit one tick later; `Game::after_physics`, in `src/lib.rs`, sees it in its own tick |
 | Someone who walks | `"motion": "character"` climbs steps and slopes. Give its `velocity` along the ground in every tick; to jump, set `velocity.y` when `world.ground_under("id")` finds something |
 | Break it | `world.break_apart("id", Some(point))`, for a box, ball or capsule with `breaks` in the scene |
 | Another level | `world.enter("cave")`, when the scene has `"levels": ["cave"]`. `State` goes on; the rest starts as in `cave.json` |
 | Something happened | `world.emit("coin_collected", "coin_1")`, before removing the entity; `sounds.json` can give it a sound |
 | Time | `world.tick()`, which stands still in a menu, and `Rules::TICKS_PER_SECOND` (`use forja_core::Game`); never the clock |
 | Chance | `world.random_u32()`; never another source |
-| Camera, light, text | `world.camera`, `world.sun`, `world.texts`, `body.animation`, `body.sprite`, `body.label` |
+| Camera, light, text | `world.camera`, `world.sun`, `world.texts`, `body.animation`, `body.sprite`, `body.paint`, `body.puppet`, `body.label` |
 
 A script never reads files, the clock or the computer: the game would not repeat, and `run` fails. The
 only exception is below.

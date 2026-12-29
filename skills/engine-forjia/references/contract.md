@@ -41,7 +41,7 @@ measures the processor, and says so.
 | `sounds/`, `sounds.json` | FLAC files, and which event plays each | `asset.import`; the list by hand |
 | `bindings.json`, `src/controls.rs` | What each action and axis is bound to, and their names in Rust | `input.map` |
 | `src/scripts/*.rs`, `src/scripts.rs` | The rules, and the order they run | `script.add` |
-| `src/lib.rs` | `State`, `check_scene`, sounds that last, forces and how the game ends | by hand |
+| `src/lib.rs` | `State`, `check_scene`, sounds that last, music that changes, forces and how the game ends | by hand |
 | `inputs/*.json` | Input logs | by hand |
 | `promises.json` | What must be true in every tick; optional | by hand; `GAME schema promises` explains it |
 | `tests/*.rs` | Every scene loads and repeats; add the game's own | by hand |
@@ -59,7 +59,8 @@ measures the processor, and says so.
 - `.glb`: `data.model` says its size, triangles, animations, shapes and what the engine leaves out.
 - The engine checks the file with the first scene of the game. If that scene has mistakes, the file is
   imported with a warning: correct the scene and import it again.
-- A sound is heard only when `sounds.json` names it for an event or as music.
+- A sound is heard only when `sounds.json` names it, for an event, a loop or music. Music other than the usual
+  one also needs `Game::music` in `src/lib.rs`. `GAME listen` says what was never heard.
 
 ## scene.create and scene.add
 
@@ -68,7 +69,8 @@ measures the processor, and says so.
 - `--primitive`: `box`, `sphere`, `capsule`, `plane` (a thin box) and `light` (a lamp) add an entity;
   `camera` moves the only one of the scene. There is no cylinder: import a model.
 - They are drawn but do not collide until they have `physics`.
-- A `.png` becomes a sheet with one cell. For animations write its `cell` and `animations` by hand.
+- A `.png` becomes a sheet with one cell, shown as pixel art. For animations write its `cell` and `animations`
+  by hand, and for a drawing with soft edges `"smooth": true`.
 - After an edit by hand, `run` or `GAME check scenes/NAME.json` says each mistake with its place and its fix.
 
 ## script.add
