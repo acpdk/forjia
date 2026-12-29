@@ -143,15 +143,10 @@ bot run stands in for the person.
 
 ## Explain to the user
 
-"I put each screenshot next to its concept art and had a separate reviewer check poses, body
-proportions, lighting and style against your style guide. The numbers catch over-bright or
-crushed lighting; the reviewer catches the rest and says exactly where. It is a careful second
-look, not a replacement for your own eye on the final art."
+"A separate reviewer compared each screenshot with its concept art: N pass, and these need work: ...
+Your own eye still decides on the final art."
 
-With a target: "Each screenshot also got a score from 0 to 4 on the things that make your
-chosen style look its best (eight for a AAA look). The total says honestly how far we are from
-that goal and which three gaps would close it fastest. Send me screenshots of the look you want
-and the scores will follow your references."
+With a target, add the score and the gaps that would close it fastest, three at most.
 
 ## Resources
 

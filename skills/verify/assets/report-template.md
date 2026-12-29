@@ -1,18 +1,12 @@
 # Report template
 
-Said in the chat, in the person's language. Plain words first, details after. A report saved as a
-file is in English, for agents.
+Said in the chat, in the person's language, in two or three sentences (`gamedev-method`, Answers to
+the person). A report saved as a file is in English, for agents, and keeps every check with its artifact.
 
-**What changed:** one sentence in player terms ("The player now sees the path ahead").
+1. **What changed**, in player terms, with the capture attached when it is visual.
+2. **How it was checked**, in one clause, and what that does not prove (for example, the frame rate on
+   their computer when this machine has no graphics card).
+3. **Only when there is one:** a failure, a check that was skipped and why, a warning left on purpose, a
+   step or a decision that is theirs. One sentence each; never leave one out to be brief.
 
-**How I checked it:**
-- Ran the game for 10 seconds: no errors. *(01-run.json)*
-- Screenshot: attached `after.png` (and `before.png` for visual changes).
-- Error log: 0 errors, N warnings (each explained below).
-- New files: checked, within budget.
-- Tests: N passed, 0 failed.
-
-**Still open:** anything skipped and why (for example "frame rate must be confirmed on your PC
-because this machine has no graphics card"), and warnings left on purpose.
-
-**Next:** the one next step, or the decision you need from them.
+Give the list of checks only when the person asks for it.
