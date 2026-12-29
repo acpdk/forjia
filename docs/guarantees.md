@@ -1365,3 +1365,15 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_signature_rule_known_rules.py::test_the_copy_on_disk_saves_the_download_and_serves_offline
 - Test: tests/skills/test_signature_rule_known_rules.py::test_the_catalogue_comes_after_the_ideas
 - Not tested: a rule told in words the catalogue does not use, and the real site (D114)
+
+## G133. A decision that changes replaces the old one, every reader gets only what is in force, and no worker decides against an answer of the person
+
+- Test: tests/test_decisions.py::test_a_later_choice_of_the_same_task_replaces_the_earlier_one
+- Test: tests/test_decisions.py::test_two_tasks_answer_the_same_question_each_for_itself
+- Test: tests/test_decisions.py::test_a_worker_cannot_decide_against_the_person
+- Test: tests/test_decisions.py::test_the_context_gives_only_what_is_in_force
+- Test: tests/test_decisions.py::test_both_readers_agree_on_what_is_in_force
+- Test: tests/test_decisions.py::test_the_log_check_sees_a_contradiction
+- Test: tests/test_decisions.py::test_a_judge_is_sent_to_what_the_person_decided
+- Test: tests/test_decisions.py::test_the_hooks_ask_to_record_and_to_read_decisions
+- Not tested: whether a model records what the person says in the chat, or sees a contradiction written as another question (D115)

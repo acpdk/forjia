@@ -37,9 +37,19 @@
 | `kickoff` | `true` for a card answered in the one-shot kickoff round (`gamedev-start`). |
 | `from_prompt` | `true` for a kickoff answer the opening message gave in so many words; the card was not shown. |
 | `inferred` | `true` for a kickoff answer inferred from the opening message or decided from the goal it shows; the card was not shown. Needs a `reason` that quotes the person's words or names the goal. Read back on the start card. |
-| `auto` | `true` when the AI took it during a one-shot run without asking. An `auto` question may repeat without `reopen`. The final report lists these so the person can change any. |
+| `auto` | `true` when the AI took it during a one-shot run without asking. One that changes an earlier `auto` choice carries `reopen`. The final report lists these so the person can change any. |
+| `said` | `true` when the person said it in the chat and no card was shown. `reason` holds their words. |
+| `task` | The plan task it is about; `orchestrate.py` writes it on what a worker decides. Left out when it holds for the whole game. |
 | `reason` | Why that option, in one sentence (expected in `auto` entries; the task gate refuses a worker's decision without it). On a *Taste* row it quotes the words of the game it comes from. |
 
 Read the log before asking; an entry with the same question means the decision is taken. When the
 person changes their mind, append a new entry with `reopen: true`; never edit old entries, so the
 history of choices stays visible.
+
+Read the log with `forjia project context`: it leaves out what is no longer in force. If you open the
+file itself, apply the same rules:
+
+- An entry with `reopen: true` replaces the earlier ones on the same question. With `task`, only
+  those of that task.
+- An answer of the person (any entry without `auto`) stands against every `auto` entry on the same
+  question, older or newer. Only the person changes it.

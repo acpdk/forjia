@@ -1,44 +1,13 @@
-"""The decisions a worker records and the requests it makes of other tasks."""
+"""The requests a worker makes of other tasks."""
 
 from __future__ import annotations
 
-import datetime
 import json
 import re
 from pathlib import Path
 
 from plan_join import holds
-from plan_schedule import FINISHED, InputError, bad_owned, covers, grant, kept, overlaps
-from task_report import objects_in
-
-DECISIONS = ".forjia/decisions.json"
-
-
-def _decision_key(row: dict) -> tuple[str, str]:
-    return str(row.get("skill")), str(row.get("question"))
-
-
-def record_decisions(root: Path, report: dict) -> int:
-    """Append the report's decisions to the log with the date and "auto": true. A decision the
-    log already holds (same skill and question) is kept as it is."""
-    rows = objects_in(report, "decisions")[0]
-    path = root / DECISIONS
-    try:
-        log = json.loads(path.read_text(encoding="utf-8-sig")) if path.is_file() else []
-    except (OSError, ValueError) as exc:
-        raise InputError(f"cannot read {DECISIONS}: {exc}") from exc
-    if not isinstance(log, list):
-        raise InputError(f"{DECISIONS} must be a JSON list")
-    known = {_decision_key(d) for d in log if isinstance(d, dict)}
-    new = [{"date": datetime.date.today().isoformat(), **row, "auto": True} for row in rows
-           if _decision_key(row) not in known]
-    if new:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temp = path.with_suffix(".tmp")
-        temp.write_text(json.dumps([*log, *new], indent=2, ensure_ascii=False) + "\n",
-                        encoding="utf-8")
-        temp.replace(path)
-    return len(new)
+from plan_schedule import FINISHED, bad_owned, covers, grant, kept, overlaps
 
 
 def names_in(value) -> list[str]:

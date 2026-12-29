@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import re
 
+import decision_log
+
 
 def tally(data: dict) -> str:
     """How much is done, with the skipped tasks apart: nobody made those."""
@@ -148,7 +150,7 @@ def report_markdown(plan: dict, brief: dict, decisions: list, data: dict, kind: 
     for item in brief.get("acceptance", []):
         lines.append(f"- **{item.get('id')}** {item.get('criterion')} Evidence: "
                      f"{item.get('evidence', 'see docs/final-review.md')}")
-    auto = [d for d in decisions if isinstance(d, dict) and d.get("auto") is True]
+    auto = [d for d in decision_log.current(decisions) if d.get("auto") is True]
     lines += ["", "## Decisions taken without asking", "",
               f"{len(auto)} decision(s) were taken during the run. Say any of "
               "them in your own words to change it.", ""]

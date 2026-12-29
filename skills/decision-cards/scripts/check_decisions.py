@@ -3,16 +3,18 @@
 
 The log is a JSON list of objects with non-empty `date` (YYYY-MM-DD), `skill`, `question` and
 `choice` strings, and optional `recommended` and `reason` (strings), `free_text`, `reopen`,
-`kickoff`, `from_prompt` (a kickoff answer taken from the opening message, not asked),
-`inferred` (a kickoff answer inferred from the opening message or decided from its goal, not
-asked), `auto` and `phase_stop` (booleans). A question repeated without `reopen: true` is
-reported, because it was asked twice, unless it is `auto` (the same question can come back in a
-long run). With --oneshot-since DATE (the brief's kickoff date), every entry from that day on
-must be `kickoff: true` (a card of the kickoff round) or `auto: true`: a one-shot run asks
-nothing after the kickoff round. Add --phased for a phased run, which may also ask the key cards
-of its phase stops (`phase_stop: true`). An `auto` entry without a `reason` is a warning; an
-`inferred` entry without `kickoff: true` or without a `reason` is a problem, because the start
-card must say why it was assumed.
+`kickoff`, `from_prompt` (a kickoff answer taken from the opening message, not asked), `inferred`
+(a kickoff answer inferred from the opening message or decided from its goal, not asked), `auto`,
+`phase_stop` and `said` (what the person said outside a card) (booleans), and `task`, the plan task
+it is about. A question repeated without `reopen: true` is reported, because it was asked twice,
+unless it is `auto` (the same question can come back in a long run). An `auto` entry that answers
+in another way what the person answered is a problem; one that changes an earlier `auto` entry
+without `reopen: true` is a warning. With --oneshot-since DATE (the brief's kickoff date), every
+entry from that day on must be `kickoff: true` (a card of the kickoff round), `said: true` or
+`auto: true`: a one-shot run asks nothing after the kickoff round. Add --phased for a phased run,
+which may also ask the key cards of its phase stops (`phase_stop: true`). An `auto` entry without a
+`reason` is a warning; an `inferred` entry without `kickoff: true` or without a `reason` is a
+problem, because the start card must say why it was assumed.
 
 Usage: check_decisions.py LOG.json [--json] [--oneshot-since YYYY-MM-DD [--phased]]
 Exit codes: 0 the log passes, 1 the log has problems, 2 bad input.
@@ -33,8 +35,9 @@ for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
 
 REQUIRED = ("date", "skill", "question", "choice")
-BOOLEANS = ("free_text", "reopen", "auto", "kickoff", "from_prompt", "inferred", "phase_stop")
-STRINGS = ("recommended", "reason")
+BOOLEANS = ("free_text", "reopen", "auto", "kickoff", "from_prompt", "inferred", "phase_stop",
+            "said")
+STRINGS = ("recommended", "reason", "task")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -62,7 +65,7 @@ def entry_problems(index: int, entry: object) -> list[str]:
 def oneshot_problems(log: list, since: str, phased: bool = False) -> list[str]:
     """Entries after the kickoff day that were asked instead of decided. Only a phased run may
     ask, and only at its phase stops."""
-    allowed = ("auto", "kickoff", "phase_stop") if phased else ("auto", "kickoff")
+    allowed = ("auto", "kickoff", "said", *(("phase_stop",) if phased else ()))
     return [f"entry {index}: dated {entry['date']}, after the kickoff on {since}, but not "
             + ", ".join(f"'{key}'" for key in allowed) + ": a one-shot run asks only at the "
             "kickoff, a phased run also at its phase stops (--phased)"
@@ -72,10 +75,41 @@ def oneshot_problems(log: list, since: str, phased: bool = False) -> list[str]:
             and not any(entry.get(key) is True for key in allowed)]
 
 
+def _flat(entry: dict, key: str) -> str:
+    return " ".join(str(entry.get(key)).lower().split())
+
+
+def contradictions(log: list) -> tuple[list[str], list[str]]:
+    """(problems, warnings): automatic entries against the person's answer in force, and
+    automatic entries that change an earlier one and do not say so."""
+    against, unsaid, person, taken = [], [], {}, {}
+    for index, entry in enumerate(log):
+        if not isinstance(entry, dict):
+            continue
+        question, task, choice = (_flat(entry, "question"), entry.get("task"),
+                                  _flat(entry, "choice"))
+        if entry.get("auto") is not True:
+            if task is None:  # about the whole game: it ends what was said of each part
+                person = {key: said for key, said in person.items() if key[0] != question}
+            person[question, str(task)] = choice
+            continue
+        said = {person[key] for key in ((question, str(task)), (question, "None"))
+                if key in person}
+        if said and choice not in said:
+            against.append(f"entry {index}: an automatic decision goes against what the person "
+                           "answered to the same question; their answer stands")
+        key = (_flat(entry, "skill"), question, str(task))
+        if taken.get(key, choice) != choice and entry.get("reopen") is not True:
+            unsaid.append(f"entry {index}: changes an earlier automatic decision without "
+                          "'reopen': true, so both are read as true")
+        taken[key] = choice
+    return against, unsaid
+
+
 def warnings_of(log: object) -> list[str]:
     if not isinstance(log, list):
         return []
-    return [f"entry {index}: automatic decision without a 'reason'"
+    return contradictions(log)[1] + [f"entry {index}: automatic decision without a 'reason'"
             for index, entry in enumerate(log)
             if isinstance(entry, dict) and entry.get("auto") is True
             and not (isinstance(entry.get("reason"), str) and entry["reason"].strip())]
@@ -89,11 +123,11 @@ def problems(log: object) -> list[str]:
         found += entry_problems(index, entry)
         if not isinstance(entry, dict) or not isinstance(entry.get("question"), str):
             continue
-        key = " ".join(entry["question"].lower().split())
+        key = (_flat(entry, "question"), str(entry.get("task")))
         if key in seen and entry.get("reopen") is not True and entry.get("auto") is not True:
             found.append(f"entry {index}: question asked again without 'reopen': true")
         seen.add(key)
-    return found
+    return found + contradictions(log)[0]
 
 
 def main() -> int:

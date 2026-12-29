@@ -34,7 +34,8 @@ else in the skill still applies. Every "one-shot run" in a skill means both mode
   a task that only makes something it rules out (an essential one gets a version without it,
   `add --replaces`). A doubt that appears later takes the reading closest to their words and goes in the report.
 - A message from the person during the run is new input, not an interruption: record it in the
-  brief's `notes`, update `content` and `settled` when it changes what the game includes, add the
+  brief's `notes` and, when it decides or rejects something, in `.forjia/decisions.json` with
+  `"said": true` (`decision-cards`), update `content` and `settled` when it changes what the game includes, add the
   tasks it needs with `orchestrate.py add`, skip the ones it removes, and keep going. Judge what it adds
   first (`viability-check`): answer in the chat with the limit you see and what you will build, add the
   row to the brief's `viability`, and go on with the version closest to their words that can exist.
@@ -44,7 +45,8 @@ else in the skill still applies. Every "one-shot run" in a skill means both mode
 - At a decision point: take the option the brief or the pillars already imply; otherwise the
   recommended option. A row marked *Taste* has none: decide it from the seed and the style bible,
   as `decision-cards` explains. Append it to `.forjia/decisions.json` with `"auto": true` and the reason.
-- Never ask about a decision already in the log.
+- Never ask about a decision already in the log, and never decide against an answer of the person:
+  the plan refuses it. To change your own earlier choice, report it again with the same question.
 - The final report lists every automatic decision so the person can change any of them later.
 
 ## Soul

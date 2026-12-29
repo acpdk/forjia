@@ -18,12 +18,15 @@ def register(sub) -> None:
                   lambda a: project_validate(a.path))
     parser.add_argument("path", nargs="?", help="game.yaml or its folder (default: nearest)")
     parser = leaf(project, "context", "What a worker must know: game.yaml, the brief and every "
-                  "decision, in one read.",
-                  lambda a: context(a.path, a.task, a.skill, a.full, a.page))
+                  "decision in force, in one read.",
+                  lambda a: context(a.path, a.task, a.skill, a.full, a.page, a.person))
     parser.add_argument("path", nargs="?", help="game.yaml or its folder (default: nearest)")
     parser.add_argument("--task", metavar="ID",
                         help="give the decisions of this task's skills with their reasons")
     parser.add_argument("--skill", metavar="NAME", action="append",
                         help="the same for one skill (repeatable)")
-    parser.add_argument("--full", action="store_true", help="every decision with its reason")
+    parser.add_argument("--full", action="store_true", help="every decision with its reason, "
+                        "and the replaced ones")
+    parser.add_argument("--person", action="store_true",
+                        help="only what the person decided and is in force")
     parser.add_argument("--page", type=int, default=1, help="page of a long answer (default 1)")

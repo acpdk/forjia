@@ -110,5 +110,5 @@ Rules:
 - Acceptance criteria are things a script, a capture or a bot log can show. "Feels good" becomes
   "bot measures from the fun gate stay at or above round 1" plus the reviewer's verdict.
 - The brief is not edited during the run, except when the person changes what they want: append
-  their words to `notes` with the date, update the `content` field and its `settled` entry, and
+  their words to `notes` with the date and record what they decide (`decision-cards`), update the `content` field and its `settled` entry, and
   add or skip the tasks it changes.

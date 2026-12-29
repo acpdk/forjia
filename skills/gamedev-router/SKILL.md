@@ -34,7 +34,9 @@ throwaway mechanic test (`prototype-fast`).
   [engine detection](references/engine-detection.md)). An existing engine project stays on its
   engine; offer `gamedev-start` to write the missing `game.yaml`.
 - `docs/game-sheet.md`, `docs/milestones.md` and `docs/status.md` when the question is "what next".
-- `.forjia/decisions.json`: choices already taken; never ask again what is recorded there.
+- `forjia project context`: `game.yaml`, the brief and the decisions in force. It stands for
+  `.forjia/decisions.json` wherever a skill says to read it; never ask again what it holds. What the
+  person decides or rejects in the chat goes to the log before you build it (`decision-cards`).
 - `collaboration.mode` in `game.yaml`: `oneshot` or `phased` hands the whole request to
   `game-orchestrator` (step 1); missing or `guided` routes request by request as below.
 - Each skill you load lists its own `## Decision points`; ask them as cards when its workflow
