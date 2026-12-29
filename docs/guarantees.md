@@ -588,6 +588,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_gamedev_start.py::test_forjia_engine_is_the_default_for_everything
 - Test: tests/skills/test_skill_gamedev_start.py::test_what_the_default_lacks_is_said_and_it_stays
 - Test: tests/skills/test_skill_gamedev_start.py::test_the_person_chooses_when_the_default_cannot_reach_a_platform
+- Test: tests/skills/test_skill_gamedev_start.py::test_a_web_game_stays_in_the_default_and_its_limits_are_said
 - Test: tests/skills/test_skill_gamedev_start.py::test_a_named_engine_wins_for_any_deliverable
 - Test: tests/skills/test_skill_gamedev_start.py::test_the_engine_the_team_knows_is_the_first_alternative
 - Test: tests/test_engine_groups.py::test_install_lists_other_engines_only_when_asked
@@ -1313,12 +1314,14 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_skill_patent_check.py::test_the_plan_checks_patents_before_code_and_before_release
 - Not tested: whether a search was good or a claim well read (D102)
 
-## G127. An operation that ForjIA Engine refuses leaves the game as it was, and a build never empties a folder of somebody
+## G127. An operation that ForjIA Engine refuses leaves the game as it was, a build never empties a folder of somebody, and one for browsers publishes only what the game reads
 
 - Test: tests/test_forjia_engine.py::test_what_the_engine_refuses_leaves_the_scene_as_it_was
 - Test: tests/test_forjia_engine.py::test_an_asset_that_the_engine_refuses_is_not_kept
 - Test: tests/test_forjia_engine.py::test_a_script_that_does_not_compile_is_taken_away
 - Test: tests/test_forjia_engine.py::test_build_never_empties_a_folder_of_somebody
+- Test: tests/test_forjia_engine_web.py::test_a_build_for_browsers_publishes_only_what_the_game_reads
+- Test: tests/test_forjia_engine_web.py::test_a_build_for_browsers_never_empties_a_folder_of_somebody
 - Not tested: the same with the real engine on every pull request (D105)
 
 ## G128. An asset with no licence that gives permission, a bought one with no proof, and a file nobody can say where it comes from do not pass the release check
@@ -1334,6 +1337,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_forjia_engine.py::test_the_bot_starts_the_game_with_its_sounds_and_the_size_of_the_route
 - Test: tests/test_forjia_engine.py::test_the_bot_does_not_start_a_game_that_does_not_compile
 - Test: tests/test_forjia_engine.py::test_a_game_that_stopped_is_an_error_of_the_log
+- Test: tests/test_forjia_engine.py::test_an_open_menu_of_the_engine_is_the_screen_that_the_bot_sees
 - Test: tests/test_play.py::test_what_goes_away_when_the_player_touches_it_was_reached
 - Test: tests/skills/test_plan_fits_together.py::test_a_plan_does_not_promise_what_forjia_engine_cannot_deliver
 - Test: tests/test_forjia_engine.py::test_a_folder_too_long_for_windows_is_refused_before_anything_is_written

@@ -10,7 +10,8 @@ never changes the engine by itself.
 |---|---|
 | Saved progress, characters that find their own way, ragdolls, a streamed world, online play (`--needs`) | `default_engine.missing` names it. Say it in one sentence before anything is created, and program that part in the game (`engine-forjia`, What the engine lacks) |
 | aa or aaa size (`--scope`) | Say that no game of that size has been made with it; build and measure one full level first |
-| Web, Android, iPhone, consoles or VR (`--targets`) | It cannot make that build, and no code of the game changes it. `ask_person` has the two ways: ForjIA Engine for computers, or the first engine below that reaches the platform. The person chooses |
+| A web game (`--targets web`) | It makes one, for browsers with WebGPU. `default_engine.missing` says what is not proved: say it, and open the first playable on the person's device |
+| Android, iPhone, consoles or VR (`--targets`) | It cannot make a build for their stores, only packages for tests on phones, and no code of the game changes it. `ask_person` has the two ways: ForjIA Engine for computers and browsers, or the first engine below that reaches the platform. The person chooses |
 
 The rest of this page orders the other engines: for that choice, and for a person who asks which one
 to use instead.
@@ -59,8 +60,8 @@ linked pages before quoting them to a person, and never quote prices or royalty 
 | Target | Godot | Unity | Unreal | O3DE | CryEngine | three.js | ForjIA Engine |
 |---|---|---|---|---|---|---|---|
 | Windows / Linux / macOS | yes | yes | yes | Windows, Linux | Windows | yes, inside Electron | yes, each built on itself |
-| Web browser | yes, in GDScript; C# projects cannot export to the web in Godot 4 | yes, on desktop browsers, iOS Safari 15+ and Chrome for Android | no official export | no | no | yes, natively | no |
-| Android / iOS | yes | yes | yes | check current docs | no | yes, inside Capacitor | no |
+| Web browser | yes, in GDScript; C# projects cannot export to the web in Godot 4 | yes, on desktop browsers, iOS Safari 15+ and Chrome for Android | no official export | no | no | yes, natively | yes, with WebGPU; only tried in Chrome |
+| Android / iOS | yes | yes | yes | check current docs | no | yes, inside Capacitor | no, only packages for tests |
 | Consoles | through third-party porting partners | through the platform holder's developer program | through the platform holder's developer program | check current docs | through the platform holder's developer program | no | no |
 
 Console development always requires an approved developer account with Sony, Microsoft or
@@ -102,4 +103,4 @@ From `docs/ENGINE-CONTRACT.md`: Godot and three.js have a CLI for every operatio
 Unreal use the CLI plus their official MCP servers; both work on a par with Godot in the maintainer's
 own use. O3DE has CLI for most operations and is experimental; CryEngine is experimental and mostly
 manual steps. ForjIA Engine has a CLI for every operation and is made for agents, but it is early: no
-whole game has been made with it, and its builds are for computers. Say so on the start card.
+whole game has been made with it, and its builds are for computers and browsers. Say so on the start card.

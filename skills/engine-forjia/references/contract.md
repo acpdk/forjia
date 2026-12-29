@@ -6,7 +6,7 @@ scene.add · script.add · input.map · run and capture · build · changing the
 ## Access
 
 Every operation is CLI. There is no editor, so no operation needs manual steps, except the
-package for Android, which the engine's own script makes.
+packages for phones, which the engine's own scripts make.
 
 ## Operation table
 
@@ -22,11 +22,12 @@ project folder; `GAME --help` lists its commands.
 | scene.add | adds an entity, and its model or picture | `GAME check`; put back when it is wrong |
 | script.add | writes `src/scripts/NAME.rs` and `src/scripts.rs`, `cargo clippy` | it compiles; put back when it does not |
 | input.map | writes `bindings.json` and `src/controls.rs`, `cargo build` | `GAME check --bindings`; put back when it is wrong |
-| run | `GAME run SCENE --inputs LOG`, then `GAME verify` | no mistakes, and both plays are identical |
+| run | `GAME run SCENE --inputs LOG`, with `--promises promises.json` when the game has it, then `GAME verify` | no mistake or broken promise, and both plays are identical |
 | capture | `GAME capture SCENE --inputs LOG --tick N --out PNG` | the PNG is not one flat colour |
 | logs | reads `.forjia/logs/forjia-*.log` | — |
 | test | `cargo test` | no failure, and at least one test |
 | build | `cargo build --release`, then a folder with the program and its files | `GAME check` inside that folder |
+| build --platform web | the engine's own packer for browsers, without what the game does not read | `GAME check` in a browser, when there is Chrome or Chromium on Linux or macOS |
 
 `measure` compiles a final build and times one picture. On a computer without a graphics card it
 measures the processor, and says so.
@@ -42,6 +43,7 @@ measures the processor, and says so.
 | `src/scripts/*.rs`, `src/scripts.rs` | The rules, and the order they run | `script.add` |
 | `src/lib.rs` | `State`, `check_scene`, sounds that last, forces and how the game ends | by hand |
 | `inputs/*.json` | Input logs | by hand |
+| `promises.json` | What must be true in every tick; optional | by hand; `GAME schema promises` explains it |
 | `tests/*.rs` | Every scene loads and repeats; add the game's own | by hand |
 
 ## project.create
@@ -89,6 +91,8 @@ measures the processor, and says so.
 
 - `--inputs FILE` plays an input log whole. Without it nobody touches anything for `--seconds`.
 - `capture --seconds N` shows that moment; with a log and no `--seconds`, its end.
+- A broken promise makes `run` fail, although the game ends well. `data.promises` has the first tick that
+  broke it, for `GAME capture --tick`. A promise that found no value gives a warning: its name is misspelt.
 - Exit code 3 means that there is no graphics driver: on Linux install `mesa-vulkan-drivers`.
 
 ## build
@@ -96,7 +100,16 @@ measures the processor, and says so.
 - It makes a package for the computer it runs on, in `dist/<platform>/`. `arguments.txt` in it says which
   scene opens (`--scene`, `main` by default).
 - It has no icon, signature or installer yet, and on Windows a console opens beside the game.
-- Android: by hand; `forjia engine build --platform android` gives the steps. Web, iOS and consoles: not yet.
+- `--platform web` makes `dist/web/`, a folder for any web server with `https`, on any computer. The first
+  time it needs a Rust target and `wasm-bindgen`: `data.install` has the exact commands.
+- The browser needs WebGPU, and loads every file of `scenes/` and `sounds/` before the game starts: take
+  away what no scene uses. Sound starts with the first key, click or touch.
+- The engine was only tried in Chrome, without a real graphics card. Before you promise a frame rate or
+  another browser, open the package on the person's device.
+- `forjia play run` plays the program of this computer, not the web package. The rules give the same result
+  in both.
+- Android, iPhone and iPad: by hand; `forjia engine build --platform android` or `ios` gives the steps. The
+  packages are for tests, without the signature that a store asks for. Consoles: not yet.
 
 ## Changing the engine's version
 

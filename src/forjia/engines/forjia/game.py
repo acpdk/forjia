@@ -99,7 +99,7 @@ def compile_game(project: Path, command: str = "build", release: bool = False) -
         elif found.get("level") == "warning" and found.get("spans"):
             warnings.append(_at_its_place(found))
     if not result.ok and not problems:
-        problems = _cargo_errors(result)
+        problems = last_errors(result)
     output = "".join(texts) + result.stderr
     log = write_project_log(project, command, problems, output)
     return Compiled(problems[:MAX_PROBLEMS], warnings[:MAX_PROBLEMS], log, program)
@@ -149,7 +149,8 @@ def _at_its_place(found: dict) -> str:
     return f"{span['file_name']}:{span['line_start']}: {found['message']}"
 
 
-def _cargo_errors(result: ProcResult) -> list[str]:
+def last_errors(result: ProcResult) -> list[str]:
+    """What Cargo says when no message of the compiler tells the reason."""
     if result.timed_out:
         return [f"cargo took longer than {BUILD_TIMEOUT_S} s"]
     lines = [line.strip() for line in result.stderr.splitlines()]

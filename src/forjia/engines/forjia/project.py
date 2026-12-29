@@ -17,7 +17,7 @@ from forjia.setup.repo_files import compose, templates
 ENGINE_URL = "https://github.com/acpdk/forjia-engine"
 # The version these operations are tested with. A new one goes here after its tests pass.
 ENGINE_VERSION = "0.1.0"
-ENGINE_COMMIT = "fbd3ddd4033b5a88f63d5b1d7980d06425df3818"
+ENGINE_COMMIT = "e9a8795b517d271c6c3dd645eceaecb924777da8"
 CRATES = ("forja-cli", "forja-core", "forja-schema")
 STARTER = "games/starter"
 # Copied so that every game is compiled and checked as the engine is.
@@ -96,6 +96,16 @@ def guide(dependency: dict) -> str:
     if dependency.get("path"):
         return str(Path(dependency["path"]).parents[1] / "README.md")
     return f"{ENGINE_URL}/blob/{dependency.get('rev') or 'main'}/README.md"
+
+
+def engine_of(manifest: dict) -> Path:
+    """The folder with the engine that a game uses."""
+    dependency = manifest["dependencies"]["forja-cli"]
+    if isinstance(dependency, dict) and dependency.get("path"):
+        return Path(dependency["path"]).parents[1]
+    if isinstance(dependency, dict) and dependency.get("rev"):
+        return fetch(EngineSource(commit=dependency["rev"]))
+    raise BadInput("Cargo.toml does not name a commit of the engine (rev) for forja-cli.")
 
 
 def crate_name(name: str) -> str:

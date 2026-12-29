@@ -154,7 +154,7 @@ other and you get it.
 
 | Engine | Good for | Account | Tested so far |
 |---|---|---|---|
-| ForjIA Engine | The default: 2D and 3D games for computers | No | Early: by hand on Linux; its bot plays the games, but no whole game has been made with it |
+| ForjIA Engine | The default: 2D and 3D games for computers and browsers | No | Early: by hand on Linux; its bot plays the games, but no whole game has been made with it |
 | Godot 4 | 2D, and 3D up to a mid-size team's game, on almost any platform | No | With the real engine, in CI on every change |
 | three.js | Games and prototypes that open in a browser | No | Run and capture tested by hand, not yet in CI |
 | Unity 6 | You or your team already use it | Yes | In real use by the maintainer, on a par with Godot; not in CI |
@@ -163,8 +163,9 @@ other and you get it.
 | CRYENGINE | You ask for it, on Windows | Needs its Launcher | Experimental, mostly manual steps |
 
 ForjIA Engine is new. When it lacks something your game needs, such as saved progress, ForjIA tells you and
-programs it in the game. It cannot make web, phone or console games yet: if you want one, ForjIA says so and
-you choose between that platform, with another engine, and ForjIA Engine on computers.
+programs it in the game. Its web games need a browser with WebGPU. It cannot make phone or console games
+for their stores yet: if you want one, ForjIA says so and you choose between that platform, with another engine,
+and ForjIA Engine on computers and browsers.
 
 | For | Tools |
 |---|---|
