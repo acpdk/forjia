@@ -15,9 +15,10 @@ WHITE = [1, 1, 1]
 LAMP = {"color": [6, 5.4, 4.5], "reach": 12}
 
 
-def new_scene(kind: str) -> dict:
-    """A scene that shows something: a floor and, in 3D, a sun."""
-    scene = {"format": 1, "seed": 1, "background": [0.5, 0.62, 0.78]}
+def new_scene(kind: str, version: int) -> dict:
+    """A scene that shows something: a floor and, in 3D, a sun. `version` is the format of scenes
+    that the engine of the game reads."""
+    scene = {"format": version, "seed": 1, "background": [0.5, 0.62, 0.78]}
     if kind == "3d":
         return {**scene,
                 "camera": {"position": [0, 4, 10], "target": [0, 1, 0],

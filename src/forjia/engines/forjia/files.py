@@ -12,6 +12,7 @@ from pathlib import Path
 from forjia.envelope import BadInput
 
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+SCENE_FORMAT = 2  # what the engine of new games reads (project.ENGINE_COMMIT)
 RUST_NAME_RE = re.compile(r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
 
 
@@ -71,6 +72,13 @@ def existing_scene(project: Path, raw: str | None) -> Path:
         found = sorted(p.stem for p in (project / "scenes").glob("*.json"))
         raise BadInput(f"There is no scene {path.stem}.", {"scenes": found})
     return path
+
+
+def scene_format(project: Path) -> int:
+    """The format for a new scene. An engine reads only one, and a game may keep an older engine, so
+    it is the format of the scenes that the game has."""
+    found = sorted((project / "scenes").glob("*.json"), key=lambda path: path.stem != "main")
+    return read_json(found[0]).get("format", SCENE_FORMAT) if found else SCENE_FORMAT
 
 
 def path_inside(project: Path, raw: str) -> Path:
