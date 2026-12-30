@@ -99,7 +99,8 @@ with `"auto": true` ([bot fun gate](references/bot-fun-gate.md)).
     limit is the scope's; at step 8 the reviewer's `round_decision` (keep, change, kill) is the
     decision, and at the round limit without a keep it is kill. Each round: the bot plays the greybox at least the scope minimum of times, then
     `forjia run find-the-fun/summarize_bot_runs.py .forjia/bot-runs/<round>/ --json` gives the measures,
-    and one change per round as usual. The task runs alone in the plan, so a change may edit the
+    and one change per round as usual. With upgrades, characters or difficulty levels, read its
+    `win_rates` too (the reference, What wins). The task runs alone in the plan, so a change may edit the
     core code and must update `docs/mechanics.json` (and rerun its checker) in the same round.
     The verdict comes from a fresh reviewer agent:
     `reviewer_confirmed: true`, `owner_confirmed` stays false. Example:
@@ -161,6 +162,7 @@ with `"auto": true` ([bot fun gate](references/bot-fun-gate.md)).
 | Several changes, measures improve | Cannot tell what helped | Test one change per round |
 | Verdict written by the AI | Skipped the card | Ask the verdict card; `owner_confirmed` stays false until they choose |
 | Bot gate passes, people find it dull | Bots measure learnability, not fun | Report says so; watch people play after the run |
+| Every upgrade is picked equally, yet some decide the run | Only picks were counted | Read `win_rates` of the summary: wins with and without each option, and per character |
 | Bot always wins | Bot reads state a player cannot see, or the loop is trivial | Random-with-goal policy; completion band tops at 0.95 |
 | Bot bands pass, the loop is shallow | Only learnability was measured | Skill gap (greedy vs random), single-action wins and choice balance are required too; `rote` and `fail-first` runs show an opening or a failure that beats playing |
 

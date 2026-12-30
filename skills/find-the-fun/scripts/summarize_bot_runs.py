@@ -43,6 +43,14 @@ stuck_rate also leaves random runs out when there are scripted or greedy ones: p
 without looking gets nowhere in a good game of skill, and says nothing about readable spaces.
 Their share is printed apart, as random_stuck_rate.
 
+win_rates says what wins, which picks alone do not show: an option can be taken as often as the
+others and still decide the run. `options` compares, among greedy runs, those that took an option
+the first time it was offered with those that left it, among offers of the same size; `setups`
+gives the win rate per policy of each value the game logged for the run:
+  {"run": "r1", "t": 0.1, "event": "setup", "kind": "character", "value": "<id>"}
+Each rate comes with its 95% interval, and under 20 runs it is not given (common practice). They
+are for reading: no gate fails on them.
+
 Usage: summarize_bot_runs.py PATH [PATH ...] [--json]
 Exit codes: 0 measures printed, 1 no complete run found, 2 bad input.
 Python 3.10+, standard library only.
@@ -59,12 +67,14 @@ import traceback
 from collections import Counter
 from pathlib import Path
 
+from bot_win_rates import win_rates
+
 for stream in (sys.stdout, sys.stderr):
     if hasattr(stream, "reconfigure"):
         stream.reconfigure(encoding="utf-8")
 
 MAX_BYTES = 200_000_000  # bot logs for a large game stay well under this
-EVENTS = {"run_start", "action", "choice", "success", "fail", "stuck", "run_end"}
+EVENTS = {"run_start", "action", "choice", "success", "fail", "stuck", "run_end", "setup"}
 RESULTS = {"win", "lose", "quit", "timeout"}
 POLICIES = {"scripted", "explore", "random", "greedy", "single", "rote", "fail-first"}
 EXPLOITS = ("rote", "fail-first")
@@ -132,7 +142,8 @@ def read_runs(paths: list[Path]) -> tuple[dict[str, dict], list[str], Counter]:
             run = runs.setdefault(key, {"start": None, "end": None, "result": None,
                                         "available": set(), "used": set(), "first_success":
                                         None, "fails": 0, "stuck": [], "policy": None,
-                                        "choices": [], "repeats": None, "error": False})
+                                        "choices": [], "repeats": None, "error": False,
+                                        "setup": {}})
             kind, when = event["event"], float(event["t"])
             if kind == "run_start":
                 run["start"] = when
@@ -156,6 +167,14 @@ def read_runs(paths: list[Path]) -> tuple[dict[str, dict], list[str], Counter]:
                 else:
                     run["choices"].append((group, option,
                                            tuple(o for o in options if isinstance(o, str))))
+            elif kind == "setup":
+                name, value = event.get("kind"), event.get("value")
+                if not isinstance(name, str) or not isinstance(value, str):
+                    problems.append(f"{where}: a setup needs 'kind' and 'value' (strings)")
+                elif run["setup"].setdefault(name, value) != value:
+                    run["setup"][name] = None
+                    problems.append(f"{where}: a second {name} in one run, '{value}'; log it once, "
+                                    "when it is settled. This run is left out of that setup")
             elif kind == "action" and isinstance(event.get("action"), str):
                 run["used"].add(event["action"])
             elif kind == "success" and run["first_success"] is None:
@@ -272,6 +291,7 @@ def measures(runs: dict[str, dict]) -> dict:
     result.update(extra)
     return {"measures": result, "stuck_places": stuck_places.most_common(5),
             "choices": balance,
+            "win_rates": win_rates(complete),
             "single_actions": single_actions([r for r in every if r["policy"] == "single"]),
             "policies": dict(sorted(Counter(
                 r["policy"] or "unset" for r in every).items())),
@@ -309,6 +329,10 @@ def main(argv: list[str] | None = None) -> int:
         print(summary)
         if ok:
             print(json.dumps(data["measures"], indent=2))
+            for row in data["win_rates"]["options"]:
+                if row["verdict"] in ("stronger", "weaker"):
+                    print(f"  {row['group']} {row['option']}: {row['verdict']}, "
+                          f"{row['gain']:+.0%} wins ({row['low']:+.0%} to {row['high']:+.0%})")
         for line in problems[:50]:
             print(f"  problem: {line}")
     return 0 if ok else 1
