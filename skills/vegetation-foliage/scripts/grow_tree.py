@@ -50,14 +50,15 @@ LEAF_LOOK = {"sheet": None, "cutoff": 0.45, "tint": [0.13, 0.22, 0.06]}
 LIMITS = {
     "height": (2, 40), "years": (1, 300), "step": (0.05, 1), "vigour": (0.1, 10),
     "longest": (1, 12), "side_step": (0.1, 2), "lead_young": (0, 1), "lead_old": (0, 1),
-    "angle": (0, 150), "buds": (0, 4), "whorl": (0, 8), "flat": (0, 1), "shade": (0, 2),
+    "angle": (0, 150), "buds": (0, 4), "whorl": (0, 8), "trunk_buds": (-1, 4), "uneven": (0, 1.5),
+    "flat": (0, 1), "shade": (0, 2),
     "shade_fade": (1.01, 10), "bare_trunk": (0, 39), "widest": (0.5, 99), "twig": (0.001, 0.05),
     "pipe": (1.5, 4), "sag": (0, 5), "broken": (0, 1), "most_nodes": (100, 400_000),
     "roots": (0, 12), "bump": (0, 0.5), "gnarl": (0, 1.5), "scars": (0, 1), "relief_m": (0, 0.1),
     "thick": (0.02, 5), "thinnest": (0, 0.1), "tile_m": (0.05, 20), "size": (0.01, 2),
     "per_node": (0, 20), "cutoff": (0.05, 0.95),
 }
-WHOLE = {"years", "longest", "buds", "whorl", "roots", "most_nodes", "patience"}
+WHOLE = {"years", "longest", "buds", "whorl", "trunk_buds", "roots", "most_nodes", "patience"}
 MOST_CELLS = 30_000_000   # cells of the light grid: 240 MB
 MOST_TREES = 30
 HEIGHTS = 512             # px that the picture of heights is reduced to

@@ -91,3 +91,23 @@ def test_the_scan_is_never_written_over(scan):
     before = (scan / "scan.png").read_bytes()
     code, _ = run(scan / "scan.png", "--opacity", scan / "opacity.png", "--out", scan / "scan.png")
     assert code == 2 and (scan / "scan.png").read_bytes() == before
+
+
+def test_needles_are_drawn_without_a_scan(tmp_path):
+    out, wide = tmp_path / "needles.png", []
+    for long in (0.12, 0.4):
+        code, report = run("--needles", long, "--out", out, "--cell", 64)
+        assert code == 0, report
+        image = Image.open(out)
+        assert image.size == (128, 128) and image.getchannel("A").getextrema()[0] == 0
+        wide.append(max(report["data"]["widths"]))
+    assert wide[0] < 0.5 * wide[1] <= 0.5
+    first = out.read_bytes()
+    run("--needles", 0.4, "--out", out, "--cell", 64)
+    assert out.read_bytes() == first
+
+
+@pytest.mark.parametrize("args", [(), ("--needles", 2), ("scan.png", "--needles", 0.2)])
+def test_a_scan_or_needles(tmp_path, args):
+    code, report = run(*args, "--out", tmp_path / "out.png")
+    assert code == 2 and "--needles" in report["summary"]

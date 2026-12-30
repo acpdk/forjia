@@ -29,6 +29,8 @@ DEFAULTS = {
     "angle": 60.0,        # degrees between a branch and what it leaves
     "buds": 1,            # side buds of each node: 1 alternate leaves, 2 opposite leaves
     "whorl": 0,           # more side buds at the end of each year: conifers
+    "trunk_buds": -1,     # the same on the trunk between two whorls: 0 leaves gaps, -1 as `buds`
+    "uneven": 0.0,        # how much stronger some side branches are than others
     "flat": 0.0,          # 0 branches go everywhere, 1 they stay level: conifers
     "to_light": 0.3,      # how much a branch turns to the light
     "up": 0.45,           # how much the trunk turns up
@@ -132,7 +134,7 @@ class Tree:
         self.point, self.way, self.parent, self.main = [], [], [], []
         self.kids, self.buds, self.tip, self.order = [], [], [], []
         self.year, self.root, self.length, self.dead = [], [], [], []
-        self.radius, self.shade, self.cut = [], [], []
+        self.radius, self.shade, self.cut, self.luck = [], [], [], []
 
     def add(self, point, way, parent, order, year, root, length):
         self.point.append(point)
@@ -146,6 +148,7 @@ class Tree:
         self.buds.append([])
         self.tip.append(False)
         self.dead.append(False)
+        self.luck.append(1.0)
         self.root.append(root)
         return len(self.point) - 1
 
@@ -251,7 +254,7 @@ def share_vigour(tree, light, alive, got, how):
         for kid, bud, lit in sides:
             given = part * (1 - lead) * lit
             if kid >= 0:
-                vigour[kid] = given
+                vigour[kid] = given * tree.luck[kid]
             elif given >= 1 and tree.order[i] < MAX_ORDER:
                 shoots.append((i, bud, given, False))
     return shoots
@@ -290,10 +293,13 @@ def extend(tree, light, shoot, now, rng):
         top = max(top, point[1])
         ends = k + 1 == count
         tree.tip[new] = ends
-        many = int(rules["buds"]) + (int(rules["whorl"]) if ends else 0)
+        few = rules["buds"] if order or rules["trunk_buds"] < 0 else rules["trunk_buds"]
+        many = int(few) + (int(rules["whorl"]) if ends else 0)
         tree.buds[new] = new_buds(way, (new, k, many), is_flat and rules["flat"] > 0.5, rules, rng)
         if k == 0 and not is_tip:
             tree.kids[at].append(new)
+            if order == 1 and rules["uneven"] > 0:
+                tree.luck[new] = math.exp(rng.gauss(0, rules["uneven"]))
         else:
             tree.main[at] = new
         at = new

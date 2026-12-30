@@ -8,12 +8,15 @@
 Usage:
   python leaf_sheet.py SCAN.png --out leaves.png [--opacity SCAN_Opacity.png] [--turn DEGREES]
                        [--pick 1,3,4] [--cell 256] [--tint 0.6,0.65,0.5] [--dry-run]
+  python leaf_sheet.py --needles 0.2 --out needles.png [--cell 256] [--tint 1,1,0.8]
 
 SCAN is a picture with several separate leaves (or sprigs of needles) and its transparency, in
 the picture itself or in --opacity, as Poly Haven and ambientCG publish them. Each leaf goes to
 its own cell with the stem down: --turn turns the scan first (counterclockwise) when its stems
 point elsewhere. Leaves count from 1, left to right and top to bottom; --pick keeps some.
 --tint multiplies the colour, for a scan that is too light for the game.
+--needles draws sprigs of a conifer, with no scan: the number is the length of a needle against
+its sprig, 0.12 for a spruce, 0.2 for a fir, 0.4 for a pine.
 Writes the PNG and, next to it, a JSON with the cells, that "sheet" of a species names.
 Prints one JSON line. Exit codes: 0 written, 2 bad input. Needs Pillow.
 """
@@ -23,12 +26,13 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import random
 import sys
 import traceback
 from pathlib import Path
 
 try:
-    from PIL import Image, ImageChops, ImageFilter, ImageStat
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
 except ImportError:  # the message comes from main(), as JSON
     Image = None
 
@@ -41,6 +45,11 @@ SOLID = 140         # alpha under which the colour of a pixel is not the leaf's 
 SMALLEST = 0.002    # share of the scan under which a piece is dirt
 MARGIN = 3          # px free around each leaf, so that cells do not mix
 MOST = 36           # leaves in a sheet
+NEEDLE = (58, 78, 42)
+TWIG = (88, 64, 40)
+SPRIGS = 4          # different sprigs in a sheet of needles
+NEEDLES = 110       # needles on each
+FINE = 4            # it is drawn this many times larger, for soft edges
 NO_PILLOW = "Pillow is missing: run the script with `uv run`, or install Pillow 13"
 
 
@@ -172,10 +181,50 @@ def sheet(scan: tuple, chosen: str | None, cell: int, tint: list[float]):
         row, column = divmod(n, grid)
         out.paste(image, (column * cell, row * cell))
         widths.append(wide)
+    return tinted(out, tint), {"cells": len(picks), "grid": grid, "widths": widths}, len(masks)
+
+
+def sprig(cell: int, long: float, rng) -> Image.Image:
+    """A twig that stands on the lower edge, with needles that close towards its tip."""
+    side = cell * FINE
+    middle, foot, top = side / 2, side * 0.985, side * (0.03 + 0.7 * long)
+    out = Image.new("RGBA", (side, side), (*NEEDLE, 0))
+    draw, thick = ImageDraw.Draw(out), side / 160
+    draw.line([(middle, foot), (middle, top)], fill=(*TWIG, 255), width=max(1, round(thick * 1.6)))
+    needles = []
+    for n in range(NEEDLES):
+        along = n / NEEDLES
+        y = foot - (foot - top) * along
+        lean = math.radians(48) * (1 - 0.75 * along) * rng.uniform(0.6, 1.15) * (n % 2 * 2 - 1)
+        length = long * side * rng.uniform(0.75, 1) * (1 - 0.25 * along)
+        bend = rng.uniform(-0.25, 0.25)
+        line = [(middle + math.sin(lean + bend * t) * length * t,
+                 y - math.cos(lean + bend * t) * length * t) for t in (0, 0.35, 0.7, 1)]
+        needles.append((rng.uniform(0.6, 1.25), line))
+    for light, line in sorted(needles):   # the dark ones behind
+        colour = tuple(min(255, round(part * light)) for part in NEEDLE)
+        draw.line(line, fill=(*colour, 255), width=max(1, round(thick)), joint="curve")
+    return out.resize((cell, cell), Image.Resampling.LANCZOS)
+
+
+def needle_sheet(long: float, cell: int, tint: list[float]):
+    if not 0.05 <= long <= 0.6:
+        raise InputError("--needles must be from 0.05 to 0.6")
+    rng, grid = random.Random(3), math.isqrt(SPRIGS)
+    out, widths = Image.new("RGBA", (grid * cell, grid * cell)), []
+    for n in range(SPRIGS):
+        image = sprig(cell, long, rng)
+        left, _, right, _ = image.getchannel("A").getbbox()
+        widths.append(round(min(1.0, 2 * max(cell / 2 - left, right - cell / 2) / cell + 0.02), 3))
+        row, column = divmod(n, grid)
+        out.paste(image, (column * cell, row * cell))
+    return tinted(out, tint), {"cells": SPRIGS, "grid": grid, "widths": widths}, SPRIGS
+
+
+def tinted(image: Image.Image, tint: list[float]) -> Image.Image:
     bands = [band.point([min(255, round(v * k)) for v in range(256)])
-             for band, k in zip(out.split()[:3], tint, strict=True)]
-    out = Image.merge("RGBA", (*bands, out.getchannel("A")))
-    return out, {"cells": len(picks), "grid": grid, "widths": widths}, len(masks)
+             for band, k in zip(image.split()[:3], tint, strict=True)]
+    return Image.merge("RGBA", (*bands, image.getchannel("A")))
 
 
 def answer(ok: bool, summary: str, data=None, warnings=(), following=None) -> int:
@@ -187,10 +236,11 @@ def answer(ok: bool, summary: str, data=None, warnings=(), following=None) -> in
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("scan")
+    parser.add_argument("scan", nargs="?", help="picture with separate leaves")
     parser.add_argument("--out", required=True, help="PNG to write; the JSON goes next to it")
     parser.add_argument("--opacity", help="transparency of the scan, when it is another picture")
     parser.add_argument("--turn", type=float, default=0.0, help="degrees, counterclockwise")
+    parser.add_argument("--needles", type=float, help="draw sprigs: a needle is 0.05 to 0.6 of one")
     parser.add_argument("--pick", help="leaves to keep, such as 1,3,4")
     parser.add_argument("--cell", type=int, default=256, help="px of each cell, 32 to 1024")
     parser.add_argument("--tint", default="1,1,1")
@@ -202,12 +252,18 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if out.suffix.lower() != ".png":
             raise InputError("--out must end in .png")
+        if (args.scan is None) == (args.needles is None):
+            raise InputError("give a scan or --needles, one of the two")
         if out.resolve() in [Path(p).resolve() for p in (args.scan, args.opacity) if p]:
             raise InputError("write to another file: the scan is the source")
         if not 32 <= args.cell <= 1024:
             raise InputError("--cell must be from 32 to 1024")
-        scan = read_scan(args.scan, args.opacity, args.turn)
-        image, cells, found = sheet(scan, args.pick, args.cell, parse_tint(args.tint))
+        tint = parse_tint(args.tint)
+        if args.scan:
+            scan = read_scan(args.scan, args.opacity, args.turn)
+            image, cells, found = sheet(scan, args.pick, args.cell, tint)
+        else:
+            image, cells, found = needle_sheet(args.needles, args.cell, tint)
         if not args.dry_run:
             out.parent.mkdir(parents=True, exist_ok=True)
             image.save(out)
@@ -218,7 +274,7 @@ def main(argv: list[str] | None = None) -> int:
     warnings = [f"only the first {MOST} of {found} leaves are kept"] * (
         found > MOST and not args.pick)
     return answer(True, f"{'Would write' if args.dry_run else 'Wrote'} {out} with "
-                        f"{cells['cells']} of the {found} leaves of the scan.",
+                        f"{cells['cells']} of {found} leaves.",
                   {"files": [str(out), str(out.with_suffix(".json"))], "found": found, **cells},
                   warnings, "look at the picture: stems point down, one leaf in each cell")
 
