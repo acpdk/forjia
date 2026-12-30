@@ -1435,3 +1435,13 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_engine_speed.py::test_a_video_stops_at_the_first_picture_that_fails
 - Test: tests/test_engine_speed.py::test_a_video_has_limits
 - Not tested: the real engine and FFmpeg in CI (D119)
+
+## G139. The same species and seed grow the same tree, as a GLB that any engine reads, and a wrong value is named
+
+- Test: tests/skills/test_vegetation_foliage_grow_tree.py::test_the_same_seed_gives_the_same_tree_and_another_seed_another
+- Test: tests/skills/test_vegetation_foliage_grow_tree.py::test_every_number_of_the_glb_is_in_range
+- Test: tests/skills/test_vegetation_foliage_grow_tree.py::test_less_detail_is_the_same_tree_with_fewer_triangles
+- Test: tests/skills/test_vegetation_foliage_grow_tree.py::test_neighbours_take_the_light_of_each_other
+- Test: tests/skills/test_vegetation_foliage_grow_tree.py::test_a_wrong_species_is_refused_by_name
+- Test: tests/skills/test_vegetation_foliage_leaf_sheet.py::test_each_leaf_gets_its_cell_and_no_light_rim
+- Not tested: how the trees look in an engine (D121)

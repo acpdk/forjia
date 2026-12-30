@@ -1,0 +1,9 @@
+{
+  "about": "Dead tree: no leaves, broken branches, old trunk with deep ridges",
+  "grow": {"height": 10, "step": 0.19, "vigour": 2.4, "lead_old": 0.45, "angle": 68,
+    "up_side": 0, "wiggle": 0.35, "dies_below": 0.22, "bare_trunk": 1.8, "twig": 0.004,
+    "pipe": 2.2, "sag": 0.05, "broken": 1},
+  "wood": {"flare": 0.5, "bump": 0.12, "gnarl": 0.9},
+  "leaves": {"per_node": 0},
+  "bark": {"tile_m": 0.9}
+}

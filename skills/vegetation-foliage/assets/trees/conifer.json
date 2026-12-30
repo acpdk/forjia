@@ -1,0 +1,11 @@
+{
+  "about": "Pine or fir: straight trunk, level branches in rings, sprigs of needles",
+  "grow": {"height": 11, "years": 40, "vigour": 2.6, "lead_young": 0.74, "lead_old": 0.65,
+    "angle": 80, "whorl": 3, "flat": 0.55, "to_light": 0.12, "up": 0.5, "up_side": 0.02,
+    "wiggle": 0.14, "shade": 0.05, "dies_below": 0.03, "longest": 3, "side_step": 0.5,
+    "pipe": 2.35, "sag": 0.02},
+  "wood": {"flare": 0.5, "bump": 0.03, "thinnest": 0.009, "dark": 0.2},
+  "leaves": {"size": 0.3, "per_node": 0.45, "years": 5, "angle": 45, "crossed": true,
+    "curl": 0.06, "droop": 0.12, "light_height": 0.4, "dark": 0.2},
+  "bark": {"tile_m": 0.8}
+}

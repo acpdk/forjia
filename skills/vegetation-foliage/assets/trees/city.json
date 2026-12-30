@@ -1,0 +1,9 @@
+{
+  "about": "Plane or maple of a street: tall bare trunk, narrow crown, branches that go up",
+  "grow": {"height": 10, "vigour": 2.4, "lead_young": 0.62, "lead_old": 0.5, "angle": 48,
+    "buds": 2, "to_light": 0.25, "up_side": 0.1, "wiggle": 0.08, "shade_fade": 1.8,
+    "dies_below": 0.12, "bare_trunk": 2.8, "widest": 4.2, "sag": 0.3},
+  "wood": {"bump": 0.03},
+  "leaves": {"size": 0.17, "per_node": 3, "years": 2},
+  "bark": {"tile_m": 0.9}
+}

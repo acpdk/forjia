@@ -1,0 +1,9 @@
+{
+  "about": "Old oak in the open: wide crown, crooked branches, thick trunk with ridges",
+  "grow": {"height": 12, "vigour": 3.2, "lead_young": 0.56, "lead_old": 0.44, "angle": 68,
+    "to_light": 0.4, "wiggle": 0.35, "dies_below": 0.17, "longest": 3, "pipe": 2.05,
+    "bare_trunk": 2.6, "widest": 6.5, "patience": 5, "sag": 0.1, "most_nodes": 200000},
+  "wood": {"flare": 0.75, "gnarl": 0.35},
+  "leaves": {"size": 0.13, "per_node": 4, "years": 3},
+  "bark": {"tile_m": 1.1}
+}
