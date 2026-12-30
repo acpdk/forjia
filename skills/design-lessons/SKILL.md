@@ -17,7 +17,8 @@ Deliver lesson-backed options for the decision cards other skills ask (each with
 game and a source), a design review in which every known error of this kind of game has its
 answer, and a record of which
 lessons the project applied. `assets/market.json` adds what was new in games that sold and in
-games that failed, with figures, for choosing the idea itself. The catalogue is `assets/lessons.json`: 81 lessons in 21 areas,
+games that failed, with figures, for choosing the idea itself, and what stores and studies measured
+about players, for later decisions such as languages, controls or a demo. The catalogue is `assets/lessons.json`: 81 lessons in 21 areas,
 each with a citation and a `verified` flag.
 
 ## When to use
@@ -135,8 +136,10 @@ one, and record it with `"auto": true`. A reviewer agent or a bot run stands in 
   steps 2–4, 6–8 and 10 for fields, trust levels, card building, the design review, combinations,
   conflicts and adding a lesson.
 - `scripts/market.py`: `principles` (what worked, with no names: before writing ideas), `games`
-  (each game, what was new, how it went, source: to compare an idea that exists), `check`. Add a
-  game to [the market file](assets/market.json) only with a figure and a page that says it.
+  (each game, what was new, how it went, source: to compare an idea that exists), `stores --about
+  TOPIC` (figures of Steam, Epic, itch.io and studies, when that decision comes; `stores --help` lists the
+  topics), `check`. Add a game or a figure to [the market file](assets/market.json) only with a page
+  that says it.
 - [The catalogue](assets/lessons.json): the data, each entry with its source; search it with
   `find`, never read it whole; edit only with a checked source.
 - `scripts/lessons.py`: `find`, `check`, `review`; `--json`; exit 0 ok, 1 problems, 2 bad
