@@ -89,6 +89,7 @@ bot run stands in for the person.
 | App Store text | name 2 to 30, subtitle ≤ 30, promotional text ≤ 170, description ≤ 4,000 characters; keywords ≤ 100 bytes | App Store Connect Help, app and platform version information |
 | App Store screenshots | 1 to 10 per device size, JPEG or PNG without alpha; iPhone 1179 × 2556 or 1206 × 2622 required; 6.5" 1284 × 2778 or 1242 × 2688 and 6.9" 1320 × 2868 (or 1260 × 2736, 1290 × 2796) also accepted; iPad 13" 2064 × 2752 or 2048 × 2732 when the game runs on iPad; Mac 16:10 (1280 × 800 up to 2880 × 1800) | App Store Connect Help, screenshot specifications |
 | Steam store art | header 920 × 430, small 462 × 174, main 1232 × 706, vertical 748 × 896; at least 5 screenshots, 16:9, 1920 × 1080 or larger. Library images (capsule, hero, logo) are a separate list on Steamworks' Library Assets page, also needed before release | Steamworks, graphical assets |
+| First trailer | mostly gameplay, seen as the player sees it, HUD on when it helps; a story trailer goes second | Steamworks, Trailers |
 | Trailer length | 30 to 60 seconds, gameplay in the first 5 seconds | common practice |
 | Screenshot order | core action, then variety (places, enemies, systems), then UI depth; no logo-only slides first | common practice |
 

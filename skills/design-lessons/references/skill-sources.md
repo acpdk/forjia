@@ -19,5 +19,8 @@ The catalogue cites each source per lesson; the main ones are:
   Overwatch's sound (PC Gamer, 2016); Prosser, Cooper, Keren, Buehler and Kang (Game Developer).
 - What was new in shipped games and how they did (`assets/market.json`): each entry has its page;
   most sales figures come through Wikipedia, which cites the maker or the press. Read 2026-12-23.
+- What stores and studies measured about players (`stores` in `assets/market.json`): each figure has
+  its month and its page. Valve's GDC 2026 talk, its gamepad figures and the Newzoo report are read
+  through the press named in each citation. Read 2026-12-30.
 - Last verified: 2026-12-22. Not verified, and marked `verified: false`: the book-based lessons (Rogers, Adams and Dormans, Hodent) and
   `unfair-hitboxes` (common practice; only its *Celeste* fix is sourced).

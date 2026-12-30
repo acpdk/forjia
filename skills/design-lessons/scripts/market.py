@@ -7,8 +7,11 @@ Subcommands (each prints one JSON object with --json):
                from another game
   games        the games with their known and new parts, figures and source: read after writing
                ideas, to compare them [--outcome hit|miss] [--new-in PART]
+  stores       what stores and studies measured about players, with the month of each figure and
+               its source: read one topic when that decision comes [--about TOPIC]
   check        validate assets/market.json: every game has its outcome, known parts, at most
-               two new ones, a figure and a source; hits have a principle, misses what to avoid
+               two new ones, a figure and a source; hits have a principle, misses what to avoid;
+               every store figure has its topic, month and source
 
 --file reads another market file. Exit codes: 0 ok, 1 problems found, 2 bad input.
 Python 3.10+, standard library only.
@@ -18,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import traceback
 from pathlib import Path
@@ -30,6 +34,9 @@ MARKET = Path(__file__).resolve().parents[1] / "assets" / "market.json"
 OUTCOMES = {"hit": "principle", "miss": "avoid"}  # outcome -> what the entry must teach
 PARTS = ("mechanic", "look", "structure", "social", "story", "business")
 MAX_NEW = 2
+TOPICS = ("hardware", "controls", "languages", "opening", "saves", "demo", "page", "dates",
+          "early-access", "ai-content", "where-to-sell")  # the decision a store figure helps
+MONTH = re.compile(r"20\d\d-(0[1-9]|1[0-2])")
 
 
 class InputError(Exception):
@@ -51,8 +58,8 @@ def load(path: Path) -> dict:
         raise InputError(f"{path}: cannot read the market file: {error}") from None
     if not isinstance(data, dict) or not all(
             isinstance(data.get(key), list) and all(isinstance(row, dict) for row in data[key])
-            for key in ("games", "facts")):
-        raise InputError(f"{path}: needs 'games' and 'facts', two lists of objects")
+            for key in ("games", "facts", "stores")):
+        raise InputError(f"{path}: needs 'games', 'facts' and 'stores', three lists of objects")
     return data
 
 
@@ -93,6 +100,18 @@ def problems(data: dict) -> list[str]:
         if not text(fact.get("text")) or not text(fact.get("use")):
             found.append(f"{name}: needs 'text' and 'use'")
         found += source_problems(name, fact.get("source"))
+    ids = [row.get("id") for row in data["stores"]]
+    for index, row in enumerate(data["stores"]):
+        name = row["id"] if text(row.get("id")) else f"stores[{index}]"
+        if not text(row.get("id")) or ids.count(row["id"]) > 1:
+            found.append(f"{name}: needs an 'id' of its own")
+        if not text(row.get("text")) or not text(row.get("use")):
+            found.append(f"{name}: needs 'text' and 'use'")
+        if row.get("about") not in TOPICS:
+            found.append(f"{name}: 'about' must be one of {', '.join(TOPICS)}")
+        if not MONTH.fullmatch(str(row.get("as_of"))):
+            found.append(f"{name}: 'as_of' must be the month of the figure, YYYY-MM")
+        found += source_problems(name, row.get("source"))
     return found
 
 
@@ -107,12 +126,15 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     for name, about in (("principles", "what worked, with no names (before writing ideas)"),
                         ("games", "the games, figures and sources (after writing ideas)"),
+                        ("stores", "what stores and studies measured about players, by topic"),
                         ("check", "validate the market file")):
         command = commands.add_parser(name, help=about)
         command.add_argument("--json", action="store_true", help="print one JSON object")
         if name == "games":
             command.add_argument("--outcome", choices=tuple(OUTCOMES))
             command.add_argument("--new-in", choices=PARTS)
+        if name == "stores":
+            command.add_argument("--about", choices=TOPICS)
     args = parser.parse_args(argv)
     found, lines = [], []
     try:
@@ -136,8 +158,15 @@ def main(argv: list[str] | None = None) -> int:
                  f"{g[OUTCOMES[g['outcome']]]} {g['figures']} ({g['source']['citation']})"
                  for g in games]
         summary = f"{len(games)} game(s)."
+    elif not found and args.command == "stores":
+        rows = [row for row in market["stores"] if args.about in (None, row["about"])]
+        payload["stores"] = rows
+        lines = [f"{row['text']} {row['use']} ({row['as_of']}; {row['source']['citation']})"
+                 for row in rows]
+        summary = f"{len(rows)} store figure(s). An old month: read the source again first."
     elif not found:
-        summary = f"{len(market['games'])} games and {len(market['facts'])} facts, all sourced."
+        summary = f"{len(market['games'])} games, {len(market['facts'])} facts "
+        summary += f"and {len(market['stores'])} store figures, all sourced."
     if args.json:
         print(json.dumps({"ok": not found, "summary": summary, "data": payload, "warnings": [],
                           "next": None}, ensure_ascii=False))
