@@ -1,0 +1,8 @@
+{
+  "about": "Pines away from the salt, bushes on the slopes and low plants near the sea.",
+  "species": [
+    {"name": "pine", "height_m": 10, "crown_radius_m": 3.6, "water": 0.7, "water_range": 0.28, "shade": 0.25, "steepest": 1.05, "shore_m": 40, "grown_years": 50, "lives_years": 180, "seeds_m": 26},
+    {"name": "bush", "height_m": 1.8, "crown_radius_m": 1.3, "water": 0.45, "water_range": 0.33, "shade": 0.4, "steepest": 1.35, "shore_m": 16, "on_rock": 0.4, "grown_years": 12, "lives_years": 90},
+    {"name": "low plant", "height_m": 0.6, "crown_radius_m": 1.1, "water": 0.25, "water_range": 0.38, "shade": 0.3, "steepest": 1.45, "shore_m": 8, "on_rock": 0.4, "grown_years": 6, "lives_years": 70}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "about": "Firs up to a tree line, small ones above it and bushes over all of them.",
+  "species": [
+    {"name": "fir", "height_m": 17, "crown_radius_m": 2.7, "water": 0.7, "water_range": 0.26, "shade": 0.55, "steepest": 0.95, "highest_m": 330, "grown_years": 60, "lives_years": 220, "seeds_m": 26},
+    {"name": "small fir", "height_m": 4, "crown_radius_m": 1.5, "water": 0.4, "water_range": 0.4, "shade": 0.4, "steepest": 1.1, "highest_m": 400, "on_rock": 0.4, "grown_years": 40, "lives_years": 120},
+    {"name": "bush", "height_m": 1.2, "crown_radius_m": 1.0, "water": 0.35, "water_range": 0.35, "shade": 0.5, "steepest": 1.0, "highest_m": 460, "grown_years": 10, "lives_years": 50}
+  ]
+}

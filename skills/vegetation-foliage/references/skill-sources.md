@@ -14,5 +14,7 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
   *Japanese Journal of Ecology* 14, 1964: thickness of the branches.
 - Ignacio Castaño, "Computing alpha mipmaps", 2010: coverage of leaves from far.
 - Times and triangles in `growing-trees.md` were measured on 2026-12-30 with the pictures it names.
+- `place_plants.py`: Oliver Deussen and others, "Realistic modeling and rendering of plant
+  ecosystems", SIGGRAPH 1998 (plants that compete for the ground by the size of their circles).
 - Densities and distances are common practice.
 - Last verified: 2026-12-30. The scripts are tested on fixtures.

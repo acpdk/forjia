@@ -94,7 +94,7 @@ forjia skills list   # every skill ForjIA ships
 - Your own id is not in `data.mcp_registered`, or `installed_skill_links` is 0: run
   `forjia install --agents <your id>` and doctor again.
 - `extras.mcp` is false: the MCP server cannot start. Run
-  `uv tool install --force "forjia[mcp,images] @ git+https://github.com/acpdk/forjia"`.
+  `uv tool install --force "forjia[mcp,images,land] @ git+https://github.com/acpdk/forjia"`.
 - Retry a failing step once. If it still fails, stop and show the person the `summary` of the
   last answer, not a guess.
 

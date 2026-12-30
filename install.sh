@@ -10,7 +10,7 @@
 set -eu
 
 REPO_URL="${FORJIA_REPO:-https://github.com/acpdk/forjia}"
-EXTRAS="mcp,images"
+EXTRAS="mcp,images,land"
 UV_INSTALLER="https://astral.sh/uv/install.sh"
 MODE="remote"
 HERE="$(cd "$(dirname "$0")" && pwd)"
