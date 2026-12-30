@@ -437,6 +437,7 @@ def test_the_real_engine_compiles_plays_and_tests_a_new_game(tmp_path, forjia, m
         return said["data"]
 
     op("project.create", "--path", target, "--version", REAL_ENGINE)
+    op("scene.create", "--name", "second")
     op("scene.add", "--primitive", "sphere", "--name", "ball", "--position", "0,3,0")
     op("input.map", "--actions",
        '{"jump": ["space", "joy:a", "joy:ls-up", "joy:rt"], "steer": {"axis": ["joy:ls-right"]}}')

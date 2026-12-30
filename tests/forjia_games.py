@@ -6,7 +6,7 @@ from pathlib import Path
 
 from forjia.engines.forjia import backend, code, game, packaging, playing, project
 
-SCENE = {"format": 1, "camera": {"position": [0, 4, 10], "target": [0, 1, 0]}, "entities": []}
+SCENE = {"format": 2, "camera": {"position": [0, 4, 10], "target": [0, 1, 0]}, "entities": []}
 
 
 class FakeGame:
