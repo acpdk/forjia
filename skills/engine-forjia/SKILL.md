@@ -133,6 +133,7 @@ Look first in the manual of the engine's version (`project.info`): it may have l
 | Rules compile and are deterministic | `forjia engine script.add` / `forjia engine run` | `ok: true` |
 | The mechanic does what it should | `forjia engine run --inputs LOG --entity ID` | the state, events and positions that the design asks for |
 | It keeps its own rules in every tick | `forjia engine run` with a `promises.json` | no promise in `data.promises` has `broken` over 0, and each one was `checked` |
+| Things rest, fall and touch as they should | `forjia engine run --seconds 10`, with nobody playing, and with each input log | `data.physics.faults_total` is 0, or the design wants each fault |
 | The picture shows it | `forjia engine capture --inputs LOG` | `data.blank` is false and the image shows the change |
 | The level can be finished | `forjia play run ROUTE.json` | exit 0: `outcome` win, no `log_errors` |
 | Tests pass | `forjia engine test` | `failed` = 0 and `passed` > 0 |
@@ -156,6 +157,9 @@ Look first in the manual of the engine's version (`project.info`): it may have l
 - **The game slows down with materials that see what is behind them, or with `films` in `look`** → each film, and
   each of those things in front of another, costs a copy of the picture → join films into one file, keep those
   things from overlapping, and measure on the slowest device of the brief.
+- **What fills a box (`fills` in a material) looks lit but leaves no shadow, or is missing in a mirror** → it
+  takes light and gives none, and rooms and mirrors do not reflect it → set the shadow or the light that the
+  design needs with other entities, and keep two of those boxes from crossing.
 - **An effect does not show in the capture** → `data.effects` of `capture` has the `particles` of each entity and
   the share of the picture that each `covers` → correct the numbers of the effect, or its name when it warns.
 - **A wide screen shows a part of the level that the player should not see yet** → without `screen` or `pixels`
