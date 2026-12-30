@@ -1447,3 +1447,13 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_vegetation_foliage_grow_tree.py::test_a_wrong_species_is_refused_by_name
 - Test: tests/skills/test_vegetation_foliage_leaf_sheet.py::test_each_leaf_gets_its_cell_and_no_light_rim
 - Not tested: how the trees look in an engine (D121)
+
+## G140. A bot round shows the options and the setups that win more or less, with how sure it is
+
+- Test: tests/skills/test_find_the_fun_win_rates.py::test_an_option_picked_as_often_as_the_others_shows_that_it_wins
+- Test: tests/skills/test_find_the_fun_win_rates.py::test_a_run_that_lasts_longer_does_not_make_its_options_look_good
+- Test: tests/skills/test_find_the_fun_win_rates.py::test_a_useless_option_offered_among_few_to_strong_runs_is_not_called_strong
+- Test: tests/skills/test_find_the_fun_win_rates.py::test_few_runs_give_no_rate
+- Test: tests/skills/test_find_the_fun_win_rates.py::test_each_setup_is_measured_for_each_policy_apart
+- Test: tests/skills/test_find_the_fun_win_rates.py::test_a_wrong_setup_is_named
+- Not tested: that the greedy bot of a game picks its options at random, which its hooks decide (D122)
