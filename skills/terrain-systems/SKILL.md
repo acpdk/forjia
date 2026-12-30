@@ -4,8 +4,8 @@ description: >
   Plans and builds game terrain: world size and heightmap resolution per engine (Unreal
   Landscape sizes, Unity's 2^n+1 heightmaps, Godot Terrain3D), metres per vertex, 16-bit
   height precision, erosion and hand sculpting, material layers and splat maps, holes and
-  caves, terrain LOD and collision, and import from World Machine, Gaea or Houdini. A script
-  checks resolution, terracing, memory and layer counts. Use for "make a terrain", "landscape
+  caves, terrain LOD and collision, and import from World Machine, Gaea or Houdini. Scripts shape
+  natural land with rain and waves and check resolution, terracing, memory and layer counts. Use for "make a terrain", "landscape
   looks stepped", heightmaps, mountains, big outdoor maps. Not for streaming cells (use
   open-world-streaming) or grass and trees (use vegetation-foliage).
 ---
@@ -43,7 +43,7 @@ record it with `"auto": true`, and let a reviewer agent judge the eye-level capt
 
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
-| How is the terrain made? | Generated (erosion in Gaea or World Machine), then sculpted by hand where play happens / Fully hand-sculpted (small maps) / Real-world elevation data as a base | At step 2 |
+| How is the terrain made? | Generated (`shape_land.py`, or Gaea or World Machine when the person has them), then sculpted by hand where play happens / Fully hand-sculpted (small maps) / Real-world elevation data as a base | At step 2 |
 
 ## Workflow
 
@@ -52,8 +52,9 @@ record it with `"auto": true`, and let a reviewer agent judge the eye-level capt
    resolution and layers per component.
 2. **Check**: `forjia run terrain-systems/terrain_plan.py docs/terrain.json`. Fix resolution rules,
    terracing and memory first.
-3. **Generate the base**: erosion, rivers and flow maps in the generator; export a 16-bit PNG
-   or RAW at the engine's resolution plus masks (flow, slope, wear) for material layers.
+3. **Generate the base**: `forjia run terrain-systems/shape_land.py LAND.json --out FOLDER`,
+   after `references/shaping-land.md`: it gives the 16-bit heights, the masks and a GLB. With an
+   outside generator, export the same (flow, slope, wear) at the engine's resolution.
 4. **Sculpt play spaces**: flatten building plots and paths, shape sightlines and landmarks
    (`level-design`); keep slopes the character can walk under the controller's limit.
 5. **Materials**: 4 to 8 layers (grass, dirt, rock, sand, snow) blended by height-aware masks
@@ -113,6 +114,8 @@ record it with `"auto": true`, and let a reviewer agent judge the eye-level capt
 - `assets/terrain.json`: example terrain plan.
 - `scripts/terrain_plan.py`: metres per vertex, height step, engine resolution rules, memory
   and layer checks; run after changing size, resolution or layers.
+- `scripts/shape_land.py`, `assets/lands/`: a mountain, desert, forest or coast from a table of
+  heights, aged by rain, falls and waves; `references/shaping-land.md` says what each value does.
 - `references/terrain-pipelines.md`: read when exporting from a generator, importing into
   Unreal, Unity or Godot, or writing layer blending rules.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.

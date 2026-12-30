@@ -1,0 +1,15 @@
+{
+  "about": "A range with a high middle, long ridges and deep valleys that join.",
+  "size_m": 2048,
+  "shape": {
+    "sketch": [[40, 60, 80, 60, 40], [50, 150, 210, 150, 50], [50, 160, 250, 170, 50],
+               [40, 90, 140, 100, 40], [30, 40, 50, 40, 30]],
+    "bend_m": 60, "bend_size_m": 500, "starts": 0.3, "edge": 0.3,
+    "hills": [{"height_m": 330, "size_m": 620, "octaves": 7, "ridged": true, "sharp": 2,
+               "between_m": [30, 220]},
+              {"height_m": 18, "size_m": 90, "octaves": 4}]
+  },
+  "rock": {"layer_m": 26, "contrast": 0.7, "tilt": 0.25, "stands": 1.15},
+  "water": {"age": 60, "power": 0.47, "lift": 1.1, "drops": 0.15},
+  "ground": {"soil_slope": 0.72, "creep": 0.1}
+}

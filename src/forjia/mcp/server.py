@@ -15,7 +15,7 @@ from forjia import __version__
 from forjia.envelope import Envelope, ForjiaError, ToolMissing
 
 SERVER_NAME = "forjia"
-MCP_HINT = "uv tool install --force 'forjia[mcp,images]'  (or: pip install mcp)"
+MCP_HINT = "uv tool install --force 'forjia[mcp,images,land]'  (or: pip install mcp)"
 INSTRUCTIONS = (
     "ForjIA game-development skills and toolkit. When the person wants to make a new game, "
     "load the gamedev-start skill first; for any request about an existing game (game.yaml or "

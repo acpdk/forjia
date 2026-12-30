@@ -1,0 +1,14 @@
+{
+  "about": "Hills in the north that end in cliffs, bays and beaches in the south.",
+  "size_m": 1024,
+  "shape": {
+    "sketch": [[62, 66, 58, 62], [60, 64, 52, 60], [54, 62, 42, 58], [48, 60, 14, 54],
+               [8, 52, -10, 14], [-14, -10, -16, -14], [-18, -18, -18, -18]],
+    "bend_m": 55, "bend_size_m": 260, "edge": 1.3,
+    "hills": [{"height_m": 24, "size_m": 140, "octaves": 5, "between_m": [0, 40]}]
+  },
+  "rock": {"layer_m": 9, "contrast": 1.0, "tilt": 0.18, "stands": 1.8},
+  "water": {"age": 35, "lift": 1.0, "sea_m": 0, "waves_m": 60},
+  "ground": {"soil_slope": 0.65, "creep": 0.25},
+  "colours": {"rock": [0.17, 0.145, 0.115], "loose": [0.28, 0.22, 0.14]}
+}

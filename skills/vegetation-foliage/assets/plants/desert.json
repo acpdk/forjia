@@ -1,0 +1,9 @@
+{
+  "about": "Trees that need little water on the rocks, bushes along the dry rivers.",
+  "species": [
+    {"name": "dry tree", "height_m": 4, "crown_radius_m": 1.6, "water": 0.3, "water_range": 0.33, "shade": 0.05, "steepest": 1.1, "on_rock": 0.65, "grown_years": 60, "lives_years": 200, "seeds_m": 60},
+    {"name": "river bush", "height_m": 2.5, "crown_radius_m": 2.6, "water": 0.9, "water_range": 0.1, "shade": 0.3, "steepest": 0.5, "grown_years": 20, "lives_years": 80, "seeds_m": 25},
+    {"name": "succulent", "height_m": 0.6, "crown_radius_m": 1.0, "water": 0.72, "water_range": 0.18, "shade": 0.3, "grown_years": 12, "lives_years": 50, "seeds_m": 25},
+    {"name": "low bush", "height_m": 0.8, "crown_radius_m": 0.9, "water": 0.55, "water_range": 0.3, "shade": 0.3, "grown_years": 8, "lives_years": 70, "seeds_m": 25}
+  ]
+}
