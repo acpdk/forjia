@@ -1,7 +1,8 @@
 # Choices, randomness and dominance
 
-Contents: interesting decisions; kinds of trade-off; risk and reward; information; input and
-output randomness; making randomness feel fair; depth and complexity; the mastery curve;
+Contents: interesting decisions; kinds of trade-off; risk and reward; keep or risk; one
+resource, two uses; information; input and output randomness; making randomness feel fair; depth
+and complexity; the mastery curve;
 dominant strategies; degenerate loops; checks to run.
 
 ## Interesting decisions
@@ -46,6 +47,48 @@ entry without a `trade_off`.
   options pay clearly more than they appear to cost, or players avoid them.
 - A risk with no recovery path ends runs and teaches little. Offer a way back (a retreat, a
   smaller loss, a second chance) unless the pillars want hard stakes.
+
+## Keep or risk
+
+Some games let the player build up a gain that is not safe yet, and choose when to make it safe. In
+*Tony Hawk's Pro Skater 2* each trick added to a combo raises its multiplier, and a skater who falls
+before landing earns nothing for it: every extra trick puts the whole combo at stake.
+
+This is one kind of decision, not a part every game needs. When a gain in the design can be lost,
+ask:
+
+- What does the player hold that is not safe yet, and can they see how much it is?
+- What makes it safe, and does the player choose the moment?
+- What makes the next step worth more than stopping now, and what makes it more dangerous?
+- Is stopping sometimes right and going on sometimes right? If one always wins, there is no choice.
+
+Errors to avoid (common practice):
+
+- The game makes the gain safe by itself → the decision is gone → the player acts to keep it.
+- The loss arrives with no sign of danger → it reads as bad luck, not as a bet → show the danger
+  before the step.
+- The loss reaches what was already safe → players stop trying → only the part at stake is lost.
+
+## One resource, two uses
+
+A resource with one use is spent when it is needed. When two needs draw on it, each use has a cost
+the player feels: the other use. In *Hollow Knight* the same Soul heals the Knight or casts a spell,
+and hitting enemies with the nail gives it back.
+
+When the design has two resources, or one with a single use, ask:
+
+- Would one resource for both needs create a choice, or only take away something the player likes?
+- Are both uses wanted at the same moment? If they never compete, sharing it changes nothing.
+- How does it come back, and does that way of playing fit the pillars?
+
+Errors to avoid (common practice):
+
+- It refills by waiting → the best play is to hide and wait → tie the refill to what the game wants
+  the player to do. Waiting is right only when patience is the point.
+- There is always enough for both → no choice → tune income against both uses together
+  (`economy-and-balancing`).
+- One use is better in every situation → the other is decoration → see Dominant strategies.
+- An empty resource leaves no way to earn more → the player is stuck → keep one way that costs none.
 
 ## Information
 

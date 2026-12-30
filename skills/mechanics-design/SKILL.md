@@ -82,10 +82,13 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    option table with a trade-off per option. Mark each random element input or output and give
    output randomness a mitigation. Ask of the whole set two more questions and write the answers in
    `notes`: does one opening, repeated without looking, do as well as reading the game, and does
-   losing or wasting something on purpose leave the player better off? A yes is a rule to change. Read
+   losing or wasting something on purpose leave the player better off? A yes is a rule to change.
+   When a gain can be lost, or two needs could share a resource, answer the questions of *Keep or
+   risk* and *One resource, two uses* in
    [choices, randomness and dominance](references/choices-randomness-and-dominance.md).
 6. **Define difficulty and progression.** Ask the difficulty and growth cards. List modes and
-   assists; name the difficulty curve and how failure is made fair (telegraph, quick restart).
+   assists; name the difficulty curve and how failure is made fair (telegraph, quick restart,
+   and, where it helps, showing how close it was).
    Tag each progression track skill or power and each reward's ethics fields. Ask the paid
    random reward card only if one is proposed. Read
    [difficulty and flow](references/difficulty-and-flow.md) and
@@ -178,10 +181,10 @@ The design is reviewed before any code: a row marked *Once a build plays* is not
   core mechanic, rule shape, orthogonality, the interactions table, emergence, loops and
   readable feedback.
 - [Choices, randomness and dominance](references/choices-randomness-and-dominance.md): read at
-  step 5 for interesting decisions, trade-offs, information, input and output randomness,
-  depth vs. complexity, mastery and dominant strategies.
+  step 5 for interesting decisions, trade-offs, gains at stake, shared resources, information,
+  input and output randomness, depth vs. complexity, mastery and dominant strategies.
 - [Difficulty and flow](references/difficulty-and-flow.md): read at step 6 for flow, curves,
-  difficulty styles, assists, dynamic difficulty and fair failure.
+  difficulty styles, assists, dynamic difficulty, fair failure and showing how close it was.
 - [Progression, rewards and ethics](references/progression-rewards-and-ethics.md): read at
   step 6 for skill vs. power, unlock pacing, reward schedules, self-determination theory,
   player types and the ethics line.
