@@ -120,6 +120,9 @@ a minute: `--seconds` cuts it, `--fps` (30) and `--resolution` (1280x720) make i
 
 - It makes a package for the computer it runs on, in `dist/<platform>/`. `arguments.txt` in it says which
   scene opens (`--scene`, `main` by default).
+- The player chooses `--quality-mode performance`, `balanced` or `quality`, an option of `play` that also goes in
+  `arguments.txt`. It is fixed when the program starts: a menu of the game cannot change it, and a browser
+  ignores it. Do not write a menu entry that promises it.
 - It has no icon, signature or installer yet, and on Windows a console opens beside the game.
 - `--platform web` makes `dist/web/`, a folder for any web server with `https`, on any computer. The first
   time it needs a Rust target and `wasm-bindgen`: `data.install` has the exact commands.
