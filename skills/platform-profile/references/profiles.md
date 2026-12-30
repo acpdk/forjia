@@ -89,7 +89,8 @@ menu flow does not have goes in `captures` of that file, never in a capture scri
 ## Resolutions and aspect ratios
 
 - 1920x1080 is the most common primary display in the Steam Hardware Survey, which is why it is
-  the PC default (Steam Hardware Survey, 2026).
+  the PC default (Steam Hardware Survey, 2026). What else players own and hold: `forjia run
+  design-lessons/market.py stores --about hardware`, or `--about controls`.
 - Common PC additions: 2560x1440, 3840x2160, 1280x720 (low-end laptops), 2560x1080 and
   3440x1440 ultrawide, 1280x800 (Steam Deck).
 - Common phone shapes: 1080x2400 (20:9), 1170x2532 (about 19.5:9), 1080x1920 (16:9), and

@@ -105,6 +105,7 @@ bot run stands in for the person.
 
 | Item | Default | Source |
 |---|---|---|
+| Figures on demos, dates, early access, AI labels and stores | `forjia run design-lessons/market.py stores --about TOPIC` before the card it helps; `stores --help` lists the topics | the page each figure cites |
 | Build configuration | release / shipping, no debug overlays, logging at warning level | engine docs |
 | Clean-machine test | a fresh user account or VM without the editor or SDKs | common practice |
 | Version | Semantic versioning `MAJOR.MINOR.PATCH`, shown in the main menu and tagged in Git | semver.org |

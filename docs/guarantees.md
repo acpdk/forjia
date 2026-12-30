@@ -718,6 +718,8 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_game_soul_check_soul.py::test_an_obvious_idea_in_other_words_is_refused
 - Test: tests/skills/test_design_lessons_market.py::test_every_game_has_its_figure_and_its_source
 - Test: tests/skills/test_design_lessons_market.py::test_the_principles_name_no_game
+- Test: tests/skills/test_design_lessons_market.py::test_store_figures_are_read_one_topic_at_a_time
+- Test: tests/skills/test_design_lessons_market.py::test_a_store_figure_without_source_month_or_topic_is_refused
 - Test: tests/skills/test_blank_templates.py::test_an_unfilled_template_never_passes
 - Test: tests/skills/test_blank_templates.py::test_a_template_of_an_idea_skill_tells_no_game
 - Test: tests/skills/test_blank_templates.py::test_the_invented_example_world_is_gone

@@ -58,5 +58,28 @@ def test_an_unsourced_or_unclear_game_is_refused(tmp_path, change, problem):
 
 def test_a_broken_market_file_is_bad_input(tmp_path):
     path = tmp_path / "market.json"
-    path.write_text('{"games": [1], "facts": []}', encoding="utf-8")
+    path.write_text('{"games": [1], "facts": [], "stores": []}', encoding="utf-8")
     assert run("--file", path, "check")[0] == 2
+
+
+def test_store_figures_are_read_one_topic_at_a_time():
+    code, out = run("stores", "--about", "languages")
+    rows = out["data"]["stores"]
+    assert code == 0 and rows and {row["about"] for row in rows} == {"languages"}
+    assert len(run("stores")[1]["data"]["stores"]) == len(DATA["stores"]) > len(rows)
+    assert "stores" not in run("principles")[1]["data"]  # ideas are not born from store figures
+
+
+@pytest.mark.parametrize("change, problem", [
+    ({"source": {"citation": "I read it"}}, "'source' needs"),
+    ({"as_of": "last year"}, "'as_of'"),
+    ({"about": "genre"}, "'about'"),
+    ({"use": ""}, "'text' and 'use'"),
+    ({"id": DATA["stores"][1]["id"]}, "an 'id' of its own")])
+def test_a_store_figure_without_source_month_or_topic_is_refused(tmp_path, change, problem):
+    data = copy.deepcopy(DATA)
+    data["stores"][0].update(change)
+    path = tmp_path / "market.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    code, out = run("--file", path, "check")
+    assert code == 1 and problem in "\n".join(out["data"]["problems"])

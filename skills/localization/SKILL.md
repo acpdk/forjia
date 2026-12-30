@@ -84,6 +84,7 @@ bot run stands in for the person.
 
 | Item | Default | Source |
 |---|---|---|
+| Figures for the languages and voices cards | `forjia run design-lessons/market.py stores --about languages`; tell the person the ones that change the choice | Valve; Newzoo |
 | String storage | string table from day one; keys like `area.object.purpose` | common practice |
 | Sentences | whole sentences with named placeholders; no concatenation | common practice; W3C Internationalization |
 | Plurals | CLDR plural categories (zero, one, two, few, many, other) via the engine | Unicode CLDR |
