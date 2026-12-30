@@ -151,6 +151,9 @@ Look first in the manual of the engine's version (`project.info`): it may have l
   call them outside, or read an image there with `image_at_level` or `numbers_at_level`, and open the web build.
 - **Things pass through what a material bends, or float over it** → `corners` only moves the drawing, and physics
   keeps the shape as it was → keep the `reach` small where things touch it, or move the entity with the rules.
+- **The game slows down with materials that see what is behind them, or with `films` in `look`** → each film, and
+  each of those things in front of another, costs a copy of the picture → join films into one file, keep those
+  things from overlapping, and measure on the slowest device of the brief.
 - **An effect does not show in the capture** → `data.effects` of `capture` has the `particles` of each entity and
   the share of the picture that each `covers` → correct the numbers of the effect, or its name when it warns.
 - **A wide screen shows a part of the level that the player should not see yet** → without `screen` or `pixels`
