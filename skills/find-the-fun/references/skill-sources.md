@@ -34,6 +34,12 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
   Self-Determination Theory Approach", *Motivation and Emotion*, 2006; PENS terms (academic use;
   commercial use needs permission):
   https://selfdeterminationtheory.org/player-experience-of-needs-satisfaction-pens/
+- Wilson, E. B. "Probable Inference, the Law of Succession, and Statistical Inference", *Journal of
+  the American Statistical Association*, 1927 (interval of a win rate):
+  https://doi.org/10.1080/01621459.1927.10502953
+- Newcombe, R. G. "Interval estimation for the difference between independent proportions: comparison
+  of eleven methods", *Statistics in Medicine*, 1998 (method 10, two Wilson intervals):
+  https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I
 - Last verified: 2026-12-17. Not verified: any attribution of "find the fun" to Will Wright;
   Meier's wording beyond Johnson's report; RITE paper page numbers; PENS full terms page; Schell
   3rd edition lens numbers.

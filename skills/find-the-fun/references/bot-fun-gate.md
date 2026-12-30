@@ -1,6 +1,6 @@
 # Bot fun gate
 
-Contents: when, the harness, the log format, a round, the verdict, limits.
+Contents: when, the harness, the log format, a round, what wins, the verdict, limits.
 
 ## When
 
@@ -51,6 +51,7 @@ One JSON object per line in `.forjia/bot-runs/<round>/*.jsonl`:
 | `run_start` | `run`, `t`, `actions_available` | A playthrough starts; lists every action the player has. |
 | `action` | `run`, `t`, `action` | The bot used an action. |
 | `choice` | `run`, `t`, `group`, `option`, `options` | The bot picked `option` from the `options` offered in a choice (upgrade, route, card, wick). |
+| `setup` | `run`, `t`, `kind`, `value` | What this run plays with, both as strings: the character, the difficulty level (`"3"`, not `3`), the starting kit. The game logs it through its hooks (`forjia_events()`), once per `kind`, when it is settled. |
 | `success` | `run`, `t`, `what` | A goal moment: secret found, enemy beaten, level part cleared. |
 | `fail` | `run`, `t`, `what` | A setback: death, resource out, puzzle reset. Add `room` (a room id of the level spec) so `level-design` can compare deaths with the planned intensity. |
 | `stuck` | `run`, `t`, `where` | No progress for the harness's stuck time (common practice: 20 s). |
@@ -100,6 +101,42 @@ A measure of balance also measures the bot. Read `share_by_policy` of an unbalan
 `greedy_rule`, before the game is changed: an option that only the greedy runs take, because its rule
 always puts that one first, is a flaw of the rule. Correct the rule, or play a second greedy bot that chooses
 by another one, and change the game only for what both show.
+
+## What wins
+
+`unbalanced_choices` counts picks. An option taken as often as the others can still win or lose the run,
+so read `win_rates` too when the game has upgrades, characters or difficulty levels:
+
+- `options`: greedy runs that took the option the first time it was offered against those that left it,
+  with `gain` (the difference in win rate) and `verdict`: `stronger` or `weaker` when the 95% interval
+  leaves out zero, `no clear difference`, or `too few runs` (under 20 on a side; common practice).
+  Runs are compared with others that were offered as many options.
+- `setups`: the win rate of each character, difficulty level or kit, one policy at a time. Play the same
+  number of runs of every combination. Characters should come close; difficulty levels should fall in
+  order.
+
+Play a round apart for `options`, in its own folder, and take only `win_rates` from it: the comparison is
+fair only when chance picks the option (a rule that takes healing when it is hurt makes healing look weak),
+and chance would spoil `skill_gap` and `unbalanced_choices` of the round of the gate. In that round
+`bot.greedy` picks among the offered options at random and plays the rest as always. The hook is read
+every tick, so it keeps its pick until the choice is made. It draws from a source that differs in each
+run: with a fixed seed of the game every run picks the same.
+
+The bridge of ForjIA Engine sends only the name, the entity and the place of an event, so a game made with
+it logs neither `choice` nor `setup`, and `win_rates` stays empty.
+
+Before you change a number:
+
+- Read the interval, not the rate. 40 runs that win half of the time leave about 15 points on each side,
+  so two characters 10 points apart may be equal.
+- `no clear difference` does not prove that two are equal. A run that left an option may take it at a later
+  offer, which makes a real gain look smaller.
+- With 20 options, one looks strong or weak by luck alone. Play the ones with a verdict again with other
+  seeds, and change what both rounds show.
+- An option may win less and be worth keeping, because it changes how the run plays. Raise it until it is
+  a real choice; do not make them all equal.
+
+No gate fails on `win_rates`: which gap is right is a design decision.
 
 ## The verdict
 
