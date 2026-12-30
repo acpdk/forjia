@@ -98,6 +98,7 @@ person's choice, so in a run it is asked at the kickoff (`gamedev-start`).
 | Models | `.glb` with its textures inside | engine manual |
 | Pictures, fonts | `.png`; `.ttf` or `.otf` with a licence that allows giving it with the game | engine manual |
 | Pictures per second | 60; `const PICTURES_PER_SECOND` in `impl Game` asks for more, up to the ticks | engine manual |
+| Quality mode | `balanced`; the player may choose `performance` or `quality`, and each one changes only the rate and the pixels ([contract](references/contract.md), build) | engine manual |
 | Sound | FLAC at 48 kHz, named in `sounds.json` beside `bindings.json` | engine manual |
 | Folders | `scenes/{models,art,fonts}`, `sounds`, `inputs`, `src/scripts`, `tests` | the engine's `games/starter` |
 
