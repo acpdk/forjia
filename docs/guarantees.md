@@ -1318,6 +1318,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 ## G127. An operation that ForjIA Engine refuses leaves the game as it was, a build never empties a folder of somebody, and one for browsers publishes only what the game reads
 
+- Test: tests/test_forjia_engine_scenes.py::test_a_new_scene_has_the_format_of_the_scenes_of_the_game
 - Test: tests/test_forjia_engine.py::test_what_the_engine_refuses_leaves_the_scene_as_it_was
 - Test: tests/test_forjia_engine.py::test_an_asset_that_the_engine_refuses_is_not_kept
 - Test: tests/test_forjia_engine.py::test_a_script_that_does_not_compile_is_taken_away

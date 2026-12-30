@@ -21,6 +21,7 @@ from forjia.engines.forjia.files import (
     read_json,
     read_manifest,
     restoring,
+    scene_format,
     scene_path,
     write_json,
 )
@@ -70,7 +71,7 @@ class ForjiaBackend(Playing, EngineBackend):
         is_new = not main.exists()
         kept = write_project(target, name, source, engine)
         if kind == "2d" and is_new:
-            write_json(main, scenes.new_scene("2d"))
+            write_json(main, scenes.new_scene("2d", scene_format(target)))
         self.project = target
         compiled = compile_game(target)
         problems = compiled.problems or self._check(compiled.program, main).problems()
@@ -188,7 +189,7 @@ class ForjiaBackend(Playing, EngineBackend):
         if p.get("dry_run"):
             return ok(f"Would write {rel}.")
         program = self._program(project)
-        write_json(path, scenes.new_scene(kind))
+        write_json(path, scenes.new_scene(kind, scene_format(project)))
         return ok(f"Created {rel}.", {"scene": rel, "name": path.stem},
                   _still_needed(self._check(program, path)))
 

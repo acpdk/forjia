@@ -37,6 +37,9 @@ comes from the slowest 1 % of the log and `work_ms` adds the rules of its ticks.
 tick of the slowest picture: `capture` it. `milliseconds_without` says what the picture saves without
 each part. On a computer without a graphics card it measures the processor, and says so.
 
+The engine decides how sharp and how steady a picture is, so `steady` and `many lamps` in that list are not
+switches of the scene: for `many lamps`, use fewer lamps.
+
 `profile` repeats it from 1280x720 up and stops at the first resolution that fits no target. Without a
 real card it gives no answer. When a target fits nowhere, `data.dearest_parts` says what to leave out
 first.
@@ -74,7 +77,10 @@ a minute: `--seconds` cuts it, `--fps` (30) and `--resolution` (1280x720) make i
 - The engine checks the file with the first scene of the game. If that scene has mistakes, the file is
   imported with a warning: correct the scene and import it again.
 - A sound is heard only when `sounds.json` names it, for an event, a loop or music. Music other than the usual
-  one also needs `Game::music` in `src/lib.rs`. `GAME listen` says what was never heard.
+  one also needs `Game::music` in `src/lib.rs`.
+- `GAME listen SCENE --inputs LOG --sounds sounds.json --out OUT.wav` checks the sound without speakers: what
+  was never heard, how loud the mix is, which events others cover (`masked_events`) and which recordings are
+  damaged (`file_issues`). It does not say whether a sound suits the game.
 
 ## scene.create and scene.add
 
@@ -139,3 +145,14 @@ a minute: `--seconds` cuts it, `--fps` (30) and `--resolution` (1280x720) make i
 
 Write the new commit in the three `forja-*` lines of `Cargo.toml`, run `cargo update -p forja-cli`, then
 `forjia engine test`. Keep it when the tests pass; the engine's roadmap and pull requests say what changed.
+
+Engines from 2026-12-30 (`5bf62904`) read scenes of `"format": 2` and refuse those of format 1. `GAME check` of
+each scene says what to change:
+
+- Write `"format": 2` in every file of `scenes/`. `bindings.json`, `sounds.json`, `promises.json` and input logs
+  stay in format 1.
+- Delete `resolution`, `steady`, `many_lamps` and `skip_hidden` from `look` and `other_looks`: the engine decides them.
+- `look.drawn`, `shine`, `fuzz` and `thinness` of a cloth, and `cover` of hair are gone. A material (`.wgsl`) or
+  the rules do the same; the engine's `examples/` show the technique.
+- Saved games of the older engine do not open.
+- Capture every scene before and after the change, and compare both: the engine draws some things in another way.
