@@ -58,7 +58,7 @@ engine now: the game's kickoff installs what each game needs after I agree.
 What it does:
 
 1. Installs [uv](https://docs.astral.sh/uv/) if it is missing.
-2. `uv tool install "forjia[mcp,images] @ git+https://github.com/acpdk/forjia"` (Python 3.11+ is
+2. `uv tool install "forjia[mcp,images,land] @ git+https://github.com/acpdk/forjia"` (Python 3.11+ is
    fetched by uv when needed).
 3. `forjia install`: links every skill into each detected agent, registers the `forjia` MCP
    server with it and, in Claude Code, OpenCode, Codex and Gemini CLI, writes the nine role
@@ -112,7 +112,7 @@ list: [USAGE.md](USAGE.md#1-before-you-start).
 - **Claude Code plugin:** `/plugin marketplace add acpdk/forjia`, then `/plugin install forjia@forjia`.
   The plugin lists the same skills as `forjia install`; its MCP server serves the other engines'.
   The plugin's MCP server runs `forjia mcp`, so install the toolkit too
-  (`uv tool install "forjia[mcp,images] @ git+https://github.com/acpdk/forjia"`).
+  (`uv tool install "forjia[mcp,images,land] @ git+https://github.com/acpdk/forjia"`).
 - **skills CLI:** `npx skills add acpdk/forjia` copies the skills only; install the toolkit as
   above for the commands and the MCP server.
 

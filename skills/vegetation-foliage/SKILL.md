@@ -53,7 +53,9 @@ record it with `"auto": true`, and let a reviewer agent judge the captures of st
    budgets per device.
 2. **Check**: `forjia run vegetation-foliage/foliage_budget.py docs/foliage.json --device pc` and for every
    device in the brief. Reduce density, distances or triangles until it passes.
-3. **Scatter rules**: place by terrain masks (no grass on rock slopes, reeds by water, trees
+3. **Scatter rules**: on a land of `shape_land.py`, `forjia run
+   vegetation-foliage/place_plants.py PLANTS.json --land FOLDER --out plants.json` puts trees and
+   bushes where they would live, after `references/placing-plants.md`. Elsewhere place by terrain masks (no grass on rock slopes, reeds by water, trees
    avoid paths); Poisson-disk spacing for trees; clusters with falloff for flowers; keep the
    rules in the engine's procedural tool so the terrain can change.
 4. **Instancing**: one instanced batch per mesh and material (Unreal HISM via Foliage or PCG,
@@ -118,6 +120,8 @@ record it with `"auto": true`, and let a reviewer agent judge the captures of st
 - `assets/foliage.json`: example layer table with budgets for PC and phones.
 - `scripts/foliage_budget.py`: visible instances and triangles per layer and LOD ring; run after
   changing a layer or budget.
+- `scripts/place_plants.py`, `assets/plants/`: species that spread, shade each other and die by
+  water, slope and height; `references/placing-plants.md` says what each value does.
 - `references/foliage-recipes.md`: read when setting up scatter in Unreal, Unity, Godot or
   three.js, writing wind, or baking impostors.
 - `references/skill-sources.md`: where the numbers come from; only to check or update one.

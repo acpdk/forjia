@@ -62,9 +62,9 @@ def doctor() -> Envelope:
     data |= _install_check(problems, warnings)
     data |= _project_tools(problems)
     data["extras"] = {name: importlib.util.find_spec(module) is not None
-                      for name, module in (("images", "PIL"), ("mcp", "mcp"))}
+                      for name, module in (("images", "PIL"), ("land", "numpy"), ("mcp", "mcp"))}
     if not data["extras"]["mcp"]:
-        warnings.append("MCP SDK missing: `uv tool install --force 'forjia[mcp,images]'` "
+        warnings.append("MCP SDK missing: `uv tool install --force 'forjia[mcp,images,land]'` "
                         "(or from the repository) to enable `forjia mcp`.")
     return checked(problems, "forjia is ready.", f"forjia found {len(problems)} problem(s).", data,
                    warnings, next="forjia env detect" if problems else "forjia skills list")

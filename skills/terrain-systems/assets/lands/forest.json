@@ -1,0 +1,13 @@
+{
+  "about": "Soft hills with streams, for woods and fields.",
+  "size_m": 1024,
+  "shape": {
+    "sketch": [[25, 25, 25], [25, 25, 25], [20, 20, 20]],
+    "starts": 0.7, "edge": 1.5,
+    "hills": [{"height_m": 95, "size_m": 420, "octaves": 6},
+              {"height_m": 20, "size_m": 130, "octaves": 4}]
+  },
+  "rock": {"layer_m": 14, "contrast": 0.5, "tilt": 0.1, "stands": 1.0},
+  "water": {"rain": 1.67, "age": 40, "lift": 1.6, "drops": 0.08},
+  "ground": {"soil_slope": 0.65, "creep": 0.5}
+}

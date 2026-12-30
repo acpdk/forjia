@@ -18,6 +18,7 @@ classifiers = [
 
 [project.optional-dependencies]
 images = ["Pillow>=13.0.0"]  # earlier versions have critical CVEs (GHSA-8g5g-8vmr-9782)
+land = ["numpy>=2.0,<3"]  # shape_land.py and place_plants.py
 mcp = ["mcp"]
 dev = ["pytest", "ruff", "pip-audit>=2.10.1"]
 

@@ -1435,3 +1435,16 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_engine_speed.py::test_a_video_stops_at_the_first_picture_that_fails
 - Test: tests/test_engine_speed.py::test_a_video_has_limits
 - Not tested: the real engine and FFmpeg in CI (D119)
+
+## G140. A land shaped by water and its plants come the same from the same seed, their files agree, and nothing grows on a cliff, in a stream or in the sea
+
+- Test: tests/skills/test_terrain_systems_shape_land.py::test_the_same_seed_gives_the_same_land_and_another_seed_another
+- Test: tests/skills/test_terrain_systems_shape_land.py::test_the_picture_and_the_maps_say_the_same_height
+- Test: tests/skills/test_terrain_systems_shape_land.py::test_rain_cuts_valleys_that_carry_water_to_the_border
+- Test: tests/skills/test_terrain_systems_shape_land.py::test_waves_eat_the_shore
+- Test: tests/skills/test_terrain_systems_shape_land.py::test_the_tiles_meet_and_cover_the_land
+- Test: tests/skills/test_vegetation_foliage_place_plants.py::test_the_same_seed_gives_the_same_plants_and_another_seed_others
+- Test: tests/skills/test_vegetation_foliage_place_plants.py::test_no_plant_on_a_cliff_or_in_a_stream
+- Test: tests/skills/test_vegetation_foliage_place_plants.py::test_a_plant_that_needs_light_does_not_live_under_the_trees
+- Test: tests/skills/test_vegetation_foliage_place_plants.py::test_it_reads_what_shape_land_writes
+- Not tested: how they look in an engine, and the same seed on another kind of processor (D122)
