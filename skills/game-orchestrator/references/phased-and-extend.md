@@ -41,6 +41,7 @@ Only on a delivered game (`final-review` done), and only when the person asks.
 3. Each thing the person named ("the jump feels heavy") is a task before the passes:
    `orchestrate.py add ... --feeds <the first new pass>`. The passes start with the judges' notes
    (`polish` copies the plan's `polish_list` to the first pass), the flaws in `docs/debt.md` and the cases marked `later` in `docs/qa/coverage.md`.
+   A task that changes the look of the game follows `changing-a-look.md` of `art-style-profiles`.
 4. When the round is delivered, stop and say what changed. The person decides on another round.
 
 ## Gotchas

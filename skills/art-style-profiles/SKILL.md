@@ -26,7 +26,8 @@ aims at the best of the style and every review says how far it is. The style bib
   engine and the device.
 - The art direction task, before the style test render: start `docs/art-direction.md` from the
   profile.
-- Any art, lighting, UI, VFX or animation task: read the profile before making a choice.
+- Any art, lighting, UI, VFX or animation task: read the profile before choosing.
+- Changing a look that exists: [read this first](references/changing-a-look.md).
 - "It doesn't look like pixel art", "it looks washed out", "the outlines flicker", "it doesn't
   look realistic".
 
@@ -211,7 +212,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
   target, its caps, and how the person's own references replace them.
 - `references/aaa-target.md`: read when the brief sets `visual_target: aaa` or the person asks
   for a AAA look: six reference scenes in words, eight pillars.
-- `references/skill-sources.md`: only to check or update a number.
+- `references/skill-sources.md`: only to check a number.
 
 ## Related skills
 
