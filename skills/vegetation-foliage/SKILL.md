@@ -5,9 +5,9 @@ description: >
   instancing, MultiMesh), grass on the GPU, LOD rings and cull distances, impostors for trees,
   wind in the vertex shader, alpha-test cost and overdraw, shadows per layer, and interaction
   (bending, trampling), in Unreal Foliage and PCG, Unity terrain details and trees, Godot
-  MultiMesh and Terrain3D, and three.js. A script estimates visible instances and triangles
-  per layer against a budget. Use for grass, forests, bushes, "grass kills the frame rate",
-  "trees pop in". Not for the terrain itself (use terrain-systems) or LOD of other meshes
+  MultiMesh and Terrain3D, and three.js. Scripts grow trees of any species as GLB and check
+  visible instances and triangles against a budget. Use for grass, forests, bushes, trees,
+  "grass kills the frame rate", "trees pop in". Not for the terrain itself (use terrain-systems) or LOD of other meshes
   (use lod-hlod).
 ---
 
@@ -55,9 +55,12 @@ record it with `"auto": true`, and let a reviewer agent judge the captures of st
    device in the brief. Reduce density, distances or triangles until it passes.
 3. **Scatter rules**: on a land of `shape_land.py`, `forjia run
    vegetation-foliage/place_plants.py PLANTS.json --land FOLDER --out plants.json` puts trees and
-   bushes where they would live, after `references/placing-plants.md`. Elsewhere place by terrain masks (no grass on rock slopes, reeds by water, trees
-   avoid paths); Poisson-disk spacing for trees; clusters with falloff for flowers; keep the
-   rules in the engine's procedural tool so the terrain can change.
+   bushes where they would live, after `references/placing-plants.md`. Elsewhere place by
+   terrain masks (no grass on rock slopes, reeds by water, trees avoid paths); Poisson-disk
+   spacing for trees; clusters with falloff for flowers; keep the rules in the engine's procedural tool so the terrain can change.
+   Trees that no bank has, or several of one species: grow them with
+   `forjia run vegetation-foliage/grow_tree.py SPECIES.json --out tree.glb --seed N --detail
+   1,0.35,0.1`, after `references/growing-trees.md`.
 4. **Instancing**: one instanced batch per mesh and material (Unreal HISM via Foliage or PCG,
    Unity terrain details and trees with GPU instancing, Godot `MultiMeshInstance3D`,
    three.js `InstancedMesh`); chunk instances by world cells for culling.
@@ -79,6 +82,7 @@ record it with `"auto": true`, and let a reviewer agent judge the captures of st
 | Grass draw distance | 40 to 80 m on PC, 20 to 40 m on phones | Common practice |
 | Grass density | 5 to 30 clumps per m² near the camera | Common practice |
 | Tree LODs | 3 mesh LODs, impostor beyond 100 to 300 m | Common practice |
+| Grown trees | 3 or more seeds of a species in sight; details 1, 0.35 and 0.1 | Common practice |
 | Shadows | Trees cast; grass and small plants do not | Common practice |
 | Wind | Global direction and strength, per-instance phase | Common practice; Sousa, "Vegetation Procedural Animation and Shading in Crysis", GPU Gems 3 |
 | Tree spacing | Poisson-disk with a minimum distance per species | Common practice |
@@ -120,6 +124,11 @@ record it with `"auto": true`, and let a reviewer agent judge the captures of st
 - `assets/foliage.json`: example layer table with budgets for PC and phones.
 - `scripts/foliage_budget.py`: visible instances and triangles per layer and LOD ring; run after
   changing a layer or budget.
+- `scripts/grow_tree.py`: grows a tree from a species and writes a GLB for each detail;
+  `scripts/leaf_sheet.py`: puts scanned leaves in the sheet that it uses.
+- `assets/trees/broadleaf.json`, `assets/trees/conifer.json`, `assets/trees/city.json`,
+  `assets/trees/dead.json`: species to start from.
+- `references/growing-trees.md`: read before growing a tree: pictures, values and cost.
 - `scripts/place_plants.py`, `assets/plants/`: species that spread, shade each other and die by
   water, slope and height; `references/placing-plants.md` says what each value does.
 - `references/foliage-recipes.md`: read when setting up scatter in Unreal, Unity, Godot or
