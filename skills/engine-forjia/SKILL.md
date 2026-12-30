@@ -146,8 +146,11 @@ Look first in the manual of the engine's version (`project.info`): it may have l
   `"physics": {"motion": "fixed" | "dynamic" | "kinematic" | "character"}`; `character` is for who walks.
 - **A drawing with soft edges looks cut out or has steps** → a sheet is pixel art unless it says otherwise →
   add `"smooth": true` to it in `sheets`.
-- **A material of the game (`.wgsl`) passes `check` and fails in the browser** → `check` accepts `dpdx`, `dpdy`
-  and `fwidth` inside an `if` or a loop, and Chrome refuses them → call them outside, and open the web build.
+- **A material of the game (`.wgsl`) passes `check` and fails in the browser** → `check` accepts `dpdx`,
+  `dpdy`, `fwidth`, `image_at`, `numbers_at` and `relief_at` inside an `if` or a loop, and Chrome refuses them →
+  call them outside, or read an image there with `image_at_level` or `numbers_at_level`, and open the web build.
+- **Things pass through what a material bends, or float over it** → `corners` only moves the drawing, and physics
+  keeps the shape as it was → keep the `reach` small where things touch it, or move the entity with the rules.
 - **An effect does not show in the capture** → `data.effects` of `capture` has the `particles` of each entity and
   the share of the picture that each `covers` → correct the numbers of the effect, or its name when it warns.
 - **A wide screen shows a part of the level that the player should not see yet** → without `screen` or `pixels`
