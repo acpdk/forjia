@@ -109,6 +109,13 @@ def test_neighbours_take_the_light_of_each_other(tmp_path):
     assert sum(close) < 0.8 * sum(apart)
 
 
+def test_a_trunk_without_side_buds_has_branches_only_in_tiers(tmp_path):
+    fir = {"height": 5, "whorl": 4, "flat": 0.5, "lead_young": 0.75, "lead_old": 0.7}
+    wood = [grow(tmp_path, SMALL | {"grow": fir | more}, "--dry-run")[1]["data"]["trees"][0]
+            ["wood_triangles"] for more in ({}, {"trunk_buds": 0}, {"uneven": 0.5})]
+    assert wood[1] < wood[0] != wood[2]
+
+
 def test_a_stand_far_from_the_origin_is_the_same_stand(tmp_path):
     here = grow(tmp_path, SMALL | {"stand": [[0, 0], [2, 0]]}, "--dry-run")[1]["data"]["trees"]
     there = grow(tmp_path, SMALL | {"stand": [[64, 32], [66, 32]]}, "--dry-run")[1]["data"]["trees"]

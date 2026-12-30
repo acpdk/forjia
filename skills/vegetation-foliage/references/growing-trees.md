@@ -20,10 +20,9 @@ plain kites in `leaves.tint`, and `--detail 0.1` gives few faces.
    pine_bark --res 1k`. Use the files `diff`, `nor_gl`, `arm` and `disp`.
 2. **Leaves**: ambientCG has scanned leaves (`LeafSet`); `forjia asset download ambientcg
    LeafSet016 --res 2k`. Then `forjia run vegetation-foliage/leaf_sheet.py SCAN_Color.png
-   --opacity SCAN_Opacity.png --out art-source/trees/oak.png`, and look at the picture. A sprig
-   counts as a leaf: Poly Haven's `fir_sapling_medium` has sprigs in `twigs_diff` and
-   `twigs_alpha`; its transparency is a separate file, listed by
-   `https://api.polyhaven.com/files/fir_sapling_medium`.
+   --opacity SCAN_Opacity.png --out art-source/trees/oak.png`, and look at the picture. For a
+   conifer, `leaf_sheet.py --needles 0.2 --out art-source/trees/needles.png` draws the sprigs:
+   narrow ones read as needles from far, wide ones as the leaves of a maple.
 3. **Species**: copy the nearest of `assets/trees/` to `art-source/trees/`, put the paths in
    `bark` and `leaves.sheet`, and change what makes the species different.
 4. **Grow**: `forjia run vegetation-foliage/grow_tree.py art-source/trees/oak.json
@@ -44,6 +43,8 @@ and lists the right ones. Metres and degrees.
 | `lead_young`, `lead_old` | Share the main axis keeps when young and when tall. Over 0.6 a pole with side branches, under 0.5 the trunk splits into a round crown. |
 | `angle` | Between a branch and what it leaves: 30 a poplar, 50 a maple, 70 an oak, 80 a fir. |
 | `buds`, `whorl` | Side buds of each node (1 alternate, 2 opposite), and more at the end of each year. |
+| `trunk_buds` | The same as `buds`, on the trunk between two whorls: 0 leaves gaps between tiers of branches. |
+| `uneven` | Some branches of the trunk grow much stronger than others: 0.25 a fir, 0.45 an old pine. |
 | `flat` | 1 keeps branches level, like a fir. |
 | `to_light`, `up`, `up_side` | Turning to the light; how much the trunk and the branches go up. |
 | `wiggle` | Crooked: 0.05 a birch, 0.35 an old oak. |
@@ -79,6 +80,9 @@ Look at a photograph and answer, in this order: does one trunk reach the top (`l
 angle do branches leave (`angle`, `up_side`)? Is the crown a cone, a ball or a vase (`lead_old`,
 `widest`, `to_light`)? Where does it start (`bare_trunk`)? Can you see through it (`dies_below`,
 `leaves.per_node`)? Are the branches straight (`wiggle`)? Only then the bark and the leaves.
+
+A pine from `conifer.json`: `angle` 80, `flat` 0.35, `up_side` 0.05, `uneven` 0.45, `whorl` 3, and in
+`leaves` `size` 0.3, `per_node` 2, `angle` 50, `messy` 1, `years` 3.
 
 ## Forests
 
@@ -116,5 +120,6 @@ out from far.
 | A solid ball of leaves | `dies_below` up, `leaves.years` down |
 | Thin trunk for its crown | `pipe` down by 0.1 |
 | It stopped at `most_nodes` | `dies_below` or `step` up, `height` down |
+| A conifer like a solid cone | `trunk_buds` 0, `longest` and `uneven` up, narrower sprigs |
 | Dark or grey leaves | `--tint` of the sheet, `leaves.dark` down |
 | Leaves upside down | `--turn 180` in `leaf_sheet.py` |
