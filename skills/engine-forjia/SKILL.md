@@ -163,6 +163,11 @@ Look first in the manual of the engine's version (`project.info`): it may have l
   design needs with other entities, and keep two of those boxes from crossing.
 - **An effect does not show in the capture** → `data.effects` of `capture` has the `particles` of each entity and
   the share of the picture that each `covers` → correct the numbers of the effect, or its name when it warns.
+- **The shadows of the sun are coarse near the camera in a large level seen from the ground** → without
+  `shadow_ends` in `sun`, the engine shares them out by how far the furthest thing is → run
+  `GAME rehearse scenes/NAME.json --inputs LOG...` ([contract](references/contract.md), operation table, says what
+  `GAME` is) with logs that go to different places, write the `shadow_ends` that it finds, and `measure` again.
+  Repeat it when the level changes.
 - **A wide screen shows a part of the level that the player should not see yet** → without `screen` or `pixels`
   the picture fills any screen → set `screen` in the scene, and `capture` each shape that it allows.
 - **A model is not found** → a scene only opens files below `scenes/` → import it, and never write `../`.
