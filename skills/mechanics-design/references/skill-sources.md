@@ -28,9 +28,17 @@ Where the rules and numbers in `SKILL.md` come from. Read only to check or updat
 - Bartle, R., "Hearts, Clubs, Diamonds, Spades: Players Who Suit MUDs", 1996:
   https://mud.co.uk/richard/hcds.htm
 - *Celeste* Assist Mode, Game Accessibility Guidelines: https://gameaccessibilityguidelines.com/celeste-assist-mode
+- *Tony Hawk's Pro Skater 2* combos and falls, StrategyWiki:
+  https://strategywiki.org/wiki/Tony_Hawk%27s_Pro_Skater_2/Gameplay
+- *Hollow Knight* Soul, Hollow Knight Wiki: https://hollowknight.wiki/w/Soul
+- *Cuphead* progress after a defeat, reviews of Shacknews
+  (https://shacknews.com/article/101526/cuphead-review-merry-melody) and Kotaku
+  (https://kotaku.com/cuphead-the-kotaku-review-1818998781); no boss health bars, its co-director
+  in EDGE, reported by GoNintendo: https://gonintendo.com/comments/6169
 - PEGI paid random items notice: https://pegi.info/bg/node/67; ESRB "In-Game Purchases
   (Includes Random Items)", 13 April 2020: https://www.esrb.org/blog/in-game-purchases/
-- Last verified: 2026-12-17. Not verified: who first coined "input/output randomness" (Burgun
+- Last verified: 2026-12-17; the *Tony Hawk*, *Hollow Knight* and *Cuphead* entries, 2026-12-30.
+  Not verified: who first coined "input/output randomness" (Burgun
   popularised it; Engelstein's GameTek also covers it); the Meier GDC Vault page itself (the
   talk is verified through the Game Developer report); the Chen article on the ACM site (read
   through a course copy); current national loot box laws.

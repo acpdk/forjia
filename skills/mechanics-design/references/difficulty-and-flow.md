@@ -1,8 +1,8 @@
 # Difficulty, flow and fair failure
 
 Contents: flow; the flow channel for games; difficulty curves; difficulty styles; assists and
-options; dynamic difficulty; fair failure; telegraphing; restart speed; checkpoints and
-saves; measuring difficulty; examples.
+options; dynamic difficulty; fair failure; telegraphing; restart speed; how close it
+was; checkpoints and saves; measuring difficulty; examples.
 
 ## Flow
 
@@ -124,6 +124,28 @@ it. Checklist:
 - Remove unskippable cutscenes and long walks before the hard part.
 - Keep what the player earned when possible (map knowledge, some currency) so failure still
   moves them forward.
+
+## How close it was
+
+A failure can also say how much was left. *Cuphead* shows no health bar for its bosses during the
+fight, and after a defeat it shows how close the player was to the end; one reviewer called it a
+motivation to keep trying (Shacknews, 2017).
+
+When an attempt has an end the player can reach, ask:
+
+- What measures the progress of this attempt: distance, phases, time, what is left of the enemy?
+- Does the player already see it in play? If so, a screen that repeats it only delays the retry.
+- Does it help here? In a calm game, or one where failing is part of the story, it may only hurt.
+
+Errors to avoid (common practice):
+
+- A near miss that did not happen → the player stops trusting the game → show only the real value,
+  even when it is low.
+- A measure that does not follow the effort (time, in a fight won by damage) → it teaches the wrong
+  goal → measure what brings the end closer.
+- The information holds the player on a screen → slower than the retry it should invite → let the
+  retry input work from its first frame.
+- It is used to sell a continue → manipulation → see the ethics line of the progression reference.
 
 ## Checkpoints and saves
 
