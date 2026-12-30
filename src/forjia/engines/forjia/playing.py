@@ -15,7 +15,7 @@ from forjia.engines.forjia.game import (
     cargo,
     write_project_log,
 )
-from forjia.envelope import BadInput, Envelope, checked, failed, ok
+from forjia.envelope import EXIT_BAD_INPUT, BadInput, Envelope, checked, failed, ok
 from forjia.graphics.card_test import is_software
 from forjia.proc import run
 
@@ -24,6 +24,7 @@ MAX_SECONDS = 3600
 CAPTURE_SECONDS = 1
 FEW_PICTURES = 200  # with fewer, the slowest 1 % is one or two, and the first one is always slow
 PROMISES = "promises.json"  # what must be true in every tick; `run` checks it when it is there
+PHYSICS = "--physics"  # what is wrong in the physics; engines before 9d6670a refuse it
 TESTS_RE = re.compile(r"^test result: \w+\. (\d+) passed; (\d+) failed", re.MULTILINE)
 FAILED_RE = re.compile(r"^test (\S+) \.\.\. FAILED", re.MULTILINE)
 
@@ -38,7 +39,10 @@ class Playing:
         shown = [part for name in (p.get("entity") or "").split(",") if name.strip()
                  for part in ("--entity", name.strip())]
         promises = ["--promises", PROMISES] if (project / PROMISES).is_file() else []
-        played = ask(project, program, ["run", scene, "--inputs", log, *promises, *shown], "run")
+        asked = ["run", scene, "--inputs", log, *promises, *shown]
+        played = ask(project, program, [*asked, PHYSICS], "run")
+        if played.code == EXIT_BAD_INPUT and PHYSICS in played.summary:
+            played = ask(project, program, asked, "run")
         problems = played.problems()
         if played.ok:
             repeated = ask(project, program, ["verify", scene, "--inputs", log])

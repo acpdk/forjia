@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from forjia.engines.forjia import backend, code, game, project
+from forjia.engines.forjia import backend, code, game, playing, project
 from forjia.env.system import os_name
 from forjia.envelope import EXIT_BAD_INPUT, EXIT_TOOL_MISSING, BadInput
 from forjia.lean.logdigest import severity
@@ -316,6 +316,18 @@ def test_run_checks_the_promises_of_the_game_when_it_has_them(op, lantern, fake)
     assert ["--promises" in arguments for arguments in asked] == [False, True]
 
 
+def test_run_looks_at_the_physics_and_plays_a_game_whose_engine_cannot(op, fake, monkeypatch):
+    assert op("run")[0] == 0 and "--physics" in fake.asked[-2]
+
+    def older(folder, program, arguments, label=None):
+        if "--physics" in arguments:
+            return game.Answer(False, "error: unexpected argument '--physics' found", code=2)
+        return fake.ask(folder, program, arguments, label)
+
+    monkeypatch.setattr(playing, "ask", older)
+    assert op("run")[0] == 0 and fake.asked[-2][0] == "run"
+
+
 def test_the_scan_skips_what_cargo_compiles(lantern):
     target = lantern / "target"
     (target / "debug").mkdir(parents=True)
@@ -469,8 +481,9 @@ def test_the_real_engine_compiles_plays_and_tests_a_new_game(tmp_path, forjia, m
     assert Path(op("capture", "--inputs", "inputs/win.json")["png"]).is_file()
     (target / "promises.json").write_text(json.dumps({"format": 1, "promises": {
         "the_player_stays_near": {"entity": "player", "value": "position.0", "at_most": 100}}}))
-    promises = op("run", "--inputs", "inputs/win.json")["promises"]
-    assert promises["the_player_stays_near"]["checked"]
+    played = op("run", "--inputs", "inputs/win.json")
+    assert played["promises"]["the_player_stays_near"]["checked"]
+    assert played["physics"]["faults_total"] == len(played["physics"]["faults"])
     assert Path(op("build")["artifact"]).is_file()
     if os_name() == "linux":
         # What the build says that is missing is what makes it work.

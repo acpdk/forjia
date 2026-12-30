@@ -22,7 +22,7 @@ project folder; `GAME --help` lists its commands.
 | scene.add | adds an entity, and its model or picture | `GAME check`; put back when it is wrong |
 | script.add | writes `src/scripts/NAME.rs` and `src/scripts.rs`, `cargo clippy` | it compiles; put back when it does not |
 | input.map | writes `bindings.json` and `src/controls.rs`, `cargo build` | `GAME check --bindings`; put back when it is wrong |
-| run | `GAME run SCENE --inputs LOG`, with `--promises promises.json` when the game has it, then `GAME verify` | no mistake or broken promise, and both plays are identical |
+| run | `GAME run SCENE --inputs LOG`, with `--physics`, and `--promises promises.json` when the game has it, then `GAME verify` | no mistake or broken promise, and both plays are identical |
 | capture | `GAME capture SCENE --inputs LOG --tick N --out PNG` | the PNG is not one flat colour |
 | logs | reads `.forjia/logs/forjia-*.log` | — |
 | test | `cargo test` | no failure, and at least one test |
@@ -50,7 +50,7 @@ a minute: `--seconds` cuts it, `--fps` (30) and `--resolution` (1280x720) make i
 | Path | What | Who writes it |
 |---|---|---|
 | `scenes/*.json` | Levels, all in one folder | `scene.*`, or by hand |
-| `scenes/**/*.wgsl` | Materials that the game writes, named in `materials` of a scene with the images that they read | by hand; `GAME check` says the line of a mistake |
+| `scenes/**/*.wgsl` | Materials that the game writes, named in `materials` of a scene with the images that they read (`.png` or `.jpg`, all of one size) | by hand; `GAME check` says the line of a mistake |
 | `scenes/models`, `scenes/art`, `scenes/fonts` | `.glb`, `.png`, `.ttf` and `.otf` | `asset.import` |
 | `sounds/`, `sounds.json` | FLAC files, and which event plays each | `asset.import`; the list by hand |
 | `bindings.json`, `src/controls.rs` | What each action and axis is bound to, and their names in Rust | `input.map` |
@@ -109,6 +109,9 @@ a minute: `--seconds` cuts it, `--fps` (30) and `--resolution` (1280x720) make i
 - `capture --seconds N` shows that moment; with a log and no `--seconds`, its end.
 - A broken promise makes `run` fail, although the game ends well. `data.promises` has the first tick that
   broke it, for `GAME capture --tick`. A promise that found no value gives a warning: its name is misspelt.
+- `data.physics` of `run` has the first tick of each fault: what appears or stays inside another thing, falls
+  out of the level or trembles. It only warns, because a game may want one. A game with an older engine has
+  no `data.physics`.
 - `data.light` of `capture` measures the picture: `white` and `black` are the shares of pixels that lost their
   shape. The engine's manual says when to change `exposure`.
 - Exit code 3 means that there is no graphics driver: on Linux install `mesa-vulkan-drivers`.
