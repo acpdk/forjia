@@ -50,11 +50,15 @@ Decision cards (`decision-cards`). One-shot or phased run: ask none; take the op
 pillars imply, else the recommended one, and record it with `"auto": true`. A reviewer agent or a
 bot run stands in for the person.
 
+A row marked *Taste* has no recommended option, whatever its order: take what the seed, the brief
+and the style bible ask for, listed or not, and write why in `reason` (`decision-cards`).
+
 | Question | Options (recommended first) | Ask when |
 |---|---|---|
 | What should we work on next? | 2–3 unchecked tasks from the current milestone in `docs/milestones.md`, the first one first (it is next in the plan) / the task that fixes the worst open bug in `docs/status.md` | *Always*, at step 2 when the person says "what next", "continue" or "keep going" |
 | The current milestone has nothing left: what now? | Check its exit criteria and plan the next milestone (`scope-and-milestones`) / playtest what exists first (`playtesting`) / fix the known debt before adding more | At step 2 when `docs/milestones.md` has no unchecked item |
 | This request is not in the current milestone: when do we do it? | Add it to the next milestone (keeps the current one on time) / swap it in for a current task of similar size / do it now and move the milestone date | At step 2 when the request adds a feature the milestone does not list |
+| The game already has a look. Which one goes on? | the look it has now / the new look, seen in one scene of the game / the look it has now with one change | *Taste.* *Always*, before a new look reaches a second scene (`changing-a-look.md` of `art-style-profiles`) |
 | This is a jam: test the fun first or build straight away? | Quick fun test with 3 people first (catches a dull core early) / build straight away and test at the end | At step 4, jam scope only, when production is requested, the gate has not passed and the log has no answer |
 
 ## Workflow
@@ -78,7 +82,8 @@ bot run stands in for the person.
    what it implies given `game.yaml`, the brief, the pillars and `.forjia/decisions.json`, and
    the result the person wants. Restate it in one sentence as a concrete task and start. Ask a
    card whenever a real doubt is left about what they want, all doubts in one prompt, and never
-   one the request, the brief or the log already settles.
+   one the request, the brief or the log already settles. When it changes the look of a game that
+   already has one, read `changing-a-look.md` of `art-style-profiles` before any art skill.
    **A request that adds or changes a part of the game** is judged with `viability-check` before it is
    routed: whether it can be built and kept alive, and whether it fits the core loop and what exists. An
    ordinary request passes in silence; one that does not hold gets its card first.
