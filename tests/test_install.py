@@ -25,7 +25,9 @@ def test_install_and_uninstall_restore_state(agents_home, forjia):
     assert code == 0, envelope
     assert (home / ".agents" / "skills" / "alpha" / "SKILL.md").is_file()
     assert (home / ".gemini" / "skills" / "beta" / "SKILL.md").is_file()
-    assert "[mcp_servers.forjia]" in (home / ".codex" / "config.toml").read_text()
+    codex = (home / ".codex" / "config.toml").read_text()
+    # Codex ends a tool at 60 seconds, and compiling a game or recording one takes minutes.
+    assert "[mcp_servers.forjia]" in codex and "tool_timeout_sec = 3600" in codex
     settings = json.loads((home / ".gemini" / "settings.json").read_text())
     assert settings["theme"] == "Dark"
     assert set(settings["mcpServers"]) == {"other", "forjia"}

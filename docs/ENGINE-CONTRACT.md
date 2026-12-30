@@ -35,9 +35,25 @@ each level. If an engine cannot perform an operation at any level, the skill say
 | `test` | suite | passed, failed, log path | Engine test runner exit code |
 | `build` | platform, configuration | artifact path, size | Artifact exists |
 
-`measure` is an extra operation, outside the twelve: the frame, CPU and GPU times of a scene on the
-real graphics card. three.js and ForjIA Engine have it as a command; the other engines answer with manual steps that lead
-to their own profiler (`gpu-profiling`).
+Three extra operations are outside the twelve. An engine that lacks one answers with manual steps.
+
+| Operation | Output | Has it as a command |
+|---|---|---|
+| `measure` | Frame, CPU and GPU times of a scene on the real graphics card, with `--save` and `--baseline` to compare two of them | three.js, ForjIA Engine |
+| `profile` | The largest resolution that fits each target (`--target`, or 30, 60 and 120), from several measures | three.js, ForjIA Engine |
+| `record` | A video with sound | ForjIA Engine; the others record a route of the bot with `forjia play run --record` |
+
+An engine that measures gives the same `data.speed`, which is all that `profile` reads, so an engine
+that adds `measure` has `profile` too:
+
+| In `speed` | Meaning |
+|---|---|
+| `card`, `hardware` | What drew, and whether it is a real card |
+| `fps`, `low_1_fps` | From the median frame time, and from the time that 99 of 100 frames do not pass (the 1 % low) |
+| `work_ms` | What one of those slow frames costs without waiting for the screen. A target fits when this, plus 15 %, fits in its frame |
+| `cpu_ms`, `gpu_ms`, `bottleneck` | Time of the processor and of the card, and which one the other waits for: `cpu`, `gpu`, `both`, or `unknown` when the card gives no time |
+
+`data.resources` adds the use, memory and temperature of the computer during the measure.
 
 ## Output
 

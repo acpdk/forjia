@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -20,7 +21,9 @@ MAX_PROBLEMS = 20
 SDL_NEEDS = ("SDL did not compile: CMake, a C compiler or, on Linux, system packages are missing. "
              "The person installs them once; on Linux scripts/install-linux-packages.sh of the "
              "engine does it with administrator rights: "
-             "https://github.com/acpdk/forjia-engine#try-it")
+             "https://github.com/acpdk/forjia-engine#try-it. If it still fails afterwards, "
+             "`cargo clean -p sdl3-sys` forgets what was missing")
+SDL_MISSING_RE = re.compile(r"Couldn't find dependency package for (\w+)")
 # Below its folder, compiling SDL makes paths of 163 letters, and Visual Studio stops at 260.
 MAX_WINDOWS_FOLDER = 90
 
@@ -156,6 +159,7 @@ def last_errors(result: ProcResult) -> list[str]:
     lines = [line.strip() for line in result.stderr.splitlines()]
     errors = [line for line in lines if line.startswith("error")]
     if any("build command for `sdl3" in line for line in errors):
-        errors.insert(0, SDL_NEEDS)
+        missing = ", ".join(dict.fromkeys(SDL_MISSING_RE.findall(result.stderr)))
+        errors.insert(0, SDL_NEEDS + (f". SDL did not find: {missing}" if missing else ""))
     return errors or \
         [f"cargo ended with {result.returncode}"]

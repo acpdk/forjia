@@ -90,7 +90,7 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | Wear | On convex edges (curvature), 1–5 cm wide at character scale | common practice |
 | Dirt | In cavities (AO) and on upward faces | common practice |
 | Base colour limits | 30–50 to 240 sRGB for non-metals | Adobe PBR Guide |
-| Bake | Cycles on the CPU, 16 samples, 16 px margin | `paint_wear.py`; common practice |
+| Bake | Cycles on the graphics card when it can, else the CPU; 16 samples, 16 px margin | `paint_wear.py`; common practice |
 
 ## Depth by scope
 

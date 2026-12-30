@@ -186,7 +186,7 @@ Keys use physical positions (`code`), so WASD works on AZERTY keyboards.
 ## Measure
 
 `forjia engine measure [--scene N] [--seconds 8] [--target 60] [--resolution 1920x1080] [--webgl]
-[--frames FILE.csv] [--out PNG]` is not one of the twelve operations: only three.js has it as a command.
+[--frames FILE.csv] [--out PNG]` is not one of the twelve operations.
 It builds the game, opens it in a window of the installed Chrome (else Playwright's Chromium) on the
 real graphics card, waits 6 s for shaders and textures, and keeps the time of every frame.
 
@@ -197,6 +197,8 @@ real graphics card, waits 6 s for shaders and textures, and keeps the time of ev
 | `gpu_ms`, `gpu_ms_p95`, `compute_ms` | Time of the card per frame, the median and the slow end: this is the headroom. `gpu_frames` says for how many frames the card answered, and few of them give a warning. A light scene lets the card slow down to save power, so its small differences mean little. Empty with `renderer: 'webgl'` and in a browser that does not give it |
 | `cpu_ms` | Median time of scripts, physics and draw submission per frame |
 | `draw_calls`, `triangles` | Last frame; empty with `renderer: 'webgl'` |
+| `speed` | The same in every engine that measures: `low_1_fps` (the 1 % low), `work_ms` (the slowest 1 % of the work, without the wait for the screen) and `bottleneck` (`cpu`, `gpu`, `both`, `unknown`) |
+| `resources` | Use of the card, its memory and temperature, the processor and RAM during the run |
 
 - It fails under 97 % of `--target` (common practice), on any browser problem, and when the browser
   draws in software: a container or a server has no valid number, so say that it was not measured.
@@ -204,6 +206,9 @@ real graphics card, waits 6 s for shaders and textures, and keeps the time of ev
   second, and never lifts the frame limit (`gpu-profiling`, On a person's computer).
 - `--webgl` hides WebGPU, to measure what a browser without it draws.
 - `--frames` writes the CSV that `frame_stats.py` of `performance-budgets` reads.
+- `forjia engine profile [--target N]` measures from 1280x720 up and says the largest resolution that fits
+  30, 60 and 120 frames a second. It opens the window once for each resolution.
+- `--save FILE` keeps the numbers and `--baseline FILE` compares with them.
 - "runtime.js is older than `measure`": the game was made by an earlier forjia. Replace that file.
 
 ## Test

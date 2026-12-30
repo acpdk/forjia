@@ -15,6 +15,7 @@ import subprocess
 import time
 from pathlib import Path
 
+from forjia.access import policy
 from forjia.engines.godot.common import GD_DIR
 from forjia.engines.godot.runtime import _display_prefix
 from forjia.env.browser import downloaded_chromium
@@ -207,6 +208,7 @@ def play_route(route: dict, engine: str | None = None, project: str | None = Non
         shown = COMMANDS[name](root, route, DRY_RUN_ADDRESS, render, recording, build)
         return ok(f"Would start {name} and play {route['level']} ({route['policy']}).",
                   {"command": shown, "out": str(folder), "dry_run": True})
+    policy.require("run", root)
     result, real_waits = _launch(name, root, route, folder, render, recording, build)
     if real_waits and not result.get("passed") and route["policy"] in PROVING:
         # The page waits for something only real time brings: the fast clock may be the fault.

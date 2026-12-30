@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from forjia.access import policy
 from forjia.env.tools import require
 from forjia.envelope import BadInput, Envelope, failed, ok
 from forjia.logfile import write_log
@@ -68,9 +69,10 @@ def run_script(script: str, blend: str | None = None, args: list[str] | None = N
                timeout: float = DEFAULT_TIMEOUT_S, factory: bool = True) -> Envelope:
     if blend and not Path(blend).is_file():
         raise BadInput(f"Blend file not found: {blend}")
+    policy.require("blender", Path(blend).resolve().parent if blend else None)
     path = resolve_script(script)
     command = blender_command(path, blend, args or [], factory)
-    result = run(command, timeout=timeout)
+    result = run(command, timeout=timeout, env={"FORJIA_BLENDER": str(SCRIPTS_DIR)})
     log = write_log(f"blender-{path.stem}", result.output)
     payload = parse_result(result.stdout)
     if result.timed_out:

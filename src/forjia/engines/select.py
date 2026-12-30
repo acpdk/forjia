@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from forjia.engines.base import EngineBackend
+from forjia.access import policy
+from forjia.engines.base import LAUNCHING_OPERATIONS, EngineBackend
 from forjia.engines.cryengine import CryengineBackend
 from forjia.engines.forjia.backend import ForjiaBackend
 from forjia.engines.godot.backend import GodotBackend
 from forjia.engines.o3de import O3deBackend
 from forjia.engines.routing import mcp_route
+from forjia.engines.speed import keep_and_compare
 from forjia.engines.threejs.backend import ThreejsBackend
 from forjia.engines.unity import UnityBackend
 from forjia.engines.unreal import UnrealBackend
@@ -63,5 +65,7 @@ def run_operation(op: str, params: dict, engine: str | None = None, project: str
         folder = _project_dir(project, engine_cfg) if project or engine_cfg.get("path") else None
     else:
         folder = _project_dir(project, engine_cfg)
-    backend = BACKENDS[name](folder)
-    return backend.dispatch(op, params)
+    if op in LAUNCHING_OPERATIONS and not params.get("dry_run"):
+        policy.require("run", folder)
+    answer = BACKENDS[name](folder).dispatch(op, params)
+    return keep_and_compare(answer, params) if op == "measure" else answer

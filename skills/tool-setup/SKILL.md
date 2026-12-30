@@ -74,7 +74,9 @@ bot run stands in for the person.
 7. **Repository.** Confirm `.gitattributes` and `.gitignore` for the engine, Git LFS installed,
    and locking for unmergeable files. Details per engine in [Git LFS per engine](references/git-lfs.md).
 8. **Verify.** `forjia doctor` (all tools respond), `forjia setup plan` (only declined items remain),
-   `git lfs env` (LFS active). Report with `verify`'s template.
+   `git lfs env` (LFS active), `forjia graphics test` (what draws on a real card) and
+   `forjia network test` (which asset banks answer). A limit there is for the person to know, not a
+   failed setup: each one comes with its cause and its fix. Report with `verify`'s template.
 
 ## Defaults
 
@@ -129,6 +131,8 @@ bot run stands in for the person.
 - **Two people edit the same `.uasset`** → unmergeable conflict, one loses work → `git lfs lock FILE` before editing.
 - **Unity merges break scenes** → binary serialisation → check `ProjectSettings/EditorSettings.asset`
   has `m_SerializationMode: 2` (Force Text) and visible meta files; configure UnityYAMLMerge.
+- **The person wants to limit ForjIA** → `forjia access deny network|graphics|run|blender|domain:<site>`,
+  with `--project .` for one game. Only they allow it again.
 - **Exit 3 again after install** → the tool is not on PATH or a new terminal is needed → restart the
   agent's shell, then `forjia env detect`.
 - **Installing an optional plugin because it was in the list** → the person did not choose it

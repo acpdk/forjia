@@ -18,7 +18,7 @@ from types import SimpleNamespace
 import pytest
 
 from forjia.proc import ProcResult
-from forjia.services import elevenlabs, keypage, keys, ledger, retrodiffusion, web
+from forjia.services import elevenlabs, keypage, keys, ledger, retrodiffusion, sketchfab, web
 
 KEY = "rdpk-" + "a1B2" * 8
 PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 20
@@ -445,3 +445,21 @@ def test_the_command_line_never_offers_an_option_for_the_key():
     shown = subprocess.run([sys.executable, "-m", "forjia", "services", "connect", "--help"],
                            capture_output=True, text=True, check=True).stdout
     assert "--key" not in shown
+
+
+def test_sketchfab_is_connected_only_with_a_token_it_accepts(forjia, service, monkeypatch):
+    monkeypatch.setattr(sketchfab, "ME", f"{service.address}/v3/me")
+    monkeypatch.setattr(keypage, "ask", lambda label, page, accept, wait: asked.append(
+        accept(KEY)))
+    asked = []
+    service.answers["/v3/me"] = (401, {"detail": "Invalid token."})
+    forjia("services", "connect", "sketchfab")
+    assert "did not accept it" in asked[0] and keys.stored("sketchfab") is None
+    assert forjia("services", "status", "sketchfab")[0] == 1
+    service.answers["/v3/me"] = (200, {"username": "someone"})
+    code, envelope = forjia("services", "connect", "sketchfab")
+    assert code == 0 and asked[1] is None and keys.get("sketchfab") == KEY
+    assert service.calls[-1][2]["Authorization"] == f"Token {KEY}"
+    assert KEY not in json.dumps(envelope) and "someone" not in json.dumps(envelope)
+    assert forjia("services", "status", "sketchfab")[0] == 0
+    assert forjia("services", "options", "sketchfab")[0] == 2

@@ -49,6 +49,17 @@ def _ram_bytes() -> int | None:
 
 
 def _windows_ram_bytes() -> int | None:
+    status = _windows_memory()
+    return int(status.total_phys) if status else None
+
+
+def available_ram_bytes() -> int | None:
+    """What Windows can still give to a program."""
+    status = _windows_memory()
+    return int(status.avail_phys) if status else None
+
+
+def _windows_memory():
     class MemoryStatus(ctypes.Structure):
         _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong),
                     ("total_phys", ctypes.c_ulonglong), ("avail_phys", ctypes.c_ulonglong),
@@ -61,7 +72,7 @@ def _windows_ram_bytes() -> int | None:
     kernel = getattr(ctypes, "windll", None)
     if kernel is None or not kernel.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
         return None
-    return int(status.total_phys)
+    return status
 
 
 def describe() -> dict:

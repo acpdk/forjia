@@ -64,6 +64,7 @@ bot run stands in for the person.
    when extrusion causes wavy or missing areas. Details: [baking guide](references/baking-guide.md).
 6. **Bake.**
    `forjia blender run skills/blender-uv-bake/scripts/bake_maps.py --blend FILE.blend -- --high Rock_high --low Rock_low --out-dir art/textures/rock --resolution 2048 --margin-px 16`
+   `device` in the result says if the card or the CPU baked; `--device cpu` avoids a driver that fails.
 7. **Inspect.** Open each PNG. Normal map: mostly lavender (128,128,255), no hard colour
    breaks inside an island, no red/green blotches at the edges (ray misses). AO: white on open
    surfaces, dark in crevices, no black islands. Then `forjia review texture art/textures/rock`.

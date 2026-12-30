@@ -6,10 +6,12 @@ servers or their CLI by `engine_op`, so this server stays small.
 
 from __future__ import annotations
 
+import inspect
 import logging
 import sys
 from collections.abc import Callable
 
+from forjia import __version__
 from forjia.envelope import Envelope, ForjiaError, ToolMissing
 
 SERVER_NAME = "forjia"
@@ -21,6 +23,9 @@ INSTRUCTIONS = (
     "skill tool does not list a skill, read it with skill_read(name). Follow a loaded skill's "
     "workflow step by step. Answer the person briefly and precisely, result first, and never "
     "leave out a failure, a limit, a cost or a step that is theirs. "
+    "This server runs on the computer of the agent's program, usually outside the sandbox of its "
+    "terminal: when a command there cannot reach the network or the graphics card, call the tool "
+    "of the same name here. When something is missing, graphics_test and network_test say why. "
     "Every tool returns {ok, summary, data, warnings, next}."
 )
 log = logging.getLogger("forjia")
@@ -55,7 +60,10 @@ def _server_class():
 def build_server():
     from forjia.mcp.tools import register_tools
 
-    server = _server_class()(SERVER_NAME, instructions=INSTRUCTIONS)
+    kind = _server_class()
+    takes_version = "version" in inspect.signature(kind).parameters  # not in the 1.x SDK
+    server = kind(SERVER_NAME, instructions=INSTRUCTIONS,
+                  **({"version": __version__} if takes_version else {}))
     register_tools(server)
     return server
 

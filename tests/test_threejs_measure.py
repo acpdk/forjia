@@ -64,6 +64,9 @@ def test_a_measure_reports_the_card_and_the_times_of_its_frames(measure, tmp_pat
     assert (data["fps"], data["frame_ms_p95"], data["frame_ms_p99"]) == (61.1, 16.0, 30.0)
     assert (data["cpu_ms"], data["gpu_ms"], data["compute_ms"]) == (3, 6, None)
     assert (data["draw_calls"], data["frames_measured"]) == (12, 100)
+    # The screen holds the frames back, so what fits comes from the work of the slowest ones.
+    said = data["speed"]
+    assert (said["low_1_fps"], said["work_ms"], said["bottleneck"]) == (33.3, 6, "gpu")
     assert frames.read_text().splitlines()[:2] == ["frame_ms", "16.000"]
     assert seen[seen.index("--mode") + 1] == "measure"
     assert seen[seen.index("--seconds") + 1] == "4" and "--webgl" in seen

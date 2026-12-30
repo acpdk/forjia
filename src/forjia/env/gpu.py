@@ -1,4 +1,4 @@
-"""Best-effort GPU detection: vendor, model and VRAM, using each OS's own tools."""
+"""Best-effort GPU detection: vendor, model, VRAM and driver, using each OS's own tools."""
 
 from __future__ import annotations
 
@@ -23,27 +23,32 @@ def _vendor(name: str) -> str:
 def _nvidia() -> list[dict]:
     if not which("nvidia-smi"):
         return []
-    result = run(["nvidia-smi", "--query-gpu=name,memory.total",
+    result = run(["nvidia-smi", "--query-gpu=name,memory.total,driver_version",
                   "--format=csv,noheader,nounits"], timeout=GPU_TIMEOUT_S)
     gpus = []
     for line in result.stdout.splitlines() if result.ok else []:
-        name, _, mib = line.partition(",")
-        vram = round(int(mib.strip()) / MIB_PER_GB, 1) if mib.strip().isdigit() else None
-        gpus.append({"name": name.strip(), "vendor": "nvidia", "vram_gb": vram})
+        name, mib, driver = ([part.strip() for part in line.split(",")] + ["", ""])[:3]
+        vram = round(int(mib) / MIB_PER_GB, 1) if mib.isdigit() else None
+        gpus.append({"name": name, "vendor": "nvidia", "vram_gb": vram,
+                     "driver": driver or None})
     return gpus
 
 
 def _lspci() -> list[dict]:
     if not which("lspci"):
         return []
-    result = run(["lspci"], timeout=GPU_TIMEOUT_S)
+    result = run(["lspci", "-k"], timeout=GPU_TIMEOUT_S)
     pattern = re.compile(r"(VGA compatible controller|3D controller|Display controller): (.+)")
-    gpus = []
+    gpus, ours = [], False
     for line in result.stdout.splitlines() if result.ok else []:
         match = pattern.search(line)
         if match:
             name = match.group(2).strip()
-            gpus.append({"name": name, "vendor": _vendor(name), "vram_gb": None})
+            gpus.append({"name": name, "vendor": _vendor(name), "vram_gb": None, "driver": None})
+        if not line.startswith("\t"):
+            ours = bool(match)
+        elif ours and "Kernel driver in use:" in line:
+            gpus[-1]["driver"] = line.split(":", 1)[1].strip()
     return gpus
 
 
@@ -60,7 +65,8 @@ def _macos() -> list[dict]:
         name = entry.get("sppci_model", "unknown")
         vram = entry.get("spdisplays_vram") or entry.get("spdisplays_vram_shared")
         gb = _parse_size_gb(vram) if isinstance(vram, str) else None
-        gpus.append({"name": name, "vendor": _vendor(name), "vram_gb": gb})
+        gpus.append({"name": name, "vendor": _vendor(name), "vram_gb": gb,
+                     "driver": None})
     return gpus
 
 
@@ -74,7 +80,7 @@ def _parse_size_gb(text: str) -> float | None:
 
 def _windows() -> list[dict]:
     command = ("Get-CimInstance Win32_VideoController | "
-               "Select-Object Name,AdapterRAM | ConvertTo-Json -Compress")
+               "Select-Object Name,AdapterRAM,DriverVersion | ConvertTo-Json -Compress")
     result = run(["powershell", "-NoProfile", "-Command", command], timeout=GPU_TIMEOUT_S)
     if not result.ok or not result.stdout.strip():
         return []
@@ -89,7 +95,8 @@ def _windows() -> list[dict]:
         ram = entry.get("AdapterRAM")
         # AdapterRAM is a 32-bit field and saturates at 4 GB; nvidia-smi is preferred when present.
         vram = round(ram / 1024**3, 1) if isinstance(ram, int) and ram > 0 else None
-        gpus.append({"name": name, "vendor": _vendor(name), "vram_gb": vram})
+        gpus.append({"name": name, "vendor": _vendor(name), "vram_gb": vram,
+                     "driver": entry.get("DriverVersion")})
     return gpus
 
 

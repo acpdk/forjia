@@ -18,12 +18,13 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 PROTECTED = ("docs/qa/coverage.md", ".forjia/bot-runs/", ".forjia/flow.json",
-             ".forjia/flow-hook.json", ".forjia/judge-answers.jsonl")
+             ".forjia/flow-hook.json", ".forjia/judge-answers.jsonl", ".forjia/access.json")
 SELF_MADE = (".forjia/qa.json", ".forjia/qa-result.json", "qa.json")
 # Commands that write evidence the right way.
 EVIDENCE_TOOLS = re.compile(r"qa_cases\.py|delivery_gate\.py|\bforjia(\.exe)?\s+play\b|"
                             r"\bforjia(\.exe)?\s+flow\s+(status|next|check)\b")
-PERSON_ONLY = re.compile(r"\bforjia(\.exe)?\s+flow\s+off\b")
+PERSON_ONLY = re.compile(r"\bforjia(\.exe)?['\"]?\s+(flow\s+off|access\s+allow)\b")
+ACCESS = ".forjia/access.json"
 # A shell command is judged one simple command at a time, because reading evidence is what the
 # agent must do: `grep x .forjia/bot-runs/a.jsonl 2>&1 | tail > /tmp/x` is fine.
 SEPARATORS = re.compile(r"&&|\|\||[;\n|]|(?<![>&])&(?![>&])")
@@ -122,6 +123,8 @@ def is_game_code(rel: str) -> bool:
 
 
 def evidence_reason(rel: str) -> str:
+    if rel == ACCESS:
+        return "What ForjIA may do on this computer is the person's to say: `forjia access`."
     if is_self_made(rel):
         return (f"{rel} is a pass file written by hand. ForjIA never reads it as evidence: only "
                 "feature-qa's test plan, the bot runs and the delivery gate count. Fix the "
@@ -133,7 +136,11 @@ def evidence_reason(rel: str) -> str:
 
 def shell_reason(command: str) -> str | None:
     """Why a shell command is refused under rule 1, or None."""
-    if PERSON_ONLY.search(command):
+    person = PERSON_ONLY.search(command)
+    if person and person.group(2).startswith("access"):
+        return ("Only the person can allow again what they denied, in their own terminal. Ask "
+                "them, or go on without it.")
+    if person:
         return ("Only the person can turn the ForjIA flow off, in their own terminal. Follow "
                 "the current stage instead (`forjia flow next`).")
     parts = [p for p in SEPARATORS.split(command.replace("\\", "/"))

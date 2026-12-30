@@ -18,6 +18,7 @@ from forjia.env.system import os_name
 from forjia.envelope import EXIT_BAD_INPUT, EXIT_TOOL_MISSING, BadInput
 from forjia.lean.logdigest import severity
 from forjia.play.player import with_open_menu
+from forjia.proc import ProcResult
 from forjia.services.scan import scan
 from forjia_games import contents, engine_files, fake_game, new_game
 
@@ -214,6 +215,13 @@ def test_scripts_run_in_the_order_they_were_added(op, lantern):
     assert op("script.add", "--name", "walker", "--code", WALKER)[0] == 0
     modules, steps = code.scripts_in((lantern / "src" / "scripts.rs").read_text())
     assert modules == ["door", "helper", "walker"] and steps == ["walker", "door"]
+
+
+def test_a_missing_package_of_sdl_is_named():
+    log = ("error: failed to run custom build command for `sdl3-sys`\n"
+           "  Couldn't find dependency package for XSCRNSAVER\n")
+    said = game.last_errors(ProcResult(["cargo"], 101, "", log))
+    assert "did not find: XSCRNSAVER" in said[0]
 
 
 def test_controls_become_rust_and_the_words_of_the_engine():

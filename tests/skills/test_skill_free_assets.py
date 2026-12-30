@@ -221,7 +221,7 @@ def test_kaykit_get_saves_the_model_with_its_buffer_and_texture(tmp_path, capsys
 
     def live(url: str) -> bytes:
         assert url.startswith(KAYKIT)
-        return json.dumps(gltf).encode() if url.endswith(".gltf") else b"data"
+        return json.dumps(gltf).encode() if url.endswith(".gltf") else b"\x89PNG"
     ledger = tmp_path / "assets.csv"
     assert module.main(["get", "kaykit", model, "--out", str(tmp_path / "art"),
                         "--ledger", str(ledger)], live) == 0
@@ -255,7 +255,7 @@ def mirror_opener(manifest: str):
         f"{MIRROR}/{MIRROR_REPO}/main/README.md":
             '<b><a href="first-tune">First &amp; tune</a></b><br><sub>by A &amp; B · '
             '<a href="https://opengameart.org/content/first-tune">source</a></sub>'.encode(),
-        f"{MIRROR}/{MIRROR_REPO}/main/first-tune/": b"sound",
+        f"{MIRROR}/{MIRROR_REPO}/main/first-tune/": b"OggS",
     })
 
 
