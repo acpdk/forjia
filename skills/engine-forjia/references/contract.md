@@ -37,7 +37,7 @@ measures the processor, and says so.
 | Path | What | Who writes it |
 |---|---|---|
 | `scenes/*.json` | Levels, all in one folder | `scene.*`, or by hand |
-| `scenes/**/*.wgsl` | Materials that the game writes, named in `materials` of a scene | by hand; `GAME check` says the line of a mistake |
+| `scenes/**/*.wgsl` | Materials that the game writes, named in `materials` of a scene with the images that they read | by hand; `GAME check` says the line of a mistake |
 | `scenes/models`, `scenes/art`, `scenes/fonts` | `.glb`, `.png`, `.ttf` and `.otf` | `asset.import` |
 | `sounds/`, `sounds.json` | FLAC files, and which event plays each | `asset.import`; the list by hand |
 | `bindings.json`, `src/controls.rs` | What each action and axis is bound to, and their names in Rust | `input.map` |
