@@ -1,0 +1,16 @@
+{
+  "about": "Flat-topped mesas of hard and soft layers over sand.",
+  "size_m": 1024,
+  "shape": {
+    "sketch": [[14, 12, 14], [12, 12, 12], [14, 12, 10]],
+    "starts": 1,
+    "mesas": [{"height_m": 105, "size_m": 330, "share": 0.45, "softness": 0.16},
+              {"height_m": 26, "size_m": 210, "share": 0.25, "softness": 0.12}],
+    "hills": [{"height_m": 9, "size_m": 70, "octaves": 4}]
+  },
+  "rock": {"layer_m": 24, "contrast": 3.2, "tilt": 0.02, "stands": 1.6},
+  "water": {"rain": 0.37, "age": 45, "carries": 0.02, "lift": 0.35, "drops": 0.15},
+  "ground": {"soil_slope": 0.6, "creep": 0.02, "dry": 1},
+  "colours": {"rock": [0.34, 0.15, 0.07], "earth": [0.38, 0.19, 0.09],
+              "green": [0.20, 0.16, 0.06], "loose": [0.48, 0.28, 0.14]}
+}

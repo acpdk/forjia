@@ -20,7 +20,8 @@ by `forjia mcp`.
   always the envelope.
 - **Cheap**: results are cached by content hash in `.forjia/cache/` when the input has not changed.
 - **Dependencies**: standard library first. Optional extras: `forjia[images]` (Pillow) for texture
-  work, `forjia[mcp]` (the MCP Python SDK) for the server.
+  work, `forjia[land]` (numpy) for shaping land and placing plants, `forjia[mcp]` (the MCP Python
+  SDK) for the server.
 
 ## Commands
 

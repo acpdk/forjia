@@ -13,7 +13,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $RepoUrl = if ($env:FORJIA_REPO) { $env:FORJIA_REPO } else { 'https://github.com/acpdk/forjia' }
-$Extras = 'mcp,images'
+$Extras = 'mcp,images,land'
 $UvInstaller = 'https://astral.sh/uv/install.ps1'
 
 function Say([string]$Message) { Write-Host "forjia-install: $Message" }

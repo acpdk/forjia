@@ -1,0 +1,9 @@
+{
+  "about": "A mixed wood: firs in the shade of the slopes, oaks in the valleys, birches by the water.",
+  "species": [
+    {"name": "fir", "height_m": 18, "crown_radius_m": 2.9, "water": 0.62, "water_range": 0.2, "shade": 0.55, "steepest": 0.85, "grown_years": 60, "lives_years": 220, "seeds_m": 22},
+    {"name": "oak", "height_m": 14, "crown_radius_m": 4.8, "water": 0.82, "water_range": 0.16, "shade": 0.25, "steepest": 0.5, "grown_years": 70, "lives_years": 260, "seeds_m": 30},
+    {"name": "birch", "height_m": 8, "crown_radius_m": 2.2, "water": 0.93, "water_range": 0.12, "shade": 0.2, "steepest": 0.6, "grown_years": 25, "lives_years": 80, "seeds_m": 45},
+    {"name": "bush", "height_m": 1.6, "crown_radius_m": 1.1, "water": 0.42, "water_range": 0.22, "shade": 0.45, "steepest": 0.9, "grown_years": 10, "lives_years": 40}
+  ]
+}
