@@ -135,6 +135,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 - Grading to fix bad lighting → muddy, noisy image → fix the light first; the grade is the last
   coat.
 - Different tonemappers per level → levels never match → one tonemapper, different grades.
+- LUT applied before tone mapping in three.js → wrong colours and no error → apply it last, on the
+  converted image (`references/post-recipes.md`).
 - Bloom on everything → hazy, washed-out frame → raise the bloom threshold; bloom only true
   highlights.
 - Heavy teal-and-orange or crushed blacks by default → generic "cinematic" look → start from the
