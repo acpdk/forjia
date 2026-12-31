@@ -123,7 +123,7 @@ Tell the person once, then program it in the game. Never change the engine for t
 | Online play | A module of the game with its own connection, beside the rules, that sends the input of each tick: the same input gives the same game. Nobody has tried it here: prove two copies playing together before any content |
 | Pieces of a model that breaks | Only boxes, balls and capsules break by themselves (`breaks`): change the model for a few of them when it breaks |
 | A menu for a mouse or a finger | The engine's menus answer to actions: bind keys, gamepad and `touch` buttons to them |
-| Natural ground to walk on, such as hills | `land` draws a ground from an image of heights, but nothing touches it: use it for what is only seen, and shapes with `physics` where something walks or lands |
+| Caves or overhangs in natural ground | `land` has one height for each place: make those parts as models or shapes with `physics` |
 | Joints, hinges, ropes | A `kinematic` entity that the rules turn, or a spring written as a velocity |
 
 Look first in the manual of the engine's version (`project.info`): it may have learnt it since.
@@ -171,6 +171,8 @@ Look first in the manual of the engine's version (`project.info`): it may have l
   Repeat it when the level changes.
 - **A wide screen shows a part of the level that the player should not see yet** → without `screen` or `pixels`
   the picture fills any screen → set `screen` in the scene, and `capture` each shape that it allows.
+- **People and things fall through the ground of a `land`** → without `physics` it is only drawn → give its
+  entity `"physics": {"motion": "fixed"}`, in a 3D scene: in 2D it is refused, and a tile `map` does that work.
 - **The ground of a `land` is at the wrong height or too flat** → black is the bottom of the entity's box and
   white its top, whatever metres the image had → with the `height.png` of `terrain-systems`, take `low_m` and
   `high_m` from its `land.json`: their difference is the height in `size`, and their middle the `y` of `position`.

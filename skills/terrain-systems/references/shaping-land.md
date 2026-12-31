@@ -96,8 +96,9 @@ ones (common practice), sunk a tenth in the ground, with the colour of the rock 
 
 On one core of a cloud computer, 1024 cells take about a minute, 512 about 20 seconds and 256 about
 5. It is done once, before the game runs. At 1024 cells, `height.png` has 1 to 2 MB and a GLB of 1024
-squares has 62 MB, so prefer the terrain of the engine when it has one. ForjIA Engine has none: give
-it tiles, `--mesh 512 --tiles 2` for far ground and more only where the player walks.
+squares has 62 MB, so prefer the terrain of the engine when it has one: ForjIA Engine reads
+`height.png` as a `land`. For an engine without terrain, make tiles: `--mesh 512 --tiles 2` for far
+ground and more only where the player walks.
 
 ## When it looks wrong
 
