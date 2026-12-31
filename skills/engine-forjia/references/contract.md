@@ -145,6 +145,10 @@ a minute: `--seconds` cuts it, `--fps` (30) and `--resolution` (1280x720) make i
 
 Write the new commit in the three `forja-*` lines of `Cargo.toml`, run `cargo update -p forja-cli`, then
 `forjia engine test`. Keep it when the tests pass; the engine's roadmap and pull requests say what changed.
+A game that uses `forja-net` has a fourth line, with the same commit.
+
+Engines from 2026-12-31 (`d33feb65`) copy the state of the game: `State`, and each type inside it, needs
+`#[derive(Clone)]`. The `State` that `project.create` writes has it already.
 
 Engines from 2026-12-30 (`5bf62904`) read scenes of `"format": 2` and refuse those of format 1. `GAME check` of
 each scene says what to change:

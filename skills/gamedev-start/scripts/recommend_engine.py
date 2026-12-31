@@ -59,14 +59,16 @@ DESKTOP_TARGETS = {"o3de": {"windows", "linux"}, "cryengine": {"windows"}}
 INSTALLED_BONUS = 3  # common practice: nothing to download, account and licence already set up
 KNOWN_BONUS = 5  # common practice: a team is fastest in the engine it already works in
 DEFAULT_ENGINE = "forjia"  # the project owner's rule: for everything, unless another is asked for
+ONLINE_LACK = ("online play: the engine keeps several copies of a game equal, but opens no network "
+               "connection, so the game has to")
 # What it lacks, from its manual and its docs/debt.md; engine-forjia says how to go on with it.
 DEFAULT_LACKS = {
     "saves": "saved progress: the engine does not keep it, so the game has to",
     "pathfinding": "characters that find their own way: the engine has no navigation",
     "ragdolls": "ragdolls: its physics has no joints",
     "streamed-world": "a world too large to keep loaded: it loads the whole level",
-    "server-netcode": "online play: the engine has no network",
-    "rollback": "online play: the engine has no network",
+    "server-netcode": ONLINE_LACK,
+    "rollback": ONLINE_LACK,
 }
 # Said before anything starts for a target that it reaches with limits (its docs/debt.md, E151).
 DEFAULT_WEB = ("proof in real browsers: the game needs one with WebGPU, and the engine was only "
