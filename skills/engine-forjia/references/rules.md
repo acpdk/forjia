@@ -104,6 +104,10 @@ pub fn keep(level: u32) {
 - From several computers: add `forja-net` to `Cargo.toml` with the same `git` and `rev` as `forja-cli`. Its
   `Server` decides and each `Client` guesses and corrects. The game opens the connection, carries the packets
   and must know who sent each one: nothing in a packet proves it.
+- Rehearse before there is any connection: `GAME network scenes/NAME.json --inputs inputs/NAME.json` plays the
+  log of all the players over an invented bad network (`--delay`, `--jitter`, `--loss`). For each player it tells
+  how far things were seen from their place, and how long a tick may take at most. Name what each one moves with
+  `--entity`, in the order of the players. "Trying it" in `docs/network.md` says how to read the answer.
 - Limits: nobody enters a game that began more than 30 seconds ago; a wrong guess of another player is seen as
   a jump; every copy holds the whole game, so a changed one can see what is hidden. Read `docs/network.md` of
   the engine's version before the design depends on it.
