@@ -1,6 +1,7 @@
 # Grading and post recipes
 
-Contents: grading order · lift, gamma, gain · looks · LUTs per engine · effects · per platform
+Contents: grading order · lift, gamma, gain · looks · LUTs per engine · three.js:
+LUT order and the pmndrs library · effects · per platform
 
 All of this is common practice in colour grading and real-time rendering unless a source is
 named in the skill's Sources.
@@ -48,7 +49,48 @@ them only as far as the palette still passes its check.
   Texture3D (import the strip as a 3D texture, slices horizontal = LUT size) or a
   GradientTexture1D for a simple 1D grade. It works in the SDR range only, so it does not apply
   to HDR output.
+- **three.js**: `LUTImageLoader` reads the strip as it is (`flip` stays `false`), `LUTCubeLoader`
+  a .cube file; both give `texture3D`. Where it goes in the chain: next section.
 - Always grade the strip and a capture together, never the strip alone.
+
+## three.js: LUT order and the pmndrs library
+
+The strip was graded on a capture, so the LUT expects the finished image: apply it **after** tone
+mapping and the sRGB conversion. Before them it raises no error and gives wrong colours.
+
+`WebGPURenderer` (the default): convert first with `renderOutput`, then switch off the pipeline's
+own conversion, or it runs twice.
+
+```js
+import { pass, renderOutput, texture3D, uniform } from 'three/tsl';
+import { lut3D } from 'three/addons/tsl/display/Lut3DNode.js';
+import { LUTImageLoader } from 'three/addons/loaders/LUTImageLoader.js';
+
+const lut = await new LUTImageLoader().loadAsync(lutUrl);
+const amount = uniform(1); // 0 = no grade; animate it to fade a grade in
+const display = renderOutput(pass(scene, camera).getTextureNode('output')); // renderer.toneMapping, sRGB
+pipeline.outputColorTransform = false;
+pipeline.outputNode = lut3D(display, texture3D(lut.texture3D), lut.size, amount);
+```
+
+`WebGLRenderer` with the three.js addons: `RenderPass`, effects, `OutputPass`, then
+`new LUTPass({ lut: lut.texture3D })`.
+
+**[postprocessing](https://github.com/pmndrs/postprocessing)** (pmndrs, Zlib licence) is an
+alternative to the addons that merges several effects into one pass. Consider it only when the game
+already needs `WebGLRenderer` and stacks several effects; one or two effects do not justify the
+dependency.
+
+- It does not work with `WebGPURenderer`: nothing throws, the console says `Material
+  "ShaderMaterial" is not compatible`. Never change the renderer only to use it.
+- Check the `three` range in its `peerDependencies` before installing: it trails new releases
+  (6.39.6 accepts r168 to r187).
+- Dark scenes show bands → its buffers are 8-bit by default → `new EffectComposer(renderer,
+  { frameBufferType: HalfFloatType })`.
+- Highlights are cut before bloom sees them → `renderer.toneMapping` is set → leave it at
+  `NoToneMapping` and put a `ToneMappingEffect` after bloom and the other light effects. A
+  `LUT3DEffect` graded on a capture and antialiasing go after it. The library converts to sRGB
+  itself: add no `OutputPass`.
 
 ## Effects
 

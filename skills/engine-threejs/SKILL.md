@@ -203,6 +203,7 @@ bot run stands in for the person.
 
 ## Related skills
 
+- `color-grading-and-post`: LUTs in three.js, and when the `postprocessing` library is worth adding.
 - `threejs-tsl`: TSL node materials, compute and post-processing on `WebGPURenderer`.
 - `verify`: the full check loop; `blender-to-engine`: `.glb` exports; `build-and-ship`:
   uploads to web portals; `game-code-quality`: code structure rules.
