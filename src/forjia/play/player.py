@@ -10,6 +10,7 @@ from pathlib import Path
 from forjia.play.vectors import position_of
 
 AUDIO_KEYS = ("peak", "max_peak", "audible_s", "longest_s", "sources")
+CHARACTER_FIELDS = {"kind", "state", "at", "to", "sees", "clear"}  # of ai-behavior-design's check
 BRIDGE_ONLY_EVENTS = {"audio_out"}  # measured by the bridge; a game may not report them
 
 
@@ -98,6 +99,7 @@ class Player:
         self.targets = reply.get("targets") or {}
         self._hear(reply.get("audio"))
         self._note_state()  # before the events: a new state and its music start together
+        self._note_characters()
         for event in reply.get("events") or []:
             if isinstance(event, dict) and isinstance(event.get("event"), str) \
                     and event["event"] not in BRIDGE_ONLY_EVENTS:
@@ -162,6 +164,16 @@ class Player:
         if current is not None and current != self.game_state:
             self.game_state = current
             self.log("state", state=current)
+
+    def _note_characters(self) -> None:
+        """What each character does (`npc.<id>.<field>` in the state), for check_ai_run.py."""
+        seen: dict[str, dict] = {}
+        for key, value in self.state.items():
+            who, _, field = key.removeprefix("npc.").rpartition(".")
+            if key.startswith("npc.") and who and field in CHARACTER_FIELDS and value is not None:
+                seen.setdefault(who, {})[field] = value
+        for who, fields in sorted(seen.items()):
+            self.log("npc", id=who, **fields)
 
     def _watch(self) -> None:
         if self.state.get("debug.cheats") is True:

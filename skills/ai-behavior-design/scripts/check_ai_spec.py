@@ -4,16 +4,16 @@
 Reads the JSON written from assets/ai-spec.json: archetypes with awareness states (each with
 the cues the player sees or hears), perception, attacks with telegraphs, plus group rules.
 
-Checks:
-- awareness has an intermediate step (suspicious, investigate, ...) between unaware and
-  combat, so the player can react before being fought;
-- every state shows at least one cue, and the combat state has a sound cue (bark, sfx, music);
-- sight needs time to notice (notice_ms > 0) and a field of view under 360 degrees;
-- every attack has a cue and a telegraph at or above reaction + latency;
-- a group attacker limit (attack tokens) exists when enemies fight together;
-- a lose-target state (search, return) exists, warned when missing.
-An archetype with no combat state and no attack (it only takes turns, races or talks) is
-checked only for the cue of each state.
+It checks what the spec promises, never which states or how many a character has. Problems:
+- a state with no cue: the player cannot read it;
+- an archetype the player can hide from (`can_be_avoided`) that fights with no step the player can
+  see before it, notices at once, or never gives up;
+- an attack with no cue, or with a telegraph under reaction + latency and no `fair_because`;
+- characters that fight together with neither `max_attackers` nor `readable_because`;
+- a text still to be filled in (`<...>`).
+Warnings: a fight that begins in silence, and 360-degree sight in one the player can hide from.
+What a state is for comes from its `is` (calm, notices, fights, gives_up); without it, from its
+name.
 
 Exit codes: 0 pass, 1 problems found, 2 bad input. Python 3.10+, standard library only.
 """
@@ -30,10 +30,13 @@ from pathlib import Path
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-UNAWARE = {"idle", "patrol", "unaware", "wander", "sleep", "work"}
-INTERMEDIATE = {"suspicious", "investigate", "curious", "alerted", "notice", "searching"}
-COMBAT = {"combat", "attack", "engage", "hostile", "chase"}
-LOSE = {"search", "searching", "return", "give_up", "lost"}
+PARTS = ("calm", "notices", "fights", "gives_up")
+NAMES = {
+    "calm": {"idle", "patrol", "unaware", "wander", "sleep", "work"},
+    "notices": {"suspicious", "investigate", "curious", "alerted", "notice", "searching"},
+    "fights": {"combat", "attack", "engage", "hostile", "chase"},
+    "gives_up": {"search", "searching", "return", "give_up", "lost"},
+}
 SOUND = {"bark", "sfx", "music", "voice", "sound"}
 
 
@@ -53,56 +56,92 @@ def load(path: Path) -> dict:
     return spec
 
 
-def check(spec: dict, floor_ms: float) -> tuple[list[str], list[str], dict]:
+def filled(value) -> bool:
+    return isinstance(value, str) and bool(value.strip()) and not value.strip().startswith("<")
+
+
+def parts_of(state: dict) -> set[str]:
+    part = state.get("is")
+    if part is None:
+        name = str(state.get("name", "")).lower()
+        return {part for part, names in NAMES.items() if name in names}
+    if part not in PARTS:
+        raise InputError(f"state '{state.get('name')}': 'is' must be one of {', '.join(PARTS)}")
+    return {part}
+
+
+def blanks(value, path: str = "") -> list[str]:
+    """Every text of the template that nobody filled in."""
+    if isinstance(value, dict):
+        return [b for k, v in value.items() for b in blanks(v, f"{path}.{k}".lstrip("."))]
+    if isinstance(value, list):
+        return [b for i, v in enumerate(value) for b in blanks(v, f"{path}[{i}]")]
+    return [path] if isinstance(value, str) and value.strip().startswith("<") else []
+
+
+def check_hiding(name: str, arch: dict, parts: set[str]) -> tuple[list[str], list[str]]:
+    """What the player who hides needs: a warning, time and an end."""
     problems, warnings = [], []
+    if "fights" in parts and "notices" not in parts:
+        problems.append(f"{name}: the player can hide from it, but it fights with no step before "
+                        "that the player can see")
+    if "fights" in parts and "gives_up" not in parts:
+        problems.append(f"{name}: the player can hide from it, but it never gives up")
+    perception = arch.get("perception") or {}
+    if perception.get("sight_m") is not None:
+        if float(perception.get("notice_ms") or 0) <= 0:
+            problems.append(f"{name}: sight notices instantly; give notice_ms so the player can "
+                            "break line of sight")
+        if float(perception.get("fov_deg") or 360) >= 360:
+            warnings.append(f"{name}: 360-degree sight in one the player can hide from")
+    return problems, warnings
+
+
+def check_attacks(name: str, attacks: list[dict], floor_ms: float) -> list[str]:
+    problems = []
+    for attack in attacks:
+        label = f"{name}.{attack.get('name', '?')}"
+        if not attack.get("cues"):
+            problems.append(f"{label}: no telegraph cue")
+        warned = float(attack.get("telegraph_ms") or 0)
+        if warned < floor_ms and not filled(attack.get("fair_because")):
+            problems.append(f"{label}: telegraph {warned:g} ms is under {floor_ms:g} ms; lengthen "
+                            "it or say in 'fair_because' how the player can still avoid it")
+    return problems
+
+
+def check(spec: dict, floor_ms: float) -> tuple[list[str], list[str], dict]:
+    problems = [f"{path}: not filled in" for path in blanks(spec)]
+    warnings, summary = [], []
     group = spec.get("group") or {}
-    roles = set(group.get("roles") or [])
-    summary = []
+    fighters = 0
     for arch in spec["archetypes"]:
-        name = arch.get("name", "?")
-        states = {s.get("name", "").lower(): s for s in arch.get("states", [])}
+        name, attacks = arch.get("name", "?"), arch.get("attacks") or []
+        states = arch.get("states") or []
         if not states:
             problems.append(f"{name}: no states listed")
             continue
-        has_combat = bool(states.keys() & COMBAT)
-        if has_combat and states.keys() & UNAWARE and not states.keys() & INTERMEDIATE:
-            problems.append(f"{name}: goes from unaware straight to combat; add a suspicious or "
-                            "investigate state the player can see")
-        if has_combat and not states.keys() & LOSE:
-            warnings.append(f"{name}: no search or return state; it will chase forever or "
-                            "forget instantly")
-        for state_name, state in states.items():
-            cues = {c.lower() for c in state.get("cues", [])}
+        parts = set().union(*(parts_of(state) for state in states))
+        for state in states:
+            cues = {str(cue).lower() for cue in state.get("cues") or []}
             if not cues:
-                problems.append(f"{name}.{state_name}: no cue; the player cannot read this state")
-            elif state_name in COMBAT and not cues & SOUND:
-                problems.append(f"{name}.{state_name}: entering combat has no sound cue "
-                                "(bark, sfx or music)")
-        perception = arch.get("perception") or {}
-        if perception.get("sight_m") is not None:
-            if float(perception.get("notice_ms", 0)) <= 0:
-                problems.append(f"{name}: sight notices instantly; give notice_ms so the player "
-                                "can break line of sight")
-            if float(perception.get("fov_deg", 360)) >= 360:
-                warnings.append(f"{name}: 360-degree vision makes sneaking impossible")
-        for attack in arch.get("attacks", []):
-            label = f"{name}.{attack.get('name', '?')}"
-            if not attack.get("cues"):
-                problems.append(f"{label}: no telegraph cue")
-            if float(attack.get("telegraph_ms", 0)) < floor_ms:
-                problems.append(f"{label}: telegraph {attack.get('telegraph_ms', 0)} ms is under "
-                                f"{floor_ms:g} ms")
-        if roles and arch.get("role") not in roles:
-            warnings.append(f"{name}: role '{arch.get('role')}' is not in the group roles")
-        summary.append({"archetype": name, "states": sorted(states),
-                        "attacks": len(arch.get("attacks", []))})
-    fights = any(a.get("attacks") or {s.get("name", "").lower() for s in a.get("states", [])}
-                 & COMBAT for a in spec["archetypes"])
-    fights_together = fights and (len(spec["archetypes"]) > 1
-                                  or group.get("max_group_size", 1) > 1)
-    if fights_together and not group.get("max_attackers"):
-        problems.append("group: no max_attackers; everyone attacks at once and fights become "
-                        "unreadable")
+                problems.append(f"{name}.{state.get('name')}: no cue; the player cannot read this "
+                                "state")
+            elif "fights" in parts_of(state) and not cues & SOUND:
+                warnings.append(f"{name}.{state.get('name')}: the fight begins in silence; a "
+                                "player who looks elsewhere will not know")
+        if arch.get("can_be_avoided"):
+            found = check_hiding(name, arch, parts)
+            problems += found[0]
+            warnings += found[1]
+        problems += check_attacks(name, attacks, floor_ms)
+        fighters += bool(attacks or "fights" in parts)
+        summary.append({"archetype": name, "states": sorted(str(s.get("name")) for s in states),
+                        "attacks": len(attacks)})
+    together = fighters > 1 or (fighters and (group.get("max_group_size") or 1) > 1)
+    if together and not group.get("max_attackers") and not filled(group.get("readable_because")):
+        problems.append("group: neither max_attackers nor readable_because; say how many attack at "
+                        "once, or how the player reads the fight when all do")
     return problems, warnings, {"archetypes": summary,
                                 "max_attackers": group.get("max_attackers")}
 
@@ -121,7 +160,7 @@ def main(argv: list[str] | None = None) -> int:
               if args.json else f"error: {exc}")
         return 2
     ok = not problems
-    summary = ("AI spec passes: every state has a cue, and what sees or attacks is fair."
+    summary = ("AI spec passes: every state can be read, and what sees or attacks is fair."
                if ok else f"{len(problems)} AI readability problem(s).")
     data["problems"] = problems
     if args.json:

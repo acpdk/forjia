@@ -30,6 +30,7 @@ part of the work comes up.
 | `godot-signals-groups` | "signal", "emit", "connect", "already connected", handler fires twice, groups, `call_group`, event bus, porting `connect("sig", self, "method")` |
 | `godot-2d-movement` | "2D movement", `CharacterBody2D`, `move_and_slide`, top-down 8-direction, slopes, one-way platforms, `is_on_floor()` always false |
 | `godot-tilemap` | "tilemap", "tileset", terrain autotiling, `TileMapLayer`, "TileSet in code", `tile_map_data`, `set_cell`/`local_to_map`, porting `TileMap`; tileset `*.tres` |
+| `godot-navigation` | "pathfinding in Godot", `NavigationAgent2D`/`3D`, `NavigationRegion`, bake, empty path, agent does not move or catches on corners, avoidance |
 | `godot-physics` | "RigidBody", "Area2D", `body_entered` never fires, "collision layer/mask", "raycast hits itself", Jolt (2D + 3D) |
 | `godot-ui-control` | Godot UI, "Control node", anchors, Containers, Theme/StyleBox, focus neighbours, panel swallows clicks |
 | `godot-animation` | `AnimationPlayer`, `AnimationTree`, `travel()` does nothing, `AnimatedSprite2D`, `Tween`, "Animation not found" |

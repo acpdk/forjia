@@ -1471,3 +1471,34 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/skills/test_find_the_fun_win_rates.py::test_each_setup_is_measured_for_each_policy_apart
 - Test: tests/skills/test_find_the_fun_win_rates.py::test_a_wrong_setup_is_named
 - Not tested: that the greedy bot of a game picks its options at random, which its hooks decide (D123)
+
+## G142. The behaviour of characters is checked in the running game: who is stuck, goes round, dithers, sees through walls or never appears is named
+
+- Test: tests/skills/test_ai_behavior_design_check_ai_run.py::test_a_stuck_character_is_named_in_any_unit
+- Test: tests/skills/test_ai_behavior_design_check_ai_run.py::test_circling_a_point_is_a_problem_and_a_patrol_is_not
+- Test: tests/skills/test_ai_behavior_design_check_ai_run.py::test_changing_its_mind_all_the_time_is_a_problem
+- Test: tests/skills/test_ai_behavior_design_check_ai_run.py::test_seeing_through_a_wall_needs_a_reason
+- Test: tests/skills/test_ai_behavior_design_check_ai_run.py::test_who_was_never_met_is_named
+- Test: tests/skills/test_ai_behavior_design_check_ai_run.py::test_runs_that_say_nothing_do_not_pass
+- Test: tests/test_play.py::test_the_log_says_what_each_character_does
+- Test: tests/test_godot_navigation.py::test_a_walker_that_sees_through_the_wall_is_caught
+- Not tested: other engines than Godot, and hooks that do not tell the truth (D124)
+
+## G143. The checks of characters demand that they can be read and answered, never a list of states
+
+- Test: tests/skills/test_ai_behavior_design_check_ai_spec.py::test_the_shape_of_a_character_is_free
+- Test: tests/skills/test_ai_behavior_design_check_ai_spec.py::test_a_group_says_how_its_fight_is_read
+
+## G144. A game with characters that do not fight gets a task for them, and their plan holds together before it is built
+
+- Test: tests/skills/test_game_tech.py::test_each_kind_of_game_gets_its_skills
+- Test: tests/skills/test_npc_daily_life_check_npcs.py::test_each_mistake_is_named
+- Not tested: whether their life is worth watching (D125)
+
+## G145. The Godot navigation pattern works in the real engine, and its check tells a level where everyone arrives from one where somebody cannot
+
+- Test: tests/test_godot_navigation.py::test_the_walker_goes_round_the_wall_and_its_behaviour_passes
+- Test: tests/test_godot_navigation.py::test_a_goal_nobody_can_reach_ends_as_blocked
+- Test: tests/test_godot_navigation.py::test_the_check_tells_a_good_level_from_a_bad_one
+- Test: tests/test_godot_navigation.py::test_the_check_reads_2d_too
+- Not tested: zones side by side and rebakes in play (D126)

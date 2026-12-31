@@ -23,6 +23,9 @@ State keys the bot reads: `player.position` (required: `[x, y]` or `[x, y, z]`, 
 and `stuck` events for `level-design`), and `debug.cheats` (true once any cheat or debug command
 was used: the run cannot pass).
 
+`npc.<id>.<field>` for each character (`kind`, `state`, `at`, `to`, `sees`, `clear`): the bot writes them
+as one `npc` event per tick for `check_ai_run.py` (`ai-behavior-design`, checking in the game).
+
 Menu and flow keys for the test cases of `feature-qa`, read on every screen (put the hooks in
 an autoload or the main scene, not only in a level): `ui.screen` (the screen id of
 `docs/menu-flow.json`, `gameplay` while playing), `ui.focus` (the focused item id),

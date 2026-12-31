@@ -135,7 +135,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | Levels | layout, map, dungeon, "players get lost", "boring level" | `level-design`, `tilemaps` |
 | Feel | "floaty", "no impact", juice, screen shake, coyote time | `game-feel` |
 | Combat | enemies, bosses, damage, "too hard", "unfair hit" | `combat-design`, `ai-behavior-design` |
-| Movement AI | A*, navmesh, flow fields, "units get stuck", crowds, hundreds of agents | `pathfinding`, `crowd-simulation` |
+| Living characters | villagers, shopkeepers, animals, daily routines, "the town feels dead", "NPCs just stand there", memory of what the player did | `npc-daily-life` |
+| Movement AI | A*, navmesh, flow fields, "units get stuck", crowds, hundreds of agents | `pathfinding`, `crowd-simulation`, and in Godot `godot-navigation` |
 | Game maths | "the turret misses", aim ahead, throw an arc, turn to face, smooth at any frame rate, follow a curve | `game-math` |
 | Vehicles and destruction | car handling, tyres, suspension, karts; breakable walls, fracture, debris | `vehicle-physics`, `destruction` |
 | Economy | currency, prices, loot, XP curve, crafting balance | `economy-and-balancing` |
