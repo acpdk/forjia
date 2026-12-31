@@ -98,7 +98,7 @@ person's choice, so in a run it is asked at the kickoff (`gamedev-start`).
 | Models | `.glb` with its textures inside | engine manual |
 | Pictures, fonts | `.png`; `.ttf` or `.otf` with a licence that allows giving it with the game | engine manual |
 | Pictures per second | 60; `const PICTURES_PER_SECOND` in `impl Game` asks for more, up to the ticks | engine manual |
-| Quality mode | `balanced`; the player may choose `performance` or `quality`, and each one changes only the rate and the pixels ([contract](references/contract.md), build) | engine manual |
+| Quality mode | `balanced`; the player may choose `performance` or `quality`, and each one changes the rate, the pixels and how often far shadows, reflections and bounced light are drawn again, never the effects ([contract](references/contract.md), build) | engine manual |
 | Sound | FLAC at 48 kHz, named in `sounds.json` beside `bindings.json` | engine manual |
 | Folders | `scenes/{models,art,fonts}`, `sounds`, `inputs`, `src/scripts`, `tests` | the engine's `games/starter` |
 
@@ -123,6 +123,7 @@ Tell the person once, then program it in the game. Never change the engine for t
 | Online play | A module of the game with its own connection, beside the rules, that sends the input of each tick: the same input gives the same game. Nobody has tried it here: prove two copies playing together before any content |
 | Pieces of a model that breaks | Only boxes, balls and capsules break by themselves (`breaks`): change the model for a few of them when it breaks |
 | A menu for a mouse or a finger | The engine's menus answer to actions: bind keys, gamepad and `touch` buttons to them |
+| Natural ground to walk on, such as hills | `land` draws a ground from an image of heights, but nothing touches it: use it for what is only seen, and shapes with `physics` where something walks or lands |
 | Joints, hinges, ropes | A `kinematic` entity that the rules turn, or a spring written as a velocity |
 
 Look first in the manual of the engine's version (`project.info`): it may have learnt it since.
@@ -170,6 +171,9 @@ Look first in the manual of the engine's version (`project.info`): it may have l
   Repeat it when the level changes.
 - **A wide screen shows a part of the level that the player should not see yet** → without `screen` or `pixels`
   the picture fills any screen → set `screen` in the scene, and `capture` each shape that it allows.
+- **The ground of a `land` is at the wrong height or too flat** → black is the bottom of the entity's box and
+  white its top, whatever metres the image had → with the `height.png` of `terrain-systems`, take `low_m` and
+  `high_m` from its `land.json`: their difference is the height in `size`, and their middle the `y` of `position`.
 - **A model is not found** → a scene only opens files below `scenes/` → import it, and never write `../`.
 - **A script is refused because `State` lacks a field** → add the field to `State` and `start` in
   `src/lib.rs` first, then add the script.
@@ -198,5 +202,6 @@ Look first in the manual of the engine's version (`project.info`): it may have l
 ## Related skills
 
 - `verify`: the full check loop.
+- `terrain-systems`: shapes the land and writes the heights that `land` reads.
 - `playthrough-bot`: routes that a bot plays to the end.
 - `game-code-quality`: how to split rules into files.
