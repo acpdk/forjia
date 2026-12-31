@@ -3,25 +3,34 @@ browsers, a folder for a web server."""
 
 from __future__ import annotations
 
+import json
 import shutil
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
 from forjia.engines.base import manual
 from forjia.engines.forjia import web
 from forjia.engines.forjia.files import existing_scene, read_manifest
-from forjia.engines.forjia.game import Answer, ask, compile_game
+from forjia.engines.forjia.game import Answer, ask, compile_game, last_errors
+from forjia.engines.forjia.project import engine_of
 from forjia.env.system import os_name
-from forjia.envelope import BadInput, Envelope, checked, ok
+from forjia.envelope import BadInput, Envelope, ForjiaError, checked, ok
+from forjia.proc import run
 
 COMPUTERS = ("windows", "linux", "macos")
 PHONES = {
     "android": ("package_android.py", "adb install game.apk"),
     "ios": ("package_ios.py", "xcrun simctl install booted Game.app"),
 }
+SCRIPT_TIMEOUT_S = 120
 ARGUMENTS = "arguments.txt"  # the engine reads it when the game is opened without arguments
 FOLDERS = ("scenes", "sounds")
 FILES = ("bindings.json", "sounds.json")
+PUBLISHED = "scripts/published.py"  # of the engine: what a program for players keeps to itself
+OLD_ENGINE = ("the engine of this game is older than what hides from players the folders of this "
+              "computer, the commands that make the game and the comments of its materials: use a "
+              "newer version (engine-forjia, Changing the engine's version)")
 
 
 def build(project: Path, p: dict, check: Callable[..., Answer]) -> Envelope:
@@ -46,7 +55,11 @@ def build(project: Path, p: dict, check: Callable[..., Answer]) -> Envelope:
     if p.get("dry_run"):
         return ok(f"Would build the game into {out}.", {"artifact": str(out)})
     # The rules are also checked here for a browser, where a mistake is harder to read.
-    compiled = compile_game(project, release=not debug and platform != "web")
+    final = not debug and platform != "web"
+    script = engine_of(read_manifest(project)) / PUBLISHED if final else None
+    hides = script is not None and script.is_file()
+    options = tuple(json.loads(_published(script, "options", project))) if hides else ()
+    compiled = compile_game(project, release=final, options=options)
     if compiled.problems:
         return checked(compiled.problems, "", "The game does not compile.", {"log": compiled.log})
     sounds = ["--sounds", "sounds.json"] if (project / "sounds.json").is_file() else []
@@ -58,12 +71,22 @@ def build(project: Path, p: dict, check: Callable[..., Answer]) -> Envelope:
     if platform == "web":
         return web.build(project, out, ["play", *arguments], (*FOLDERS, *FILES), debug)
     program = _write(project, out, compiled.program, ["play", *arguments])
+    if hides:
+        _published(script, "files", out)
     packed = ask(out, program, ["check", *arguments])
     size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
     return checked(packed.problems(), f"Built {out.name}/ ({size / 1024**2:.1f} MB); a person "
                    f"opens {program.name}.", "The package does not work.",
                    {"artifact": str(program), "folder": str(out), "bytes": size,
-                    "log": compiled.log})
+                    "log": compiled.log}, [OLD_ENGINE] if final and not hides else [])
+
+
+def _published(script: Path, action: str, folder: Path) -> str:
+    result = run([sys.executable, str(script), action, str(folder)], timeout=SCRIPT_TIMEOUT_S)
+    if not result.ok:
+        raise ForjiaError(f"The engine could not prepare the game for players: "
+                          f"{last_errors(result)[0]}", {"output": result.output[-2000:]})
+    return result.stdout
 
 
 def _folder(project: Path, wanted: str, mark: str) -> Path:

@@ -129,6 +129,11 @@ a minute: `--seconds` cuts it, `--fps` (30) and `--resolution` (1280x720) make i
 - The player chooses `--quality-mode performance`, `balanced` or `quality`, an option of `play` that also goes in
   `arguments.txt`. It is fixed when the program starts: a menu of the game cannot change it, and a browser
   ignores it. Do not write a menu entry that promises it.
+- Players get a program with only `play` and `check`, which does not tell the folders of this computer, and
+  materials without comments. Look into the game with `forjia engine capture`, `test` and `run`, or a build with
+  `--configuration debug`, not with the package. An older engine gives a warning instead.
+- Nothing hides the scenes, models and sounds of a package. Never put a key or a password in a game; what must not
+  be cheated in an online game is decided by its server.
 - It has no icon, signature or installer yet, and on Windows a console opens beside the game.
 - `--platform web` makes `dist/web/`, a folder for any web server with `https`, on any computer. The first
   time it needs a Rust target and `wasm-bindgen`: `data.install` has the exact commands.
