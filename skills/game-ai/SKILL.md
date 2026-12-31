@@ -117,10 +117,12 @@ Start with the FSM; promote a state to a BT when its transitions stop fitting on
 ## Related skills
 
 - `ai-behavior-trees-utility-ai`: BT and utility runtimes once the model is chosen.
-- `unity-navmesh`, `unreal-behavior-trees`: engine navigation and AI assets.
+- `unity-navmesh`, `godot-navigation`, `unreal-behavior-trees`: engine navigation and AI assets.
 - `physics-tuning`: agent radius, movement and collision response.
 - `procedural-gen`: the level graph the AI navigates.
-- ForjIA companions: `ai-behavior-design` (what the player must be able to read and counter), `combat-design`.
+- ForjIA companions: `ai-behavior-design` (what the player must be able to read and counter, and
+  `check_ai_run.py`, which finds stuck, dithering or all-seeing characters in bot runs),
+  `npc-daily-life` (characters that do not fight), `combat-design`.
 
 ## Version notes
 

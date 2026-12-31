@@ -10,7 +10,7 @@
       "unity": ["unity-physics"],
       "threejs": ["threejs-physics"]
     },
-    "{navigation}": {"unity": ["unity-navmesh"], "threejs": ["threejs-physics"]},
+    "{navigation}": {"godot": ["godot-navigation"], "unity": ["unity-navmesh"], "threejs": ["threejs-physics"]},
     "{netcode}": {"godot": ["godot-multiplayer"], "threejs": ["web-multiplayer"]},
     "{browser-net}": {"threejs": ["web-multiplayer"]}
   },
@@ -68,9 +68,15 @@
     },
     "pathfinding": {
       "what": "units or characters that find their own way around obstacles",
-      "genres": ["strategy", "tower-defense", "stealth", "management", "open-world"],
+      "genres": ["strategy", "tower-defense", "stealth", "management", "open-world", "rpg", "soulslike", "horror", "fps-shooter", "survival-crafting"],
       "words": ["pathfinding"],
       "tasks": {"core-loop": ["pathfinding", "{navigation}"], "enemies-ai": ["pathfinding", "{navigation}"]}
+    },
+    "living-characters": {
+      "what": "people, animals or creatures that are not there to be fought and do something the player can notice: a day of their own, needs, or memory of what the player did. Not needed when they only stand and talk",
+      "genres": ["rpg", "management", "open-world"],
+      "words": ["villager", "villagers", "townspeople", "townsfolk", "inhabitants", "npc", "npcs", "neighbours", "neighbors", "pets", "life sim", "shopkeepers"],
+      "tasks": {"npcs": ["npc-daily-life", "game-ai", "pathfinding", "{navigation}"]}
     },
     "crowds": {
       "what": "about a hundred or more agents moving at once",

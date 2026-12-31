@@ -7,7 +7,7 @@ description: >
   time-slicing and dynamic obstacles, with Godot, Unreal and web mappings. A script runs A*
   and flow fields on a text map to check reachability and search cost. Use for "units get
   stuck", "pathfinding is slow", flow fields, RTS movement, big maps. Not for deciding what
-  AI wants (use game-ai) or Unity NavMesh setup (use unity-navmesh).
+  AI wants (use game-ai) or setting up an engine's own (use unity-navmesh or godot-navigation).
 ---
 
 # Pathfinding
@@ -26,7 +26,8 @@ and dynamic obstacle handling, and a check of every level's connectivity and sea
 - A custom engine or web game without a navigation system.
 
 **Not this skill:** deciding what agents want and when they move (`game-ai`,
-`ai-behavior-trees-utility-ai`); Unity's NavMesh components (`unity-navmesh`); Unreal Behavior
+`ai-behavior-trees-utility-ai`); Unity's NavMesh components (`unity-navmesh`)
+and Godot's regions and agents (`godot-navigation`); Unreal Behavior
 Trees (`unreal-behavior-trees`); local avoidance between many agents (`crowd-simulation`).
 
 ## Inputs

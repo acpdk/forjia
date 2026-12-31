@@ -438,6 +438,17 @@ def test_godot_bot_finishes_the_fixture_level(tmp_path, forjia):
     assert code == 0, envelope
 
 
+def test_the_log_says_what_each_character_does(tmp_path):
+    class Town(FakeGame):
+        def state(self) -> dict:
+            return {**super().state(), "npc.old.man.state": "sits", "npc.old.man.at": [1, 2],
+                    "npc.old.man.to": None, "npc.old.man.secret": 7, "npc.state": "not a character"}
+    said = [e for e in events(play(tmp_path, ROUTE, Town)) if e["event"] == "npc"]
+    assert said and {e["id"] for e in said} == {"old.man"}
+    assert said[0]["state"] == "sits" and said[0]["at"] == [1, 2]
+    assert not {"to", "secret"} & set(said[0])
+
+
 def test_only_the_newest_run_of_a_level_counts(tmp_path, forjia):
     # A pass from before the level broke used to keep the game "finishable".
     old = result_file(tmp_path / "z-old") / "result.json"
