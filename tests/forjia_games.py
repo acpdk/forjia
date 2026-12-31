@@ -14,10 +14,11 @@ class FakeGame:
 
     def __init__(self, program: Path):
         self.program, self.asked, self.compiled = program, [], []
-        self.compile_errors, self.mistakes = [], []
+        self.compile_errors, self.mistakes, self.options = [], [], ()
 
-    def compile(self, folder, command="build", release=False):
+    def compile(self, folder, command="build", release=False, options=()):
         self.compiled.append((command, release))
+        self.options = options
         return game.Compiled(list(self.compile_errors), [], "a.log",
                              None if self.compile_errors else self.program)
 

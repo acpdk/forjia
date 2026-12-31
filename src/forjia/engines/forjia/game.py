@@ -82,11 +82,13 @@ def require_short_path(project: Path) -> None:
                        "Use a shorter folder, or set CARGO_TARGET_DIR to one.")
 
 
-def compile_game(project: Path, command: str = "build", release: bool = False) -> Compiled:
-    """`cargo build`, or `cargo clippy` to also refuse what would make plays differ."""
+def compile_game(project: Path, command: str = "build", release: bool = False,
+                 options: tuple[str, ...] = ()) -> Compiled:
+    """`cargo build`, or `cargo clippy` to also refuse what would make plays differ. `options` are
+    more options of Cargo."""
     require_short_path(project)
     args = [cargo("compile the rules of the game"), command, "--message-format=json",
-            *(["--release"] if release else [])]
+            *(["--release"] if release else []), *options]
     result = run(args, timeout=BUILD_TIMEOUT_S, cwd=project)
     problems, warnings, texts, program = [], [], [], None
     for line in result.stdout.splitlines():
