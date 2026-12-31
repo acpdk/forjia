@@ -176,6 +176,16 @@ Look first in the manual of the engine's version (`project.info`): it may have l
 - **The ground of a `land` is at the wrong height or too flat** → black is the bottom of the entity's box and
   white its top, whatever metres the image had → with the `height.png` of `terrain-systems`, take `low_m` and
   `high_m` from its `land.json`: their difference is the height in `size`, and their middle the `y` of `position`.
+- **`project.info` names a list of `copies` as a level** → every `.json` directly in `scenes/` counts as a
+  level → keep the lists in a folder below it, such as `scenes/art/`, and write that path in `file`.
+- **The player walks through things drawn with `copies`** → copies are only drawn → give an entity of its own,
+  with `physics`, to each one that the player can reach.
+- **A coloured light, such as an evening sun, looks paler than it was written** → with `look`, a 3D picture gets
+  used to the colour of its lights, as an eye does → when the design wants that colour whole, lower
+  `used_to_light` in `look` (0 keeps all of it), instead of writing a stronger colour in the light.
+- **The shadow on who is seen from close is coarse or has the same edge everywhere** → the sun's maps cover the
+  whole view → name who matters in `focus` of `look` for that moment, turn it off with `world.look`, and
+  `measure` it: each pixel near them takes longer.
 - **A model is not found** → a scene only opens files below `scenes/` → import it, and never write `../`.
 - **A script is refused because `State` lacks a field** → add the field to `State` and `start` in
   `src/lib.rs` first, then add the script.
