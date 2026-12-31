@@ -45,8 +45,15 @@ degrees, and `scale` against `height_m`. `health` is low in the shade and in dry
 make leaves yellower. Sink trunks a little on slopes. The file goes from the biggest to the smallest,
 so its first part is enough for far away or for a weak device.
 
-A square kilometre of wood has some 15,000 plants, and ForjIA Engine takes 10,000 things in a scene:
-give it the ones around the play with `--area`, or the biggest with `--most`.
+A square kilometre of wood has some 15,000 plants, and the file has the 8,000 biggest unless `--most`
+or `--area` says otherwise. ForjIA Engine draws up to 200,000 in a scene as `copies` of a few entities:
+
+- One list for each model, in a folder below `scenes/`, with `[x, y, z, turn, scale]` for each plant:
+  its `place`, `turn` and `scale`. `lean` and `health` have no place there.
+- One entity for each list, at `[0, 0, 0]` when the land is centred there, with the `size` of the
+  model at its `height_m`.
+- Copies are only drawn. A trunk that stops the player, or a plant that something moves or breaks, is
+  an entity of its own and leaves the list.
 
 ## When it looks wrong
 
