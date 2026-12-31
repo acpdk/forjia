@@ -40,6 +40,11 @@ each part. On a computer without a graphics card it measures the processor, and 
 The engine decides how sharp and how steady a picture is, so `steady` and `many lamps` in that list are not
 switches of the scene: for `many lamps`, use fewer lamps.
 
+`GAME motion scenes/NAME.json --inputs inputs/NAME.json --tick N --out MOTION.png` finds what flickers, jumps
+or leaves a trail while things move, which no single picture shows: `data.faults` has the entity, the place and
+the ticks of the worst ones. Move the camera with `--aside`, `--ahead` or `--turn`. `docs/motion.md` of the engine
+says how to read it.
+
 `profile` repeats it from 1280x720 up and stops at the first resolution that fits no target. Without a
 real card it gives no answer. When a target fits nowhere, `data.dearest_parts` says what to leave out
 first.
