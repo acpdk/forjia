@@ -94,6 +94,20 @@ pub fn keep(level: u32) {
   project: `forjia engine test` would fail, because two plays would differ.
 - Prove it with the packed game: play, close, open, and the progress is there.
 
+## Several players
+
+- `const PLAYERS: usize` in `impl Game` (`src/lib.rs`) says how many the game can have, up to 64; without it, 1.
+- `input.player(N)`, from 0, is what each one does, and `None` when that place is empty. Read it for every
+  player in each tick: one may leave and come back. `input` alone is the first player.
+- In an input log, `"player": 1` in a span says who holds it; without it, the first one. The bot plays only
+  the first player, so prove the others with logs.
+- From several computers: add `forja-net` to `Cargo.toml` with the same `git` and `rev` as `forja-cli`. Its
+  `Server` decides and each `Client` guesses and corrects. The game opens the connection, carries the packets
+  and must know who sent each one: nothing in a packet proves it.
+- Limits: nobody enters a game that began more than 30 seconds ago; a wrong guess of another player is seen as
+  a jump; every copy holds the whole game, so a changed one can see what is hidden. Read `docs/network.md` of
+  the engine's version before the design depends on it.
+
 ## Input logs
 
 `inputs/NAME.json` is what the player does, in ticks (120 in a second):
