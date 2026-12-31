@@ -99,6 +99,15 @@ def test_less_detail_is_the_same_tree_with_fewer_triangles(tmp_path):
         assert 0 < less[kind] < 0.5 * whole[kind]
 
 
+@pytest.mark.parametrize("step", [0.05, 0.1])
+def test_a_trunk_with_a_step_shorter_than_the_lowest_branch_grows(tmp_path, step):
+    grown = {"grow": {"height": 2, "years": 10, "step": step}}
+    code, report = grow(tmp_path, grown, "--seed", 1, "--dry-run")
+    assert code == 0, report
+    row = report["data"]["trees"][0]
+    assert row["height_m"] > 1 and row["leaf_triangles"] > 0, row
+
+
 def test_neighbours_take_the_light_of_each_other(tmp_path):
     def leaves(stand):
         code, report = grow(tmp_path, SMALL | {"stand": stand}, "--dry-run")
