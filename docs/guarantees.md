@@ -1502,3 +1502,9 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_godot_navigation.py::test_the_check_tells_a_good_level_from_a_bad_one
 - Test: tests/test_godot_navigation.py::test_the_check_reads_2d_too
 - Not tested: zones side by side and rebakes in play (D126)
+
+## G148. A program that shows a game gets ForjIA's own verdict of each level, the same that the played stage uses
+
+- Test: tests/test_flow_levels.py::test_each_level_has_the_verdict_of_the_played_stage
+- Test: tests/test_flow_levels.py::test_a_file_that_cannot_be_read_hides_only_the_levels
+- Test: tests/test_flow_levels.py::test_a_game_without_levels_says_none

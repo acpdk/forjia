@@ -7,8 +7,9 @@ import sys
 from pathlib import Path
 
 from forjia.cli_common import group, leaf
-from forjia.envelope import BadInput, Envelope, failed, ok
-from forjia.flow import context, hooks, stages
+from forjia.envelope import BadInput, Envelope, ForjiaError, failed, ok
+from forjia.flow import checks, context, hooks, stages
+from forjia.play.check import levels_now
 
 
 def register(sub) -> None:
@@ -74,6 +75,13 @@ def status(root: str | None = None, every: bool = False) -> Envelope:
                                        "agent hooks do not enforce it."]
     warnings += [f"A rule newer than this game's design, owed at delivery: {p}"
                  for p in result["later"]]
+    result["levels"] = []
+    if ctx.has(checks.LEVELS):
+        try:
+            result["levels"] = levels_now(ctx.root, checks.RUNS, checks.LEVELS)
+        except ForjiaError as exc:
+            result["levels"] = None
+            warnings.append(f"The levels are not known: {exc.summary}")
     current = result["current"]
     if current is None:
         return ok(f"Every stage of {context.project_name(ctx)} passed ({ctx.mode}).", result,

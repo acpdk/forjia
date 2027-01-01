@@ -86,6 +86,24 @@ def verdict(level: str, runs: list[dict], start: str | None) -> dict:
     return row
 
 
+def levels_now(root: Path, runs: str, levels_file: str) -> list[dict]:
+    """What the bot proves of each level of a game today, in play order, for a program that shows
+    it. `state` is `passed`, `failed`, or `unplayed` when only random or greedy bots played it."""
+    folder = root / runs
+    found = results([str(folder)]) if folder.is_dir() else []
+    levels = []
+    for level in progression(str(root / levels_file)):
+        row = verdict(level["id"], [r for r in found if r["level"] == level["id"]],
+                      level.get("start"))
+        played = "result" in row
+        levels.append({
+            "id": level["id"], "state": "passed" if row["passed"] else
+            "failed" if played else "unplayed", "reason": row.get("reason", ""),
+            "seconds": row.get("seconds"),
+            "result": Path(row["result"]).relative_to(root).as_posix() if played else None})
+    return levels
+
+
 def check(paths: list[str], levels_file: str | None = None, first: int | None = None,
           full_game: bool = False) -> Envelope:
     runs = results(paths)
