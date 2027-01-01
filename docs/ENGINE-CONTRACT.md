@@ -35,13 +35,14 @@ each level. If an engine cannot perform an operation at any level, the skill say
 | `test` | suite | passed, failed, log path | Engine test runner exit code |
 | `build` | platform, configuration | artifact path, size | Artifact exists |
 
-Three extra operations are outside the twelve. An engine that lacks one answers with manual steps.
+Four extra operations are outside the twelve. An engine that lacks one answers with manual steps.
 
 | Operation | Output | Has it as a command |
 |---|---|---|
 | `measure` | Frame, CPU and GPU times of a scene on the real graphics card, with `--save` and `--baseline` to compare two of them | three.js, ForjIA Engine |
 | `profile` | The largest resolution that fits each target (`--target`, or 30, 60 and 120), from several measures | three.js, ForjIA Engine |
 | `record` | A video with sound | ForjIA Engine; the others record a route of the bot with `forjia play run --record` |
+| `play` | How another program, such as ForjIA Editor, opens the compiled game for a person: `folder`, `program`, the arguments to `play` it and the ones to `repeat` what the person did, which the game saves in `inputs`, in `.forjia/plays/`. The engine's manual says the orders that the game takes meanwhile. Nothing is opened | ForjIA Engine |
 
 An engine that measures gives the same `data.speed`, which is all that `profile` reads, so an engine
 that adds `measure` has `profile` too:

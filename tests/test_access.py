@@ -39,7 +39,7 @@ def test_a_game_can_be_limited_alone(forjia, tmp_path):
     assert code == EXIT_OK and "still denied in the computer" in envelope["warnings"][0]
 
 
-@pytest.mark.parametrize("op", ["run", "test", "capture", "measure", "profile", "record"])
+@pytest.mark.parametrize("op", ["run", "test", "capture", "measure", "profile", "record", "play"])
 def test_no_operation_starts_a_game_that_may_not_run(forjia, tmp_path, op):
     forjia("access", "deny", "run")
     code, envelope = forjia("engine", op, "--engine", "threejs", "--project", tmp_path)
