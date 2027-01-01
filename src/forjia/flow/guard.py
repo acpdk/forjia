@@ -18,7 +18,8 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 PROTECTED = ("docs/qa/coverage.md", ".forjia/bot-runs/", ".forjia/flow.json",
-             ".forjia/flow-hook.json", ".forjia/judge-answers.jsonl", ".forjia/access.json")
+             ".forjia/flow-hook.json", ".forjia/judge-answers.jsonl", ".forjia/access.json",
+             ".forjia/requests.json")
 SELF_MADE = (".forjia/qa.json", ".forjia/qa-result.json", "qa.json")
 # Commands that write evidence the right way.
 EVIDENCE_TOOLS = re.compile(r"qa_cases\.py|delivery_gate\.py|\bforjia(\.exe)?\s+play\b|"
