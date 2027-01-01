@@ -102,8 +102,10 @@ pub fn keep(level: u32) {
 - In an input log, `"player": 1` in a span says who holds it; without it, the first one. The bot plays only
   the first player, so prove the others with logs.
 - From several computers: add `forja-net` to `Cargo.toml` with the same `git` and `rev` as `forja-cli`. Its
-  `Server` decides and each `Client` guesses and corrects. The game opens the connection, carries the packets
-  and must know who sent each one: nothing in a packet proves it.
+  `Server` decides and each `Client` guesses and corrects; its `Host` gives each player a place, and 30 seconds
+  to come back to it. `forja-connect`, added in the same way, opens the encrypted connections: a `Door` in the
+  server and a `Line` in each player. The game carries the packets between both crates. "Connections" in
+  `docs/network.md` says how a player knows the server.
 - Rehearse before there is any connection: `GAME network scenes/NAME.json --inputs inputs/NAME.json` plays the
   log of all the players over an invented bad network (`--delay`, `--jitter`, `--loss`). For each player it tells
   how far things were seen from their place, and how long a tick may take at most. Name what each one moves with

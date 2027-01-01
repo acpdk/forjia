@@ -40,6 +40,11 @@ each part. On a computer without a graphics card it measures the processor, and 
 The engine decides how sharp and how steady a picture is, so `steady` and `many lamps` in that list are not
 switches of the scene: for `many lamps`, use fewer lamps.
 
+`GAME motion scenes/NAME.json --inputs inputs/NAME.json --tick N --out MOTION.png` finds what flickers, jumps
+or leaves a trail while things move, which no single picture shows: `data.faults` has the entity, the place and
+the ticks of the worst ones. Move the camera with `--aside`, `--ahead` or `--turn`. `docs/motion.md` of the engine
+says how to read it.
+
 `profile` repeats it from 1280x720 up and stops at the first resolution that fits no target. Without a
 real card it gives no answer. When a target fits nowhere, `data.dearest_parts` says what to leave out
 first.
@@ -55,6 +60,7 @@ a minute: `--seconds` cuts it, `--fps` (30) and `--resolution` (1280x720) make i
 | `scenes/*.json` | Levels, all in one folder | `scene.*`, or by hand |
 | `scenes/**/*.wgsl` | Materials that the game writes, named in `materials` of a scene with the images that they read (`.png` or `.jpg`, all of one size) | by hand; `GAME check` says the line of a mistake |
 | `scenes/models`, `scenes/art`, `scenes/fonts` | `.glb`, `.png`, `.ttf` and `.otf` | `asset.import` |
+| `scenes/**/*.light` | The light of a finished level, when its `look` has `prepared_light`; packed with the game | `GAME prepare-light`, again when `GAME check` warns that it is old |
 | `sounds/`, `sounds.json` | FLAC files, and which event plays each | `asset.import`; the list by hand |
 | `bindings.json`, `src/controls.rs` | What each action and axis is bound to, and their names in Rust | `input.map` |
 | `src/scripts/*.rs`, `src/scripts.rs` | The rules, and the order they run | `script.add` |
