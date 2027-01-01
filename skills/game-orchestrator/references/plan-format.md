@@ -13,7 +13,7 @@ it.
 
 ```json
 {
-  "game": "<game-name>", "scope": "indie", "effort": "overdrive",
+  "format": 1, "game": "<game-name>", "scope": "indie", "effort": "overdrive",
   "budget": "balanced", "created": "2026-12-17T21:00:00Z", "max_attempts": 3,
   "phases": ["setup", "design", "prototype", "fun-gate", "production", "systems", "polish", "release"],
   "tasks": [
@@ -45,6 +45,7 @@ search for numbers by bots or simulation; each order says it.
 
 | Field | Meaning |
 |---|---|
+| `format` (of the plan) | The number of this format, 1. A plan without it is 1 too. ForjIA Editor reads the plan. |
 | `phase` | One of the eight phases. Every phase has at least one task: the run goes from setup to release in one go (a tech demo or a prototype has only the phases it needs). |
 | `role` | `designer`, `programmer`, `artist`, `audio`, `ui`, `qa` or `reviewer`; picks the worker brief in `references/roles.md`. `orchestrator` marks a phase stop of a phased run: no worker, the orchestrator asks the person its `ask` list. |
 | `ask` | Phase stops only: the key questions, one to three. A stop owns no paths, so it runs alone, and every task of a later phase waits for it. |

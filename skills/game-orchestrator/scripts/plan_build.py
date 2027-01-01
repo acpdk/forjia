@@ -21,7 +21,7 @@ from plan_brief import (
     technologies,
     total_levels,
 )
-from plan_check import PHASES
+from plan_check import PHASES, PLAN_FORMAT
 from plan_files import now
 from plan_schedule import InputError, sibling_script
 
@@ -198,7 +198,8 @@ def build_plan(brief: dict, template: dict, joined: bool | None = None) -> dict:
     tasks = plan_join.join(tasks, joins, PHASES) if joins else tasks
     if mode_of(brief) == "phased":
         tasks = add_stops(tasks, template.get("stops", []))
-    return {"game": brief["game"], "scope": brief["scope"], "effort": effort_of(brief),
+    return {"format": PLAN_FORMAT, "game": brief["game"], "scope": brief["scope"],
+            "effort": effort_of(brief),
             "mode": mode_of(brief), "reach": reach_of(brief),
             "deliverable": deliverable_of(brief),
             "delivery": DELIVERIES[polish_of(brief)],

@@ -1502,3 +1502,12 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_godot_navigation.py::test_the_check_tells_a_good_level_from_a_bad_one
 - Test: tests/test_godot_navigation.py::test_the_check_reads_2d_too
 - Not tested: zones side by side and rebakes in play (D126)
+
+## G149. What ForjIA Editor reads in the folder of a game keeps its fields, its names and its meaning
+
+- Test: tests/test_editor_contract.py::test_a_new_plan_has_what_the_editor_reads
+- Test: tests/test_editor_contract.py::test_the_names_of_a_plan_are_the_ones_that_the_contract_lists
+- Test: tests/test_editor_contract.py::test_the_result_of_a_play_has_what_the_editor_reads
+- Test: tests/test_editor_contract.py::test_the_levels_have_what_the_editor_reads
+- Test: tests/test_editor_contract.py::test_the_stages_have_what_the_editor_reads
+- Not tested: ForjIA Editor itself reading these files; its own tests use a copy of a game (D129)

@@ -26,6 +26,7 @@ New here? Read these three, in order:
 | [Architecture](ARCHITECTURE.md) | How the skills, the toolkit and the agents fit together |
 | [Toolkit](TOOLKIT.md) | Every `forjia` command and the MCP server |
 | [Engine contract](ENGINE-CONTRACT.md) | The operations every engine offers |
+| [Editor contract](EDITOR-CONTRACT.md) | What ForjIA Editor and other programs may read |
 | [Guarantees](guarantees.md) | What ForjIA promises and the tests that prove it |
 | [Known debt](debt.md) | What is missing or not yet tested |
 | [Roadmap](roadmap.md) | What comes next |

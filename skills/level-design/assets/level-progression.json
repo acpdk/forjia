@@ -1,5 +1,6 @@
 {
   "_comment": "Blank: copy to docs/levels/progression.json. One entry per level in play order; 'purpose' is teach, develop, twist, test or rest; 'new' and 'uses' hold mechanic ids of docs/mechanics.json; 'rule' holds consequence ids of docs/signature-rule.json; intensity is 0 to 1.",
+  "format": 1,
   "game": "<name from game.yaml>",
   "levels": [
     {"id": "level-01", "purpose": "teach", "new": ["<mechanic_id>"], "uses": [], "rule": ["<consequence_id>"], "intensity": null,
