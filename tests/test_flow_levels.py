@@ -67,3 +67,16 @@ def test_a_file_that_cannot_be_read_hides_only_the_levels(forjia, folder, broken
 
 def test_a_game_without_levels_says_none(forjia, folder):
     assert levels(forjia, folder)[0] == []
+
+
+def test_a_run_that_goes_away_while_it_is_read_keeps_the_stages(forjia, folder):
+    progression(folder, "won")
+    (folder / RUNS / "a/result.json").mkdir(parents=True)
+    rows, warnings = levels(forjia, folder)
+    assert rows is None and any("cannot be read" in w for w in warnings)
+
+
+def test_a_run_of_several_routes_is_found_in_its_batch(forjia, folder):
+    progression(folder, "won")
+    played(folder, "batch-1/won", "won", 100)
+    assert levels(forjia, folder)[0][0]["state"] == "passed"
