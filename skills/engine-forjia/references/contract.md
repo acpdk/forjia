@@ -136,7 +136,8 @@ a minute: `--seconds` cuts it, `--fps` (30) and `--resolution` (1280x720) make i
   `arguments.txt`. It is fixed when the program starts: a menu of the game cannot change it, and a browser
   ignores it. Do not write a menu entry that promises it.
 - Players get a program with only `play` and `check`, which does not tell the folders of this computer, and
-  materials without comments. Look into the game with `forjia engine capture`, `test` and `run`, or a build with
+  materials without comments. An online game is served by a build with `--configuration debug` or by
+  `cargo run --release -- serve`, because that program has no `serve`. Look into the game with `forjia engine capture`, `test` and `run`, or a build with
   `--configuration debug`, not with the package. An older engine gives a warning instead.
 - Nothing hides the scenes, models and sounds of a package. Never put a key or a password in a game; what must not
   be cheated in an online game is decided by its server.
@@ -156,7 +157,7 @@ a minute: `--seconds` cuts it, `--fps` (30) and `--resolution` (1280x720) make i
 
 Write the new commit in the three `forja-*` lines of `Cargo.toml`, run `cargo update -p forja-cli`, then
 `forjia engine test`. Keep it when the tests pass; the engine's roadmap and pull requests say what changed.
-A game that uses `forja-net` has a fourth line, with the same commit.
+A game that names `forja-net` or `forja-connect` has a line more for each, with the same commit.
 
 Engines from 2026-12-31 (`d33feb65`) copy the state of the game: `State`, and each type inside it, needs
 `#[derive(Clone)]`. The `State` that `project.create` writes has it already.

@@ -59,8 +59,9 @@ DESKTOP_TARGETS = {"o3de": {"windows", "linux"}, "cryengine": {"windows"}}
 INSTALLED_BONUS = 3  # common practice: nothing to download, account and licence already set up
 KNOWN_BONUS = 5  # common practice: a team is fastest in the engine it already works in
 DEFAULT_ENGINE = "forjia"  # the project owner's rule: for everything, unless another is asked for
-ONLINE_LACK = ("online play: the engine has a server, clients and encrypted network "
-               "connections, but the game has to join them")
+ONLINE_LACK = ("online play: the engine serves a game over the network and joins it from computers "
+               "and browsers, but it does not find other players, has no accounts, and somebody "
+               "has to keep the server running; no game has been made with it yet")
 # What it lacks, from its manual and its docs/debt.md; engine-forjia says how to go on with it.
 DEFAULT_LACKS = {
     "saves": "saved progress: the engine does not keep it, so the game has to",

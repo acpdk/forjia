@@ -85,7 +85,7 @@ def test_what_the_default_lacks_is_said_and_it_stays():
     game = (*STRONG, "--dims", "3d", "--targets", "windows", "--scope")
     for need, word in (("saves", "progress"), ("pathfinding", "navigation"),
                        ("ragdolls", "joints"), ("streamed-world", "level"),
-                       ("server-netcode", "network"), ("rollback", "network")):
+                       ("server-netcode", "find other players"), ("rollback", "keep the server")):
         report = run(*game, "indie", "--needs", need)[1]
         assert report["recommended"] == "forjia"
         assert word in " ".join(report["default_engine"]["missing"]), need
