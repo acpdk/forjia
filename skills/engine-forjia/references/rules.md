@@ -101,18 +101,23 @@ pub fn keep(level: u32) {
   player in each tick: one may leave and come back. `input` alone is the first player.
 - In an input log, `"player": 1` in a span says who holds it; without it, the first one. The bot plays only
   the first player, so prove the others with logs.
-- From several computers: add `forja-net` to `Cargo.toml` with the same `git` and `rev` as `forja-cli`. Its
-  `Server` decides and each `Client` guesses and corrects; its `Host` gives each player a place, and 30 seconds
-  to come back to it. `forja-connect`, added in the same way, opens the encrypted connections: a `Door` in the
-  server and a `Line` in each player. The game carries the packets between both crates. "Connections" in
-  `docs/network.md` says how a player knows the server.
+- What only one player sees (camera, look, texts) goes in `seen_by` of `impl Game`; `GAME capture --player N`
+  shows it. The world is the same for all, so a secret is not safe there.
+- From several computers and browsers: add `features = ["online"]` to the `forja-cli` line of `Cargo.toml`.
+  `GAME serve scenes/NAME.json --players N` writes its `address` and `fingerprint` in its first line, and keeps the
+  game that counts. A person joins with `GAME play ... --join ADDRESS --fingerprint HEX`, and a log with
+  `GAME join ADDRESS scenes/NAME.json --fingerprint HEX --inputs LOG`. "Connections" in `docs/network.md` says how
+  a browser joins and what a server on the internet needs.
+- Prove it with one `serve` and a `join` for each player: without `SIGHT`, all of them end with the same `hash`.
+- For hundreds of players, `const SIGHT` gives each one only what is near, and `place_of` says where each one is.
+  The rules then run where most things are missing. Read "Hundreds of players" in `docs/network.md` first.
 - Rehearse before there is any connection: `GAME network scenes/NAME.json --inputs inputs/NAME.json` plays the
   log of all the players over an invented bad network (`--delay`, `--jitter`, `--loss`). For each player it tells
   how far things were seen from their place, and how long a tick may take at most. Name what each one moves with
   `--entity`, in the order of the players. "Trying it" in `docs/network.md` says how to read the answer.
-- Limits: nobody enters a game that began more than 30 seconds ago; a wrong guess of another player is seen as
-  a jump; every copy holds the whole game, so a changed one can see what is hidden. Read `docs/network.md` of
-  the engine's version before the design depends on it.
+- Limits: a game whose state cannot be saved cannot be entered once it has begun; without `SIGHT` every copy
+  holds the whole game, so a changed one can see what is hidden. Read `docs/network.md` of the engine's version
+  before the design depends on it.
 
 ## Input logs
 

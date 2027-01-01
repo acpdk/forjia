@@ -8,7 +8,7 @@ never changes the engine by itself.
 
 | The game asks for | What to do |
 |---|---|
-| Saved progress, characters that find their own way, ragdolls, a streamed world, online play (`--needs`) | `default_engine.missing` names it. Say it in one sentence before anything is created, and program that part in the game (`engine-forjia`, What the engine lacks) |
+| Saved progress, characters that find their own way, ragdolls, a streamed world, finding players for online play (`--needs`) | `default_engine.missing` names it. Say it in one sentence before anything is created, and program that part in the game (`engine-forjia`, What the engine lacks) |
 | aa or aaa size (`--scope`) | Say that no game of that size has been made with it; build and measure one full level first |
 | A web game (`--targets web`) | It makes one, for browsers with WebGPU. `default_engine.missing` says what is not proved: say it, and open the first playable on the person's device |
 | Android, iPhone, consoles or VR (`--targets`) | It cannot make a build for their stores, only packages for tests on phones, and no code of the game changes it. `ask_person` has the two ways: ForjIA Engine for computers and browsers, or the first engine below that reaches the platform. The person chooses |

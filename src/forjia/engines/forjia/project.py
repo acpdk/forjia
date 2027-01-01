@@ -17,7 +17,7 @@ from forjia.setup.repo_files import compose, templates
 ENGINE_URL = "https://github.com/acpdk/forjia-engine"
 # The version these operations are tested with. A new one goes here after its tests pass.
 ENGINE_VERSION = "0.1.0"
-ENGINE_COMMIT = "01c55b63ee21463ddcfa4313edd16dc0d1914e1e"
+ENGINE_COMMIT = "9668cb5f9c890a03c7947583958f1e8e795d5386"
 CRATES = ("forja-cli", "forja-core", "forja-schema")
 STARTER = "games/starter"
 # Copied so that every game is compiled and checked as the engine is.

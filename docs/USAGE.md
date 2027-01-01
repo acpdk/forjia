@@ -60,7 +60,7 @@ the engine you choose, and `gamedev-start` asks the account card before the run 
 | What you ask for | What you get |
 |---|---|
 | Any game or prototype, with no engine named | ForjIA Engine: free, no account, made for agents. It is early |
-| Something it lacks, such as saved progress or online play | ForjIA Engine too. You are told what is missing before anything starts, and it is programmed in your game |
+| Something it lacks, such as saved progress or a way to find players for online play | ForjIA Engine too. You are told what is missing before anything starts, and it is programmed in your game |
 | A web game | ForjIA Engine too: it opens in browsers with WebGPU |
 | Phones or consoles | It cannot make those builds yet. You are told, and you choose: another engine that can, or ForjIA Engine for computers and browsers |
 | Another engine by its name, or a project that already uses one | That engine, unless it cannot run on your system or ship to your target; then you get the reason |

@@ -120,7 +120,7 @@ Tell the person once, then program it in the game. Never change the engine for t
 | Characters that find their own way | A grid or points of the level in `State` and a search over them (`pathfinding`) |
 | Ragdolls | A fall animation for each direction, or parts as `dynamic` entities without joints |
 | A world too large to load | Zones: the rules add and remove entities as the player moves; far zones as one simple model |
-| Online play | The crates `forja-net` (a server, and clients that guess and correct) and `forja-connect` (encrypted connections) of the engine; the game joins them ([rules](references/rules.md), Several players). `GAME network` rehearses it over an invented bad network. Nobody has made a game with it here: prove two copies playing together before any content |
+| Online play | The engine serves a game and joins it, from computers and browsers ([rules](references/rules.md), Several players). Finding other players, accounts and the computer that serves are not in it. Nobody has made a game with it here: prove two copies playing together before any content |
 | Pieces of a model that breaks | Only boxes, balls and capsules break by themselves (`breaks`): change the model for a few of them when it breaks |
 | A menu for a mouse or a finger | The engine's menus answer to actions: bind keys, gamepad and `touch` buttons to them |
 | Caves or overhangs in natural ground | `land` has one height for each place: make those parts as models or shapes with `physics` |
