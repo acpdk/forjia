@@ -57,7 +57,7 @@ STATE = ".forjia/flow-hook.json"
 MAX_SAME_BLOCKS = 3  # blocks on unchanged problems before the turn may end (common practice)
 MAX_SESSIONS = 20  # sessions remembered per game
 LOG_NAME = "flow-hook.log"
-HOME_FILES = ("access.json", requests.STATE)  # the person's answers, kept outside the game
+HOME_FILES = ("access.json", f"{requests.STATE}/")  # the person's answers, kept outside the game
 MAKE = (r"make|build|create|code|program|develop|write|design|generate|"
         r"haz|hazme|haga|hagas|hacer|hacerme|crea|cr[eé]ame|crear|construye|construir|programa|"
         r"programar|desarrolla|desarrollar|genera|g[eé]nerame|generar|dise[ñn]a|dise[ñn]ar|"
@@ -264,8 +264,9 @@ def on_tool(payload: dict, cwd: Path) -> Reply:
         return _shell(call.command, cwd)
     for path in call.paths:
         target = Path(path) if Path(path).is_absolute() else cwd / path
-        if target.resolve() in {(forjia_home() / name).resolve() for name in HOME_FILES}:
-            return Reply("deny", guard.evidence_reason(f".forjia/{target.name}"))
+        kept = guard.relative(path, forjia_home(), cwd)
+        if kept and kept.startswith(HOME_FILES):
+            return Reply("deny", guard.evidence_reason(f".forjia/{kept}"))
         root = tracked_root(target.parent if target.suffix else target)
         if root is None or not context.load_context(root).tracked:
             continue

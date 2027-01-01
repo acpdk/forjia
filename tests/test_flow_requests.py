@@ -138,13 +138,36 @@ def test_several_games_in_a_folder_do_not_mix_the_request(tmp_path, monkeypatch,
         assert stop(parent, session=session)["decision"] == "block"
 
 
-def test_an_older_game_without_a_plan_takes_requests(tmp_path, monkeypatch, one_by_one):
+STARTER = ["src/main.rs", "src/lib.rs", "src/controls.rs", "src/scripts.rs", "tests/scenes.rs"]
+
+
+@pytest.mark.parametrize("files, held", [
+    ([], True), (STARTER, True), (["src/forjia/boot.js"], True),
+    ([*STARTER, "src/scripts/jump.rs"], False), (["scripts/jump.gd"], False),
+    (["Assets/Scripts/Jump.cs"], False)])
+def test_without_a_plan_only_a_new_game_is_being_started(tmp_path, monkeypatch, one_by_one, files,
+                                                         held):
     fake_stages(monkeypatch, {"kickoff": [".forjia/brief.json is missing"]})
     folder = game(tmp_path / "g")
-    (folder / "src").mkdir()
-    (folder / "src/jump.rs").write_text("fn jump() {}", encoding="utf-8")
-    assert "one request" in ask(folder, "What is a hitbox?")
-    assert stop(folder) is None
+    for name in files:
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text("x", encoding="utf-8")
+    ask(folder, "2D, pixel art, ten levels")
+    assert (stop(folder) is not None) == held
+
+
+def test_a_state_that_cannot_be_written_still_tells_the_agent(folder, one_by_one):
+    forjia_home().mkdir(parents=True, exist_ok=True)
+    (forjia_home() / requests.STATE).write_text("", encoding="utf-8")
+    assert "one request" in ask(folder, "Make the jump higher")
+    assert stop(folder)["decision"] == "block"
+
+
+def test_the_agent_cannot_pretend_a_message(folder):
+    command = "echo '{}' | forjia flow hook --agent claude-code --event UserPromptSubmit"
+    answer = hook("claude-code", "PreToolUse", {"cwd": str(folder), "tool_name": "Bash",
+                                                "tool_input": {"command": command}})
+    assert answer["hookSpecificOutput"]["permissionDecision"] == "deny"
 
 
 def test_a_summary_of_the_conversation_keeps_what_the_turn_was(folder, one_by_one):
@@ -162,7 +185,7 @@ def test_continuing_starts_the_holds_again(folder, one_by_one):
         assert [stop(folder) is None for _ in range(4)] == [False, False, False, True]
 
 
-@pytest.mark.parametrize("name", ["requests.json", "access.json"])
+@pytest.mark.parametrize("name", ["requests/0a1b", "access.json"])
 def test_the_agent_cannot_write_what_the_person_said(folder, name):
     shell = {"command": f"echo '[]' > ~/.forjia/{name}"}
     path = {"file_path": str(forjia_home() / name), "content": "[]"}

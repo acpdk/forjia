@@ -4,25 +4,31 @@ request of its own and not an order to go on with the whole run.
 The program says so with FORJIA_ONE_REQUEST=1 in the environment of the agent. Then a turn of a
 one-shot or phased game is held until every stage passes only when the message that began it
 continues the run, or answers what the run asked (the kickoff, a phase stop). The person's
-message decides it, never the agent, which cannot write this state (guard.py) nor the environment
-of its own hooks.
+message decides it: the hooks refuse the agent's own writes of this state (guard.py), as far as
+they can read a shell command (D41).
 """
 
 from __future__ import annotations
 
-import json
+import hashlib
 import os
 import re
 import unicodedata
+from pathlib import Path
 
-from forjia.flow.context import PLAN, Context, past_design, read_json
+from forjia.flow import guard
+from forjia.flow.context import PLAN, TEMPLATE_CODE, Context, read_json
 from forjia.flow.stages import BEFORE_TASKS, phase_stop
 from forjia.locations import forjia_home
 
 VARIABLE = "FORJIA_ONE_REQUEST"
-# By session, not by game: in a folder that holds several, the agent's own writes change which
-# game its session is held to.
-STATE = "requests.json"
+# A file for each session, not for each game: in a folder that holds several, the agent's own writes
+# change which game its session is held to.
+STATE = "requests"
+# The files of a new ForjIA Engine game (`games/starter` of the engine), in src/.
+STARTER = ("main.rs", "lib.rs", "controls.rs", "scripts.rs")
+BUILT = {"node_modules", "target", "build", "dist", "addons"}
+SCAN_LIMIT = 20_000  # files; a folder this big is not a new game
 MAX_SESSIONS = 200
 # A program's own button sends this; `forjia supervise` starts its prompt with it too.
 CONTINUE = re.compile(r"(?i)\s*continue the forjia run(?:\s+in this folder\b.*|\s*[.:;!].*|\s*)",
@@ -50,12 +56,28 @@ def continues_run(prompt: str) -> bool:
     return bool(CONTINUE.fullmatch(text) or GO_ON.fullmatch(text))
 
 
+def being_made(root: Path) -> bool:
+    """Whether the game has code besides what the template of its engine brings."""
+    seen = 0
+    for folder, folders, files in os.walk(root):
+        folders[:] = [d for d in folders if not d.startswith(".") and d not in BUILT]
+        for name in files:
+            rel = (Path(folder) / name).relative_to(root).as_posix()
+            if guard.is_game_code(rel) and not rel.startswith(TEMPLATE_CODE) \
+                    and rel.removeprefix("src/") not in STARTER:
+                return True
+        seen += len(files)
+        if seen > SCAN_LIMIT:
+            return True
+    return False
+
+
 def asked_by_run(ctx: Context, result: dict) -> bool:
     """The run waits for the person's words, so this message answers it: the kickoff of a new
     game, or the cards of a phased run's stop."""
     current = result["current"]
     if current is not None and current["id"] in BEFORE_TASKS:
-        return not past_design(ctx.root)
+        return not being_made(ctx.root)
     plan = read_json(ctx.root / PLAN) if ctx.mode == "phased" else None
     tasks = plan.get("tasks") if isinstance(plan, dict) else None
     shown = any(isinstance(t, dict) and t.get("role") == "orchestrator"
@@ -68,22 +90,27 @@ def note(key: str, prompt: object, answers: bool) -> bool:
     if not isinstance(prompt, str) or prompt.lstrip().startswith(NOT_THE_PERSON):
         return is_request(key)
     alone = not answers and not continues_run(prompt)
-    known = [k for k in _sessions() if k != key] + ([key] if alone else [])
-    path = forjia_home() / STATE
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(f"{STATE}.{os.getpid()}.tmp")
-    temporary.write_text(json.dumps(known[-MAX_SESSIONS:]) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    mark = _mark(key)
+    try:
+        if alone:
+            mark.parent.mkdir(parents=True, exist_ok=True)
+            mark.touch()
+            marks = sorted(mark.parent.iterdir(), key=lambda p: p.stat().st_mtime)
+            for old in marks[:-MAX_SESSIONS]:
+                old.unlink(missing_ok=True)
+        else:
+            mark.unlink(missing_ok=True)
+    except OSError:  # the text for the agent is still right; at worst the turn is held
+        pass
     return alone
 
 
 def is_request(key: str) -> bool:
-    return one_by_one() and key in _sessions()
+    return one_by_one() and _mark(key).is_file()
 
 
-def _sessions() -> list:
-    known = read_json(forjia_home() / STATE)
-    return known if isinstance(known, list) else []
+def _mark(key: str) -> Path:
+    return forjia_home() / STATE / hashlib.sha256(key.encode()).hexdigest()[:32]
 
 
 def brief_text(result: dict) -> str:

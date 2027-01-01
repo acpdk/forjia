@@ -1513,7 +1513,7 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_flow_requests.py::test_without_the_variable_nothing_changes
 - Test: tests/test_flow_requests.py::test_code_still_waits_for_the_design
 - Test: tests/test_flow_requests.py::test_several_games_in_a_folder_do_not_mix_the_request
-- Test: tests/test_flow_requests.py::test_an_older_game_without_a_plan_takes_requests
+- Test: tests/test_flow_requests.py::test_without_a_plan_only_a_new_game_is_being_started
 - Test: tests/test_flow_requests.py::test_a_summary_of_the_conversation_keeps_what_the_turn_was
 - Test: tests/test_flow_requests.py::test_the_agent_cannot_write_what_the_person_said
 - Not tested: a real agent started by ForjIA Editor, which does not set the variable yet (D128)
