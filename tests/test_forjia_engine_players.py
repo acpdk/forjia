@@ -4,7 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from forjia.engines.forjia import packaging
+from forjia.engines.forjia import packaging, playing
+from forjia.envelope import EXIT_FAILED, EXIT_OK
+from forjia.proc import ProcResult
 from forjia_games import engine_files, fake_game, new_game
 
 
@@ -53,3 +55,26 @@ else:
     script.write_text("raise SystemExit('error: no engine')")
     exit_code, said = op("build")
     assert exit_code != 0 and "no engine" in said["summary"]
+
+
+@pytest.mark.parametrize("options", ["--orders --save-inputs", "--ticks"])
+def test_another_program_learns_how_to_open_the_game_for_a_person(op, lantern, fake, monkeypatch,
+                                                                  options):
+    (lantern / "sounds.json").write_text("{}")
+    told = ProcResult(["play"], 0, options, "")
+    monkeypatch.setattr(playing, "run", lambda *args, **more: told)
+    exit_code, said = op("play")
+    if "--orders" not in options:
+        assert exit_code == EXIT_FAILED and "older" in said["summary"]
+        assert not (lantern / ".forjia" / "plays").exists()
+        return
+    assert exit_code == EXIT_OK, said
+    data = said["data"]
+    files = ["scenes/main.json", "--bindings", "bindings.json", "--sounds", "sounds.json"]
+    assert data["play"] == ["play", *files, "--orders", "--save-inputs", data["inputs"]]
+    assert data["repeat"] == ["run", "scenes/main.json", "--inputs", data["inputs"]]
+    assert (lantern / data["inputs"]).parent.is_dir() and Path(data["folder"]) == lantern
+    assert fake.asked == [["check", *files]]
+    fake.mistakes = [{"path": "bindings", "message": "no key", "fix": "Name one."}]
+    exit_code, said = op("play")
+    assert exit_code == EXIT_FAILED and said["data"]["problems"] == ["bindings: no key. Name one."]
