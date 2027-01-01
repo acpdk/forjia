@@ -8,11 +8,12 @@ from pathlib import Path
 from forjia.envelope import BadInput, Envelope, ToolMissing, failed, ok
 
 # Operations that start the engine or game; a dry run stops before launching anything.
-LAUNCHING_OPERATIONS = ("run", "test", "capture", "measure", "profile", "record")
+LAUNCHING_OPERATIONS = ("run", "test", "capture", "measure", "profile", "record",
+                        "play")
 OPERATIONS = ("project.create", "project.info", "asset.import", "scene.create", "scene.add",
               "script.add", "input.map", "run", "capture", "logs", "test", "build")
 # Not part of the contract every engine implements; an engine without it gives manual steps.
-EXTRA_OPERATIONS = ("measure", "profile", "record")
+EXTRA_OPERATIONS = ("measure", "profile", "record", "play")
 ERROR_RE = re.compile(r"^\s*(?:SCRIPT ERROR|USER ERROR|ERROR|Error|Parse Error|"
                       r"[\w]*: Error)\b[:\s]", re.MULTILINE)
 WARNING_RE = re.compile(r"^\s*(?:WARNING|USER WARNING|Warning|[\w]*: Warning)\b[:\s]",
@@ -104,6 +105,11 @@ class EngineBackend:
             "Play it with `forjia play run ROUTE --record`: it keeps a video or the frames, as "
             "this engine can."],
             "forjia play run ROUTE --record")
+
+    def op_play(self, params: dict) -> Envelope:
+        return manual(self.name, "play", [
+            "Build the game for this computer: forjia engine build.",
+            "Ask the person to open data.artifact and play."], "forjia engine logs")
 
     def manual_steps(self, op: str, params: dict) -> Envelope:
         return manual(self.name, op, [f"Open the project in the {self.name} editor.",
