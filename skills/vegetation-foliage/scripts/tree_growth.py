@@ -16,6 +16,8 @@ SIDE_BUD = 0.6       # light a side bud counts, against 1 of a tip
 MAX_ORDER = 7        # a branch of a branch of a branch...
 GOLDEN = 2.39996     # rad between one leaf and the next around a branch
 LARGEST_TURN = 0.03  # rad that one piece of a branch bends under its weight
+LOWEST_BRANCH = 0.15  # m above the ground under which no branch goes
+LOWEST_TRUNK = 0.01  # m, the same for the trunk, whose first node may be a short step up
 
 DEFAULTS = {
     "height": 12.0,       # m, where the tree stops growing
@@ -285,7 +287,7 @@ def extend(tree, light, shoot, now, rng):
         if is_flat:
             way = unit(way[0], way[1] * (1 - rules["flat"] * 0.5), way[2])
         point = (x + way[0] * length, y + way[1] * length, z + way[2] * length)
-        if not fits(point, spots[root], rules):
+        if not fits(point, spots[root], rules, LOWEST_BRANCH if order else LOWEST_TRUNK):
             tree.tip[at] = False
             break
         new = tree.add(point, way, at, order, year, root, length)
@@ -319,9 +321,9 @@ def new_buds(way, which, is_level, rules, rng):
     return buds
 
 
-def fits(point, spot, rules):
+def fits(point, spot, rules, lowest):
     x, y, z = point
-    if not 0.15 <= y <= rules["height"]:
+    if not lowest <= y <= rules["height"]:
         return False
     along = (y - rules["bare_trunk"]) / max(rules["height"] - rules["bare_trunk"], 0.1)
     edge = 0.35 + 0.65 * max(0.0, 1 - (along * 2 - 0.9) ** 2)
