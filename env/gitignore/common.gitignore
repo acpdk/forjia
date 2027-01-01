@@ -1,10 +1,12 @@
 # Shared by every engine template.
 # .forjia/ holds the plan, the decisions, the soul and the reports of the game: commit it. Only what
-# a forjia command makes again is ignored.
+# a forjia command makes again is ignored, and the plays of a person (copy one that is worth
+# keeping to inputs/).
 .forjia/bot-runs/
 .forjia/cache/
 .forjia/captures/
 .forjia/logs/
+.forjia/plays/
 .forjia/preview/
 .forjia/shots/
 .forjia/visual/**/sheet-*.jpg

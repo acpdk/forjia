@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import re
+import time
 from pathlib import Path
 
 from forjia.engines import speed
 from forjia.engines.forjia import recording
 from forjia.engines.forjia.files import existing_scene, path_inside, write_json
 from forjia.engines.forjia.game import (
+    ASK_TIMEOUT_S,
     BUILD_TIMEOUT_S,
     ask,
     built_game,
@@ -24,6 +26,8 @@ MAX_SECONDS = 3600
 CAPTURE_SECONDS = 1
 FEW_PICTURES = 200  # with fewer, the slowest 1 % is one or two, and the first one is always slow
 PROMISES = "promises.json"  # what must be true in every tick; `run` checks it when it is there
+PLAYS = ".forjia/plays"  # what a person played, as input logs
+DIRECTED = ("--orders", "--save-inputs")  # options of `play`
 PHYSICS = "--physics"  # what is wrong in the physics; engines before 9d6670a refuse it
 TESTS_RE = re.compile(r"^test result: \w+\. (\d+) passed; (\d+) failed", re.MULTILINE)
 FAILED_RE = re.compile(r"^test (\S+) \.\.\. FAILED", re.MULTILINE)
@@ -138,6 +142,28 @@ class Playing:
             last = min(last, round(seconds * rate))
         return recording.record(project, program, scene, log, last, rate, size, out,
                                 float(p.get("fps") or recording.FRAMES_A_SECOND))
+
+    def op_play(self, p: dict) -> Envelope:
+        """How a program such as ForjIA Editor opens the game for a person. It opens
+        nothing."""
+        project, scene, program = self._ready(p)
+        options = run([str(program), "play", "--help"], timeout=ASK_TIMEOUT_S, cwd=project).stdout
+        if any(option not in options for option in DIRECTED):
+            return failed("The engine of this game is older than what lets another program pause a "
+                          "play and keep it: use a newer version (engine-forjia, Changing the "
+                          "engine's version).")
+        sounds = ["--sounds", "sounds.json"] if (project / "sounds.json").is_file() else []
+        files = [scene, "--bindings", "bindings.json", *sounds]
+        checked_files = ask(project, program, ["check", *files])
+        if not checked_files.ok:
+            return checked(checked_files.problems(), "",
+                           "The game has mistakes, so it cannot be played.", {})
+        inputs = f"{PLAYS}/{time.strftime('%Y%m%d-%H%M%S')}.json"
+        (project / PLAYS).mkdir(parents=True, exist_ok=True)
+        return ok(f"{scene} is ready to be played.",
+                  {"folder": str(project), "program": str(program), "inputs": inputs,
+                   "play": ["play", *files, "--orders", "--save-inputs", inputs],
+                   "repeat": ["run", scene, "--inputs", inputs]})
 
     def op_test(self, p: dict) -> Envelope:
         project = self._game()
