@@ -9,7 +9,10 @@ import pytest
 
 from flow_games import game
 from forjia.flow import stages
+from forjia.play.check import PROVING, verdict
+from forjia.play.route import POLICIES
 from forjia.play.run import _finish
+from test_play import ROUTE, play
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT = (ROOT / "docs/EDITOR-CONTRACT.md").read_text(encoding="utf-8")
@@ -56,20 +59,34 @@ def test_the_names_of_a_plan_are_the_ones_that_the_contract_lists():
 @pytest.mark.parametrize("log", ["", "ERROR: boom\n"])
 def test_the_result_of_a_play_has_what_the_editor_reads(tmp_path, log):
     (tmp_path / "engine.log").write_text(log, encoding="utf-8")
-    played = {"level": "level-01", "policy": "scripted", "outcome": "win", "passed": True,
-              "reason": "goal reached", "seconds": 5.0}
-    _finish(dict(played), tmp_path, tmp_path / "engine.log", [])
+    _finish(play(tmp_path, ROUTE), tmp_path, tmp_path / "engine.log", [])
     result = json.loads((tmp_path / "result.json").read_text(encoding="utf-8"))
     assert result["format"] == 1 and result["passed"] is (log == "")
-    assert all(type(result[k]) is type(v) for k, v in played.items())
+    assert result["level"] == ROUTE["level"] and result["policy"] == "scripted"
+    assert isinstance(result["reason"], str) and isinstance(result["seconds"], int | float)
+    pictures = [Path(p) for p in result["captures"]]
+    assert pictures and all(p.suffix == ".png" and p.parent.name == "captures" for p in pictures)
+    assert names("`policy`") == list(POLICIES) and names("`policy`")[:2] == list(PROVING)
 
 
-def test_the_levels_have_what_the_editor_reads():
+def test_the_levels_have_what_the_editor_reads(tmp_path):
     path = ROOT / "skills/level-design/assets/level-progression.json"
     blank = json.loads(path.read_text(encoding="utf-8"))
     assert blank["format"] == 1
     assert all({"id", "purpose", "remember", "intensity"} <= set(lv) for lv in blank["levels"])
     assert set(names("`purpose`")) == check_progression.PURPOSES
+    # `start` is what the check of the levels compares with where each run began.
+    run = {"policy": "scripted", "outcome": "win", "passed": True, "start": "scenes/a.json",
+           "_file": "result.json"}
+    assert verdict("level-01", [run], "scenes/a.json")["passed"]
+    assert not verdict("level-01", [run], "scenes/b.json")["passed"]
+
+
+def test_the_game_file_has_what_the_editor_reads():
+    schema = json.loads((ROOT / "schemas/game.schema.json").read_text(encoding="utf-8"))
+    sections = schema["properties"]
+    assert {"name", "pitch"} <= set(sections["game"]["required"])
+    assert "forjia" in sections["engine"]["properties"]["name"]["enum"]
 
 
 def test_the_stages_have_what_the_editor_reads(forjia, tmp_path):

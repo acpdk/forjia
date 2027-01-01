@@ -1509,5 +1509,6 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_editor_contract.py::test_the_names_of_a_plan_are_the_ones_that_the_contract_lists
 - Test: tests/test_editor_contract.py::test_the_result_of_a_play_has_what_the_editor_reads
 - Test: tests/test_editor_contract.py::test_the_levels_have_what_the_editor_reads
+- Test: tests/test_editor_contract.py::test_the_game_file_has_what_the_editor_reads
 - Test: tests/test_editor_contract.py::test_the_stages_have_what_the_editor_reads
 - Not tested: ForjIA Editor itself reading these files; its own tests use a copy of a game (D129)
