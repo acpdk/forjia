@@ -49,7 +49,7 @@ by `forjia mcp`.
 | `forjia blender run SCRIPT [--blend FILE] [-- ARGS]` | Runs a Python script in Blender without a UI and returns the script's JSON result. With forjia come `render` (Cycles on the graphics card when it can, or EEVEE), `optimize` (fits a model to a number of triangles and a texture size), `mesh_report`, `silhouettes` and `export_for_engine` |
 | `forjia bob build SCRIPT --out FILE.glb\|.fbx [--set NAME=VALUE] [--last-only] [--allow-open]` | Builds every part of a Bob script; fails on open solids and on pictures that are not in the file, and warns about patterns an engine cannot show |
 | `forjia export ASSET.blend --engine godot\|unity\|unreal\|o3de\|threejs\|forjia [--out DIR]` | Exports with the engine's preset and naming conventions |
-| `forjia engine OP [ARGS]` | The [engine contract](ENGINE-CONTRACT.md) for the engine in `game.yaml`. `measure` (three.js, ForjIA Engine) times the game on the real graphics card, `profile` finds the largest resolution that fits 30, 60 and 120 frames a second, and `record` (ForjIA Engine) makes a video. `--inputs FILE` (ForjIA Engine) plays what a player would do |
+| `forjia engine OP [ARGS]` | The [engine contract](ENGINE-CONTRACT.md) for the engine in `game.yaml`. `measure` (three.js, ForjIA Engine) times the game on the real graphics card, `profile` finds the largest resolution that fits 30, 60 and 120 frames a second, `record` (ForjIA Engine) makes a video, and `play` (ForjIA Engine) tells another program how to open the game for a person and keep what they play. `--inputs FILE` (ForjIA Engine) plays what a player would do |
 | `forjia budget [PATH]` | Triangles, texture memory and build size against `game.yaml` budgets |
 | `forjia review GATE PATH` | Runs a craft review gate: `loudness`, `mesh` (budget, LODs, draw calls, clean geometry, texel density, web compression), `texture`, `narrative-graph`, `silhouettes` (`--top SHARE` for half-length figures), `palette` (colours against the style bible), `visual` (captures beside their concept art, with exposure, contrast, colour temperature and palette measured, and an empty verdict per rubric item; `--target FAMILY` (any style family of `art-style-profiles`) or `--target aaa` adds the measures the target caps (detail, value spread, saturation, colours, pixel grid) and an empty 0 to 4 score per pillar of that target; `--references DIR` measures the person's reference captures and uses their band as the caps) and `visual-verdict` (the reviewer's verdicts are complete, pass and are not signed by the art's `author`; with a target, every pillar scored with its gap, no score above the measured caps, and the percent of the target reached) |
 | `forjia play validate ROUTE...` | Checks bot routes: only the game's controls and state reads, never a step that sets state or teleports |
@@ -158,7 +158,7 @@ One tool does each thing. Where to find what other servers split into more:
 | Search, download, credit assets | `asset_search`, `asset_download`, `asset_licences` |
 | Import an asset | `engine_op` `asset.import` |
 | Make a model lighter | `blender_run` `optimize` |
-| Run, capture, record, measure, find a graphics profile | `engine_op` `run`, `capture`, `record`, `measure`, `profile` |
+| Run, capture, record, measure, find a graphics profile, open it for a person | `engine_op` `run`, `capture`, `record`, `measure`, `profile`, `play` |
 | Play the game and record it | `play_run` with `record` |
 | Render, bake | `blender_run` `render`, or `bake_maps.py` of `blender-uv-bake` |
 

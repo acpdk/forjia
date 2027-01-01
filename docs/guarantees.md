@@ -1503,6 +1503,11 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_godot_navigation.py::test_the_check_reads_2d_too
 - Not tested: zones side by side and rebakes in play (D126)
 
+## G146. Another program opens a ForjIA Engine game for a person only when it can keep what they play, and its files have no mistakes
+
+- Test: tests/test_forjia_engine_players.py::test_another_program_learns_how_to_open_the_game_for_a_person
+- Not tested: the real engine in CI, until new games use a version that has the orders (D127)
+
 ## G149. What ForjIA Editor reads in the folder of a game keeps its fields, its names and its meaning
 
 - Test: tests/test_editor_contract.py::test_a_new_plan_has_what_the_editor_reads
