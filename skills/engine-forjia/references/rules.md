@@ -134,6 +134,8 @@ pub fn keep(level: u32) {
 - Write one log for each thing to prove: it works, it fails when it should, and nothing happens when
   nobody plays.
 - Work out the ticks from speeds and distances, run the log, read the positions and correct it.
+- When a person finds a fault by playing, `GAME play scenes/NAME.json --bindings bindings.json --save-inputs
+  inputs/NAME.json` keeps what they did as a log, and `run` repeats it.
 
 ## A test that keeps the proof
 
