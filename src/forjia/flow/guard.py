@@ -18,12 +18,13 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 PROTECTED = ("docs/qa/coverage.md", ".forjia/bot-runs/", ".forjia/flow.json",
-             ".forjia/flow-hook.json", ".forjia/judge-answers.jsonl", ".forjia/access.json")
+             ".forjia/flow-hook.json", ".forjia/judge-answers.jsonl", ".forjia/access.json",
+             ".forjia/requests/")
 SELF_MADE = (".forjia/qa.json", ".forjia/qa-result.json", "qa.json")
 # Commands that write evidence the right way.
 EVIDENCE_TOOLS = re.compile(r"qa_cases\.py|delivery_gate\.py|\bforjia(\.exe)?\s+play\b|"
                             r"\bforjia(\.exe)?\s+flow\s+(status|next|check)\b")
-PERSON_ONLY = re.compile(r"\bforjia(\.exe)?['\"]?\s+(flow\s+off|access\s+allow)\b")
+PERSON_ONLY = re.compile(r"\bforjia(\.exe)?['\"]?\s+(flow\s+off|flow\s+hook|access\s+allow)\b")
 ACCESS = ".forjia/access.json"
 # A shell command is judged one simple command at a time, because reading evidence is what the
 # agent must do: `grep x .forjia/bot-runs/a.jsonl 2>&1 | tail > /tmp/x` is fine.
@@ -140,6 +141,8 @@ def shell_reason(command: str) -> str | None:
     if person and person.group(2).startswith("access"):
         return ("Only the person can allow again what they denied, in their own terminal. Ask "
                 "them, or go on without it.")
+    if person and "hook" in person.group(2):
+        return "`forjia flow hook` is for the agent's program, never for the agent itself."
     if person:
         return ("Only the person can turn the ForjIA flow off, in their own terminal. Follow "
                 "the current stage instead (`forjia flow next`).")

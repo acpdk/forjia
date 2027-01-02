@@ -1507,3 +1507,18 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 
 - Test: tests/test_forjia_engine_players.py::test_another_program_learns_how_to_open_the_game_for_a_person
 - Test: tests/test_forjia_engine.py::test_the_real_engine_compiles_plays_and_tests_a_new_game
+
+## G147. In a program that sends requests one at a time, a change asked for in the middle of a run ends when it is done, and a run that the person continues is held as always
+
+- Test: tests/test_flow_requests.py::test_a_request_in_the_middle_of_a_run_may_end
+- Test: tests/test_flow_requests.py::test_a_run_that_the_person_continues_is_held
+- Test: tests/test_flow_requests.py::test_what_the_agents_program_sends_does_not_change_the_request
+- Test: tests/test_flow_requests.py::test_a_game_that_is_being_started_is_held
+- Test: tests/test_flow_requests.py::test_the_answer_to_a_phase_stop_goes_on_with_the_run
+- Test: tests/test_flow_requests.py::test_without_the_variable_nothing_changes
+- Test: tests/test_flow_requests.py::test_code_still_waits_for_the_design
+- Test: tests/test_flow_requests.py::test_several_games_in_a_folder_do_not_mix_the_request
+- Test: tests/test_flow_requests.py::test_without_a_plan_only_a_new_game_is_being_started
+- Test: tests/test_flow_requests.py::test_a_summary_of_the_conversation_keeps_what_the_turn_was
+- Test: tests/test_flow_requests.py::test_the_agent_cannot_write_what_the_person_said
+- Not tested: a real agent started by ForjIA Editor, which does not set the variable yet (D128)
