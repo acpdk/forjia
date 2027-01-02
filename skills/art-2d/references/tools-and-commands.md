@@ -78,4 +78,5 @@ asset ledger (`ai_tool`). Never paste a person's or a studio's style name into a
 Painting programs that need their own window (Krita, GIMP, Aseprite, LibreSprite's editor) and
 add-ons that drive an open editor: an agent cannot use them without a person. Their files
 (`.kra`, `.xcf`, `.ase`) from a person are fine as input; export them once and keep the PNG and
-a sprite spec as the source of truth.
+a sprite spec as the source of truth. For an Aseprite animation, `aseprite_timing.py` keeps the time
+of each frame and the tags.

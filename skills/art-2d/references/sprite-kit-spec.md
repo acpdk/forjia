@@ -110,7 +110,10 @@ with a ready clip's name replaces it; `null` removes it.
 ## Output and engines
 
 - `<name>_<clip>_<n>.png` per frame, `<name>.png` with one clip per row, and `<name>.json`:
-  `frames` (rectangles), `clips` (`frames`, `fps`, `loop`) and `meta.pivot`.
+  `frames` (rectangles), `clips` (`frames`, `fps`, `loop`) and `meta.pivot`. A loop on the ground
+  also has `contacts`: the x of each foot in every frame, null in the air.
+- The ready side-view walks and runs take each planted foot back at one speed, measured on the legs you
+  draw. `sprite_motion.py feet` gives that speed: move the body at it, or change `fps`.
 - Godot: one `SpriteFrames` animation per clip with its `fps` and `loop`; offset from the pivot.
   Unity: slice by the frame size, custom pivot. three.js and Phaser: read the JSON.
 - `--grid file.json` writes the frames as a `pixel_sprite.py` spec. Retouch pixels there (a face,

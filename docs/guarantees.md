@@ -1541,3 +1541,20 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_editor_contract.py::test_the_stages_have_what_the_editor_reads
 - Test: tests/test_editor_contract.py::test_the_verdict_of_each_level_has_what_the_editor_reads
 - Not tested: ForjIA Editor itself reading these files; its own tests use a copy of a game (D129)
+
+## G150. An animated sprite is checked pixel by pixel: stray pixels, parts that change and feet that slide are found, and the artist's times in Aseprite are kept
+
+- Test: tests/skills/test_skill_art_2d_motion.py::test_a_loose_pixel_and_a_pinhole_are_found_where_they_are
+- Test: tests/skills/test_skill_art_2d_motion.py::test_what_touches_by_a_corner_or_opens_to_the_outside_is_no_speck
+- Test: tests/skills/test_skill_art_2d_motion.py::test_a_part_that_changes_is_found_and_one_that_travels_is_allowed
+- Test: tests/skills/test_skill_art_2d_motion.py::test_one_repainted_pixel_is_counted_and_shown
+- Test: tests/skills/test_skill_art_2d_motion.py::test_the_colour_under_clear_pixels_does_not_count
+- Test: tests/skills/test_skill_art_2d_motion.py::test_a_planted_foot_passes_at_its_speed_and_slides_at_another
+- Test: tests/skills/test_skill_art_2d_motion.py::test_uneven_steps_fit_no_speed_unless_the_times_are_uneven_too
+- Test: tests/skills/test_skill_art_2d_motion.py::test_without_places_it_lists_what_touches_the_ground
+- Test: tests/skills/test_skill_art_2d_motion.py::test_the_ready_strides_have_a_speed_at_which_no_foot_slides
+- Test: tests/skills/test_skill_art_2d_motion.py::test_bad_questions_are_refused
+- Test: tests/skills/test_skill_art_2d_motion.py::test_times_and_tags_of_an_aseprite_file_are_kept
+- Test: tests/skills/test_skill_art_2d_motion.py::test_an_export_keeps_its_times_and_the_place_of_trimmed_frames
+- Test: tests/skills/test_skill_art_2d_motion.py::test_a_damaged_or_wrong_file_is_refused_and_nothing_is_written
+- Not tested: files saved by Aseprite itself and art drawn by people (D130)
