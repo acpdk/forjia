@@ -1506,4 +1506,4 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 ## G146. Another program opens a ForjIA Engine game for a person only when it can keep what they play, and its files have no mistakes
 
 - Test: tests/test_forjia_engine_players.py::test_another_program_learns_how_to_open_the_game_for_a_person
-- Not tested: the real engine in CI, until new games use a version that has the orders (D127)
+- Test: tests/test_forjia_engine.py::test_the_real_engine_compiles_plays_and_tests_a_new_game
