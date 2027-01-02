@@ -8,7 +8,7 @@ from pathlib import Path
 
 from forjia.cli_common import group, leaf
 from forjia.envelope import BadInput, Envelope, ForjiaError, failed, ok
-from forjia.flow import checks, context, hooks, stages
+from forjia.flow import checks, context, hooks, requests, stages
 from forjia.play.check import levels_now
 
 
@@ -100,7 +100,10 @@ def next_step(root: str | None = None) -> Envelope:
     current = result["current"]
     if current is None:
         return ok("Every stage passed: the game may be delivered.", {"current": None})
-    return ok(stages.brief_text(result), {"current": current, "mode": ctx.mode,
+    text = stages.brief_text(result)
+    if requests.one_by_one() and ctx.mode != "guided":
+        text += "\n" + requests.NEXT_TEXT
+    return ok(text, {"current": current, "mode": ctx.mode,
                                           "root": str(ctx.root)},
               next="forjia flow next")
 

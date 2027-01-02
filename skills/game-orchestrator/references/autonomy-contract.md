@@ -36,7 +36,8 @@ else in the skill still applies. Every "one-shot run" in a skill means both mode
 - A message from the person during the run is new input, not an interruption: record it in the
   brief's `notes` and, when it decides or rejects something, in `.forjia/decisions.json` with
   `"said": true` (`decision-cards`), update `content` and `settled` when it changes what the game includes, add the
-  tasks it needs with `orchestrate.py add`, skip the ones it removes, and keep going. Judge what it adds
+  tasks it needs with `orchestrate.py add`, skip the ones it removes, and keep going (when the
+  flow says that the message is one request, stop after it: run rules, One request). Judge what it adds
   first (`viability-check`): answer in the chat with the limit you see and what you will build, add the
   row to the brief's `viability`, and go on with the version closest to their words that can exist.
 

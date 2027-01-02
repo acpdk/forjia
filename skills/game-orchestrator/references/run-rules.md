@@ -83,3 +83,19 @@ design passes, the run cannot end while a stage fails (after three stops with no
 to tell the person what blocks it), and the coverage report, the bot runs and the flow's own
 files are refused to file tools. A refusal names the stage and what to do; do that, never work
 around it. Only the person turns the flow off (`forjia flow off`, in their own terminal).
+
+## One request
+
+A program such as ForjIA Editor sends each message of the person as a request of its own; the
+flow's text says so when it does. Then the run goes on only when the person says to continue it:
+
+1. A question: answer it. Change nothing.
+2. A change: record what it decides (`decision-cards`) and judge it (`viability-check`). Add it to
+   the plan with `orchestrate.py add`, and `--feeds` for each unfinished task that must build on it.
+   Take that task alone to `done`, with its worker and its judges. Without a plan, build it with the
+   skills that `gamedev-router` names.
+3. When the change breaks a finished task's check or needs a stage that has not passed, say which
+   one. Repair what the change itself broke; leave the rest to the run.
+4. "Polish it" and "extend to the full game" are requests too: make the plan's new tasks, start
+   them, and say that "continue" finishes them if the turn ends before they do.
+5. Say the result and stop. Start no other task of the plan.
