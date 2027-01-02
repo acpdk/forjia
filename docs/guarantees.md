@@ -1530,3 +1530,14 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_flow_levels.py::test_a_run_that_goes_away_while_it_is_read_keeps_the_stages
 - Test: tests/test_flow_levels.py::test_a_run_of_several_routes_is_found_in_its_batch
 - Test: tests/test_flow_levels.py::test_a_game_without_levels_says_none
+
+## G149. What ForjIA Editor reads in the folder of a game keeps its fields, its names and its meaning
+
+- Test: tests/test_editor_contract.py::test_a_new_plan_has_what_the_editor_reads
+- Test: tests/test_editor_contract.py::test_the_names_of_a_plan_are_the_ones_that_the_contract_lists
+- Test: tests/test_editor_contract.py::test_the_result_of_a_play_has_what_the_editor_reads
+- Test: tests/test_editor_contract.py::test_the_levels_have_what_the_editor_reads
+- Test: tests/test_editor_contract.py::test_the_game_file_has_what_the_editor_reads
+- Test: tests/test_editor_contract.py::test_the_stages_have_what_the_editor_reads
+- Test: tests/test_editor_contract.py::test_the_verdict_of_each_level_has_what_the_editor_reads
+- Not tested: ForjIA Editor itself reading these files; its own tests use a copy of a game (D129)

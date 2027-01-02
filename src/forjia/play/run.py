@@ -313,6 +313,9 @@ def _without(lines, expected: list[str], came: set[str]):
         yield "\n" if hit else line
 
 
+RESULT_FORMAT = 1  # other programs read result.json (docs/EDITOR-CONTRACT.md)
+
+
 def _finish(result: dict, folder: Path, log_path: Path, expected: list[str]) -> Envelope:
     groups: dict = {}
     came: set[str] = set()
@@ -333,6 +336,7 @@ def _finish(result: dict, folder: Path, log_path: Path, expected: list[str]) -> 
             result["passed"] = False
             result["reason"] += "; the failure this case is about never happened: its log has no " \
                                 f"'{never[0]}'"
+    result = {"format": RESULT_FORMAT, **result}
     (folder / "result.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
     problems = [] if result.get("passed") else [_explain(result)]
     clock = result.get("clock") or {}

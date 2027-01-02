@@ -8,6 +8,8 @@ from plan_brief import ID_RE, SMALL
 from plan_files import read_json, text
 from plan_schedule import InputError, bad_owned, cycle
 
+# Other programs read the plan (docs/EDITOR-CONTRACT.md): a new field keeps the number.
+PLAN_FORMAT = 1
 PHASES = ("setup", "design", "prototype", "fun-gate", "production", "systems", "polish",
           "release")
 
