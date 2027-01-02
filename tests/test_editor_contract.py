@@ -100,3 +100,24 @@ def test_the_stages_have_what_the_editor_reads(forjia, tmp_path):
         assert all(isinstance(r["problems"], list) for r in rows if r["state"] != "pending")
     _, envelope = forjia("flow", "status", "--all", "--root", tmp_path / "nothing")
     assert "stages" not in (envelope["data"] or {})
+
+
+def test_the_verdict_of_each_level_has_what_the_editor_reads(forjia, tmp_path):
+    folder = game(tmp_path / "g")
+    levels = [{"id": f"level.{n}", "start": "a"} for n in ("one", "two", "three")]
+    (folder / "docs/levels").mkdir(parents=True)
+    (folder / "docs/levels/progression.json").write_text(json.dumps({"levels": levels}),
+                                                         encoding="utf-8")
+    for level, passed in (("one", True), ("two", False)):
+        run = folder / ".forjia/bot-runs" / level
+        run.mkdir(parents=True)
+        (run / "result.json").write_text(json.dumps(
+            {"level": f"level.{level}", "policy": "scripted", "passed": passed, "seconds": 9,
+             "reason": "stuck", "outcome": "win" if passed else "lose", "start": "a"}), encoding="utf-8")
+    _, envelope = forjia("flow", "status", "--root", folder)
+    rows = envelope["data"]["levels"]
+    assert [r["id"] for r in rows] == [level["id"] for level in levels]
+    assert all({"id", "state", "reason", "seconds", "result"} <= set(r) for r in rows)
+    assert {r["state"] for r in rows} == set(names("state of a level"))
+    assert [r["result"] for r in rows] == [".forjia/bot-runs/one/result.json",
+                                           ".forjia/bot-runs/two/result.json", None]

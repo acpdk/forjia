@@ -34,9 +34,11 @@ Other fields of these files can change at any time.
 | `purpose` | `teach`, `develop`, `twist`, `test`, `rest`, `story` |
 | stage | `kickoff`, `plan`, `design`, `fun`, `played`, `depth`, `ending`, `delivery`, `finished` |
 | state of a stage | `passed`, `current`, `failing`, `pending` |
+| state of a level | `passed`, `failed`, `unplayed` |
 
 ## Commands
 
 | Command | In `data` |
 |---|---|
 | `forjia flow status --all --root FOLDER` | For each of `stages`, in order: `id`, `state`, and `problems` (the first 8) when it was checked. A guided game, a prototype and a tech demo have fewer stages. `ok` is false while a stage fails; an error has no `stages` |
+| `forjia flow status --root FOLDER` | For each of `levels`, in play order: `id`, `state`, `reason`, `seconds` and `result`, the file of that run from the game's folder. This is ForjIA's own verdict: a program that shows it does not need to work it out from `result.json`. `seconds` and `result` are `null` without a run; `levels` is `null` while a file cannot be read |
