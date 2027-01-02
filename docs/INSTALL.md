@@ -224,7 +224,11 @@ to make a game):
 - **No early end.** In a one-shot or phased run the agent cannot end its turn while a stage
   fails; it gets the stage and what to do as its next prompt. It may stop to ask you the
   kickoff questions and at a phase stop, and after three stops with no change, to tell you what
-  blocks it.
+  blocks it. A program that sends your requests one at a time, such as ForjIA Editor, can start
+  the agent with `FORJIA_ONE_REQUEST=1`: then a change or a question ends when it is done, and the
+  agent goes on with the whole game only when the message says so ("continue", or a text that begins with
+  "Continue the ForjIA run") or while the game is still being started or waits at a phase stop. Cursor does not show ForjIA your
+  message, so there the run is always held.
 - **Real evidence only.** `docs/qa/coverage.md`, `.forjia/bot-runs/` and the flow's own files
   are refused to the agent's file tools and to shell commands that write them by hand; only
   ForjIA's tools write them.

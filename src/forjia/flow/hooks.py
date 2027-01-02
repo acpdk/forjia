@@ -8,7 +8,8 @@ Five decisions, the same for every agent; only the JSON shape differs per agent:
   and what to do as its next prompt. Stopping is allowed when asking the person is the step
   (the kickoff with a question, a phased run's phase stop), in guided games, and after
   MAX_SAME_BLOCKS blocks on the same problems, so a model that truly cannot pass a stage reports
-  it to the person instead of looping.
+  it to the person instead of looping. In a program that sends requests one at a time
+  (requests.py), a turn that is not the run is never held.
 - tool (`PreToolUse`, `BeforeTool`, `preToolUse`, `beforeShellExecution`): guard.py's rules.
 - prompt (`UserPromptSubmit`, `BeforeAgent`): the current stage is added to the context, with
   the reminder to record what the message decides; in a
@@ -38,7 +39,8 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from forjia.flow import context, guard, judges, stages
+from forjia.flow import context, guard, judges, requests, stages
+from forjia.flow.transcript import last_message
 from forjia.locations import GAME_FILE, forjia_home
 
 AGENTS = ("claude-code", "codex", "gemini-cli", "cursor")
@@ -55,6 +57,7 @@ STATE = ".forjia/flow-hook.json"
 MAX_SAME_BLOCKS = 3  # blocks on unchanged problems before the turn may end (common practice)
 MAX_SESSIONS = 20  # sessions remembered per game
 LOG_NAME = "flow-hook.log"
+HOME_FILES = ("access.json", f"{requests.STATE}/")  # the person's answers, kept outside the game
 MAKE = (r"make|build|create|code|program|develop|write|design|generate|"
         r"haz|hazme|haga|hagas|hacer|hacerme|crea|cr[eé]ame|crear|construye|construir|programa|"
         r"programar|desarrolla|desarrollar|genera|g[eé]nerame|generar|dise[ñn]a|dise[ñn]ar|"
@@ -122,7 +125,7 @@ def decide(kind: str, payload: dict, agent: str = "") -> Reply:
     if kind == "prompt":
         return on_prompt(payload, cwd)
     if kind == "session":
-        return on_session(cwd, _session(payload))
+        return on_session(payload, cwd)
     return on_stop(payload, cwd)
 
 
@@ -212,7 +215,8 @@ def on_stop(payload: dict, cwd: Path) -> Reply:
     if root is None:
         return Reply()
     ctx = context.load_context(root)
-    if not ctx.tracked or ctx.mode == "guided" or stages.phase_stop(ctx):
+    if not ctx.tracked or ctx.mode == "guided" or requests.is_request(_turn(payload, cwd)) \
+            or stages.phase_stop(ctx):
         return Reply()
     result = stages.evaluate(ctx)
     state = read_state(root)
@@ -247,41 +251,6 @@ def on_stop(payload: dict, cwd: Path) -> Reply:
     return Reply("block", text)
 
 
-def last_message(payload: dict) -> str:
-    for key in ("last_assistant_message", "prompt_response"):
-        if isinstance(payload.get(key), str):
-            return payload[key]
-    path = payload.get("transcript_path")
-    if isinstance(path, str) and path:
-        return _last_from_transcript(Path(path))
-    return ""
-
-
-def _last_from_transcript(path: Path) -> str:
-    """The text of the last assistant message in a JSONL transcript (Claude Code's format)."""
-    try:
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()[-200:]
-    except OSError:
-        return ""
-    for line in reversed(lines):
-        try:
-            entry = json.loads(line)
-        except ValueError:
-            continue
-        message = entry.get("message") if isinstance(entry, dict) else None
-        if not isinstance(message, dict) or message.get("role") != "assistant":
-            continue
-        content = message.get("content")
-        if isinstance(content, str):
-            return content
-        if isinstance(content, list):
-            texts = [c.get("text", "") for c in content if isinstance(c, dict)
-                     and c.get("type") == "text"]
-            if texts:
-                return "\n".join(texts)
-    return ""
-
-
 # ------------------------------------------------------------------ tools
 
 
@@ -295,6 +264,9 @@ def on_tool(payload: dict, cwd: Path) -> Reply:
         return _shell(call.command, cwd)
     for path in call.paths:
         target = Path(path) if Path(path).is_absolute() else cwd / path
+        kept = guard.relative(path, forjia_home(), cwd)
+        if kept and kept.startswith(HOME_FILES):
+            return Reply("deny", guard.evidence_reason(f".forjia/{kept}"))
         root = tracked_root(target.parent if target.suffix else target)
         if root is None or not context.load_context(root).tracked:
             continue
@@ -373,10 +345,13 @@ def on_prompt(payload: dict, cwd: Path) -> Reply:
     root = tracked_root(cwd, _session(payload))
     if root is not None:
         ctx = context.load_context(root)
-        return Reply("context", stages.brief_text(stages.evaluate(ctx), 3) + "\n" + KEEP) \
+        return Reply("context", _prompt_text(ctx, payload, cwd) + "\n" + KEEP) \
             if ctx.tracked else Reply()
     prompt = payload.get("prompt")
-    if not (isinstance(prompt, str) and GAME_REQUEST.search(prompt[:4000])):
+    asks_game = isinstance(prompt, str) and GAME_REQUEST.search(prompt[:4000]) is not None
+    if requests.one_by_one():
+        requests.note(_turn(payload, cwd), prompt, asks_game)
+    if not asks_game:
         return Reply()
     if has_code(cwd):
         # someone's project: the request may be about a game menu or a test, so nothing here is
@@ -394,6 +369,21 @@ def on_prompt(payload: dict, cwd: Path) -> Reply:
         "Game code is refused until the kickoff and the design are done."))
 
 
+def _turn(payload: dict, cwd: Path) -> str:
+    return _session(payload) or str(cwd)
+
+
+def _prompt_text(ctx: context.Context, payload: dict, cwd: Path) -> str:
+    result = stages.evaluate(ctx)
+    if requests.one_by_one() and ctx.mode != "guided":
+        prompt = payload.get("prompt")
+        if requests.note(_turn(payload, cwd), prompt, requests.asked_by_run(ctx, result)):
+            return requests.brief_text(result)
+        if isinstance(prompt, str) and requests.continues_run(prompt):
+            write_state(ctx.root, {**read_state(ctx.root), "stop": {}})  # the holds start again
+    return stages.brief_text(result, 3)
+
+
 def has_code(folder: Path) -> bool:
     """Whether the folder already holds a project's code, so it is not a new game's folder."""
     seen = 0
@@ -407,13 +397,19 @@ def has_code(folder: Path) -> bool:
     return False
 
 
-def on_session(cwd: Path, session: str | None = None) -> Reply:
-    root = tracked_root(cwd, session)
-    if root is None:
+def on_session(payload: dict, cwd: Path) -> Reply:
+    root = tracked_root(cwd, _session(payload))
+    ctx = context.load_context(root) if root is not None else None
+    if ctx is None or not ctx.tracked:
         return Reply()
-    ctx = context.load_context(root)
-    return Reply("context", stages.brief_text(stages.evaluate(ctx)) + "\n" + READ) \
-        if ctx.tracked else Reply()
+    result = stages.evaluate(ctx)
+    text = stages.brief_text(result)
+    if requests.one_by_one() and ctx.mode != "guided":
+        if payload.get("source") != "compact":
+            text += "\n" + requests.SESSION_TEXT
+        elif requests.is_request(_turn(payload, cwd)):  # its work goes on after the summary
+            text = requests.brief_text(result)
+    return Reply("context", text + "\n" + READ)
 
 
 def mark(folder: Path, reason: str, dry_run: bool = False, session: str | None = None) -> bool:
