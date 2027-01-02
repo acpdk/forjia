@@ -159,6 +159,9 @@ Look first in the manual of the engine's version (`project.info`): it may have l
 - **The game slows down with materials that see what is behind them, or with `films` in `look`** → each film, and
   each of those things in front of another, costs a copy of the picture → join films into one file, keep those
   things from overlapping, and measure on the slowest device of the brief.
+- **The picture stops for a moment the first time that the rules make something appear** → only what the scene
+  names or shows at its start is prepared while it loads → add to `may_show` of the scene the names that the
+  commands that play warn of, and no others: each one makes the level take longer to load.
 - **What fills a box (`fills` in a material) looks lit but leaves no shadow, or is missing in a mirror** → it
   takes light and gives none, and rooms and mirrors do not reflect it → set the shadow or the light that the
   design needs with other entities, and keep two of those boxes from crossing.
