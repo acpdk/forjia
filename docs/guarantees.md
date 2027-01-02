@@ -1522,3 +1522,11 @@ Format: `- Test: path::test_name`, `- Planned: what (D<n>)` or `- Not tested: wh
 - Test: tests/test_flow_requests.py::test_a_summary_of_the_conversation_keeps_what_the_turn_was
 - Test: tests/test_flow_requests.py::test_the_agent_cannot_write_what_the_person_said
 - Not tested: a real agent started by ForjIA Editor, which does not set the variable yet (D128)
+
+## G148. A program that shows a game gets ForjIA's own verdict of each level, the same that the played stage uses
+
+- Test: tests/test_flow_levels.py::test_each_level_has_the_verdict_of_the_played_stage
+- Test: tests/test_flow_levels.py::test_a_file_that_cannot_be_read_hides_only_the_levels
+- Test: tests/test_flow_levels.py::test_a_run_that_goes_away_while_it_is_read_keeps_the_stages
+- Test: tests/test_flow_levels.py::test_a_run_of_several_routes_is_found_in_its_batch
+- Test: tests/test_flow_levels.py::test_a_game_without_levels_says_none
