@@ -113,7 +113,8 @@ def test_the_verdict_of_each_level_has_what_the_editor_reads(forjia, tmp_path):
         run.mkdir(parents=True)
         (run / "result.json").write_text(json.dumps(
             {"level": f"level.{level}", "policy": "scripted", "passed": passed, "seconds": 9,
-             "reason": "stuck", "outcome": "win" if passed else "lose", "start": "a"}), encoding="utf-8")
+             "reason": "stuck", "outcome": "win" if passed else "lose", "start": "a"}),
+            encoding="utf-8")
     _, envelope = forjia("flow", "status", "--root", folder)
     rows = envelope["data"]["levels"]
     assert [r["id"] for r in rows] == [level["id"] for level in levels]
