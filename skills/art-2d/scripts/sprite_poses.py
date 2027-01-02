@@ -9,6 +9,7 @@ import sprite_clips
 from sprite_draw import Pose, read_bones
 
 FEET = re.compile(r"foot|shin|leg|.*_lower")
+ON_GROUND = 0.5     # px above the ground that are still drawn on it
 
 
 def poses_of(spec: dict, scale: int = 1, smooth: int = 1) -> tuple[list, dict]:
@@ -20,17 +21,35 @@ def poses_of(spec: dict, scale: int = 1, smooth: int = 1) -> tuple[list, dict]:
         return [(spec["name"], Pose(bones, rest), None, 0)], {}
     frames, sheet = [], {}
     for name, clip in clips.items():
-        rows, count = [], clip["frames"] * smooth
+        rows, count, planted = [], clip["frames"] * smooth, {}
         for i in range(count):
             t = i / count if clip["loop"] else i / max(1, count - 1)
             frame = sprite_clips.pose_at(clip, t)
             if clip.get("ground"):
                 settle(spec, bones, frame, clip, t, scale)
             key = f"{spec['name']}_{name}_{i}"
-            frames.append((key, Pose(bones, frame), name, i))
+            pose = Pose(bones, frame)
+            frames.append((key, pose, name, i))
             rows.append(key)
+            if clip["loop"] and clip.get("ground") == "feet":
+                for foot, x in feet_down(spec, bones, pose).items():
+                    place = None if x is None else round((spec["pivot"][0] + x) * scale, 2)
+                    planted.setdefault(foot, []).append(place)
         sheet[name] = {"frames": rows, "fps": clip["fps"] * smooth, "loop": clip["loop"]}
+        if planted:
+            sheet[name]["contacts"] = planted
     return frames, sheet
+
+
+def feet_down(spec: dict, bones: dict, pose: Pose) -> dict:
+    """Leg bone -> the x of its foot while it is on the ground, None in the air."""
+    lows = {}
+    for part in spec["parts"]:
+        bone = part.get("bone")
+        if bone and FEET.match(bone) and part["shape"] != "pixels" and not part.get("only"):
+            lows[bone] = min(lowest(part, pose), lows.get(bone, math.inf))
+    return {bone: pose.world(bone, sprite_clips.sole(spec, bones, bone))[0]
+            if low < ON_GROUND else None for bone, low in lows.items()}
 
 
 def settle(spec: dict, bones: dict, frame: dict, clip: dict, t: float,

@@ -57,8 +57,8 @@ def clips_for(rig: str, bones: dict, spec: dict) -> dict:
         raise ValueError(f"a {rig} rig needs at least one bone")
     root = next(iter(bones), None)
     unit = spec["size"][1] / 32
-    presets = {"biped": lambda: biped(unit), "front": lambda: front(unit),
-               "quadruped": lambda: quadruped(bones, unit), "flyer": lambda: flyer(unit),
+    presets = {"biped": lambda: biped(spec, bones, unit), "front": lambda: front(unit),
+               "quadruped": lambda: quadruped(spec, bones, unit), "flyer": lambda: flyer(unit),
                "blob": lambda: blob(root, unit), "float": lambda: floating(root, unit),
                "spin": lambda: {"spin": make(6, 10, True, scale={root: lambda t: (
                    max(0.12, abs(math.cos(math.pi * t))), 1)}, ground=False)},
@@ -93,33 +93,84 @@ def swing(amount, phase=0.0, offset=0.0, cycles=1):
     return lambda t: offset + amount * math.sin(TAU * cycles * t + phase)
 
 
-def leg(phase, reach, bend, knee=-1):
-    """(upper, lower) tracks: the leg moves back straight and comes forward bent."""
-    def upper(t):
-        return reach * math.cos(TAU * t + phase)
+def sole(spec: dict, bones: dict, bone: str) -> tuple[float, float]:
+    """The middle of the foot at the end of a leg bone, standing: of what is drawn on the ground."""
+    family, points = {bone}, []
+    for name, value in bones.items():
+        if value["parent"] in family:
+            family.add(name)
+    for part in spec["parts"]:
+        if part.get("bone") not in family or part["shape"] == "pixels" or part.get("only"):
+            continue
+        points += foot_points(part)
+    low = min((y for _, y, _ in points), default=0.0)
+    near = [(x, top) for x, y, top in points if y <= low + 0.6]
+    if not near:
+        return bones[bone]["at"][0], 0.0
+    return sum(x for x, _ in near) / len(near), sum(y for _, y in near) / len(near)
+
+
+def foot_points(part: dict) -> list[tuple[float, float, float]]:
+    """(x, lowest y drawn there, y of the point) of each point of a part, as it stands."""
+    if part["shape"] == "limb":
+        return [(x, y - r, y) for x, y, r in part["path"]]
+    if part["shape"] == "poly":
+        return [(x, y, y) for x, y in part["points"]]
+    return [(part["at"][0], part["at"][1] - part["r"][1], part["at"][1])]
+
+
+def leg(hip, knee_at, foot, phase, reach, bend, duty, knee=-1):
+    """(upper, lower) tracks of a stride. For `duty` of the clip the foot is down and goes back at
+    one speed, so it stays on its spot of the ground when the game moves the body at that speed;
+    then the leg comes forward bent. Reach: degrees of the leg at each end of the step."""
+    one = knee_at[0] - hip[0], knee_at[1] - hip[1]
+    two = foot[0] - knee_at[0], foot[1] - knee_at[1]
+    far = math.hypot(one[0] + two[0], one[1] + two[1]) * math.sin(math.radians(reach))
+
+    def place(t):
+        """(x of the foot from the hip, share of the swing or 0)."""
+        t = (t + phase) % 1.0
+        if t <= duty:
+            return far * (1 - 2 * t / duty), 0.0
+        s = (t - duty) / (1 - duty)
+        slope = -far * (1 - duty) / duty  # leaves and lands at half the speed of the ground
+        return (far * (2 * s * s * (3 - 2 * s) - 1)
+                + slope * (s * (1 - s) ** 2 - s * s * (1 - s))), s
 
     def lower(t):
-        return knee * (4 + bend * max(0.0, -math.sin(TAU * t + phase + 0.35)))
+        return knee * (4 + bend * math.sin(math.pi * place(t)[1]))
+
+    def upper(t):
+        turn = math.radians(lower(t))
+        x = one[0] + two[0] * math.cos(turn) - two[1] * math.sin(turn)
+        y = one[1] + two[0] * math.sin(turn) + two[1] * math.cos(turn)
+        share = max(-0.95, min(0.95, place(t)[0] / math.hypot(x, y)))
+        return math.degrees(math.asin(share) - math.atan2(x, -y))
     return upper, lower
 
 
-def biped(u: float) -> dict:
+def biped(spec: dict, bones: dict, u: float) -> dict:
     """Side view facing right; _N is the near side, _F the far side."""
-    def stride(frames, fps, reach, bend, arms, elbow, lean, lift):
+    def stride(frames, fps, reach, bend, arms, elbow, lean, lift, duty):
         rot = {"chest": lambda t: -lean, "head": lambda t: lean * 0.7}
         for tag, phase in (("N", 0.0), ("F", math.pi)):
-            rot[f"thigh_{tag}"], rot[f"shin_{tag}"] = leg(phase, reach, bend)
+            thigh, shin = f"thigh_{tag}", f"shin_{tag}"
+            rot[thigh], rot[shin] = leg(bones[thigh]["at"], bones[shin]["at"],
+                                        sole(spec, bones, shin), phase / TAU, reach, bend, duty)
             rot[f"upperarm_{tag}"] = lambda t, p=phase: -arms * math.cos(TAU * t + p)
             rot[f"forearm_{tag}"] = lambda t, p=phase: elbow - arms * 0.3 * math.cos(TAU * t + p)
-        return make(frames, fps, True, rot,
-                    lift=lambda t: lift * u * abs(math.sin(TAU * t)))
+
+        def flight(t):  # only while neither foot is down
+            air = (t % 0.5 - duty) / (0.5 - duty) if duty < 0.5 else 0.0
+            return lift * u * math.sin(math.pi * air) if air > 0 else 0.0
+        return make(frames, fps, True, rot, lift=flight)
     both = "NF"
     return {
         "idle": make(4, 5, True, {"upperarm_N": swing(3), "upperarm_F": swing(-3),
                                   "forearm_N": lambda t: 10, "forearm_F": lambda t: 10},
                      {"chest": lambda t: (0, -0.8 * u * (0.25 < t < 0.8))}),
-        "walk": stride(8, 11, 28, 48, 24, 14, 3, 0),
-        "run": stride(6, 13, 48, 85, 48, 70, 14, 1.4),
+        "walk": stride(8, 11, 28, 80, 24, 14, 3, 0, 0.5),
+        "run": stride(6, 13, 34, 85, 48, 70, 14, 1.4, 0.25),
         "jump": make(5, 10, False, {
             "chest": [[0, -14], [.25, 0], [1, -10]],
             **{f"thigh_{s}": [[0, 52], [.25, -8], [.5, 38], [.75, 18], [1, 44]] for s in both},
@@ -181,14 +232,15 @@ def front(u: float) -> dict:
     }
 
 
-def quadruped(bones: dict, u: float) -> dict:
-    def stride(frames, fps, reach, bend, order, rock, lift):
+def quadruped(spec: dict, bones: dict, u: float) -> dict:
+    def stride(frames, fps, reach, bend, order, rock, lift, duty):
         rot = {"body": swing(rock), "head": swing(-rock - 3, 0.5)}
         for name, start in order.items():
             knee = -1 if name.startswith("front") else 1
             end, side = name.split("_")
-            rot[f"{end}_upper_{side}"], rot[f"{end}_lower_{side}"] = leg(-TAU * start, reach, bend,
-                                                                         knee)
+            upper, lower = f"{end}_upper_{side}", f"{end}_lower_{side}"
+            rot[upper], rot[lower] = leg(bones[upper]["at"], bones[lower]["at"],
+                                         sole(spec, bones, lower), -start, reach, bend, duty, knee)
         if "tail" in bones:
             rot["tail"] = swing(12, 1.0)
         return make(frames, fps, True, rot, lift=lambda t: lift * u * max(0, math.sin(TAU * t)))
@@ -197,10 +249,10 @@ def quadruped(bones: dict, u: float) -> dict:
     tail = {"tail": swing(14)} if "tail" in bones else {}
     return {
         "idle": make(4, 5, True, {"head": swing(4), **tail}),
-        "walk": stride(8, 11, 24, 40, {"hind_N": 0, "front_N": .25, "hind_F": .5, "front_F": .75},
-                       1, 0),
+        "walk": stride(8, 11, 24, 75, {"hind_N": 0, "front_N": .25, "hind_F": .5, "front_F": .75},
+                       1, 0, 0.5),
         "run": stride(6, 14, 46, 60, {"hind_N": 0, "hind_F": .1, "front_N": .5, "front_F": .6},
-                      7, 2),
+                      7, 2, 0.3),
         "attack": make(5, 13, False, {
             "body": [[0, 0], [.25, 8], [.5, -8], [1, 0]],
             "head": [[0, 0], [.25, 28], [.5, -22], [.75, 6], [1, 0]],

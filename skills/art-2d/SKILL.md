@@ -117,6 +117,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
    `forjia run art-2d/sprite_check.py art/sprites/hero/run --expect-count 8` for
    frames, `... sheet.png --frame 32x32` for sheets, `... tiles.png --frame 16x16 --tileset --opaque`
    for ground tiles. Then `forjia asset check art/sprites --strict`.
+   An animated sprite also passes `sprite_motion.py` ([motion
+   checks](references/motion-checks.md)): `specks` (stray pixels), `steady` (a part that must not
+   change) and `feet` (planted feet against the speed of the game).
 8. **Preview in context** before calling it done: import (`forjia engine asset.import`) and
    `forjia engine capture` a test scene at the real camera zoom, or compose a mock-up over a
    game background. Describe the PNG: readable silhouette, correct scale against the player.
@@ -151,6 +154,8 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 | Check | Command | Pass |
 |---|---|---|
 | Frames consistent | `sprite_check.py DIR --expect-count N` | exit 0 |
+| No stray pixels | `sprite_motion.py specks SHEET.json` | exit 0, with `--allow` only for specks drawn on purpose |
+| Feet do not slide | `sprite_motion.py feet SHEET.json --clip CLIP --speed PX_PER_S` for each walk and run in side view | exit 0 at the speed in the game's code |
 | Sheets and tilesets divide | `sprite_check.py SHEET --frame WxH [--spacing --margin]` | exit 0 |
 | Icons at exact size | `export_icons.py ...` | exit 0, no problems |
 | One frame proves the style | `pixel_scene.py build` or `vector_scene.py build` with `--preview` | exit 0; the last critique round found no broken shape, light or depth |
@@ -172,6 +177,10 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
   each for the whole game, written in the style guide.
 - **Sprite jitters while animating** → pivot or canvas size changes between frames → fixed
   canvas, same pivot pixel; `sprite_check.py` flags different frame sizes.
+- **Feet slide on the ground** → the speed in the code and the stride of the drawing were chosen
+  apart → `sprite_motion.py feet` gives the speed that the drawing fits; change one of the two.
+- **The artist's animation lost its rhythm** → its frames were played at one even speed →
+  `aseprite_timing.py` keeps the time of each frame and the tags.
 - **Blurry pixel art** → linear filtering, mipmaps or non-integer scale → nearest filtering,
   integer scale, no mipmaps (engine import).
 - **Grey/white fringe around sprites** → colour under transparent pixels bleeds with filtering
@@ -210,6 +219,9 @@ and the style bible ask for, listed or not, and write why in `reason` (`decision
 - `scripts/pixel_canvas.py`, `scene_back.py`, `scene_front.py`, `vector_shapes.py`: their drawing
   code; not run alone.
 - `scripts/sprite_check.py`: frames, sheets and tilesets; header-only, instant.
+- [motion checks](references/motion-checks.md): read at step 7 for a sprite that moves, and when the
+  person brings an Aseprite file. `scripts/sprite_motion.py` (needs Pillow) and
+  `scripts/aseprite_timing.py`.
 - `scripts/export_icons.py`: SVG to PNG at several sizes through Inkscape, with size check.
 - `scripts/sprite_kit.py`: animated characters, creatures and icons from parts and bones, with a
   neutral base per rig in `assets/recipes/`; `list`, `recipe`, `build`.
