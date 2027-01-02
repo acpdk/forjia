@@ -33,10 +33,13 @@ def results(paths: list[str]) -> list[dict]:
         for file in files:
             try:
                 value = json.loads(file.read_text(encoding="utf-8"))
+                when = file.stat().st_mtime_ns
             except ValueError as exc:
                 raise BadInput(f"{file} is not valid JSON: {exc}") from exc
+            except OSError as exc:
+                raise BadInput(f"{file} cannot be read: {exc}") from exc
             if isinstance(value, dict) and "level" in value and "outcome" in value:
-                found.append({**value, "_file": str(file), "_when": file.stat().st_mtime_ns})
+                found.append({**value, "_file": str(file), "_when": when})
     return found
 
 
@@ -48,7 +51,7 @@ def progression(path: str | None) -> list[dict]:
         raise BadInput(f"Progression not found: {file}.")
     try:
         levels = json.loads(file.read_text(encoding="utf-8-sig")).get("levels")
-    except (ValueError, AttributeError) as exc:
+    except (OSError, ValueError, AttributeError) as exc:
         raise BadInput(f"{file.name} is not a level progression.") from exc
     if not isinstance(levels, list) or not all(isinstance(lv, dict) and "id" in lv
                                                for lv in levels):
@@ -80,10 +83,29 @@ def verdict(level: str, runs: list[dict], start: str | None) -> dict:
         row["reason"] = f"engine errors: {last['log_errors'][0]}"
     else:
         step = last.get("failed_step")
-        where = f" at step {step['index']} ({step['op']})" if step else ""
+        where = f" at step {step.get('index')} ({step.get('op')})" \
+            if isinstance(step, dict) else ""
         row["reason"] = f"{last.get('outcome')}{where}: {last.get('reason')}"
     row["result"] = last["_file"]
     return row
+
+
+def levels_now(root: Path, runs: str, levels_file: str) -> list[dict]:
+    """What the bot proves of each level of a game today, in play order, for a program that shows
+    it. `state` is `passed`, `failed`, or `unplayed` when no scripted or explore run did it."""
+    folder = root / runs
+    found = results([str(folder)]) if folder.is_dir() else []
+    levels = []
+    for level in progression(str(root / levels_file)):
+        row = verdict(level["id"], [r for r in found if r["level"] == level["id"]],
+                      level.get("start"))
+        played = "result" in row
+        levels.append({
+            "id": level["id"], "state": "passed" if row["passed"] else
+            "failed" if played else "unplayed", "reason": row.get("reason", ""),
+            "seconds": row.get("seconds"),
+            "result": Path(row["result"]).relative_to(root).as_posix() if played else None})
+    return levels
 
 
 def check(paths: list[str], levels_file: str | None = None, first: int | None = None,
