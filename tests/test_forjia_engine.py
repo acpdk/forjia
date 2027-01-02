@@ -485,6 +485,8 @@ def test_the_real_engine_compiles_plays_and_tests_a_new_game(tmp_path, forjia, m
     played = op("run", "--inputs", "inputs/win.json")
     assert played["promises"]["the_player_stays_near"]["checked"]
     assert played["physics"]["faults_total"] == len(played["physics"]["faults"])
+    opened = op("play")
+    assert opened["play"][-3:] == ["--orders", "--save-inputs", opened["inputs"]]
     assert Path(op("build")["artifact"]).is_file()
     if os_name() == "linux":
         # What the build says that is missing is what makes it work.
